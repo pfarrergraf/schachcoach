@@ -18,7 +18,8 @@ Lehrfolge, Fehler und Baum fehlen dort überwiegend noch (KN.3).
 
 Für `n-opposition`, `n-quadrat`, `n-damenmatt`, `n-sechste`, `n-halten`,
 `n-turm-grundreihenmatt`, `n-fern`, `n-reserve-tempo`, `n-springergabel-turm`
-und `n-turm-hinter-freibauer` erzeugt das Werkzeug zusätzlich die Vorführung und ein bis drei Fehlzugfragen.
+`n-turm-hinter-freibauer`, `n-philidor`, `n-vancura`, `n-kurze-seite` und
+`n-falscher-laeufer` erzeugt das Werkzeug zusätzlich die Vorführung und ein bis drei Fehlzugfragen.
 Bei Gewinn geht es bis zum Matt: `folge` endet gegebenenfalls schon bei der
 Umwandlung, `bisMatt` enthält dann den Rest. Im Remis endet die Vorführung
 mit Patt, Materialremis, Zugwiederholung oder der 50-Züge-Regel; das genaue
@@ -31,6 +32,11 @@ Jeder geplante Zug muss das Ziel halten. Danach folgt der kürzeste Gewinn,
 der Gegner wählt die längste Gegenwehr (DTM, falls vorhanden, sonst DTZ).
 Im Remis darf der Angreifer seinen Bauern vorbringen, solange das Remis
 erhalten bleibt; identische Stellungen bekommen identische Antworten.
+In den Remis-Kursen des dritten Pakets gibt `SERIENGEGNER` die Lehrbuchversuche
+des Angreifers vor (jeder Zug muss das Remis halten, sonst gilt die alte
+Regel). Weil jede Wahl je Stellung gilt, mündet die Folge in eine echte
+Zugwiederholung beziehungsweise beim falschen Läufer ins Patt nach Kh6,
+statt den Bauern sinnlos herzugeben.
 
 Im Repository stehen nur `plan`, `folge`, `bisMatt`, `ende`, `fehler` und
 das Starturteil. `auch`, `baum` und sämtliche Tablebase-Antworten liegen unter
@@ -56,6 +62,14 @@ steht selbst im Zugzwang (Verlust). Bei der Springergabel lässt a4 das
 Schach Sf6+ aus und hält nur remis. Beim Turm hinter dem Freibauern sind
 Kd4 (der Turm bleibt seitlich) und b7 zu früh (im belegten Nebenweg
 Tb1 Kg6 b6 Kf5) je nur remis.
+Philidor: Ta6, nach e6 Ta1 und Schach von hinten; Fehler sind der Turmtausch
+Th3 ins verlorene Bauernendspiel, das passive Ta8 nach e6 und Kf8 statt Td1+.
+Vancura: Der Turm greift a6 von der Seite an und schacht, sobald der König
+naht; Fehler sind Kf7 (König zum Bauern), Tf1 (verlässt die sechste Reihe)
+und das Warten Kg7, wenn der König b6 erreicht. Kurze Seite: Kf8, danach
+Seitenschach von der langen Seite; Fehler sind Kd8 (lange Seite) und Te1
+(Angriff von hinten). Falscher Läufer: Der König läuft nach h8; Kf6 und
+Kf7 greifen den Bauern an und verlieren.
 
 Fortsetzbar wiederholen, stets unter der gemeinsamen Netzsperre:
 
@@ -70,7 +84,7 @@ Ablage zusätzlich mit jedem Tablebase-Beleg, den Alternativen und der
 zähesten Gegenwehr. Die bisherige Grenze von 40 Halbzügen nach der
 Umwandlung entfällt; der gesamte Lauf bleibt auf 240 Halbzüge begrenzt.
 
-Erstes und zweites Serienpaket (30.12.):
+Erstes bis drittes Serienpaket (30.12.):
 
 | Kennung | Folge | Nach Umwandlung bis Matt | Ende | Fehler | Tablebase-Belege |
 | --- | ---: | ---: | --- | ---: | ---: |
@@ -84,14 +98,18 @@ Erstes und zweites Serienpaket (30.12.):
 | n-reserve-tempo | 17 | 16 | Matt | 1 | 273 |
 | n-springergabel-turm | 17 | 14 | Matt | 1 | 294 |
 | n-turm-hinter-freibauer | 21 | 34 | Matt | 2 | 332 |
+| n-philidor | 13 | 0 | Zugwiederholung | 3 | 52 |
+| n-vancura | 21 | 0 | Zugwiederholung | 3 | 40 |
+| n-kurze-seite | 14 | 0 | Zugwiederholung | 2 | 22 |
+| n-falscher-laeufer | 12 | 0 | Patt nach Kh6 | 2 | 26 |
 
-Längen sind Halbzüge. Die zehn Endspiele belegen **2168 unterschiedliche Stellungen**;
+Längen sind Halbzüge. Die vierzehn Endspiele belegen **2308 unterschiedliche Stellungen**;
 die Zählung umfasst die Alternativen und Fehlerwege. Diese Belege stammen
 aus zwischengespeicherten Tablebase-Abfragen, nicht aus Engine-Schätzungen.
-Die vollständige Liste mit 120 Einträgen belegt jetzt 171903 Bytes.
+Die vollständige Liste mit 120 Einträgen belegt jetzt 179567 Bytes.
 Eine Offline-Wiederholung des Pakets erzeugt dieselbe Datei bytegleich und
 verursacht null neue Tablebase-Abfragen. Neue Belege wurden in mehreren
-fortsetzbaren Läufen ergänzt; die Zahl 2168 zählt daher die eindeutigen
+fortsetzbaren Läufen ergänzt; die Zahl 2308 zählt daher die eindeutigen
 belegten Stellungen, nicht nur die Abfragen des letzten Teilaufrufs.
 
 Die 30 Stellungen des vierten Pakets wurden vor der Aufnahme gegen die

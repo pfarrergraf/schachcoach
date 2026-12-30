@@ -1,46 +1,37 @@
-# Spur kn – KN.6, erstes Serienpaket
+# Spur kn – KN.6, zweites Serienpaket
 
 ## Ergebnis
 
-Fertig: `n-opposition`, `n-quadrat`, `n-damenmatt`, `n-sechste`, `n-halten`.
-Gewinnfolgen führen gegen zäheste Verteidigung bis Matt; das Remisbeispiel
-endet nach e8=D+ Kxe8 mit blanken Königen. Geprüfte Lehrzüge: Kd4, a5,
-Dd3, Kd6, Ke7. Jeder Aufbauzug hält das Tablebase-Urteil.
+Bereit: 8830d741. Fertig im zweiten Paket: `n-turm-grundreihenmatt`, `n-fern`
+(80f5ee94), `n-reserve-tempo`, `n-springergabel-turm`,
+`n-turm-hinter-freibauer` (8830d741). Damit 5 der 10 Endspiele aus der
+Vorgabe des Integrators vom 30.12. 04:10; insgesamt zehn Serien-Endspiele.
 
-Im Repo: Plan, Folge, gegebenenfalls bisMatt, Ende, Starturteil und 1–3
-Fehlzugfragen. Die Fragen betreffen das Kursmotiv vor der Umwandlung;
-keine wiederholten Fragen und keine beiläufigen Unterverwandlungen.
-Die Pattfalle des Damenmatts steht in einem ausdrücklich belegten Nebenweg
-(`fehler[].vor`), der keine zäheste Verteidigung behauptet.
+Zwei Startstellungen ersetzt (Tablebase: jeder Zug gewann, kein Fehlzug
+möglich; die alte Turmstellung war Matt in einem Zug):
+- `n-reserve-tempo`: `8/8/7p/2Kp4/3Pk3/8/7P/8 w` (Trebuchet d4/d5, h2 gegen h6).
+  Nur h3 gewinnt; h4? h5 und Weiß steht im Zugzwang (Verlust).
+- `n-turm-hinter-freibauer`: `1r6/7k/8/1P6/8/4K3/8/4R3 w`. Nur Tb1 (oder Th1+)
+  gewinnt; Fehler Kd4 (Turm bleibt seitlich) und b7 zu früh (Nebenweg
+  Tb1 Kg6 b6 Kf5), beide remis.
+- `n-springergabel-turm` unverändert; Fehler a4 (Gabel verpasst, remis).
 
-Externe Ablage: `/home/benjamin_graf/.local/share/schachcoach/kurse/tb/serie/<id>.json`
-mit `eintrag`, `stellungen`, `auch`, `baum`. Kein Ausweichen nach /tmp nötig.
-1003 unterschiedliche Tablebase-Stellungen. Die gesamte Kursliste mit
-120 Einträgen belegt 165726 Bytes. Kein Shared File geändert; KN.6 ist erst
-für die ersten fünf fertig und bleibt deshalb in TASKS.md offen.
+Kennung, Rang, Titel, Gruppe, Lerngewinn, Stufe, Muster unverändert.
+Für ka/kb: Diese beiden Kurse noch nicht mit den alten Stellungen bauen.
 
 ## Prüfung
 
-- `node --test tests/kurs-plan-n*.mjs`: 45 bestanden, 0 Fehler, 0 übersprungen;
-  außerhalb der Sandbox mit Zugriff auf sämtliche externen Belege geprüft.
-- `node tools/check.mjs`: Exit 0, 144 Lektionen, drei vorhandene Hinweise.
-- `--serie --offline`: null neue Tablebase-Abfragen; Kursdatei bytegleich.
-- `node --test tests/*.test.mjs`: in der Sandbox ausgeführt, 169 von 179
-  Testdateien bestanden, zehn fremde Fehler. Gemäß Integratorantwort vom
-  30.12. 00:07 nicht erneut untersucht; für die Übergabe gelten eigene Tests
-  und check. Der Runner fährt das volle Gate vor dem Merge.
-- `git diff --check`: sauber.
-
-Protokolle: `/tmp/kn-own-tests.log`, `/tmp/kn-check.log`,
-`/tmp/kn-gate-tests.log`, `/tmp/kn-offline.log`.
-Kein Commit selbst ausgeführt. Bereit-Anforderung steht in
-`handoff/lanes/kn.commit.json`; die SHA setzt ausschließlich der Runner.
+- `node --test tests/kurs-plan-n*.test.mjs`: 56 bestanden, 0 Fehler, 0 übersprungen
+  (mit externer Ablage, also gegen jeden Tablebase-Beleg).
+- `node tools/check.mjs`: alles in Ordnung (3 vorhandene Hinweise), 144 Lektionen.
+- `--serie` unter der Netzsperre: 860 neue Abfragen; danach `--serie --offline`
+  zweimal: 0 Abfragen, `endspiele.json` bytegleich; die sieben vorhandenen
+  Einträge unverändert.
+- 2168 eindeutige belegte Stellungen; `endspiele.json` 171903 Bytes.
 
 ## Nächster Schritt
 
-KN.6, Paket 2: `n-turm-grundreihenmatt`, `n-fern`, `n-reserve-tempo`,
-`n-springergabel-turm`, `n-turm-hinter-freibauer`. Starturteile zuerst prüfen.
-`SERIE`/`SERIENPLAN` ergänzen, die ersten fünf samt Tests behalten. Dasselbe
-Werkzeug fortsetzbar unter der Netzsperre ausführen; nach je fünf ready.
-Kein neuer Listenblock 121–200 vor KN.6. Hinweise der vorherigen Runde zum
-Schach in der Startstellung von n-turm-siebte-reihe bleiben für später gültig.
+KN.6 weiter mit `n-philidor`, `n-vancura`, `n-kurze-seite`,
+`n-falscher-laeufer` (Remis, Lernseite Schwarz; `n-dame-gegen-bauer-siebte`
+fehlt: nach Rang nächste Kennung). Nach je zwei ready; sind zehn fertig,
+anhalten mit waits_on „Integrator: x1 sparen“.
