@@ -1026,7 +1026,7 @@ nichts in dieser Datei, sie gehört ka; Konflikt beim Rebase: beide Einträge be
 Fallen, Fragen von ke), `kurse/plan/muster.json` (Paar london-ja/london-nein von mu), `kurse/stufen.json`, `kurse/n-*.json` (Ton und Form der abgenommenen Endspiele), `docs/meisterkurse/format.md`,
 `folgen.js`. Nichts aus dem Netz. Stockfish höchstens 4 Fäden. Maßstab für Texte: Schnittstelle oben samt Nachtrag. Tests lauschen auf Port 0 und prüfen Eigenschaften, keine Hashes fremder Dateien.
 
-- [ ] KB.1 Gerüst und Kern: Einstieg mit Frage oder Schockmoment (erste 15 Sekunden), Absicht der Eröffnung, Plan beider Seiten, Mittelspiel, Übergang, Verwertung bis zum Ende (Partie von ke bis
+- [x] KB.1 Gerüst und Kern: Einstieg mit Frage oder Schockmoment (erste 15 Sekunden), Absicht der Eröffnung, Plan beider Seiten, Mittelspiel, Übergang, Verwertung bis zum Ende (Partie von ke bis
   44.Df7, danach Drohung und beste Verteidigung bis Matt mit Herkunft S; Fehler heißen Fehler, die Wendepunkte von ke nennen). **Kern für 1400: höchstens 8 bis 12 Haltepunkte**, der Rest läuft zügig
   mit je einem Satz zum Plan; der Lernende nimmt den Plan mit, nicht 44 Züge. Nach dem Buch jeweils sagen, was Spieler auf 1400 bis 2000 hier häufig anders machen und was dann gut ist (nur Zahlen
   aus `kurse/stufen.json`, mit n). Kapitel von ein bis zwei Minuten, ein Hauptgedanke je Kapitel, Kern 8 bis 15 Minuten. Mindestens sechs Fragen (vier mit `karte`); jede Frage nennt die Lage, nie
