@@ -17,7 +17,9 @@ nicht rebasen, jetzt auf 8e045d47).
   - Neuer Teil **„Am Rand“** (Abweichung, fen König a6, Bauer a5, König a8): Frage „Wohin tritt
     dein König?“ (König b6, die einzige Seite; König b5 ist der Schritt zurück), dann König b8,
     a6, König a8 („Nur dort hält er remis“: König c8 verliert laut Tablebase), a7 patt, dazu ein
-    Schlusssatz. „Was du mitnimmst“ hat einen dritten Satz zum Randbauern. Kurzfassung 1–5.
+    Schlusssatz. König b5 (auch remis) heißt „Zurück statt zur Seite … und auch so bleibt es
+    remis“. „Was du mitnimmst“ hat einen dritten Satz: „Mit dem Randbauern hilft das alles nicht:
+    Der schwarze König hält in der Ecke remis.“ Kurzfassung 1–5.
   - Jeder `sonst`-Text nennt jetzt einen Grund.
 - **n-damenmatt**: (e) „nach dem ersten Schach immer einen Springersprung entfernt“. (f) „sitzt
   im Kasten von e4 bis h8“, die Felder stehen mit `f` an der ersten Frage. (g) „dem schwarzen
@@ -27,11 +29,13 @@ nicht rebasen, jetzt auf 8e045d47).
   „Auch gut“ mehr.
   - Zusätzlich verschoben: „Das Matt“ steht jetzt nach „Die Pattfalle“. So endet der Kurs mit dem
     Matt statt mit der Abweichung, und „Matt setzt sie erst mit deinem König“ führt direkt zum
-    Matt. Der Teil beginnt mit „Zurück zur Stellung am Rand: Der schwarze König steht auf h3,
-    deiner auf e4.“
+    Matt. Der Teil beginnt mit „Die Dame hat den König an den Rand getrieben: Er steht auf h3,
+    dein König auf e4.“ Der Satz trägt auch in der Kurzfassung, die „Zum Rand“ auslässt.
 - **Tablebase-Belege außerhalb der KN.6-Folge** (der Rand-Teil) liegen in
   `~/.local/share/schachcoach/kurse/tb/zusatz/n-sechste.json`, im selben Format wie
   `serie/<id>.json`. Die Ablage von kn bleibt unberührt. Die Werte im Kurs stammen nur daraus.
+  Erzeugt werden sie mit `flock …/tb/netz.lock node tests/kurse-serie-b-zusatz.mjs <id>` (nicht im
+  Gate). Fehlen sie, überspringt der Test die Tablebase-Prüfungen, statt rot zu werden.
   Ein Abruf für n-damenmatt (13 Abfragen) lief versehentlich ohne flock auf netz.lock, wurde aber
   nicht gebraucht und ist gelöscht.
 
@@ -42,7 +46,9 @@ nicht rebasen, jetzt auf 8e045d47).
     Folge ist der Bauer weg, oder jeder Zug seines Besitzers endet die Partie bzw. lässt ihn
     schlagen. Gegenprobe: Die alte Fassung (Kc5 Ke6, Kd4 deckt) fällt durch.
   - **Textbausteine**: kein Text doppelt, kein „Auch gut“, ok und sonst mit mindestens acht
-    Wörtern, das Wort Tablebase nur in quellen.
+    Wörtern, das Wort Tablebase nur in quellen, keine Felder mit Strich (e3–e4).
+  - „Bauer fällt“ prüft den Bauern seines Besitzers (die Farbe mit Bauern, sonst die Seite des
+    Kurses). So passt der Test auch für n-halten, wo der Bauer dem Gegner gehört.
   - **Muster** nur aus der Liste und nur auf Musterkurse, die im Repository liegen.
   - **Fragen in Remisstellungen**: Die Antwort verdirbt nichts, und der Text sagt, dass es remis
     bleibt.
@@ -52,7 +58,7 @@ nicht rebasen, jetzt auf 8e045d47).
   und 1280×800: 60 Prüfungen ok, alles sichtbar. Merkspruch steht auf der Schlusskarte.
 - `node tools/check.mjs`: in Ordnung. Die ganze Suite lief nicht, nach ke-liefern fährt sie der Runner.
 - Kurs-Tests (`tests/kurse*.test.mjs`, `tests/kurs-*.test.mjs`, stimme-kurse, stimme-kurston):
-  284/284 grün.
+  stimme-export: 287/287 grün. Kein weiterer Test liest kurse/.
 
 ## Nächster Schritt
 

@@ -14,7 +14,8 @@ function tb(id){const A=ablage(id);if(!A?.stellungen)return null;const S={...A.s
  for(const [k,v] of Object.entries(S)){T[k]=v;Z[k]=v.zuege||[]}
  for(const v of Object.values(S))for(const z of v.zuege||[]){const c=new Chess(v.fen);c.move(z.san);T[Ku.epd(c.fen())]??=z}
  return{T,Z,baum:A.baum}}
-const TB=Object.fromEntries(IDS.map(id=>[id,tb(id)])),ohneTB=IDS.some(id=>!TB[id])&&'externe Tablebase-Ablage fehlt: '+path.join(TB_ABLAGE,'serie');
+const TB=Object.fromEntries(IDS.map(id=>[id,tb(id)])),ohneTB=IDS.some(id=>!TB[id])&&'externe Tablebase-Ablage fehlt: '+path.join(TB_ABLAGE,'serie')
+ ||IDS.some(id=>K[id].teile.some(T=>T.fen&&!ablage(id)?.stellungen?.[Ku.epd(T.fen)])&&!ablage(id,'zusatz'))&&'Zusatz-Belege fehlen: node tests/kurse-serie-b-zusatz.mjs <id>';
 const weiss=(fen,t)=>fen.split(' ')[1]=='w'?t.tb:{win:'loss',loss:'win',draw:'draw'}[t.tb];
 
 test('Paket B: Prüfung ohne Fehler, Werte vollständig, nur erwartete Hinweise',()=>{
@@ -90,7 +91,7 @@ test('Paket B: Kurzfassung ohne Vertiefung mit Einstieg und „Was du mitnimmst�
   assert.ok(kf.includes(1)&&kf.includes(K[id].teile.findIndex(T=>T.k=='Was du mitnimmst')+1),id)}});
 
 // ke-lesB1: Eine Behauptung, der Bauer falle, muss die Stellung hergeben: Nach der beschriebenen Folge ist er weg, oder jeder Zug
-// seines Besitzers endet die Partie (Patt) oder lässt ihn schlagen. Gilt für Schritte, Antworten (t), ok- und w-Texte.
+// seines Besitzers (die Farbe mit Bauern, sonst die Seite des Kurses) endet die Partie (Patt) oder lässt ihn schlagen. Gilt für Schritte, Antworten (t), ok- und w-Texte.
 const FAELLT=/Bauer\w* (fällt|geht verloren|ist weg)|schlägt (Schwarz|Weiß|er|der (schwarze |weiße )?König) (den|deinen) Bauern|holt sich den Bauern/;
 const bauern=(c,f)=>c.board().flat().filter(x=>x&&x.type=='p'&&x.color==f).length;
 function faellt(fen,f,vorher){const c=new Chess(fen);if(bauern(c,f)<vorher)return true;
@@ -98,7 +99,7 @@ function faellt(fen,f,vorher){const c=new Chess(fen);if(bauern(c,f)<vorher)retur
  return c.moves().every(s=>{const d=new Chess(fen);d.move(s);return d.isGameOver()||schlaegt(d)})}
 test('Paket B: „Bauer fällt“ nur, wo er nach der Folge wirklich fällt',()=>{
  const pruef=(id,text,fen,f,vorher)=>{if(FAELLT.test(text||''))assert.ok(faellt(fen,f,vorher),`${id}: „${text}“ stimmt nicht (${fen})`)};
- for(const id of IDS){const f=K[id].seite;for(const b of Ku.bilder(K[id])){const n=bauern(new Chess(b.vor||b.fen),f);
+ for(const id of IDS){const c0=new Chess(K[id].fen),hat=['w','b'].filter(x=>bauern(c0,x)),f=hat.length==1?hat[0]:K[id].seite;for(const b of Ku.bilder(K[id])){const n=bauern(new Chess(b.vor||b.fen),f);
    if(b.zug&&b.text&&!b.frage)pruef(id,b.text,b.fen,f,bauern(new Chess(b.zug.before),f));if(!b.frage)continue;const Q=b.frage;
    for(const [s,x] of Object.entries(Q.w||{})){const [t,fo]=[].concat(x),c=new Chess(Q.fen);c.move(s);for(const z of (fo||'').split(/\s+/).filter(Boolean))c.move(z);pruef(id,t,c.fen(),f,n)}
    for(const [s,t] of Object.entries(Q.ok||{})){const c=new Chess(Q.fen);c.move(s);pruef(id,t,c.fen(),f,n)}}}
@@ -106,11 +107,13 @@ test('Paket B: „Bauer fällt“ nur, wo er nach der Folge wirklich fällt',()=
  assert.equal(faellt('8/8/4k3/2K1P3/8/8/8/8 w - - 0 1','w',1),false);assert.equal(faellt('4k3/4P3/3K4/8/8/8/8/8 w - - 0 1','w',1),true)});
 
 // ke-gegenB1: Jede Antwort mit eigenem Grund: kein Text doppelt, kein „Auch gut.“ als Baustein, ok und sonst mit Begründung,
-// das Wort Tablebase nur in quellen
+// das Wort Tablebase nur in quellen; ke-spruch1: keine Felder mit Strich
 test('Paket B: Textbausteine: keiner doppelt, ok und sonst mit Grund, Tablebase nur in quellen',()=>{
  for(const id of IDS){const A=[];for(const T of K[id].teile)for(const x of T.z){if(typeof x=='string')A.push(x);else if(Array.isArray(x))A.push(x[1]);
    else A.push(x.t,x.sonst,...Object.values(x.ok||{}),...Object.values(x.w||{}).map(w=>[].concat(w)[0]))}
   const L=A.filter(Boolean),d=L.filter((t,i)=>L.indexOf(t)!=i);assert.deepEqual(d,[],id+': doppelt');
   assert.ok(L.every(t=>!/^Auch gut\b/.test(t)),id+': „Auch gut“ als Baustein');
   for(const b of Ku.bilder(K[id]).filter(b=>b.frage))for(const t of [b.frage.sonst,...Object.values(b.frage.ok||{})])assert.ok(t.split(/\s+/).length>=8,`${id}: ohne Grund: ${t}`);
-  assert.deepEqual(Ku.texte(K[id]).filter(t=>/Tablebase/i.test(t)),[],id)}});
+  assert.deepEqual(Ku.texte(K[id]).filter(t=>/Tablebase/i.test(t)),[],id);
+  // ke-spruch1: nie zwei Felder mit Strich (e3–e4), sondern „von e3 nach e4“
+  assert.deepEqual(Ku.texte(K[id]).filter(t=>/[a-h][1-8]\s*[–—-]\s*[a-h][1-8]/.test(t)),[],id+': Felder mit Strich')}});

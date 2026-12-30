@@ -126,7 +126,7 @@
      "h": "Links vom Bauern ist kein Feld mehr.",
      "w": {
       "Kb5": [
-       "Zurück statt zur Seite. Der schwarze König kommt nach b7 heraus.",
+       "Zurück statt zur Seite. Der schwarze König kommt nach b7 heraus, und auch so bleibt es remis.",
        "Kb7"
       ]
      },
@@ -164,7 +164,7 @@
    "z": [
     "Steht dein König vor dem Bauern, tritt er zur Seite und macht ihm Platz.",
     "Den Bauern schiebst du erst, wenn dein König die Felder vor ihm bewacht. Zu früh, und es wird nur remis.",
-    "Am Rand gilt das nicht: Gegen den Randbauern hält der schwarze König in der Ecke remis."
+    "Mit dem Randbauern hilft das alles nicht: Der schwarze König hält in der Ecke remis."
    ]
   },
   {
