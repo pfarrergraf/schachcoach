@@ -4,7 +4,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const LISTE=['m-gabel','m-grundreihe','m-zugzwang','m-f7-f2','m-ueberlastung','m-abzug','m-bauernhebel','m-zwischenzug'];
+const LISTE=['m-gabel','m-grundreihe','m-zugzwang','m-f7-f2','m-ueberlastung','m-abzug','m-bauernhebel','m-zwischenzug','m-ablenkung'];
 const IDS=LISTE.filter(id=>fs.existsSync(new URL(`../kurse/${id}.json`,import.meta.url)));
 const buch=lies('book.json'),sprueche=lies('kurse/merksprueche.json'),plan=lies('kurse/plan/muster.json').muster,linien=lies('linien.json'),eroeff=lies('kurse/plan/eroeffnungen.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
@@ -251,3 +251,29 @@ test('m-zwischenzug: Paare König g8/e7 und Läufer d2/e3, nur Nf8 nach dem Scha
  // Bilanzen: Turmschlag vorher sofortiger Rückschlag, sonst klarer Gewinn; Caro: sofortiger Rückschlag höchstens leicht besser für Schwarz
  assert.ok(Ku.wertVon(w,te.fen)>600&&Ku.wertVon(w,ru.fen)<-50&&Ku.wertVon(w,ru.fen)>-200&&Ku.wertVon(w,r.fen())>300);
  assert.ok(Ku.wertVon(w,nach(cv.fen,['Nxd4+','Nxd4','Nxc5','Nxc5','Bxc5']).fen())<-300)});
+
+test('m-ablenkung: Paare Springer h6/e3 und Springer b8/e7, nur der Turm nimmt die Dame, ersticktes Matt auf f7, König oder Springer nimmt im Gegenbeispiel, Verteidiger schlägt h6',{skip:!K['m-ablenkung']},()=>{
+ const k=K['m-ablenkung'],w=W['m-ablenkung'],N=x=>k.gehtNicht.find(S=>S.fehlt==x),nach=(f,L)=>{const c=new Chess(f);for(const m of L)c.move(m);return c};
+ // jede geht-Stellung: nach dem Damenschach nur der Turmschlag, dann Matt auf f7; der Springer sofort nach f7 scheitert am Turm
+ for(const S of k.geht){assert.equal(S.m,'Qg8+');assert.deepEqual(nach(S.fen,['Qg8+']).moves(),['Rxg8']);assert.ok(nach(S.fen,['Qg8+','Rxg8','Nf7#']).isCheckmate());
+  assert.ok(nach(S.fen,['Nf7+']).moves().includes('Rxf7'))}
+ const it=k.geht[0],ze=N('zwang'),er=N('ersatz');
+ // zwang: nur der weiße Springer steht anders; von e3 deckt er g8 nicht und erreicht f7 nicht
+ assert.deepEqual(unterschied(it.fen,ze.fen),['e3','h6']);assert.ok(nach(ze.fen,['Qg8+']).moves().includes('Kxg8'));
+ assert.ok(!new Chess(ze.fen).moves({verbose:true}).some(m=>m.from=='e3'&&m.to=='f7'));
+ // ersatz: nur ein schwarzer Springer steht anders; er nimmt die Dame, der Turm bleibt auf f8 und f7 bleibt gedeckt
+ assert.deepEqual(unterschied(it.fen,er.fen),['b8','e7']);const e=nach(er.fen,['Qg8+','Nxg8']);assert.equal(brett(e.fen()).f8,'br');
+ e.move('Nf7+');assert.ok(!e.isCheckmate()&&e.moves().includes('Rxf7'));
+ // Zeichen nach kurs-pruef: Springer e3 verschenkt den Ausgleich (??), mit Springer e7 war Weiß schon klar schlechter (?)
+ const zug=T=>T.z.filter(Array.isArray)[0][0];assert.equal(zug(k.teile.find(T=>T.fen==ze.fen)),'Qg8+??');assert.equal(zug(k.teile.find(T=>T.fen==er.fen)),'Qg8+?');
+ assert.ok(Ku.wertVon(w,ze.fen)>-100&&Ku.wertVon(w,nach(ze.fen,['Qg8+','Kxg8']).fen())<-500);
+ assert.ok(Ku.wertVon(w,er.fen)<-300&&Ku.wertVon(w,nach(er.fen,['Qg8+','Nxg8']).fen())<Ku.wertVon(w,er.fen)-300);
+ // Fragen: Italienisch und Caro-Kann, verlockender Fehler der Springer sofort nach f7
+ const F=Ku.bilder(k).filter(b=>b.frage).map(b=>b.frage);assert.equal(F.length,2);assert.ok(F.every(f=>f.m=='Qg8+'&&Array.isArray(f.w['Nf7+'])));
+ assert.equal(F[0].w['Nf7+'][1],'Rxf7 Qxf7');nach(it.fen,['Nf7+','Rxf7','Qxf7']);nach(k.geht[2].fen,['Nf7+',...F[1].w['Nf7+'][1].split(' ')]);
+ assert.ok(nach(it.fen,['Qxc4']).moves().includes('gxh6'));
+ // Verteidiger: eine Stelle vor dem Läuferzug nach d3 schlägt Schwarz den Springer h6, danach kein Matt mehr und Schwarz klar besser
+ const V=k.teile.find(T=>T.art=='abweichung'),cv=k.geht[2],v=new Chess();for(const m of cv.s.split(' ').slice(0,-1))v.move(m);assert.equal(v.fen(),V.fen);
+ assert.equal(V.z[0][0],'gxh6');const g=nach(V.fen,['gxh6']);assert.ok(!brett(g.fen()).h6?.startsWith('w'));assert.ok(Ku.wertVon(w,g.fen())<-300);
+ assert.ok(/stärkere/.test(V.z[0][1]),'ehrlich: Stockfish findet Stärkeres');
+ assert.equal(k.geht[1].aus,'London-System mit Springer f6 und d5')});

@@ -1,0 +1,296 @@
+{
+ "v": 1,
+ "id": "m-ablenkung",
+ "art": "muster",
+ "rang": 5,
+ "stufe": 1600,
+ "titel": "Die Ablenkung",
+ "kurz": "Den Wächter weglocken: ein Angebot, das nur er annehmen kann, und danach ist sein Feld frei",
+ "seite": "w",
+ "gruppe": "Verteidiger",
+ "merksatz": "m-ablenkung",
+ "quellen": [
+  {
+   "k": "sf",
+   "art": "engine",
+   "text": "Stockfish (Entwicklungsstand Dezember 2026): Rechnungen der Musterliste (Tiefe 26, drei Varianten) und Werte in m-ablenkung.wert.json; Nachprüfung mit Tiefe 22: eine Stelle vor dem Damenopfer stand Schwarz in allen drei Stellungen klar besser (Caro-Kann: Schlag auf h6 gut acht Bauern, stärker der Bauernzug nach f5)"
+  }
+ ],
+ "zeichen": [
+  "Ein einziger Stein bewacht ein Feld, auf dem du matt setzen oder viel gewinnen könntest.",
+  "Du kannst ihm etwas anbieten, das er nehmen muss, am besten mit Schach.",
+  "Kein anderer Stein kann das Angebot an seiner Stelle annehmen."
+ ],
+ "bedingungen": [
+  {
+   "k": "zwang",
+   "text": "Der nächste Zug steht bereit: Nach der Annahme muss dein Folgezug sofort möglich sein und gewinnen. Sonst hast du nur etwas verschenkt.",
+   "f": "e3 g8 f7"
+  },
+  {
+   "k": "ersatz",
+   "text": "Nur der Wächter kann annehmen: Kann ein anderer Stein dein Angebot schlagen, bleibt der Wächter auf seinem Posten.",
+   "f": "e7 g8 f8"
+  }
+ ],
+ "in": [
+  "e-italienisch",
+  "e-london",
+  "e-schottisch",
+  "e-caro-vorstoss"
+ ],
+ "geht": [
+  {
+   "fen": "rnbq1r1k/ppp3pp/3pQp1N/2b1p3/2n1P3/2NP4/PPP2PPP/R1B2RK1 w - - 2 13",
+   "s": "e4 e5 Nf3 Nc6 Bc4 Bc5 d3 Nf6 O-O O-O Nc3 d6 Nh4 Nd7 Nf5 Kh8 Nh6 f6 Qh5 Nb6 Qf7 Nxc4 Qe6 Nb8",
+   "aus": "e-italienisch",
+   "m": "Qg8+",
+   "folge": [
+    "Rxg8",
+    "Nf7#"
+   ],
+   "warum": "Der Turm auf f8 bewacht f7. Die Dame bietet sich mit Schach auf g8 an, und nur der Turm kann sie schlagen. Dann setzt der Springer auf f7 matt."
+  },
+  {
+   "fen": "r1bq1r1k/2pnb1pp/p3Qp1N/1p1p4/3P1B2/3nP3/PPPN1PPP/R4RK1 w - - 0 14",
+   "s": "d4 Nf6 Bf4 d5 e3 e6 Nf3 Be7 Bd3 O-O O-O Nc6 Nbd2 a6 Nh4 Nd7 Nf5 Kh8 Nh6 f6 Qh5 Nb4 Qf7 Nxd3 Qxe6 b5",
+   "aus": "London-System mit Springer f6 und d5",
+   "m": "Qg8+",
+   "folge": [
+    "Rxg8",
+    "Nf7#"
+   ],
+   "warum": "Wieder bewacht allein der Turm auf f8 das Feld f7. Nach dem Damenschach auf g8 muss er schlagen, und der Springer setzt auf f7 matt."
+  },
+  {
+   "fen": "r2q1r1k/pp2b1pp/n1p1Qp1N/3pP3/2nP4/P1NbB2P/1PP2PP1/R4RK1 w - - 1 16",
+   "s": "e4 c6 d4 d5 e5 Bf5 Nf3 e6 Bc4 Na6 O-O Nf6 Nc3 Be7 Be3 O-O Nh4 Bg6 Nf5 Nd7 Nh6+ Kh8 h3 f6 Qg4 Nb6 Qxe6 Nxc4 a3 Bd3",
+   "aus": "e-caro-vorstoss",
+   "m": "Qg8+",
+   "folge": [
+    "Rxg8",
+    "Nf7#"
+   ],
+   "warum": "Statt den Läufer auf d3 zu schlagen, bietet sich die Dame auf g8 an. Der Turm muss nehmen und gibt f7 frei, dort setzt der Springer matt."
+  }
+ ],
+ "gehtNicht": [
+  {
+   "fen": "rnbq1r1k/ppp3pp/3pQp2/2b1p3/2n1P3/2NPN3/PPP2PPP/R1B2RK1 w - - 2 13",
+   "s": "e4 e5 Nf3 Nc6 Bc4 Bc5 d3 Nf6 O-O O-O Nc3 d6 Nh4 Nd7 Nf5 Kh8 Ne3 f6 Qh5 Nb6 Qf7 Nxc4 Qe6 Nb8",
+   "aus": "e-italienisch",
+   "m": "Qg8+",
+   "folge": [
+    "Kxg8"
+   ],
+   "warum": "Hier wartet der weiße Springer auf e3 statt auf h6. Er deckt g8 nicht und erreicht f7 nicht. Also nimmt der König die Dame, und es folgt nichts.",
+   "fehlt": "zwang",
+   "besser": "Qxc4"
+  },
+  {
+   "fen": "r1bq1r1k/ppp1n1pp/3pQp1N/2b1p3/2n1P3/2NP4/PPP2PPP/R1B2RK1 w - - 2 13",
+   "s": "e4 e5 Nf3 Nc6 Bc4 Bc5 d3 Nf6 O-O O-O Nc3 d6 Nh4 Nd7 Nf5 Kh8 Nh6 f6 Qh5 Nb6 Qf7 Nxc4 Qe6 Ne7",
+   "aus": "e-italienisch",
+   "m": "Qg8+",
+   "folge": [
+    "Nxg8"
+   ],
+   "warum": "Ein schwarzer Springer steht auf e7 statt auf b8. Er nimmt die Dame, und der Turm bleibt auf f8 und bewacht f7 weiter.",
+   "fehlt": "ersatz",
+   "besser": "Nf7+"
+  }
+ ],
+ "teile": [
+  {
+   "k": "Der Wächter auf f8",
+   "fen": "rnbq1r1k/ppp3pp/3pQp1N/2b1p3/2n1P3/2NP4/PPP2PPP/R1B2RK1 w - - 2 13",
+   "z": [
+    "Eine Ablenkung lockt einen Verteidiger von seinem Posten: Du bietest ihm etwas an, das er nehmen muss, und das Feld, das er bewacht hat, wird frei.",
+    "Italienisch, dreizehnter Zug. Du hast einen Läufer weniger, und der Läufer auf c8 greift deine Dame an.",
+    {
+     "q": "Dein Springer auf h6 möchte nach f7, doch dort wacht der Turm auf f8. Wie lockst du ihn weg?",
+     "m": "Qg8+",
+     "t": "Die Dame geht mit Schach nach g8. Der König darf sie nicht nehmen, denn dein Springer deckt g8. Also muss der Turm schlagen, und f7 wird frei.",
+     "h": "Welches Feld neben dem schwarzen König deckt dein Springer?",
+     "w": {
+      "Nf7+": [
+       "Der Springer gibt sofort Schach, doch der Turm auf f8 nimmt ihn. Nach dem Rückschlag der Dame fehlt dir weiter eine Figur.",
+       "Rxf7 Qxf7"
+      ],
+      "Qxc4": [
+       "Die Dame bringt sich in Sicherheit und nimmt den Springer. Doch nun schlägt der Bauer auf g7 deinen Springer auf h6.",
+       "gxh6"
+      ]
+     },
+     "sonst": "So geht die Gelegenheit vorbei. Allein der Turm auf f8 bewacht f7, und ein Schach auf g8 lockt ihn weg.",
+     "hk": "E",
+     "karte": true,
+     "a": "e6g8",
+     "f": "f8 f7"
+    },
+    [
+     "Rxg8",
+     "Der Turm schlägt die Dame und verlässt damit f7.",
+     {
+      "h": "E",
+      "a": "f8g8"
+     }
+    ],
+    [
+     "Nf7#",
+     "Dein Springer springt nach f7 und setzt matt. Auf g8 steht der eigene Turm, auf g7 und h7 stehen die eigenen Bauern.",
+     {
+      "h": "E",
+      "a": "h6f7",
+      "f": "h8"
+     }
+    ],
+    "Ohne das Opfer stehst du laut Stockfish klar schlechter, mit ihm setzt du in zwei Zügen matt. Weil der König zwischen seinen eigenen Steinen eingesperrt ist, heißt so ein Schluss ersticktes Matt. Eine Ablenkung braucht dieses Bild nicht, doch hier siehst du sie besonders deutlich."
+   ]
+  },
+  {
+   "k": "Ein Springer Unterschied",
+   "fen": "rnbq1r1k/ppp3pp/3pQp2/2b1p3/2n1P3/2NPN3/PPP2PPP/R1B2RK1 w - - 2 13",
+   "z": [
+    "Diesmal wartet dein Springer auf e3 statt auf h6, sonst ist alles gleich. Lockt das Schach auf g8 den Turm auch hier weg?",
+    [
+     "Qg8+??",
+     "Wie eben geht die Dame mit Schach nach g8.",
+     {
+      "h": "E",
+      "a": "e6g8"
+     }
+    ],
+    [
+     "Kxg8",
+     "Doch jetzt schlägt der König selbst. Kein Springer deckt g8, und von e3 aus erreicht deiner f7 ohnehin nicht.",
+     {
+      "h": "E",
+      "a": "h8g8r",
+      "f": "e3 f7"
+     }
+    ],
+    "Vorher stand Weiß laut Stockfish nur leicht schlechter, nun fehlt dir die Dame. Besser schlägt deine Dame den Springer auf c4. Weglocken lohnt sich nur, wenn der nächste Zug schon bereitsteht."
+   ]
+  },
+  {
+   "k": "Ein zweiter Verteidiger",
+   "fen": "r1bq1r1k/ppp1n1pp/3pQp1N/2b1p3/2n1P3/2NP4/PPP2PPP/R1B2RK1 w - - 2 13",
+   "z": [
+    "Zurück zur Stellung vom Anfang, nur ein schwarzer Springer steht auf e7 statt auf b8. Muss auch hier der Turm die Dame schlagen?",
+    [
+     "Qg8+?",
+     "Die Dame bietet sich wieder auf g8 an.",
+     {
+      "h": "E",
+      "a": "e6g8"
+     }
+    ],
+    [
+     "Nxg8",
+     "Diesmal nimmt der Springer von e7. Der Turm bleibt auf f8 und bewacht f7 weiter.",
+     {
+      "h": "E",
+      "a": "e7g8r",
+      "f": "f8 f7"
+     }
+    ],
+    "Schon vorher stand Weiß laut Stockfish klar schlechter, nun fehlt auch noch die Dame. Besser gibt dein Springer auf f7 Schach: Nimmt der Turm, schlägt deine Dame ihn. Ein Angebot lenkt nur ab, wenn allein der Wächter es annehmen kann."
+   ]
+  },
+  {
+   "k": "Erst das Matt, dann der Läufer",
+   "fen": "r2q1r1k/pp2b1pp/n1p1Qp1N/3pP3/2nP4/P1NbB2P/1PP2PP1/R4RK1 w - - 1 16",
+   "z": [
+    "Caro-Kann, Vorstoßvariante, sechzehnter Zug. Schwarz hat deinen Läufer geschlagen, sein eigener Läufer ist eben nach d3 gezogen.",
+    {
+     "q": "Dein Bauer auf c2 kann den Läufer zurückschlagen. Gibt es vorher etwas Stärkeres?",
+     "m": "Qg8+",
+     "t": "Wieder die Dame auf g8, mit Schach. Nur der Turm kann sie nehmen, dann setzt dein Springer auf f7 matt.",
+     "h": "Wer bewacht f7, und wer darf auf g8 schlagen?",
+     "w": {
+      "Nf7+": [
+       "Der Springer gibt sofort Schach, doch der Turm auf f8 nimmt ihn. Laut Stockfish bleibst du danach eine Figur hinten.",
+       "Rxf7 cxd3 Nxe3 fxe3"
+      ]
+     },
+     "sonst": "Damit lässt du ein Matt in zwei Zügen liegen. Schau, wer f7 bewacht und wohin du ihn locken kannst.",
+     "hk": "E",
+     "karte": true,
+     "a": "e6g8",
+     "f": "f8 f7"
+    },
+    [
+     "Rxg8",
+     "Der Turm muss schlagen.",
+     {
+      "h": "E",
+      "a": "f8g8"
+     }
+    ],
+    [
+     "Nf7#",
+     "Und dein Springer setzt auf f7 matt.",
+     {
+      "h": "E",
+      "a": "h6f7"
+     }
+    ],
+    "Den Läufer auf d3 zurückzuholen war laut Stockfish auch gut für dich, doch das Matt beendet die Partie sofort."
+   ]
+  },
+  {
+   "k": "Was Schwarz vorher tut",
+   "art": "abweichung",
+   "fen": "r2q1r1k/pp2b1pp/n1p1QpbN/3pP3/2nP4/P1N1B2P/1PP2PP1/R4RK1 b - - 0 15",
+   "z": [
+    [
+     "gxh6",
+     "Schwarz schlägt deinen Springer auf h6, der schon seit Zügen dort steht. Ohne ihn gibt es kein Matt auf f7. Stockfish findet noch stärkere Züge, doch dies ist der einfachste Schutz: den Stein schlagen, der matt setzen soll.",
+     {
+      "h": "E",
+      "a": "g7h6",
+      "f": "f7"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Die Prüfliste",
+   "fen": "rnbq1r1k/ppp3pp/3pQp1N/2b1p3/2n1P3/2NP4/PPP2PPP/R1B2RK1 w - - 2 13",
+   "z": [
+    "Bevor du etwas opferst, um einen Verteidiger wegzulocken, prüfst du drei Dinge.",
+    [
+     "",
+     "Erstens: Wer bewacht das Feld, auf das du willst? Hier ist es allein der Turm auf f8.",
+     {
+      "a": "f8f7",
+      "f": "f7"
+     }
+    ],
+    [
+     "",
+     "Zweitens: Muss er dein Angebot annehmen, und kann es kein anderer Stein? Die Dame kommt mit Schach, und nur der Turm darf sie schlagen.",
+     {
+      "a": "e6g8",
+      "f": "g8"
+     }
+    ],
+    [
+     "",
+     "Drittens: Steht der nächste Zug bereit? Ist der Turm weg, springt dein Springer sofort nach f7.",
+     {
+      "a": "h6f7"
+     }
+    ],
+    "Lautet eine Antwort Nein, behalte das Angebot für dich. Und schau auf deine eigenen Wächter: Wo nur ein Stein ein wichtiges Feld deckt, kann auch der Gegner ihn weglocken."
+   ]
+  }
+ ],
+ "ueben": [],
+ "kurzfassung": [
+  1,
+  2,
+  6
+ ]
+}
