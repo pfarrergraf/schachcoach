@@ -146,6 +146,20 @@ test('KN.6 Matt statt Patt: Dame gibt Schach statt den letzten Fluchtweg zu sper
  assert.deepEqual(f.widerlegung,[]);assert.equal(f.ende,'patt');
 });
 
+test('KN.6 Letzten Turm mit Schach schlagen statt die eigene Dame verlieren',()=>{
+ const e=liste.find(e=>e.id==='n-dame-schlaegt-turm');
+ assert.deepEqual(e.plan,['Qxd8+']);
+ const c=new Chess(e.fen),zug=c.move(e.folge[0]);
+ assert.equal(zug.captured,'r');assert.ok(c.isCheck());
+ assert.equal(c.board().flat().filter(p=>p?.color==='b'&&p.type==='r').length,0);
+ const f=e.fehler.find(f=>f.m==='Kb1');assert.ok(f);
+ assert.equal(f.fen,e.fen);assert.equal(f.tb,'loss');
+ assert.deepEqual(f.widerlegung,['Rxd1+']);
+ const a=new Chess(f.fen);a.move(f.m);
+ assert.equal(a.move(f.widerlegung[0]).captured,'q');
+ assert.equal(a.get('d1').color,'b');assert.ok(a.isCheck());
+});
+
 test('KN.6 Damenspieß: erst Schach geben, dann die Dame gewinnen',()=>{
  const e=liste.find(e=>e.id==='n-dame-spiess');
  assert.deepEqual(e.plan,['Qb2+','Qxh8']);

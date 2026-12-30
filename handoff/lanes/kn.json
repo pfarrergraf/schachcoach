@@ -1,6 +1,6 @@
 {
   "lane": "kn",
-  "ready": "68829621829147e7b6f8d3a046be9ad4cfc622eb",
+  "ready": null,
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -24,10 +24,13 @@
     "Gate Rang 32: beide KN-Testdateien unter node --test grün; node tools/check.mjs grün (144 Lektionen, 3 vorhandene Hinweise); voller Lauf 175/191 Testdateien grün, dieselben 16 fremden roten Testdateien wie zuvor. Keine erneute Untersuchung fremder Fehler. Logs /tmp/kn-32-own-tests.log, /tmp/kn-32-gate-tests.log, /tmp/kn-32-gate-check.log. Runner fährt volles Gate außerhalb der Sandbox.",
     "KAI: Rang 33 und 34 haben auf den belegten direkten Umwandlungswegen keine motivbezogene Fehlzugfrage; keine Unterverwandlungsfrage erzwungen. Für Nebenwege mit herannahendem König fehlen Belege nach Kb1 Kg6 (33): 8/8/3PP1k1/8/8/8/8/1K6 w - - 0 1; nach Ka2 Kc5 (34): 8/8/8/1Pk2P2/8/8/K7/8 w - - 0 1. Beide in /tmp/kn-fehlt-2.txt angehängt. Danach sofort belegten Rang 36 abgeschlossen.",
     "ka/kb: Rang 36 n-matt-statt-patt vollständig: Qd8# setzt sofort matt; Qd6 ist sofort Patt (keine Folgezüge als Widerlegung). 28 Belege samt auch/baum in /tmp/schachcoach-kurse/tb/serie/n-matt-statt-patt.fdfb6984.json. Zwei Offline-Läufe bytegleich, 0 Netzabfragen. Plan-Datei 202588 Bytes.",
-    "Gate Rang 36: beide KN-Testdateien unter node --test grün; Tablebase direkt 92 bestanden, 3 bestehende Skips; node tools/check.mjs grün (144 Lektionen, 3 vorhandene Hinweise). Volle Suite 175/191 Testdateien grün, 16 fremde rote Dateien, keine KN-Fehler. Keine fremden Tests geändert. Logs /tmp/kn-36-own-tests.log, /tmp/kn-36-own-tb-direct.log, /tmp/kn-36-gate-tests.log, /tmp/kn-36-gate-check.log. Runner fährt volles Gate außerhalb der Sandbox vor Merge."
+    "Gate Rang 36: beide KN-Testdateien unter node --test grün; Tablebase direkt 92 bestanden, 3 bestehende Skips; node tools/check.mjs grün (144 Lektionen, 3 vorhandene Hinweise). Volle Suite 175/191 Testdateien grün, 16 fremde rote Dateien, keine KN-Fehler. Keine fremden Tests geändert. Logs /tmp/kn-36-own-tests.log, /tmp/kn-36-own-tb-direct.log, /tmp/kn-36-gate-tests.log, /tmp/kn-36-gate-check.log. Runner fährt volles Gate außerhalb der Sandbox vor Merge.",
+    "KAI: Rang 37 zurückgestellt: Rxa4 sofort ist vollständig bis Matt belegt, hat aber nur allgemeine Turmmatt-Fehler. Für eine zum Freibauern passende Nebenwegfrage fehlen nach Rb1 a3 und Rb1 a3 Rb2 [a2] drei FENs (an /tmp/kn-fehlt-2.txt angehängt). Rang 39 fehlt nach Ra5+ Kd6 die Stellung 8/8/3k4/R7/8/8/8/1R2K3 w - - 0 1 (ebenfalls angehängt). Ohne Netz sofort Rang 40 abgeschlossen.",
+    "ka/kb: Rang 40 n-dame-schlaegt-turm vollständig: Qxd8+ gewinnt den letzten Turm, insgesamt 19 Halbzüge bis Qf1#. Kb1 verliert nach Rxd1+ die Dame (Tablebase loss). 270 Stellungsbelege samt auch/baum unter /tmp/schachcoach-kurse/tb/serie/n-dame-schlaegt-turm.37b72534.json. Zwei Offline-Läufe bytegleich, 0 Netzabfragen. Plan-Datei 203460 Bytes; Größenentscheidung weiter beim Integrator.",
+    "Gate Rang 40: beide KN-Testdateien unter node --test grün; direkt 95 Tablebase-Tests bestanden, 3 bestehende Skips. node tools/check.mjs grün (144 Lektionen, 3 vorhandene Hinweise). Volle Suite 175/191 Testdateien grün, exakt dieselben 16 fremden roten Testdateien wie im Rang-36-Lauf; keine neuen Fehler, kein KN-Fehler. Logs /tmp/kn-40-own-tests.log, /tmp/kn-40-own-tb-direct.log, /tmp/kn-40-gate-tests.log, /tmp/kn-40-gate-check.log. Runner fährt volles Gate außerhalb der Sandbox vor dem Merge."
   ],
   "questions": [],
-  "next": "KN.6 Rang 37 als nächste einzelne Scheibe offline erzeugen; danach weiter nach Rang. Rang 30/31 und 33/34 nur nach bestätigter Ergänzung der Lehrplan-/Nebenweg-FENs in /tmp/kn-fehlt-2.txt erneut versuchen. Rohcache /home/benjamin_graf/.local/share/schachcoach/kurse/tb/roh ausdrücklich setzen. Bei fehlenden Belegen FEN anhängen und sofort nächsten belegten Rang nehmen. Keine Live-Abfragen bei gesperrtem Netz. Paket 5 und Größenentscheidung zu Rang 25 bleiben zurückgestellt.",
+  "next": "KN.6 Rang 41 als nächste einzelne Scheibe offline erzeugen; danach weiter nach Rang. Rang 37 und 39 brauchen zusätzliche Lehrplan-/Nebenweg-Belege in /tmp/kn-fehlt-2.txt; Rang 38 (n-durchbruch) hat bereits Engine-Belege, keinen Tablebase-Lauf erzwingen. Rang 30/31 und 33/34 bleiben bis zur Ergänzung zurückgestellt. Rohcache /home/benjamin_graf/.local/share/schachcoach/kurse/tb/roh ausdrücklich setzen; fehlende FENs anhängen und sofort nächsten belegten Rang nehmen. Keine Live-Abfragen bei gesperrtem Netz. Paket 5 und Größenentscheidung zu Rang 25 bleiben zurückgestellt.",
   "round": {
     "turns": 1,
     "minutes": 12,
