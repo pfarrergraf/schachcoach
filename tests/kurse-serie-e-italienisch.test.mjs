@@ -10,8 +10,8 @@ const anteil=(r,z)=>r?.[1]?.find(x=>x[0]==z)?.[1]??0;
 
 test('e-italienisch: Prüfung mit Werten und Buch ohne Fehler, nur die erwarteten Hinweise',()=>{
  assert.deepEqual(Ku.pruefe(K,{wert:W,buch}),[]);
- // Merkspruch schreibt der Integrator; den Verweis auf m-f7-f2 bekommt der Kurs erst, wenn der Musterkurs auf main liegt (kb-ital1)
- assert.deepEqual(Ku.hinweise(K,{sprueche:lies('kurse/merksprueche.json'),stufen:S}).filter(h=>!/^(Merkspruch e-italienisch fehlt|kein Verweis auf ein Muster)/.test(h)),[]);
+ // Merkspruch schreibt der Integrator; zwei Abzweigungen ab Zug 8 haben keine Zahl (ka-ital7, siehe quellen); den Verweis auf m-f7-f2 bekommt der Kurs erst, wenn der Musterkurs auf main liegt (kb-ital1)
+ assert.deepEqual(Ku.hinweise(K,{sprueche:lies('kurse/merksprueche.json'),stufen:S}).filter(h=>!/^(Merkspruch e-italienisch fehlt|kein Verweis auf ein Muster|Falle „Der Springer nach f4“ ohne haeufig|Falle „Der Springer verlässt f3“ ohne haeufig)/.test(h)),[]);
  assert.equal(K.stand,'entwurf');assert.equal(K.seite,'w');assert.ok(!JSON.stringify(K).includes('m-f7-f2'))});
 
 test('e-italienisch: Hauptfilm ist die Hauptfolge von ke bis Zug 30, mit ihrer Herkunft',()=>{
@@ -141,7 +141,9 @@ test('e-italienisch: Abzweigungen ab Zug 6 (ka-ital7), Fehler beider Seiten mit 
   'Der Springer am Rand':{fuer:'w',fehler:'Na5',strafe:['b4','Nxc4','bxc5','Na5','Nxe5'],wv:20,cp:120},
   'Der Läufer weicht nach b3':{fuer:'b',fehler:'Bb3',strafe:['dxe4','dxe4','Qxd1','Bxd1','Nxe4'],wv:20,cp:-120},
   'Zu früh nach d5':{fuer:'w',fehler:'d5',strafe:['exd5','Nxd5','Qb3','Be6','Qxb7'],wv:20,cp:200},
-  'Der Bauer rückt nach b5':{fuer:'b',fehler:'b5',strafe:['Na5','Bb3','d5','exd5','Nxb3','axb3','Nxd5'],wv:20,cp:-120}};
+  'Der Bauer rückt nach b5':{fuer:'b',fehler:'b5',strafe:['Na5','Bb3','d5','exd5','Nxb3','axb3','Nxd5'],wv:20,cp:-120},
+  'Der Springer nach f4':{fuer:'w',fehler:'Nf4',strafe:['Nxe5','Nxe5','Rxe5','Bd6','Bxf4'],wv:20,cp:100,ohneZahl:true},
+  'Der Springer verlässt f3':{fuer:'b',fehler:'Nxe5',strafe:['Nxe5','Bxd5','Bg4','Qb3','Nxd3'],wv:20,cp:-300,ohneZahl:true}};
  assert.deepEqual(Ab.map(T=>T.k),Object.keys(soll));
  const i=K.teile.findIndex(T=>T.k=='Was du mitnimmst');assert.equal(i,K.teile.length-1);
  for(const T of Ab){const o=soll[T.k],wo=T.k;assert.equal(T.fuer,o.fuer,wo);assert.equal(T.gesund,true,wo);assert.ok(T.stufe>K.stufe,wo);
@@ -149,8 +151,10 @@ test('e-italienisch: Abzweigungen ab Zug 6 (ka-ital7), Fehler beider Seiten mit 
   // Zug 6 oder später
   const c=new Chess(fz.fen);assert.ok(c.moveNumber()>=6,wo);
   // Zahl aus human.json: n = Partien der Stellung, anteil = Anteil des Fehlzugs
-  const h=H[Ku.epd(fz.fen)];assert.ok(h,wo);assert.equal(T.haeufig.n,h[0],wo);assert.equal(T.haeufig.stufe,'1400');
-  assert.equal(Math.round(T.haeufig.anteil*1000),Math.round(h[1].find(x=>x[0]==o.fehler)[1]*1000),wo);
+  // ohne Zahl nur, wenn human.json den Fehlzug wirklich nicht führt (Stellung fehlt oder Zug unter der Schwelle); quellen nennt den Teil
+  const h=H[Ku.epd(fz.fen)];if(o.ohneZahl){assert.equal(T.haeufig,undefined,wo);assert.ok(!h?.[1].some(x=>x[0]==o.fehler),wo);assert.ok(K.quellen.some(q=>q.text.includes(`„${T.k}“`)),wo)}
+  else{assert.ok(h,wo);assert.equal(T.haeufig.n,h[0],wo);assert.equal(T.haeufig.stufe,'1400');
+  assert.equal(Math.round(T.haeufig.anteil*1000),Math.round(h[1].find(x=>x[0]==o.fehler)[1]*1000),wo)}
   // vor dem Fehler fast ausgeglichen, nach der Strafe deutlich: Werte aus der wert-Datei (Sicht Weiß)
   const ws=e=>{const w=W.k[e];assert.ok(w,e);return w.cp};
   assert.ok(Math.abs(ws(Ku.epd(fz.fen)))<=60,wo);
@@ -199,5 +203,19 @@ test('e-italienisch: Abzweigungen ab Zug 6 (ka-ital7), Fehler beider Seiten mit 
  const r2=K.teile[ti('Der Bauer rückt nach b5')+1];assert.equal(r2.k,'Erst der Bauer nach a4');assert.equal(r2.tiefer,true);assert.ok(!r2.art);
  const qa=fragen.find(b=>b.teil==ti('Erst der Bauer nach a4'));assert.equal(qa.frage.m,'a4');assert.ok(qa.frage.karte);
  assert.equal(Ku.epd(qa.fen),Ku.epd(w2.zug.before));assert.equal([].concat(qa.frage.w.b5)[1],'Na5 Bb3 d5 exd5 Nxb3 axb3 Nxd5');
+ // Springer nach f4: vorher greifen Springer f3 und Turm e1 den Bauern e5 an, nur der Springer c6 deckt ihn; nach 10.Txe5 steht der Springer f4 ohne Schutz vor dem Läufer c1
+ const s5=P.find(x=>x.teil==ti('Der Springer nach f4')&&x.zug?.san=='Nf4'),v6=new Chess(s5.zug.after);
+ assert.deepEqual(v6.attackers('e5','w').sort(),['e1','f3']);assert.deepEqual(v6.attackers('e5','b'),['c6']);assert.deepEqual(v6.attackers('f4','b'),['e5']);
+ const r5=P.find(x=>x.teil==ti('Der Springer nach f4')&&x.zug?.san=='Rxe5'),v7=new Chess(r5.fen);assert.deepEqual(v7.attackers('f4','b'),[]);assert.ok(v7.attackers('f4','w').includes('c1'));
+ const q5=fragen.find(b=>b.teil==ti('Der Springer nach f4'));assert.equal(q5.frage.m,'Nxe5');assert.ok(q5.frage.karte&&q5.frage.ok.Bxf4&&q5.frage.ok.d4);assert.equal([].concat(q5.frage.w.g3)[1],'Nh3+ Kf1 Nxf2');
+ const e7=new Chess(P.filter(x=>x.teil==ti('Der Springer nach f4')).at(-1).fen),bau7=f=>e7.board().flat().filter(x=>x&&x.color==f&&x.type=='p').length;
+ assert.equal(wert(e7,'w')-wert(e7,'b'),1);assert.equal(bau7('w')-bau7('b'),1);assert.ok(!/q/i.test(e7.fen().split(' ')[0]));
+ // Springer verlässt f3: vorher versperrt er den Weg von g4 zur Dame d1; nach 9.Lxd5 greift der Läufer g4 die Dame an; am Ende Turm gegen Springer
+ const w4=P.find(x=>x.teil==ti('Der Springer verlässt f3')&&x.zug?.san=='Nxe5'),v8=new Chess(w4.zug.before);
+ assert.equal(v8.get('f3')?.type+v8.get('f3')?.color,'nw');assert.equal(v8.get('d1')?.type,'q');assert.equal(v8.get('e2'),undefined);assert.equal(v8.get('d7'),undefined);assert.equal(v8.get('c8')?.type,'b');
+ assert.ok(!fragen.some(b=>b.teil==ti('Der Springer verlässt f3')));
+ const g4=P.find(x=>x.teil==ti('Der Springer verlässt f3')&&x.zug?.san=='Bg4'),v9=new Chess(g4.fen);assert.ok(v9.attackers('d1','b').includes('g4'));
+ const e8=new Chess(P.filter(x=>x.teil==ti('Der Springer verlässt f3')).at(-1).fen),fig8=(f,t)=>e8.board().flat().filter(x=>x&&x.color==f&&x.type==t).length;
+ assert.equal(wert(e8,'b')-wert(e8,'w'),2);assert.equal(fig8('b','r')-fig8('w','r'),1);assert.equal(fig8('w','n')-fig8('b','n'),1);
  // keine zwei Karten mit gleicher Stellung und gleichem Zug
  const ids=Ku.karten(K).map(c=>c.id);assert.equal(new Set(ids).size,ids.length)});

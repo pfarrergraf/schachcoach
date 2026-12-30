@@ -13,7 +13,7 @@
  "quellen": [
   {"k":"buch","art":"buch","text":"Eröffnungslinien der App (linien.json, Linien ital-h, ital-v1, ital-v2 und ital-v3), zusammengestellt in kurse/plan/eroeffnungen.json"},
   {"k":"caruana-carlsen","art":"partie","text":"Fabiano Caruana gegen Magnus Carlsen, Champions Chess Tour Finals 2023 in Toronto, Schnellschach; gleiche Züge bis 4...Lc5, danach 5.Lg5","weiss":"Fabiano Caruana","schwarz":"Magnus Carlsen","ort":"Toronto","jahr":2023,"ergebnis":"1-0","url":"https://explorer.lichess.ovh/masters/pgn/O9l9DaGM","zuege":"e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 Bg5 h6 Bh4 Be7 Bg3 d6 a4 O-O a5 Be6 Bxe6 fxe6 c3 b5 Qb3 Qd7 O-O a6 Nbd2 Nh5 Rfd1 g5 h3 Nf4 Bxf4 Rxf4 d4 Raf8 d5 Nd8 Nf1 h5 Ne3 g4 hxg4 hxg4 Nh2 Rxf2 Nexg4 R2f4 c4 bxc4 Qg3 Kh7 Qh3+ Kg8 Ra3 Bg5 Rg3 Qg7 Nf3 Rxf3 gxf3 Kf7 Nf2 Ke7 Rc1 Rh8 Qg4 Nf7 Rxc4 Kd8 dxe6"},
-  {"k":"stufen","art":"statistik","text":"Lichess-Partien nach Stufen (kurse/stufen.json). Datenlücken: Die Stellungen der beiden Fallen stehen nicht in kurse/stufen.json; ihre Häufigkeit stammt aus human.json (Lichess 1200 bis 1499): Springer nach g4 in 7 Prozent von 2710 Partien, Dame nach f3 in 22 Prozent von 4092 Partien. Die Häufigkeit der Abzweigungen ab Zug 6 stammt ebenfalls aus human.json; für die Antworten nach dem Fehler und für die Züge 8 bis 15 des Hauptwegs fehlt die Zahl (unter 100 Partien)."},
+  {"k":"stufen","art":"statistik","text":"Lichess-Partien nach Stufen (kurse/stufen.json). Datenlücken: Die Stellungen der beiden Fallen stehen nicht in kurse/stufen.json; ihre Häufigkeit stammt aus human.json (Lichess 1200 bis 1499): Springer nach g4 in 7 Prozent von 2710 Partien, Dame nach f3 in 22 Prozent von 4092 Partien. Die Häufigkeit der Abzweigungen ab Zug 6 stammt ebenfalls aus human.json; für die Antworten nach dem Fehler und für die Züge 8 bis 15 des Hauptwegs fehlt die Zahl (unter 100 Partien). Darum fehlt sie auch bei den Abzweigungen „Der Springer nach f4“ (die Stellung nach 8.Te1 steht nicht in human.json) und „Der Springer verlässt f3“ (die Stellung nach 7...Sxd5 hat 172 Partien, 8.Sxe5 liegt unter der Schwelle der Liste von 2 Prozent)."},
   {"k":"sf","art":"engine","text":"Stockfish (Entwicklungsstand Dezember 2026), Werte in e-italienisch.wert.json"}
  ],
  "teile": [
@@ -223,6 +223,35 @@
    ["","Noch einmal die Stellung vor dem Fehler: Dein Bauer auf b4 hält den Springer vom Feld a5 fern.",{"f":"a5"}],
    {"q":"Der Läufer steht auf b6. Mit welchem Bauernzug machst du Druck, ohne das Feld a5 freizugeben?","m":"a4","t":"Der Bauer geht nach a4. Er droht, auf a5 den Läufer anzugreifen, und dein Bauer auf b4 bewacht weiter das Feld a5.","h":"Auch der Bauer neben dem b-Bauern darf zwei Felder weit ziehen.","w":{"b5":["Der Bauer greift den Springer an, aber das Feld a5 wird frei. Der Springer springt dorthin und greift deinen Läufer an. Nach dem Bauern nach d5 tauscht er ihn ab.","Na5 Bb3 d5 exd5 Nxb3 axb3 Nxd5"]},"sonst":"Am stärksten ist der Bauer nach a4. Er droht a5 und lässt den Bauern auf b4 als Wächter von a5 stehen.","hk":"E","karte":true,"a":"a4a5","f":"b6"},
    "Merke: Ein Bauer, der vorrückt, bewacht die Felder hinter sich nicht mehr."
+  ]},
+  {"k":"Der Springer nach f4", "art":"falle", "fuer":"w", "gesund":true, "tiefer":true, "stufe":1600, "s":"e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 O-O O-O d5 exd5 Nxd5 Re1", "verteidigung":{"s":"Bg4","t":"Richtig ist der Läufer nach g4 wie im Hauptweg. Er fesselt deinen Springer an die Dame, und der Bauer e5 bleibt stehen."}, "z": [
+   ["","Das ist der Hauptweg nach deinem Turmzug. Turm und Springer zielen beide auf den Bauern e5, gedeckt ist er nur vom Springer auf c6.",{"f":"e5","a":"e1e5 f3e5"}],
+   ["Nf4","Manche ziehen jetzt den Springer von d5 nach f4. Von dort sieht er auf deinen Bauern g2.",{"h":"S","m":"?","a":"f4g2r"}],
+   ["","Achte auf das Warnzeichen: Der Bauer e5 ist der einzige Schutz des Springers auf f4. Fällt dieser Bauer, steht der Springer ohne Schutz vor deinem Läufer auf c1.",{"f":"e5 f4","a":"c1f4"}],
+   {"q":"Der Bauer e5 ist zweimal angegriffen und nur einmal gedeckt. Wie holst du ihn?","m":"Nxe5","t":"Dein Springer schlägt auf e5. Nimmt Schwarz zurück, schlägt dein Turm, und der Springer auf f4 hat keinen Schutz mehr.","h":"Zähle, wer e5 angreift und wer ihn deckt.","ok":{"Bxf4":"Der Tausch auf f4 ist ebenso stark, Stockfish sieht dich gleich weit vorn. Der Schlag auf e5 holt aber sofort einen Bauern.","d4":"Der Bauer nach d4 greift den Läufer und den Bauern e5 zugleich an und ist ebenso gut. Schneller bringt dir der Schlag auf e5 einen Bauern."},"w":{"g3":["Der Bauer vertreibt den Springer, aber der springt mit Schach nach h3. Dann fällt dein Bauer auf f2, und der Springer greift deine Dame an.","Nh3+ Kf1 Nxf2"]},"sonst":"Am stärksten ist der Schlag auf e5. Der Bauer war zweimal angegriffen und nur einmal gedeckt.","hk":"E","karte":true,"a":"f3e5","f":"e5"},
+   ["Nxe5 Rxe5","Schwarz nimmt zurück, und dein Turm schlägt den Springer. Jetzt hängt der Springer auf f4.",{"h":"EE","f":"f4","a":"c1f4"}],
+   ["Bd6","Der Läufer greift deinen Turm an.",{"h":"E","a":"d6e5r"}],
+   ["Bxf4 Qf6","Du schlägst den Springer. Die Dame greift deinen Läufer und deinen Turm zugleich an.",{"h":"EE","a":"f6f4r f6e5r"}],
+   ["d4 Qxf4","Dein Bauer schützt den Turm, und die Dame nimmt den Läufer.",{"h":"EE","f":"e5"}],
+   ["g3 Qg4","Dein Bauer vertreibt die Dame.",{"h":"EE"}],
+   ["Qxg4 Bxg4","Du tauschst die Damen.",{"h":"EE"}],
+   "Die Bilanz: Du hast einen Bauern mehr, und die Damen sind vom Brett. Stockfish sieht Weiß vorn. Der Springer auf f4 hing am Bauern e5: Mit dem Bauern fiel auch sein einziger Schutz.",
+   "Die Falle ist gesund: Dein Turm nach e1 ist der Zug des Hauptwegs. Mit dem Läufer nach g4 hätte Schwarz deinen Springer gefesselt."
+  ]},
+  {"k":"Der Springer verlässt f3", "art":"falle", "fuer":"b", "gesund":true, "tiefer":true, "stufe":1600, "s":"e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 O-O O-O d5 exd5 Nxd5", "verteidigung":{"s":"Re1","t":"Richtig ist der Turm nach e1 wie im Hauptweg. Er greift den Bauern e5 an, und dein Springer bleibt auf f3."}, "z": [
+   ["","Schwarz hat auf d5 zurückgeschlagen wie im Hauptweg. Dein Springer greift den Bauern e5 an, der Springer auf c6 deckt ihn.",{"f":"e5","a":"f3e5 c6e5"}],
+   ["","Das Warnzeichen: Dein Springer auf f3 versperrt dem Läufer c8 den Weg über g4 zu deiner Dame. Zieht der Springer fort, ist dieser Weg frei.",{"f":"f3 d1","a":"c8g4r"}],
+   ["Nxe5","Manche schlagen jetzt schon auf e5. Das ist ein schwerer Fehler.",{"h":"S","m":"??","a":"f3e5"}],
+   ["Nxe5 Bxd5","Schwarz nimmt zurück, und dein Läufer schlägt den Springer auf d5. Du hast einen Bauern mehr, so scheint es.",{"h":"EE"}],
+   ["Bg4","Doch nun springt der Läufer nach g4 und greift deine Dame an.",{"h":"E","a":"g4d1r"}],
+   ["Qb3 Nxd3","Deine Dame weicht nach b3 aus. Den Bauern d3 hat sie bis eben gedeckt, jetzt schlägt ihn der Springer. Er greift deinen Läufer auf c1 und den Bauern f2 an.",{"h":"EE","a":"d3c1r d3f2r"}],
+   ["Nd2 Be2","Du ziehst den Springer nach d2. Der Läufer geht nach e2 und greift deinen Turm auf f1 an.",{"h":"EE","a":"e2f1r"}],
+   ["Nf3 c6","Dein Springer kommt nach f3, und der Bauer nach c6 vertreibt deinen Läufer von d5.",{"h":"EE","a":"c6d5r"}],
+   ["Bc4 Bxf1","Dein Läufer greift den Springer auf d3 an, doch der Läufer schlägt deinen Turm.",{"h":"EE"}],
+   ["Bg5 Qd7 Rxf1","Mit Angriff auf die Dame kommt dein Läufer heraus, dann holst du den Läufer auf f1 zurück.",{"h":"EEE"}],
+   ["b5 Bxd3 Qxd3","Der Bauer vertreibt deinen Läufer. Du tauschst ihn gegen den Springer, und die Dame nimmt zurück.",{"h":"EEE"}],
+   "Die Bilanz: Schwarz hat einen Turm gegen einen Springer, und seine Dame steht tief in deinem Lager. Stockfish sieht Schwarz klar vorn. Dein Springer auf f3 hatte den Weg von g4 zu deiner Dame versperrt; als er auf e5 schlug, war der Weg frei.",
+   "Die Falle ist gesund: Schwarz hat nur auf d5 zurückgeschlagen wie im Hauptweg. Mit dem Turm nach e1 hättest du den Bauern e5 erst ein zweites Mal angegriffen."
   ]},
   {"k":"Was du mitnimmst", "z": [
    "Der Läufer kommt nach c4 und zielt auf f7. Dann folgen die ruhigen Bauern nach d3 und c3, die Rochade und der Turm nach e1.",

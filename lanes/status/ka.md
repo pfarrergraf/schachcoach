@@ -12,6 +12,18 @@
 - n-opposition und n-quadrat: freigegeben in `kurse/merksprueche.json` (KAI), keine eigene Fassung mehr.
 - n-quadrat: Tritt der König ins Quadrat, kommt der Bauer nicht zur Tat. Sachkern: Kann der König am Zug ins Quadrat vom Bauern bis zur letzten Reihe treten, holt er ihn ein, sonst nicht. Der Kurstext sagt genau das („Was du mitnimmst“, Satz 1).
 
+## Stand 30.12. 13:47 (ka-ital7: S5 und W4 gebaut, acht Abzweigungen)
+
+Zwei weitere Teile in `kurse/e-italienisch.json` vor „Was du mitnimmst“ (Hauptweg und Kurzfassung [2, 10, 11] unverändert). Werte Stockfish Tiefe 24, aus Sicht Weiß:
+- „Der Springer nach f4“ (S5, `art:'falle'`, `fuer:'w'`, ohne `haeufig`): Hauptweg bis 8.Te1, dann 8…Sf4? (vorher +0,09 mit 8…Lg4; danach +1,24). Warnzeichen: Der Bauer e5 ist zweimal angegriffen (Sf3, Te1), nur von Sc6 gedeckt, und er ist der einzige Schutz des Springers f4. Frage 9.Sxe5 (Karte), `ok` Lxf4 (+1,24) und d4 (+1,18), weil Stockfish sie gleich bewertet; Fehlzug g3 mit Widerlegung Sh3+ Kf1 Sxf2 (Tiefe 24 −6,52). Folge 9…Sxe5 10.Txe5 Ld6 11.Lxf4 Df6 12.d4 Dxf4 13.g3 Dg4 14.Dxg4 Lxg4: ein Bauer mehr, Damen getauscht (Tiefe 24 +1,22; wert-Datei +1,10). Verteidigung 8…Lg4 (fesselt Sf3).
+- „Der Springer verlässt f3“ (W4, `art:'falle'`, `fuer:'b'`, ohne `haeufig`, ohne eigene Frage): nach 7…Sxd5 8.Sxe5?? (vorher +0,17 mit 8.a4/8.Te1; danach −5,68). Warnzeichen: Der Springer f3 versperrt den Weg des Läufers c8 über g4 zur Dame d1. 8…Sxe5 9.Lxd5 Lg4! 10.Db3 Sxd3 11.Sd2 Le2 12.Sf3 c6 13.Lc4 Lxf1 14.Lg5 Dd7 15.Txf1 b5 16.Lxd3 Dxd3: Schwarz Turm gegen Springer (Tiefe 24 −5,70 nach 12…c6; wert-Datei −5,47). Verteidigung 8.Te1. Keine eigene Entscheidungsfrage, weil der Hauptweg an derselben Stellung schon nach 8.Te1 fragt (Frage 59, ohne `w`); eine zweite Karte dort wäre doppelt. Der passende Ort für den Fehlzug 8.Sxe5 ist `w` an Frage 59 (siehe Frage an den Integrator im Beiblatt).
+- Zahl fehlt bei beiden, ehrlich vermerkt in `quellen` (stufen): Die Stellung nach 8.Te1 steht nicht in human.json; nach 7…Sxd5 (172 Partien) liegt 8.Sxe5 unter der Listenschwelle von 2 %. kurs-pruef meldet dazu je den Hinweis „ohne haeufig“; der Test lässt genau diese zwei Hinweise zu und prüft, dass human.json den Fehlzug wirklich nicht führt und `quellen` den Teil nennt.
+- `kurs-pruef --wert`: gut (189 Schritte, 24 Fragen), Hinweise: „kein Verweis auf ein Muster“ (alt) und die zwei „ohne haeufig“. Test „Abzweigungen ab Zug 6“: soll-Tabelle um S5 und W4 (`ohneZahl`), Angreifer/Verteidiger von e5 und f4, Frage mit ok und Widerlegung, Endmaterial (Bauer mehr ohne Damen; Turm gegen Springer).
+- Durchsicht 390x800 hell, VOLL=1: neue Frage f163 mit Fehlzug und Widerlegung ok; `f163-richtig` `blase:false`, gleiche Ursache wie f51/f136 (die zwei roten Falle-Kästen von ku 661b5c10 schieben den Satz unter die Knöpfe). Alt unverändert: 11× „kein legaler Fehlzug“, f22.
+- Gate grün: 1986 bestanden, 0 Fehler, 0 übersprungen; check.mjs in Ordnung (3 alte Hinweise).
+- Für KAI zum Sprechen: die beiden neuen Teile ganz.
+- Stand ka-ital7: acht von bis zu zehn Abzweigungen, je vier Fehler von Schwarz (S1, S2, S3, S5) und von Weiß (W1, W2, W3, W4), zwei mit Entscheidungsfrage. W5 (10.gxf3? Dh4!) und S6 (8…Lxf2+?) folgen nach m-zwischenzug; erst danach der Schlusssatz in „Was du mitnimmst“ („helfen dir drei Vertiefungen“) und die Meldung an KAI.
+
 ## Stand 30.12. 13:45 (ka-ital7: W2 mit Entscheidungsfrage gebaut)
 
 Zwei weitere Teile in `kurse/e-italienisch.json` vor „Was du mitnimmst“ (Hauptweg und Kurzfassung [2, 10, 11] unverändert). Werte Stockfish Tiefe 24 aus Sicht Weiß:
@@ -370,4 +382,4 @@ Alle Punkte aus ka-gegen1 sind in einem Durchgang berichtigt (Commits 2ccce197 u
 
 ## Nächster Schritt
 
-ka-ital7 weiter (Vorrang vor KA.6): gebaut sind W1, S1, S3, W3, S2, W2 (zwei mit Entscheidungsfrage). Als Nächstes S5 (Hauptweg 8.Te1 Sf4? 9.Sxe5! Sxe5 10.Txe5 Ld6 11.Lxf4, +1,34, Zahl fehlt), danach W4 oder W5. Damit wären es acht Abzweigungen; S4 entfällt (gleiches Motiv wie S2). m-zwischenzug: die Stellungen liegen jetzt in kurse/plan/muster.json auf main; abwechselnd mit ka-ital7 (vorher jede geht-Stellung prüfen wie bei m-ablenkung).
+ka-ital7: acht von bis zu zehn Abzweigungen (S1, S2, S3, S5, W1, W2, W3, W4). Abwechselnd jetzt KA.6 m-zwischenzug (Rang 7, Stellungen in kurse/plan/muster.json auf main; vorher jede geht-Stellung prüfen wie bei m-ablenkung). Danach W5 (10.gxf3? Dh4!) und S6 (8…Lxf2+?), dann den Schlusssatz „helfen dir drei Vertiefungen“ in „Was du mitnimmst“ anpassen und KAI melden.
