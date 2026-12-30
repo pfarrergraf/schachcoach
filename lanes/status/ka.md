@@ -34,4 +34,6 @@
 
 ## Nächster Schritt
 
+(30.12.: Gate-Rot auf cd51e5881a behoben: n-lucena Teil „Die zäheste Verteidigung“ startet über `fen` statt relativem `s`, weil tools/stufen.mjs `s` ab der Grundstellung spielt. kg-gegner-Zeitüberschreitung 1003 ms war Last auf der Gate-Maschine, lokal grün.)
+
 Zuerst die Endspiele nacharbeiten. Das sind die drei Punkte aus der Integrator-Lesung vom 30.12. um 00:50: Kc5 im Turmmatt, aufgabennennende Fragen statt „Was spielst du?“ und die Begründung für Kc6 in der Lucena-Verteidigung. Dazu kommt der neue Lucena-Lehrweg der Liste (1.Td1+ Ke7 2.Td4 Ta1 … 7.Tb4) samt dem Fehlzug 6.b8=D? Txb8 von kn. Danach folgt der Musterkurs `kurse/m-griechisches-geschenk.json` aus `kurse/plan/muster.json` (Paar london-ja/london-nein, je mindestens drei `geht` und `gehtNicht` aus mindestens drei Eröffnungen, belegte Partie, Merkspruch), dann `e-london`.
