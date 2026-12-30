@@ -9,10 +9,10 @@
     "KAI/Integrator, Stimme B: Für die geplante Bauernendspiel-Reihe sieben kurze Kapitelansagen gemäß Tabelle in docs/meisterkurse/film.md bereitstellen (oder vorhandene passende B-Clips wiederverwenden). Außerdem fehlt der externe Tonexport für n-fern. Kein Upload; Zusammenbau erst nach vollständigen Einzelfilmen."
   ],
   "questions": [],
-  "next": "Nächste Render-Scheibe: n-halten mit Ton fertigstellen (Blob vor Start gegen main prüfen), nur über kai gpu run --klasse stapel --name kf; danach Dauer, Tonprüfung und sechs angesehene Standbilder dokumentieren. Alternativ nächste technische Scheibe aus kf-reihen8: Dateiaufrufer für reihenplan(index,quellen) bauen, frische SHA256/serienkennung und ffprobe-Segmentdauern liefern; Codec-Kompatibilität vor Zusammenschnitt prüfen. Reiner Planer samt Tests ist fertig. n-fern und sieben Stimme-B-Kapitelansagen fehlen weiterhin; keine fertige Reihe behaupten.",
+  "next": "Nächste technische Scheibe kf-reihen8: Codec-/Zeitbasis-Kompatibilität und Schlüsselbildanfang der von reihendateien gelieferten MP4-Segmente prüfen, mit kurzem echtem Segmenttest; erst danach Trenner/Zusammenschnitt bauen. Dateiaufrufer und CLI --reihenplan sind fertig, codecGeprueft bleibt false. Alternativ n-halten mit Ton über kai gpu run fertigstellen (Blob gegen main prüfen). Fehlende Einzelfilme/Ansagen anhand externer Exporte neu prüfen; in dieser Runde keine Exporte gelesen und keine Filme erzeugt.",
   "round": {
     "turns": 1,
     "minutes": 15,
-    "account": "x1"
+    "account": "x2"
   }
 }

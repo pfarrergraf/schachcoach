@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {reihenplan} from '../tools/kurs-film.mjs';
+import path from 'node:path';
+import {createHash} from 'node:crypto';
+import {reihenplan,reihendateien,main} from '../tools/kurs-film.mjs';
 
 const sha='a'.repeat(64);
 const kurs=(id,rang)=>({id,rang,titel:id,art:'endspiel',gruppe:'Bauernendspiele',stand:'geprueft'});
@@ -50,4 +52,65 @@ test('Reihe: keine mehrdeutige Auswahl und keine zu kurzen YouTube-Kapitel',()=>
  const q=quelle(6);q.ansage.sekunden=1;
  assert.throws(()=>reihenplan([kurs('a',1)],{a:q}),/Letztes Kapitel/);
  assert.throws(()=>reihenplan([kurs('a',1),kurs('b',2)],{a:q,b:quelle()}),/zehn Sekunden/);
+});
+
+function dateiprobe(t){
+ const basis='/tmp/schachcoach-kurse/film';fs.mkdirSync(basis,{recursive:true});
+ const dir=fs.mkdtempSync(path.join(basis,'reihe-test-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ const name=path.join(dir,'a.quer'),ansagen=path.join(dir,'ansagen.json'),q=quelle();
+ const schreiben=(f,o)=>fs.writeFileSync(f,JSON.stringify(o));
+ fs.writeFileSync(name+'.mp4','Film-Inhalt');fs.writeFileSync(path.join(dir,'a-ansage.mp4'),'Ansage-Inhalt');
+ schreiben(ansagen,{v:1,stimme:'B',segmente:{a:'a-ansage.mp4'}});schreiben(name+'.json',q.zeit);
+ q.bericht.dateien=[name+'.mp4',name+'.json'].map(f=>{const s=fs.statSync(f);return [s.size,s.mtimeMs]});
+ schreiben(name+'.render.json',q.bericht);
+ const aufrufe=[],opt={filmDir:dir,stimmeDir:path.join(dir,'stimme'),ansagen,index:[kurs('a',1)]};
+ const deps={stand:id=>aufrufe.push(['stand',id]),kennung:a=>{aufrufe.push(['kennung',a]);return sha},probe:f=>{
+  aufrufe.push(['probe',f]);const dauer=f.endsWith('a-ansage.mp4')?1.75:20.25;
+  return {format:{duration:String(dauer)},streams:[{codec_type:'video',duration:String(dauer)},{codec_type:'audio',duration:String(dauer)}]};
+ }};
+ return {dir,name,ansagen,opt,deps,aufrufe,schreiben};
+}
+test('Dateiaufrufer: echte Dateien hashen, frisch messen und Renderkennung mit Stimme-B-Export prüfen',async t=>{
+ const f=dateiprobe(t),p=await reihendateien(f.opt,f.deps);
+ assert.equal(p.sekunden,22);assert.equal(p.codecGeprueft,false);
+ for(const s of p.segmente)assert.equal(s.sha256,createHash('sha256').update(fs.readFileSync(s.datei)).digest('hex'));
+ assert.deepEqual(f.aufrufe.filter(a=>a[0]==='probe').map(a=>a[1]),[f.name+'.mp4',path.join(f.dir,'a-ansage.mp4')]);
+ assert.equal(f.aufrufe.filter(a=>a[0]==='kennung').length,2);
+ assert.deepEqual(f.aufrufe.find(a=>a[0]==='kennung')[1].args,['a','--format','quer','--clips-dir',path.join(f.dir,'stimme/a')]);
+ assert.deepEqual(f.aufrufe[0],['stand','a']);
+});
+test('Dateiaufrufer: ersetzte Dateien und veraltete Kennungen nicht mit altem Tonbericht übernehmen',async t=>{
+ const f=dateiprobe(t);
+ fs.appendFileSync(f.name+'.mp4','ersetzt');
+ await assert.rejects(reihendateien(f.opt,f.deps),/seit Tonprüfung geändert/);
+ f.deps.kennung=()=> 'b'.repeat(64);
+ await assert.rejects(reihendateien(f.opt,f.deps),/Renderbericht ist veraltet/);
+});
+test('Dateiaufrufer: Ansagen fehlen, falsche Stimme und ungültige Auswahl früh zurückweisen',async t=>{
+ const f=dateiprobe(t);
+ for(const [a,fehler] of [[{v:1,stimme:'A',segmente:{a:'a.mp4'}},/stimme:B/],[{v:1,stimme:'B',segmente:{}},/Ansagesegment fehlt/]]){
+  f.schreiben(f.ansagen,a);await assert.rejects(reihendateien(f.opt,f.deps),fehler);
+ }
+ await assert.rejects(reihendateien({...f.opt,index:[kurs('../fremd',1)]},f.deps),/Kurskennung/);
+ assert.deepEqual(f.aufrufe,[]);
+});
+test('Dateiaufrufer: fehlende Spuren, ungleiche oder fehlende Dauern abweisen',async t=>{
+ const f=dateiprobe(t);
+ for(const [p,fehler] of [
+  [{format:{duration:'20.25'},streams:[{codec_type:'video',duration:'20.25'}]},/Bild- und eine Tonspur/],
+  [{format:{duration:'N/A'},streams:[]},/Segmentdauer fehlt/],
+  [{format:{duration:'20.25'},streams:[{codec_type:'video',duration:'20.25'},{codec_type:'audio',duration:'19'}]},/Spurdauer/]
+ ])await assert.rejects(reihendateien(f.opt,{...f.deps,probe:()=>p}),fehler);
+});
+test('Dateiaufrufer: Änderungen während der Messung oder Hashprüfung erkennen',async t=>{
+ const f=dateiprobe(t),probe=f.deps.probe;
+ f.deps.probe=datei=>{const p=probe(datei);fs.appendFileSync(f.ansagen,' ');return p};
+ await assert.rejects(reihendateien(f.opt,f.deps),/Quelle während der Vorprüfung geändert/);
+ let n=0;
+ await assert.rejects(reihendateien(f.opt,{...f.deps,probe,kennung:()=>n++? 'b'.repeat(64):sha}),/Rendereingaben während der Vorprüfung geändert/);
+});
+test('Reihenplan-CLI: nur vollständige und eindeutige Optionen annehmen',async()=>{
+ for(const args of [[],['--film-dir'],['--stumm'],['--ansagen','a','--ansagen','b']]){
+  await assert.rejects(main(['--reihenplan',...args]),/braucht|Parameter/);
+ }
 });

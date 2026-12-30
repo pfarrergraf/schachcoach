@@ -1,6 +1,39 @@
 ## Nächster Schritt
 
-Nächste Render-Scheibe: n-halten mit Ton fertigstellen (Blob vor Start gegen main prüfen), nur über kai gpu run --klasse stapel --name kf; danach Dauer, Tonprüfung und sechs angesehene Standbilder dokumentieren. Alternativ nächste technische Scheibe aus kf-reihen8: Dateiaufrufer für reihenplan(index,quellen) bauen, frische SHA256/serienkennung und ffprobe-Segmentdauern liefern; Codec-Kompatibilität vor Zusammenschnitt prüfen. Reiner Planer samt Tests ist fertig. n-fern und sieben Stimme-B-Kapitelansagen fehlen weiterhin; keine fertige Reihe behaupten.
+Nächste technische Scheibe kf-reihen8: Codec-/Zeitbasis-Kompatibilität und Schlüsselbildanfang der von reihendateien gelieferten MP4-Segmente prüfen, mit kurzem echtem Segmenttest; erst danach Trenner/Zusammenschnitt bauen. Dateiaufrufer und CLI --reihenplan sind fertig, codecGeprueft bleibt false. Alternativ n-halten mit Ton über kai gpu run fertigstellen (Blob gegen main prüfen). Fehlende Einzelfilme/Ansagen anhand externer Exporte neu prüfen; in dieser Runde keine Exporte gelesen und keine Filme erzeugt.
+
+## Runde x2, 30.12.2026: Dateiaufrufer für den Bauernendspiel-Reihenplan
+
+Genau eine technische Scheibe aus kf-reihen8: `reihendateien(...)` und CLI `--reihenplan`
+in `tools/kurs-film.mjs`. Liest externe Einzelfilme, Zeitleisten, Renderberichte und einen
+Ansagen-Index (`v:1`, `stimme:'B'`, `segmente` nach Kurs-ID). Prüft die Kursauswahl vor
+Pfadbildung, main-Stand, aktuelle serienkennung einschließlich Stimme-B-Export und den
+Dateistand gegenüber der erfolgreichen Tonprüfung. SHA256 werden aus den echten Dateien
+gestreamt; ffprobe liefert Container-/Spurdauern. Genau eine Bild- und eine Tonspur sind
+nötig, beide positiv und höchstens 0,1 s vom Container abweichend. Erneute Kennung und
+Dateistände erkennen Änderungen während der Vorprüfung. Ausgabe auf stdout enthält
+absolute Segmentpfade, SHA256, Dauern und verschobene Kapitel-/Szenenzeiten.
+
+Bewusste Grenze: `codecGeprueft:false`; keine Codec-Prüfung, keine Trennererzeugung, kein
+Zusammenschnitt und keine Stimmerkennung. Der lokale Ansagen-Index erklärt die Herkunft B.
+Keine externen Film-/Tonexporte gelesen, keine Renderläufe, keine GPU, keine Live-Aufrufe.
+Der Stand fehlender Filme/Ansagen aus der vorigen Runde wurde nicht neu verifiziert.
+TASKS.md unverändert: KF.1–KF.8 sind bereits abgehakt; der zusätzliche Reihenauftrag steht
+in der Antwortdatei. Doku mit Aufruf, Indexform, Grenzen und Ressourcen ergänzt.
+
+Prüfungen:
+
+- `node tests/kurs-film-reihe.test.mjs`: **10/10 grün**, vier bestehende und sechs neue Tests; `/tmp/kf-reihe-dateien-final.log`. Neue Tests verwenden echte temporäre Dateien und simulierte ffprobe-/Kennungsergebnisse; kein echter MP4-/Codec-Test behauptet.
+- `node --test tests/kurs-film-reihe.test.mjs`: Exit 0 (Sandbox meldet nur die Testdatei als 1/1); `/tmp/kf-reihe-dateien.log`. Deshalb zusätzlich direkt ausgeführt, siehe oben.
+- Vorgeschriebenes `node --test tests/*.test.mjs`: nach vier Testdateien ohne weiteren Fortschritt beendet, **Exit 130**, kein grünes Gesamtgate behauptet; `/tmp/kf-gate-tests-x2.log`. Bereits rot: `be-messung.test.mjs`. Separat direkt reproduziert: 2/4 grün, zwei Fehler, weil uv seine temporäre Lockdatei im schreibgeschützten Verzeichnis nicht anlegen darf (`os error 30`); `/tmp/kf-be-messung-x2.log`.
+- `node tests/kurs-film-kern.test.mjs`: **11/13 grün**, zwei bestehende Sandbox-Fehler `spawnSync git EPERM` und `spawnSync ffmpeg EPERM`; `/tmp/kf-kern-x2.log`.
+- Vorgeschriebenes `node tools/check.mjs`: **Exit 0**, 144 Lektionen, drei bekannte Gambit-Hinweise; `/tmp/kf-gate-check-x2.log`.
+- `git diff --check`: grün.
+
+Bereit-Auftrag gemäß ausdrücklicher Sandbox-Ausnahme; der Runner muss das volle Gate vor
+Merge ausführen. Context7 für Werkzeugdokumentation versucht, API-Schlüssel ungültig;
+keine neuen ffprobe-Funktionen gegenüber den bestehenden Abfragen verwendet. Ressourcen:
+bestehendes ffprobe, fertige Stimme-B-Ansagesegmente samt Index; keine neuen npm-Pakete.
 
 ## Runde x1, 30.12.2026: Vorprüfung und Zeitleiste der Bauernendspiel-Reihe
 

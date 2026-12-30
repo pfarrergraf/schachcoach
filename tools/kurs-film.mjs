@@ -20,7 +20,7 @@ const ROOT=fileURLToPath(new URL('../',import.meta.url));
 export const FORMATE={quer:{width:1920,height:1080},hoch:{width:1080,height:1920}};
 // Reine Vorprüfung: Der Aufrufer liefert frisch gelesene Quellen und die aktuelle
 // serienkennung. Noch kein ffmpeg, keine Dateien und keine Freigabe zur Veröffentlichung.
-export function reihenplan(index,quellen){
+function reihenauswahl(index){
  const auswahl=index.filter(k=>k.art==='endspiel'&&k.gruppe==='Bauernendspiele'&&k.stand==='geprueft');
  if(!auswahl.length)throw Error('Keine geprüften Bauernendspiele im Index.');
  const ids=new Set(),raenge=new Set();
@@ -29,6 +29,10 @@ export function reihenplan(index,quellen){
   ids.add(k.id);raenge.add(k.rang);
  }
  auswahl.sort((a,b)=>a.rang-b.rang);
+ return auswahl;
+}
+export function reihenplan(index,quellen){
+ const auswahl=reihenauswahl(index);
  const segmente=[],kapitel=[],zeitleiste=[];let ende=0;
  const positiv=x=>Number.isFinite(x)&&x>0;
  const sha=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
@@ -63,6 +67,51 @@ export function reihenplan(index,quellen){
  }
  if(ende-kapitel.at(-1).t0<10)throw Error('Letztes Kapitel ist kürzer als zehn Sekunden.');
  return {v:1,id:'bauernendspiele',format:'quer',sekunden:ende,segmente,kapitel,zeitleiste};
+}
+// Dateiaufrufer ohne Rendern/Zusammenbau. Ansagen sind bereits fertige Bild-/Tonsegmente.
+// Hashes werden gestreamt, damit auch lange Einzelfilme nicht ganz im RAM liegen.
+async function dateisha256(datei){
+ const h=createHash('sha256');for await(const teil of fs.createReadStream(datei))h.update(teil);
+ return h.digest('hex');
+}
+function segmentprobe(datei){
+ return JSON.parse(execFileSync('ffprobe',['-v','error','-show_entries','stream=codec_type,duration','-show_entries','format=duration','-of','json',datei],{encoding:'utf8'}));
+}
+export async function reihendateien({filmDir,stimmeDir,ansagen,index=JSON.parse(fs.readFileSync(path.join(ROOT,'kurse/index.json'),'utf8'))},
+ {kennung=serienkennung,stand=mainstand,probe=segmentprobe}={}){
+ if(!filmDir||!stimmeDir||!ansagen)throw Error('Reihenplan braucht filmDir, stimmeDir und einen Ansagen-Index.');
+ filmDir=pruefeFilmordner(filmDir);
+ const ansagenDatei=path.resolve(ansagen),ansagenStand=dateistand(ansagenDatei),A=JSON.parse(fs.readFileSync(ansagenDatei,'utf8'));
+ if(A.v!==1||A.stimme!=='B'||!A.segmente||typeof A.segmente!=='object')throw Error('Ansagen-Index braucht v:1, stimme:B und segmente nach Kurs-ID.');
+ const auswahl=reihenauswahl(index); // IDs prüfen, bevor sie in Pfade eingehen.
+ const quellen={},dateien=new Map(),staende=new Map([[ansagenDatei,ansagenStand]]),kennungen=[];
+ const merken=f=>{if(!staende.has(f))staende.set(f,dateistand(f));return f};
+ const lesen=f=>JSON.parse(fs.readFileSync(merken(f),'utf8'));
+ const segment=async(datei)=>{
+  merken(datei);const p=await probe(datei),sekunden=Number(p.format?.duration);
+  if(!Number.isFinite(sekunden)||sekunden<=0)throw Error(`Segmentdauer fehlt: ${datei}`);
+  const streams=p.streams||[];
+  if(streams.length!==2||!['video','audio'].every(art=>streams.some(s=>s.codec_type===art)))throw Error(`Segment braucht genau eine Bild- und eine Tonspur: ${datei}`);
+  for(const s of streams)if(!Number.isFinite(Number(s.duration))||Number(s.duration)<=0||Math.abs(Number(s.duration)-sekunden)>.1)throw Error(`Spurdauer fehlt oder weicht von Segmentdauer ab: ${datei}`);
+  return {sekunden,sha256:await dateisha256(datei)};
+ };
+ for(const k of auswahl){
+  if(typeof A.segmente[k.id]!=='string'||!A.segmente[k.id])throw Error(`${k.id}: Fertiges Ansagesegment fehlt im Index.`);
+  stand(k.id);
+  const a={id:k.id,format:'quer',args:[k.id,'--format','quer','--clips-dir',path.join(stimmeDir,k.id)]};
+  const key=kennung(a),name=path.join(filmDir,k.id+'.quer'),bericht=lesen(name+'.render.json'),zeit=lesen(name+'.json');
+  if(bericht.kennung!==key)throw Error(`${k.id}: Renderbericht ist veraltet.`);
+  kennungen.push([a,key]);
+  const filmdatei=name+'.mp4',ansagedatei=path.resolve(path.dirname(ansagenDatei),A.segmente[k.id]);
+  // Ein ersetzter Film darf keinen alten erfolgreichen Tonbericht erben.
+  if(JSON.stringify(bericht.dateien)!==JSON.stringify([dateistand(merken(filmdatei)),dateistand(name+'.json')]))throw Error(`${k.id}: Film/Zeitleiste seit Tonprüfung geändert.`);
+  quellen[k.id]={kennung:key,bericht,zeit,film:await segment(filmdatei),ansage:{...await segment(ansagedatei),stimme:'B'}};
+  dateien.set(k.id,{film:filmdatei,ansage:ansagedatei});
+ }
+ const plan=reihenplan(index,quellen);
+ for(const [a,key]of kennungen)if(kennung(a)!==key)throw Error(`${a.id}: Rendereingaben während der Vorprüfung geändert.`);
+ for(const [f,s]of staende)if(JSON.stringify(dateistand(f))!==JSON.stringify(s))throw Error(`Quelle während der Vorprüfung geändert: ${f}`);
+ return {...plan,codecGeprueft:false,segmente:plan.segmente.map(s=>({...s,datei:dateien.get(s.id)[s.art]}))};
 }
 const FPS=30,HZ=24000,TAFEL={vertiefung:2,merkspruch:3},SEITE={w:'Weiß',b:'Schwarz'};
 const ff=(args,opt={})=>execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y',...args],{maxBuffer:1<<28,...opt});
@@ -512,6 +561,11 @@ export async function serie(args,{einzeln=film,meta=metaMain,bilder=standbilder,
  return ergebnis;
 }
 export async function main(args=process.argv.slice(2)){
+ if(args[0]==='--reihenplan'){
+  const opt={},namen={'--film-dir':'filmDir','--stimme-dir':'stimmeDir','--ansagen':'ansagen'};
+  for(let i=1;i<args.length;i+=2){if(!namen[args[i]]||!args[i+1]||args[i+1].startsWith('--')||opt[namen[args[i]]])throw Error('Reihenplan: unbekannter, doppelter oder unvollständiger Parameter '+args[i]);opt[namen[args[i]]]=args[i+1]}
+  return reihendateien(opt);
+ }
  if(args[0]==='--serie'){const r=await serie(args.slice(1));
   for(const f of r){if(f.fehler)console.error(`Fehler ${f.id} ${f.format}: ${f.fehler}`);for(const m of f.meldungen||[])console.error(`Hinweis ${f.id} ${f.format}: ${m}`)}
   if(r.some(f=>f.fehler))process.exitCode=1;return r}
