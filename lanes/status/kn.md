@@ -1,63 +1,51 @@
-# Spur kn – KN.6: gedeckter Freibauer, Läuferspieß, Turm gegen Bauer (Rang 21 bis 23)
+# Spur kn – KN.6: Remis-Serie ungleichfarbige Läufer und Randbauer (Rang 24, 26)
 
 ## Ergebnis
 
-Drei weitere Serien-Endspiele; jetzt 23. Alle gegen die Tablebase belegt,
-Folge gegen längste Gegenwehr bis zum Matt.
+Zwei weitere Serien-Endspiele, beide Remis-Kurse (der Lernende verteidigt);
+jetzt 25. Stellungen unverändert (beide `vorhanden` in endspiele.js), Folge
+gegen die Lehrbuchversuche des Angreifers, jeder Halbzug gegen die Tablebase
+belegt.
 
-| Kennung | Rang | Bis Umwandlung | Danach bis Matt | Fehler | Belegte Stellungen |
-| --- | ---: | ---: | ---: | --- | ---: |
-| n-gedeckter-freibauer | 21 | 39 | 12 | Kc4 verliert (h3, h2, h1=D) | 314 |
-| n-laeuferspiess-turm | 22 | 33 (c8=D#) | – | Kf4 hält nur remis | 230 |
-| n-turm-bauer | 23 | 41 (Matt, keine Umwandlung) | – | Tb1 hält nur remis | 310 |
+| Kennung | Rang | Folge | Ende | Fehler (Tablebase) | Belege |
+| --- | ---: | --- | --- | --- | ---: |
+| n-ungleiche-laeufer | 24 | Lf3 d3 Lg4 d2 Ld1 Kd4 Lc2 Ke3 Ld1 … | Wiederholung | Ka4 (Kc4), nach Lf3 d3: Ld5 (Kxd5), beide verloren | 45 |
+| n-randbauer | 26 | Kc2 Ka1 Kc1 a2 Kc2 | Patt | Kd2 (Kb2), verloren | 12 |
 
-- **n-gedeckter-freibauer: neue Startstellung** 8/8/3k4/3Pp3/4P2p/3K4/8/8 w
-  (Matt in 51 Halbzügen). Die alte Stellung 8/5k2/8/3Pp3/3KP3/8/8/8 w hatte
-  den weißen König im Schach durch e5; jeder Zug gewann, Kxe5 nahm die Idee
-  vorweg, es gab keinen Fehlzug. Jetzt deckt e4 den Freibauern d5, der
-  schwarze König bleibt gebunden; nur Ke2 und Ke3 gewinnen (Weiß holt den
-  h-Bauern: Ke3 Ke7 Kf3 h3 Kg3 h2 Kxh2 …). Kc4 (den Freibauern stützen)
-  verliert. Kein Kurs, kein endspiele.js-Eintrag betroffen (nicht `vorhanden`).
-  Zwei verworfene Versuche (Tablebase remis): c4/d5 gegen g5/h5 bzw. g6/h5
-  (Schwarz greift c4 an) und d5/e4 gegen e5/h5 (h-Bauer zu weit).
-- n-laeuferspiess-turm: Lb2+ Ke6 Lxh8, der c-Bauer läuft bis c8=D#.
-- n-turm-bauer (Stellung unverändert, `vorhanden: turm-bauer`): Tf5 sperrt die
-  fünfte Reihe; Tb1 hinter den Bauern hält nur remis. Passt zu den Tipps in
-  endspiele.js.
-
-Werkzeug, zwei kleine Berichtigungen in `serie()`:
-- Ist die Umwandlung selbst Matt, heißt das Ende `matt`, ohne leeres
-  `bisMatt` (Läuferspieß).
-- Ein `bisMatt` aus einem früheren Lauf bleibt nicht stehen, wenn die neue
-  Folge keines hat. Das betrifft außerdem **n-halten**: dort stand ein leeres
-  `bisMatt: []`, das jetzt fehlt. Damit hat n-halten einen neuen
-  Ablage-Namen (serie/n-halten.ec130018.json, schon geschrieben; der alte
-  bleibt liegen). ke prüft nur `bisMatt?.length`, also unverändert.
+- n-ungleiche-laeufer: Der König bleibt vor dem b-Bauern (b3 in jeder
+  Stellung), der Läufer bewacht d1 von weitem, blockiert dann auf d1 und
+  weicht dem König nach c2 aus. Passt zu den Tipps in endspiele.js (Ka4
+  verliert, Läufer nicht nach d5/c6).
+- n-randbauer: König auf der c-Linie, bis Schwarz nur das Patt bleibt.
+- Widerlegungen der Läufer-Fehler bewusst nur ein Halbzug (`n:1`): Für die
+  verlierende Seite wählt das Werkzeug den schnellsten Verlust (z. B. Ld5+
+  als Opfer); das ändere ich nicht allgemein, weil sonst bestehende
+  Widerlegungen in fertigen Kursen kippen.
 
 ## Prüfung
 
-- 207 neue Tablebase-Abfragen, alle unter flock netz.lock nacheinander;
-  der erste Lauf wurde nach 10 Minuten vom Zeitlimit beendet und aus dem
-  Zwischenspeicher fortgesetzt.
-- Zwei Offline-Läufe: 0 Abfragen, endspiele.json bytegleich (193660 Bytes).
-  Geändert gegenüber main nur n-halten (s. o.) und die drei neuen Einträge.
-- Eigene Tests (kurs-plan-n-tb, kurs-plan-n): 89 von 89 bestanden.
-- Gate: node --test tests/*.test.mjs 1912 Tests, 1908 bestanden, 0 Fehler,
-  4 übersprungen (ke, Paket B, wie bisher); node tools/check.mjs grün.
+- 151 neue Tablebase-Abfragen (Proben), alle unter flock netz.lock.
+- Zwei Offline-Läufe `--serie --offline`: 0 Abfragen, endspiele.json
+  bytegleich (195837 Bytes). Gegenüber main nur die zwei neuen Einträge geändert.
+- Ablage: serie/n-ungleiche-laeufer.5afd4f90.json, serie/n-randbauer.f9a39319.json.
+- Eigene Tests (kurs-plan-n-tb, kurs-plan-n): 93 von 93 bestanden.
+- Gate: node --test tests/*.test.mjs 1916 Tests, 1911 bestanden, 4 übersprungen
+  (ke, wie bisher), 1 Fehler fremd: kg-warnung Zeitgrenze (445 ms unter Last),
+  einzeln wiederholt 5/5 grün, Datei unverändert gegen main. node tools/check.mjs grün.
 
 ## Größe
 
-endspiele.json hat jetzt 193660 Bytes. Die nächsten drei Gewinn-Endspiele
-überschreiten 200 KB. Remis-Einträge sind kurz (etwa 0,6 KB). Entscheidung
-offen (wiring): bisMatt/vergleich in die Ablage verlagern?
+endspiele.json hat jetzt 195837 Bytes (Test prüft nur je Eintrag ≤ 20 KB,
+keine Gesamtgrenze). Entscheidung offen (wiring): bisMatt/vergleich in die
+Ablage verlagern?
 
 ## Nächster Schritt
 
-Nach dem Merge Antwortdatei lesen (Größe!). Dann KN.6 nach Rang:
-n-ungleiche-laeufer (24, remis, vorhanden), n-bauernhebel (25),
-n-randbauer (26, remis, vorhanden), n-turm-abtausch-freibauer (27).
-Ohne Antwort zur Größe zuerst die zwei Remis-Einträge 24 und 26.
+Zuerst Antwortdatei lesen (Größe!). Dann n-turm-abtausch-freibauer (27,
+dtm 3, winzig, auch ohne Antwort sicher). n-bauernhebel (25, dtm 29) bringt
+die Datei vermutlich über 200 KB: nur mit Antwort zur Größe oder nach
+Verlagerung von bisMatt/vergleich. Danach weiter nach Rang bis 60.
 Abfragen nur unter flock; Läufe mit langem Zeitlimit im Hintergrund.
 Paket 5 (121 bis 160) bleibt liegen.
 
-Stand: 30.12.2026, rund 09:00 Uhr; Konto c3 (claude).
+Stand: 30.12.2026; Konto c3 (claude).
