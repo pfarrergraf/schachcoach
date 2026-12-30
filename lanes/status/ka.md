@@ -2,11 +2,22 @@
 
 ## Sprüche
 
+- m-f7-f2 (neu, fehlt noch in `kurse/merksprueche.json`): Sachkern: Auf f7 schlägst du nur zu, wenn allein der König den Punkt deckt und ein zweiter Stein den Schlag stützt. Vorschlag: „Deckt nur der König f7, tut ein gestützter Schlag dort weh.“ (11 Wörter). Der Kurs trägt ihn: Teil 1 („Wer deckt den Bauern dort? Nur der König“), die Paare Springer h6/f6 (Deckung) und Läufer b5/c4 (Stütze), Prüfliste Punkt 1 und 2.
 - m-zugzwang (neu, fehlt noch in `kurse/merksprueche.json`): Sachkern: Zugzwang gibt es nur, wenn der Gegner aussetzen möchte und keinen Wartezug mehr hat. Vorschlag: „Wer gern aussetzen will und nicht darf, verliert.“ (8 Wörter). Der Kurs trägt ihn: Prüfliste Punkt 1 („Würde Schwarz jetzt gern aussetzen?“) und Punkt 3 (Wartezüge), Schlusssatz („hebst du dir einen Wartezug auf“).
 - m-gabel: Spruch aus `kurse/merksprueche.json` („Zwei Ziele, ein Zug: Für beide ist selten Zeit genug.“). Der Kurs trägt ihn: „Für den Turm war keine Zeit mehr“, „Für den Springer blieb keine Zeit“, Prüfliste Punkt 2 „Dann die Zeit“.
 - m-grundreihe: Spruch aus `kurse/merksprueche.json` („Ein Luftloch zur rechten Zeit, und das Matt ist weit.“). Der Kurs trägt ihn: verlockender Fehler h3 in „Dazwischen hilft nicht“ (Luftloch, aber jetzt fehlt die Zeit), „Die zweite Reihe“ (Luftloch hilft nur, wenn der Gegner es nicht beherrscht), Schlusssatz der Prüfliste.
 - n-opposition und n-quadrat: freigegeben in `kurse/merksprueche.json` (KAI), keine eigene Fassung mehr.
 - n-quadrat: Tritt der König ins Quadrat, kommt der Bauer nicht zur Tat. Sachkern: Kann der König am Zug ins Quadrat vom Bauern bis zur letzten Reihe treten, holt er ihn ein, sonst nicht. Der Kurstext sagt genau das („Was du mitnimmst“, Satz 1).
+
+## Stand 30.12. 09:20 (KA.6 m-f7-f2, ready)
+
+- Neu `kurse/m-f7-f2.json` (Rang 11, Stufe 1400, „Der schwache Punkt f7“) mit `.wert.json`; alle Stellungen aus `kurse/plan/muster.json` (mu), folge = Liste ohne ersten Zug.
+- Teile: Nur der König deckt f7 (Läuferspiel, Dxf7 matt; verlockender Fehler Dxe5+ Sxe5) · Ein Springer Unterschied (h6 statt f6: Dxf7+?? Sxf7, roter Pfeil, Bilanz: vorher +0,2, danach −9,8; besser Sc3) · Der Springer auf f7 (Zweispringer nach h6?, Sxf7 De7 Sxh8, +6,7; h6 war der Fehler, richtig vorher d5) · Ein Läufer Unterschied (b5 statt c4: Sxf7?? Kxf7; schon vorher −0,4, danach −5,2; besser Sf3) · Schach auf f7 (Philidor/Légal: Lxf7+ Ke7 Sd5 matt; Lxd1 war der Fehler, nach dxe5 Dxg4 steht Weiß etwa +2,5, Stockfish Tiefe 22) · Was Schwarz vorher tut (abweichung, 4…d5 sperrt c4–f7, Wert +0,1) · Prüfliste (Deckung, Stütze, Ziel). Kurzfassung [1,2,7].
+- `aus` des Gegenbeispiels f7-zweispringer-bb5 ist im Kurs `e-spanisch` (Zugfolge e4 e5 Sf3 Sc6 Lb5), in der Liste von mu steht `e-italienisch` (Wunsch an mu im Beiblatt). `in`: e-laeuferspiel, e-italienisch, e-philidor (e-russisch weggelassen, der Kurs zeigt keine Stellung daraus).
+- Kein Partiebezug: Légals Matt ohne gesicherte Quelle, daher ohne Namen.
+- Test: `tests/kurse-serie-m.test.mjs` LISTE + eigener Test (Paare f6/h6 und c4/b5, Deckung/Stütze am Brett, Légal einziger Zug Ke7 und matt, Abweichung eine Stelle vor h6 und Diagonale gesperrt, Bilanzen mit Vorzeichen).
+- Durchsicht 390x800 hell, VOLL=1: 33 Bilder ok, alles sichtbar. Gate grün (1904 pass, 0 fail; check.mjs in Ordnung).
+- Für KAI zum Sprechen: m-f7-f2 ganz (neu).
 
 ## Stand 30.12. 08:29 (KA.6 m-zugzwang nach ka-weiter6, ready)
 
@@ -248,4 +259,4 @@ Alle Punkte aus ka-gegen1 sind in einem Durchgang berichtigt (Commits 2ccce197 u
 
 ## Nächster Schritt
 
-KA.6 weiter (ka-weiter6): m-f7-f2 (Stellungen in kurse/plan/muster.json), danach m-ueberlastung. m-zugzwang wartet nur auf den Merkspruch (Integrator).
+KA.6 weiter: m-ueberlastung (Stellungen in kurse/plan/muster.json). m-zugzwang und m-f7-f2 warten nur auf den Merkspruch (Integrator).

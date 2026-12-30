@@ -4,7 +4,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const LISTE=['m-gabel','m-grundreihe','m-zugzwang','m-ueberlastung'];
+const LISTE=['m-gabel','m-grundreihe','m-zugzwang','m-f7-f2','m-ueberlastung'];
 const IDS=LISTE.filter(id=>fs.existsSync(new URL(`../kurse/${id}.json`,import.meta.url)));
 const buch=lies('book.json'),sprueche=lies('kurse/merksprueche.json'),plan=lies('kurse/plan/muster.json').muster,linien=lies('linien.json'),eroeff=lies('kurse/plan/eroeffnungen.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
@@ -124,3 +124,24 @@ test('m-zugzwang: Aussetzen hielte (Tablebase der Liste), Paare König e8/f7 und
  for(const b of Ku.bilder(k).filter(b=>b.frage)){const F=b.frage,q=[...p.geht,...p.gehtNicht].find(x=>x.fen==b.fen);if(!q)continue;
   const gew=q.rechnung.tablebase.vorher.zuege.filter(z=>z.tb=='loss').map(z=>z.san);assert.deepEqual([F.m.replace(/[!?]+/g,''),...Object.keys(F.ok||{})].sort(),gew.sort(),F.q);
   assert.ok(Object.keys(F.w||{}).every(m=>!gew.includes(m)),F.q)}});
+
+test('m-f7-f2: Paare Springer f6/h6 und Läufer c4/b5, Légal endet matt, Verteidiger sperrt mit d5 die Linie nach f7',{skip:!K['m-f7-f2']},()=>{
+ const k=K['m-f7-f2'],w=W['m-f7-f2'],N=x=>k.gehtNicht.find(S=>S.fehlt==x),G=m=>k.geht.find(S=>S.m==m);
+ const greift=(f,von,nach)=>new Chess(f.replace(/ [wb] /,' '+brett(f)[von][0]+' ')).moves({verbose:true}).some(m=>m.from==von&&m.to==nach);
+ // deckung: nur der Springer steht anders; von h6 deckt er f7, von f6 nicht
+ const de=N('deckung'),ja=G('Qxf7#');assert.deepEqual(unterschied(ja.fen,de.fen),['f6','h6']);
+ const f7=f=>{const c=new Chess(f.replace(/ [wb] /,' w '));c.remove('f7');c.put({type:'q',color:'w'},'f7');return c.fen().replace(' w ',' b ')};
+ assert.ok(greift(f7(de.fen),'h6','f7'));assert.ok(!greift(f7(ja.fen),'f6','f7'));
+ const a=new Chess(de.fen);a.move('Qxf7+');assert.ok(a.moves().includes('Nxf7'));const b=new Chess(ja.fen);b.move('Qxf7#');assert.ok(b.isCheckmate());
+ // angreifer: nur der Läufer steht anders; von c4 deckt er f7, von b5 nicht, dort schlägt der König zurück
+ const an=N('angreifer'),zw=G('Nxf7');assert.deepEqual(unterschied(zw.fen,an.fen),['b5','c4']);
+ assert.ok(greift(zw.fen,'c4','f7'));assert.ok(!greift(an.fen,'b5','f7'));
+ const c=new Chess(an.fen);c.move('Nxf7');assert.ok(c.moves().includes('Kxf7'));const d=new Chess(zw.fen);d.move('Nxf7');assert.ok(!d.moves().includes('Kxf7'));
+ // Légal: nach dem Läuferschach hat der König nur e7, dann matt
+ const e=new Chess(G('Bxf7+').fen);e.move('Bxf7+');assert.deepEqual(e.moves(),['Ke7']);e.move('Ke7');e.move('Nd5#');assert.ok(e.isCheckmate());
+ // Verteidiger: d5 vor h6 sperrt die Diagonale c4–f7, Stellung etwa ausgeglichen
+ const V=k.teile.find(T=>T.art=='abweichung');assert.equal(V.z[0][0],'d5');const v=new Chess(V.fen);v.move('d5');
+ assert.ok(!v.moves({verbose:true}).some(m=>m.from=='c4'&&['e6','f7'].includes(m.to)));assert.ok(Math.abs(Ku.wertVon(w,v.fen()))<100);
+ const z=new Chess();for(const m of zw.s.split(' ').slice(0,7))z.move(m);assert.equal(z.fen(),V.fen,'Abweichung eine Stelle vor h6');
+ // Bilanzen mit dem richtigen Vorzeichen: vor dem Fehlschlag kein Verlust für Weiß über einen Bauern, danach Figur oder Dame weg
+ for(const S of k.gehtNicht){const x=new Chess(S.fen);x.move(S.m);x.move(S.folge[0]);assert.ok(Ku.wertVon(w,S.fen)>-100&&Ku.wertVon(w,x.fen())<-400,S.m)}});
