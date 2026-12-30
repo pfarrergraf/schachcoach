@@ -131,7 +131,7 @@ export const SERIE=['n-opposition','n-quadrat','n-damenmatt','n-sechste','n-halt
  'n-turm-abschneiden','n-turm-siebte-reihe','n-turm-spiess',
  'n-gedeckter-freibauer','n-laeuferspiess-turm','n-turm-bauer',
  'n-ungleiche-laeufer','n-randbauer','n-turm-abtausch-freibauer','n-vierte-reihe-opposition','n-ferne-opposition',
- 'n-dame-spiess'];
+ 'n-dame-spiess','n-matt-statt-patt'];
 // Vorrang haben die übertragbaren Lehrzüge; die Tablebase darf sie ablehnen.
 export const SERIENPLAN={
  'n-opposition':['Kd4'],
@@ -179,7 +179,8 @@ export const SERIENPLAN={
  // Nur Kd4 gewinnt: König aktivieren, bevor die Bauern vorgehen.
  'n-ferne-opposition':['Kd4','Ke5','Kxf5'],
  // Schach auf der langen Diagonale: Erst den König vertreiben, dann die Dame nehmen.
- 'n-dame-spiess':['Qb2+','Qxh8']
+ 'n-dame-spiess':['Qb2+','Qxh8'],
+ 'n-matt-statt-patt':['Qd8#']
 };
 const SERIENFEHLER={
  // Nach Ra7 genügt h6: Luft, das Matt ist weg, Schwarz behält zwei Mehrbauern.

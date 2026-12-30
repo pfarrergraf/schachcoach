@@ -590,3 +590,20 @@ Die Fehlzugfrage bleibt beim Spießmotiv, statt ein späteres Damenpatt abzufrag
 neue Tablebase-Abfragen: 0. Die Plan-Datei umfasst nun 202006 Bytes.
 Rang 30 und 31 sind zurückgestellt: Für die Lehrfolgen mit wiederholten
 Schachs fehlt jeweils ein Rohbeleg; die FENs stehen in `/tmp/kn-fehlt-2.txt`.
+
+## KN.6: Matt statt Patt (Rang 36)
+
+`n-matt-statt-patt` ist vollständig offline belegt: `Qd8#` setzt sofort matt.
+Der verlockende Zug `Qd6` sperrt dagegen den letzten Fluchtweg a7,
+ohne Schach zu geben: sofortiges Patt. Eine Widerlegung mit weiteren
+Zügen wäre falsch; die Folge endet unmittelbar mit dem Remis.
+28 Stellungsbelege samt Alternativen und Übungsbaum liegen extern unter
+`serie/n-matt-statt-patt.fdfb6984.json` (in dieser Sandbox unter
+`/tmp/schachcoach-kurse/tb/`). Zwei Erzeugungsläufe sind bytegleich,
+neue Tablebase-Abfragen: 0. Die Plan-Datei umfasst nun 202588 Bytes.
+
+Rang 33 und 34 bleiben vorerst zurückgestellt: Auf den unmittelbar
+belegten Umwandlungswegen gibt es keine motivbezogene Fehlzugfrage.
+Für Nebenwege, auf denen der König näherkommt, fehlen Rohbelege nach
+`Kb1 Kg6` (Rang 33) beziehungsweise `Ka2 Kc5` (Rang 34).
+Die FENs stehen in `/tmp/kn-fehlt-2.txt`; keine neuen Netzabfragen.

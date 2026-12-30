@@ -132,6 +132,20 @@ for(const id of SERIE)test(`KN.6 ${id}: kompakte Folge bis Matt oder gesichertes
  assert.equal(new Set(e.fehler.map(f=>f.m)).size,e.fehler.length);
 });
 
+test('KN.6 Matt statt Patt: Dame gibt Schach statt den letzten Fluchtweg zu sperren',()=>{
+ const e=liste.find(e=>e.id==='n-matt-statt-patt');
+ assert.deepEqual(e.plan,['Qd8#']);
+ assert.deepEqual(e.folge,['Qd8#']);
+ const matt=new Chess(e.fen);matt.move(e.folge[0]);
+ assert.ok(matt.isCheckmate());
+ assert.equal(e.bisMatt,undefined);
+ const f=e.fehler.find(f=>f.m==='Qd6');assert.ok(f);
+ assert.equal(f.fen,e.fen);assert.equal(f.tb,'draw');
+ const patt=new Chess(f.fen);patt.move(f.m);
+ assert.equal(patt.isCheck(),false);assert.ok(patt.isStalemate());
+ assert.deepEqual(f.widerlegung,[]);assert.equal(f.ende,'patt');
+});
+
 test('KN.6 Damenspieß: erst Schach geben, dann die Dame gewinnen',()=>{
  const e=liste.find(e=>e.id==='n-dame-spiess');
  assert.deepEqual(e.plan,['Qb2+','Qxh8']);

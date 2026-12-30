@@ -5761,7 +5761,29 @@
         "stand": "2026-12-30T01:36:18.131Z",
         "sha256": "a0e15f9d2bfec60184a47af4d9fe825cb5052d7cf95f0c4702ff2574a3cc41ab"
       }
-    }
+    },
+    "plan": [
+      "Qd8#"
+    ],
+    "folge": [
+      "Qd8#"
+    ],
+    "ende": "matt",
+    "fehler": [
+      {
+        "fen": "k7/8/1K6/8/8/8/8/3Q4 w - - 0 1",
+        "m": "Qd6",
+        "tb": "draw",
+        "widerlegung": [],
+        "ende": "patt",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=k7%2F8%2F1K1Q4%2F8%2F8%2F8%2F8%2F8%20b%20-%20-%200%201",
+          "stand": "2026-12-30T11:12:12.027Z",
+          "sha256": "313a7bd45101412fc8175804c3273ce9962b7042d2324c982ab615c488a45dd3"
+        }
+      }
+    ]
   },
   {
     "id": "n-turm-bauern-von-hinten",
