@@ -96,9 +96,10 @@ test('Serie: Kurse aus dem Index je quer und hochkant, höchstens zwei zugleich,
     return {video:z.replace('.json','.mp4'),zeitleiste:z,sekunden:12,meldungen:[]}},
    meta:async args=>{meta.push(args.join(' '))},bilder:(video,zeit)=>standbildzeiten(zeit).map(([n])=>n)});
   assert.equal(hoechst,2);
-  assert.deepEqual(r.map(x=>x.fehler?'Fehler':x.standbilder.join('+')),['frage+antwort+merkspruch','frage+antwort+merkspruch','frage+antwort+merkspruch','Fehler']);
+  assert.deepEqual(r.map(x=>x.fehler?'Fehler':x.standbilder.join('+')),['einstieg+frage+antwort+merkspruch','einstieg+frage+antwort+merkspruch','einstieg+frage+antwort+merkspruch','Fehler']);
   assert.match(r[3].fehler,/drei Minuten/);assert.equal(meta.length,3);assert.ok(meta.includes('n-lucena --format quer'));
  }finally{fs2.rmSync(tmp,{recursive:true,force:true})}
- assert.deepEqual(standbildzeiten([{nr:0,k:'A',t0:0,t1:5,frage:true},{nr:0,k:'A',t0:5,t1:9},{nr:1,k:'A',t0:9,t1:12,tafel:'merkspruch'}]),[['frage',2.5],['antwort',6],['merkspruch',10.5]]);
- assert.deepEqual(standbildzeiten([{nr:0,k:'A',t0:0,t1:5}]),[]);
+ assert.deepEqual(standbildzeiten([{nr:0,k:'A',t0:0,t1:5,frage:true},{nr:0,k:'A',t0:5,t1:9},{nr:1,k:'A',t0:9,t1:12,tafel:'merkspruch'}]),[['einstieg',2.5],['frage',2.5],['antwort',6],['merkspruch',10.5]]);
+ assert.deepEqual(standbildzeiten([{nr:0,k:'A',t0:0,t1:4},{nr:1,k:'A',t0:4,t1:10,stat:true},{nr:2,k:'B',t0:10,t1:12,stat:true}]),[['einstieg',2],['statistik',7]]);
+ assert.deepEqual(standbildzeiten([{nr:0,k:'A',t0:0,t1:5}]),[['einstieg',2.5]]);assert.deepEqual(standbildzeiten([]),[]);
 });

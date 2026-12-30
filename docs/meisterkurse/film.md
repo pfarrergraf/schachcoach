@@ -78,7 +78,8 @@ Vertiefungsteile, `kern` entfernt sie daraus). Schrittnummern bleiben die des
 ganzen Kurses (Links und App spielen den ganzen Kurs).
 
 - **Merkspruch** als Schlusstafel, genau **drei Sekunden**, quer und hochkant: Text aus `kurse/merksprueche.json`
-  über `merksatz` (Kennung). Fehlt er, gibt es keine Tafel und einen Hinweis.
+  über `merksatz` (Kennung). Fehlt er, gibt es keine Tafel und einen Hinweis. Das Brett der Schlussstellung bleibt
+  dabei stehen (ohne Pfeile); die Tafel steht quer rechts daneben, hochkant darunter.
 - Beide Tafeln sind stumm (der Stimme-B-Export enthält den Vertiefungssatz nicht), bilden kein eigenes Kapitel und
   werden nie auf zehn Sekunden aufgefüllt.
 - **Statistiktafel** für `{stat}`: „So wird hier gespielt · Zahl = Partien“, je Stufe aus `kurse/stufen.json`
@@ -94,6 +95,8 @@ ganzen Kurses (Links und App spielen den ganzen Kurs).
   Antwort), das Brett bleibt an seinem Platz; mit der Auflösung kommt sie zurück.
 - **Keine Notationszeile** (KF.7): Unter dem Kapitel steht nur der letzte Zug in Worten, z. B. „Weiß: Turm nach a6,
   Schach“, „Schwarz: Bauer schlägt auf d4“, „Weiß rochiert kurz“. Bei der Frage ist das der Zug davor, nie die Antwort.
+- **Gegnerzug bei der Frage** (kf-index1): Während der Denkpause steht der letzte Zug des Gegners als blauer Pfeil
+  (`GEGNERPFEIL`) samt Feldmarke auf dem Brett; ohne Zug davor (Kursbeginn ohne Vorgeschichte) bleibt das Brett leer.
 - **Falle**: gelbes Kennzeichen „Falle · Weiß stellt sie“ (`fuer`) über dem Kapitel, auf allen Bildern des Fallenteils.
 - **Muster**: kleine Zeile „Muster: <Titel>“ aus `kurse/<m-id>.json` (Verweise am Schritt und Teil, sonst am Kurs);
   ohne Datei die Kennung ohne Vorsilbe.
@@ -119,8 +122,9 @@ node tools/kurs-film.mjs --serie n-lucena e-london --stumm     # nur die genannt
 
 Ohne Kennungen nimmt die Serie jede Kennung aus `kurse/index.json`, je quer (Kern) und hochkant (`kurz`), höchstens
 zwei Renderläufe zugleich (jeder Lauf auf einem freien Loopback-Port). Je fertigem Film danach `tools/kurs-meta.mjs
-<id> --format <f>` (nach `<Filmordner>/meta/`) und drei Standbilder nach `<Filmordner>/standbilder/<id>.<f>.<name>.png`:
-`frage` (mitten in der ersten Denkpause), `antwort` (ihre Auflösung), `merkspruch` (Schlusstafel). Ein Fehler, etwa
+<id> --format <f>` (nach `<Filmordner>/meta/`) und Standbilder nach `<Filmordner>/standbilder/<id>.<f>.<name>.png`:
+`einstieg` (erstes Bild), `frage` (mitten in der ersten Denkpause), `antwort` (ihre Auflösung), `statistik` (erste
+Statistiktafel, falls vorhanden), `merkspruch` (Schlusstafel, falls vorhanden). Ein Fehler, etwa
 hochkant über drei Minuten ohne `kurzfassung`, stoppt die übrigen Filme nicht; die CLI nennt ihn am Ende und endet
 mit Code 1. Ändern sich Kurstexte, genügt derselbe Aufruf erneut; die Dateien werden ersetzt.
 

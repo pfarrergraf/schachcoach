@@ -28,9 +28,10 @@ body.hoch{width:1080px;height:1920px}
 #tafel{flex:none;font-size:28px;line-height:1.2;background:#18222b;border:2px solid #364350;border-radius:12px;padding:12px 18px;display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:4px 18px;align-items:start}
 #tafel>small{grid-column:1/-1;color:#9ec1ff;font-size:24px;font-weight:700}#tafel b{font-weight:750;display:block}#tafel span{color:#bbc6cf;font-size:.8em;display:block;white-space:nowrap}#tafel .z{white-space:nowrap}#tafel .z small{display:block;color:#bbc6cf;font-size:.8em}#tafel .wenig{grid-column:2/-1;color:#bbc6cf}
 #muster{flex:none;font-size:26px;color:#bbc6cf;line-height:1.3}
-#schluss{position:absolute;inset:0;z-index:1000;background:#101418;display:flex;flex-direction:column;justify-content:center;padding:0 140px;gap:34px}
-#schluss small{font-size:36px;color:#9ec1ff;font-weight:700}#spruch{font-size:64px;font-weight:650;line-height:1.3;margin:0;max-height:620px;overflow-wrap:anywhere}#schlusstitel{font-size:32px;color:#bbc6cf}
-.hoch #tafel{order:-1;font-size:30px}.hoch #marke{font-size:30px}.hoch #schluss{padding:0 70px}.hoch #spruch{font-size:66px;max-height:1100px}
+/* Merkspruch-Tafel neben (quer) bzw. unter (hochkant) dem Brett der Schlussstellung; sie deckt nur den Textbereich ab. */
+#schluss{position:absolute;left:1010px;right:52px;top:162px;bottom:140px;z-index:1000;background:#101418;display:flex;flex-direction:column;justify-content:center;gap:34px}
+#schluss small{flex:none;font-size:36px;color:#9ec1ff;font-weight:700}#spruch{flex:0 1 auto;min-height:0;font-size:64px;font-weight:650;line-height:1.3;margin:0;overflow-wrap:anywhere}#schlusstitel{flex:none;font-size:32px;color:#bbc6cf}
+.hoch #tafel{order:-1;font-size:30px}.hoch #marke{font-size:30px}.hoch #schluss{left:36px;right:36px;top:1180px;bottom:124px;gap:26px}.hoch #spruch{font-size:66px}
 body.mit-tafel #phase:empty,body.mit-tafel #pause,body.mit-tafel #muster,body.mit-tafel #zugzeile{display:none}body.mit-tafel #inhalt{gap:16px}body.mit-tafel #text{flex:0 1 auto}
 body.mit-tafel.hoch #tafel{font-size:30px;padding:12px 16px}
 /* Hochkant mit Tafel: kleineres Brett, damit sieben Stufen samt Punktquote unter das Brett passen. */
