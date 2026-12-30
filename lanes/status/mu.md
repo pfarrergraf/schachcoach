@@ -2,24 +2,23 @@
 
 ## Stand
 
-`mu-sparen1` ist durch `mu-weiter1` (Integrator 04:30) aufgehoben. Diese Runde: eine Scheibe, das Grundreihenpaar als reine Steinversetzung. MU.3–MU.5 bleiben offen; TASKS.md unverändert.
+Diese Runde: eine Scheibe, die WERKZEUG-Punkte aus `mu-gegen1` (Variantenprüfung und Brettbehauptungen). MU.3–MU.5 bleiben offen; TASKS.md unverändert.
 
-- `grundreihe-drache-zweite-rb3` ersetzt durch `grundreihe-drache-zweite-g2`. Partner bleibt `grundreihe-drache-zweite`. Einziger Unterschied: weißer Bauer g2 statt g3. Die Zugspur ersetzt Halbzug 46 (`g3`) durch `h3`; der h-Bauer erreicht h4 danach über h3. Figuren- und Bauerninventar sind gleich, genau zwei Felder unterscheiden sich.
-- Mechanismus `luft`: Der Bauer g2 verstellt dem schwarzen Turm c2 die zweite Reihe Richtung h2. Folge `Qd1+ Rxd1 Rxd1+ Kh2`; nach `Rxd1+` ist `Kh2` der einzige legale Zug. Tiefe 26: Qd1+ +10,34 aus Weißsicht, besser `Qd2` (Matt in 7 für Schwarz). Schwellen von `pruefeMuster3` erfüllt.
-- Werkzeug: Der Inventarvergleich ist jetzt eine harte Paarbedingung in `pruefeMuster3` (vorher nur Warnung in `--check`). Die Ausnahme und ihr Hinweistext in der Dokumentation sind entfernt.
-- Direkter Vergleich mit HEAD: alle übrigen 40 Stellungen und alle Katalogfelder außerhalb von geht/gehtNicht unverändert. Neu gerechnet wurden nur die zwei Stellungen des neuen Gegenbeispiels.
-- Fundstelle: frühere Suche `$HOME/.local/share/schachcoach/kurse/muster/mu3/luft-snap.json` (Inventar damals nicht geprüft). Lauf dieser Runde unter `/tmp/mu-grund2/` (Cache-Kopie, `muster3.json`, Protokolle).
+- Variantenprüfung: `rechneMuster3` rechnet jede spätere Gegnerentscheidung einer Folge (Index 3, 5, …) eigens bei Tiefe 26, MultiPV 3 und legt sie unter `rechnung.gegner` ab. Liegt der gespielte Zug außerhalb der drei Varianten, wird zusätzlich die Stellung danach gerechnet (`nach`). `pruefeMuster3` verlangt die Einträge, prüft FEN und Rechnung und meldet jeden Gegnerzug, der mehr als 0,50 hinter dem besten liegt. Index 1 ist die beste Antwort aus der Rechnung nach dem Schlüsselzug.
+- Folgen von `m-abzug` und `m-ablenkung` enden jetzt beim belegten Motivgewinn (`bis` 2–4 statt 21–52 Halbzüge). Danach bleiben fünf spätere Gegnerentscheidungen. Alle fünf sind der beste oder fast beste Zug (Abstand höchstens 0,05).
+- Brettbehauptungen: `brett3` prüft in `warum` „ungedeckt … auf Feld“, „Figur greift/trifft/deckt nur …“, „Reihe/Linie … frei“, „hat nur eine Deckungsaufgabe“ und die Feldbeziehungen aus `aussagen` (kurse.js, nur importiert). Zustände („ungedeckt“, „nur“, „frei“) müssen beim Schlüsselzug stimmen (davor oder direkt danach), „nur eine Deckungsaufgabe“ vor ihm, weil die Taktik solche Sätze später von selbst wahr macht; nur Feldbeziehungen dürfen in irgendeiner Stellung der Folge stimmen. Verneinte und bedingte Sätze zählen nicht. Probe: „Der Bauer auf d5 hat nur eine Deckungsaufgabe“ wird in `ueberlastung-london` gemeldet, in `ueberlastung-london-nf4` nicht. Die alten Fehler der Gegenlesung („trifft nur den König“, „die zweite Reihe ist frei“ bei Bauer c2) werden gemeldet, die 27 gelieferten Texte nicht.
+- Rechnung unter `/tmp/mu-gegner/` (Cache aus den gespeicherten Rechnungen geimpft, nur fünf neue Stellungen). Cache dauerhaft unter `$HOME/.local/share/schachcoach/kurse/muster/mu3/t26`, Laufvorlage `.../mu3/lauf3.mjs <ordner>`.
 
 ## Prüfung
 
-- `node --test tests/kurs-plan-m*.test.mjs`: 21 bestanden, 0 fehlgeschlagen.
+- `node --test tests/kurs-plan-m*.test.mjs tests/kurse-pilot-muster.test.mjs`: 31 bestanden, 0 fehlgeschlagen.
 - `node tools/check.mjs`: Exit 0; 144 Lektionen, drei bekannte Hinweise.
-- `node --test tests/*.test.mjs`: Exit 0; 1780 von 1780 bestanden.
+- `node --test tests/*.test.mjs`: Exit 0; 1782 von 1782 bestanden.
 
 ## Übergabe
 
-Commit `feat(mu): Grundreihenpaar als reine Steinversetzung` mit `ready` im Beiblatt. ka kann `m-grundreihe` ohne den Einwand zu rb3 verwenden.
+Commit `feat(mu): Gegnerzüge der Folgen gerechnet, Brettbehauptungen geprüft` mit `ready` im Beiblatt. ka: Die Abzug- und Ablenkungsfolgen sind kürzer (siehe Wiring).
 
 ## Nächster Schritt
 
-Zuerst die offenen WERKZEUG-Punkte aus `mu-gegen1` in `tools/kurs-muster.mjs`: spätere Gegnerzüge jeder Folge gegen Alternativen rechnen und strukturierte Brettbehauptungen prüfen, damit neue Stellungen bei Ankunft geprüft sind. Danach gemäß `mu-weiter1` `m-gabel` vollständig machen: ein viertes geht mit echter Gabel (`mu-gabel1`: beide Ziele könnten ziehen, eines fällt), Paare mit gleichem Inventar. Dann MU.3 nach Rang (m-bauernhebel), danach `mu-patt1`.
+`m-gabel` vollständig machen gemäß `mu-weiter1`/`mu-gabel1`: ein viertes geht mit echter Gabel (beide Ziele könnten ziehen, eines fällt), Paare mit gleichem Inventar, `bis` beim Motivgewinn. Dann MU.3 nach Rang (m-bauernhebel), danach `mu-patt1`.
