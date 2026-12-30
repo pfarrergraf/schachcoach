@@ -1290,7 +1290,7 @@ function kursStart(id,ab=1){start('Meisterkurs',async()=>{const a=alive,[Kl,Ku]=
  for(;;){await Kl.spiele({B,say,acts,bar,line,tick,alive:a,talk:$('#talk'),hush:V.hush,quiet:V.quiet,input,wert:f=>wert(f?Ku.wertVon(W,f):null),
    stelle:nr=>lernen().then(()=>{if(Ln.kursGesehen(LZ,id,nr))Ln.speichern(LZ)}).catch(()=>{}),frage:e=>lernen().then(()=>{Ln.kursFrage(LZ,kurKat(),id,e,KK.find(k=>k.nr==e.nr)||null);save()}).catch(()=>{}),
    engine:async f=>{const r=await rechne(f,{ms:400});a();return r?.best},stufen:ST,tafel:kursTafel,
-   tiefer:v=>v===undefined?(LZ?Ln.kursTiefer(LZ,id):null):lernen().then(()=>{Ln.kursTiefer(LZ,id,v);Ln.speichern(LZ)}).catch(()=>{})},K,{ab});a();ab=1;
+   tiefer:v=>v===undefined?Promise.race([lernen().then(()=>Ln.kursTiefer(LZ,id)),new Promise(r=>setTimeout(r,1500,null))]).catch(()=>null):lernen().then(()=>{Ln.kursTiefer(LZ,id,v);Ln.speichern(LZ)}).catch(()=>{})},K,{ab});a();ab=1;
   // Vertiefung ausgelassen: „Vertiefung ansehen“ merkt Ja und startet am ersten tiefer-Teil
   const tn=LZ&&Ln.kursTiefer(LZ,id)===false&&Ku.kapitel(K).find(t=>t.tiefer)?.nr;
   const v=await choose([['Noch einmal','w',1],tn&&['Vertiefung ansehen','t'],['Fertig','x']].filter(Boolean));a();if(v=='x')return tab('lessons');
