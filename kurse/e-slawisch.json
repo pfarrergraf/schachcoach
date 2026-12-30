@@ -278,13 +278,13 @@
      "h": "Zieh den Läufer so weit, bis er auf den Springer auf c3 schaut.",
      "ok": {
       "Be7": "Der Läufer nach e7 ist genauso gut. Er steht dort sicher und macht die Rochade frei, greift aber nichts an.",
-      "a5": "Der Bauer nach a5 ist ebenfalls gut. Er stützt deinen Bauern auf b5, bevor Weiß mit dem a-Bauern dagegen drückt.",
-      "Bb7": "Den Läufer nach b7 hält Stockfish für genauso gut. Er zielt schon jetzt über die lange Diagonale auf e4; diesen Zug spielst du im Hauptweg etwas später."
+      "a5": "Der Bauer nach a5 ist ebenfalls gut. Er deckt das Feld b4 und bereitet den Bauern nach b4 vor, der dann den Springer auf c3 vertreibt.",
+      "Bb7": "Den Läufer nach b7 hält Stockfish für genauso gut. Noch steht er hinter deinem Bauern auf c6; die lange Diagonale öffnet sich erst, wenn der c-Bauer weiterzieht."
      },
      "w": {
       "Bd6": [
-       "Auf d6 steht der Läufer schräg vor dem Bauern auf e4. Weiß schiebt den Bauern nach e5 und greift Läufer und Springer zugleich an. Einer von beiden geht verloren.",
-       "e5 Be7 exf6"
+       "Auf d6 steht der Läufer auf einem Feld, das ein weißer Bauer auf e5 angreift. Weiß schiebt den Bauern nach e5 und greift Läufer und Springer zugleich an. Einer von beiden geht verloren, und du bekommst nur einen Bauern dafür.",
+       "e5 Be7 exf6 Bxf6"
       ]
      },
      "sonst": "Stell den Läufer hier nach b4. Er greift den Springer an, der den Bauern auf e4 deckt.",
@@ -321,9 +321,9 @@
      "q": "Weiß will auf b5 tauschen. Welche Figur entwickelst du jetzt, damit sie nach dem Tausch über die lange Diagonale auf den Bauern auf e4 zielt?",
      "m": "Bb7",
      "t": "Der Läufer kommt nach b7. Nach dem Tausch auf b5 ist die lange Diagonale frei, und er zielt auf den Bauern auf e4. Einen Bauern auf b7 muss er nicht mehr decken, der steht längst auf b5.",
-     "h": "Es ist die Figur, die bisher zu Hause gewartet hat.",
+     "h": "Es ist deine letzte Leichtfigur, die noch auf ihrem Ausgangsfeld steht.",
      "ok": {
-      "Qb6": "Die Dame nach b6 ist fast genauso gut. Sie deckt den Bauern auf b5 von der Seite. Dein Läufer auf c8 bleibt dabei aber noch zu Hause."
+      "Qb6": "Die Dame nach b6 ist fast genauso gut. Sie deckt den Bauern auf b5. Dein Läufer auf c8 bleibt dabei aber noch zu Hause."
      },
      "sonst": "Entwickle hier den Läufer nach b7. Nach dem Tausch auf b5 zielt er über die lange Diagonale auf e4.",
      "hk": "B",
@@ -359,8 +359,8 @@
      "h": "Such ein Feld in der Mitte, das dein Bauer auf e6 deckt.",
      "w": {
       "O-O": [
-       "Die Rochade lässt den Springer im Stich. Der Bauer schlägt auf f6, und dir fehlt eine ganze Figur.",
-       "exf6"
+       "Die Rochade lässt den Springer im Stich. Der Bauer schlägt auf f6, dein anderer Springer schlägt zurück, und du hast eine Figur für einen Bauern gegeben.",
+       "exf6 Nxf6"
       ],
       "Ne4": [
        "Auf e4 greifen Springer und Dame deinen Springer an, und nur dein Läufer deckt ihn. Weiß schlägt ihn, und nach dem Tausch fehlt dir eine Figur.",
