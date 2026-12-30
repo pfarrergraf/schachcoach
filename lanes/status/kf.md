@@ -1,12 +1,13 @@
 ## Nächster Schritt
 
-1. Sobald ke die Kurzfassungen geändert hat (wiring): `n-fern` hochkant mit Ton bauen (`kai gpu run … node tools/kurs-film.mjs --serie n-fern`; quer entsteht dabei neu, weil die Serienkennung den ganzen Kurs samt kurzfassung enthält; der Ton passt weiter, der Text ändert sich nicht). `n-koenigsdurchbruch` bleibt vorerst nur quer.
-2. Danach weiter kf-reihen8: Trenner-/Ansagesegmente aus dem Stimme-B-Export bauen und/oder geprüfte Segmente per Streamkopie zusammensetzen (`--reihenplan`, prüft Codec, Zeitbasis, Schlüsselbild). Vor dem Zusammenbau erneut prüfen, kein Upload.
+1. Scheibe kf-einstieg: Bewertungsleiste und Klartext auch im Textbild unmittelbar vor einer Frage mit gleicher Stellung weglassen (Befund m-f7-f2, siehe unten), mit Test; dann betroffene Filme per `--serie` neu.
+2. Sobald ke die Kurzfassung von n-fern geändert hat (wiring): `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-fern` (quer entsteht neu, weil die Serienkennung den ganzen Kurs samt kurzfassung enthält; der Ton passt weiter). `n-koenigsdurchbruch` bleibt vorerst nur quer.
+3. Danach weiter kf-reihen8 (`--reihenplan`, Trenner aus Stimme-B-Export, Streamkopie; kein Upload).
 
 
 ## Runde c3, 30.12.2026: Serie 15 – sechs Kurse mit Ton (kf-ton9)
 
-Genau eine Scheibe: die sechs Kurse aus kf-ton9 (main 498217d6 im Worktree, nachgesehen mit `git merge-base --is-ancestor`) quer und hochkant mit Ton gebaut. Vorher je Kurs `git diff --quiet main -- kurse/<id>.json` (alle Exit 0). Aufruf: `/home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie m-zugzwang m-f7-f2 m-ueberlastung m-abzug n-fern n-koenigsdurchbruch`, nacheinander auf Port 8992. Wartete bis 12:26 auf den Stapelplatz (schach-zug), Ende gegen 12:50. Exit 1 nur wegen der zwei erwarteten Hochkant-Ablehnungen. Log `/tmp/kf-serie15.log`.
+Genau eine Scheibe: die sechs Kurse aus kf-ton9 (main 498217d6 im Worktree, nachgesehen mit `git merge-base --is-ancestor`) quer und hochkant mit Ton gebaut. Vorher je Kurs `git diff --quiet main -- kurse/<id>.json` (alle Exit 0). Aufruf: `/home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie m-zugzwang m-f7-f2 m-ueberlastung m-abzug n-fern n-koenigsdurchbruch`, nacheinander auf Port 8992. Wartete bis 12:26 auf den Stapelplatz (schach-zug); letzter Renderbericht `n-koenigsdurchbruch.quer.render.json` 12:40:11, Logende 12:40:21 (`ls -l`). Exit 1 nur wegen der zwei erwarteten Hochkant-Ablehnungen. Log `/tmp/kf-serie15.log`.
 
 Ablage `/home/benjamin_graf/.local/share/schachcoach/kurse/film/`. Werte aus den `<id>.<format>.render.json` und der Dateigröße:
 
@@ -27,7 +28,9 @@ Ablage `/home/benjamin_graf/.local/share/schachcoach/kurse/film/`. Werte aus den
 
 Alle zehn Renderberichte `pruefung.ok:true`, Tonspur vorhanden, keine Szene ohne Ton. Merksprüche-Blob in allen 00379b78. Hinweis des Werkzeugs bei allen Querfassungen: Kern unter acht Minuten (keine Lesezeit, kein Inhalt geändert). Metadaten `meta/<id>.<format>.{json,txt}` und `uebersicht.json` vom Serienlauf neu geschrieben. Nichts hochgeladen.
 
-Standbilder tatsächlich angesehen: `m-zugzwang.quer.frage` (keine Bewertungsleiste, „Weiß am Zug“, Denkpausenbalken), `m-zugzwang.hoch.merkspruch`, `m-abzug.quer.antwort` (Pfeile g5–f7 und d1–h5, Leiste +6,4), `n-fern.quer.merkspruch` (Leiste „Sieg“), `m-ueberlastung.hoch.frage`. Brett jeweils ganz im Bild, kein Text abgeschnitten.
+Standbilder tatsächlich angesehen, alle vier je Film (Einstieg, Frage, Auflösung, Merkspruch) für alle zehn Filme, 40 Bilder, als Kontaktbogen je Film und Format (`/tmp/kf-blatt/<id>.<format>.png`, mit ffmpeg aus `standbilder/` zusammengesetzt). In allen: Brett ganz im Bild, kein Text abgeschnitten, Frage ohne Bewertungsleiste mit „Weiß am Zug“ und Denkpausenbalken, Auflösung mit Pfeilen und Leiste, Merkspruch vollständig. Leisten in Klartext (M1, M19, „Sieg“, +6,4).
+
+**Befund (Werkzeug, nächste Scheibe):** In `m-f7-f2` zeigt das Einstiegsbild unmittelbar vor der Frage in derselben Stellung „Matt in 1 für Weiß“ und die Leiste „M1“ (quer und hoch). Das verrät der Frage „Wer deckt den Bauern dort?“, dass ein Matt in einem Zug existiert. Ähnlich, aber harmlos: `m-zugzwang` Einstieg „Matt in 20“. Vorschlag: In `tools/kurs-film.mjs` Bewertung und Klartext auch im Textbild weglassen, das direkt vor einer Frage mit gleicher Stellung steht (wie KF.7a), mit Test.
 
 Kürzung hochkant (nicht schneller abspielen, nur Teilauswahl; Zeitplan ist für quer und hoch gleich, gesprochene Länge lag bei m-zugzwang ~1 % über der Lesezeit-Planung). Nachgerechnet mit `kursbilder`+`drehplan` und geänderter `kurzfassung` (Skript außerhalb des Repos, `/tmp/kf-kurz/sim.mjs`):
 
@@ -35,8 +38,8 @@ Kürzung hochkant (nicht schneller abspielen, nur Teilauswahl; Zeitplan ist für
 - `n-koenigsdurchbruch`: jetzt `[1,2,3,5]` ≈ 202 s. Der Lehrgedanke braucht 1 (Opposition), 2 (Ausweichen, a-Bauer fällt) und 3 (Köder) nacheinander; jede Teilauswahl darunter bricht die Kette (Teil 3 setzt die Stellung aus Teil 2 voraus). `[1,2,3]` ≈ 176 s ohne „Was du mitnimmst“ ist zu knapp unter der Grenze und verliert die Zusammenfassung. Daher **nur quer gebaut**. Möglich wäre nur, dass ke Teil 2 (59,6 s, fünf Schritte) im Text strafft; das bräuchte neuen Ton.
 
 Spur-Gate im Worktree, genau die geforderten Befehle:
-- `node --test tests/*.test.mjs`: **1972/1972 bestanden**, 0 Fehler, 0 übersprungen, Exit 0; `/tmp/kf-gate-r15.log`.
-- `node tools/check.mjs`: **Exit 0**, 144 Lektionen, drei bestehende Gambit-Hinweise; `/tmp/kf-check-r15.log`.
+- `node --test tests/*.test.mjs`: **1972/1972 bestanden**, 0 Fehler, 0 übersprungen, Exit 0; `/tmp/kf-gate-r15.log`, nach der Abnahme erneut grün `/tmp/kf-gate-r15b.log`.
+- `node tools/check.mjs`: **Exit 0**, 144 Lektionen, drei bestehende Gambit-Hinweise; `/tmp/kf-check-r15.log`, erneut `/tmp/kf-check-r15b.log`.
 
 Kein Code geändert; diese Scheibe besteht aus den Filmen (außerhalb des Repos), Status und Beiblatt. TASKS.md und Shared Files unverändert (KF.1–KF.8 schon abgehakt).
 
