@@ -12,7 +12,7 @@ const P=Ku.bilder(K),fragen=P.filter(b=>b.frage),haupt=P.filter(b=>b.haupt),T=Ku
 // R9: Hauptfilm, Vertiefungen, beide Fallen, Tafel, Partie, alle sechs Abzweigungen (S1, S2, S3, W1, W2, W3), zwei Übungen und die Kurzfassung liegen.
 // Die Falle auf g3 bleibt ohne haeufig: ab dem Bauern nach e5 gibt es keine Stellung mehr in human.json (wiring).
 const UNFERTIG={fehler:[],
- hinweise:['Merkspruch e-beschleunigter-drache fehlt in kurse/merksprueche.json','kein Verweis auf ein Muster','Falle „Der Läufer auf g3“ ohne haeufig']};
+ hinweise:['kein Verweis auf ein Muster','Falle „Der Läufer auf g3“ ohne haeufig']};
 
 test('e-beschleunigter-drache: Prüfung mit Werten und Buch, nur die Meldungen des unfertigen Kurses',()=>{
  assert.deepEqual(Ku.pruefe(K,{wert:W,buch}),UNFERTIG.fehler);
