@@ -132,7 +132,7 @@ export const SERIE=['n-opposition','n-quadrat','n-damenmatt','n-sechste','n-halt
  'n-gedeckter-freibauer','n-laeuferspiess-turm','n-turm-bauer',
  'n-ungleiche-laeufer','n-randbauer','n-turm-abtausch-freibauer','n-vierte-reihe-opposition','n-ferne-opposition',
  'n-dame-spiess','n-matt-statt-patt','n-dame-schlaegt-turm','n-bauernrennen-schach','n-zwei-gegen-einen','n-dame-dauerschach',
- 'n-damentausch-freibauer','n-turm-bauern-viertere','n-dame-bauer','n-laeufer-diagonale','n-dame-springerbauer'];
+ 'n-damentausch-freibauer','n-turm-bauern-viertere','n-dame-bauer','n-laeufer-diagonale','n-dame-springerbauer','n-dreieck'];
 // Vorrang haben die übertragbaren Lehrzüge; die Tablebase darf sie ablehnen.
 export const SERIENPLAN={
  'n-opposition':['Kd4'],
@@ -198,7 +198,9 @@ export const SERIENPLAN={
  // Der Läufer erreicht von a3 über b4 die Umwandlungsdiagonale e1.
  'n-laeufer-diagonale':['Ba3','Bb4','Bxe1'],
  // Der König nähert sich; auf b5 bewacht die Dame das Umwandlungsfeld b1.
- 'n-dame-springerbauer':['Ke4','Qe5','Qd5+','Qb5','Qxb1']
+ 'n-dame-springerbauer':['Ke4','Qe5','Qd5+','Qb5','Qxb1'],
+ // Über d4 und c4 zurück nach d5: gleiche Stellung, diesmal muss Schwarz ziehen.
+ 'n-dreieck':['Kd4','Kc4','Kd5']
 };
 const SERIENFEHLER={
  // Nach Ra7 genügt h6: Luft, das Matt ist weg, Schwarz behält zwei Mehrbauern.
@@ -269,7 +271,9 @@ const SERIENFEHLER={
  // Nach e2 muss der Läufer e1 bewachen; ein Königszug lässt die Dame zu.
  'n-laeufer-diagonale':[{vor:['Ba3','e2'],m:'Ka2'}],
  // Der falsche Königsweg erlaubt eine sichere Umwandlung, später sogar mit Schach.
- 'n-dame-springerbauer':[{vor:[],m:'Kd4'},{vor:['Ke4','Ka1'],m:'Kd3'}]
+ 'n-dame-springerbauer':[{vor:[],m:'Kd4'},{vor:['Ke4','Ka1'],m:'Kd3'}],
+ // Der Bauernvorstoß gibt den Zugzwang auf; der falsche Königsweg verliert c5.
+ 'n-dreieck':[{vor:[],m:'c6+',n:1},{vor:['Kd4','Kc6'],m:'Kc3',n:3}]
 };
 
 // Remis-Kurse: Lehrbuchversuche des Angreifers; jede Wahl gilt je Stellung

@@ -457,6 +457,25 @@ test('KN.6 Springerbauer: König heranführen und die Umwandlung mit der Dame ab
  assert.equal(a.get('b1')?.type,'q');assert.ok(!a.isAttacked('b1','w'));
 });
 
+test('KN.6 Dreiecksmanöver: gleiche Stellung mit umgekehrtem Zugrecht',()=>{
+ const e=liste.find(e=>e.id==='n-dreieck'),c=new Chess(e.fen);
+ assert.equal(e.urteil.tb,'win');assert.ok(e.muster.includes('m-zugzwang'));
+ assert.deepEqual(e.folge.slice(0,5),['Kd4','Kc6','Kc4','Kd7','Kd5']);
+ for(const san of e.folge.slice(0,5))c.move(san);
+ assert.equal(c.fen().split(' ')[0],e.fen.split(' ')[0],'alle Steine wieder auf denselben Feldern');
+ assert.equal(c.turn(),'b','Schwarz muss jetzt die Deckung aufgeben');
+ assert.equal(e.folge[5],'Ke7');assert.equal(e.folge[6],'c6');
+ for(const san of e.folge.slice(5))c.move(san);
+ assert.equal(c.get('b8')?.type,'q');assert.equal(e.ende,'umwandlung');
+ for(const san of e.bisMatt)c.move(san);assert.ok(c.isCheckmate());
+ assert.deepEqual(e.fehler.map(f=>[f.vor,f.m,f.tb]),[[[],'c6+','draw'],[['Kd4','Kc6'],'Kc3','draw']]);
+ assert.deepEqual(e.fehler[0].widerlegung,['Kc8']);
+ const f=e.fehler[1],a=new Chess(f.fen);a.move(f.m);a.move(f.widerlegung[0]);
+ assert.equal(a.get('c5')?.color,'b','der Rückzug lässt den c-Bauern ungeschützt');
+ for(const san of f.widerlegung.slice(1))a.move(san);
+ assert.equal(a.board().flat().filter(p=>p?.color==='w'&&p.type==='p').length,0);
+});
+
 test('KN.6 Ablage nach Inhalt: Name aus Kennung und sha256 des Eintrags',()=>{
  const e={id:'n-x',fen:'8/8/8/8/8/8/8/K6k w - - 0 1'};
  assert.match(serieName(e),/^n-x\.[0-9a-f]{8}\.json$/);
