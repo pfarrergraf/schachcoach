@@ -45,7 +45,7 @@
     },
     [
      "Kg6",
-     "Schwarz holt seinen König heran. Er hofft, den Bauern auf b8 zu blockieren und deinen König mit Turmschachs fernzuhalten.",
+     "Schwarz holt seinen König heran. Er hofft, den Bauern vor b8 aufzuhalten und deinen König mit Turmschachs fernzuhalten.",
      {
       "h": "T"
      }
@@ -97,14 +97,14 @@
    "z": [
     [
      "Rc8+",
-     "Der schwarze Turm gibt von der Seite Schach. Er will deinen König vom Bauern wegtreiben.",
+     "Der schwarze Turm gibt auf der c-Linie Schach. Er will deinen König vom Bauern wegtreiben.",
      {
       "h": "T"
      }
     ],
     [
      "Kb5 Rb8",
-     "Dein König weicht nach b5 aus und deckt den Bauern. Schwarz stellt sich wieder vor ihn.",
+     "Dein König weicht nach b5 aus und deckt den Bauern. Der schwarze Turm stellt sich wieder vor den Bauern.",
      {
       "h": "TT"
      }
