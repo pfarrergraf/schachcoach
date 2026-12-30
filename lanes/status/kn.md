@@ -1,37 +1,32 @@
-# Spur kn – KN.6, zweites Serienpaket
+# Spur kn – KN.6, zehntes Endspiel (Bauernrennen)
 
 ## Ergebnis
 
-Bereit: 8830d741. Fertig im zweiten Paket: `n-turm-grundreihenmatt`, `n-fern`
-(80f5ee94), `n-reserve-tempo`, `n-springergabel-turm`,
-`n-turm-hinter-freibauer` (8830d741). Damit 5 der 10 Endspiele aus der
-Vorgabe des Integrators vom 30.12. 04:10; insgesamt zehn Serien-Endspiele.
+Bereit: b9249ff9. Neu: `n-bauernrennen` (Rang 8, Gewinn). Damit sind die zehn
+Endspiele aus der Vorgabe des Integrators vom 30.12. 04:10 fertig
+(`n-dame-gegen-bauer-siebte` fehlt in `endspiele.json`, dafür die nach Rang
+nächste Kennung `n-bauernrennen`); insgesamt 15 Serien-Endspiele.
 
-Zwei Startstellungen ersetzt (Tablebase: jeder Zug gewann, kein Fehlzug
-möglich; die alte Turmstellung war Matt in einem Zug):
-- `n-reserve-tempo`: `8/8/7p/2Kp4/3Pk3/8/7P/8 w` (Trebuchet d4/d5, h2 gegen h6).
-  Nur h3 gewinnt; h4? h5 und Weiß steht im Zugzwang (Verlust).
-- `n-turm-hinter-freibauer`: `1r6/7k/8/1P6/8/4K3/8/4R3 w`. Nur Tb1 (oder Th1+)
-  gewinnt; Fehler Kd4 (Turm bleibt seitlich) und b7 zu früh (Nebenweg
-  Tb1 Kg6 b6 Kf5), beide remis.
-- `n-springergabel-turm` unverändert; Fehler a4 (Gabel verpasst, remis).
-
-Kennung, Rang, Titel, Gruppe, Lerngewinn, Stufe, Muster unverändert.
-Für ka/kb: Diese beiden Kurse noch nicht mit den alten Stellungen bauen.
+Stellung berichtigt: Mit dem Bauern auf h5 (`7k/8/8/P6p/8/8/8/K7 w`) gewann
+jeder weiße Zug, ein Fehlzug war nicht möglich. Jetzt `7k/8/8/P7/7p/8/8/K7 w`:
+nur a6 gewinnt. Kennung, Rang, Titel, Lerngewinn, Stufe und Muster bleiben;
+Zeile in der Berichtigungstabelle von `docs/meisterkurse/endspiele.md`.
+Ein Kurs `kurse/n-bauernrennen.json` existiert noch nicht (auch nicht auf main).
+- Folge: a6 Kg7 a7 Kf6 a8=D, danach 22 Halbzüge bis Matt (Dg6#).
+- Fehler: Kb2 (König zum Bauern), Widerlegung h3 a6 h2 a7 h1=D, die schwarze Dame deckt a8 (Verlust).
 
 ## Prüfung
 
-- `node --test tests/kurs-plan-n*.test.mjs`: 56 bestanden, 0 Fehler, 0 übersprungen
-  (mit externer Ablage, also gegen jeden Tablebase-Beleg).
+- Eigene Tests (`kurs-plan-n-tb`, `kurs-plan-n`, `kurse-pilot`, `kurse`, dazu `kurse-serie-a`,
+  das den Eintrag liest): 103 bestanden, 0 Fehler, 0 übersprungen (mit externer Ablage).
+  Volle Suite nicht gefahren (Integrator 30.12. 00:12).
 - `node tools/check.mjs`: alles in Ordnung (3 vorhandene Hinweise), 144 Lektionen.
-- `--serie` unter der Netzsperre: 860 neue Abfragen; danach `--serie --offline`
-  zweimal: 0 Abfragen, `endspiele.json` bytegleich; die sieben vorhandenen
-  Einträge unverändert.
-- 2168 eindeutige belegte Stellungen; `endspiele.json` 171903 Bytes.
+- `--serie` unter der Netzsperre: 282 neue Abfragen (Erkundung vorher 5 außerhalb des Repos);
+  `--serie --offline` zweimal: 0 Abfragen, bytegleich; die übrigen Einträge unverändert.
+- 2590 eindeutige belegte Stellungen; `endspiele.json` 180654 Bytes.
 
 ## Nächster Schritt
 
-KN.6 weiter mit `n-philidor`, `n-vancura`, `n-kurze-seite`,
-`n-falscher-laeufer` (Remis, Lernseite Schwarz; `n-dame-gegen-bauer-siebte`
-fehlt: nach Rang nächste Kennung). Nach je zwei ready; sind zehn fertig,
-anhalten mit waits_on „Integrator: x1 sparen“.
+Angehalten (Vorgabe 30.12. 04:10): wartet auf „Integrator: x1 sparen“. Danach
+KN.1 (Liste 121 bis 200) bzw. was der Integrator in `handoff/answers/kn.md` vorgibt.
+KN.6 ohne TASKS-Haken (die Serie geht weiter, sobald freigegeben).
