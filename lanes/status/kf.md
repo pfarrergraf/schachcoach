@@ -1,5 +1,44 @@
-# Spur KF – Stand 30.12.2026 (n-damenmatt, n-sechste, n-opposition mit Ton fertig; m-gabel, n-quadrat, n-turm-grundreihenmatt, n-halten als Nächstes)
+# Spur KF – Stand 30.12.2026 (12 von 16 Kursen mit Ton und Renderer-Stand kf-film8 gerendert, n-halten nur quer; offen: n-reserve-tempo, m-grundreihe, n-fern, e-italienisch, n-halten hoch)
 
+## Runde c3, 30.12.2026: die fünf älteren Filme mit Renderer-Stand kf-film8 neu (Serie 12)
+
+Aufruf: `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-schluesselfelder n-turmmatt n-lucena e-london m-griechisches-geschenk`, Exit 0, Log `/tmp/kf-serie12.log`, fertig 10:08. Vorher: `git diff --quiet main -- kurse/<id>.json` für alle fünf sauber, Ton unter `stimme/<id>/` (index.json, kurs.bin). Alle zehn Filme neu gerendert (`uebersprungen:false`, weil die Serienkennung die geänderten Quellen `tools/kurs-film.*` enthält). Kursblob in `render.json` per Skript gegen `git rev-parse main:kurse/<id>.json` verglichen: alle zehn gleich.
+
+| Film | Kursblob | Ton-Index | Dauer | Tonprüfung (render.json) | mp4 sha256 |
+|---|---|---|---|---|---|
+| n-schluesselfelder quer | 980c15a9 | 86852631 | 192,2 s (3:12) | ok, Ton = Bild, längste Stille 8,5 s, 18 Szenen, keine stumme | 69470c6bca0bb11f… |
+| n-schluesselfelder hoch | 980c15a9 | 86852631 | 157,8 s (2:38) | ok, längste Stille 7,2 s, 14 Szenen | 64829a75b7891ae8… |
+| n-turmmatt quer | 3f244297 | e5832d7c | 184,5 s (3:05) | ok, längste Stille 8,9 s, 21 Szenen | 408b9f0e3a7bf70a… |
+| n-turmmatt hoch | 3f244297 | e5832d7c | 160,3 s (2:40) | ok, längste Stille 8,9 s, 19 Szenen | bfed3e52352f13f1… |
+| n-lucena quer | a1636e3e | cadce608 | 274,2 s (4:34) | ok, längste Stille 7,8 s, 27 Szenen | 7d0cd8fd9bf59fae… |
+| n-lucena hoch | a1636e3e | cadce608 | 149,2 s (2:29) | ok, längste Stille 6,4 s, 15 Szenen | f358008972f61e87… |
+| e-london quer | 0356f24a | 8b1ca5af | 879,9 s (14:40) | ok, längste Stille 7,7 s, 88 Szenen | 22698cdcf0bad92b… |
+| e-london hoch | 0356f24a | 8b1ca5af | 145,1 s (2:25) | ok, längste Stille 6,8 s, 14 Szenen | d2e99d94f2ccbd2d… |
+| m-griechisches-geschenk quer | a396e458 | 8ba09865 | 322,5 s (5:23) | ok, längste Stille 6,9 s, 34 Szenen | 18b7d818ffa5ca92… |
+| m-griechisches-geschenk hoch | a396e458 | 8ba09865 | 168,8 s (2:49) | ok, längste Stille 6,9 s, 16 Szenen | 2b149faf30806b05… |
+
+e-london quer bleibt unter 16 Minuten. Die erste Zahlentafel (`stat:true`) in der Zeitleiste `e-london.quer.json` ist Nr. 16 im Teil „Die Pyramide“, 75,4–85,7 s (frühere Tafeln sind nur Vertiefungshinweise). Hinweis des Werkzeugs bei den Querfilmen außer London: Kern kürzer als 8 Minuten (kein Fehler).
+
+Angesehene Standbilder (kf-film8 im Bild belegt): `n-lucena.hoch.einstieg.png` (Leiste „Sieg“, Zugzeile „Weiß gewinnt“, kein nacktes „#“ mehr), `e-london.hoch.einstieg.png` (Titel bricht vor „WM‑Kampf“ um, das Wort bleibt ganz; Leiste „M8“, Zugzeile „Matt in 8 für Weiß“), `n-turmmatt.quer.antwort.png` (Kd2 mit Pfeil, „Sieg“ an der Leiste, Text lesbar). Nicht geprüft: Satzanfang gegen Zug von Hand; Musterzeile in diesem Lauf nicht eigens angesehen (Zeitleiste führt sie nicht).
+
+Gate: `node --test tests/*.test.mjs` 1922 Tests, 1918 bestanden, 4 übersprungen, 0 fehlgeschlagen (`/tmp/kf-gate-tests-12.log`); `node tools/check.mjs` Exit 0, 144 Lektionen, drei bestehende Hinweise (`/tmp/kf-gate-check-12.log`). Kein Code geändert.
+
+## Runde c3, 30.12.2026: m-gabel, n-quadrat, n-turm-grundreihenmatt, n-halten mit Ton (kf-serie9 Teil 2)
+
+Aufruf: `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie m-gabel n-quadrat n-turm-grundreihenmatt n-halten`, Log `/tmp/kf-serie11.log`, Exit 1 nur wegen n-halten hochkant (erwartet, „Hochkant länger als drei Minuten“), alle übrigen sieben Filme entstanden. Vorher: `kai gpu status` frei, `git diff --quiet main -- kurse/<id>.json` für alle vier sauber, Ton unter `stimme/<id>/` (index.json, kurs.bin). Kursblob in `render.json` = `git rev-parse main:kurse/<id>.json` (verglichen).
+
+| Film | Kursblob | Dauer | Tonprüfung (render.json) |
+|---|---|---|---|
+| m-gabel quer | 912425fb | 259,2 s (4:19) | ok, Ton = Bild, längste Stille 6,9 s, 31 Szenen, keine stumme |
+| m-gabel hoch | 912425fb | 133,1 s (2:13) | ok, längste Stille 6,1 s, 16 Szenen |
+| n-quadrat quer | d75a1084 | 198,1 s (3:18) | ok, längste Stille 7,4 s, 22 Szenen |
+| n-quadrat hoch | d75a1084 | 144,2 s (2:24) | ok, längste Stille 7,1 s, 16 Szenen |
+| n-turm-grundreihenmatt quer | 071bb046 | 84,8 s (1:25) | ok, längste Stille 6,8 s, 7 Szenen |
+| n-turm-grundreihenmatt hoch | 071bb046 | 84,8 s (1:25) | ok, 7 Szenen (Kurs so kurz, dass hoch = ganzer Kurs) |
+| n-halten quer | 8447b2fa | 196,2 s (3:16) | ok, längste Stille 8,0 s, 19 Szenen |
+| n-halten hoch | – | – | **nicht gerendert**: Kurzfassung zu lang, wartet auf ke (Vorschlag `[1,3,4]` unter `wiring`) |
+
+Hinweis des Werkzeugs bei allen Querfilmen: Kern kürzer als 8 Minuten (kein Fehler). Angesehene Standbilder: `m-gabel.quer.antwort.png` (Sc7+ mit Pfeilen auf Ta8 und Ke8, Läufer f4 deckt, Leiste +6,9, Text lesbar), `n-quadrat.hoch.einstieg.png` (Titel einzeilig, „Sieg“ an der Leiste, Klartext „Weiß gewinnt“, Text vollständig), `n-halten.quer.frage.png` (Brett aus Sicht von Schwarz, „Schwarz am Zug“, keine Leiste bei offener Frage), `n-turm-grundreihenmatt.hoch.antwort.png` (Ta8+, Bauern g7/h7 umrandet, „Sieg“). Nicht geprüft: Satzanfang gegen Zug von Hand.
 ## Runde c3, 30.12.2026: n-damenmatt, n-sechste, n-opposition mit Ton (kf-serie9)
 
 Aufruf: `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-damenmatt n-sechste n-opposition` (Ton automatisch aus `~/.local/share/schachcoach/kurse/stimme/<id>/`), exit 0, Log `/tmp/kf-serie10.log`. Kursblob im Worktree = main (`git rev-parse HEAD:kurse/<id>.json` gegen `main:`), von `--serie` erneut geprüft und in `<id>.<format>.render.json` geschrieben. Renderer-Stand mit kf-film8 (Mattangaben „M8“/„Matt in 8“, geschützter Bindestrich).
@@ -352,7 +391,7 @@ Zwölf tatsächlich angesehene Standbilder unter `/tmp/schachcoach-kurse/film/kf
 
 ## Nächster Schritt
 
-Querfilm und Hochkantfilm mit Ton für m-gabel, n-quadrat, n-turm-grundreihenmatt (Ton seit f0cc30b3 auf main, Ordner `stimme/<id>/` vorhanden) und n-halten nur quer (hochkant erst nach neuer `kurzfassung` von ke): `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie m-gabel n-quadrat n-turm-grundreihenmatt n-halten` (n-halten hochkant bricht dort mit „Hochkant länger als drei Minuten“ ab, ohne die übrigen Filme aufzuhalten; der Querfilm entsteht). Danach die schon gerenderten Filme mit dem neuen Renderer neu (n-schluesselfelder, n-turmmatt, n-lucena, e-london, m-griechisches-geschenk); `--serie` überspringt nichts, weil sich die Inhaltskennung geändert hat.
+Die fünf älteren Filme sind mit kf-film8 neu (Serie 12, oben). Offen ist nur n-halten hochkant: erst, wenn ke die `kurzfassung` in `kurse/n-halten.json` gekürzt hat (Vorschlag `[1,3,4]`) und das auf main liegt; dann `git diff --quiet main -- kurse/n-halten.json`, `ls ~/.local/share/schachcoach/kurse/stimme/n-halten/` und `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-halten` (quer wird dabei wegen geänderter Kursdatei ebenfalls neu gerendert). Noch nicht gerendert (Stand 10:15, per `ls` belegt): **n-reserve-tempo** (Ton liegt seit 08:20 unter `stimme/`, aber main hat mit cab49c0c einen neueren Kurstext, der in kf fehlt; erst nach Rebase durch den Integrator), **m-grundreihe** (Kurs = main 70ceb90f, Ton liegt seit 07:53 unter `stimme/`; nicht freigegeben in kf-serie9, deshalb nicht von selbst gerendert), **n-fern** und **e-italienisch** (kein Ton unter `stimme/`). Nächste Scheibe, sobald kf auf main steht: `--serie m-grundreihe n-reserve-tempo` mit Ton (Blob vorher gegen main), dann Dauer, Blob, Tonprüfung, Standbild hier.
 
 ## Runde c3, 30.12.2026: kf-film8 Punkt 2 und 3
 
