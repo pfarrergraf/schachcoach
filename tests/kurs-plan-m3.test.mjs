@@ -1,11 +1,26 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {pruefeMuster3, zugfolge3, ziele, grundreihe, ueberlastet, spiele, MUSTER3, STELLEN3} from '../tools/kurs-muster.mjs';
+import {pruefeMuster3, zugfolge3, ziele, grundreihe, ueberlastet, abzug, spiele, MUSTER3, STELLEN3} from '../tools/kurs-muster.mjs';
 
 const plan = JSON.parse(readFileSync(new URL('../kurse/plan/muster.json', import.meta.url), 'utf8'));
 const geliefert = plan.muster.filter(x => MUSTER3[x.id] && x.geht);
 const epd = fen => fen.split(' ').slice(0, 4).join(' ');
+
+test('MU.3 Abzug: nur neu freigegebene Linien durch das Ausgangsfeld zählen', () => {
+  const nach = (fen, san) => {const c = spiele('', fen); return abzug(c, c.move(san));};
+  assert.deepEqual(nach('4q2k/8/8/8/4N3/8/8/K3R3 w - - 0 1', 'Nd6'), ['e1e8']);
+  // Ein zweiter Blocker auf e6 verhindert den Angriff.
+  assert.deepEqual(nach('4q2k/8/4p3/8/4N3/8/8/K3R3 w - - 0 1', 'Nd6'), []);
+  // Der vordere Turm bleibt zwischen hinterem Turm und Dame.
+  assert.deepEqual(nach('4q2k/8/8/8/8/8/4R3/K3R3 w - - 0 1', 'Re3'), []);
+  // Die Linie war bereits offen; der Springer stand daneben.
+  assert.deepEqual(nach('4q2k/8/8/8/5N2/8/8/K3R3 w - - 0 1', 'Nd5'), []);
+  // Der abziehende Turm selbst ist kein entdeckter Angreifer.
+  assert.deepEqual(nach('4q2k/8/8/8/8/8/8/K2R4 w - - 0 1', 'Re1'), []);
+  // Diagonaler Abzug durch e4 auf den König h7.
+  assert.deepEqual(nach('8/7k/8/8/4N3/8/2B5/K7 w - - 0 1', 'Nd6+'), ['c2h7']);
+});
 
 test('MU.3: gelieferte Muster folgen dem Rang und bestehen die Prüfung', () => {
   assert.ok(geliefert.length >= 1);
@@ -149,4 +164,51 @@ test('MU.3 Überlastung: Verteidiger mit zwei Aufgaben, aufgaben und reihenfolge
   assert.ok(spec.motiv(r.c, r.zug));
   assert.equal(rf5.folge[1], 'Rxe5+');
   assert.ok(spec.fehlt.reihenfolge.antwort(rf5.folge[1]));
+});
+
+test('MU.3 Abzug: drei Eröffnungen, freie Linie und tragfähiges Tempo', () => {
+  const spec = MUSTER3['m-abzug'];
+  const a = plan.muster.find(x => x.id === 'm-abzug');
+  assert.ok(a.geht.length >= 3 && a.gehtNicht.length >= 2);
+  assert.deepEqual(new Set(a.gehtNicht.map(x => x.fehlt)), new Set(['linie', 'tempo']));
+  const nach = s => {const c = spiele(s.s); return {c, zug:c.move(s.m)};};
+  const geht = id => a.geht.find(s => s.id === id);
+  for (const [id, linie] of [
+    ['abzug-italienisch', 'd1h5'], ['abzug-caro-vorstoss', 'e3c5'], ['abzug-london', 'f5d3'],
+  ]) {
+    const {c, zug} = nach(geht(id));
+    assert.deepEqual(abzug(c, zug), [linie], id);
+    assert.ok(spec.motiv(c, zug) && !spec.fehlt.linie.brett(c, zug), id);
+  }
+  // Beste Verteidigung: erst Läufer tauschen, dann mit dem abgezogenen Springer zurücknehmen.
+  assert.deepEqual(geht('abzug-caro-vorstoss').folge.slice(0, 3), ['Nxf5', 'Bxe3', 'Nxe3']);
+  assert.deepEqual(geht('abzug-london').folge.slice(0, 3), ['Nxd2', 'Nxd2', 'Bxd3']);
+  const bg5 = a.gehtNicht.find(s => s.fehlt === 'linie');
+  const l = nach(bg5);
+  assert.ok(spec.fehlt.linie.brett(l.c, l.zug));
+  assert.equal(bg5.folge[1], 'Qxg5');
+  const e3 = a.gehtNicht.find(s => s.fehlt === 'tempo');
+  const t = nach(e3);
+  assert.ok(spec.motiv(t.c, t.zug) && spec.fehlt.tempo.brett(t.c, t.zug));
+  assert.equal(e3.folge[1], 'Qxg5');
+  assert.ok(spec.fehlt.tempo.antwort(e3.folge[1], t.zug));
+  assert.ok(!spiele('Ng5', e3.fen).attackers('g5', 'w').includes('c1'));
+  assert.ok(spiele('Ng5', geht('abzug-italienisch').fen).attackers('g5', 'w').includes('c1'));
+  for (const s of a.gehtNicht) {
+    const p = spiele(geht(s.paar).s), q = spiele(s.s), diff = [];
+    for (const f of 'abcdefgh') for (const r of '12345678') {
+      const sq = f + r;
+      if (JSON.stringify(p.get(sq)) !== JSON.stringify(q.get(sq))) diff.push(sq);
+    }
+    // Genau ein versetzter Stein, ohne zusätzlichen Schlag oder Materialänderung.
+    assert.equal(diff.length, 2);
+    const [u, v] = diff;
+    assert.deepEqual(p.get(u), q.get(v));
+    assert.deepEqual(p.get(v), q.get(u));
+    assert.ok(!p.get(u) || !p.get(v));
+  }
+  // Eine Widerlegung der anderen Bedingung darf den Beleg nicht ersetzen.
+  const vertauscht = structuredClone(a);
+  for (const s of vertauscht.gehtNicht) s.fehlt = s.fehlt === 'linie' ? 'tempo' : 'linie';
+  assert.ok(pruefeMuster3(vertauscht).length > 0);
 });

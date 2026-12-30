@@ -193,6 +193,15 @@ test('Geht das hier?: geht mit falschem Nein zählt falsch; Beenden hört an der
  assert.ok(T.includes(SAETZE.gehtDoch));assert.equal(r.fertig,false);assert.equal(r.stellen.length,1);assert.deepEqual([r.stellen[0].jaNein,r.stellen[0].zug,r.stellen[0].erst],[false,true,false])});
 
 // KU.3: „Link zu dieser Stelle“ nur in der Pause und nur mit ctx.link; nennt die Nummer des stehenden Schritts
+// KAI ku-ton1: feste Sätze aus SAETZE werden auch gesprochen (ctx.say bekommt nie v===null)
+test('Ton: feste Sätze aus SAETZE nie nur als Schrift',async()=>{const fest=Object.values(SAETZE).map(s=>new RegExp('^'+s.replace(/[.*+?^$()|[\]\\]/g,'\\$&').replace(/\\?\{\w+\\?\}/g,'.+')+'$'));
+ const K=lade('probe-n'),a=ctxFuer(['Kd2','Ra8+','Rb1','Rh8#']);await spiele(a.ctx,K,{warte:w});
+ const b=await uebung(['nicht|2'],['Nein'],['a3','a3','a3']),c=await uebung(['geht|1'],['Ja'],['Bxh7+']),d=await tieferLauf(lade('probe-e'),{knopf:SAETZE.nein});
+ const ges=[a,b.o,c.o,d.o].flatMap(o=>o.ges).filter(g=>fest.some(r=>r.test(g.t)||r.test(String(g.t).replace(/^Tipp: /,''))));
+ for(const s of [SAETZE.richtig,SAETZE.sonst,SAETZE.loesung,SAETZE.nichtJa,SAETZE.gehtJa,SAETZE.spielZug,SAETZE.stattdessen])assert.ok(ges.some(g=>g.t==s),s);
+ assert.ok(ges.some(g=>g.t.startsWith('Geht „'))&&ges.some(g=>g.t.startsWith('Jetzt kommt eine Vertiefung'))&&ges.some(g=>g.t.startsWith('Tipp: Die Figur')));
+ assert.deepEqual(ges.filter(g=>g.v===null).map(g=>g.t),[])});
+
 test('Kurslauf: Link zu dieser Stelle in der Pause',async()=>{const K=lade('probe-n'),L='Link zu dieser Stelle',links=[];
  const o=ctxFuer(['Ra7','Rh8#'],{aktion:o=>{if(o.ges.length==1){assert.equal(o.kn.some(k=>k[0]==L),false,'im Lauf kein Link');o.druck('Pause')}}});o.ctx.link=nr=>links.push(nr);
  const q=spiele(o.ctx,K,{warte:w});for(let k=0;k<20;k++)await w();

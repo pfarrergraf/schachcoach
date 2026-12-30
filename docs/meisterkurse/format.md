@@ -110,6 +110,7 @@ Gegenlesen und der Zeigen-Schicht im Abspieler. Fragen werden in der Stellung vo
 | `hinweise(K, {…, eroeffnungen})` | `eroeffnungen` = `eroeffnungen(plan, linien)`: Kennungen, die `in` auch ohne Kurs nennen darf (ohne die Liste gilt jede Kennung ohne Kurs als Hinweis) |
 | `eroeffnungen(plan, linien)` · `inKurse(M, kurse)` · `eintrag(K, stand, sprueche, vorhanden?)` | Set der geplanten Eröffnungen · `[{id, kurs}]` für `in` (Link oder Text) · Eintrag in `kurse/index.json` |
 | `liste(index, endspiele)` · `GRUPPEN` | Liste „Meisterkurse“ der App: `[{art, titel, eintraege}]`, Gruppen Eröffnungen, Endspiele, Muster (dann jede andere Art), je nach `rang`; leere Gruppen fehlen. Hinter den Endspielkursen stehen die Übungen aus `endspiele.js` als `{alt, titel, kurz}` (`alt` = Stelle im Feld), außer ein Kurs ersetzt sie (`vorhanden`). |
+| `regeln(K, {plan, linien})` | Hinweise der Gegenlesung (Notation, Bedingungen ohne `fehlt`, `aus` gegen `s`, Schlag- und Deckungssätze, gleiche Fragen; siehe Nachtrag), nie Fehler |
 | `quer(Ks, {sprueche})` | kursübergreifende Meldungen `{<id>: [Meldung]}` (Merkspruch doppelt, gleicher Spruchtext, Satzanfang in mehr als drei Kursen) |
 | `zielText(u)` · `haltenErgebnis(u, cp, n, vorbei?)` | Satz zum Ziel einer Übung mit `ziel:'halten'` (sonst `null`) · nach dem `n`-ten eigenen Zug mit Bewertung `cp` (Centipawns aus Sicht von Weiß, wie `wertVon`): `null`, solange `n < zuege` und die Partie läuft, sonst `{bestanden, v, satz}` (`v` in Bauern aus Sicht der Übungsseite) |
 | `merkspruch(K, sprueche)` | Text des Merkspruchs: Kennung in `sprueche`, ein alter Satz in `merksatz` gilt weiter; `null`, wenn er fehlt |
@@ -123,6 +124,7 @@ Gegenlesen und der Zeigen-Schicht im Abspieler. Fragen werden in der Stellung vo
 | `texte(K, {sprueche})` | alle Sätze für die Stimme ohne Doppelte (Schritte, Fragen mit `q h t ok w sonst`, Text der Statistik-Schritte, Verteidigung der Fallen, Merkspruch, Übungen; beim Musterkurs `zeichen`, Bedingungen und `warum` der Stellen) |
 | `karten(K)` | `[{id:'kurs|<id>|<EPD>|<SAN>', kurs, art, nr, fen, seite, san, q, t, merk, h?, ok?, w?}]` aus Fragen mit `karte:true`; `merk` = Kennung des Merkspruchs, `art` = Kursart. `lernen.js` legt daraus Karten vom Typ `kurs` an (`kursFrage`: gleiche Stellung nie doppelt mit Zugkarten oder der Karte eines anderen Kurses, falsche Antwort morgen wieder) und führt den Fortschritt je Kurs (`kursGesehen`, `kursStand`: gesehen bis, Fragen richtig beim ersten Versuch) und die Wahl vor Vertiefungen (`kursTiefer(stand, id, wahl?)` in `stand.ku[id].tiefer`). Der Abspieler fragt vor dem ersten `tiefer`-Teil „Ja, zeigen“ / „Nein, weiter“ (Stufe und Titel), merkt die Wahl über `ctx.tiefer`; Nein springt dorthin, wo der Kern weitergeht, Zurück und Vor lassen die Vertiefung dann aus, ein Link in den Teil spielt ihn ohne Frage; nach dem Film bietet die App „Vertiefung ansehen“ an, wenn sie ausgelassen wurde |
 | `uebe(ctx, M, L)` (`kurse-lauf.js`) | Übung „Geht das hier?“ eines Musterkurses über `L = Ku.mischung(M, n, zufall, vorn)`; die App bietet sie nach dem Film eines Musterkurses an. Je Stelle erst Ja/Nein (das Brett nimmt noch keinen Zug), dann der Zug: bei `geht` der Schlüsselzug `m`, bei `gehtNicht` der bessere Zug `besser` (fehlt er, endet die Stelle nach der Erklärung). `gehtNicht`: „Dafür fehlt: …“ mit den Feldern `f` und Pfeilen `a` der verletzten Bedingung, dann `warum` zur Widerlegung (`m` und `folge`, rote Pfeile); `geht`: nach dem Zug `warum` mit der `folge`. Falsche Züge: `sonst`, nach zwei Fehlversuchen Tipp mit Startfeld, nach dem dritten oder mit „Lösung“ die Lösung. Bewertungsleiste aus, keine Notation. `ctx.muster?(e)` je Stelle mit `{id, muster, geht, jaNein, zug, erst}`; `lernen.js` `kursMuster(stand, id, e?)` merkt `erst` als 1/0 in `stand.ku[id].g[e.id]` und liefert ohne `e` die zuletzt falschen Kennungen |
+| Ton (`kurse-lauf.js`) | Alle festen Sätze stehen in der exportierten Liste `SAETZE` und gehen über `ctx.say(t, farbe)` auch an die Stimme (nie nur Schrift, Reihenfolge über `ctx.quiet`); nur die Zugzeile eines bewerteten Zugs (`Lxg5!`) bleibt stumm. Beim Kursstart ruft die App `V.preload('kurs-'+id)` und, wenn vorhanden, `V.kursTon(id)`. |
 | `ctx.link(nr)` (`kurse-lauf.js`, `spiele`) | In der Pause des Films der Knopf „Link zu dieser Stelle“ (nur mit `ctx.link`); `nr` = Schritt, der gerade steht. Die App kopiert `<Adresse>#kurs=<id>&zug=<nr>` (`link(K, nr)`), ohne Zwischenablage steht der Link als Satz da. |
 | `link(K, nr)`, `ausLink(hash)` | `#kurs=<id>&zug=<nr>` (immer mit `zug`, Voreinstellung 1) und zurück `{id, nr}` oder `null` (fehlt `zug`: 1) |
 | `kurz(K)` | Kurs nur mit den Teilen aus `kurzfassung` (ab 1); weiterlaufende Teile bekommen ihre Startstellung als `fen` |
@@ -159,7 +161,9 @@ Verweise auf `probe-m`), `probe-m.json` (Musterkurs), `probe-merksprueche.json` 
 
 **Fehler** (`pruefe`): falsche Form dieser Felder, `tiefer` ohne höhere Stufe, Falle ohne `fuer`, `gesund` oder `verteidigung`,
 Falle ohne Zug der Seite, die hineintappt, Verteidigung nicht regelgerecht oder mit dem Fehlzug, `anteil` unter `n` = 100, Partie ohne Spieler, Ort, Jahr, Ergebnis,
-Beleg oder mit falschen Zügen, Stelle mit falscher Folge oder falschem `fehlt`.
+Beleg oder mit falschen Zügen, Stelle mit falscher Folge oder falschem `fehlt`. Außerdem in jedem Satz für die Stimme (`texte(K)`) eine englische Figur
+(`R`, `N`, `B`, `Q` vor einem Feld wie `Rd4`, `Nxe5`, `Rad1` oder als Umwandlung `e8=Q`; `englisch(t)` liefert die Fundstellen). Ein Text, der nur aus einem Zug
+besteht (auch `Rd4?!`), ist ein Zugfeld und zählt nicht; die Zugfelder selbst (`m`, Schlüssel von `ok` und `w`, `s`, `folge`) bleiben englisches SAN.
 
 **Hinweise** (`hinweise`, `quer`; Fehler bei Kursen, die `kurse/index.json` als `geprueft` führt): `stufe` fehlt; Merkspruch fehlt, gehört zu
 einem anderen Kurs, ist doppelt vergeben oder hat denselben Text wie ein anderer; derselbe Satzanfang (erste vier Wörter) in mehr als drei Kursen;
@@ -169,6 +173,15 @@ weniger als drei Eröffnungen in `in` oder einer Kennung in `in`, die es weder a
 oder `linien.json` (System `<id>` als `e-<id>`) gibt; eine geplante Eröffnung ohne Kurs ist erlaubt (Info des Werkzeugs, kein Hinweis; der Abspieler
 zeigt sie als Text statt als Link, `inKurse(M, kurse)`); `muster`-Verweis auf eine Kennung ohne Musterkurs; `stat` ohne Eintrag
 in `kurse/stufen.json`; Kapitel mit mehr als einer Frage vor dem ersten Zug.
+
+**Hinweise der Gegenlesung** (`regeln(K, {plan, linien})`, Integrator 30.12.; nie Fehler, auch nicht bei `geprueft`, ändern den Stand im Index nicht;
+das Werkzeug zeigt sie als `Hinweis (Lesung)`): (a) deutsche Kurznotation in einem Satz aus `texte(K)` (`Lxg5`, `Ke3`, `Dc2+`, `e8=D`; `deutsch(t)`;
+die Stimme soll es in Worten sagen, „der Läufer schlägt auf g5“), mit Fundstelle; Zugfelder aus nur einem Zug zählen nicht. (b) Musterkurs: eine Bedingung `k`,
+die in keinem `gehtNicht` als `fehlt` vorkommt. (c) Musterkurs: `aus` einer Stelle, das als Kennung oder Name (auch `Name:`-Anfang) in
+`kurse/plan/eroeffnungen.json` steht (sonst `linien.json` mit `vor`), dessen Kernstellung aber auf dem Weg von `s` nicht vorkommt (Zugumstellung zählt);
+nicht auffindbar = still. (d) Satz mit „ungedeckt“ / „niemand deckt“ und einem Feld, auf dem eine Figur steht, die ihre Seite deckt; Satz mit „niemand schlägt“ /
+„kann … nicht (zurück)schlagen“ und einem Feld, auf das vor und nach dem Schritt ein regelgerechter Schlagzug geht (Felder aus dem Satzteil mit dem Stichwort,
+sonst aus dem ganzen Satz; bei `ok`/`w` nach dem Zug, bei Stellen eines Musterkurses in `fen`). (e) dieselbe Frage `q` mehr als zweimal in einem Kurs.
 
 ## Werkzeug und Index
 

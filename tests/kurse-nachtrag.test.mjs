@@ -141,3 +141,33 @@ test('mischung: vorn (zuletzt falsch) kommt zuerst, die Regel gegen Wiederholung
   assert.ok(Ku.mischung(M,2,zufall(s),['probe-m|geht|2']).some(x=>x.id=='probe-m|geht|2'),'bei kleinem n dabei');
   const D=Ku.mischung(M,4,zufall(s),['probe-m|geht|1','probe-m|nicht|1']);assert.ok(['probe-m|geht|1','probe-m|nicht|1'].includes(D[0].id));for(let i=1;i<D.length;i++)assert.notEqual(D[i].aus,D[i-1].aus)}
  assert.deepEqual(Ku.mischung(M,4,zufall(7),[]),Ku.mischung(M,4,zufall(7)))});
+
+// ku-regeln1 (Integrator 30.12. 03:20): Regeln aus der Gegenlesung, nur Hinweise (regeln), nie Fehler
+const zk=(fen,z)=>({teile:[{k:'x',fen,z}]}),rg=(K,o)=>Ku.regeln(K,o);
+test('Regel a: deutsche Kurznotation in Sätzen mit Fundstelle, Zugfelder und Bauernfelder nicht',()=>{const K=kopie(N);
+ K.teile[0].z[0]='Erst Ke2, dann Dc2+ und Txh8. Der Bauer auf d5 bleibt.';K.teile[0].z[2][1]='Kf8';const H=rg(K).filter(h=>/^Notation/.test(h));
+ assert.deepEqual(H.map(h=>h.split(' ')[1]),['Ke2','Dc2+','Txh8']);assert.ok(H[0].includes('„Erst Ke2, dann'),H[0]);
+ assert.deepEqual(Ku.deutsch('Lxg5'),[]);assert.deepEqual(Ku.deutsch('Der Läufer schlägt auf g5.'),[]);assert.deepEqual(Ku.deutsch('Nach e8=D gewinnt Weiß.'),['e8=D']);
+ assert.deepEqual(Ku.pruefe(K,{wert:W['probe-n'],buch}).filter(f=>/Ke2|Dc2/.test(f)),[],'kein harter Fehler')});
+test('Regel b: Bedingung, die in keinem gehtNicht fehlt',()=>{const K=kopie(M);assert.deepEqual(rg(K).filter(h=>/^Bedingung/.test(h)),['Bedingung laeufer: in keinem gehtNicht als fehlt']);
+ K.gehtNicht[0].fehlt='laeufer';assert.deepEqual(rg(K).filter(h=>/^Bedingung/.test(h)),['Bedingung springer: in keinem gehtNicht als fehlt'])});
+test('Regel c: aus gegen s über die Kernstellung, Zugumstellung zählt, Unbekanntes still',()=>{
+ const plan={kurse:[{id:'e-colle',name:'Colle-System',kern:'rnbqkb1r/ppp1pppp/5n2/3p4/3P4/4PN2/PPP2PPP/RNBQKB1R b KQkq -'}],auswahl:{kandidaten:[{id:'e-alapin',name:'Alapin-Variante',z:'e4 c5 c3'}]}},
+  linien={systeme:[{id:'ital',name:'Italienisch',vor:'e4 e5 Nf3 Nc6 Bc4'}]},o={plan,linien},c=K=>rg(K,o).filter(h=>/ aus /.test(h)),K=kopie(M);
+ assert.deepEqual(c(K),[],'Colle-System passt, Französisch und probe-e sind unbekannt');assert.deepEqual(rg(K).filter(h=>/ aus /.test(h)),[],'ohne Daten still');
+ K.gehtNicht[1].s='d4 Nf6 Nf3 d5 e3 e6';assert.deepEqual(c(K),[],'Zugumstellung');
+ K.gehtNicht[1].aus='e-alapin';assert.deepEqual(c(K),['gehtNicht 2: aus e-alapin passt nicht zu s']);
+ K.gehtNicht[1].aus='Italienisch';assert.deepEqual(c(K),['gehtNicht 2: aus Italienisch passt nicht zu s']);
+ K.geht[1].aus='Alapin-Variante';assert.equal(c(K).length,2)});
+test('Regel d: ungedeckt gegen Deckung, niemand schlägt gegen Schlagzüge vor und nach dem Schritt',()=>{
+ assert.deepEqual(rg(zk('4k3/8/8/8/8/8/3R4/3RK3 w - - 0 1',[['Rd7','Der Turm auf d7 ist ungedeckt.']])),['Schritt 1: „Der Turm auf d7 ist ungedeckt.“: d7 ist gedeckt']);
+ assert.deepEqual(rg(zk('4k3/8/8/8/8/8/8/R3K3 w - - 0 1',[['Ra7','Der Turm auf a7 ist ungedeckt.']])),[]);
+ assert.deepEqual(rg(zk('8/8/4k3/3p4/8/8/8/3RK3 w - - 0 1',[['Rxd5','Der Turm schlägt auf d5, und niemand schlägt zurück.']])),['Schritt 1: „Der Turm schlägt auf d5, und niemand schlägt zurück.“: auf d5 geht ein Schlagzug (Kxd5)']);
+ assert.deepEqual(rg(zk('8/8/8/3p4/8/8/8/3RK2k w - - 0 1',[['Rxd5','Der Turm schlägt auf d5, und niemand schlägt zurück.']])),[]);
+ assert.equal(rg(zk('8/8/4k3/3p4/8/8/8/3RK3 w - - 0 1',[['Rxd5','Schwarz kann den Turm auf d5 nicht schlagen.']])).length,1)});
+test('Regel e: dieselbe Frage mehr als zweimal',()=>{const K=kopie(N);K.teile[0].z[1].q='Und jetzt?';assert.deepEqual(rg(K).filter(h=>/^Frage/.test(h)),[]);
+ K.teile.push({k:'b',z:[{q:' Und  jetzt?',m:'Kd1'}]});assert.deepEqual(rg(K).filter(h=>/^Frage/.test(h)),['Frage „Und jetzt?“ 3-mal'])});
+test('Regeln über alle Kurse: nur Texte, kein Wurf, nie in pruefe',()=>{const D=new URL('../kurse/',import.meta.url),plan=lies('kurse/plan/eroeffnungen.json'),linien=lies('linien.json');
+ for(const f of fs.readdirSync(D).filter(f=>/^(?:[enm]|probe)-[a-z0-9-]+\.json$/.test(f)&&!f.endsWith('.wert.json')&&!/^probe-(merksprueche|stufen)/.test(f))){
+  const H=Ku.regeln(lies('kurse/'+f),{plan,linien});assert.ok(Array.isArray(H)&&H.every(h=>typeof h=='string'&&h.length),f)}
+ assert.deepEqual(Ku.regeln(null),[]);assert.deepEqual(Ku.regeln({teile:[{k:'x',z:[['Qz9','kaputt']]}]}),[])});

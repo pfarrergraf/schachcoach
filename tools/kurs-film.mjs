@@ -235,7 +235,7 @@ export function pruefeVideo(probe,format,sekunden){
 export async function render(F,P,opt){
  const out=opt.filmDir?pruefeFilmordner(opt.filmDir):filmordner();fs.mkdirSync(out,{recursive:true});
  const ton=opt.stumm?()=>Buffer.alloc(0):ladeStimme(opt.clipsDir);
- const plan=drehplan(P,{format:opt.format,art:K.art,dauer:text=>ton(text).length/2/HZ});
+ const plan=drehplan(P,{format:opt.format,art:F.art,dauer:text=>ton(text).length/2/HZ});
  const tmp=fs.mkdtempSync(path.join(out,'render-'));let srv,ch;
  try{
   srv=await filmserver(0);ch=filmbrowser(path.join(tmp,'profil'));

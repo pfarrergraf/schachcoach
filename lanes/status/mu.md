@@ -2,26 +2,26 @@
 
 ## Stand
 
-MU.3: m-gabel, m-grundreihe und m-ueberlastung geliefert (Rang 1–3), zuletzt dieser Kopf.
-- m-ueberlastung (neu): Brettbedingung `ueberlastet(c, zug)` – ein Verteidiger deckt das Zielfeld des Schlüsselzugs und ist einziger Verteidiger eines weiteren angegriffenen Steins.
-  - geht: London Rxe4 (Bauer d5 deckt e4 und Turm c4; dxe4 Nxc4; Abstand 0,26), Slawisch Bxa5 (räumt c7, Turm a8 muss a5 und c8 decken; Rxa5 Rxc8#, deshalb Nxg3 statt Rückschlag; Überschneidung mit Abzug im warum genannt), Caro-Kann Zweispringer Rxa5 (aus: e-caro-kann) (Läufer c3 deckt a5 und d4; Bxa5 exd4), Italienisch Qxg6 (Bauer f7 deckt g6 und e6; fxg6 Bxe6). Werte 7,3–8,5, Tiefe 26.
-  - gehtNicht: London Springer f4 statt e5 (aufgaben: c4 nicht angegriffen; Verlust 4,43, besser Nh5), Caro-Kann Turm f5 statt f1 (reihenfolge: Überlastung steht am Brett, doch Rxe5+ kommt dazwischen; Verlust 7,25, besser exd4).
-- Suchwerkzeuge unter `$HOME/.local/share/schachcoach/kurse/muster/mu3/`: ueber.mjs (Theorielinien + Selbstspiel, Cache `ueber/spiele.json` mit 81 verlängerten Partien – für Abzug/Ablenkung wiederverwenden), ueber-echt.mjs (dynamischer Filter: Rücknahme des Verteidigers, dann schlägt der Angreifer den zweiten Stein), ueber-paar.mjs (Einzelstein-Partner, klassifiziert aufgaben/reihenfolge). Ältere Vorlagen opfer.mjs, luft.mjs.
+Eine Scheibe dieser Runde: MU.3 m-abzug (Rang 4) vollständig geliefert. Damit sind m-gabel, m-grundreihe, m-ueberlastung und m-abzug vorhanden; MU.3–MU.5 bleiben insgesamt offen.
+
+- Brettprüfung `abzug(c, zug)` in `tools/kurs-muster.mjs`: eigene Linienfigur greift nach dem Schlüsselzug durch dessen geräumtes Ausgangsfeld einen König, wertvolleren oder ungedeckten Stein an. Bereits offene Linien, verbleibende Blocker und der gezogene Angreifer selbst zählen nicht.
+- Drei geht: Italienisch Ng5 (+6,27), Caro-Kann-Vorstoß Nxf5 (+6,23), London mit Schwarz Nxd2 (−6,41 aus Weißsicht). Alle drei sind in der Wurzelrechnung bester Zug.
+- Zwei gehtNicht: Caro-Kann mit Läufer g5 statt e3 (`linie`, Nxf5 Qxg5, −2,67; Abstand 11,91; besser Bxd8); Italienisch mit Bauer e3 statt e4 (`tempo`, Ng5 Qxg5, −6,29; Abstand 7,07; besser e4). Beide Paare versetzen tatsächlich nur einen Stein, ohne Materialänderung.
+- Sämtliche Rechnungen: nativer Stockfish, Tiefe 26, MultiPV 3, vier Fäden, nice 15. Cache und Rohrechnungen dieser Runde: `/tmp/mu-abzug/t26/`. Kein Netz, keine GPU.
+- `kurse/plan/muster.json` und `docs/meisterkurse/muster.md` aus dem Werkzeug erzeugt. Tests prüfen die drei konkreten Abzugslinien, beste Verteidigungen, verletzte Bedingungen, reine Einzelstein-Paare und falsch vertauschte Bedingungen.
 
 ## Prüfung
 
-Aktuelle Runde (Konto x1, 30.12.2026):
-- `node --test tests/kurs-plan-m*.test.mjs`: Exit 0; beide Testdateien bestanden.
-- `node tools/check.mjs` mit `STOCKFISH=/home/benjamin_graf/.local/bin/stockfish`: Exit 0; 144 Lektionen, drei bekannte Hinweise.
-- `node --test tests/*.test.mjs`: Exit 1; Ausgabe nennt `tests/be-messung.test.mjs` als fehlgeschlagen und enthält keine abschließende Gesamtzählung. Diese Testdatei ist gegenüber main unverändert. Kein Eingriff in fremde Tests. Gemäß Integrator-Antwort mu-pilot übernimmt der Runner das volle Gate.
+- `node --test tests/kurs-plan-m*.test.mjs`: Exit 0, beide Testdateien bestanden.
+- `node tools/check.mjs`: Exit 0; 144 Lektionen, drei bekannte Hinweise.
+- `node --test tests/*.test.mjs`: Exit 1; 179 Testdateien, 170 bestanden, neun fehlgeschlagen (be-messung, kurs-film-bild, kurs-film, kurs-seite-browser, kurse-london, kurse-nachtrag, profil, syntax, varianten). Keine der fehlgeschlagenen Testdateien wurde geändert. Der Datei-Reporter nennt nur ERR_TEST_FAILURE; eine konkrete Sandbox-Ursache wird daher nicht behauptet. Fremde Tests gemäß mu-pilot nicht untersucht. Der Runner prüft das volle Gate vor dem Merge.
 - `git diff --check`: grün.
-- Protokolle dieser Runde: `/tmp/mu-own-tests.log`, `/tmp/mu-check.log`, `/tmp/mu-tests.log` (lokal, nicht Teil des Commits).
+- Protokolle: `/tmp/mu-abzug/own-tests.log`, `/tmp/mu-abzug/check.log`, `/tmp/mu-abzug/all-tests.log`, `/tmp/mu-abzug/t26.log`.
 
 ## Übergabe
 
-Integrator-Antwort mu-ready1 verlangt die sofortige Übergabe der gelieferten Muster. Die bisherige Wartebedingung „erst nach fünf Mustern“ ist aufgehoben. MU.3 bleibt offen; Abzug und Ablenkung folgen in weiteren Runden. Der Runner setzt die ready-SHA nach dem Commit.
-Offen aus Antwort mu-patt1 (kein Vorrang, nach den fünf Mustern): Patt als Rettung und Unterverwandlung als Muster aufnehmen; Rang des griechischen Geschenks prüfen.
+`handoff/lanes/mu.commit.json` fordert den gezielten Commit der sechs geänderten Dateien und `ready: true` an. Die ready-SHA trägt ausschließlich der Runner ein. TASKS.md bleibt unverändert, weil noch kein weiterer vollständiger MU-Abnahmepunkt abgeschlossen ist.
 
 ## Nächster Schritt
 
-m-abzug (Rang 4, Bedingungen linie, tempo; siehe kurse/plan/muster.json). Vorgehen wie Überlastung: Brettfunktion in tools/kurs-muster.mjs (Abzug: der gezogene Stein gibt eine Linie einer Langschrittfigur auf ein Ziel frei), MUSTER3-Eintrag, Suche mit Kopie von ueber.mjs (Cache spiele.json wiederverwenden, nur Filter tauschen), echt-Filter, Partner, STELLEN3, rechnen3 bei t26, uebernehmen3, Test. Danach m-ablenkung (zwang, ersatz). Zuvor den jetzigen Stand gemäß mu-ready1 integrieren lassen.
+MU.3 m-ablenkung (Rang 5; Bedingungen zwang und ersatz) als nächste einzelne Scheibe liefern. Suchgrundlage: 81 legale verlängerte Partiefolgen unter `/tmp/mu-abzug/spiele.json` (dauerhaftes Original nur lesend unter `$HOME/.local/share/schachcoach/kurse/muster/mu3/ueber/spiele.json`). Vorgehen: Brettprüfung/MUSTER3-Eintrag, mindestens zwei geht und zwei reine Einzelstein-Gegenbeispiele aus drei Eröffnungen; beide Bedingungen abdecken; STELLEN3 ergänzen; nur neue Stellungen über `rechneMuster3(ordner, auswahl)` bei Tiefe 26 rechnen, `--uebernehmen3`, Tests und Doku. Danach mu-patt1: Patt als Rettung und Unterverwandlung aufnehmen, Rang des griechischen Geschenks prüfen.

@@ -52,13 +52,13 @@ export async function spiele(ctx,K,{ab=1,warte=ms=>new Promise(r=>setTimeout(r,m
  // Selbst spielen ab fen: der Lernende zieht K.seite, der Gegner aus baum oder Engine; endet mit „Zurück zum Film“ (auch nach Matt und Patt)
  async function selbst(fen){const c=new Chess(fen);let weg=false;const warten=()=>new Promise(r=>weck=r);
   hush();talk.replaceChildren();acts([['Zurück zum Film',()=>{weg=true;hush();B.can=null;weck('film')}]]);line('Selbst gespielt');ctx.wert?.(null);
-  B.set(c.fen(),{side:K.seite});say(SAETZE.selbst,'stat',null);
+  B.set(c.fen(),{side:K.seite});say(SAETZE.selbst,'stat');
   const gegner=async()=>{const L=(K.ueben||[]).map(u=>u.baum?.[Ku.epd(c.fen())]).find(l=>l?.length);if(L)return L[0];
    if(!ctx.engine)return null;try{return await Promise.race([warten(),ctx.engine(c.fen())])}catch{return null}};
   for(;;){alive();if(weg)return;
-   if(c.isGameOver()){say(c.isCheckmate()?(c.turn()==K.seite?SAETZE.verloren:SAETZE.gewonnen):c.isStalemate()?SAETZE.patt:SAETZE.remis,c.isCheckmate()&&c.turn()!=K.seite?'good':'stat',null);await warten();alive();return}
+   if(c.isGameOver()){say(c.isCheckmate()?(c.turn()==K.seite?SAETZE.verloren:SAETZE.gewonnen):c.isStalemate()?SAETZE.patt:SAETZE.remis,c.isCheckmate()&&c.turn()!=K.seite?'good':'stat');await warten();alive();return}
    let m;if(c.turn()==K.seite){const r=await Promise.race([warten(),Promise.resolve(ctx.input(K.seite)).then(x=>({m:x?.m??null}))]);alive();B.can=null;if(weg||!r?.m)return;m=mache(c,r.m.san)}
-   else{const s=await gegner();alive();if(weg)return;m=mache(c,s);if(!m){say(SAETZE.ohneGegner,'stat',null);await warten();alive();return}}
+   else{const s=await gegner();alive();if(weg)return;m=mache(c,s);if(!m){say(SAETZE.ohneGegner,'stat');await warten();alive();return}}
    if(!m)continue;B.set(c.fen(),{side:K.seite,last:m});tick()}}
 
  // Frage: 'weiter' (zum Antwortbild) oder 'sprung' (Zurück/Vor/Lösung)
@@ -69,20 +69,20 @@ export async function spiele(ctx,K,{ab=1,warte=ms=>new Promise(r=>setTimeout(r,m
    const r=await Promise.race([new Promise(r=>weck=r),Promise.resolve(ctx.input(F.seite)).then(x=>({m:x?.m??null}))]);alive();B.can=null;
    if(i!=n||!r?.m)return'sprung';
    if(neu)e.versuche++;const s=r.m.san,ok=finde(F.ok,s),w=finde(F.w,s);
-   if(san(s)==san(F.m)){say(SAETZE.richtig,'good',null);return schluss(true)}
+   if(san(s)==san(F.m)){say(SAETZE.richtig,'good');return schluss(true)}
    if(ok){say(ok,'good');if(await lese(ok)=='sprung')return'sprung';return schluss(true)}
    fehl++;if(neu)e.fehl++;
    if(w){const[grund,folge]=[].concat(w);say(grund,'trap');if(await lese(grund,400)=='sprung')return'sprung';
     if(folge){const c=new Chess(r.m.after);for(const z of folge.trim().split(/\s+/)){const m=c.move(z.replace(/[!?]+$/,''));B.set(c.fen(),{side:K.seite,last:m});B.arrows([[m.from,m.to,'#d62b1f']]);tick();if(await schlaf(1100)=='sprung'||i!=n)return'sprung'}
      if(await schlaf(1400)=='sprung'||i!=n)return'sprung'}}
-   else{const t=F.sonst||SAETZE.sonst;say(t,'trap',F.sonst?t:null);if(await lese(t,400)=='sprung')return'sprung'}
-   if(fehl>=3){say(SAETZE.loesung,'stat',null);return schluss(false)}
+   else{const t=F.sonst||SAETZE.sonst;say(t,'trap');if(await lese(t,400)=='sprung')return'sprung'}
+   if(fehl>=3){say(SAETZE.loesung,'stat');return schluss(false)}
    if(fehl==2)tipp()}}
 
  knoepfe();
  while(i<P.length){alive();if(wunsch){wunsch=false;await selbst(P[i].fen);alive();i=anf(i);knoepfe();continue}
   if(P[i].tiefer&&P[anf(i)].anfang&&!gesprungen){if(wahl===undefined)wahl=(await ctx.tiefer())??null;alive();
-   if(wahl==null){const b=P[i],n=i,t=SAETZE.tiefer.replace('{stufe}',b.stufe??'').replace('{k}',b.k);line(b.k,null);if(!behalte)talk.replaceChildren();behalte=false;say(t,'stat',null);
+   if(wahl==null){const b=P[i],n=i,t=SAETZE.tiefer.replace('{stufe}',b.stufe??'').replace('{k}',b.k);line(b.k,null);if(!behalte)talk.replaceChildren();behalte=false;say(t,'stat');
     acts(klein([['Zurück',zurueck],[SAETZE.ja,()=>weck('ja'),1],[SAETZE.nein,()=>weck('nein')]]));const r=await new Promise(r=>weck=r);alive();knoepfe();
     if(i!=n||r=='sprung')continue;wahl=r=='ja';ctx.tiefer(wahl)}
    if(wahl===false){const n=hinter(i);ctx.stelle?.(P[n-1].nr);i=n;continue}}
@@ -110,22 +110,22 @@ export async function uebe(ctx,M,L,{warte=ms=>new Promise(r=>setTimeout(r,ms))}=
  async function zug(S,ziel){const z=mache(new Chess(S.fen),ziel);let fehl=0,tipp=false;
   for(;;){alive();B.set(S.fen,{side:S.seite});if(tipp)B.hint([z.from]);acts(klein([['Lösung',()=>weck('loesung')],halt]));
    const r=await Promise.race([warten(),Promise.resolve(ctx.input(S.seite)).then(x=>({m:x?.m??null}))]);alive();B.can=null;
-   if(aus||!r)return null;if(r=='loesung'){say(SAETZE.loesung,'stat',null);return false}if(!r.m)return null;
-   if(san(r.m.san)==san(ziel)){say(SAETZE.richtig,'good',null);return!fehl&&!tipp}
-   fehl++;say(SAETZE.sonst,'trap',null);if(await lese(SAETZE.sonst,400)=='aus')return null;
-   if(fehl>=3){say(SAETZE.loesung,'stat',null);return false}
-   if(fehl==2){tipp=true;say(`${SAETZE.tipp}: ${SAETZE.zugTipp.replace('{f}',z.from)}`,'stat',null)}}}
+   if(aus||!r)return null;if(r=='loesung'){say(SAETZE.loesung,'stat');return false}if(!r.m)return null;
+   if(san(r.m.san)==san(ziel)){say(SAETZE.richtig,'good');return!fehl&&!tipp}
+   fehl++;say(SAETZE.sonst,'trap');if(await lese(SAETZE.sonst,400)=='aus')return null;
+   if(fehl>=3){say(SAETZE.loesung,'stat');return false}
+   if(fehl==2){tipp=true;say(`${SAETZE.tipp}: ${SAETZE.zugTipp.replace('{f}',z.from)}`,'stat')}}}
  for(const[x,S]of L.entries()){alive();if(aus)break;hush();talk.replaceChildren();ctx.wert?.(null);B.can=null;B.set(S.fen,{side:S.seite});ctx.bar?.(x/L.length);
-  line(SAETZE.gehtZeile.replace('{i}',x+1).replace('{n}',L.length),null);say(SAETZE.geht.replace('{name}',name),'stat',null);
+  line(SAETZE.gehtZeile.replace('{i}',x+1).replace('{n}',L.length),null);say(SAETZE.geht.replace('{name}',name),'stat');
   acts(klein([[SAETZE.ja1,()=>weck('ja'),1],[SAETZE.nein1,()=>weck('nein')],halt]));const a=await warten();alive();if(aus)break;acts(klein([halt]));
   const jaNein=(a=='ja')==S.geht,ziel=S.geht?S.m:S.besser;
-  if(S.geht)say(jaNein?SAETZE.gehtJa:SAETZE.gehtDoch,jaNein?'good':'trap',null);
-  else{say(jaNein?SAETZE.nichtJa:SAETZE.nichtDoch,jaNein?'good':'trap',null);const b=S.bedingung;
+  if(S.geht)say(jaNein?SAETZE.gehtJa:SAETZE.gehtDoch,jaNein?'good':'trap');
+  else{say(jaNein?SAETZE.nichtJa:SAETZE.nichtDoch,jaNein?'good':'trap');const b=S.bedingung;
    if(b){const t=SAETZE.fehlt.replace('{t}',b.text),f=b.f?.trim().split(/\s+/)||[],p=b.a?.trim().split(/\s+/).map(q=>[q.slice(0,2),q.slice(2,4),'#15781b'])||[];
     say(t,'stat');if(f.length)B.hint(f);if(p.length)B.arrows(p);if(await lese(t)=='aus')break}
    if(S.warum){say(S.warum,'trap');await vorspielen(S,[S.m,...S.folge||[]],'#d62b1f');if(aus||await lese(S.warum,800)=='aus')break}}
   let r=null;
-  if(ziel){say(S.geht?SAETZE.spielZug:SAETZE.stattdessen,'stat',null);r=await zug(S,ziel);if(r===null)break;
+  if(ziel){say(S.geht?SAETZE.spielZug:SAETZE.stattdessen,'stat');r=await zug(S,ziel);if(r===null)break;
    if(S.geht){if(S.warum)say(S.warum,'good');await vorspielen(S,[S.m,...S.folge||[]],'#15781b');if(aus||await lese(S.warum||'',1200)=='aus')break}
    else{await vorspielen(S,[ziel],'#15781b');if(aus||await Promise.race([warten(),warte(1600)])=='aus')break}}
   const e={id:S.id,muster:S.muster??M.id,geht:S.geht,jaNein,zug:ziel?r:null,erst:jaNein&&r!==false};R.push(e);ctx.muster?.(e)}

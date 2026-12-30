@@ -1,6 +1,6 @@
 # Spur ku – Meisterkurse: Format, Prüfung, Abspieler (Abschnitt KU)
 
-Stand 30.12.2026, Runde 7 (Konto c1).
+Stand 30.12.2026 03:55 (Konto c1).
 
 ## Erledigt
 
@@ -112,9 +112,22 @@ Stand 30.12.2026, Runde 7 (Konto c1).
 - KU.4: Verlangt eine Zugkarte in derselben Stellung einen anderen Zug als die Kursfrage, entsteht keine Kurskarte (die Frage zählt nur für den
   Fortschritt); zwei Karten mit widersprüchlichem Ziel wären schlimmer. Fortschritt `r` je Frage zeigt den letzten Durchgang, nicht den allerersten.
 
+- **Übungen nach dem Film / halten** (bereit `47fe6d6`, KAI ku-planziel1): nach dem Film Knopf „Selbst üben“ (nur mit `ueben`), Übungen der Reihe nach
+  (`Kl.uebung(ctx, u, {nr, von})`, Knöpfe „Neu beginnen“/„Beenden“, Leiste aus, keine Notation; danach Nächste Übung / Noch einmal / Zurück zum Kurs / Fertig).
+  Ende als reine Funktion `uebungEnde(u, c, n, m, cp?)`: matt, umwandlung, gewinn (Matt oder ≥ 3 Bauern nach `zuege`), remis (nach `zuege`, sonst 12; nicht unter −2,5),
+  halten (`Ku.zielText` vorher, `Ku.haltenErgebnis` danach). Genau eine Bewertung, wenn fällig: `ctx.bewerte` = `rechne(fen,{ms:1500})`, auf Weiß gedreht; Endstellungen ohne Engine.
+  Neue Sätze in `SAETZE` und mit Stimme. `format.md` (Abschnitt Übungen). 8 neue Tests in `tests/kurse-lauf.test.mjs` (Inline-Fixtures halten für Weiß und Schwarz).
+  Gate: 1739/1740 bei Last 47; der eine Fehler war der Zeittest `tests/kg-gegner.test.mjs` (1244 ms statt < 1 s, fremde Datei), einzeln 12/12 grün. `check` in Ordnung. Browser (Rauchtest, Port 8990): probe-n `#kurs=probe-n&zug=99` → Selbst üben → a1-a7, h1-h8 → „Matt. Geschafft.“, Knöpfe Noch einmal / Zurück zum Kurs / Fertig, Beenden hängt nicht, keine Seitenfehler; Bilder `/tmp/kurse-sicht/ueben-{390-light,1280-dark}-{start,ende}.png` angesehen.
+
+- **KAI ku-ton1** (bereit `252a8ed`): (1) alle festen Sätze aus `SAETZE` in `kurse-lauf.js` gehen über `say(t, farbe)` auch an die Stimme
+  (vorher `say(…, null)` = nur Schrift); stumm bleibt nur die Zugzeile eines bewerteten Zugs (`Lxg5!`). `app.js` kursStart: `V.preload('kurs-'+id)` und `V.kursTon?.(id)`.
+  (2) `kurse.js` `englisch(t)`; `pruefe` meldet eine englische Figur (`R/N/B/Q` vor einem Feld, `e8=Q`) in einem Satz aus `texte(K)` als Fehler, Texte aus nur einem
+  Zug (auch `Rd4?!`) zählen nicht. n-lucena ist schon berichtigt (kein Treffer auf allen Kursen), deshalb gleich Fehler statt Hinweis; `probe-m` hatte selbst „Nxh7“, berichtigt.
+  Tests: `Ton: feste Sätze aus SAETZE nie nur als Schrift` (schlägt auf dem alten Stand fehl), Gegenbeispiele in `tests/kurse.test.mjs`.
+  Gate schmal (Last 43–64): 561/561 in den 41 Testdateien, die geänderte Dateien lesen; `check` in Ordnung.
+
 ## Nächster Schritt
 
-Übungen nach dem Film / halten (KAI ku-planziel1): nach dem Film die Übungen (`ueben`) anbieten, `halten` über `Ku.zielText`/`Ku.haltenErgebnis` mit eigener Bewertung (`analyse`, ≥ 1,5 s).
-KU.3 ist fertig und abgehakt (`129f5402`): Liste „Meisterkurse“ (Eröffnungen › Sammlung) mit Stand je Kurs, alte Endspiele ohne Doppel, Knopf „Link zu dieser Stelle“ in der Pause.
-Bilder: `/tmp/kurse-sicht/liste-*.png`, `/tmp/kurse-sicht/probe-n-*-pause.png` (alle 390/412/1280, hell und dunkel: sichtbar, kein Querscrollen).
-Danach KU.5, KU.6 und der Rest von KU.7b. Einzelheiten im Beiblatt (`next`).
+ku-regeln1 (answers 30.12. 03:12) als Hinweise in `kurse.js` (`hinweise`/`quer`): (a) deutsche Kurznotation in gesprochenen Sätzen (`Lxg5`, `Kg8`, `Dc2+`, `Ke3`) mit Fundstelle,
+englisch ist schon Fehler (`englisch(t)`); (b) Bedingung `k` ohne `gehtNicht` mit `fehlt`; (c) `aus` gegen `s`; (d) „niemand schlägt/ungedeckt“ gegen legale Schlagzüge;
+(e) gleiche `q` > 2. Danach ku-sicht1 (03:19), KU.5, KU.6, Rest von KU.7b. Einzelheiten im Beiblatt (`next`).

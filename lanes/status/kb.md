@@ -49,11 +49,39 @@
   Text: „zwischen 2100 und 2400 nur 20 Mal … ab 2500 viel öfter, fast immer Dc1 … deiner Stufe nicht erfasst“. Beide alten
   Hinweise erledigt (Musterkurs liegt auf main); `hinweise` und `pruefe` von e-london leer, im Test gehalten.
 
+- **kb-q1 umgesetzt (30.12., 6aab4ee9)**: Die drei Abweichungen (g6, Läufertausch Ld6, Lf5) tragen `tiefer:true, stufe:1600`;
+  Quer-Video = Hauptfilm + beide Fallen, `node tools/kurs-film.mjs e-london --plan` 15:04 (vorher 18:00), ohne Bündeln im
+  Mittelteil; hochkant [1,2,4] 2:34. Schlusssatz in „Was du mitnimmst“ nennt die drei Vertiefungen und den Link; kurs-meta.mjs
+  listet alle vier Vertiefungen mit `#kurs=e-london&zug=<nr>` in der Beschreibung. Falle „Das griechische Geschenk“ beginnt
+  ohne Rückbezug („Dieselbe Stellung noch einmal“ → Herkunft Ld6/Lg3). Kern: 9 Fragen, 6 mit `karte`. Test hält: Abweichungen
+  tiefer mit Stufe über dem Kurs, echte Vertiefung 1–2 ab 1800, `kern(K)` ohne Abweichung, beide Fallen drin. Gate grün (1722).
+  Offen fürs Video: Das Gegenbeispiel zum griechischen Geschenk (Sg5+ Lxg5) liegt jetzt in der Vertiefung; im Video bleibt nur
+  die Hälfte, in der es geht (die Frage nach h4 sagt aber, warum sofort zu früh ist).
+
+- **KB.3 erledigt (30.12.)**: Durchsicht am Brett mit `tests/kurse-london-sicht.mjs` (Playwright, nicht im Gate; Server
+  `python3 -m http.server 9000`), 390×800, 412×790, 1280×800, je hell und dunkel, jeder Durchgang ein frischer Besuch:
+  Einstieg, Statistik-Tafel, Frage vor der ersten Vertiefung (hell „Ja, zeigen“ → Teil „Gegen den Bauern auf g6“, dunkel
+  „Nein, weiter“ → „Die Pyramide“), dann alle 13 Fragen je einmal mit dem verlockenden Fehlzug (`w`, sonst ein naheliegender Zug
+  → `sonst`) und danach richtig. Gemessen: Brett ganz im Bild, letzte Blase sichtbar, Knöpfe im Bild, kein waagrechtes Scrollen,
+  Tafel ganz sichtbar, Grund bzw. sonst-Satz und „Richtig.“ erscheinen. Ergebnis: 6 × 48 Bilder, **alles sichtbar, keine
+  Seitenfehler**. Bilder: `/tmp/kurse-london-sicht/<B>x<H>-<light|dark>-<film|tafel|tiefer|tiefer-ja|tiefer-nein|f<nr>-frage|f<nr>-fehler|f<nr>-widerlegung|f<nr>-richtig>.png`.
+  Angesehen: `390x800-light-{tiefer,tafel,f32-widerlegung,f20-fehler}`, `390x800-dark-{tafel,f80-widerlegung}`,
+  `412x790-dark-tiefer-nein`, `412x790-light-f100-richtig`, `1280x800-light-tafel`, `1280x800-dark-f59-fehler`.
+  Widerlegungen laufen am Brett (Lxh7+? → Lxg5 mit rotem Pfeil, Txe8+? → Turm mit Schach auf e1, Ld3? → Lxd3).
+- Befunde aus der Durchsicht, behoben:
+  - Die drei Statistik-Sätze nannten keine Erkenntnis (kb-stat1). Jetzt: „Online kommen auf jeder Stufe drei Antworten fast gleich
+    oft: der Bauer nach g6, nach d5 und nach e6.“ (dazu ein Satz: Großmeister am Brett ziehen d5 fast doppelt so oft wie g6, 40 zu 21 %, n 161) · „Je stärker die Spieler, desto öfter kommt jetzt der Bauer nach c5.“ (8, 10, 13,
+    21, 35, 57 % von 1400 bis 2500+) · „In den Daten ist diese Stellung selten.“ Neuer Test hält jede Aussage gegen
+    `kurse/stufen.json` (Online-Stufen mit n ≥ 100 und die GM-Reihe n 161; beim c5-Satz fehlt GM, n 82). Ein Schritt mehr: Hauptfilm-Schritte ab 8 um eins verschoben, Quer-Video 15:16, hochkant 2:47. „nur 24 Prozent“ → „24 Prozent“.
+  - `sonst` in roter Warnblase sagte „Das ist spielbar“ (Frage Sbd2) bzw. „Das geht auch“ (Frage Db3) zu *jedem* anderen Zug,
+    auch zu groben Fehlern. Jetzt neutral: „Im Londoner System geht dein Springer von b1 nach d2. So bleibt das Feld c3 frei für
+    deinen Bauern.“ · „Die schärfste Idee ist die Dame nach b3. Dort greift sie den Bauern auf b7 an.“
+- Schwächen des Werkzeugs und Folgen (unter `wiring`): Gesprochene Sätze geändert (drei Statistik-Sätze, neuer GM-Satz, zwei
+  `sonst`, „nur 24 Prozent“): Stimmen und Probefilm von kf sind dafür veraltet. Die Tafel blendet unter 470 px Containerbreite den dritten Zug aus (`style.css:250`);
+  das gilt bei allen drei Größen, auch bei 1280×800 (Gesprächsspalte ca. 400 px). e6 ist darum nur auf 1800 sichtbar, obwohl der
+  Satz drei Antworten nennt. Nach „Nein, weiter“ springt der Film hinter Teil 3 zu „Die Pyramide“ (im Browser geprüft); dass die Wahl
+  auch „An Dings Stelle“ und die anderen Vertiefungen auslässt, folgt aus `kurse-lauf.js` (`weg`, `wahl===false`), nicht aus dem Lauf. Der Kurstitel wird auf 390/412 im Kopf abgeschnitten („Londoner System: der Plan aus d…“).
+
 ## Nächster Schritt
 
-1. kb-q1 umsetzen (Antwort KAI 02:27): die drei Abweichungen bekommen `tiefer:true` (dafür je eine `stufe` über 1400, z. B. 1600,
-   da `tiefer` eine Stufe über der des Kurses verlangt), Quer-Video = Hauptfilm + beide Fallen, höchstens 16 Minuten; liegt es
-   darüber, zuerst im Mittelteil bündeln, nicht an Wendepunkt, Fallen, Mattschluss. Test `Ti.length<=2` in
-   `tests/kurse-london.test.mjs` anpassen; im Video per Link nennen (Schlusssatz). Nachrechnen: `node tools/kurs-film.mjs e-london --plan`.
-2. KB.3: Durchsicht am Brett (Playwright, 390×800, 412×790, 1280×800, hell und dunkel; jede Frage einmal richtig, einmal mit dem
-   verlockenden Fehler), Bilder im Status, Schwächen des Werkzeugs unter `wiring`. Dann `ready` und `done`.
+Keiner. Spur übergeben (`done: true`). Offen nur die Punkte unter `wiring` für ku bzw. den Integrator.

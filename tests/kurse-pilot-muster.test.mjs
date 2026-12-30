@@ -76,8 +76,8 @@ test('Nacharbeit ka-muster2: Einstieg mit Vergil, Bauer nur als Name mit Vorname
  const P=K.teile.at(-1);assert.equal(P.k,'Die Prüfliste');assert.ok(!P.tiefer&&!P.art);assert.equal(P.fen,ja);
  const pk=P.z.filter(Array.isArray);assert.ok(pk.length<=4&&pk.length>=4);assert.ok(pk.every(x=>x[0]===''&&(x[2].a||x[2].f)));
  for(const[i,s]of[[0,'d3h7'],[1,'f3g5'],[2,'d1h5']])assert.match(pk[i][2].a,new RegExp(s));assert.match(pk[3][2].f,/g5/);assert.match(pk[3][2].f,/f6/);assert.match(pk[3][2].f,/e5/);assert.match(pk[3][1],/e5 hält das Feld f6/);
- // Merkspruch trägt genau diese Prüfung
- const sp=sprueche[K.merksatz].text;for(const f of['h7','g5','h5','f6'])assert.ok(sp.includes(f),sp)});
+ // Merkspruch (KAI 30.12. 03:37: Spruch statt Prüfliste, höchstens zwölf Wörter): nennt das Opferfeld und den fehlenden Verteidiger
+ const sp=sprueche[K.merksatz].text;for(const f of['h7','f6'])assert.ok(sp.includes(f),sp);assert.ok(sp.split(/\s+/).length<=12,sp)});
 
 test('Nacharbeit ka-gegen2: keine Zugschrift im Sprechtext, ehrliche Herkunft, kein Bauer statt niemand, Kh8 zuerst, f5 gegen h4',()=>{
  // gesprochene Sätze ohne Figurenzüge (Züge zeigt das Brett); Bauernzüge und Felder bleiben

@@ -27,7 +27,7 @@
   {"fen":"r1bq1rk1/pp1n1ppp/2n1p3/2bpP3/5B2/2NB1N2/PPP2PPP/R2QK2R w KQ - 2 9","s":"e4 e6 d4 d5 Nc3 Nf6 e5 Nfd7 Nf3 c5 dxc5 Nc6 Bf4 Bxc5 Bd3 O-O","aus":"Französisch","m":"Bxh7+","folge":["Kh8","Bd3"],"warum":"Nimmt Schwarz, kommen der Springer nach g5 und die Dame nach d3 mit Schach. Darum lehnt Schwarz ab, und du hast einen gesunden Mehrbauern."}
  ],
  "gehtNicht": [
-  {"fen":"r1bq1rk1/p4ppp/1pn1pn2/2pp4/3P4/2PBPNP1/PP1N1PP1/R2QK2R w KQ - 0 10","s":"d4 d5 Bf4 Nf6 e3 e6 Nf3 Bd6 Bg3 O-O Bd3 Bxg3 hxg3 c5 c3 Nc6 Nbd2 b6","aus":"probe-e","m":"Bxh7+","folge":["Nxh7"],"warum":"Der Springer steht noch auf f3. Nach Nxh7 fehlt dir der Angreifer, und von deinem Vorteil bleibt fast nichts.","fehlt":"springer","besser":"Ne5"},
+  {"fen":"r1bq1rk1/p4ppp/1pn1pn2/2pp4/3P4/2PBPNP1/PP1N1PP1/R2QK2R w KQ - 0 10","s":"d4 d5 Bf4 Nf6 e3 e6 Nf3 Bd6 Bg3 O-O Bd3 Bxg3 hxg3 c5 c3 Nc6 Nbd2 b6","aus":"probe-e","m":"Bxh7+","folge":["Nxh7"],"warum":"Der Springer steht noch auf f3. Schlägt der schwarze Springer auf h7, fehlt dir der Angreifer, und von deinem Vorteil bleibt fast nichts.","fehlt":"springer","besser":"Ne5"},
   {"fen":"rnbq1rk1/ppp2ppp/3bpn2/3p4/3P4/3BPN2/PPP2PPP/RNBQ1RK1 w - - 4 6","s":"d4 d5 Nf3 Nf6 e3 e6 Bd3 Bd6 O-O O-O","aus":"Colle-System","m":"Bxh7+","folge":["Nxh7"],"warum":"Der Springer auf f3 versperrt der Dame den Weg nach h5, und die h-Linie ist zu.","fehlt":"dame","besser":"Nbd2"}
  ],
  "in": ["probe-e"],

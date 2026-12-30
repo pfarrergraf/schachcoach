@@ -6,6 +6,8 @@
 // Musterkurse dürfen in `in` Eröffnungen ohne Kurs nennen, wenn sie in kurse/plan/eroeffnungen.json oder linien.json stehen (Info, kein Hinweis).
 // Zusätzlich Hinweise des Nachtrags (Merkspruch, Fallen, Muster, Statistik, Partie …; bei „alle“ auch kursübergreifend). Ein Hinweis zählt als Fehler,
 // wenn kurse/index.json den Kurs als geprueft führt; im Index steht geprueft nur ohne Fehler und ohne Hinweise.
+// Dazu Hinweise der Gegenlesung (Ku.regeln: Notation, Bedingungen, aus gegen s, Schlag- und Deckungssätze, gleiche Fragen); sie zählen nie als Fehler
+// und ändern den Stand im Index nicht.
 // Daten: kurse/merksprueche.json, kurse/stufen.json (fehlen sie, fehlt der Eintrag); Probekurse lesen dazu kurse/probe-merksprueche.json, kurse/probe-stufen.json.
 // Rückgabe 1, wenn ein Kurs Fehler hat.
 import fs from 'node:fs';import * as Ku from '../kurse.js';
@@ -30,7 +32,7 @@ async function werte(id,K){const p=new URL(id+'.wert.json',D),W=fs.existsSync(p)
 const sp=kann('merksprueche.json')||{},st=kann('stufen.json')||{k:{}},psp=kann('probe-merksprueche.json')||{},pst=kann('probe-stufen.json')||{k:{}};
 const daten=K=>K?.probe?{sprueche:{...sp,...psp},stufen:{...st,k:{...st.k,...pst.k}}}:{sprueche:sp,stufen:st};
 const alleK={};for(const id of ids()){try{alleK[id]=lies(id+'.json')}catch{}}
-const plan=Ku.eroeffnungen(kann('plan/eroeffnungen.json'),JSON.parse(fs.readFileSync(new URL('../linien.json',import.meta.url),'utf8')));
+const plan0=kann('plan/eroeffnungen.json'),linien=JSON.parse(fs.readFileSync(new URL('../linien.json',import.meta.url),'utf8')),plan=Ku.eroeffnungen(plan0,linien);
 const vorhanden=new Map((kann('plan/endspiele.json')||[]).filter(e=>e.vorhanden).map(e=>[e.id,e.vorhanden]));
 const geprueft=new Set((kann('index.json')||[]).filter(e=>e.stand=='geprueft').map(e=>e.id));
 const Q=ziel=='alle'?Ku.quer(Object.values(alleK).filter(K=>K?.id),{sprueche:{...sp,...psp}}):{};
@@ -44,6 +46,7 @@ for(const id of liste){let K;try{K=lies(id+'.json')}catch(e){console.log(`${id}:
  const H=[...Ku.hinweise(K,{...daten(K),kurse:alleK,eroeffnungen:plan}),...(Q[K.id]||[])];if(geprueft.has(id))F.push(...H.splice(0));
  if(F.length){schlecht++;console.log(`${id}: ${F.length} Fehler`);for(const x of F)console.log('  '+x)}else console.log(`${id}: gut (${Ku.anzahl(K)} Schritte, ${Ku.bilder(K).filter(b=>b.frage).length} Fragen)${H.length?`, ${H.length} Hinweise`:''}`);
  for(const x of H)console.log('  Hinweis: '+x);
+ for(const x of Ku.regeln(K,{plan:plan0,linien}))console.log('  Hinweis (Lesung): '+x);
  for(const r of Ku.inKurse(K,alleK))if(!r.kurs&&plan.has(r.id))console.log(`  Info: in ${r.id} noch ohne Kurs (Verweis als Text)`);
  if(!K.probe)index.push(Ku.eintrag(K,F.length||H.length?'entwurf':'geprueft',daten(K).sprueche,vorhanden.get(id)))}
 if(flag('--index')){index.sort((a,b)=>a.art.localeCompare(b.art)||a.rang-b.rang);fs.writeFileSync(new URL('index.json',D),'[\n'+index.map(e=>JSON.stringify(e)).join(',\n')+'\n]\n');console.log('kurse/index.json:',index.length,'Kurse')}
