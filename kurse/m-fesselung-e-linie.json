@@ -19,7 +19,7 @@
  "zeichen": [
   "Ein Turm oder die Dame steht auf der e-Linie, und die Linie ist bis auf wenige Steine frei.",
   "Auf derselben Linie steht ein Springer oder Läufer des Gegners, dahinter sein König oder seine Dame.",
-  "Der König hat noch nicht rochiert."
+  "Oft hat der König noch nicht rochiert, oder hinter dem Stein steht die Dame."
  ],
  "bedingungen": [
   {
@@ -59,7 +59,7 @@
     "Be3",
     "dxe4"
    ],
-   "warum": "Die schwarze Dame steht auf der e-Linie, davor dein Springer, dahinter dein König. Der Springer darf nicht wegziehen, und der schwarze Bauer greift ihn an und gewinnt ihn."
+   "warum": "Die schwarze Dame steht auf der e-Linie, davor der weiße Springer, dahinter der weiße König. Der Springer darf nicht wegziehen, und der Bauer greift ihn an und gewinnt ihn."
   },
   {
    "fen": "r1bqk2r/1pp2ppp/p7/8/3pn3/5N2/PPPP1PPP/R1BQ1RK1 w kq - 0 11",
@@ -81,7 +81,7 @@
     "Nd2",
     "d5"
    ],
-   "warum": "Der schwarze Turm steht auf der e-Linie, davor dein Läufer, dahinter deine Dame. Der Läufer darf nicht wegziehen. Schwarz greift ihn mit Läufer und Bauer an und holt die geopferte Figur zurück."
+   "warum": "Der schwarze Turm steht auf der e-Linie, davor der weiße Läufer, dahinter die weiße Dame. Der Läufer darf nicht wegziehen. Schwarz greift ihn mit Läufer und Bauer an und holt die geopferte Figur zurück."
   }
  ],
  "gehtNicht": [
@@ -105,7 +105,7 @@
    "folge": [
     "Qb1"
    ],
-   "warum": "Der Bauer f3 deckt den gefesselten Läufer. Deine Dame verlässt die Linie, und ein Tausch auf e4 bringt Schwarz die geopferte Figur nicht zurück.",
+   "warum": "Der weiße Bauer f3 deckt den gefesselten Läufer. Die weiße Dame verlässt die Linie, und ein Tausch auf e4 bringt Schwarz die geopferte Figur nicht zurück.",
    "fehlt": "druck",
    "besser": "d5"
   }
