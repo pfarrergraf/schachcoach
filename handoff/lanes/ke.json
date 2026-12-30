@@ -1,20 +1,23 @@
 {
   "lane": "ke",
-  "ready": "2bd57ec56fc2dcae93d760ad39f17aa4c12445c1",
+  "ready": null,
   "done": false,
-  "waits_on": [],
+  "waits_on": [
+    "KN.6: Vorführfolgen, bisMatt, Fehlzüge und Übungsbäume für Paket B fehlen (zuerst n-turm-grundreihenmatt und n-fern).",
+    "Rechnung: Paket 5 erst bei allen drei Ergebnisdateien einsammeln; derzeit nur e-vierspringer.json vorhanden."
+  ],
   "questions": [],
   "wiring": [
     "Keine Shared Files geändert. TASKS.md KE.2–KE.5 bleiben offen bis alle 20 Eröffnungen fertig sind.",
     "sf: Paket 1–3 eingesammelt; stat-EPDs mit status 'stellung-nicht-erfasst' in kurse/plan/eroeffnungen.json (stat, bei London statSerie): e-italienisch falle Halbzug 9 und 10, e-caro-kann falle 10 und 13, e-beschleunigter-drache falle 11 und 12, e-slawisch falle 6, e-laeuferspiel falle 14, e-philidor falle 9 und 10, e-schottisch falle 9, e-indisch-gegen-london falle 5 und 8, e-spanisch falle 7 und 12, e-damenbauer-e6 falle 8 und 9, e-wien falle 9 und 10, e-mittelgambit falle 9. Bitte in kurse/stufen.json zählen; Liste am Ende von docs/meisterkurse/eroeffnungen.md (Abschnitt Serienkurse). Paket 4 zusätzlich: e-englund falle 5, e-russisch falle 10, e-caro-sf3 falle 10 und 11, e-koenigsgambit falle 5 und 8; EPD jeweils in stat, status stellung-nicht-erfasst.",
     "mu: Die London-Musterstellen (MU_LONDON) bleiben unverändert.",
     "ka: partie je Serienkurs ist Bezug zur Eröffnung (nicht die Hauptfolge); Felder tempo, online, kernBei, hauptfolgeGemeinsamBis; Tabelle in docs/meisterkurse/eroeffnungen.md (Meisterpartien je Eröffnung).",
-    "Gate Paket 4: node --test tests/*.test.mjs beendet mit 170/179, 9 fremde Testdateien fehlgeschlagen: be-messung, kurs-film-bild, kurs-film, kurs-seite-browser, kurse-london, kurse-nachtrag, profil, syntax, varianten (je ERR_TEST_FAILURE ohne Detailursache im Log /tmp/ke-tests.log). Keine dieser Dateien geändert; nicht weiter untersucht gemäß ke-liefern. KE-eigene Tests 8/8, Generator --check und tools/check.mjs grün. Runner bitte volles Gate außerhalb der Sandbox prüfen."
+    "KN/Integrator: Keine der zehn KE.6-Kennungen hat folge im Plan oder eine Ergebnisdatei unter ~/.local/share/schachcoach/kurse/tb/serie/. Bei n-turm-grundreihenmatt und n-fern fehlt bereits der Rohbeleg nach dem ersten Zug (Ra8+ bzw. a6). Bitte KN.6-Ergebnisdateien liefern. Der aktuelle Runner-Prompt untersagt Live-Aufrufe; deshalb keine Tablebase-Netzabfrage gestartet. Keine Shared Files oder Kursdaten geändert."
   ],
-  "next": "Paket 4 (Englund, Russisch, Caro Sf3, Königsgambit) eingesammelt; nun 17/20. Serienprozess nicht stoppen oder neu starten. Paket 5 erst bei fertigen e-vierspringer.json, e-veresov.json, e-caro-vorstoss.json aus ~/.local/share/schachcoach/kurse/serie einsammeln (nur Ergebnisdateien, keine Cache-Dateien). Als nächste unabhängige Scheibe gilt Antwort ke-serieB1 (30.12. 03:54): KE.6 Endspieltexte Paket B, zuerst n-turm-grundreihenmatt und n-fern. Vorher n-lucena.json, n-turmmatt.json, n-schluesselfelder.json ganz lesen, KA.5 und KB.5 prüfen. KE.6 fehlt im aktuellen TASKS.md dieser Runde noch; nach Runner-Rebase prüfen. Nach zwei Kursen ready und waits_on Integrator liest Paket B. Keine Wartesperre Rechnung: Serienlauf, damit diese neue Aufgabe starten kann. Gate immer nach aktuellem Runner-Prompt.",
+  "next": "Zuerst prüfen, ob KN.6-Ergebnisse n-turm-grundreihenmatt.json und n-fern.json unter ~/.local/share/schachcoach/kurse/tb/serie/ vorliegen und im Plan verknüpft sind. Dann die ersten zwei KE.6-Kurse nach KA.5/KB.5 schreiben; Pilotkurse wurden in dieser Runde vollständig gelesen, in frischer Sitzung erneut als Maßstab lesen. Züge ausschließlich aus KN.6. Keine Live-Aufrufe nach aktuellem Runner-Prompt. Falls stattdessen alle drei Paket-5-Ergebnisse e-vierspringer.json, e-veresov.json, e-caro-vorstoss.json fertig sind, dieses Paket als eigene Scheibe einsammeln. Serienprozess niemals stoppen oder neu starten. Nach zwei Endspielkursen ready und waits_on Integrator liest Paket B. KE.6 bleibt bis zum Abschluss offen.",
   "round": {
     "turns": 1,
-    "minutes": 10,
+    "minutes": 7,
     "account": "x1"
   }
 }
