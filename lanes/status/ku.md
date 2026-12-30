@@ -1,6 +1,6 @@
 # Spur ku – Meisterkurse: Format, Prüfung, Abspieler (Abschnitt KU)
 
-Stand 30.12.2026 03:30 (Konto c1).
+Stand 30.12.2026 03:55 (Konto c1).
 
 ## Erledigt
 
@@ -119,8 +119,15 @@ Stand 30.12.2026 03:30 (Konto c1).
   Neue Sätze in `SAETZE` und mit Stimme. `format.md` (Abschnitt Übungen). 8 neue Tests in `tests/kurse-lauf.test.mjs` (Inline-Fixtures halten für Weiß und Schwarz).
   Gate: 1739/1740 bei Last 47; der eine Fehler war der Zeittest `tests/kg-gegner.test.mjs` (1244 ms statt < 1 s, fremde Datei), einzeln 12/12 grün. `check` in Ordnung. Browser (Rauchtest, Port 8990): probe-n `#kurs=probe-n&zug=99` → Selbst üben → a1-a7, h1-h8 → „Matt. Geschafft.“, Knöpfe Noch einmal / Zurück zum Kurs / Fertig, Beenden hängt nicht, keine Seitenfehler; Bilder `/tmp/kurse-sicht/ueben-{390-light,1280-dark}-{start,ende}.png` angesehen.
 
+- **KAI ku-ton1** (bereit `252a8ed`): (1) alle festen Sätze aus `SAETZE` in `kurse-lauf.js` gehen über `say(t, farbe)` auch an die Stimme
+  (vorher `say(…, null)` = nur Schrift); stumm bleibt nur die Zugzeile eines bewerteten Zugs (`Lxg5!`). `app.js` kursStart: `V.preload('kurs-'+id)` und `V.kursTon?.(id)`.
+  (2) `kurse.js` `englisch(t)`; `pruefe` meldet eine englische Figur (`R/N/B/Q` vor einem Feld, `e8=Q`) in einem Satz aus `texte(K)` als Fehler, Texte aus nur einem
+  Zug (auch `Rd4?!`) zählen nicht. n-lucena ist schon berichtigt (kein Treffer auf allen Kursen), deshalb gleich Fehler statt Hinweis; `probe-m` hatte selbst „Nxh7“, berichtigt.
+  Tests: `Ton: feste Sätze aus SAETZE nie nur als Schrift` (schlägt auf dem alten Stand fehl), Gegenbeispiele in `tests/kurse.test.mjs`.
+  Gate schmal (Last 43–64): 561/561 in den 41 Testdateien, die geänderte Dateien lesen; `check` in Ordnung.
+
 ## Nächster Schritt
 
-KAI ku-ton1 (offen, war vor KU.4 bestellt): (1) alle festen Sätze aus `SAETZE` in `kurse-lauf.js` auch sprechen (heute `say(…,null)` = nur Schrift), in Reihenfolge;
-beim Kursstart `V.preload('kurs-'+id)` und, falls vorhanden, `V.kursTon?.(id)` (voice.js nicht ändern). (2) `tools/kurs-pruef.mjs`: englische Figur in deutschem Satz
-(`Rd4`, `Nxe5`, `Qh5`) als Fehler, reine Zugfelder ausgenommen. Danach ku-regeln1 (a)–(e), dann KU.5, KU.6, Rest von KU.7b. Einzelheiten im Beiblatt (`next`).
+ku-regeln1 (answers 30.12. 03:12) als Hinweise in `kurse.js` (`hinweise`/`quer`): (a) deutsche Kurznotation in gesprochenen Sätzen (`Lxg5`, `Kg8`, `Dc2+`, `Ke3`) mit Fundstelle,
+englisch ist schon Fehler (`englisch(t)`); (b) Bedingung `k` ohne `gehtNicht` mit `fehlt`; (c) `aus` gegen `s`; (d) „niemand schlägt/ungedeckt“ gegen legale Schlagzüge;
+(e) gleiche `q` > 2. Danach ku-sicht1 (03:19), KU.5, KU.6, Rest von KU.7b. Einzelheiten im Beiblatt (`next`).
