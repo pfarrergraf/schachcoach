@@ -234,9 +234,10 @@ Stand 30.12.2026 (Konto c1).
 
 ## Nächster Schritt
 
-KU.7b: Kennzeichen einer Falle im Abspieler aus `b.falle` (`fuer`: wer stellt sie, `gesund`: ist der Köderzug gesund oder nicht; Satz als `SAETZE`-Vorlage, einmal je
-Teil wie `kennst` in `spiele` (kurse-lauf.js ~Zeile 100), nicht an einer Frage), Test in tests/kurse-lauf.test.mjs (probe-e hat eine Falle); neue Vorlage in `STUMM`
-von tools/stimme.mjs ist Sache des Integrators → `wiring`. Dann (3) im Musterkurs die Eröffnungen aus `in` als Link (Kurs im Index) oder Text (Name über
-`planNamen`, eroeffnungen `name`) zeigen, am ersten Bild oder auf der Schlusskarte, über `ctx.verweis` (Auftrag ku-index2). Erst dann KU.7 `- [x]`.
+KU.7b (3): im Musterkurs die Eröffnungen aus `in` als Link (Kurs im Index) oder Text (Name über `planNamen`, eroeffnungen `name`) zeigen, am ersten Bild
+oder auf der Schlusskarte, über `ctx.verweis` (Auftrag ku-index2), mit Test in tests/kurse-lauf.test.mjs (probe-m). Erst dann KU.7 `- [x]`.
+Erledigt 30.12. (661b5c10): Kennzeichen einer Falle im Abspieler – `falleSaetze(b.falle, K.seite)` aus kurse-lauf.js, einmal je Falle-Teil am ersten Bild ohne
+Frage, vor dessen Satz (SAETZE `falleDu`, `falleGegner`, `falleW`, `falleS`, `falleGesund`, `falleUngesund`; feste Sätze ohne Platzhalter, tools/stimme.mjs sammelt
+sie als kurs-fest ein, kein `STUMM`-Eintrag nötig; Clips fehlen noch, bis der Ton neu läuft).
 Laufend (ku-ton8 (1)): KU pflegt `kurse/index.json` und `kurse/merksprueche.json`; neue Kurse anderer Spuren mit Merkspruch nach Sachkern, Index mit `alle --index`
 (entwurf), nach der Gegenlesung `--frei=<id>`.
