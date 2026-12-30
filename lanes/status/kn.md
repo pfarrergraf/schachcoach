@@ -1,43 +1,41 @@
-# Spur KN – Größenkorrektur, Lehrweg Lucena, echte Fehlzüge (30.12.)
+# Spur KN – Pilot-Endspiele bis zum Matt in der Ablage (30.12.)
 
 ## Ergebnis
 
-Eine Scheibe: die drei Änderungen aus der Antwort „kn-groesse“ (29.12. 23:58),
-die die vorige Runde übersprungen hatte. Commit d6213e8.
+Eine Scheibe: Punkt (1) aus der Antwort „kn-weiter1“ (30.12. 01:54).
 
-- Größe: Die vollen Tablebase-Tabellen (`stellungen`) liegen jetzt außerhalb
-  des Repos unter `~/.local/share/schachcoach/kurse/tb/<id>.json`, der Rohcache
-  unter `.../tb/roh/` (534 Antworten, aus /tmp übernommen). `endspiele.json`
-  860 KB → 85 KB; Piloten 12,9 / 4,8 / 10,4 KB. Test: kein Eintrag über 20 KB,
-  kein `stellungen` im Repo. `--pilot --offline` erzeugt alles byteweise gleich neu.
-- Lehrweg vor DTM: Lucena-`folge` = 1.Td1+ Ke7 2.Td4 Ta1 3.Kc7 Tc1+ 4.Kb6 Tb1+
-  5.Kc6 Tc1+ 6.Kb5 Tb1+ 7.Tb4, danach zäheste Verteidigung bis b8=D; jeder weiße
-  Zug hält laut Tablebase den Gewinn. Die bisherige DTM-Linie steht als `zaeh`
-  daneben; `baum` und `auch` decken beide Linien ab.
-- Verlockende Fehler, je zwei, alle laut Tablebase remis: Turmmatt Ka6 und Tb7
-  (Patt); Schlüsselfelder 1.e4 und 1.Ke1; Lucena 4.Kc5 (König verlässt den
-  Bauern, 4…Txb7) und 5.Tb4 bei Kb6 (Brücke zu früh, 5…Txb4+).
-- Abweichung vom Vorschlag, in endspiele.md begründet: 2.Kc7 ohne Brücke und
-  4.Ka6 gewinnen laut Tablebase noch (DTM 42 bzw. 46), ebenso ein Schach, das
-  beim Turmmatt den König aus dem Kasten lässt (Umweg, kein Gewinnverlust).
-  Deshalb stehen dort die echten Gewinnverluste.
-- Test zweistufig: ständig Form, Legalität, Enden, Baum, Fehler, Größe (ohne
-  Netz/Ablage); tief gegen die Ablage, übersprungen, wenn sie fehlt.
-- Neue Tablebase-Abfragen in dieser Runde: 55 (Vorprüfung und Lauf).
+- `tools/kurs-tb.mjs --pilot`: Gewinnendspiele, deren Lehrfolge mit der
+  Umwandlung endet, laufen weiter bis zum Matt (kürzestes Matt laut DTM gegen
+  die längste Abwehr). Neues Feld `bisMatt` in `kurse/plan/endspiele.json`,
+  `folge`/`ende`/`auch`/`baum`/`fehler` unverändert (ka-Test bleibt grün).
+- Schlüsselfelder: 15.e8=D Kd3 16.Ke2 … 23.Db1# (16 Halbzüge); Lucena:
+  9.b8=D Kf5 10.Ke4 … 17.De2# (16 Halbzüge). Alle Stellungen samt Kindern in
+  der Ablage `~/.local/share/schachcoach/kurse/tb/<id>.json` (99 bzw. 207).
+- Für ka: Die Ablage deckt nur die `bisMatt`-Stellungen und ihre direkten
+  Kinder ab. Die bisherigen Züge von ka weichen früh ab (Lucena 2. Halbzug
+  nach b8=D: Dg3 statt Kc3; Schlüsselfelder 3. Halbzug: Ke4 statt Ke2) und
+  sind danach nicht belegt. Tablebase-Werte bis zum Matt gibt es nur, wenn ka
+  die Züge aus `bisMatt` übernimmt.
+- Tests: ständig (legal, endet matt, ≤ 40 Halbzüge), tief gegen die Ablage
+  (Lernzug = kürzestes Matt, Gegenzug in der zähesten Abwehr).
+- Neue Tablebase-Abfragen: 32 (Cache jetzt 626).
 
-## Spur-Gate (gemäß Antwort kn-gate nur eigene Tests)
+## Spur-Gate (gemäß kn-gate nur eigene Tests)
 
-- node --test tests/kurs-plan-n-tb.test.mjs tests/kurs-plan-n.test.mjs: 29/29
-  (ohne Ablage: 26 bestanden, 3 tiefe übersprungen).
+- node --test tests/kurs-plan-n*.test.mjs: 29/29; tests/kurse-pilot*.test.mjs 6/6.
 - node tools/check.mjs: alles in Ordnung, 144 Lektionen, 3 bekannte Hinweise.
 
 ## Nächster Schritt
 
-KN.5b/c: allen Einträgen `stufe` und, wo es passt, `muster` zuordnen. Der
-Musterkatalog `kurse/plan/muster.json` liegt jetzt auf main (32 Kennungen, z. B.
-m-zugzwang, m-festung, m-turm-siebte, m-freibauer, m-dauerschach, m-spiess,
-m-gabel); nur dort vorhandene Kennungen verwenden. Lerngewinn = Häufigkeit ×
-Punktverlust 1200–1800 × Übertragbarkeit (Schätzwerte, Form wie
-`lerngewinn` in muster.json) je Eintrag, Ränge danach ordnen, Rechnung in
-endspiele.md. Alle 90 IDs, 25 vorhanden-Zuordnungen, Pilotdaten und
-Durchbruch-Beleg erhalten. Danach KN.1 in Paketen zu 30–40 auf 200.
+KN.5b/c: allen 90 Einträgen `stufe` und, wo es passt, `muster` zuordnen (nur
+Kennungen aus `kurse/plan/muster.json`). Lerngewinn = Häufigkeit × Punktverlust
+1200–1800 × Übertragbarkeit (Schätzwerte, Form wie `lerngewinn` in
+muster.json), Ränge danach ordnen, Rechnung in endspiele.md; Test in
+tests/kurs-plan-n.test.mjs anpassen. IDs, 25 vorhanden-Zuordnungen,
+Pilotdaten (folge/zaeh/fehler/bisMatt) und Durchbruch-Beleg erhalten; Piloten
+danach mit `node tools/kurs-tb.mjs --pilot --offline` neu erzeugen. Danach KN.1
+in Paketen zu 30–40 auf 200, je Gewinnendspiel Folge in der Ablage bis zum Matt,
+in einem fortsetzbaren Skriptlauf. Dabei beachten: Grenze `bisMatt.length<=40`
+im Test greift bei längeren Matts; bei 6–7 Steinen liefert Lichess oft
+`dtm: null`, dann prüft der DTM-Minimum-Test nichts (Math.abs(null)=0) und
+`besterLernzug` fällt auf DTZ zurück – vor der Serie anpassen.
