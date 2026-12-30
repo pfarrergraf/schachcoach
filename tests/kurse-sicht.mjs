@@ -11,7 +11,7 @@ const mess=p=>p.evaluate(()=>{const v=e=>e&&e.offsetParent!==null&&!e.hidden,bd=
  const last=[...T.children].filter(v).pop(),lr=last?.getBoundingClientRect(),tr=T.getBoundingClientRect();
  return{brett:bd.top>=-1&&bd.bottom<=innerHeight+1&&bd.left>=-1&&bd.right<=innerWidth+1,blase:!last||(lr.bottom<=Math.min(innerHeight,tr.bottom)+9&&lr.top>=Math.max(0,tr.top)-1),
   knoepfe:[...document.querySelectorAll('#acts button')].filter(v).map(b=>{const r=b.getBoundingClientRect();return r.bottom<=innerHeight+1&&r.top>=0?b.textContent:'!'+b.textContent}),
-  quer:document.documentElement.scrollWidth<=innerWidth+1,tafel:(t=>!t||(t.getBoundingClientRect().bottom<=Math.min(innerHeight,tr.bottom)+1&&t.getBoundingClientRect().top>=Math.max(0,tr.top)-1&&[...t.querySelectorAll('.z>span')].every(s=>s.scrollWidth<=s.clientWidth+1)))(T.querySelector('.tafel')),bw:Math.round(bd.width),leiste:(w=>w.hidden?'aus':w.classList.contains('leer')?'leer':'wert')(document.querySelector('#wert')),titel:document.querySelector('#title').textContent,letzt:last?.textContent.slice(0,90)||'',hash:location.hash}});
+  quer:document.documentElement.scrollWidth<=innerWidth+1,tafel:(t=>!t||(t.getBoundingClientRect().bottom<=Math.min(innerHeight,tr.bottom)+1&&t.getBoundingClientRect().top>=Math.max(0,tr.top)-1&&[...t.querySelectorAll('.z>span')].every(s=>s.scrollWidth<=s.clientWidth+1)))(T.querySelector('.tafel')),bw:Math.round(bd.width),leiste:(w=>w.hidden?'aus':w.classList.contains('leer')?(w.getAttribute('aria-label')=='Bewertung ausgeblendet'?'leer':'leer:'+w.getAttribute('aria-label')):'wert')(document.querySelector('#wert')),titel:document.querySelector('#title').textContent,letzt:last?.textContent.slice(0,90)||'',hash:location.hash}});
 const feld=async(p,sq,seite)=>{const r=await p.locator('#board').boundingBox(),f=sq.charCodeAt(0)-97,z=+sq[1]-1,s=Math.min(r.width,r.height)/8,x=seite=='w'?f:7-f,y=seite=='w'?7-z:z;return[r.x+(x+.5)*s,r.y+(y+.5)*s]};
 const zieh=async(p,a,b,seite)=>{for(const q of[a,b]){const[x,y]=await feld(p,q,seite);await p.mouse.click(x,y);await p.waitForTimeout(250)}};
 // KU.3: Liste „Meisterkurse“ (Eröffnungen › Sammlung): Gruppen sichtbar, kein waagrechtes Scrollen, ein Kurs startet aus der Liste
@@ -25,7 +25,7 @@ if(!process.env.OHNE_LISTE)for(const[w,h]of GROESSEN)for(const cs of SCHEMA){con
 for(const id of KURSE){const K=JSON.parse(readFileSync(new URL(`../kurse/${id}.json`,import.meta.url))),q1=Ku.bilder(K).find(b=>b.frage);
  for(const[w,h]of GROESSEN)for(const cs of SCHEMA){const ctx=await br.newContext({viewport:{width:w,height:h},colorScheme:cs}),p=await ctx.newPage(),tag=`${id}-${w}x${h}-${cs}`;
   p.on('pageerror',e=>{fehler++;console.log('PAGEERR',tag,e.message)});p.on('console',m=>{if(m.type()=='error'&&!/favicon|404/.test(m.text()))console.log('CONSOLE',tag,m.text().slice(0,160))});
-  const BW={},bild=async n=>{await p.screenshot({path:`${OUT}/${tag}-${n}.png`});const m=await mess(p);BW[n]=m.bw;const ok=m.brett&&m.blase&&m.quer&&m.tafel&&!m.knoepfe.some(k=>k[0]=='!');if(!ok)fehler++;
+  const BW={},bild=async n=>{await p.screenshot({path:`${OUT}/${tag}-${n}.png`});const m=await mess(p);BW[n]=m.bw;const ok=m.brett&&m.blase&&m.quer&&m.tafel&&!m.leiste.startsWith('leer:')&&!m.knoepfe.some(k=>k[0]=='!');if(!ok)fehler++;
    console.log(ok?'ok  ':'FEHL',`${tag}-${n}`,JSON.stringify(m))};
   await p.goto(URL0+Ku.link(K,1));await p.waitForTimeout(3200);await bild('film');
   // KU.3: in der Pause der Knopf „Link zu dieser Stelle“ (fünf kleine Knöpfe, alle im Bild)
