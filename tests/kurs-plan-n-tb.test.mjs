@@ -441,6 +441,22 @@ test('KN.6 Läuferdiagonale: Umwandlungsfeld aus der Ferne bewachen',()=>{
  assert.equal(a.board().flat().filter(p=>p?.color==='w'&&p.type==='b').length,0);
 });
 
+test('KN.6 Springerbauer: König heranführen und die Umwandlung mit der Dame abfangen',()=>{
+ const e=liste.find(e=>e.id==='n-dame-springerbauer'),c=new Chess(e.fen);
+ assert.equal(e.urteil.tb,'win');
+ assert.deepEqual(e.folge,['Ke4','Ka1','Qe5','Ka2','Qd5+','Ka3','Qb5','b1=Q+']);
+ for(const san of e.folge.slice(0,7))c.move(san);
+ assert.equal(c.get('b5')?.type,'q');assert.ok(c.isAttacked('b2','w'));
+ c.move('b1=Q+');assert.ok(c.isCheck());assert.ok(c.isAttacked('b1','w'));
+ assert.equal(e.bisMatt[0],'Qxb1');c.move(e.bisMatt[0]);
+ assert.equal(c.board().flat().filter(p=>p?.color==='b'&&p.type==='q').length,0);
+ for(const san of e.bisMatt.slice(1))c.move(san);assert.ok(c.isCheckmate());
+ assert.deepEqual(e.fehler.map(f=>[f.vor,f.m,f.tb]),[[[],'Kd4','draw'],[['Ke4','Ka1'],'Kd3','draw']]);
+ const f=e.fehler[1],a=new Chess(e.fen);for(const san of f.vor)a.move(san);
+ a.move(f.m);a.move(f.widerlegung[0]);assert.ok(a.isCheck());
+ assert.equal(a.get('b1')?.type,'q');assert.ok(!a.isAttacked('b1','w'));
+});
+
 test('KN.6 Ablage nach Inhalt: Name aus Kennung und sha256 des Eintrags',()=>{
  const e={id:'n-x',fen:'8/8/8/8/8/8/8/K6k w - - 0 1'};
  assert.match(serieName(e),/^n-x\.[0-9a-f]{8}\.json$/);

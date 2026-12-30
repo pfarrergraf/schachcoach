@@ -7078,7 +7078,77 @@
         "stand": "2026-12-30T01:42:20.571Z",
         "sha256": "08ed7b3ea23b26a2401df0ce7c3e9bdd7b10bb9e2f5bcbb30e7bf39818e7b002"
       }
-    }
+    },
+    "plan": [
+      "Ke4",
+      "Qe5",
+      "Qd5+",
+      "Qb5",
+      "Qxb1"
+    ],
+    "folge": [
+      "Ke4",
+      "Ka1",
+      "Qe5",
+      "Ka2",
+      "Qd5+",
+      "Ka3",
+      "Qb5",
+      "b1=Q+"
+    ],
+    "ende": "umwandlung",
+    "bisMatt": [
+      "Qxb1",
+      "Ka4",
+      "Kd4",
+      "Ka3",
+      "Kc3",
+      "Ka4",
+      "Qb4#"
+    ],
+    "fehler": [
+      {
+        "fen": "8/8/8/4K3/8/8/1p5Q/1k6 w - - 0 1",
+        "vor": [],
+        "m": "Kd4",
+        "tb": "draw",
+        "widerlegung": [
+          "Ka1",
+          "Kc3",
+          "b1=Q",
+          "Kc4"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F8%2F2K5%2F8%2F7Q%2Fkq6%20b%20-%20-%200%201",
+          "stand": "2026-12-30T11:44:20.325Z",
+          "sha256": "8bffdc9ff3b81ee099f8fbcbe38bcba5f60d53cf5f22b3c7e74d83eed0971c53"
+        }
+      },
+      {
+        "fen": "8/8/8/8/4K3/8/1p5Q/k7 w - - 2 2",
+        "vor": [
+          "Ke4",
+          "Ka1"
+        ],
+        "m": "Kd3",
+        "tb": "draw",
+        "widerlegung": [
+          "b1=Q+",
+          "Kc3",
+          "Qc1+",
+          "Kb3"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F8%2F8%2F1K6%2F7Q%2Fk1q5%20b%20-%20-%200%201",
+          "stand": "2026-12-30T11:44:22.827Z",
+          "sha256": "5f4539fe4072f490bfea25874a55a7015e342a43a10bfab208a8067510d7fc5d"
+        }
+      }
+    ]
   },
   {
     "id": "n-dreieck",

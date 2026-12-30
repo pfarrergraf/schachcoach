@@ -731,3 +731,26 @@ unter `/tmp/schachcoach-kurse/tb/serie/`; vom Integrator in die gemeinsame
 Ablage zu übernehmen). Zwei Offline-Läufe sind bytegleich; keine neuen
 Tablebase-Abfragen. Die sofortige Alternative `Bxe3` hält ebenfalls remis
 und bleibt ausdrücklich als zulässiger Zug in der Ablage enthalten.
+
+
+## KN.6: Dame gegen Springerbauer auf der siebten Reihe (Rang 50)
+
+`n-dame-springerbauer` gewinnt. Die Vorführfolge beginnt intern mit
+`Ke4 Ka1 Qe5 Ka2 Qd5+ Ka3 Qb5 b1=Q+ Qxb1` und endet nach
+`Ka4 Kd4 Ka3 Kc3 Ka4 Qb4#` im Matt. Der König nähert sich zuerst;
+die Dame fängt den umgewandelten Bauern auf der b-Linie ab.
+`folge` endet bei der gegnerischen Umwandlung mit Schach, `bisMatt`
+enthält das sofortige Schlagen der neuen Dame und die Verwertung.
+
+Die belegten Fehlzüge `Kd4` sofort und `Kd3` nach `Ke4 Ka1` halten
+nur noch remis. Der erste lässt nach `Ka1 Kc3` eine sichere Umwandlung
+zu; der zweite erlaubt sofort `b1=Q+`. Alle gewinnenden Alternativen
+und besten Antworten sind in 123 Stellungsbelegen enthalten:
+`serie/n-dame-springerbauer.e3738f4a.json`, in dieser Sandbox unter
+`/tmp/schachcoach-kurse/tb/serie/`. Der Integrator übernimmt die Datei
+in die gemeinsame Ablage. Zwei Offline-Läufe sind bytegleich,
+0 neue Tablebase-Abfragen.
+
+Rang 49 bleibt bis zur Nachlieferung eines Stellungsbelegs zurückgestellt:
+nach `Rd6+ Kc3` fehlt `4k3/R7/3r4/8/8/2K1P3/8/8 b - - 0 1`.
+Die FEN steht in `/tmp/kn-fehlt-2.txt`; keine Netzabfrage ausgelöst.
