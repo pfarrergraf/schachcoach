@@ -1,16 +1,22 @@
 {
   "lane": "kn",
-  "ready": "3df35727d931d75f22edbe2c34c527fc567eff09",
+  "ready": null,
   "done": false,
-  "waits_on": [],
+  "waits_on": [
+    "Integrator: 3110af2e (KN.5b/c) mergen zusammen mit dem Rang-Abgleich in den ka-Kursen: kurse/n-turmmatt.json \"rang\": 2 -> 5, kurse/n-schluesselfelder.json \"rang\": 4 -> 2, kurse/n-lucena.json \"rang\": 8 -> 12 (je 1 Zeile), dazu dieselben drei Ränge in kurse/index.json. Sonst schlägt tests/kurse-pilot.test.mjs:49 (k.rang===p.rang) fehl; das ist der einzige rote Test, eigene Tests und check sind grün."
+  ],
   "wiring": [
-    "Keine Shared-File-Änderungen nötig. Meldung zu kn-weiter1 (1): Die Tablebase-Ablage der Piloten reicht jetzt bis zum Matt. kurse/plan/endspiele.json hat für n-schluesselfelder und n-lucena das Feld bisMatt (je 16 Halbzüge nach der Umwandlung, kürzestes Matt gegen längste Abwehr); jede Stellung samt direkten Kindern liegt in ~/.local/share/schachcoach/kurse/tb/<id>.json. Für ka: die bisherigen Stockfish-Züge im Teil 'Bis zum Matt' weichen früh ab (Lucena Dg3 statt Kc3, Schlüsselfelder Ke4 statt Ke2) und sind nicht belegt; Tablebase-Werte gibt es nur, wenn ka die Züge aus bisMatt übernimmt."
+    "kurse/n-turmmatt.json Zeile 5: \"rang\": 5 (statt 2)",
+    "kurse/n-schluesselfelder.json Zeile 5: \"rang\": 2 (statt 4)",
+    "kurse/n-lucena.json Zeile 5: \"rang\": 12 (statt 8)",
+    "kurse/index.json Zeilen 2–4: \"rang\" ebenso angleichen (n-turmmatt 5, n-schluesselfelder 2, n-lucena 12); kein Test prüft das, nur Datenstimmigkeit.",
+    "Stufe, baum, folge, urteil der Piloten unverändert (Regeneration offline bytegleich). Für mu: Patt als Rettung und Unterverwandlung haben in kurse/plan/muster.json keine Kennung; die Endspiele dazu bleiben ohne Muster."
   ],
   "questions": [],
-  "next": "KN.5b/c: allen 90 Einträgen stufe und passende muster (nur Kennungen aus kurse/plan/muster.json) zuordnen; Lerngewinn = Häufigkeit × Punktverlust 1200–1800 × Übertragbarkeit als Schätzwerte je Eintrag (Form wie lerngewinn in muster.json), Ränge danach neu ordnen, Rechnung in docs/meisterkurse/endspiele.md; Test in tests/kurs-plan-n.test.mjs anpassen (Rangreihenfolge). Alle IDs, 25 vorhanden-Zuordnungen, Pilotdaten (folge/zaeh/fehler/bisMatt) und Durchbruch-Beleg erhalten; Piloten danach mit node tools/kurs-tb.mjs --pilot --offline neu erzeugen. Danach KN.1 in Paketen zu 30–40 auf 200, je Gewinnendspiel Folge in der Ablage bis zum Matt, fortsetzbarer Skriptlauf. Vor der Serie: Testgrenze bisMatt<=40 lockern; bei dtm:null (6–7 Steine) DTM-Minimum-Test und besterLernzug (fällt auf DTZ zurück) anpassen.",
+  "next": "Ist 3110af2e gemergt (git log main enthält es) oder gibt es eine Antwort dazu: ready auf den dann aktuellen Kopf setzen bzw. Antwort umsetzen. Sonst KN.1 vorbereiten, ohne die Pilotränge anzufassen: Liste 91–200 in einem fortsetzbaren Skriptlauf (Pakete 30–40), je Eintrag stufe, muster (nur aus muster.json), lerngewinn {haeufig,verlust,uebertragbar,geschaetzt:true} + gewicht, Ränge nach gewicht absteigend, Gleichstand nach Kennung (Test erzwingt das). Bei Gewinnendspielen die Folge in der Ablage bis zum Matt. Vorher: Testgrenze bisMatt<=40 lockern; bei dtm:null (6–7 Steine) DTM-Minimum-Test und besterLernzug (DTZ-Rückfall) anpassen. Die Tabelle in docs/meisterkurse/endspiele.md enthält H × V × Ü = Gewicht | Stufe | Muster.",
   "round": {
-    "turns": 22,
-    "minutes": 15,
+    "turns": 24,
+    "minutes": 25,
     "account": "c3"
   }
 }

@@ -1,41 +1,42 @@
-# Spur KN – Pilot-Endspiele bis zum Matt in der Ablage (30.12.)
+# Spur KN – Stufe, Muster und Rang nach Lerngewinn (KN.5b/c, 30.12.)
 
 ## Ergebnis
 
-Eine Scheibe: Punkt (1) aus der Antwort „kn-weiter1“ (30.12. 01:54).
+Eine Scheibe: KN.5b/c, Commit 3110af2e. KN.5 damit vollständig (a war schon da).
 
-- `tools/kurs-tb.mjs --pilot`: Gewinnendspiele, deren Lehrfolge mit der
-  Umwandlung endet, laufen weiter bis zum Matt (kürzestes Matt laut DTM gegen
-  die längste Abwehr). Neues Feld `bisMatt` in `kurse/plan/endspiele.json`,
-  `folge`/`ende`/`auch`/`baum`/`fehler` unverändert (ka-Test bleibt grün).
-- Schlüsselfelder: 15.e8=D Kd3 16.Ke2 … 23.Db1# (16 Halbzüge); Lucena:
-  9.b8=D Kf5 10.Ke4 … 17.De2# (16 Halbzüge). Alle Stellungen samt Kindern in
-  der Ablage `~/.local/share/schachcoach/kurse/tb/<id>.json` (99 bzw. 207).
-- Für ka: Die Ablage deckt nur die `bisMatt`-Stellungen und ihre direkten
-  Kinder ab. Die bisherigen Züge von ka weichen früh ab (Lucena 2. Halbzug
-  nach b8=D: Dg3 statt Kc3; Schlüsselfelder 3. Halbzug: Ke4 statt Ke2) und
-  sind danach nicht belegt. Tablebase-Werte bis zum Matt gibt es nur, wenn ka
-  die Züge aus `bisMatt` übernimmt.
-- Tests: ständig (legal, endet matt, ≤ 40 Halbzüge), tief gegen die Ablage
-  (Lernzug = kürzestes Matt, Gegenzug in der zähesten Abwehr).
-- Neue Tablebase-Abfragen: 32 (Cache jetzt 626).
+- `kurse/plan/endspiele.json`: alle 90 Einträge haben `stufe` (1400–2200),
+  `muster` (nur Kennungen aus `kurse/plan/muster.json`, sonst leer) und
+  `lerngewinn {haeufig, verlust, uebertragbar, geschaetzt:true}` mit
+  `gewicht` = Produkt, gleiche Form wie muster.json. Die ordinalen Werte
+  `nutzen` (H × L) sind entfernt. Die Ränge sind nach Gewicht neu geordnet,
+  bei Gleichstand nach Kennung.
+- Neue Spitze: 1 Opposition, 2 Schlüsselfelder, 3 Quadrat, 4 Damenmatt,
+  5 Turmmatt, … 12 Lucena, 35 Durchbruch (Stufe jetzt 1600).
+- Für Patt als Rettung und für Unterverwandlungen gibt es in muster.json
+  keine Kennung; diese Einträge haben bewusst kein Muster.
+- `docs/meisterkurse/endspiele.md`: Abschnitt Gewichtung beschreibt die
+  Formel, die Schätzwerte sind gekennzeichnet; die Tabelle zeigt die Rechnung
+  H × V × Ü = Gewicht, Stufe und Muster je Rang.
+- `tools/kurs-tb.mjs`: `durchbruch()` behält jetzt vorhandene `stufe`/`muster`.
+  `--pilot --offline` erzeugt die Datei bytegleich neu (0 neue Abfragen),
+  Baum, Folgen und Urteile der Piloten sind unverändert.
+- **Blocker:** `tests/kurse-pilot.test.mjs` (ka) vergleicht `rang` mit
+  `kurse/n-*.json`. Turmmatt steht jetzt auf 5 statt 2, Schlüsselfelder auf 2
+  statt 4, Lucena auf 12 statt 8 (ebenso in `kurse/index.json`). Die Stufen sind unverändert. Nur dieser
+  eine Vergleich schlägt fehl (2 ≠ 5), deshalb ist `ready` nicht gesetzt.
 
 ## Spur-Gate (gemäß kn-gate nur eigene Tests)
 
-- node --test tests/kurs-plan-n*.test.mjs: 29/29; tests/kurse-pilot*.test.mjs 6/6.
+- tests/kurs-plan-n*.test.mjs grün; tests/kurse-pilot.test.mjs: 1 Fehler (Rang, s. o.).
 - node tools/check.mjs: alles in Ordnung, 144 Lektionen, 3 bekannte Hinweise.
 
 ## Nächster Schritt
 
-KN.5b/c: allen 90 Einträgen `stufe` und, wo es passt, `muster` zuordnen (nur
-Kennungen aus `kurse/plan/muster.json`). Lerngewinn = Häufigkeit × Punktverlust
-1200–1800 × Übertragbarkeit (Schätzwerte, Form wie `lerngewinn` in
-muster.json), Ränge danach ordnen, Rechnung in endspiele.md; Test in
-tests/kurs-plan-n.test.mjs anpassen. IDs, 25 vorhanden-Zuordnungen,
-Pilotdaten (folge/zaeh/fehler/bisMatt) und Durchbruch-Beleg erhalten; Piloten
-danach mit `node tools/kurs-tb.mjs --pilot --offline` neu erzeugen. Danach KN.1
-in Paketen zu 30–40 auf 200, je Gewinnendspiel Folge in der Ablage bis zum Matt,
-in einem fortsetzbaren Skriptlauf. Dabei beachten: Grenze `bisMatt.length<=40`
-im Test greift bei längeren Matts; bei 6–7 Steinen liefert Lichess oft
-`dtm: null`, dann prüft der DTM-Minimum-Test nichts (Math.abs(null)=0) und
-`besterLernzug` fällt auf DTZ zurück – vor der Serie anpassen.
+Wartet der Rang-Abgleich noch: KN.1 vorbereiten, ohne die Ränge der Piloten
+anzufassen. Das ist ein fortsetzbarer Skriptlauf für die Einträge 91–200
+in Paketen zu 30–40. Je Eintrag gehören dazu: stufe, muster, lerngewinn
+(Werte stehen bisher nur in /tmp/kn/werte.mjs, nicht im Repo; die Werte im
+JSON sind maßgeblich) und für Gewinnendspiele die Folge in der Ablage bis zum
+Matt. Vor der Serie anpassen: die Testgrenze `bisMatt.length<=40` lockern;
+bei `dtm:null` (6–7 Steine) den DTM-Minimum-Test und `besterLernzug`
+(fällt auf DTZ zurück).
