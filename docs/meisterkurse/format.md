@@ -208,4 +208,9 @@ node tools/kurs-pruef.mjs alle --index       # kurse/index.json schreiben
 ohne Probekurse, mit Musterkursen, sortiert nach Art und Rang; `stand` ist
 `geprueft`, wenn die Prüfung mit Werten fehlerfrei ist und keine Hinweise bleibt, sonst `entwurf` (`plan` bleibt den Listen unter `kurse/plan/` vorbehalten).
 Nur der Integrator committet den Index. Der Test verlangt: jeder Eintrag hat eine gültige Datei, ein geprüfter besteht die Prüfung und hat keine Hinweise.
+
+**Stimme (KU.6).** `--texte` liefert die Sätze, die `tools/stimme.mjs` als Clips aufnimmt (je Satz zerlegt wie `zeigen.js saetze`, Züge aus dem Paket `zuege`).
+`stimmLuecken(K, {sprueche})` nennt Texte, die `voice.js segments()` mit genau diesen Clips nicht zerlegen kann; `kurs-pruef` zeigt sie als
+„Hinweis (Stimme)“, nie als Fehler. Zerlegbar ist ein Satz als Ganzes, mit dem Zug am Satzanfang oder nach einem Doppelpunkt; ein „…“ mitten im Satz vor einem
+Zug („Warte … Jetzt kommt Sf3.“) ist es nicht. Ohne Clips läuft der Film stumm mit Lesezeit. Stand 30.12.: keine Lücke in den 19 Kursen auf main.
 Das Werkzeug zählt als Kurse nur `e-`, `n-`, `m-` und `probe-<name>.json` ohne `.wert.json` und ohne die Probedaten.

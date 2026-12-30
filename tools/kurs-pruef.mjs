@@ -8,6 +8,7 @@
 // wenn kurse/index.json den Kurs als geprueft führt; im Index steht geprueft nur ohne Fehler und ohne Hinweise.
 // Dazu Hinweise der Gegenlesung (Ku.regeln: Notation, Bedingungen, aus gegen s, Schlag- und Deckungssätze, gleiche Fragen); sie zählen nie als Fehler
 // und ändern den Stand im Index nicht.
+// Hinweis (Stimme, KU.6): Sätze aus texte(K), die voice.js mit den Clips von tools/stimme.mjs nicht zerlegen kann; nie ein Fehler.
 // Daten: kurse/merksprueche.json, kurse/stufen.json (fehlen sie, fehlt der Eintrag); Probekurse lesen dazu kurse/probe-merksprueche.json, kurse/probe-stufen.json.
 // Rückgabe 1, wenn ein Kurs Fehler hat.
 import fs from 'node:fs';import * as Ku from '../kurse.js';
@@ -47,6 +48,7 @@ for(const id of liste){let K;try{K=lies(id+'.json')}catch(e){console.log(`${id}:
  if(F.length){schlecht++;console.log(`${id}: ${F.length} Fehler`);for(const x of F)console.log('  '+x)}else console.log(`${id}: gut (${Ku.anzahl(K)} Schritte, ${Ku.bilder(K).filter(b=>b.frage).length} Fragen)${H.length?`, ${H.length} Hinweise`:''}`);
  for(const x of H)console.log('  Hinweis: '+x);
  for(const x of Ku.regeln(K,{plan:plan0,linien}))console.log('  Hinweis (Lesung): '+x);
+ for(const x of Ku.stimmLuecken(K,daten(K)))console.log(`  Hinweis (Stimme): voice.js kann ${x.length>70?'„'+x.slice(0,67)+'…“':'„'+x+'“'} nicht in Clips zerlegen (Zug am Satzanfang oder nach Doppelpunkt, kein „…“ mitten im Satz)`);
  for(const x of A[K.id]||[])console.log('  Info: '+x);
  for(const r of Ku.inKurse(K,alleK))if(!r.kurs&&plan.has(r.id))console.log(`  Info: in ${r.id} noch ohne Kurs (Verweis als Text)`);
  if(!K.probe)index.push(Ku.eintrag(K,F.length||H.length?'entwurf':'geprueft',daten(K).sprueche,vorhanden.get(id)))}

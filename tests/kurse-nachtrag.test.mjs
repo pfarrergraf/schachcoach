@@ -234,3 +234,11 @@ test('Regeln über alle Kurse: nur Texte, kein Wurf, nie in pruefe',()=>{const D
  for(const f of fs.readdirSync(D).filter(f=>/^(?:[enm]|probe)-[a-z0-9-]+\.json$/.test(f)&&!f.endsWith('.wert.json')&&!/^probe-(merksprueche|stufen)/.test(f))){
   const H=Ku.regeln(lies('kurse/'+f),{plan,linien});assert.ok(Array.isArray(H)&&H.every(h=>typeof h=='string'&&h.length),f)}
  assert.deepEqual(Ku.regeln(null),[]);assert.deepEqual(Ku.regeln({teile:[{k:'x',z:[['Qz9','kaputt']]}]}),[])});
+// KU.6: jeder Satz aus texte(K) lässt sich in voice.js mit den Clips von tools/stimme.mjs zerlegen (Satz für Satz, Züge aus dem Paket zuege)
+test('KU.6 stimmLuecken: Probekurse ganz zerlegbar, „…“ mitten im Satz vor einem Zug nicht',()=>{
+ for(const K of[E,N,M])assert.deepEqual(Ku.stimmLuecken(K,{sprueche}),[],K.id);
+ const K=t=>({teile:[{k:'x',z:[t]}]});
+ assert.deepEqual(Ku.stimmLuecken(K('Warte … Jetzt kommt Sf3.')),['Warte … Jetzt kommt Sf3.']);
+ for(const t of['Sf3! Der Springer deckt e5.','Die Antwort: Lb5, und Schwarz steht schlecht.','Erst der König, dann 12. Tc1.','Gut. Danach Lb5.'])assert.deepEqual(Ku.stimmLuecken(K(t)),[],t);
+ const F=kopie(E);F.teile[0].z.push('Warte … Jetzt kommt Sf3.');assert.equal(Ku.stimmLuecken(F,{sprueche}).length,1);assert.equal(pe(F).filter(f=>/Warte/.test(f)).length,0,'kein harter Fehler');
+ assert.deepEqual(Ku.stimmLuecken(null),[]);assert.deepEqual(Ku.stimmLuecken({}),[])});

@@ -4,7 +4,7 @@
 // nr = laufende Nummer des Schritts über alle Teile, ab 1. Hauptfilm = alle Teile ohne art:'abweichung'|'falle' und ohne tiefer:true (Nebenteile).
 // Nachtrag 29.12.: Stufen, Vertiefung (tiefer), Musterkurse (art:'muster', mischung), Fallen, Statistik-Schritt {stat}, belegte Partien, Merksprüche
 // als Kennung in kurse/merksprueche.json. pruefe() liefert harte Fehler; hinweise() und quer() die zusätzlichen Meldungen (Fehler nur bei stand:'geprueft').
-import {Chess} from './chess.js';import {beziehung} from './zeigen.js';
+import {Chess} from './chess.js';import {beziehung,saetze as zSaetze} from './zeigen.js';import {segments,moveParts,norm} from './voice.js';
 
 export const ANFANG='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 export const HERKUNFT={B:'Buch/Theorie',M:'Meisterpartie',S:'Statistik',E:'Stockfish',T:'Tablebase'};
@@ -354,6 +354,11 @@ function schlagSaetze(text,vor,nach){const o=[];
   for(const q of Q){if(d){const c=new Chess(nach),p=c.get(q);if(p&&c.isAttacked(q,p.color))o.push(`${auszug(s)}: ${q} ist gedeckt`)}
    if(k&&schlaege(vor,q).length&&schlaege(nach,q).length)o.push(`${auszug(s)}: auf ${q} geht ein Schlagzug (${schlaege(nach,q)[0].san})`)}}
  return o}
+// KU.6 Stimme: tools/stimme.mjs nimmt jeden Satz aus texte(K) (zerlegt wie zeigen.js saetze) als Clip auf, Züge kommen aus dem Paket zuege.
+// stimmLuecken(K, opt) → Texte, die voice.js segments() mit genau diesen Clips nicht zerlegen kann (der Satz bliebe stumm). opt wie texte().
+export function stimmLuecken(K,opt={}){if(!obj(K)||!Array.isArray(K.teile))return[];const T=texte(K,opt),C=new Set;
+ for(const t of T){for(const x of zSaetze(t))C.add(norm(x.text));for(const w of t.split(/\s+/)){const m=moveParts(w.replace(/^[(„"»]+/,'').replace(/^(?:\d+\.(?:\.\.|…)?|\.\.\.|…)/,''));if(m)for(const p of m.parts)C.add(norm(p))}}
+ return T.filter(t=>!segments(t,k=>C.has(k)))}
 export function regeln(K,{plan,linien}={}){const H=[],h=t=>H.push(t);if(!obj(K)||!Array.isArray(K.teile))return H;
  for(const t of texte(K))if(deutsch(t).length)for(const m of t.matchAll(DEUTSCH)){const a=Math.max(0,m.index-30),e=m.index+m[0].length+30;h(`Notation ${m[0]} in „${a?'…':''}${t.slice(a,e)}${e<t.length?'…':''}“ (in Worten sagen)`)}
  for(const t of texte({...K,zeichen:[]}))for(const x of strich(t))h(`Strich ${x.s} in ${auszug(t)} (sagen: von ${x.von} nach ${x.nach})`);
