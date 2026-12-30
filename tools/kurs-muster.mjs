@@ -66,7 +66,7 @@ export const AUSWAHL = [
     ['e-italienisch', 'e-london', 'e-koenigsgambit']),
   m('freibauer', 'Freibauer', 'Bauernstruktur', 1400, [.40, .22, .9],
     ['Kein gegnerischer Bauer vor dem Bauern auf gleicher oder benachbarter Linie', 'Umwandlungsfeld als Ziel'],
-    [['blockade', 'Blockade und Königsdistanz geprüft'], ['rennen', 'Gegnerisches Bauernrennen nicht schneller']],
+    [['blockade', 'Kein gegnerischer Bauer oder König stoppt den Vorstoß durch Schlagen'], ['rennen', 'Gegnerisches Bauernrennen nicht schneller']],
     ['e-caro-kann', 'e-slawisch', 'e-spanisch']),
   m('doppelschach', 'Doppelschach', 'Doppelangriff', 1600, [.16, .45, .85],
     ['Abziehende Figur gibt selbst Schach', 'Linienfigur gibt gleichzeitig Schach'],
@@ -619,9 +619,42 @@ export function zentrumschach(c, zug) {
 const f7f2 = (c, zug) => !!zug.captured && zug.to === (zug.color === 'w' ? 'f7' : 'f2');
 const f7deckung = (c, zug) => c.attackers(zug.to, c.turn()).filter(q => c.get(q).type !== 'k');
 
+// Freibauer: geometrischer Status nach dem Zug; legale Rücknahme und gegnerische
+// Umwandlung danach. Die Königsdistanz allein entscheidet kein Rennen.
+export function freibauernzug(c, zug) {
+  if (zug.piece !== 'p') return null;
+  const richtung = zug.color === 'w' ? 1 : -1;
+  const frei = !c.board().flat().some(p => p?.type === 'p' && p.color !== zug.color &&
+    Math.abs(p.square.charCodeAt(0) - zug.to.charCodeAt(0)) <= 1 &&
+    richtung * (Number(p.square[1]) - Number(zug.to[1])) > 0);
+  const blockade = c.moves({verbose:true}).filter(m => m.captured && m.to === zug.to).map(m => m.san);
+  const rennen = c.moves({verbose:true}).filter(m => m.promotion).map(m => {
+    const d = new Chess(c.fen()); d.move(m.san);
+    return {m:m.san, koenigSchlaegt:d.moves({verbose:true}).some(a =>
+      a.piece === 'k' && a.captured && a.to === m.to)};
+  });
+  return {frei, blockade, rennen};
+}
+
 // motiv: Brettbedingung jeder geht-Stellung nach dem Schlüsselzug.
 // fehlt[k].brett: gilt nach dem Schlüsselzug im Gegenbeispiel; fehlt[k].antwort: bester Gegenzug.
 export const MUSTER3 = {
+  'm-freibauer': {
+    motiv: (c, zug) => {
+      const f = freibauernzug(c, zug);
+      return f?.frei && !f.blockade.length && !f.rennen.some(x => !x.koenigSchlaegt);
+    },
+    fehlt: {
+      blockade: {
+        brett: (c, zug) => !!freibauernzug(c, zug)?.blockade.length,
+        antwort: (san, zug) => /x([a-h][1-8])/.exec(san)?.[1] === zug.to,
+      },
+      rennen: {
+        brett: (c, zug) => freibauernzug(c, zug)?.rennen.some(x => !x.koenigSchlaegt),
+        antwort: san => san.includes('='),
+      },
+    },
+  },
   // Das Urteil folgt hier den Ergebnisklassen der Tablebase, nicht Centipawns.
   'm-zugzwang': {fehlt:{tempo:{}, vollstaendig:{}}},
   'm-koenig-im-zentrum': {
@@ -710,6 +743,15 @@ export const MUSTER3 = {
 };
 
 export const STELLEN3 = [
+  {"muster": "m-freibauer", "id": "frei-caro-durchbruch", "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 f3 Nd7 Bd3 Bg6 Qe2 e6 Nh3 Ngf6 Be3 Qa5+ c3 Nxe4 fxe4 e5 O-O Bd6 Ng5 O-O Nf3 Rfe8 Bf2 exd4 cxd4 Bxe4 Bxe4 Nf6 Nd2 Nxe4 Nxe4 Qd5 Rae1 f5 Nc3 Rxe2 Nxd5 Rxe1 Bxe1 cxd5 Rxf5 Rd8 h3 g6 Bh4 gxf5 Bxd8 Bf8 Bf6 Bd6 Kf1 Bf4 Bh4 Bc1 b3 Kg7 Kf2 Bb2 Ke3 Kg6 Bd8 Bc1+ Ke2 Bb2 Ke3 Kf7 Kf4 Ke6 Ke3 Ba3 Kf4 Bb2 Ke3 Kd7 Be7 Kxe7 Kd3 Bxd4 Kxd4 Kd7 a4 Kc8 Kxd5 Kd8 Kd6 Ke8 Ke6 Kf8 Kxf5 Kg8 Ke6 Kg7 Kd7 Kh6 Kc8 Kh5 Kd8 Kh4 Ke8 Kg3 Kf8 Kh4 g4 Kxh3 Ke7 Kh2 Kd6 Kg2 Kc7 Kf2 Kxb7 Ke3 Kxa7 Kd4 Kb6 Kc3 Kc5 Kxb3 Kd4 Kxa4 Ke3 Kb4 Kf3 Kc5 Kg3 Kd6 Kf4 Kc7 Kf3 Kb8 Kg3 Ka8 Kf3 h5", "m": "g5", "aus": "e-caro-kann", "bis": 3, "warum": "Der Vorstoß bildet einen Freibauern. Der schwarze König ist am anderen Flügel. Der weiße König hält den gegnerischen Bauern auf."},
+  {"muster": "m-freibauer", "id": "frei-caro-durchbruch-h6", "ja": "frei-caro-durchbruch", "fehlt": "blockade", "i": 139, "ersatz": "h6", "bis": 3, "vergleich": "Schwarzer Bauer h6 statt h5.", "warum": "Der schwarze Bauer steht eine Reihe weiter hinten. Er schlägt den vorgerückten Bauern. Der Vorstoß vergibt den Gewinn. Ein Königszug hält ihn fest."},
+
+  // Analysefortsetzungen legaler Eröffnungsspuren, keine Partiequellen.
+  {"muster": "m-freibauer", "id": "frei-slawisch", "aus": "e-slawisch", "s": "d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6 Nf3 e6 Bf4 Bb4 Rc1 O-O e3 Bxc3+ bxc3 Bd7 Ne5 a6 Be2 Bb5 c4 dxc4 Nxc4 Nbd7 O-O Rc8 Qd2 Ne4 Qb2 Bxc4 Rxc4 Rxc4 Bxc4 Qb6 Bb3 Rc8 Rc1 Rxc1+ Qxc1 g5 Bg3 Qb4 h3 h5 Bc7 g4 d5 Qc5 Qc4 b5 Qxc5 Ndxc5 hxg4 Nxb3 axb3 hxg4 f3 Nf6 dxe6 Nd5 Ba5 fxe6 e4 Nf6 Kf2 gxf3 g3 Nxe4+ Kxf3 Nd6 Kf4 Nb7 Bc3 a5 Bd2 a4 bxa4 bxa4 Bb4 e5+ Ke4 a3 g4 a2 Bc3 a1=B Bxa1 Kh7 Kxe5 Nd6 Kxd6 Kg6 Bf6 Kxf6 Kd5 Ke7 Ke5 Kf7 g5 Ke7 g6 Kd7 g7 Ke7 Kd5 Ke8", "m": "g8=Q+", "bis": 1, "warum": "Der Freibauer wandelt sich mit Schach um. Der schwarze König erreicht das Umwandlungsfeld nicht."},
+  {"muster": "m-freibauer", "id": "frei-spanisch", "aus": "e-spanisch", "s": "e4 e5 Nf3 Nc6 Bb5 d6 Bxc6+ bxc6 d4 exd4 Nxd4 c5 Ne2 g6 Nbc3 Bg7 Be3 Bb7 Qd2 Qd7 O-O-O O-O-O Rhe1 h6 f3 Ne7 Nf4 a6 h4 f5 e5 Bxe5 Bxc5 g5 Rxe5 dxe5 Qe2 Qe8 Rxd8+ Qxd8 Bxe7 Qxe7 Ng6 Qh7 Nxh8 Qxh8 hxg5 hxg5 Qd3 e4 fxe4 Qh1+ Nd1 Bxe4 Qxa6+ Kd7 Qb5+ Kd8 g3 Bf3 Qd3+ Kc8 g4 Kb8 Qd2 Qf1 Qd3 Qxd3 cxd3 Bxd1 Kxd1 fxg4 Ke2 Kb7 Kf2 Kc6 b3 Kd7 Kg2 Ke6 Kf2 g3+ Kxg3 Kd5 Kg4 Kc5 Kxg5 Kb4 Kf6 Ka3 Ke6 Kxa2 Kd7 Kxb3 Kxc7 Ka4 Kd6 Ka5 Ke5 Kb6 Kd4 Kc6 Ke5 Kb6 d4 Ka6 d5 Kb6 d6 Ka6 d7 Kb6", "m": "d8=Q+", "bis": 1, "warum": "Der Freibauer erreicht die achte Reihe mit Schach. Der schwarze König ist zu weit entfernt, um die Umwandlung aufzuhalten."},
+  {"muster": "m-freibauer", "id": "frei-caro", "aus": "e-caro-kann", "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 f3 Nd7 Bd3 Bg6 Qe2 e6 Nh3 Ngf6 Be3 Qa5+ c3 Nxe4 fxe4 e5 O-O Bd6 Ng5 O-O Nf3 Rfe8 Bf2 exd4 cxd4 Bxe4 Bxe4 Nf6 Nd2 Nxe4 Nxe4 Qd5 Rae1 f5 Nc3 Rxe2 Nxd5 Rxe1 Bxe1 cxd5 Rxf5 Rd8 h3 g6 Bh4 gxf5 Bxd8 Bf8 Bf6 Bd6 Kf1 Bf4 Bh4 Bc1 b3 Kg7 Kf2 Bb2 Ke3 Kg6 Bd8 Bc1+ Ke2 Bb2 Ke3 Kf7 Kf4 Ke6 Ke3 Ba3 Kf4 Bb2 Ke3 Kd7 Be7 Kxe7 Kd3 Bxd4 Kxd4 Kd7 a4 Kc8 Kxd5 Kd8 Kd6 Ke8 Ke6 Kf8 Kxf5 Kg8 Ke6 Kg7 Kd7 Kh6 Kc8 Kh5 Kd8 Kh4 Ke8 Kg3 Kf8 Kxg2 Ke8 Kxh3 Kd8 h5 Kc8 h4 Kxb7 Kg4 Kxa7 h3 b4 Kf5 b5 h2 b6 Ke6 Ka6 Kd5 Ka7 Kc4 Ka6 Kb4 Ka7 Kxa4 Kb7 Ka5 Kc7 Ka4 Kd7 Ka5 Ke7 Ka4 Kf6 Ka5 Kg5 Kb4 Kf4 Kc5 Kg3 Kd6 Kf3 Ke7 Kg3 Kf8 Kg2 Kg7", "m": "b7", "bis": 3, "warum": "Der weiße Freibauer rückt auf die siebte Reihe. Eine auf h1 entstehende Figur kann der König schlagen. Der weiße Bauer wandelt sich deshalb zuerst sicher um."},
+  {"muster": "m-freibauer", "id": "frei-caro-kf2", "ja": "frei-caro", "fehlt": "rennen", "i": 152, "ersatz": "Kf2", "bis": 3, "vergleich": "Weißer König f2 statt g2.", "warum": "Der weiße König erreicht das gegnerische Umwandlungsfeld nicht. Schwarz wandelt sich zuerst um. Beide Seiten bekommen eine Dame. Ein Königszug vor dem Bauernvorstoß gewinnt dagegen."},
+
   // Das Caro-Paar ist eine Analysevariation des bekannten Damenopfer-Motivs, keine Partiequelle.
   // Die legalen Turm-/Springertempi erlauben den Vergleich d1/e2 bei sonst identischem Brett.
   {muster:'m-koenig-im-zentrum', id:'zentrum-caro', bis:5, aus:'e-caro-kann',
@@ -1380,6 +1422,17 @@ auf der d-/e-Linie in seinen drei hinteren Reihen. Ein zentrales Endspiel oder e
 Das Caro-Paar enthält zusätzliche legale Turm-/Springertempi zum Vergleich Turm d1/e2;
 es behauptet keine historische Partiefolge. Das Gegenbeispiel auf e2 verliert nach Annahme des Damenopfers.
 Im Staunton-Paar steht derselbe g-Bauer auf g5 beziehungsweise g6; auf g6 unterbricht er die Schachdiagonale.
+
+Freibauer: vier positive Stellungen aus Slawisch, Spanisch und Caro-Kann sowie zwei Einzelsteinpaare.
+Die legalen Analysefortsetzungen stammen aus denselben Eröffnungsspuren wie die Zugzwang-Beispiele,
+behaupten aber keine historische Partie. Die Brettprüfung betrachtet die gleiche und beide Nachbarlinien
+in Laufrichtung nach dem Schlüsselzug, einschließlich neu gebildeter Freibauern und Umwandlungen.
+Legale Rücknahmen auf dem Zielfeld und sämtliche sofortigen gegnerischen Umwandlungen werden geprüft.
+Im Durchbruchspaar steht der schwarze Bauer auf h5 beziehungsweise h6: Nur von h6 kann er den Vorstoß schlagen.
+Im Rennpaar steht der weiße König auf g2 beziehungsweise f2: Nur auf g2 kann er die auf h1 entstehende Figur nehmen.
+Die beste Verteidigung im positiven Rennbeispiel zieht stattdessen den König; die Folge endet bei der weißen Umwandlung.
+Die Umwandlungsvarianten sind Brettmerkmale, keine isolierten Gewinnbeweise. Das Urteil liefern die gespeicherten
+Stockfish-Rechnungen mit den unveränderten Gewinn- und Verlustschwellen, keine neu abgefragte Tablebase.
 
 Ausnahme Zugzwang: drei positive Stellungen und zwei Gegenbeispiele, höchstens sieben Steine.
 Das Urteil stammt aus der Lichess-Tablebase und gilt aus Sicht der jeweils ziehenden Seite.
