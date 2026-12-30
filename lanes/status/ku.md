@@ -139,7 +139,8 @@ Stand 30.12.2026 04:05 (Konto c1).
 
 ## Nächster Schritt
 
-KU.9 (e) fertig, ready 77bf76e1: Statistik-Schritt darf `stufen:[…]` tragen (eine bis drei verschiedene Stufen, 2500 → '2500+'), `bilder()` liefert `statStufen` (sonst null),
-pruefe meldet mehr als drei/doppelt/leer als Fehler, hinweise eine Stufe, die kurse/stufen.json nicht kennt. Test mit Gegenbeispielen, format.md nachgezogen.
-Tests kurse-*/lernen/app/kurs-pruef 780 grün, check ok, kurs-pruef alle ohne neue Meldung.
-Weiter mit KU.9 (f), danach KU.9 abhaken; dazu ku-ton2 und ku-strich1, dann Rest ku-sicht1, KU.5, KU.6, Rest KU.7b. Einzelheiten im Beiblatt (`next`).
+KU.9 (f) fertig, ready ac934509: `hinweise` meldet mehr als zwei `{stat}` im Hauptfilm, eine Tafel, deren (gewählte) Stufen alle unter 100 Partien liegen,
+die Wörter „nicht erfasst“, „zu wenig Partien“, „in deinen Partien“ in gesprochenen Feldern und einen Merkspruch über zwölf Wörter. Test mit Gegenbeispielen
+(tests/kurse-nachtrag.test.mjs 'KU.9f'), format.md nachgezogen, Probe-Merkspruch probe-e gekürzt. KU.9 in TASKS.md abgehakt.
+Tests kurse-*/lernen/app/kurs-pruef/merksprueche 804 grün, check ok, kurs-pruef alle ohne neue Meldung.
+Weiter mit ku-strich1, dann ku-ton2, dann Rest ku-sicht1, KU.5, KU.6, Rest KU.7b. Einzelheiten im Beiblatt (`next`).
