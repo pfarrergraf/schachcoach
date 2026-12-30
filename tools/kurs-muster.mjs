@@ -62,7 +62,7 @@ export const AUSWAHL = [
     ['e-italienisch', 'e-schottisch', 'e-mittelgambit']),
   m('hinlenkung', 'Hinlenkung', 'Verteidiger', 1600, [.23, .35, .85],
     ['Zielfeld für Gabel oder Mattnetz', 'Schlagangebot mit Tempo'],
-    [['annahme', 'Annahme führt zum Folgemotiv'], ['ablehnung', 'Beste Ablehnung verliert ebenfalls oder rechtfertigt den Zug']],
+    [['annahme', 'Königsannahme ermöglicht das geplante Doppelschach'], ['alternativen', 'Andere Annahmen und Ausweichzüge retten die Stellung nicht']],
     ['e-italienisch', 'e-london', 'e-koenigsgambit']),
   m('freibauer', 'Freibauer', 'Bauernstruktur', 1400, [.40, .22, .9],
     ['Kein gegnerischer Bauer vor dem Bauern auf gleicher oder benachbarter Linie', 'Umwandlungsfeld als Ziel'],
@@ -500,6 +500,26 @@ export function spiesszwang(c, zug) {
   }).map(x => ({...x, gedeckt:c.attackers(x.hinten, feind).some(q => q !== x.vorne) &&
     WERT[c.get(x.hinten).type] <= WERT[zug.piece]}));
 }
+// Hinlenkung in ein Doppelschach: Der König nimmt das Angebot auf dessen Zielfeld.
+// Der Folgeschritt muss danach von mindestens zwei eigenen Steinen Schach geben.
+// Das erzwungene Matt und sämtliche Annahmen werden separat ausgerechnet.
+export function koenigshinlenkung(c, zug) {
+  const out = [];
+  if (!c.inCheck()) return out;
+  for (const a of c.moves({verbose:true})) {
+    if (a.piece !== 'k' || !a.captured || a.to !== zug.to) continue;
+    const d = new Chess(c.fen()); d.move(a.san);
+    const doppelschach = [];
+    for (const m of d.moves({verbose:true})) {
+      if (!m.san.includes('+')) continue;
+      const e = new Chess(d.fen()); e.move(m.san);
+      if (e.attackers(a.to, zug.color).length >= 2) doppelschach.push(m.san);
+    }
+    out.push({annahme:a.san, feld:a.to, doppelschach});
+  }
+  return out;
+}
+
 // Lohnende Ziele des gezogenen Steins: König, wertvollerer oder ungedeckter Stein.
 export function ziele(c, zug) {
   const z = [];
@@ -681,6 +701,24 @@ const zwischen = (a, b) => {
   return out;
 };
 export const MUSTER3 = {
+  'm-hinlenkung': {
+    motiv: (c, zug) => koenigshinlenkung(c, zug).some(x => x.doppelschach.length),
+    folge: x => {
+      const c = spiele('', x.fen), zug = c.move(x.m);
+      return koenigshinlenkung(c, zug).some(a => a.annahme === x.folge[1] && a.doppelschach.includes(x.folge[2])) &&
+        spiele(x.folge, x.fen).isCheckmate();
+    },
+    fehlt: {
+      annahme: {
+        brett: (c, zug) => {const a = koenigshinlenkung(c, zug); return a.length > 0 && a.every(x => !x.doppelschach.length);},
+        antwort: (san, zug) => {const a = new Chess(zug.after).move(san); return a.piece === 'k' && a.to === zug.to && !!a.captured;},
+      },
+      alternativen: {
+        brett: (c, zug) => koenigshinlenkung(c, zug).some(x => x.doppelschach.length),
+        antwort: (san, zug) => {const a = new Chess(zug.after).move(san); return a.piece !== 'k' || a.to !== zug.to || !a.captured;},
+      },
+    },
+  },
   'm-spiess': {
     motiv: (c, zug) => spiesszwang(c, zug).some(x => !x.gedeckt),
     // Die Folge zeigt den Spieß: Der vordere Stein weicht, dann schlägt der Angreifer hinten.
@@ -807,6 +845,13 @@ export const MUSTER3 = {
 };
 
 export const STELLEN3 = [
+  // Dasselbe konstruierte Mattnetz; keine unabhängigen Häufigkeitsbelege.
+  {"muster": "m-hinlenkung", "id": "hin-caro", "aus": "e-caro-kann", "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Qd3 e5 dxe5 Qa5+ Bd2 Qxe5 O-O-O Nxe4 a3 a6 Re1 Nd6 Rd1 Ne4 Nf3 Qb5 Ng1 Qe5", "m": "Qd8+", "bis": 5, "warum": "Das Damenopfer lenkt den König auf die d-Linie. Der Läufer zieht mit Doppelschach ab. Danach setzt der Turm oder der Läufer matt."},
+  {"muster": "m-hinlenkung", "id": "hin-mittelgambit", "aus": "e-mittelgambit", "s": "e4 e5 d4 d5 exd5 Qxd5 Nc3 Qe6 dxe5 Nf6 Ne4 Qxe5 Qd3 Nxe4 Bd2 a6 O-O-O h6", "m": "Qd8+", "bis": 5, "warum": "Der König nimmt die Dame auf d8. Der Läufer räumt die Turmlinie mit Doppelschach. Nach dem Königszug setzt der Turm matt."},
+  {"muster": "m-hinlenkung", "id": "hin-russisch", "aus": "e-russisch", "s": "e4 e5 Nf3 Nf6 d4 d5 exd5 Qxd5 Nc3 Qe6 dxe5 a6 Ne4 Qxe5 Qd3 Nxe4 Ng1 h6 Bd2 a5 O-O-O b6", "m": "Qd8+", "bis": 5, "warum": "Das Damenopfer zieht den König auf die d-Linie. Das folgende Doppelschach erzwingt einen Königszug. Danach folgt Matt."},
+  {"muster": "m-hinlenkung", "id": "hin-caro-re2", "ja": "hin-caro", "fehlt": "annahme", "i": 20, "ersatz": "Re2", "bis": 2, "vergleich": "Weißer Turm e2 statt d1.", "warum": "Der Turm steht auf e2. Nach dem Schlagen der Dame fehlt das Doppelschach auf der d-Linie. Der König überlebt das Angebot."},
+  {"muster": "m-hinlenkung", "id": "hin-caro-qb6", "ja": "hin-caro", "fehlt": "alternativen", "i": 25, "ersatz": "Qb6", "bis": 2, "vergleich": "Schwarze Dame b6 statt e5.", "warum": "Die schwarze Dame kann das Angebot selbst schlagen. Der König bleibt auf e8. Das mögliche Doppelschach nach der Königsannahme genügt hier nicht zum Matt."},
+
   {"muster": "m-spiess", "id": "spiess-spanisch", "aus": "e-spanisch", "s": "e4 e5 Nf3 Nc6 Bb5 Nf6 d4 Nxd4 Nxd4 exd4 Qxd4 c5 Qd3 a6 e5 Ng4 Qe4 Qg5 Kd1 c4 Qe1 Qf4 Qb4 b6 Qxf8+ Rxf8 Bxf4 axb5 Ke1 f6 h3 fxe5 hxg4 Rxf4 Rxh7 Rxg4 Rh5 Rxg2 Kf1 Bb7 Nd2 d6 a3 Ba6", "m": "Rh8+", "bis": 3, "warum": "Der weiße Turm gibt auf der achten Reihe Schach. Der König muss die Reihe verlassen. Danach schlägt der Turm den Turm a8."},
   {"muster": "m-spiess", "id": "spiess-spanisch-bc8", "ja": "spiess-spanisch", "fehlt": "hinten", "i": 43, "ersatz": "Bc8", "bis": 3, "vergleich": "Schwarzer Läufer c8 statt a6.", "warum": "Hinter dem König steht jetzt der Läufer c8. Der Turm a8 deckt ihn. Nach dem Schach tauscht Weiß den Turm gegen den Läufer. Der König schlägt besser den Turm g2."},
   {"muster": "m-spiess", "id": "spiess-caro", "aus": "e-caro-kann", "s": "e4 c6 d3 Nf6 Nc3 g6 e5 Nh5 Bd2 c5 h4 d5 exd6 Qxd6 Be2 Qc6 d4 Qd7 d5 Qd6 Nh3 Qe5 Nb5 Bg4 Ba5 Na6 Bc3 Qxe2+ Qxe2 Bxe2 Kxe2 Bg7 Rad1 Bxc3 bxc3 Rd8 c4 Nf6 a3 O-O Rd3 Ne8 h5 Nac7 Nxa7 Ra8 Nb5 Nxb5 cxb5 gxh5 Re3 Nf6 c4 Rfe8 Rc1 b6 Rcc3 Kf8 Kd3 h4 Ng5 Ra7 Nf3 e6 Nxh4 exd5 cxd5 Rea8 Kc4 Ng8 Nf5 Ra5 d6 Nf6 Nh4", "m": "Ra4+", "bis": 3, "warum": "Der schwarze Turm gibt auf der vierten Reihe Schach. Der König muss die Reihe verlassen. Danach schlägt der Turm den Springer h4."},
@@ -1017,13 +1062,13 @@ export async function rechneMuster3(ordner, stellen = STELLEN3, tablebase = gesp
         if (!tablebase[x.id]) throw Error(x.id + ': Tablebase-Beleg fehlt');
         r.tablebase = tablebase[x.id];
       }
-      if (x.muster === 'm-ablenkung') {
+      if (['m-ablenkung', 'm-hinlenkung'].includes(x.muster)) {
         const legal = c.moves({verbose:true});
         const annahmen = legal.filter(a => a.captured && a.to === zug.to).map(a => a.san);
         const ablehnung = r.zug.varianten.map(v => v.folge[0]).find(san => !annahmen.includes(san)) ?? x.ablehnung;
         if (legal.some(a => !annahmen.includes(a.san)) && !ablehnung) throw new Error(x.id + ': explizite Ablehnung erforderlich');
         r.zweige = [];
-        if (!x.ja) {
+        if (!x.ja && x.muster === 'm-ablenkung') {
           const motiv = mattablenkung(c, zug).find(y => !y.ersatz.length);
           if (!motiv) throw Error(x.id + ': keine reine Mattfeld-Ablenkung');
           const direkt = new Chess(fen); direkt.move(motiv.sofort);
@@ -1280,6 +1325,24 @@ export function pruefeMuster3(p, seen = new Set()) {
         const a = gegnerabweichung3(g, gespielt);
         if (!(a <= 50)) fail(`${label}: Gegnerzug ${g.i + 1} ${gespielt} verliert ${a} cp gegen ${g.rechnung.varianten[0].folge[0]}`);
       }
+      if (p.id === 'm-hinlenkung') {
+        const legal = c.moves({verbose:true});
+        const annahmen = legal.filter(a => a.captured && a.to === zug.to).map(a => a.san);
+        const zweige = r.zweige ?? [], gesehen = new Set();
+        for (const z of zweige) {
+          if (z.s?.length !== 2 || z.s[0] !== x.m || gesehen.has(z.s[1])) {fail(label + ': Hinlenkungszweig'); continue;}
+          gesehen.add(z.s[1]);
+          const d = spiele(z.s, x.fen);
+          if (z.art !== (annahmen.includes(z.s[1]) ? 'annahme' : 'ablehnung')) fail(label + ': Hinlenkungszweig falsch bezeichnet');
+          errors.push(...pruefeRechnung(z.rechnung, d.fen(), label + ' ' + z.s[1]));
+          const v = z.rechnung?.varianten?.[0]?.wert;
+          if (group === 'geht' && (!v?.matt || w.sign * v.matt <= 0)) fail(label + ': Annahme/Ablehnung nicht matt');
+        }
+        if (!annahmen.length || annahmen.some(san => !gesehen.has(san))) fail(label + ': Hinlenkungsannahme nicht berechnet');
+        const beste = r.zug.varianten.map(v => v.folge[0]).find(san => !annahmen.includes(san));
+        if ((beste && !gesehen.has(beste)) || (legal.some(a => !annahmen.includes(a.san)) && !zweige.some(z => z.art === 'ablehnung')))
+          fail(label + ': Hinlenkungsablehnung nicht berechnet');
+      }
       if (p.id === 'm-ablenkung') {
         const legal = c.moves({verbose:true});
         const annahmen = legal.filter(a => a.captured && a.to === zug.to).map(a => a.san);
@@ -1486,6 +1549,18 @@ In der JSON heißen die Felder \`zug\`, \`zugwert\` und \`zugwertAus\`; im Pilot
 Die gezeigten Folgen enden beim Motivgewinn beziehungsweise seiner Widerlegung.
 Die vollständigen Enginevarianten bleiben als Rechnungsbelege erhalten; spätere Züge darin sind keine Lehrfolge.
 Alle Beispiele sind konstruierte legale Übungsstellungen; keine Aussage über Häufigkeit.
+
+Hinlenkung: drei konstruierte Zugspuren aus Caro-Kann, Mittelgambit und Russisch, keine historischen Partien.
+Sie zeigen dasselbe Mattnetz nach Damenopfer auf d8. Der König wird auf die d-Linie gezogen;
+der Läufer öffnet sie mit Doppelschach, danach setzt Turm oder Läufer matt. Die unterschiedliche Eröffnungsherkunft
+ist kein Beleg für unabhängige Häufigkeit. Die Annahme durch den König und jede weitere legale Annahme
+werden bei Tiefe 26 separat gerechnet, ebenso die beste Ablehnung, falls eine legal ist (\`rechnung.zweige\`).
+Im Caro-Paar mit Turm e2 fehlt nach der Königsannahme das Doppelschach. Im Paar mit Dame b6
+kann die Dame selbst nehmen. Nach der Königsannahme bleibt das Doppelschach möglich,
+aber die Dame deckt später d8 und verhindert auch dort das schnelle Matt. Die zweite Bedingung heißt deshalb
+jetzt \`alternativen\`: Sie umfasst andere Annahmen ebenso wie echte Ablehnungen des Materials.
+Jeder positive Zweig muss Matt ergeben, die Hauptfolge beim Matt enden. Im alternativen Gegenbeispiel
+ist das Doppelschach noch kein Gewinnbeleg; beide Annahmen werden separat gerechnet.
 
 König im Zentrum: Die Brettprüfung verlangt ein Schach durch Läufer, Turm oder Dame gegen den König
 auf der d-/e-Linie in seinen drei hinteren Reihen. Ein zentrales Endspiel oder ein Springerschach allein genügt nicht.

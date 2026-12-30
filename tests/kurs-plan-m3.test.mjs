@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {pruefeMuster3, gegnerabweichung3, brett3, zugfolge3, ziele, grundreihe, ueberlastet, abzug, ablenkung, mattablenkung, hebel, hebellinie, zwischenzug, zentrumschach, spiele, freibauernzug, spiess, spiesszwang, MUSTER3, STELLEN3, redaktion3, paarinventar3} from '../tools/kurs-muster.mjs';
+import {pruefeMuster3, gegnerabweichung3, brett3, zugfolge3, ziele, grundreihe, ueberlastet, abzug, ablenkung, mattablenkung, hebel, hebellinie, zwischenzug, zentrumschach, spiele, freibauernzug, spiess, spiesszwang, MUSTER3, STELLEN3, koenigshinlenkung, redaktion3, paarinventar3} from '../tools/kurs-muster.mjs';
 
 const plan = JSON.parse(readFileSync(new URL('../kurse/plan/muster.json', import.meta.url), 'utf8'));
 const geliefert = plan.muster.filter(x => MUSTER3[x.id] && x.geht);
@@ -155,8 +155,9 @@ test('MU.3 Abzug: nur neu freigegebene Linien durch das Ausgangsfeld zählen', (
 test('MU.3: gelieferte Muster folgen dem Rang und bestehen die Prüfung', () => {
   assert.ok(geliefert.length >= 1);
   // Lieferung in Rangfolge: keine Lücke vor dem letzten gelieferten Muster.
-  // Ausnahme: vom Integrator vorgezogene Muster (mu-vorrang2: m-zugzwang, m-f7-f2).
-  const VORRANG = ['m-zugzwang', 'm-f7-f2'];
+  // Ausnahme: m-zugzwang ist noch vorgezogen (mu-vorrang2).
+  // m-f7-f2 gehört seit Lieferung von Rang 12 wieder zur lückenlosen Rangfolge.
+  const VORRANG = ['m-zugzwang'];
   const raenge = geliefert.filter(x => !VORRANG.includes(x.id)).map(x => x.rang);
   assert.deepEqual(raenge, raenge.map((_, i) => i + 1));
   const seen = new Set();
@@ -687,4 +688,55 @@ test('MU.3 Zwischenzug: drei Eröffnungen, Rücknahme auf dem Schlagfeld, beide 
   const vertauscht = structuredClone(a);
   for (const s of vertauscht.gehtNicht) s.fehlt = s.fehlt === 'tempo' ? 'rueckkehr' : 'tempo';
   assert.ok(pruefeMuster3(vertauscht).length > 0);
+});
+
+
+test('MU.3 Hinlenkung: Königsannahme erzeugt Doppelschach, ein versetzter Turm verhindert es', () => {
+  const stellen = STELLEN3.filter(x => x.muster === 'm-hinlenkung');
+  const nach = id => {const x = stellen.find(y => y.id === id), c = spiele(zugfolge3(x)); return {c, zug:c.move('Qd8+')};};
+  const ja = nach('hin-caro');
+  assert.deepEqual(koenigshinlenkung(ja.c, ja.zug), [{annahme:'Kxd8', feld:'d8', doppelschach:['Ba5+', 'Bg5+']}]);
+  // Der König kann nach dem Doppelschach beide Wege nehmen; beide enden matt.
+  const x = stellen.find(y => y.id === 'hin-caro');
+  for (const ende of ['Ke8 Rd8#', 'Kc7 Bd8#']) {
+    assert.ok(spiele('Qd8+ Kxd8 Bg5+ ' + ende, spiele(x.s).fen()).isCheckmate());
+  }
+  const nein = nach('hin-caro-re2');
+  assert.deepEqual(koenigshinlenkung(nein.c, nein.zug), [{annahme:'Kxd8', feld:'d8', doppelschach:[]}]);
+  // Mit Dame b6 bleibt das Doppelschach möglich; die Dame darf das Angebot selbst nehmen.
+  const alternativ = nach('hin-caro-qb6');
+  assert.deepEqual(koenigshinlenkung(alternativ.c, alternativ.zug), [{annahme:'Kxd8', feld:'d8', doppelschach:['Bg5+']}]);
+  assert.ok(alternativ.c.moves().includes('Qxd8'));
+  const still = spiele('Qd8+ Kxd8', spiele(x.s).fen());
+  assert.deepEqual(koenigshinlenkung(still, still.history({verbose:true}).at(-1)), []);
+});
+
+test('MU.3 Hinlenkung: drei Eröffnungen, vollständige Annahmen und zwei getrennte Fehlbedingungen', () => {
+  const p = plan.muster.find(x => x.id === 'm-hinlenkung');
+  assert.equal(p.geht.length, 3);
+  assert.equal(new Set(p.geht.map(x => x.aus)).size, 3);
+  assert.deepEqual(new Set(p.gehtNicht.map(x => x.fehlt)), new Set(['annahme', 'alternativen']));
+  for (const x of p.geht) {
+    assert.deepEqual(x.folge.slice(0, 3), ['Qd8+', 'Kxd8', 'Bg5+']);
+    assert.equal(x.folge.length, 5);
+    assert.ok(MUSTER3[p.id].folge(x));
+    assert.equal(x.rechnung.zugwert.matt, 3);
+    const nach = spiele(x.folge.slice(0, 3), x.fen);
+    for (const san of nach.moves()) {
+      const d = spiele([san], nach.fen());
+      assert.ok(d.moves().some(m => m.endsWith('#')), x.id + ': ' + san);
+    }
+  }
+  const a = p.gehtNicht.find(x => x.fehlt === 'alternativen');
+  assert.equal(a.folge[1], 'Qxd8');
+  assert.equal(a.rechnung.zweige.length, 2);
+  assert.ok(a.rechnung.zweige.find(x => x.s[1] === 'Kxd8'));
+  assert.ok(!spiele('Qd8+ Kxd8 Bg5+ Ke8 Rd8+', a.fen).isCheckmate());
+  assert.ok(spiele('Qd8+ Kxd8 Bg5+ Ke8 Rd8+', a.fen).moves().includes('Qxd8'));
+  assert.ok(a.rechnung.zweige.find(x => x.s[1] === 'Qxd8').rechnung.varianten[0].wert.cp < 200);
+  const bad = f => {const q = structuredClone(p); f(q); assert.ok(pruefeMuster3(q).length);};
+  bad(q => {q.geht[0].rechnung.zweige = [];});
+  bad(q => {q.gehtNicht.find(x => x.fehlt === 'alternativen').rechnung.zweige.pop();});
+  bad(q => {for (const x of q.gehtNicht) x.fehlt = x.fehlt === 'annahme' ? 'alternativen' : 'annahme';});
+  bad(q => {q.geht[0].folge = q.geht[0].folge.slice(0, 3);});
 });

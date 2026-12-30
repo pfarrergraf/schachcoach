@@ -1,7 +1,7 @@
 # Musterkatalog – MU.1 und Pilot MU.2
 
 34 Muster; Stichpunkte, Bedingungen und Schätzrechnung. Keine Lehrtexte oder Merksprüche.
-Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung, m-bauernhebel, m-zwischenzug, m-koenig-im-zentrum, m-freibauer, m-spiess, m-f7-f2, m-zugzwang.
+Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung, m-bauernhebel, m-zwischenzug, m-koenig-im-zentrum, m-freibauer, m-spiess, m-f7-f2, m-hinlenkung, m-zugzwang.
 
 ## Rechnung und Grenzen
 
@@ -192,10 +192,10 @@ Eröffnungen: e-italienisch; e-laeuferspiel; e-russisch; e-philidor.
 
 Zeichen: Zielfeld für Gabel oder Mattnetz; Schlagangebot mit Tempo.
 
-- annahme: Annahme führt zum Folgemotiv
-- ablehnung: Beste Ablehnung verliert ebenfalls oder rechtfertigt den Zug
+- annahme: Königsannahme ermöglicht das geplante Doppelschach
+- alternativen: Andere Annahmen und Ausweichzüge retten die Stellung nicht
 
-Eröffnungen: e-italienisch; e-london; e-koenigsgambit.
+Eröffnungen: e-italienisch; e-london; e-koenigsgambit; e-caro-kann; e-mittelgambit; e-russisch.
 
 ### 13. Springervorposten (m-springervorposten)
 
@@ -485,6 +485,18 @@ Die gezeigten Folgen enden beim Motivgewinn beziehungsweise seiner Widerlegung.
 Die vollständigen Enginevarianten bleiben als Rechnungsbelege erhalten; spätere Züge darin sind keine Lehrfolge.
 Alle Beispiele sind konstruierte legale Übungsstellungen; keine Aussage über Häufigkeit.
 
+Hinlenkung: drei konstruierte Zugspuren aus Caro-Kann, Mittelgambit und Russisch, keine historischen Partien.
+Sie zeigen dasselbe Mattnetz nach Damenopfer auf d8. Der König wird auf die d-Linie gezogen;
+der Läufer öffnet sie mit Doppelschach, danach setzt Turm oder Läufer matt. Die unterschiedliche Eröffnungsherkunft
+ist kein Beleg für unabhängige Häufigkeit. Die Annahme durch den König und jede weitere legale Annahme
+werden bei Tiefe 26 separat gerechnet, ebenso die beste Ablehnung, falls eine legal ist (`rechnung.zweige`).
+Im Caro-Paar mit Turm e2 fehlt nach der Königsannahme das Doppelschach. Im Paar mit Dame b6
+kann die Dame selbst nehmen. Nach der Königsannahme bleibt das Doppelschach möglich,
+aber die Dame deckt später d8 und verhindert auch dort das schnelle Matt. Die zweite Bedingung heißt deshalb
+jetzt `alternativen`: Sie umfasst andere Annahmen ebenso wie echte Ablehnungen des Materials.
+Jeder positive Zweig muss Matt ergeben, die Hauptfolge beim Matt enden. Im alternativen Gegenbeispiel
+ist das Doppelschach noch kein Gewinnbeleg; beide Annahmen werden separat gerechnet.
+
 König im Zentrum: Die Brettprüfung verlangt ein Schach durch Läufer, Turm oder Dame gegen den König
 auf der d-/e-Linie in seinen drei hinteren Reihen. Ein zentrales Endspiel oder ein Springerschach allein genügt nicht.
 Das Caro-Paar enthält zusätzliche legale Turm-/Springertempi zum Vergleich Turm d1/e2;
@@ -628,6 +640,16 @@ Beim erneuten `--rechnen3` werden die Tablebase-Belege aus der vorhandenen JSON 
 | f7-zweispringer-h6 | geht | e-italienisch | Nxf7 | 7.16 | 0 | – | – | – |
 | f7-laeuferspiel-nh6 | geht nicht | e-laeuferspiel | Qxf7+ | -10.45 | 10.61 | deckung | Nc3 | Schwarzer Springer h6 statt f6 |
 | f7-zweispringer-bb5 | geht nicht | e-italienisch | Nxf7 | -5.25 | 4.78 | angreifer | Nf3 | Weißer Läufer b5 statt c4 |
+
+### 12. Hinlenkung (m-hinlenkung)
+
+| Stellung | Urteil | Eröffnung | Zug | Wert | Abstand | Fehlt | Besser | Unterschied |
+| --- | --- | --- | --- | ---: | ---: | --- | --- | --- |
+| hin-caro | geht | e-caro-kann | Qd8+ | Matt 3 | 0 | – | – | – |
+| hin-mittelgambit | geht | e-mittelgambit | Qd8+ | Matt 3 | 0 | – | – | – |
+| hin-russisch | geht | e-russisch | Qd8+ | Matt 3 | 0 | – | – | – |
+| hin-caro-re2 | geht nicht | e-caro-kann | Qd8+ | -10.21 | 18.88 | annahme | Rxe4 | Weißer Turm e2 statt d1. |
+| hin-caro-qb6 | geht nicht | e-caro-kann | Qd8+ | -10.76 | 16.71 | alternativen | Qxe4+ | Schwarze Dame b6 statt e5. |
 
 ### 31. Zugzwang (m-zugzwang)
 
