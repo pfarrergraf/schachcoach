@@ -6,6 +6,25 @@
 - n-opposition und n-quadrat: freigegeben in `kurse/merksprueche.json` (KAI), keine eigene Fassung mehr.
 - n-quadrat: Tritt der König ins Quadrat, kommt der Bauer nicht zur Tat. Sachkern: Kann der König am Zug ins Quadrat vom Bauern bis zur letzten Reihe treten, holt er ihn ein, sonst nicht. Der Kurstext sagt genau das („Was du mitnimmst“, Satz 1).
 
+## Stand 30.12. 06:00 (ka-gabel1, ka-gabel2: Berichtigung n-opposition und m-gabel, ready)
+
+- **n-opposition (ka-gabel2, ka-gegenA2):** Der falsche Satz ist weg. Frage 1, t: „König nach d4, zur Seite statt zurück. Schwarz kann sich dir wieder gegenüberstellen, aber du hast noch den Wartezug des Bauern, und der holt dir die Opposition.“ Den Vorschlag „steht dir weiter gegenüber“ habe ich nicht übernommen: Nach dem König auf d4 stehen die Könige auf d4 und e6, also nicht gegenüber. Kein Satz nennt mehr „Film“ (grep über alle Kurse). Dazu aus ka-gegenA2: (a) ok e3 ohne Film, (b) sonst in Teil 2 neutral, (c) w e6 gekürzt, (d) „Patt, oder dein Bauer fällt“.
+- **Für KAI zum Nachsprechen, n-opposition (alt → neu):**
+  - Frage 1, t: „… Damit gibst du die Opposition kurz her …“ → „… Schwarz kann sich dir wieder gegenüberstellen, aber du hast noch den Wartezug des Bauern, und der holt dir die Opposition.“
+  - Frage 1, ok e3, zweiter Satz: „Der Film nimmt einen Umweg über d4 …“ → „Mit dem König nach d4 siehst du aber, wie du die Opposition holst.“
+  - Frage 2, sonst: „… Schwarz nimmt die Opposition, und es bleibt remis.“ → „Das gibt den Sieg her. Dein König weicht, Schwarz stellt sich vor deinen Bauern, und es bleibt remis.“
+  - Frage 3, w e6: „Zu früh. Schwarz geht nach f8. Schiebst du …“ → „Zu früh. Schwarz geht nach f8, und nach deinem Schach auf e7 kehrt er nach e8 zurück. Jetzt wird es Patt, oder dein Bauer fällt.“
+  - Teil 3, letzter Schritt: „… denn dann rettet ihn ein Patt.“ → „Er hofft auf einen voreiligen Bauernzug: Dann wird es Patt, oder dein Bauer fällt.“
+- **m-gabel (ka-gabel1), umgesetzt:** (2) aus „London-System mit Springer c3“ statt e-london; `in` behält e-london, denn dort droht die Springergabel auf c2 (e-london Zeile 79). (3) „Fast dieselbe Stellung: …“, Frage „ohne Schutz“, w Da4+ mit Grund („… greift damit deine Dame an. Sie muss zurück.“). (4) Titel „Der Springer gabelt“ und „Die Dame gabelt“. (5) beide Stilsätze. (7) kurzfassung [1,2,7] mit der Prüfliste, 130 s hochkant, endet mit dem Merkspruch.
+- **m-gabel, Punkt 1 NICHT wie verlangt umgesetzt, weil das Vorzeichen falsch gelesen wurde.** Stockfish Tiefe 22, 4 Fäden, MultiPV 4 (UCI-Werte gelten für die Seite am Zug):
+  - Vor dem Sprung, Weiß am Zug (`r1bqkb1r/pp2pppp/2n2n2/2pp4/3P1B2/2N1P3/PPP2PPP/R2QKBNR w KQkq - 3 5`): Sb5 **+1,69** ist der beste Zug (h3 −0,10, Sf3 −0,12).
+  - Nach dem Sprung, Schwarz am Zug (`r1bqkb1r/pp2pppp/2n2n2/1Npp4/3P1B2/4P3/PPP2PPP/R2QKBNR b KQkq - 4 5`): e5 **−202 aus Sicht von Schwarz**, also etwa +2,0 für Weiß (e5 dxe5 a6 …); Da5+ −304, cxd4 −330.
+  - Nach 5…e5, Weiß am Zug: dxe5 +1,82 (dxe5 Da5+ Dd2 Dxd2+ Kxd2 Se4+), Lxe5 +1,77.
+  - Der Sprung nach b5 ist also kein Wagnis, sondern der stärkste Zug. Richtig an ka-gabel1: a6 ist der Fehler von Schwarz (danach etwa +7), e5 die bessere Verteidigung. Der Kurs sagt jetzt in Teil 1 genau das, ohne Zahl: „Der Bauernzug nach a6 war der Fehler von Schwarz. Mit dem Bauern nach e5 hätte er die Linie deines Läufers nach c7 gesperrt.“ Einen eigenen Teil mit e5 habe ich deshalb nicht angelegt.
+- **m-gabel, Punkt 6 (Bauerngabel) entfällt vorerst:** `kurse/plan/muster.json` hat zur Gabel nur die fünf Stellen gabel-italienisch, -london, -damengambit, -london-d6, -damengambit-d4, keine Bauerngabel und kein „Erst vorbereiten“. Wunsch an mu unter wiring. Punkt 8 (Partie) ohne Beleg weggelassen.
+- **Für KAI zum Nachsprechen, m-gabel (alt → neu):** Teil 1 letzter Satz „… Der Springer ist die liebste Gabelfigur …“ → „Laut Stockfish steht Weiß jetzt rund sieben Bauern besser. Der Springer gabelt am häufigsten, denn seinen Angriff kann kein Stein verstellen.“; neu davor „Der Bauernzug nach a6 war der Fehler von Schwarz. Mit dem Bauern nach e5 hätte er die Linie deines Läufers nach c7 gesperrt.“; Teil 4 erster Satz „Ein Feld anders: …“ → „Fast dieselbe Stellung: Der schwarze Springer steht auf d4 statt auf b4.“; Frage Teil 4 „… allein in deiner Hälfte …“ → „… ohne Schutz in deiner Hälfte …“; w Da4+ in Teil 4 (neuer Schluss „… und greift damit deine Dame an. Sie muss zurück.“); Teil 5 zweiter Satz „Ehrlich gesagt war …“ → „Ehrlich gerechnet war …“. m-gabel braucht ohnehin ganz Ton.
+- **Gate:** `node --test tests/*.test.mjs` 1847 von 1847 grün, `node tools/check.mjs` grün (drei alte Hinweise), kurs-pruef m-gabel und n-opposition „gut“.
+
 ## Stand 30.12. (KA.6 m-gabel, ready)
 
 - **m-gabel** (`kurse/m-gabel.json`, Stufe 1400, Rang 1 wie die Liste von mu, 30 Schritte, 4 Fragen mit Karte; `kurse/m-gabel.wert.json` 22 Stellungen, Stockfish 3 s). Alle fünf Stellen der Liste (Stand mu 6644dad9, nach der Gegenlesung ka-mugegen1): geht London (Springer nach c7), angenommenes Damengambit (Damenschach von a4 gegen Springer b4), Italienisch (Springer schlägt f7); gehtNicht London gegen d6 (fehlt sicherheit, besser Sa3) und Damengambit mit Springer d4 (fehlt ziele, besser Dxd4). Folgen sind die Rechnung der Liste, nach dem Motivgewinn beendet.
@@ -174,7 +193,8 @@ Alle Punkte aus ka-gegen1 sind in einem Durchgang berichtigt (Commits 2ccce197 u
 
 - KA.4: KB.3 ist inzwischen abgehakt. Vor dem Abhaken prüfen, ob `e-london` auf main alles aus KA.4 enthält, was kb übernommen hat.
 - KA.5: Der Anteil von ka (n-opposition, n-quadrat) ist fertig; n-damenmatt, n-sechste, n-halten schreibt ke (ka-teilung1). KA.5 bleibt offen, bis der Integrator entscheidet.
+- ka-gegenA2 zu n-quadrat (1) bis (5) und ka-quadrat3 (1) (Quadrat beim Bauern auf dem Ausgangsfeld, eine Stellung aus der Tablebase) sind noch offen: kleine Berichtigung, wenn vor 07:30 Zeit bleibt.
 
 ## Nächster Schritt
 
-KA.6 weiter: `m-grundreihe` (mu aa1650cc: neues Grundreihenpaar als reine Steinversetzung, prüfen; Spruch „Ein Luftloch zur rechten Zeit, und das Matt ist weit.“), ready; dann `m-zugzwang` (trägt Opposition, Schlüsselfelder, die Sechste), ready; dann `m-ueberlastung` (ka-mugegen1 (3): ueberlastung-slawisch 28…Txd4 ist ein weiterer Fehler von Schwarz). Maßstab `m-griechisches-geschenk` und `m-gabel`; Test `tests/kurse-serie-m.test.mjs` nimmt neue Kurse automatisch auf. Befunde der Gegenlesung zu n-quadrat/n-opposition (sonnet) als kleine Berichtigung, sobald sie in der Antwortdatei stehen.
+Zuerst n-quadrat nach ka-gegenA2 (1) bis (5) als kleine Berichtigung, dazu ka-quadrat3 (1): Bauer auf dem Ausgangsfeld, ein Satz mit markierten Feldern und eine Stellung aus der Tablebase. Dann KA.6 `m-grundreihe` (mu aa1650cc: neues Grundreihenpaar als reine Steinversetzung, prüfen, grundreihe-drache-zweite-rb3 nicht nehmen; Spruch „Ein Luftloch zur rechten Zeit, und das Matt ist weit.“), ready; dann `m-zugzwang` und `m-f7-f2`, sobald mu Stellungen hat, sonst `m-ueberlastung` (28…Txd4 ist ein weiterer Fehler von Schwarz). Ab 07:30 keinen neuen Kurs mehr anfangen.
