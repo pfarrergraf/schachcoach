@@ -8,9 +8,9 @@ const K=lies('kurse/e-beschleunigter-drache.json'),W=lies('kurse/e-beschleunigte
 const plan=lies('kurse/plan/eroeffnungen.json').kurse.find(k=>k.id=='e-beschleunigter-drache');
 const P=Ku.bilder(K),fragen=P.filter(b=>b.frage),haupt=P.filter(b=>b.haupt),T=Ku.texte(K,{sprueche:{}});
 
-// R3: Teile 1 bis 7 und die Falle auf g3; der Hauptfilm endet nach dem Damentausch auf e2 (Zug 15).
+// R4: Hauptfilm ganz (bis Zug 30) mit Schluss; offen sind Vertiefungen, Falle meiden, Tafel, Abzweigungen, Übungen.
 // Die Falle auf g3 bleibt ohne haeufig: ab dem Bauern nach e5 gibt es keine Stellung mehr in human.json (wiring).
-const UNFERTIG={fehler:['Hauptfilm endet vor Zug 30 ohne Matt (Zug 15)'],
+const UNFERTIG={fehler:[],
  hinweise:['Merkspruch e-beschleunigter-drache fehlt in kurse/merksprueche.json','keine Falle, in die die Seite des Kurses tappen kann',
   'kein Verweis auf ein Muster','kein Statistik-Schritt {stat}','keine belegte Partie in quellen','Falle „Der Läufer auf g3“ ohne haeufig']};
 
@@ -77,7 +77,17 @@ test('e-beschleunigter-drache: Fragen gegen den Bauern auf e5, Schlagen zu früh
  // der Bauer sofort nach g5 lässt den Läufer nach g3 ausweichen: schwächer, darum Fehlzug mit Widerlegung und nicht ok
  assert.deepEqual(q('h5').frage.w.g5[1],'Bg3');assert.ok(nach(q('h5'),'g5')>nach(q('h5'),'h5')+50);
  // nach dem Damentausch ist es ausgeglichen
- const ende=haupt.at(-1);assert.equal(ende.zug.san,'Bxe2');assert.ok(Math.abs(W.k[Ku.epd(ende.fen)].cp)<60)});
+ const tausch=haupt.find(b=>b.zug&&b.zug.san=='Bxe2');assert.ok(Math.abs(W.k[Ku.epd(tausch.fen)].cp)<60)});
+
+// R4: ohne Damen bis Zug 30 (Hauptfolge ganz, ab Halbzug 41 Stockfish); Ende ausgeglichen mit gleich vielen Bauern (kb-varianten8: ausgeglichenes Ende erlaubt)
+test('e-beschleunigter-drache: Hauptfilm bis Zug 30, Ende ausgeglichen bei gleichem Material',()=>{
+ const z=plan.hauptfolge.z.split(' '),film=haupt.filter(b=>b.zug);
+ assert.equal(film.length,z.length);assert.equal(film.at(-1).zug.san,'Nd6');assert.equal(film.at(-1).fen.split(' ')[5],'31');
+ for(const b of film.slice(29))assert.ok(Math.abs(W.k[Ku.epd(b.fen)].cp)<60,b.zug.san+' bleibt ausgeglichen');
+ const brett=film.at(-1).fen.split(' ')[0],n=ch=>[...brett].filter(x=>x==ch).length;
+ assert.equal(n('P'),4);assert.equal(n('p'),4);for(const f of'RNBQ')assert.equal(n(f),n(f.toLowerCase()),f);
+ const schluss=K.teile.at(-1);assert.equal(schluss.k,'Was du mitnimmst');assert.ok(schluss.z.every(t=>typeof t=='string'));
+ assert.match(schluss.z.join(' '),/g7.*e5.*h5.*g5.*d6/s)});
 
 // Falle stellen (fuer:'b'): Köder g5, Fehler Läufer nach g3, der Bauer nach h4 sperrt ihn ein; endet in der Stellung des Einstiegs. Nicht plan.fallen (siehe oben).
 test('e-beschleunigter-drache: Falle auf g3 im Film, gesund, endet in der Stellung des Einstiegs',()=>{

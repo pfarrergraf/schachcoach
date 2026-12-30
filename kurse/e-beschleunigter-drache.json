@@ -103,6 +103,31 @@
     ["Bd4", "Der Läufer greift deine Dame an.", {"h": "B", "a": "d4e5r"}],
     ["Qxe2 Bxe2", "Du tauschst die Damen auf e2, und der Läufer schlägt zurück. Der Bauer auf e5 ist weg, die Stellung ist ausgeglichen, und ohne Damen zählt jetzt der Plan.", {"h": "BB"}]
    ]
+  },
+  {
+   "k": "Der König geht in die Mitte",
+   "z": [
+    ["d6 Bf3 Bd7 Rhe1 e5 Be3 Ke7", "Dein Bauer geht nach d6, und dein Läufer deckt von d7 den Bauern auf c6 gegen den weißen Läufer. Dann vertreibt dein Bauer nach e5 den Läufer von d4, und dein König geht nach e7. Ohne Damen droht ihm in der Mitte kein Matt, und von dort deckt er den Bauern auf d6.", {"h": "BBBBBBB", "f": "e7 d6"}],
+    ["Bg5 Bh6 h4 Bxg5+ hxg5 Ne8", "Der weiße Läufer fesselt von g5 aus deinen Springer an den König. Du stellst deinen Läufer nach h6 dagegen. Weiß deckt mit dem Bauern nach h4, und du tauschst die Läufer mit Schach. Der Bauer schlägt zurück und vertreibt deinen Springer nach e8. Jetzt steht der weiße Bauer auf g5 weit vorn, und kein Bauer deckt ihn mehr.", {"h": "BBBBEE", "f": "g5"}]
+   ]
+  },
+  {
+   "k": "Der Bauer auf g5",
+   "z": [
+    ["Ne4 Rc8 Rd3 Be6 Bd1 a6 Ng3 h4 Nh5 Rg8", "Weiß bringt den Springer über e4 und g3 nach h5. Dein Turm geht auf die c-Linie, dein Läufer nach e6, und dein Bauer rückt nach h4. Dann greift dein anderer Turm von g8 den Bauern auf g5 an.", {"h": "EEEEEEEEEE", "a": "g8g5", "f": "g5"}],
+    ["f4 exf4 Rh1 Rxg5 Nxf4 d5 Rxh4 Nd6", "Weiß stößt mit dem Bauern nach f4 vor, und dein Bauer schlägt ihn. Dein Turm holt sich den Bauern auf g5. Weiß nimmt mit dem Springer auf f4 zurück, und der weiße Turm schlägt deinen Bauern auf h4. Dein Bauer geht nach d5, und der Springer kommt nach d6. Jede Seite hat jetzt vier Bauern, und die Stellung ist ausgeglichen.", {"h": "EEEEEEEE", "f": "d6"}]
+   ]
+  },
+  {
+   "k": "Was du mitnimmst",
+   "z": [
+    "Gegen den Königsbauern spielst du den Bauern nach c5 und den Springer nach c6. Nach dem Tausch auf d4 kommt sofort der Bauer nach g6 und der Läufer nach g7 auf die lange Diagonale.",
+    "Schlägt Weiß deinen Springer auf c6, nimmst du mit dem Bauern zur Mitte hin zurück.",
+    "Rückt der weiße Bauer nach e5 vor, geht dein Springer nach g8 zurück, und der Bauer wird zum Ziel: Dein Läufer auf g7 und deine Dame auf c7 greifen ihn an.",
+    "Deckt ihn ein Läufer von f4, ziehst du zuerst den Bauern nach h5 und dann nach g5. Weicht der Läufer nach g3 aus, sperrt ihn dein Bauer auf h4 ein.",
+    "Solange dein Bauer noch auf d7 steht, ziehst du den Bauern von e7 nicht vor: Sonst springt ein weißer Springer über b5 auf das Feld d6.",
+    "Erst der Läufer auf die lange Diagonale, dann gegen den Bauern auf e5: Das ist der Plan im beschleunigten Drachen."
+   ]
   }
  ]
 }
