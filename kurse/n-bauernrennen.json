@@ -18,10 +18,10 @@
   {"k":"Wer ist zuerst da?", "z": [
    "Beide Könige stehen weit weg von den Bauern. Hier entscheidet allein das Rennen.",
    ["","Zähl die Schritte. Dein Bauer braucht drei Züge bis a8, der schwarze ebenfalls drei bis h1.",{"f":"a6 a7 a8 h3 h2 h1"}],
-   "Bei gleicher Zahl ist vorn, wer am Zug ist. Das bist du, also ist deine Dame einen Zug früher da.",
+   "Bei gleicher Zahl entscheidet, wer am Zug ist.",
    ["","Ein Zug Vorsprung reicht aber nur, wenn die neue Dame den anderen Bauern sofort aufhält. Von a8 aus bewacht sie über die lange Diagonale das Feld h1.",{"f":"a8 b7 c6 d5 e4 f3 g2 h1"}],
-   "Worauf hofft Schwarz? Dass du ein Tempo verschenkst. Dann ist sein Bauer zuerst da, und seine Dame bewacht von h1 aus dein Umwandlungsfeld a8.",
-   {"q":"Beide Bauern brauchen drei Züge bis zur Umwandlung, und du bist am Zug. Womit gewinnst du das Rennen?","m":"a6","t":"Bauer nach a6, sofort los. Jetzt ist dein Bauer einen ganzen Zug voraus.","h":"Jeder Zug zählt.","w":{"Kb2":["Ein verschenktes Tempo. Schwarz zieht nach h3 und ist jetzt vorn. Seine Dame kommt zuerst auf h1 und bewacht von dort dein Umwandlungsfeld a8.","h3"]},"sonst":"Ein Königszug kostet dich das Tempo. Schwarz ist dann zuerst bei der Dame, und das Rennen ist verloren.","hk":"T","karte":true}
+   "Worauf hofft Schwarz? Dass seine Dame zuerst da ist. Von h1 aus bewacht sie dann dein Umwandlungsfeld a8.",
+   {"q":"Beide Bauern brauchen drei Züge bis zur Umwandlung, und du bist am Zug. Womit gewinnst du das Rennen?","m":"a6","t":"Bauer nach a6, sofort los. Du bist am Zug, darum ist dein Bauer jetzt einen ganzen Zug voraus.","h":"Jeder Zug zählt.","w":{"Kb2":["Ein verschenktes Tempo. Schwarz zieht nach h3 und ist jetzt vorn. Seine Dame kommt zuerst auf h1 und bewacht von dort dein Umwandlungsfeld a8.","h3"]},"sonst":"Ein Königszug kostet dich das Tempo. Schwarz ist dann zuerst bei der Dame, und das Rennen ist verloren.","hk":"T","karte":true}
   ]},
   {"k":"Das Rennen", "z": [
    ["Kg7","Schwarz geht mit dem König von der achten Reihe weg. Auf h8 bekäme er von deiner neuen Dame sofort Schach.",{"h":"T"}],
@@ -30,7 +30,7 @@
    ["Kf6","Der schwarze König rückt näher an seinen Bauern heran. Der steht noch auf h4, drei Schritte vor h1.",{"h":"T","f":"h3 h2 h1"}]
   ]},
   {"k":"Die Dame auf der langen Diagonale", "z": [
-   {"q":"Dein Bauer steht vor der Umwandlung, der schwarze ist noch drei Schritte von h1 entfernt. Welche neue Figur hält ihn von a8 aus auf?","m":"a8=Q","t":"Eine Dame. Von a8 aus bewacht sie über die lange Diagonale das Feld h1, und mit ihr setzt du später matt.","h":"Schau auf die Diagonale von a8 nach h1.","w":{"a8=R":"Ein Turm bewacht von a8 aus nicht das Feld h1. Gegen König und Bauer zusammen reicht er hier nur zum Remis.","a8=B":"Der Läufer bewacht h1 zwar auch, aber gewinnen kannst du mit ihm hier nicht. Es bleibt remis.","a8=N":"Der Springer kommt nicht mehr an den h-Bauern heran. Schwarz bekommt eine neue Dame, und du verlierst."},"sonst":"Ein Königszug gewinnt noch, weil der schwarze Bauer drei Züge bis h1 braucht. Trotzdem ist jetzt der Moment für die Dame.","hk":"T","f":"a8 b7 c6 d5 e4 f3 g2 h1"},
+   {"q":"Dein Bauer steht vor der Umwandlung, der schwarze ist noch drei Schritte von h1 entfernt. Mit welcher neuen Figur hältst du ihn auf und gewinnst?","m":"a8=Q","t":"Eine Dame. Von a8 aus bewacht sie über die lange Diagonale das Feld h1, und mit ihr setzt du später matt.","h":"Schau auf die Diagonale von a8 nach h1.","w":{"a8=R":"Ein Turm bewacht von a8 aus nicht das Feld h1. Gegen König und Bauer zusammen reicht er hier nur zum Remis.","a8=B":"Der Läufer bewacht h1 zwar auch, aber gewinnen kannst du mit ihm hier nicht. Es bleibt remis.","a8=N":"Der Springer kommt nicht mehr an den h-Bauern heran. Schwarz bekommt eine neue Dame, und du verlierst."},"sonst":"Ein Königszug gewinnt noch, weil der schwarze Bauer drei Züge bis h1 braucht. Trotzdem ist jetzt der Moment für die Dame.","hk":"T","f":"a8 b7 c6 d5 e4 f3 g2 h1"},
    "Deine Dame steht auf a8 und sieht bis h1. Der schwarze Bauer hat sein Rennen verloren."
   ]},
   {"k":"Was du mitnimmst", "z": [
@@ -40,7 +40,7 @@
   ]},
   {"k":"Bis zum Matt","tiefer":true,"stufe":1600, "z": [
    ["Kf5 Ka2 Kf4 Kb3 Kg4 Kc3 Kf4 Kd4 Kf5 Qc8+ Kf4 Qh3","Dein König kommt über b3 und c3 nach d4. Dann stellt sich die Dame auf h3 direkt vor den Bauern.",{"h":"TTTTTTTTTTTT","f":"b3 c3 d4 h3"}],
-   ["Kg5 Ke5 Kg6 Ke6 Kg5 Qf5+ Kh6 Kf6 h3 Qg6#","König und Dame drängen den schwarzen König an den Rand. Sein letzter Bauernzug bewahrt ihn noch kurz vor dem Patt, dann setzt die Dame auf g6 matt.",{"h":"TTTTTTTTTT","f":"h6 g6"}],
+   ["Kg5 Ke5 Kg6 Ke6 Kg5 Qf5+ Kh6 Kf6 h3 Qg6#","König und Dame drängen den schwarzen König an den Rand. Schwarz hat nur noch den Bauernzug, ohne ihn wäre es Patt. Danach setzt die Dame auf g6 matt.",{"h":"TTTTTTTTTT","f":"h6 g6"}],
    "Entschieden hat das Rennen ein einziger Zug: Du warst am Zug und hast ihn genutzt."
   ]}
  ],

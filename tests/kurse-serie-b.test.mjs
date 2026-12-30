@@ -166,7 +166,7 @@ test('n-bauernrennen: Rennen, lange Diagonale und Umwandlung wie im Text',{skip:
  let c=lauf(['a6','h3','a7','h2','a8=Q+']);assert.ok(c.inCheck());assert.ok(c.isAttacked('h1','w'));
  c=lauf(['a6','Kg7','a7','Kf6','a8=Q']);assert.ok(c.isAttacked('h1','w'));assert.ok(c.get('h4')?.type=='p');
  c=lauf(['Kb2','h3','a6','h2','a7','h1=Q']);assert.ok(c.isAttacked('a8','b'));
- c=new Chess('8/8/5K1k/5Q2/7p/8/8/8 b - - 0 1');assert.deepEqual(c.moves(),['h3']);c.move('h3');c.move('Qg6#');assert.ok(c.isCheckmate());
+ c=new Chess('8/8/5K1k/5Q2/7p/8/8/8 b - - 0 1');assert.deepEqual(c.moves(),['h3']);assert.ok(new Chess('8/8/5K1k/5Q2/8/8/8/8 b - - 0 1').isStalemate(),'ohne den Bauern wäre es Patt');c.move('h3');c.move('Qg6#');assert.ok(c.isCheckmate());
  const A=[];for(const T of k.teile)for(const x of T.z){if(typeof x=='string')A.push(x);else if(Array.isArray(x))A.push(x[1]);else A.push(x.t,x.sonst,...Object.values(x.ok||{}),...Object.values(x.w||{}).map(w=>[].concat(w)[0]))}
  const L=A.filter(Boolean);assert.deepEqual(L.filter((t,i)=>L.indexOf(t)!=i),[]);for(const q of Q)assert.ok(q.sonst.split(/\s+/).length>=8);
  assert.deepEqual(Ku.texte(k).filter(t=>/Tablebase|\b(App|Video|Film)\b|[a-h][1-8]\s*[–—-]\s*[a-h][1-8]/.test(t)),[])});

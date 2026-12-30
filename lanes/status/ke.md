@@ -284,7 +284,11 @@ bewacht von h1 aus a8. Die Startstellung zeigt genau das: nur a6 gewinnt, alle d
   Liste; übrige Königszüge verlieren laut Zugliste) und Umwandlung (nur Dame; Turm und Läufer remis,
   Springer verliert, Königszüge gewinnen noch, `sonst` sagt das). Keine Szene (kein Beleg), kein
   muster-Verweis (m-freibauer fehlt auf main). Übung ziel `umwandlung` mit dem Baum der Ablage
-  (wie n-quadrat; eine Unterverwandlung zählt dort ebenfalls als bestanden).
+  (wie n-quadrat). Bekannter Mangel: `uebungEnde` (kurse-lauf.js) wertet bei `umwandlung` jede
+  Umwandlung als bestanden, auch a8=S (verliert) und a8=T/L (remis) – Wunsch an KU unter wiring.
+- Nachgelesen (Folge-Commit): Patt-Satz in „Bis zum Matt“ richtig herum (ohne h3 wäre es Patt, Test
+  prüft es), Frage 2 fragt nach der Figur, die aufhält und gewinnt (der Läufer bewacht h1 auch),
+  Einstieg verrät nicht mehr, wer vorn ist.
 - Formprüfung läuft automatisch über tests/kurse-serie-a.test.mjs (Liste von ka); neu in
   tests/kurse-serie-b.test.mjs ein Test der Textaussagen am Brett (Schach und Wache über h1 nach a8=D,
   schwarze Dame auf h1 bewacht a8 nach Kb2, Zugliste bei der Umwandlung, vor h3 nur der Bauernzug).
