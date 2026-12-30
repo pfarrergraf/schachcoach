@@ -1285,7 +1285,7 @@ if('serviceWorker'in navigator&&isSecureContext){const alt=navigator.serviceWork
 // a = alive dieses Laufs (nicht das jeweils aktuelle): ein neuer Link bei offener App beendet den alten Film
 // KU.4: lernen() lädt den Lernstand nebenher (kein Warten beim Link-Einstieg); stelle und frage schreiben Fortschritt und Karten hinein, sobald er da ist (LP merkt sich das Laden)
 function kursStart(id,ab=1){start('Meisterkurs',async()=>{const a=alive,[Kl,Ku]=await Promise.all([import('./kurse-lauf.js'),import('./kurse.js')]),K=await load('kurse/'+id+'.json').catch(()=>null);a();
- if(!K?.teile)throw new Error('Diesen Kurs gibt es nicht.');$('#title').textContent=K.titel;const W=await load('kurse/'+id+'.wert.json').catch(()=>null);a();lernen().catch(()=>{});const KK=Ku.karten(K);
+ if(!K?.teile)throw new Error('Diesen Kurs gibt es nicht.');$('#title').textContent=K.titel;V.preload('kurs-'+id);V.kursTon?.(id);const W=await load('kurse/'+id+'.wert.json').catch(()=>null);a();lernen().catch(()=>{});const KK=Ku.karten(K);
  const ST=Ku.bilder(K).some(b=>b.stat)?Ku.stufenFuer(K,await load('kurse/stufen.json').catch(()=>null),K.probe?await load('kurse/probe-stufen.json').catch(()=>null):null):null;a();
  for(;;){await Kl.spiele({B,say,acts,bar,line,tick,alive:a,talk:$('#talk'),hush:V.hush,quiet:V.quiet,input,wert:f=>wert(f?Ku.wertVon(W,f):null),
    stelle:nr=>lernen().then(()=>{if(Ln.kursGesehen(LZ,id,nr))Ln.speichern(LZ)}).catch(()=>{}),frage:e=>lernen().then(()=>{Ln.kursFrage(LZ,kurKat(),id,e,KK.find(k=>k.nr==e.nr)||null);save()}).catch(()=>{}),
