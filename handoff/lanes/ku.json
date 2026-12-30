@@ -1,6 +1,6 @@
 {
  "lane": "ku",
- "ready": "34548a62",
+ "ready": "4e24b8e9",
  "done": false,
  "waits_on": [
   "Stimm-Agent: SAETZE.fehlt mit Ku.bedingungKurz und neu SAETZE.besser in tools/stimme.mjs einsammeln (siehe wiring, ku-sicht1); bis dahin bleiben die zwei Sätze in uebe unverändert."
