@@ -408,6 +408,8 @@ Abzweigung, wert.json neu, Gate. Einfügen hinter dem Teil, an dem die Linie abz
   14.b4! (deckt c5), Satz: Schlagen auf e5 holt den Bauern, aber f4–f5 (Tiefe 24 +3,3 bis +4,4), 14…a6 15.Te1 Le7 16.a4 (+302), Bilanz Weiß Mehrbauer, Schlusssatz Springer.
 - `kurzfassung` [2, 10, 13]. Film quer 790,5 s (+4 s, zwei Karten), hochkant 150,9 s. Tests: Vertiefungsliste mit sieben Teilen, je Abzweigung ein Test.
   `kurs-pruef --wert`: gut (137 Schritte, 18 Fragen, 196 Stellungen). Spur-Gate grün (1964 pass, check ok).
+**R8 Nachtrag (Durchsicht)**: W2-Texte berichtigt: w Sxd4 „Weiß bekommt genug Spiel für die Figur“ (nach 14.Sa4 Db5 15.Sxc5 Sxc5 16.Dxd5 holt Weiß die Figur nicht zurück, Tiefe 24 0,00);
+Hinweis der Frage Dxd4 „keine Zeit für einen Gegenschlag“; Le2 „hebt die Fesselung auf“; c3 „am häufigsten“ (45 %); Schlusssatz „im achten Zug die Rochade“. Gate grün (1964 pass).
 **Nächste Runde R9**: S3 (Hauptfolge bis 15.h4, 15…Le7? 16.h5 +1,85, 16…Sf8? +2,45; Ratesatz nach der Frage 15…h5; Teil hinter „Den Bauern zurückholen“ bzw. hinter S2)
 und W3 (Hauptfolge bis 14…Se4, 15.Sb5? a6 16.Sbd4 Dxc3 −1,41; Frage 15…a6 für Schwarz) wie W2/S2: je Linie Stockfish Tiefe 24 bis Endkriterium (|Wert| ≥ 100 und
 Mehrbauer, besser ≥ 300), Test je Abzweigung, wert.json neu, Gate. Dann R10 Durchsicht 390×800 und `ready`.
