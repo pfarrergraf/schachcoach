@@ -1,6 +1,6 @@
 {
   "lane": "ka",
-  "ready": "2e8a443e",
+  "ready": "5c50114b",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -9,13 +9,14 @@
     "Wunsch an kn: node tools/kurs-tb.mjs --pilot soll die Ablage über die Umwandlung hinaus füllen, bis zum Matt (KQK nach n-lucena 9.b8=D und n-schluesselfelder e8=D, zäheste Verteidigung). Dann werden die E-Züge der Teile 'Bis zum Matt' zu T. Bis dahin erster Halbzug T, Rest Stockfish E.",
     "Hinweis an sf (bleibt): tools/stufen.mjs schluessel() spielt jedes Teil-s ab der Grundstellung; ka nutzt in Endspielkursen fen statt relativem s.",
     "Bitte an kf: n-schluesselfelder hat jetzt kurzfassung [1,2,3,5] (156 s hochkant, nicht bestellt, aber nötig: ganzer Kern 205 s). Der Kurzfilm endet mit dem aufgesparten Bauernzug e3, ohne Umwandlung. n-turmmatt [1,3,4,5,6] misst nach den längeren Texten 172 s statt 156 s, also nur 8 s Luft bis drei Minuten.",
-    "Hinweis an kf: m-griechisches-geschenk hat noch keine kurzfassung; kurs-film --plan --format hoch bricht ab (Kern 272 s). ka trägt sie in der nächsten Runde ein (Teilsekunden: 1=102, 2=29, 3=21, 4=11, 5=47, 6=23, 8=37; Lasker 7 ist tiefer)."
+    "Hinweis an kf: m-griechisches-geschenk hat jetzt kurzfassung [1,8] (hochkant 155 s, Einstieg bis Damengewinn, Prüfliste, Merkspruch). Der Kern ist nach ka-gegen2 auf 319 s gewachsen.",
+    "Wunsch an mu (kurse/plan/muster.json, nicht ka): (1) franz-h4-ja und franz-h4-nein sind keine Französische Verteidigung (e4 e6 d4 Nf6, ohne d5); ka führt sie als aus „1.e4 e6 ohne d5“, die Liste sagt noch „Französisch“. (2) Bei franz-h4-ja ist Kh8 die beste Verteidigung (d22 +6,35 gegen Kxh7 +9,9), die folge zeigt Kxh7; ka nennt Kh8 im warum zuerst. (3) Für die Bedingungen diagonale und springer gibt es kein Gegenbeispiel; ka kennzeichnet sie als Voraussetzung. Mit je einer Stelle (fehlt diagonale/springer) aus dem Suchskript würden sie zu echten Prüfpunkten."
   ],
   "questions": [],
-  "next": "Zuerst kurzfassung für m-griechisches-geschenk eintragen (Hochkant über drei Minuten: Kern 272 s; Teil 1 allein 102 s). Für sich verständlich: Einstieg, Kerngedanke, Prüfliste mit Merkspruch, etwa [1,4,8] ≈ 151 s oder [1,8] ≈ 140 s, besser Teil 1 straffen, damit 5 „Ein Bauer Unterschied“ (47 s) hineinpasst; mit node tools/kurs-film.mjs m-griechisches-geschenk --plan --format hoch nachmessen, Test dazu, ready. Danach KA.3 Durchsicht am Brett: Testserver Port 8997, Playwright, Link #kurs=<id>&zug=<nr> für n-turmmatt, n-schluesselfelder, n-lucena, m-griechisches-geschenk bei 390x800, 412x790 und 1280x800; jede Frage einmal richtig und einmal mit dem verlockenden Fehler (w); beim Musterkurs auch die Prüfliste (letzter Teil) und danach die Übung „Geht das hier?“ (Kl.uebe, app.js:1300). Bilder in lanes/status/ka.md, Werkzeugschwächen unter wiring (KU, KF); dann ready und KA.3 in TASKS.md abhaken (nur - [ ] -> - [x]). Vorher handoff/answers/ka.md auf Einträge nach 02:56 prüfen (ka-quellen1 und ka-lucena3 sind erledigt in 2e8a443e). KA.4 erst abhaken, wenn kb e-london geliefert hat.",
+  "next": "KA.3 Durchsicht am Brett: Testserver Port 8997, Playwright, Link #kurs=<id>&zug=<nr> für n-turmmatt, n-schluesselfelder, n-lucena, m-griechisches-geschenk bei 390x800, 412x790 und 1280x800; jede Frage einmal richtig und einmal mit dem verlockenden Fehler (w); beim Musterkurs auch die Prüfliste (letzter Teil) und danach die Übung „Geht das hier?“ (Kl.uebe, app.js:1300). Bilder in lanes/status/ka.md, Werkzeugschwächen unter wiring (KU, KF); dann ready und KA.3 in TASKS.md abhaken (nur - [ ] -> - [x]). Vorher handoff/answers/ka.md auf Einträge nach 03:06 (ka-quellen2) prüfen; ka-gegen2 und ka-quellen2 sind erledigt in 5c50114b. KA.4 erst abhaken, wenn kb e-london geliefert hat (KB.3 offen).",
   "round": {
-    "turns": 25,
-    "minutes": 20,
+    "turns": 45,
+    "minutes": 35,
     "account": "c1"
   }
 }
