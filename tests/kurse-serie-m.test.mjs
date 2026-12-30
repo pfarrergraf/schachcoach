@@ -208,6 +208,8 @@ test('m-bauernhebel: Paare Läufer e3/h6 und Springer f6/h6, Diagonale nach c5 e
  const sp=k.geht.find(S=>S.aus=='e-spanisch'),ru=N('ruecknahme');assert.deepEqual(unterschied(sp.fen,ru.fen),['f6','h6']);
  assert.ok(kann(mitW(sp.fen,'d5').replace(' w ',' b '),'f6','d5'));assert.ok(!kann(mitW(ru.fen,'d5').replace(' w ',' b '),'h6','d5'));
  assert.ok(nach(sp.fen,['d5','exd5']).moves().includes('Bxg4'));assert.ok(nach(ru.fen,['d5']).moves().includes('Bxd5'));
+ // die Dame deckt d5 in beiden Stellungen, doch nach dem Läuferschlag nähme der Bauer e4 sie
+ for(const f of[sp.fen,ru.fen])assert.ok(kann(mitW(nach(f,['d5']).fen(),'d5').replace(' w ',' b '),'d8','d5'));assert.ok(nach(ru.fen,['d5','Bxd5','Qxd5']).moves().includes('exd5'));
  assert.ok(!kann(sp.fen,'c8','g4'),'vor dem Hebel verdeckt d7 die Diagonale');const pin=nach(sp.fen,['d5','exd5','Bxg4']);assert.ok(kann(pin.fen().replace(' w ',' b '),'g4','f3'));
  // Slawisch: nach dem Schlag auf e5 greift der Bauer f6 an; nach Ne4 Qxd5 hängt der Springer, vorher deckten Springer und Dame d5
  const sl=G('dxe5');assert.ok(kann(nach(sl.fen,['dxe5']).fen().replace(' b ',' w '),'e5','f6'));

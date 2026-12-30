@@ -24,7 +24,7 @@
  "bedingungen": [
   {
    "k": "ruecknahme",
-   "text": "Beide Schläge gerechnet: Du weißt, was geschieht, wenn du schlägst und wenn der Gegner schlägt. Der Bauer, der hebelt, braucht Deckung.",
+   "text": "Beide Schläge gerechnet: Du weißt, was geschieht, wenn du schlägst und wenn der Gegner schlägt. Der Bauer, der hebelt, braucht genug Deckung.",
    "f": "d5 h6 b3"
   },
   {
@@ -82,7 +82,7 @@
    "folge": [
     "Bxd5"
    ],
-   "warum": "Der Springer steht auf h6 statt auf f6 und deckt d5 nicht. Der Läufer auf b3 schlägt den Bauern, der hebeln sollte.",
+   "warum": "Der Springer steht auf h6 statt auf f6 und deckt d5 nicht. Der Läufer auf b3 schlägt den Bauern, der hebeln sollte. Die Dame darf nicht zurückschlagen, sonst nimmt der Bauer auf e4 sie.",
    "fehlt": "ruecknahme",
    "besser": "Nxg4"
   },
@@ -113,7 +113,7 @@
      "h": "Welcher deiner Steine steht hinter dem Bauern auf d4?",
      "w": {
       "c3": [
-       "Du stützt den Bauern auf d4, aber Schwarz zieht vorbei nach c4. Die Kette ist zu, und dein Läufer auf e3 bleibt hinter d4 eingesperrt.",
+       "Du stützt den Bauern auf d4, aber Schwarz schiebt den Bauern nach c4. Die Kette ist zu, und dein Läufer auf e3 bleibt hinter d4 eingesperrt.",
        "c4"
       ]
      },
@@ -147,7 +147,7 @@
    "k": "Schwarz hebelt",
    "fen": "r1bq1rk1/2ppbppp/p1n2n2/4p3/Pp2P1P1/1B3N2/1PPP1P1P/RNBQR1K1 b - - 0 9",
    "z": [
-    "Den Hebel spielt auch der Gegner. Spanisch, neunter Zug: Dein Bauer ist eben nach g4 gezogen, Schwarz ist am Zug.",
+    "Hier hebelt der Gegner. Spanisch, neunter Zug: Dein Bauer ist eben nach g4 gezogen, Schwarz ist am Zug.",
     [
      "",
      "Der schwarze Läufer auf c8 steht hinter dem eigenen Bauern auf d7. Am Ende seiner Diagonale steht dein Bauer auf g4, ohne Schutz.",
@@ -181,7 +181,7 @@
       "f": "f3 d1"
      }
     ],
-    "Laut Stockfish steht Schwarz jetzt klar besser. Der Hebel hat nicht nur die Mitte geöffnet, sondern auch die Diagonale nach g4."
+    "Laut Stockfish steht Schwarz jetzt klar besser. Der Fehler war schon dein Bauernzug nach g4. Der Hebel bestraft ihn am härtesten: Er öffnet die Mitte und die Diagonale nach g4."
    ]
   },
   {
@@ -199,14 +199,14 @@
     ],
     [
      "Bxd5",
-     "Doch dein Läufer schlägt den Bauern auf d5. Kein schwarzer Stein deckt ihn, denn der Springer auf h6 sieht nicht dorthin.",
+     "Doch dein Läufer schlägt den Bauern auf d5. Der Springer auf h6 deckt ihn nicht, nur die Dame. Schlägt sie zurück, nimmt dein Bauer auf e4 sie.",
      {
       "h": "E",
       "a": "b3d5r",
       "f": "d5 h6"
      }
     ],
-    "Vorher stand Schwarz laut Stockfish gut drei Bauern besser, jetzt ist es ausgeglichen. Besser schlägt der Springer von h6 den Bauern auf g4."
+    "Vorher stand Schwarz laut Stockfish etwa drei Bauern besser, jetzt ist es ausgeglichen. Besser schlägt der Springer von h6 den Bauern auf g4."
    ]
   },
   {
@@ -221,7 +221,7 @@
      "h": "Welchen schwarzen Stein kann dein Bauer angreifen?",
      "w": {
       "Nxe5": [
-       "Dein Springer nimmt den Bauern, aber er greift nichts an. Schwarz stellt den Springer nach c6 und greift ihn an, und der Bauer auf d5 bleibt gedeckt.",
+       "Dein Springer nimmt den Bauern, aber die d-Linie bleibt zu. Schwarz stellt den Springer nach c6 und greift ihn an, und der Bauer auf d5 bleibt gedeckt.",
        "Nc6"
       ]
      },
@@ -248,7 +248,7 @@
       "f": "e4"
      }
     ],
-    "Du hast einen Bauern mehr, laut Stockfish stehst du klar besser. Schwarz hat beim Hebel nur an den Schlag auf d4 gedacht, nicht an deinen Schlag auf e5."
+    "Du hast zwei Bauern mehr, laut Stockfish stehst du klar besser. Schwarz hat beim Hebel nur an den Schlag auf d4 gedacht, nicht an deinen Schlag auf e5."
    ]
   },
   {
@@ -301,7 +301,7 @@
  ],
  "ueben": [],
  "kurzfassung": [
-  1,
+  2,
   3,
   6
  ]
