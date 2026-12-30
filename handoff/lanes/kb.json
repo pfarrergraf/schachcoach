@@ -1,6 +1,6 @@
 {
   "lane": "kb",
-  "ready": "b5d614ff",
+  "ready": "8c0efdc2",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -35,10 +35,10 @@
     "e-slawisch S1 „Der Läufer wird gejagt“ (Integrator, Abweichung vom Plan): kein Läuferfang mit Stockfish Tiefe 24 (nach 8…Sd7 9.Sxd7 Sxc3 ist e4 frei); S1 endet nach 13…Le6 bei gleichem Material, +3,10 (wert 281), Bilanz „sechs Läuferzüge, weiße Mitte, keine Rochade, klar besser“ – kein Gewinn bis Material. Satz statt 5…Lf5? 6.cxd5 h5 7.Db3 jetzt 5…Lf5 (nach 5.Se5) 6.cxd5 und 7.e4. Bitte bestätigen oder anders entscheiden."
   ],
   "questions": [],
-  "next": "KB.5 e-slawisch R7: Abzweigungen S3 (16…Dxd6?? 17.Dxh7#, hinter „Wer deckt h7?“, Start = Stellung der Frage 16…Sf6) und W1 (11.Lg5? statt 11.e5, q 11…Lxc3 aus Sicht von Schwarz, Strafe 12.Dxc3 Sxe4 13.Lxd8 Sxc3 14.bxc3 Kxd8 −5,06; besser 12.e5 Lb4 13.exf6 gxf6 −2,58) laut Tabelle in lanes/status/kb.md „KB.5 Schritt 5“, je tiefer:true, art:abweichung, stufe 1600, Herkunft E, keine Zahl. Werte Tiefe 24 (node /tmp/kbdr/ln.mjs 24 3 \"<Zeile>\"), dann node tools/kurs-pruef.mjs e-slawisch --wert, Tests nach Vorlage der S1/S2-Tests in tests/kurse-serie-e-slawisch.test.mjs (Liste ABZ ergänzen). Danach R8 W2, W3; R9 Übungen, Kurzfassung, Sicht 390x800, ready mit wiring (index, Merkspruch, kf). e-italienisch, e-caro-kann und e-beschleunigter-drache nicht mehr ändern (außer auf Antwort in handoff/answers/kb.md). KB.5 erst abhaken, wenn alle sieben Kurse liegen.",
+  "next": "KB.5 e-slawisch R8: Abzweigungen W2 (Hauptweg bis 12…S7b6, 13.Dxc4?? statt 13.b3, q 13…Sxc4, 14.Lxc4 −7,97; c4 ist vom Sb6 gedeckt; Paar zur Falle auf c4) und W3 (Hauptweg bis 16…Sf6, 17.Sxh7? statt 17.La3, q 17…Sxh7, 18.Dxc3 Dh4 −4,54; nach Sf6 ist h7 gedeckt; Paar zu S3) laut Tabelle in lanes/status/kb.md „KB.5 Schritt 5“, je tiefer:true, art:abweichung, stufe 1600, Herkunft E, keine Zahl. Je Tiefe 24 nachrechnen (node /tmp/kbdr/ln.mjs 24 3 \"<Zeile>\", Material selbst zählen), dann node tools/kurs-pruef.mjs e-slawisch --wert, Tests nach Vorlage S3/W1 in tests/kurse-serie-e-slawisch.test.mjs (ABZ-Liste ergänzen; Kommentar R7 → R8). Danach R9 Übungen, Kurzfassung, Sicht 390x800, ready mit wiring (index, Merkspruch, kf). e-italienisch, e-caro-kann und e-beschleunigter-drache nicht mehr ändern (außer auf Antwort in handoff/answers/kb.md). KB.5 erst abhaken, wenn alle sieben Kurse liegen.",
   "round": {
-    "turns": 45,
-    "minutes": 60,
+    "turns": 30,
+    "minutes": 45,
     "account": "c3"
   }
 }

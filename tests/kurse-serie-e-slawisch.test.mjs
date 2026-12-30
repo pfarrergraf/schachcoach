@@ -6,11 +6,11 @@ import {Chess} from '../chess.js';import * as Ku from '../kurse.js';import {spie
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
 const K=lies('kurse/e-slawisch.json'),W=lies('kurse/e-slawisch.wert.json'),buch=lies('book.json'),S=lies('kurse/stufen.json');
 const plan=lies('kurse/plan/eroeffnungen.json').kurse.find(k=>k.id=='e-slawisch');
-const ABZ=['Der Läufer wird gejagt','Der Läufer auf d6','Der Läufer nach g5','Die Dame schlägt auf d6'];
+const ABZ=['Der Läufer wird gejagt','Der Läufer auf d6','Der Läufer nach g5','Die Dame schlägt auf c4','Die Dame schlägt auf d6','Der Springer schlägt auf h7'];
 const P=Ku.bilder(K),fragen=P.filter(b=>b.frage),haupt=P.filter(b=>b.haupt),T=Ku.texte(K,{sprueche:{}});
 const nach=(fen,z)=>{const c=new Chess(fen);for(const m of z.split(' '))c.move(m);return c};
 
-// R7: Hauptweg ganz (Teile 1 bis 11) mit beiden Fallen, Vertiefungen A bis D, zwei Tafeln und den Abzweigungen S1 bis S3 und W1; es fehlen W2, W3 und Übungen.
+// R8: Hauptweg ganz (Teile 1 bis 11) mit beiden Fallen, Vertiefungen A bis D, zwei Tafeln und allen sechs Abzweigungen S1 bis S3, W1 bis W3; es fehlen Übungen.
 // Die Falle auf c4 bleibt ohne haeufig: ab dem Bauern nach b5 gibt es keine Stellung mehr in human.json (wiring).
 const UNFERTIG={fehler:[],
  hinweise:['Merkspruch e-slawisch fehlt in kurse/merksprueche.json','kein Verweis auf ein Muster','Falle „Der Läufer schlägt auf c4“ ohne haeufig']};
@@ -298,3 +298,42 @@ test('e-slawisch: Abzweigung W1 Läufer nach g5: dein Läufer nimmt e4 den Verte
  const bx=B.find(b=>b.zug?.san=='Bxc3');assert.equal(material(nach(bx.fen,'e5 Bb4 exf6 gxf6').fen()),-2);
  assert.match(B.at(-3).text,/^Die Bilanz: Die Damen sind getauscht, und du hast zwei Bauern mehr\..*klar vorn\.$/);
  assert.match(B.at(-2).text,/^Besser für Weiß ist nach dem Schlagen auf c3 der Bauer nach e5/);assert.match(B.at(-1).text,/^Richtig ist für Weiß der Bauer nach e5/)});
+
+test('e-slawisch: Abzweigung W2 Dame schlägt auf c4: der Springer auf b6 deckt, Weiß gibt die Dame für Springer und Bauer',()=>{
+ const i=K.teile.findIndex(T=>T.k=='Die Dame schlägt auf c4'),T0=K.teile[i],B=P.filter(b=>b.teil==i);
+ assert.equal(K.teile[i-1].k,'Der Bauer geht nach c3');assert.equal(T0.art,'abweichung');assert.ok(T0.tiefer&&T0.stufe>K.stufe);
+ // beginnt im Hauptfilm vor dem weißen Bauern nach b3; statt dessen schlägt die Dame auf c4
+ const b3=haupt.find(b=>b.zug?.san=='b3');assert.equal(Ku.epd(B[0].fen),Ku.epd(b3.zug.before));
+ assert.ok(!/jeder|viele|Prozent/i.test(B.map(b=>b.text||'').join(' ')));assert.ok(B.filter(b=>b.zug).every(b=>b.hk=='E'));
+ // Warnsignal: c4 angegriffen von Läufer e2 und Dame c2, gedeckt vom Springer b6
+ const c=new Chess(b3.zug.before);assert.deepEqual(c.attackers('c4','w').sort(),['c2','e2']);assert.deepEqual(c.attackers('c4','b'),['b6']);assert.equal(material(b3.zug.before),0);
+ const qc=B.find(b=>b.zug?.san=='Qxc4');assert.equal(qc.m,'??');assert.ok(W.k[Ku.epd(qc.zug.before)].cp-W.k[Ku.epd(qc.fen)].cp>=500);
+ // die Frage aus Sicht von Schwarz; Läufer retten oder Rochade lässt die Dame entkommen, Weiß behält den Bauern
+ const q=B.find(b=>b.frage);assert.equal(q.frage.m,'Nxc4');assert.equal(q.frage.seite,'b');assert.ok(q.frage.karte);assert.ok(new Chess(q.fen).attackers('b4','w').includes('c4'));
+ const w=s=>W.k[Ku.epd(nach(q.fen,s).fen())].cp;assert.ok(w('Be7')>=30&&w('Be7')<100);assert.ok(w('O-O')>=30&&w('O-O')<100);
+ assert.equal(material(nach(q.fen,'Be7 Qb3').fen()),1);assert.equal(material(nach(q.fen,'O-O Qd3').fen()),1);
+ // Ende: Weiß hat die Dame für Springer und Bauer gegeben
+ const z=B.filter(b=>b.zug).at(-1);assert.equal(z.zug.san,'Bxc4');assert.equal(material(z.fen),-5);assert.ok(W.k[Ku.epd(z.fen)].cp<=-500,`${W.k[Ku.epd(z.fen)].cp}`);
+ // Satz: zuerst der Läufer, dann die Dame, Weiß einen Bauern mehr
+ assert.equal(material(nach(b3.zug.before,'Bxc4 Nxc4 Qxc4').fen()),1);
+ assert.match(B.at(-3).text,/^Die Bilanz: Weiß hat seine Dame für einen Springer und einen Bauern gegeben\..*klar vorn\.$/);
+ assert.match(B.at(-2).text,/^Richtig ist für Weiß der Bauer nach b3 wie im Hauptweg\..*ausgeglichen\.$/);assert.match(B.at(-1).text,/^Merk dir, wie bei der Falle auf c4/)});
+
+test('e-slawisch: Abzweigung W3 Springer schlägt auf h7: nach dem Springer auf f6 ist h7 zweimal gedeckt, Weiß gibt eine Figur für zwei Bauern',()=>{
+ const i=K.teile.findIndex(T=>T.k=='Der Springer schlägt auf h7'),T0=K.teile[i],B=P.filter(b=>b.teil==i);
+ assert.equal(K.teile[i-1].k,'Die Dame schlägt auf d6');assert.equal(T0.art,'abweichung');assert.ok(T0.tiefer&&T0.stufe>K.stufe);
+ // beginnt im Hauptfilm nach dem Springer nach f6; statt des Läufers nach a3 schlägt der Springer auf h7
+ const nf=fragen.find(b=>b.haupt&&b.frage.m=='Nf6'&&b.frage.w?.Qxd6),st=nach(nf.fen,'Nf6');assert.equal(Ku.epd(B[0].fen),Ku.epd(st.fen()));
+ assert.ok(haupt.some(b=>b.zug?.san=='Ba3'&&Ku.epd(b.zug.before)==Ku.epd(st.fen())));
+ assert.ok(!/jeder|viele|Prozent/i.test(B.map(b=>b.text||'').join(' ')));assert.ok(B.filter(b=>b.zug).every(b=>b.hk=='E'));
+ // Warnsignal: zwei Angreifer (Springer g5, Dame c2), zwei Verteidiger (Springer f6, König)
+ assert.deepEqual(st.attackers('h7','w').sort(),['c2','g5']);assert.deepEqual(st.attackers('h7','b').sort(),['f6','g8']);assert.equal(material(st.fen()),0);
+ const nx=B.find(b=>b.zug?.san=='Nxh7'&&b.zug.color=='w');assert.equal(nx.m,'??');assert.ok(W.k[Ku.epd(nx.zug.before)].cp-W.k[Ku.epd(nx.fen)].cp>=300);
+ // die Frage: der Springer schlägt zurück; der König darf nicht (die Dame deckt h7); die Dame auf d6 kostet den Turm
+ const q=B.find(b=>b.frage);assert.equal(q.frage.m,'Nxh7');assert.equal(q.frage.seite,'b');assert.ok(q.frage.karte);
+ const cq=new Chess(q.fen);assert.ok(!cq.moves().includes('Kxh7'));assert.ok(cq.attackers('f8','w').includes('h7'));
+ assert.ok(W.k[Ku.epd(nach(q.fen,'Qxd6').fen())].cp>=300);assert.equal(nach(q.fen,'Qxd6 Nxf8').get('f8')?.color,'w');
+ // Ende: Weiß holt c3, Schwarz eine Figur für zwei Bauern, klar vorn
+ const z=B.filter(b=>b.zug).at(-1);assert.equal(z.zug.san,'Qxc3');assert.equal(material(z.fen),-1);assert.ok(W.k[Ku.epd(z.fen)].cp<=-300,`${W.k[Ku.epd(z.fen)].cp}`);
+ assert.match(B.at(-2).text,/^Die Bilanz: Weiß hat einen Springer für den Bauern auf h7 gegeben\..*eine Figur für zwei Bauern.*klar vorn\.$/);
+ assert.match(B.at(-1).text,/^Richtig ist für Weiß der Läufer nach a3 wie im Hauptweg\./)});
