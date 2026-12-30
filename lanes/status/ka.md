@@ -1,5 +1,39 @@
 # Spur KA – Meisterkurse: Pilot
 
+## Stand 30.12. (Gegenlesung ka-gegen1 und kurzfassung ka-kurz1, ready 80954465)
+
+Alle Punkte aus ka-gegen1 sind in einem Durchgang berichtigt (Commits 2ccce197 und 80954465). Es gab keine Zugänderung, nur Text, Quellen und kurzfassung. Neue Tests stehen in `tests/kurse-pilot.test.mjs`: Schlüsselfelder rücken mit (gegen die Tablebase-Ablage), kurzfassung, Lucena-Quellen.
+
+- **Fehler 1 (Schlüsselfelder, Kf3):** Der Tipp lautet jetzt „Geh gerade nach vorn, noch nicht in die Mitte.“
+- **Fehler 2 (Lucena, Ra1 an beiden Stellen):** „Auf a1 deckt niemand deinen Turm. Schwarz schlägt ihn einfach …“, kein Turmtausch mehr.
+- **Lucena:**
+  - (a) Ra5 ist jetzt ein eigener Schritt mit Grund. Der Zug droht weiter Ra8. Gibt Schwarz den Turm für den Bauern (Txb7 Kxb7), steht der weiße Turm schon als Wand auf der fünften Reihe. Laut Tablebase ist Ra5 der schnellste Zug (DTM 28; Ra8 sofort 30, weil dann Txb7 kommt). Rd8 räumt b8 vor dem Angriff von a8. Rd1 holt den Turm für Schachs von hinten, „zu spät“. Die Folge bleibt die der Liste, alles T.
+  - (b) Bei Rd4 steht jetzt „später stellt er sich auf b4 … Das wird die Brücke.“ Bei Rb4 wird einmal erklärt, warum der Zug Brücke heißt (geschützter Übergang).
+  - (c) Die Frage lautet jetzt „Wie bereitest du die Umwandlung vor?“, der Tipp „Hol zuerst deinen Turm dazu.“
+  - (d) „… nicht sofort Schach gibt, sondern zuerst seinen König nach e6 zieht.“ und „Schwarz könnte weiter Schach geben, wählt aber Rf2.“
+  - (e) Bei Rc2 und Rd8 steht jetzt „ungedeckt in die Reihe des schwarzen Turms“.
+  - (f) Quellen: Müller/Lamprecht, FCE 2001, S. 179 (mit Salvio 1634 und Genovino), Hooper/Whyld, Oxford Companion, 2. Aufl. 1992, S. 238, und Wikipedia mit URL. Der Haken nennt zusätzlich Salvio 1634 als älteste erhaltene Behandlung.
+- **Schlüsselfelder:**
+  - (a) Die Opposition ist bei Ke3 genau erklärt: dieselbe Linie, genau ein Feld dazwischen, wer ziehen muss, verliert den Platz, und Schwarz kann zur Seite oder zurück.
+  - (b) Bei e3 steht jetzt: „mit ihm rücken die Schlüsselfelder: Für den Bauern auf e3 sind es d5, e5 und f5. Dein König steht schon auf f5.“ Der Test prüft jede Stellung der Ablage mit König auf einem Schlüsselfeld (e2 und e3), jede ist ein Gewinn.
+  - (c) w.e4 ist begründet: Die Schlüsselfelder rücken nach d6, e6 und f6, und Ke6 besetzt eines davon. w.e3 ist begründet: Der König bleibt stehen, und Schwarz nutzt den Zug für Kf5 gegenüber.
+  - (d) „Er steht auf einem Schlüsselfeld, und eines genügt.“
+  - (e) „stellt sich auf die Linie deines Bauern“.
+  - (f) Die Frage lautet jetzt „Dein König steht weit vorn, der Bauer noch auf e2. Wie geht es weiter?“, der Tipp „Später brauchst du einen Wartezug.“
+  - (g) „Naheliegend“.
+- **Turmmatt:**
+  - (a) Die Frage lautet jetzt „… aber allein setzt er nicht matt. Welcher Zug holt ihm Hilfe?“
+  - (b) Der Kasten ist beim ersten Auftreten erklärt (Wand und Brettrand). Der Satz „Schach musst du dafür gar nicht geben“ ist gestrichen.
+  - (c) Die drei sonst-Texte nennen jetzt, was fehlt: Der König bleibt hinten, der Kasten bleibt groß, der König kommt nicht näher.
+  - (d) „genau gegenüber: auf derselben Linie, ein Feld dazwischen“.
+  - (e) Der Satz „Lass ihm ein Feld, bis das Matt kommt“ stand im Schlusstext des Kurses, nicht in `merksprueche.json`. Er lautet jetzt „Das letzte Feld nimmst du ihm erst mit dem Matt.“ Der Merkspruch des Kurses ist unverändert, deshalb ist die Spruchdatei nicht im Diff.
+- **kurzfassung** (gemessen mit `node tools/kurs-film.mjs <id> --format hoch --plan`):
+  - n-turmmatt [1,3,4,5,6]: 172 s, mit dem Patt. kf hatte 156 s gemessen; durch die längeren Texte bleiben jetzt nur 8 s bis drei Minuten.
+  - n-lucena [1,2,3,5]: 154 s.
+  - n-schluesselfelder [1,2,3,5]: 156 s. Nicht bestellt, aber nötig, denn der ganze Kern dauert 205 s. Der Kurzfilm endet mit e3, ohne Umwandlung. Bitte von kf gegenlesen lassen.
+- **rang:** Die Änderung von kn liegt noch nicht auf main. Sie betrifft nur Zeile 5, darum ist kein Konflikt zu erwarten.
+- **Gate:** `node --test tests/*.test.mjs` 1708 von 1708 grün, `node tools/check.mjs` grün (drei alte Hinweise), `kurs-pruef` „gut“ für alle drei Kurse; als Hinweis bleibt nur m-zugzwang.
+
 ## Stand 30.12. (Musterkurs, ready 43844b5b)
 
 **Musterkurs `m-griechisches-geschenk` fertig** (ka-muster1). `kurs-pruef` meldet „gut“: 30 Schritte und 3 Fragen. Es bleiben nur drei Hinweise, `in: Kurs e-london/e-colle/e-alapin gibt es nicht`. Deshalb bleibt der Kurs `entwurf`, bis diese Kurse existieren. Test: `tests/kurse-pilot-muster.test.mjs`.

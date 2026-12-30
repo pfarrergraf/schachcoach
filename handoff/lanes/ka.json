@@ -1,6 +1,6 @@
 {
   "lane": "ka",
-  "ready": "43844b5b",
+  "ready": "80954465",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -10,13 +10,13 @@
     "Statistik-Schritte ({stat}) für e-london: kurse/stufen.json von sf fehlt noch, Lücke",
     "Wunsch an kn: node tools/kurs-tb.mjs --pilot soll die Ablage über die Umwandlung hinaus füllen, bis zum Matt (KQK nach n-lucena 9.b8=D und n-schluesselfelder e8=D, zäheste Verteidigung). Dann werden die E-Züge der Teile 'Bis zum Matt' zu T. Bis dahin erster Halbzug T, Rest Stockfish E.",
     "Hinweis an sf (bleibt): tools/stufen.mjs schluessel() spielt jedes Teil-s ab der Grundstellung; ka nutzt in Endspielkursen fen statt relativem s.",
-    "Bitte gegenlesen: Haken n-lucena 'steht nicht in Lucenas Buch von 1497' (Quelle buch). Das ist allgemeines Wissen und offline nicht geprüft. Bei Zweifel den ersten Satz von Teil 1 und die Quelle 'lucena' streichen."
+    "Bitte an kf: n-schluesselfelder hat jetzt kurzfassung [1,2,3,5] (156 s hochkant, nicht bestellt, aber nötig: ganzer Kern 205 s). Der Kurzfilm endet mit dem aufgesparten Bauernzug e3, ohne Umwandlung. n-turmmatt [1,3,4,5,6] misst nach den längeren Texten 172 s statt 156 s, also nur 8 s Luft bis drei Minuten."
   ],
   "questions": [],
-  "next": "KA.3 Durchsicht am Brett: Testserver Port 8997, Playwright, Link #kurs=<id>&zug=<nr> für n-turmmatt, n-schluesselfelder, n-lucena, m-griechisches-geschenk bei 390x800, 412x790 und 1280x800; jede Frage einmal richtig und einmal mit dem verlockenden Fehler (w); Bilder in lanes/status/ka.md, Werkzeugschwächen unter wiring (KU, KF); dann ready und KA.3 in TASKS.md abhaken (nur - [ ] -> - [x]). KA.4 erst abhaken, wenn kb e-london geliefert hat.",
+  "next": "KA.3 Durchsicht am Brett: Testserver Port 8997, Playwright, Link #kurs=<id>&zug=<nr> für n-turmmatt, n-schluesselfelder, n-lucena, m-griechisches-geschenk bei 390x800, 412x790 und 1280x800; jede Frage einmal richtig und einmal mit dem verlockenden Fehler (w); Bilder in lanes/status/ka.md, Werkzeugschwächen unter wiring (KU, KF); dann ready und KA.3 in TASKS.md abhaken (nur - [ ] -> - [x]). Vorher handoff/answers/ka.md auf neue Einträge nach 02:13 prüfen (Gegenlesung Musterkurs, TON BEREIT). KA.4 erst abhaken, wenn kb e-london geliefert hat.",
   "round": {
-    "turns": 55,
-    "minutes": 60,
+    "turns": 30,
+    "minutes": 35,
     "account": "c1"
   }
 }
