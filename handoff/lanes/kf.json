@@ -1,6 +1,6 @@
 {
   "lane": "kf",
-  "ready": "d96811cbfe403642d4b9192091ff7d6b86a0a786",
+  "ready": null,
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -9,10 +9,10 @@
     "KAI/Integrator, Stimme B: Für die geplante Bauernendspiel-Reihe sieben kurze Kapitelansagen gemäß Tabelle in docs/meisterkurse/film.md bereitstellen (oder vorhandene passende B-Clips wiederverwenden). Außerdem fehlt der externe Tonexport für n-fern. Kein Upload; Zusammenbau erst nach vollständigen Einzelfilmen."
   ],
   "questions": [],
-  "next": "Nächste technische Scheibe kf-reihen8: Codec-/Zeitbasis-Kompatibilität und Schlüsselbildanfang der von reihendateien gelieferten MP4-Segmente prüfen, mit kurzem echtem Segmenttest; erst danach Trenner/Zusammenschnitt bauen. Dateiaufrufer und CLI --reihenplan sind fertig, codecGeprueft bleibt false. Alternativ n-halten mit Ton über kai gpu run fertigstellen (Blob gegen main prüfen). Fehlende Einzelfilme/Ansagen anhand externer Exporte neu prüfen; in dieser Runde keine Exporte gelesen und keine Filme erzeugt.",
+  "next": "Nächste Scheibe kf-reihen8: Trenner-/Ansagesegmente aus Stimme-B-Export bauen und/oder geprüfte Segmente per Streamkopie zusammensetzen. reihendateien prüft jetzt Codec-Konfiguration, Zeitbasis und Schlüsselbildanfang und liefert codecGeprueft:true samt segmentformat. Vor Zusammenbau erneut prüfen; konservativ identische Codec-Konfiguration erforderlich. Weiterhin fehlende Einzelfilme/Ansagen anhand externer Exporte prüfen, kein Upload.",
   "round": {
     "turns": 1,
-    "minutes": 15,
+    "minutes": 18,
     "account": "x2"
   }
 }

@@ -1,6 +1,14 @@
 ## Nächster Schritt
 
-Nächste technische Scheibe kf-reihen8: Codec-/Zeitbasis-Kompatibilität und Schlüsselbildanfang der von reihendateien gelieferten MP4-Segmente prüfen, mit kurzem echtem Segmenttest; erst danach Trenner/Zusammenschnitt bauen. Dateiaufrufer und CLI --reihenplan sind fertig, codecGeprueft bleibt false. Alternativ n-halten mit Ton über kai gpu run fertigstellen (Blob gegen main prüfen). Fehlende Einzelfilme/Ansagen anhand externer Exporte neu prüfen; in dieser Runde keine Exporte gelesen und keine Filme erzeugt.
+Nächste Scheibe kf-reihen8: Trenner-/Ansagesegmente aus Stimme-B-Export bauen und/oder geprüfte Segmente per Streamkopie zusammensetzen. reihendateien prüft jetzt Codec-Konfiguration, Zeitbasis und Schlüsselbildanfang und liefert codecGeprueft:true samt segmentformat. Vor Zusammenbau erneut prüfen; konservativ identische Codec-Konfiguration erforderlich. Weiterhin fehlende Einzelfilme/Ansagen anhand externer Exporte prüfen, kein Upload.
+
+## Runde x2, 30.12.2026: Codec- und Schlüsselbildprüfung für kf-reihen8
+
+Genau eine technische Scheibe: `reihendateien` prüft H.264 (1920×1080, 30 fps, yuv420p), AAC-LC, identische Codec-Konfiguration (SHA256), Profile und Zeitbasen aller Film-/Ansagesegmente. Erstes Videopaket muss Schlüsselbild bei Präsentationszeit null sein; negative DTS durch B-Frames bleiben erlaubt. Ergebnis enthält `codecGeprueft:true` und `segmentformat`. Konservativ: auch möglicherweise umpackbare Unterschiede führen zum Abbruch. Kein Zusammenschnitt, kein neuer Film, kein Upload.
+
+Tests: 13/13 fokussierte Tests grün außerhalb der Sandbox, darunter echter MP4-Test: vorhandenen externen n-opposition-Film zweimal per Streamkopie nach /tmp gekürzt und beide Segmente mit ffprobe geprüft (kein Rendern). In der Sandbox scheitert der ffmpeg-Unterprozess mit `spawnSync ffmpeg EPERM`. Temporäre Segmente werden vom Test gelöscht. Keine neuen Abhängigkeiten; bestehende ffmpeg/ffprobe reichen. Keine Netz-/Live-Aufrufe; CLI-Optionen lokal gegen ffprobe-Hilfe und echte Messwerte geprüft.
+
+Gate: `node tools/check.mjs` grün, 144 Lektionen und drei bestehende Gambit-Hinweise. Alle 54 KF-eigenen Tests grün (`node --test tests/kurs-film*.mjs tests/kurs-seite*.mjs`, außerhalb der Sandbox wegen lokaler Unterprozesse), keine übersprungen. `git diff --check` grün. Vorgeschriebene Gesamtsuite `node --test tests/*.test.mjs` unverändert in der Sandbox ausgeführt: fremder Fehler `tests/be-messung.test.mjs` (`testCodeFailure`, keine nähere Diagnose in der Ausgabe), danach minutenlang kein Fortschritt; mit Strg-C beendet (Exit 130). Nicht als grünes volles Gate ausgegeben, fremde Tests nicht untersucht. Logs außerhalb des Repos: `/tmp/kf-gate-tests.log`, `/tmp/kf-gate-check.log`, `/tmp/kf-own-tests.log`, `/tmp/kf-reihe-outside.log`. Eigene Tests und Check sind grün; bereit gemäß Spurregel zu fremden Befunden, der Runner fährt das volle Gate vor dem Merge.
 
 ## Runde x2, 30.12.2026: Dateiaufrufer für den Bauernendspiel-Reihenplan
 

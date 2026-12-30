@@ -2,8 +2,10 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
+import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {reihenplan,reihendateien,main} from '../tools/kurs-film.mjs';
+import {reihenplan,reihendateien,segmentprobe,segmentformat,main} from '../tools/kurs-film.mjs';
 
 const sha='a'.repeat(64);
 const kurs=(id,rang)=>({id,rang,titel:id,art:'endspiel',gruppe:'Bauernendspiele',stand:'geprueft'});
@@ -54,6 +56,12 @@ test('Reihe: keine mehrdeutige Auswahl und keine zu kurzen YouTube-Kapitel',()=>
  assert.throws(()=>reihenplan([kurs('a',1),kurs('b',2)],{a:q,b:quelle()}),/zehn Sekunden/);
 });
 
+function formatprobe(dauer){
+ return {format:{duration:String(dauer)},startpaket:{flags:'K__',pts_time:'0',dts_time:'-0.066667'},streams:[
+  {codec_type:'video',duration:String(dauer),codec_name:'h264',codec_tag_string:'avc1',profile:'High',level:40,width:1920,height:1080,pix_fmt:'yuv420p',r_frame_rate:'30/1',time_base:'1/15360',sample_aspect_ratio:'1:1',field_order:'progressive',extradata_hash:'SHA256:'+sha},
+  {codec_type:'audio',duration:String(dauer),codec_name:'aac',codec_tag_string:'mp4a',profile:'LC',sample_rate:'48000',channels:1,channel_layout:'mono',time_base:'1/48000',extradata_hash:'SHA256:'+sha}
+ ]};
+}
 function dateiprobe(t){
  const basis='/tmp/schachcoach-kurse/film';fs.mkdirSync(basis,{recursive:true});
  const dir=fs.mkdtempSync(path.join(basis,'reihe-test-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
@@ -66,13 +74,13 @@ function dateiprobe(t){
  const aufrufe=[],opt={filmDir:dir,stimmeDir:path.join(dir,'stimme'),ansagen,index:[kurs('a',1)]};
  const deps={stand:id=>aufrufe.push(['stand',id]),kennung:a=>{aufrufe.push(['kennung',a]);return sha},probe:f=>{
   aufrufe.push(['probe',f]);const dauer=f.endsWith('a-ansage.mp4')?1.75:20.25;
-  return {format:{duration:String(dauer)},streams:[{codec_type:'video',duration:String(dauer)},{codec_type:'audio',duration:String(dauer)}]};
+  return formatprobe(dauer);
  }};
  return {dir,name,ansagen,opt,deps,aufrufe,schreiben};
 }
 test('Dateiaufrufer: echte Dateien hashen, frisch messen und Renderkennung mit Stimme-B-Export prüfen',async t=>{
  const f=dateiprobe(t),p=await reihendateien(f.opt,f.deps);
- assert.equal(p.sekunden,22);assert.equal(p.codecGeprueft,false);
+ assert.equal(p.sekunden,22);assert.equal(p.codecGeprueft,true);
  for(const s of p.segmente)assert.equal(s.sha256,createHash('sha256').update(fs.readFileSync(s.datei)).digest('hex'));
  assert.deepEqual(f.aufrufe.filter(a=>a[0]==='probe').map(a=>a[1]),[f.name+'.mp4',path.join(f.dir,'a-ansage.mp4')]);
  assert.equal(f.aufrufe.filter(a=>a[0]==='kennung').length,2);
@@ -112,5 +120,37 @@ test('Dateiaufrufer: Änderungen während der Messung oder Hashprüfung erkennen
 test('Reihenplan-CLI: nur vollständige und eindeutige Optionen annehmen',async()=>{
  for(const args of [[],['--film-dir'],['--stumm'],['--ansagen','a','--ansagen','b']]){
   await assert.rejects(main(['--reihenplan',...args]),/braucht|Parameter/);
+ }
+});
+
+test('Segmentformat: fehlende Konfiguration, falsche Maße und fehlenden Schlüsselbildanfang abweisen',()=>{
+ for(const aendern of [p=>delete p.streams[0].extradata_hash,p=>p.streams[0].time_base='0/0',p=>p.streams[0].width=1080,
+  p=>p.streams[1].profile='HE-AAC',p=>p.startpaket.flags='___',p=>delete p.startpaket,p=>p.startpaket.pts_time='0.1',p=>p.startpaket.pts_time=null]){
+  const p=formatprobe(20);aendern(p);assert.throws(()=>segmentformat(p),/fehlt|Zeitbasis|Segment braucht|Schlüsselbild/);
+ }
+ assert.equal(segmentformat(formatprobe(20)).video.width,1920);
+});
+test('Dateiaufrufer: abweichende Codeckonfiguration und Zeitbasen zwischen Film und Ansage abweisen',async t=>{
+ const f=dateiprobe(t);
+ for(const [art,feld,wert]of [['video','time_base','1/90000'],['video','extradata_hash','SHA256:'+'b'.repeat(64)],
+  ['audio','sample_rate','24000'],['audio','channel_layout','stereo']]){
+  await assert.rejects(reihendateien(f.opt,{...f.deps,probe:datei=>{
+   const p=f.deps.probe(datei);if(datei.endsWith('a-ansage.mp4'))p.streams.find(s=>s.codec_type===art)[feld]=wert;return p;
+  }}),/Codec-\/Zeitbasis-Kompatibilität/);
+ }
+});
+test('Echte MP4-Segmente: ohne neues Rendern kürzen, Codec-Konfiguration und Schlüsselbild prüfen',t=>{
+ const quelle=path.join(os.homedir(),'.local/share/schachcoach/kurse/film/n-opposition.quer.mp4');
+ if(!fs.existsSync(quelle)){t.skip('Externer Einzelfilm für Segmenttest fehlt.');return}
+ try{execFileSync('ffmpeg',['-version'],{stdio:'ignore'});execFileSync('ffprobe',['-version'],{stdio:'ignore'})}
+ catch(e){if(e.code==='ENOENT'){t.skip('ffmpeg/ffprobe fehlen.');return}throw e}
+ const dir=fs.mkdtempSync('/tmp/kf-segment-');t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));
+ let referenz;
+ for(const [i,dauer]of [1,2].entries()){
+  const datei=path.join(dir,`segment-${i}.mp4`);
+  execFileSync('ffmpeg',['-v','error','-i',quelle,'-t',String(dauer),'-map','0:v:0','-map','0:a:0','-c','copy',datei],{stdio:'pipe'});
+  const p=segmentprobe(datei),format=segmentformat(p);
+  assert.ok(Number(p.format.duration)>=dauer);assert.ok(Number(p.format.duration)<dauer+.2);
+  if(referenz)assert.deepEqual(format,referenz);referenz=format;
  }
 });

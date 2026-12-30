@@ -74,8 +74,32 @@ async function dateisha256(datei){
  const h=createHash('sha256');for await(const teil of fs.createReadStream(datei))h.update(teil);
  return h.digest('hex');
 }
-function segmentprobe(datei){
- return JSON.parse(execFileSync('ffprobe',['-v','error','-show_entries','stream=codec_type,duration','-show_entries','format=duration','-of','json',datei],{encoding:'utf8'}));
+const SEGMENTFELDER={
+ video:['codec_name','codec_tag_string','profile','level','width','height','pix_fmt','r_frame_rate','time_base','sample_aspect_ratio','field_order','extradata_hash'],
+ audio:['codec_name','codec_tag_string','profile','sample_rate','channels','channel_layout','time_base','extradata_hash']
+};
+export function segmentformat(p){
+ const streams=p.streams||[],format={};
+ if(streams.length!==2||!['video','audio'].every(art=>streams.some(s=>s.codec_type===art)))throw Error('Segment braucht genau eine Bild- und eine Tonspur.');
+ for(const [art,felder]of Object.entries(SEGMENTFELDER)){
+  const s=streams.find(s=>s.codec_type===art);
+  for(const f of felder)if(s[f]===undefined||s[f]===null||s[f]===''||s[f]==='unknown'||s[f]==='N/A')throw Error(`Segmentformat fehlt: ${art}.${f}`);
+  if(!/^SHA256:[a-f0-9]{64}$/i.test(s.extradata_hash))throw Error(`Codec-Konfiguration fehlt: ${art}`);
+  if(!/^1\/[1-9][0-9]*$/.test(s.time_base))throw Error(`Ungültige Zeitbasis: ${art}`);
+  format[art]=Object.fromEntries(felder.map(f=>[f,s[f]]));
+ }
+ const v=format.video,a=format.audio;
+ if(v.codec_name!=='h264'||v.width!==1920||v.height!==1080||v.pix_fmt!=='yuv420p'||v.r_frame_rate!=='30/1'||a.codec_name!=='aac'||a.profile!=='LC'||!(Number(a.sample_rate)>0)||!(Number(a.channels)>0))throw Error('Segment braucht H.264, 1920×1080, yuv420p, 30 fps und AAC-LC.');
+ // Negative DTS durch B-Frames sind erlaubt; der erste sichtbare Frame beginnt bei null.
+ if(!p.startpaket?.flags?.includes('K')||p.startpaket.pts_time==null||p.startpaket.pts_time===''||!Number.isFinite(Number(p.startpaket.pts_time))||Math.abs(Number(p.startpaket.pts_time))>.001)throw Error('Segment muss mit Schlüsselbild bei Zeit null beginnen.');
+ return format;
+}
+export function segmentprobe(datei){
+ const lesen=args=>JSON.parse(execFileSync('ffprobe',['-v','error',...args,'-of','json',datei],{encoding:'utf8'}));
+ const felder=[...new Set(['codec_type','duration',...Object.values(SEGMENTFELDER).flat()])].join(',');
+ const p=lesen(['-show_data_hash','sha256','-show_entries',`stream=${felder}:format=duration`]);
+ p.startpaket=lesen(['-select_streams','v:0','-read_intervals','%+#1','-show_packets','-show_entries','packet=flags,pts_time,dts_time']).packets?.[0];
+ return p;
 }
 export async function reihendateien({filmDir,stimmeDir,ansagen,index=JSON.parse(fs.readFileSync(path.join(ROOT,'kurse/index.json'),'utf8'))},
  {kennung=serienkennung,stand=mainstand,probe=segmentprobe}={}){
@@ -84,6 +108,7 @@ export async function reihendateien({filmDir,stimmeDir,ansagen,index=JSON.parse(
  const ansagenDatei=path.resolve(ansagen),ansagenStand=dateistand(ansagenDatei),A=JSON.parse(fs.readFileSync(ansagenDatei,'utf8'));
  if(A.v!==1||A.stimme!=='B'||!A.segmente||typeof A.segmente!=='object')throw Error('Ansagen-Index braucht v:1, stimme:B und segmente nach Kurs-ID.');
  const auswahl=reihenauswahl(index); // IDs prüfen, bevor sie in Pfade eingehen.
+ let referenz;
  const quellen={},dateien=new Map(),staende=new Map([[ansagenDatei,ansagenStand]]),kennungen=[];
  const merken=f=>{if(!staende.has(f))staende.set(f,dateistand(f));return f};
  const lesen=f=>JSON.parse(fs.readFileSync(merken(f),'utf8'));
@@ -93,6 +118,9 @@ export async function reihendateien({filmDir,stimmeDir,ansagen,index=JSON.parse(
   const streams=p.streams||[];
   if(streams.length!==2||!['video','audio'].every(art=>streams.some(s=>s.codec_type===art)))throw Error(`Segment braucht genau eine Bild- und eine Tonspur: ${datei}`);
   for(const s of streams)if(!Number.isFinite(Number(s.duration))||Number(s.duration)<=0||Math.abs(Number(s.duration)-sekunden)>.1)throw Error(`Spurdauer fehlt oder weicht von Segmentdauer ab: ${datei}`);
+  let format;try{format=segmentformat(p)}catch(e){throw Error(`${datei}: ${e.message}`)}
+  if(referenz&&JSON.stringify(format)!==JSON.stringify(referenz))throw Error(`Codec-/Zeitbasis-Kompatibilität fehlt: ${datei}`);
+  referenz??=format;
   return {sekunden,sha256:await dateisha256(datei)};
  };
  for(const k of auswahl){
@@ -111,7 +139,7 @@ export async function reihendateien({filmDir,stimmeDir,ansagen,index=JSON.parse(
  const plan=reihenplan(index,quellen);
  for(const [a,key]of kennungen)if(kennung(a)!==key)throw Error(`${a.id}: Rendereingaben während der Vorprüfung geändert.`);
  for(const [f,s]of staende)if(JSON.stringify(dateistand(f))!==JSON.stringify(s))throw Error(`Quelle während der Vorprüfung geändert: ${f}`);
- return {...plan,codecGeprueft:false,segmente:plan.segmente.map(s=>({...s,datei:dateien.get(s.id)[s.art]}))};
+ return {...plan,codecGeprueft:true,segmentformat:referenz,segmente:plan.segmente.map(s=>({...s,datei:dateien.get(s.id)[s.art]}))};
 }
 const FPS=30,HZ=24000,TAFEL={vertiefung:2,merkspruch:3},SEITE={w:'Weiß',b:'Schwarz'};
 const ff=(args,opt={})=>execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y',...args],{maxBuffer:1<<28,...opt});
