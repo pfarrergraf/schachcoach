@@ -10,16 +10,18 @@ MU.3: m-gabel, m-grundreihe und m-ueberlastung geliefert (Rang 1–3), zuletzt d
 
 ## Prüfung
 
-- node --test tests/kurs-plan-m*.test.mjs: 14/14 grün.
-- npm run check: Exit 0 (144 Lektionen, drei bestehende Hinweise).
-- Fremde Leser von muster.json: kurs-plan-e-abweichung, -einsammeln, kurs-plan-e, kurs-plan-n, kurse-pilot-muster, kurs-stufen: 45/45 grün.
-- Volle Suite laut Integrator (mu-pilot) nicht in der Spur.
+Aktuelle Runde (Konto x1, 30.12.2026):
+- `node --test tests/kurs-plan-m*.test.mjs`: Exit 0; beide Testdateien bestanden.
+- `node tools/check.mjs` mit `STOCKFISH=/home/benjamin_graf/.local/bin/stockfish`: Exit 0; 144 Lektionen, drei bekannte Hinweise.
+- `node --test tests/*.test.mjs`: Exit 1; Ausgabe nennt `tests/be-messung.test.mjs` als fehlgeschlagen und enthält keine abschließende Gesamtzählung. Diese Testdatei ist gegenüber main unverändert. Kein Eingriff in fremde Tests. Gemäß Integrator-Antwort mu-pilot übernimmt der Runner das volle Gate.
+- `git diff --check`: grün.
+- Protokolle dieser Runde: `/tmp/mu-own-tests.log`, `/tmp/mu-check.log`, `/tmp/mu-tests.log` (lokal, nicht Teil des Commits).
 
 ## Übergabe
 
-ready = null: Nach TASKS „nach je fünf Mustern ready“ (drei von fünf). MU.3 nicht abgehakt.
+Integrator-Antwort mu-ready1 verlangt die sofortige Übergabe der gelieferten Muster. Die bisherige Wartebedingung „erst nach fünf Mustern“ ist aufgehoben. MU.3 bleibt offen; Abzug und Ablenkung folgen in weiteren Runden. Der Runner setzt die ready-SHA nach dem Commit.
 Offen aus Antwort mu-patt1 (kein Vorrang, nach den fünf Mustern): Patt als Rettung und Unterverwandlung als Muster aufnehmen; Rang des griechischen Geschenks prüfen.
 
 ## Nächster Schritt
 
-m-abzug (Rang 4, Bedingungen linie, tempo; siehe kurse/plan/muster.json). Vorgehen wie Überlastung: Brettfunktion in tools/kurs-muster.mjs (Abzug: der gezogene Stein gibt eine Linie einer Langschrittfigur auf ein Ziel frei), MUSTER3-Eintrag, Suche mit Kopie von ueber.mjs (Cache spiele.json wiederverwenden, nur Filter tauschen), echt-Filter, Partner, STELLEN3, rechnen3 bei t26, uebernehmen3, Test. Danach m-ablenkung (zwang, ersatz), dann ready.
+m-abzug (Rang 4, Bedingungen linie, tempo; siehe kurse/plan/muster.json). Vorgehen wie Überlastung: Brettfunktion in tools/kurs-muster.mjs (Abzug: der gezogene Stein gibt eine Linie einer Langschrittfigur auf ein Ziel frei), MUSTER3-Eintrag, Suche mit Kopie von ueber.mjs (Cache spiele.json wiederverwenden, nur Filter tauschen), echt-Filter, Partner, STELLEN3, rechnen3 bei t26, uebernehmen3, Test. Danach m-ablenkung (zwang, ersatz). Zuvor den jetzigen Stand gemäß mu-ready1 integrieren lassen.
