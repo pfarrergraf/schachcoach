@@ -1,0 +1,335 @@
+{
+ "v": 1,
+ "id": "m-zwischenzug",
+ "art": "muster",
+ "rang": 7,
+ "stufe": 1600,
+ "titel": "Der Zwischenzug",
+ "kurz": "Erst ein Schach, dann zurückschlagen: wann sich das Warten lohnt und wann der Gegner dazwischenkommt",
+ "seite": "w",
+ "gruppe": "Zugfolge",
+ "merksatz": "m-zwischenzug",
+ "quellen": [
+  {
+   "k": "sf",
+   "art": "engine",
+   "text": "Stockfish (Entwicklungsstand Dezember 2026): Rechnungen der Musterliste (Tiefe 26) und Werte in m-zwischenzug.wert.json; Nachprüfung mit Tiefe 22: Slawisch, Dame schlägt auf b3 zurück (Schwarz setzt in zwei Zügen matt), Bauer schlägt auf b3 zurück (gut neun Bauern besser statt Matt), Turmtausch vor dem Damenschlag (ausgeglichen); Caro-Kann vor dem Läuferschlag auf f4 (Dame nach f3: Schwarz leicht besser; Läufer schlägt: Schwarz gewinnt die Dame)"
+  }
+ ],
+ "zeichen": [
+  "Der Gegner hat geschlagen, und du willst zurückschlagen.",
+  "Du hast ein Schach oder eine stärkere Drohung.",
+  "Der Stein, den du zurückschlagen willst, kann danach nicht weg."
+ ],
+ "bedingungen": [
+  {
+   "k": "tempo",
+   "text": "Zwingender als der Gegner: Dein Zwischenzug muss sofort beantwortet werden, am sichersten mit einem Schach. Sonst führt der Gegner seine eigene Drohung aus.",
+   "f": "c8 e7 d1"
+  },
+  {
+   "k": "rueckkehr",
+   "text": "Der Schlag bleibt: Nach dem Zwischenzug kannst du den Stein, auf den du verzichtet hast, noch schlagen, oder du hast genug dafür bekommen.",
+   "f": "e3 d4 c5"
+  }
+ ],
+ "in": [
+  "e-russisch",
+  "e-caro-kann",
+  "e-slawisch",
+  "e-caro-vorstoss"
+ ],
+ "geht": [
+  {
+   "fen": "2r3k1/1p1n1ppp/p3p3/8/3PnB2/1q2P3/PQ3PPP/2R3K1 w - - 0 21",
+   "s": "d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6 Nf3 e6 Bf4 Bb4 Rc1 O-O e3 Bxc3+ bxc3 Bd7 Ne5 a6 Be2 Bb5 c4 dxc4 Nxc4 Nbd7 O-O Rc8 Qd2 Ne4 Qb2 Bxc4 Rxc4 Rxc4 Bxc4 Qb6 Bb3 Rc8 Rc1 Qxb3",
+   "aus": "e-slawisch-abtausch",
+   "m": "Rxc8+",
+   "folge": [
+    "Nf8",
+    "Qxb3"
+   ],
+   "warum": "Die schwarze Dame hat den Läufer auf b3 geschlagen. Der Turm schlägt zuerst auf c8 mit Schach, der Springer muss dazwischen. Danach schlägt die Dame auf b3 zurück."
+  },
+  {
+   "fen": "r3kb1r/1p1n1pp1/p1n1p1p1/2R1P3/P2PN3/5N1P/1P1BKPP1/7R b kq - 0 17",
+   "s": "e4 c6 d4 d5 e5 Bf5 c4 e6 Nc3 Ne7 Nf3 Nd7 h3 Bg6 cxd5 Nxd5 Bd3 Qa5 Bxg6 hxg6 Bd2 Qa6 Qe2 Qxe2+ Kxe2 Ne7 a4 c5 Rac1 a6 Ne4 Nc6 Rxc5",
+   "aus": "e-caro-vorstoss",
+   "m": "Nxd4+",
+   "folge": [
+    "Nxd4",
+    "Nxc5"
+   ],
+   "warum": "Der weiße Turm hat den Bauern auf c5 geschlagen. Der Springer schlägt zuerst den Bauern auf d4 mit Schach. Danach schlägt der andere Springer den Turm, und der Bauer, der zurückschlagen könnte, ist weg."
+  },
+  {
+   "fen": "r5k1/pp1q1ppp/3b4/3p2N1/4rB2/2P4P/PP2QPP1/3RK2R b K - 0 17",
+   "s": "e4 c6 d4 d5 exd5 cxd5 Bd3 Nf6 h3 Nc6 c3 e5 dxe5 Nxe5 Qe2 Ne4 Bb5+ Bd7 Nf3 Ng6 Be3 Bd6 Nbd2 O-O Bxd7 Qxd7 Rd1 Rfe8 Nxe4 Rxe4 Ng5 Nf4 Bxf4",
+   "aus": "e-caro-abtausch",
+   "m": "Rxe2+",
+   "folge": [
+    "Kxe2",
+    "Bxf4"
+   ],
+   "warum": "Der weiße Läufer hat den Springer auf f4 geschlagen. Der Turm schlägt zuerst die Dame auf e2 mit Schach. Erst dann nimmt der Läufer auf f4 zurück."
+  }
+ ],
+ "gehtNicht": [
+  {
+   "fen": "2r5/1p1nkppp/p3p3/8/3PnB2/1q2P3/PQ3PPP/2R3K1 w - - 0 21",
+   "s": "d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6 Nf3 e6 Bf4 Bb4 Rc1 Ke7 e3 Bxc3+ bxc3 Bd7 Ne5 a6 Be2 Bb5 c4 dxc4 Nxc4 Nbd7 O-O Rc8 Qd2 Ne4 Qb2 Bxc4 Rxc4 Rxc4 Bxc4 Qb6 Bb3 Rc8 Rc1 Qxb3",
+   "aus": "e-slawisch-abtausch",
+   "m": "Rxc8",
+   "folge": [
+    "Qd1#"
+   ],
+   "warum": "Hier steht der schwarze König auf e7, nicht auf g8. Der Turmschlag auf c8 ist kein Schach, und die schwarze Dame setzt auf d1 matt.",
+   "fehlt": "tempo",
+   "besser": "axb3"
+  },
+  {
+   "fen": "r3kb1r/1p1n1pp1/p1n1p1p1/2R1P3/P2PN3/4BN1P/1P2KPP1/7R b kq - 0 17",
+   "s": "e4 c6 d4 d5 e5 Bf5 c4 e6 Nc3 Ne7 Nf3 Nd7 h3 Bg6 cxd5 Nxd5 Bd3 Qa5 Bxg6 hxg6 Be3 Qa6 Qe2 Qxe2+ Kxe2 Ne7 a4 c5 Rac1 a6 Ne4 Nc6 Rxc5",
+   "aus": "e-caro-vorstoss",
+   "m": "Nxd4+",
+   "folge": [
+    "Bxd4"
+   ],
+   "warum": "Der weiße Läufer steht auf e3 statt auf d2. Er schlägt auf d4 zurück und deckt dann den Turm auf c5. Schwarz hat für den Springer nur einen Bauern.",
+   "fehlt": "rueckkehr",
+   "besser": "Bxc5"
+  }
+ ],
+ "teile": [
+  {
+   "k": "Erst das Schach",
+   "fen": "2r3k1/1p1n1ppp/p3p3/8/3PnB2/1q2P3/PQ3PPP/2R3K1 w - - 0 21",
+   "z": [
+    "Ein Zwischenzug ist ein Zug, den der Gegner nicht erwartet: Statt sofort zurückzuschlagen, spielst du zuerst etwas Zwingenderes.",
+    "Slawisch, Abtauschvariante, einundzwanzigster Zug. Die schwarze Dame hat eben deinen Läufer auf b3 geschlagen.",
+    {
+     "q": "Dein Bauer auf a2 und deine Dame können auf b3 zurückschlagen. Gibt es vorher einen Zug, den Schwarz sofort beantworten muss?",
+     "m": "Rxc8+",
+     "t": "Dein Turm nimmt den Turm auf c8, mit Schach. Die Dame auf b3 läuft dir nicht weg, denn Schwarz muss zuerst das Schach abwehren.",
+     "h": "Welcher schwarze Stein steht ungedeckt vor deinem Turm?",
+     "w": {
+      "Qxb3": [
+       "Deine Dame schlägt zurück, doch jetzt deckt niemand mehr deinen Turm auf c1. Der schwarze Turm nimmt ihn mit Schach, und auf der ersten Reihe folgt Matt.",
+       "Rxc1+ Qd1 Rxd1#"
+      ],
+      "axb3": [
+       "Das gewinnt auch die Dame, aber nicht mehr. Schwarz bringt danach den Turm in Sicherheit. Mit dem Schach zuerst hättest du auch den Turm bekommen.",
+       "Re8"
+      ]
+     },
+     "sonst": "So bekommt Schwarz Zeit, seine Dame von b3 zu retten. Schlag zuerst mit Schach, dann zurück.",
+     "hk": "E",
+     "karte": true,
+     "a": "c1c8",
+     "f": "c8 b3"
+    },
+    [
+     "Nf8",
+     "Der Springer stellt sich dazwischen, die einzige Antwort auf das Schach.",
+     {
+      "h": "E",
+      "a": "d7f8"
+     }
+    ],
+    [
+     "Qxb3",
+     "Jetzt schlägt deine Dame auf b3 zurück.",
+     {
+      "h": "E",
+      "a": "b2b3"
+     }
+    ],
+    "Du hast Dame und Turm gewonnen, Schwarz nur deinen Läufer. Laut Stockfish setzt du bald matt."
+   ]
+  },
+  {
+   "k": "Ein König Unterschied",
+   "fen": "2r5/1p1nkppp/p3p3/8/3PnB2/1q2P3/PQ3PPP/2R3K1 w - - 0 21",
+   "z": [
+    "Nur der schwarze König ist umgezogen: Er steht auf e7 statt auf g8. Trifft der Turmschlag auf c8 hier genauso?",
+    [
+     "Rxc8??",
+     "Wie eben nimmt dein Turm den Turm auf c8. Doch diesmal ist es kein Schach.",
+     {
+      "h": "E",
+      "a": "c1c8"
+     }
+    ],
+    [
+     "Qd1#",
+     "Die Dame geht nach d1 und setzt matt. Dein Turm hat die erste Reihe verlassen, und Schwarz musste auf nichts antworten.",
+     {
+      "h": "E",
+      "a": "b3d1r",
+      "f": "e7"
+     }
+    ],
+    "Eben hattest du laut Stockfish eine Gewinnstellung, nun ist die Partie verloren. Besser schlägt dein Bauer auf a2 sofort die Dame. Ohne Schach ist ein Zwischenzug nur ein Zug, und der Gegner zieht zuerst."
+   ]
+  },
+  {
+   "k": "Schwarz schiebt ein Schach ein",
+   "fen": "r3kb1r/1p1n1pp1/p1n1p1p1/2R1P3/P2PN3/5N1P/1P1BKPP1/7R b kq - 0 17",
+   "z": [
+    "Auch der Gegner spielt Zwischenzüge. Caro-Kann, Vorstoßvariante, siebzehnter Zug: Dein Turm hat eben den Bauern auf c5 geschlagen, Schwarz ist am Zug.",
+    [
+     "",
+     "Du rechnest damit, dass Schwarz den Turm schlägt. Dann nimmt dein Bauer auf d4 zurück.",
+     {
+      "a": "d4c5",
+      "f": "c5"
+     }
+    ],
+    [
+     "Nxd4+",
+     "Doch zuerst schlägt der Springer den Bauern auf d4, mit Schach.",
+     {
+      "h": "E",
+      "a": "c6d4"
+     }
+    ],
+    [
+     "Nxd4",
+     "Dein Springer nimmt ihn.",
+     {
+      "h": "E",
+      "a": "f3d4"
+     }
+    ],
+    [
+     "Nxc5",
+     "Jetzt schlägt der andere Springer deinen Turm. Der Bauer, der zurückschlagen sollte, ist weg.",
+     {
+      "h": "E",
+      "a": "d7c5"
+     }
+    ],
+    [
+     "Nxc5",
+     "Dein Springer von e4 schlägt.",
+     {
+      "h": "E",
+      "a": "e4c5"
+     }
+    ],
+    [
+     "Bxc5",
+     "Der Läufer nimmt zurück.",
+     {
+      "h": "E",
+      "a": "f8c5"
+     }
+    ],
+    "Schwarz hat einen Turm gegen einen Springer, laut Stockfish steht Schwarz klar besser. Hätte Schwarz sofort auf c5 geschlagen, stünde er höchstens leicht besser."
+   ]
+  },
+  {
+   "k": "Ein Läufer Unterschied",
+   "fen": "r3kb1r/1p1n1pp1/p1n1p1p1/2R1P3/P2PN3/4BN1P/1P2KPP1/7R b kq - 0 17",
+   "z": [
+    "Dein Läufer hat das Feld gewechselt: e3 statt d2. Lohnt sich das Schach auf d4 jetzt noch?",
+    [
+     "Nxd4+??",
+     "Wie eben nimmt der Springer den Bauern auf d4, mit Schach.",
+     {
+      "h": "E",
+      "a": "c6d4"
+     }
+    ],
+    [
+     "Bxd4",
+     "Doch jetzt nimmt dein Läufer zurück, und von d4 aus deckt er den Turm auf c5.",
+     {
+      "h": "E",
+      "a": "e3d4r",
+      "f": "c5"
+     }
+    ],
+    "Vor dem Schach stand Schwarz laut Stockfish gut einen Bauern besser, nun steht Weiß klar besser: Schwarz hat für den Springer nur einen Bauern. Besser schlägt der Läufer von f8 sofort den Turm auf c5."
+   ]
+  },
+  {
+   "k": "Vor dem Schlag die Dame",
+   "fen": "r5k1/pp1q1ppp/3b4/3p2N1/4rn2/2P1B2P/PP2QPP1/3RK2R w K - 2 17",
+   "z": [
+    "Caro-Kann, Abtauschvariante, siebzehnter Zug. Der schwarze Springer ist eben nach f4 gesprungen und greift deine Dame an.",
+    {
+     "q": "Dein Läufer kann den Springer auf f4 schlagen. Ist das jetzt dran?",
+     "m": "Qf3",
+     "t": "Erst die Dame in Sicherheit. Auf f3 steht sie gedeckt und greift den Turm auf e4 an, und dein Läufer auf e3 sperrt weiter die e-Linie vor deinem König.",
+     "h": "Was steht hinter deinem Läufer auf e3, wenn er wegzieht?",
+     "w": {
+      "Bxf4": [
+       "Der Läufer nimmt den Springer und öffnet damit die e-Linie. Schwarz schlägt nicht zurück: Zuerst nimmt der Turm deine Dame mit Schach, danach der Läufer auf f4.",
+       "Rxe2+ Kxe2 Bxf4"
+      ]
+     },
+     "sonst": "Das ist schwächer. Deine Dame muss vom Springer weg, am besten auf ein gedecktes Feld, von dem aus sie selbst etwas angreift.",
+     "hk": "E",
+     "karte": true,
+     "a": "e2f3",
+     "f": "e3 e4"
+    },
+    "Stockfish sieht Schwarz danach nur leicht vorn. Wer schlägt, muss vorher fragen, welches Schach der Gegner einschieben kann."
+   ]
+  },
+  {
+   "k": "Was Schwarz vorher tut",
+   "art": "abweichung",
+   "fen": "2r3k1/1p1n1ppp/pq2p3/8/3PnB2/1B2P3/PQ3PPP/2R3K1 b - - 4 20",
+   "z": [
+    [
+     "Rxc1+",
+     "Schwarz lässt deinen Läufer auf b3 in Ruhe und tauscht zuerst die Türme. Danach steht auf c8 kein Turm mehr, den ein Schach treffen könnte. Stockfish bewertet das als ausgeglichen.",
+     {
+      "h": "E",
+      "a": "c8c1",
+      "f": "c8"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Die Prüfliste",
+   "fen": "2r3k1/1p1n1ppp/p3p3/8/3PnB2/1q2P3/PQ3PPP/2R3K1 w - - 0 21",
+   "z": [
+    "Bevor du zurückschlägst, prüfst du drei Dinge.",
+    [
+     "",
+     "Erstens: Hast du ein Schach oder einen Schlag mit Drohung? Hier schlägt dein Turm auf c8 mit Schach.",
+     {
+      "a": "c1c8"
+     }
+    ],
+    [
+     "",
+     "Zweitens: Muss der Gegner darauf antworten? Ein Schach muss er abwehren, hier mit dem Springer.",
+     {
+      "a": "d7f8",
+      "f": "g8"
+     }
+    ],
+    [
+     "",
+     "Drittens: Steht der Stein, den du schlagen wolltest, danach noch da? Die Dame auf b3 kann nicht weg.",
+     {
+      "a": "b2b3",
+      "f": "b3"
+     }
+    ],
+    "Ist eine der drei Antworten Nein, schlag sofort zurück. Und wenn du selbst schlägst, frag dich, welches Schach der Gegner vorher einschieben kann."
+   ]
+  }
+ ],
+ "ueben": [],
+ "kurzfassung": [
+  1,
+  2,
+  7
+ ]
+}

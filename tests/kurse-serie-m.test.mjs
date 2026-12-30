@@ -4,7 +4,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const LISTE=['m-gabel','m-grundreihe','m-zugzwang','m-f7-f2','m-ueberlastung','m-abzug','m-bauernhebel'];
+const LISTE=['m-gabel','m-grundreihe','m-zugzwang','m-f7-f2','m-ueberlastung','m-abzug','m-bauernhebel','m-zwischenzug'];
 const IDS=LISTE.filter(id=>fs.existsSync(new URL(`../kurse/${id}.json`,import.meta.url)));
 const buch=lies('book.json'),sprueche=lies('kurse/merksprueche.json'),plan=lies('kurse/plan/muster.json').muster,linien=lies('linien.json'),eroeff=lies('kurse/plan/eroeffnungen.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
@@ -222,3 +222,32 @@ test('m-bauernhebel: Paare Läufer e3/h6 und Springer f6/h6, Diagonale nach c5 e
  // Bilanzen: Spanisch mit h6 vorher Schwarz über drei Bauern besser, nach dem Läuferschlag ausgeglichen; Hauptstellungen klar besser
  assert.ok(Ku.wertVon(w,ru.fen)<-300&&Math.abs(Ku.wertVon(w,nach(ru.fen,['d5','Bxd5']).fen()))<100);
  assert.ok(Ku.wertVon(w,nach(ca.fen,['dxc5','a6','c3']).fen())>300&&Ku.wertVon(w,pin.fen())<-300&&Ku.wertVon(w,q.fen())>300)});
+
+test('m-zwischenzug: Paare König g8/e7 und Läufer d2/e3, nur Nf8 nach dem Schach, Matt auf d1 ohne Schach, Läufer d4 deckt c5, Dame vor dem Läuferschlag, Verteidiger tauscht die Türme',{skip:!K['m-zwischenzug']},()=>{
+ const k=K['m-zwischenzug'],w=W['m-zwischenzug'],N=x=>k.gehtNicht.find(S=>S.fehlt==x),G=m=>k.geht.find(S=>S.m==m);
+ const nach=(f,L)=>{const c=new Chess(f);for(const m of L)c.move(m);return c},kann=(f,von,nach)=>new Chess(f.replace(/ [wb] /,' '+brett(f)[von][0]+' ')).moves({verbose:true}).some(m=>m.from==von&&m.to==nach);
+ // deckt: stünde auf q ein gegnerischer Springer, könnte der Stein auf von ihn schlagen
+ const deckt=(f,von,q)=>{const x=brett(f)[von][0],c=new Chess(f.replace(/ [wb] /,' '+x+' ').replace(/ [KQkq-]+ [a-h1-8-]+ /,' - - '));c.remove(q);c.put({type:'n',color:x=='w'?'b':'w'},q);return new Chess(c.fen()).moves({verbose:true}).some(m=>m.from==von&&m.to==q)};
+ // tempo: nur der König steht anders; mit g8 ist der Turmschlag Schach und Nf8 der einzige Zug, mit e7 setzt die Dame auf d1 matt
+ const sl=G('Rxc8+'),te=N('tempo');assert.deepEqual(unterschied(sl.fen,te.fen),['e7','g8']);
+ assert.deepEqual(nach(sl.fen,['Rxc8+']).moves(),['Nf8']);assert.ok(nach(sl.fen,['Rxc8+','Nf8']).moves().includes('Qxb3'));
+ const t=nach(te.fen,['Rxc8']);assert.ok(!t.inCheck());t.move('Qd1#');assert.ok(t.isCheckmate());
+ const F=Ku.bilder(k).filter(b=>b.frage).map(b=>b.frage);assert.equal(F[0].w.Qxb3[1],'Rxc1+ Qd1 Rxd1#');assert.ok(nach(sl.fen,['Qxb3','Rxc1+','Qd1','Rxd1#']).isCheckmate());
+ assert.ok(Ku.wertVon(w,nach(sl.fen,['axb3']).fen())>500&&Ku.wertVon(w,nach(sl.fen,['axb3']).fen())<Ku.wertVon(w,nach(sl.fen,['Rxc8+']).fen()),'axb3 gewinnt, aber weniger');
+ // rueckkehr: nur der Läufer steht anders; mit d2 nimmt der Springer f3 zurück und kein Bauer schlägt mehr auf c5, mit e3 deckt der Läufer von d4 den Turm
+ const cv=G('Nxd4+'),ru=N('rueckkehr');assert.deepEqual(unterschied(cv.fen,ru.fen),['d2','e3']);
+ assert.ok(!kann(cv.fen,'d2','d4'));const c=nach(cv.fen,['Nxd4+','Nxd4']);assert.ok(c.moves().includes('Nxc5'));assert.ok(!brett(c.fen()).d4?.startsWith('wp'));
+ assert.ok(nach(cv.fen,['Nxd4+','Nxd4','Nxc5']).moves().includes('Nxc5'));
+ const r=nach(ru.fen,['Nxd4+','Bxd4']);assert.ok(deckt(r.fen(),'d4','c5'),'Läufer d4 deckt c5');
+ for(const f of[cv.fen,ru.fen])assert.ok(deckt(f,'d4','c5'),'sonst schlägt der Bauer zurück');
+ // Caro-Kann: Schwarz nimmt erst die Dame mit Schach; eine Stelle vorher sperrt der Läufer e3 die Linie, die Dame zieht zuerst
+ const ck=G('Rxe2+');assert.ok(nach(ck.fen,['Rxe2+']).inCheck());
+ const T=k.teile.find(T=>T.k=='Vor dem Schlag die Dame'),s=new Chess();for(const m of ck.s.split(' ').slice(0,-1))s.move(m);assert.equal(s.fen(),T.fen);
+ assert.ok(!kann(T.fen.replace(' w ',' b '),'e4','e2'),'Läufer e3 sperrt');assert.ok(nach(T.fen,['Bxf4']).moves().includes('Rxe2+'));
+ assert.equal(F[1].m,'Qf3');assert.equal(F[1].w.Bxf4[1],'Rxe2+ Kxe2 Bxf4');assert.ok(Ku.wertVon(w,nach(T.fen,['Bxf4']).fen())<-500&&Ku.wertVon(w,nach(T.fen,['Qf3']).fen())>-100);
+ // Verteidiger: eine Stelle vor dem Damenschlag tauscht Schwarz die Türme, etwa ausgeglichen
+ const V=k.teile.find(T=>T.art=='abweichung'),v=new Chess();for(const m of sl.s.split(' ').slice(0,-1))v.move(m);assert.equal(v.fen(),V.fen);
+ assert.equal(V.z[0][0],'Rxc1+');assert.ok(Math.abs(Ku.wertVon(w,nach(V.fen,['Rxc1+']).fen()))<100);
+ // Bilanzen: Turmschlag vorher sofortiger Rückschlag, sonst klarer Gewinn; Caro: sofortiger Rückschlag höchstens leicht besser für Schwarz
+ assert.ok(Ku.wertVon(w,te.fen)>600&&Ku.wertVon(w,ru.fen)<-50&&Ku.wertVon(w,ru.fen)>-200&&Ku.wertVon(w,r.fen())>300);
+ assert.ok(Ku.wertVon(w,nach(cv.fen,['Nxd4+','Nxd4','Nxc5','Nxc5','Bxc5']).fen())<-300)});
