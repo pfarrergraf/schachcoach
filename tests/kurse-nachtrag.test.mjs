@@ -138,6 +138,15 @@ test('in: geplante Eröffnung ohne Kurs ist kein Hinweis, unbekannte Kennung ble
   assert.equal(e.merkspruch,Ku.merkspruch(X,sprueche)??undefined);assert.ok(Object.keys(e).at(-1)=='stand')}
  const Y=kopie(E);delete Y.stufe;Y.merksatz='probe-x';const e=Ku.eintrag(Y,'geprueft',sprueche);assert.ok(!('stufe' in e)&&!('merkspruch' in e))});
 
+test('Stand im Index (ku-ton8): neu = entwurf, geprueft nur sauber und schon geprueft oder freigegeben',()=>{
+ assert.equal(Ku.standNeu(true,null,false),'entwurf');assert.equal(Ku.standNeu(true,'entwurf',false),'entwurf');
+ assert.equal(Ku.standNeu(true,null,true),'geprueft');assert.equal(Ku.standNeu(true,'geprueft',false),'geprueft');
+ for(const v of[null,'entwurf','geprueft'])for(const f of[false,true])assert.equal(Ku.standNeu(false,v,f),'entwurf',`${v} ${f}`);
+ const w=fs.readFileSync(new URL('../tools/kurs-pruef.mjs',import.meta.url),'utf8');assert.match(w,/Ku\.standNeu\(/);assert.doesNotMatch(w,/'entwurf':'geprueft'/);
+ const vor=fs.readFileSync(new URL('../kurse/index.json',import.meta.url),'utf8');let rc=0,aus='';
+ try{execFileSync(process.execPath,[new URL('../tools/kurs-pruef.mjs',import.meta.url).pathname,'probe-n','--index'],{encoding:'utf8'})}catch(e){rc=e.status;aus=e.stdout}
+ assert.equal(rc,1);assert.match(aus,/alle --index/);assert.equal(fs.readFileSync(new URL('../kurse/index.json',import.meta.url),'utf8'),vor,'Index unverändert')});
+
 test('Hinweise: Merkspruch, Verweise, Statistik, Eröffnung ohne Falle, Fragen vor dem ersten Zug',()=>{let K=kopie(E);K.merksatz='Ein Satz statt einer Kennung.';hat(hw(K),/merksatz ist keine Kennung/);
  assert.equal(Ku.merkspruch(K),'Ein Satz statt einer Kennung.');assert.ok(Ku.texte(K).includes(K.merksatz),'alter Satz bleibt ein Satz für die Stimme');assert.equal(Ku.merkspruch(E,sprueche),sprueche['probe-e'].text);assert.equal(Ku.merkspruch(E),null);
  K=kopie(E);K.merksatz='probe-x';hat(hw(K),/Merkspruch probe-x fehlt/);K.merksatz='probe-n';hat(hw(K),/Merkspruch probe-n gehört zu probe-n/);

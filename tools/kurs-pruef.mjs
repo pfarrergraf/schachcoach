@@ -3,9 +3,11 @@
 //   node tools/kurs-pruef.mjs <id|alle> --wert     erst fehlende Werte mit Stockfish rechnen (STOCKFISH, höchstens 4 Fäden), dann prüfen
 //   node tools/kurs-pruef.mjs <id> --texte         Sätze für die Stimme (JSON-Liste)
 //   node tools/kurs-pruef.mjs alle --index         kurse/index.json neu schreiben (ohne Probekurse, mit stufe, merkspruch, schritte, vorhanden; committet nur der Integrator)
+//   … --index --frei=<id>[,<id>]                    nach der Gegenlesung: diese Kurse dürfen geprueft werden (neue Kurse bleiben sonst entwurf)
 // Musterkurse dürfen in `in` Eröffnungen ohne Kurs nennen, wenn sie in kurse/plan/eroeffnungen.json oder linien.json stehen (Info, kein Hinweis).
 // Zusätzlich Hinweise des Nachtrags (Merkspruch, Fallen, Muster, Statistik, Partie …; bei „alle“ auch kursübergreifend; gleiche Satzanfänge nur als Info). Ein Hinweis zählt als Fehler,
-// wenn kurse/index.json den Kurs als geprueft führt; im Index steht geprueft nur ohne Fehler und ohne Hinweise.
+// wenn kurse/index.json den Kurs als geprueft führt; im Index steht geprueft nur ohne Fehler und ohne Hinweise, und nur wenn der Kurs schon
+// geprueft war oder mit --frei freigegeben ist (Ku.standNeu); ein neuer Kurs kommt als entwurf hinein.
 // Dazu Hinweise der Gegenlesung (Ku.regeln: Notation, Bedingungen, aus gegen s, Schlag- und Deckungssätze, gleiche Fragen); sie zählen nie als Fehler
 // und ändern den Stand im Index nicht.
 // Hinweis (Stimme, KU.6): Sätze aus texte(K), die voice.js mit den Clips von tools/stimme.mjs nicht zerlegen kann; nie ein Fehler.
@@ -20,6 +22,7 @@ const DATEN=new Set(['probe-merksprueche','probe-stufen']);
 const ids=()=>fs.readdirSync(D).filter(f=>/^(?:[enm]|probe)-[a-z0-9-]+\.json$/.test(f)&&!f.endsWith('.wert.json')).map(f=>f.slice(0,-5)).filter(id=>!DATEN.has(id)).sort();
 const buch=JSON.parse(fs.readFileSync(new URL('../book.json',import.meta.url),'utf8'));
 const liste=ziel=='alle'?ids():[ziel];
+if(flag('--index')&&ziel!='alle'){console.log('--index schreibt den ganzen Index: node tools/kurs-pruef.mjs alle --index');process.exit(1)}
 
 // Werte rechnen: nur Stellungen ohne Eintrag; Matt aus Sicht von Weiß ({matt:+n} Weiß setzt in n matt), sonst {cp, t}
 async function werte(id,K){const p=new URL(id+'.wert.json',D),W=fs.existsSync(p)?JSON.parse(fs.readFileSync(p,'utf8')):{v:1,k:{}},alle=Ku.stellungen(K),neu=alle.filter(f=>!W.k[Ku.epd(f)]);
@@ -35,6 +38,7 @@ const daten=K=>K?.probe?{sprueche:{...sp,...psp},stufen:{...st,k:{...st.k,...pst
 const alleK={};for(const id of ids()){try{alleK[id]=lies(id+'.json')}catch{}}
 const plan0=kann('plan/eroeffnungen.json'),linien=JSON.parse(fs.readFileSync(new URL('../linien.json',import.meta.url),'utf8')),plan=Ku.eroeffnungen(plan0,linien);
 const vorhanden=new Map((kann('plan/endspiele.json')||[]).filter(e=>e.vorhanden).map(e=>[e.id,e.vorhanden]));
+const frei=new Set((arg.find(a=>a.startsWith('--frei='))||'').slice(7).split(',').filter(Boolean));
 const geprueft=new Set((kann('index.json')||[]).filter(e=>e.stand=='geprueft').map(e=>e.id));
 const KS=Object.values(alleK).filter(K=>K?.id),Q=ziel=='alle'?Ku.quer(KS,{sprueche:{...sp,...psp}}):{},A=ziel=='alle'?Ku.anfaenge(KS,{sprueche:{...sp,...psp}}):{};
 
@@ -51,6 +55,6 @@ for(const id of liste){let K;try{K=lies(id+'.json')}catch(e){console.log(`${id}:
  for(const x of Ku.stimmLuecken(K,daten(K)))console.log(`  Hinweis (Stimme): voice.js kann ${x.length>70?'„'+x.slice(0,67)+'…“':'„'+x+'“'} nicht in Clips zerlegen (Zug am Satzanfang oder nach Doppelpunkt, kein „…“ mitten im Satz)`);
  for(const x of A[K.id]||[])console.log('  Info: '+x);
  for(const r of Ku.inKurse(K,alleK))if(!r.kurs&&plan.has(r.id))console.log(`  Info: in ${r.id} noch ohne Kurs (Verweis als Text)`);
- if(!K.probe)index.push(Ku.eintrag(K,F.length||H.length?'entwurf':'geprueft',daten(K).sprueche,vorhanden.get(id)))}
+ if(!K.probe)index.push(Ku.eintrag(K,Ku.standNeu(!F.length&&!H.length,geprueft.has(id)?'geprueft':null,frei.has(id)),daten(K).sprueche,vorhanden.get(id)))}
 if(flag('--index')){index.sort((a,b)=>a.art.localeCompare(b.art)||a.rang-b.rang);fs.writeFileSync(new URL('index.json',D),'[\n'+index.map(e=>JSON.stringify(e)).join(',\n')+'\n]\n');console.log('kurse/index.json:',index.length,'Kurse')}
 process.exit(schlecht?1:0);
