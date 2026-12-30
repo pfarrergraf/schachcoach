@@ -255,6 +255,5 @@ Stand 30.12.2026 (Konto c1).
 
 ## Nächster Schritt
 
-30.12.: Merkspruch für n-turm-abtausch-freibauer ('Erst den Turm sichern, dann deckt der König den Weg zur Dame.', nach dem Sachkern aus ke:
-Turm sichern statt voreilig vorrücken, der Tausch ist ein Weg, nicht der einzige) und Indexeintrag als Entwurf in b55d2ef7; Index neu erzeugt (30 Kurse,
-e-italienisch jetzt 149 Schritte). Spur-Gate grün (1988/1989, 1 Skip, check ok), ready. Offen: nichts in KU; neue Kurse auf main weiter mit Spruch und Index versorgen.
+30.12.: Index neu erzeugt nach ka-Abzweigung in e-italienisch (149 → 164 Schritte), sonst unverändert; alle Kurse haben Merkspruch und Indexeintrag.
+In 481fe00d, Spur-Gate grün (1995 Tests, 0 fail, 3 Skips; check ok), ready. Offen: nichts in KU; neue Kurse auf main weiter mit Spruch und Index versorgen.
