@@ -5,7 +5,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';import {ENDSPIELE} from '../endspiele.js';import {TB_ABLAGE} from '../tools/kurs-tb.mjs';
 import {uebungEnde} from '../kurse-lauf.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
+const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer','n-turm-spiess'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
 const P=id=>plan.find(e=>e.id==id),ohne=s=>s.replace(/[!?]+$/,'');
 const ablage=(id,dir='serie')=>{try{return JSON.parse(fs.readFileSync(path.join(TB_ABLAGE,dir,id+'.json'),'utf8'))}catch{return null}};
@@ -244,4 +244,24 @@ test('n-turm-hinter-freibauer: erst decken, König vor den Bauern, dann Zwischen
  v.move('Kxb8');assert.equal(v.board().flat().filter(p=>p?.type=='r'&&p.color=='b').length,0);
  assert.equal(v.board().flat().filter(p=>p?.type=='r'&&p.color=='w').length,1);
  assert.equal(k.ueben[0].ziel,'umwandlung');
+});
+
+// KE.6: Der König muss vor dem zweiten Ziel stehen; ein anderes Schach gewinnt keinen Turm.
+test('n-turm-spiess: Schach räumt die Linie, jede Königsantwort verliert den Turm',()=>{
+ const k=K['n-turm-spiess'],B=Ku.bilder(k),Q=B.filter(b=>b.frage).map(b=>b.frage);
+ assert.equal(Q.length,2);assert.equal(Q[0].m,'Rh1+');assert.equal(Q[1].m,'Rxh8');
+ const c=new Chess(k.fen);assert.equal(c.get('h5')?.type,'k');assert.equal(c.get('h8')?.type,'r');
+ assert.ok(!c.isAttacked('h8','b'),'Turm hinter dem König ist ungedeckt');
+ c.move(Q[0].m);assert.ok(c.inCheck());
+ for(const m of c.moves({verbose:true})){
+  assert.equal(m.piece,'k');assert.notEqual(m.to[0],'h');
+  const d=new Chess(c.fen());d.move(m.san);assert.ok(d.moves().includes('Rxh8'),m.san);
+  d.move('Rxh8');assert.equal(d.board().flat().filter(p=>p?.color=='b'&&p.type=='r').length,0);
+ }
+ const anders=new Chess(k.fen);anders.move('Re5+');assert.ok(anders.inCheck());anders.move('Kg4');
+ assert.ok(!anders.moves().some(s=>s.includes('xh8')),'Schach auf e5 legt keinen Turm frei');
+ const ende=new Chess(k.fen);for(const b of B.filter(b=>b.haupt&&b.zug))ende.move(b.zug.san);
+ assert.ok(ende.isCheckmate());assert.equal(ende.get('c7')?.type,'k');
+ for(const f of ['b6','b7','b8'])assert.ok(ende.isAttacked(f,'w'),f+' vom König gesperrt');
+ assert.equal(k.ueben[0].ziel,'matt');
 });

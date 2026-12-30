@@ -1,6 +1,6 @@
 {
   "lane": "ke",
-  "ready": "ab2da03d74ebab48455cbaffdf21565453fb0b33",
+  "ready": null,
   "done": false,
   "waits_on": [],
   "questions": [],
@@ -25,11 +25,12 @@
     "n-koenigsdurchbruch fertig (5d62267d, ke-weiter4): kurse/n-koenigsdurchbruch.json + .wert.json, Test in tests/kurse-serie-b.test.mjs (IDS + eigener Test). 6 Teile, 3 Fragen (König d4: d2 remis, d3 verliert; Eindringen c4/c5 nach Ke6; Köder: alle fünf Züge gewinnen, je eigener Grund nach DTM), Übung bis Umwandlung. Keine Shared Files, kein muster-Verweis (m-zugzwang fehlt), keine Szene. Integrator: Merkspruch nach Sachkern unter Sprüche in lanes/status/ke.md (1 Eintrag), dann kurse/index.json als Entwurf (node tools/kurs-pruef.mjs n-koenigsdurchbruch --index). Gate 1908/1908, 0 Skip, check grün.",
     "KU (wie Wunsch n-bauernrennen/n-fern): auch n-koenigsdurchbruch übt mit ziel umwandlung auf f8; f8=S oder f8=L würden als bestanden gelten, bis uebungEnde nur die Dame wertet.",
     "ke-philidor8 umgesetzt: n-philidor.json + .wert.json (3 Fragen, 31 Offline-Tablebase-Werte, Baum 32 Stellungen, Remis durch dreifache Wiederholung); genehmigter einzelner LISTE-Eintrag in serie-a entfernt, komplette Prüfung in serie-b. n-halten.kurzfassung auf [1,3,4]. Integrator: genau einen Merkspruch nach Sachkern unter Sprüche in lanes/status/ke.md schreiben und n-philidor in kurse/index.json als Entwurf ergänzen. Keine Shared Files geändert. Browser 8995 zweimal listen EPERM; eigene 15/15 ohne Skip, check grün; vollständiges Spur-Gate 171/187 Testdateien, 16 fremde Fehler (Sandbox bzw. KG-Zeitgrenzen), Einzelheiten im Status. Runner muss das volle Gate außerhalb der Sandbox fahren.",
-    "KE.6 n-turm-hinter-freibauer fertig: kurse/n-turm-hinter-freibauer.json + .wert.json; Tests in tests/kurse-serie-b.test.mjs. Sieben Teile, zwei Fragen, 59 Offline-Tablebase-Werte, Baum mit 293 Verteidigungsstellungen. Integrator: Merkspruch nach Sachkern unter Sprüche in lanes/status/ke.md schreiben und kurse/index.json als Entwurf ergänzen (je ein Eintrag). Kein muster-Verweis auf fehlendes m-freibauer. Browserdurchsicht 390×800 durch zweimaliges Socket-EPERM auf 8995 blockiert. Spur-Gate 173/187 Testdateien grün, 14 bestätigte Sandbox-/Unterprozessfehler in gegenüber main unveränderten Dateien; eigene 16/16 ohne Skip und check grün. Einzelheiten und Logs im Status. Bereit nach Sandbox-Ausnahme; Runner fährt volles Gate."
+    "KE.6 n-turm-hinter-freibauer fertig: kurse/n-turm-hinter-freibauer.json + .wert.json; Tests in tests/kurse-serie-b.test.mjs. Sieben Teile, zwei Fragen, 59 Offline-Tablebase-Werte, Baum mit 293 Verteidigungsstellungen. Integrator: Merkspruch nach Sachkern unter Sprüche in lanes/status/ke.md schreiben und kurse/index.json als Entwurf ergänzen (je ein Eintrag). Kein muster-Verweis auf fehlendes m-freibauer. Browserdurchsicht 390×800 durch zweimaliges Socket-EPERM auf 8995 blockiert. Spur-Gate 173/187 Testdateien grün, 14 bestätigte Sandbox-/Unterprozessfehler in gegenüber main unveränderten Dateien; eigene 16/16 ohne Skip und check grün. Einzelheiten und Logs im Status. Bereit nach Sandbox-Ausnahme; Runner fährt volles Gate.",
+    "KE.6 n-turm-spiess fertig: kurse/n-turm-spiess.json + .wert.json und tests/kurse-serie-b.test.mjs; acht Teile, zwei Fragen, 34 Offline-Tablebase-Werte, Baum 276 Stellungen. Integrator: genau einen Merkspruch nach Sachkern unter Sprüche in lanes/status/ke.md schreiben und kurse/index.json als Entwurf ergänzen (je ein Eintrag). Keine Shared Files geändert, kein Verweis auf fehlendes m-spiess. Eigene 17/17 ohne Skip, check grün; vollständiges Spur-Gate 172/187 Testdateien, 15 fremde rote Dateien gegenüber main unverändert: kg-warnung einzeln 5/5 grün, 14 bestätigte Sandbox-/Unterprozessfehler. Browser 8995 zweimal Socket-EPERM. Details und Logs im Status; bereit nach Sandbox-/Fremdbefund-Regel."
   ],
-  "next": "n-turm-spiess (KE.6, nächster Kurs) offline aus kurse/plan/endspiele.json und Ablage tb/serie/n-turm-spiess.json bauen. Zuerst Absicht und Hoffnung im Status notieren; n-turm-hinter-freibauer ist zur Lesung übergeben. n-springergabel-turm NICHT beginnen; Live verboten.",
+  "next": "n-gedeckter-freibauer (KE.6, nächster Kurs) offline aus kurse/plan/endspiele.json und Ablage tb/serie/n-gedeckter-freibauer.json bauen. Zuerst Absicht und Hoffnung im Status notieren; n-turm-spiess ist zur Lesung übergeben. n-springergabel-turm NICHT beginnen; Live verboten.",
   "round": {
-    "turns": 32,
+    "turns": 33,
     "minutes": 15,
     "account": "x1"
   }

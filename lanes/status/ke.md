@@ -186,6 +186,8 @@ nicht rebasen, jetzt auf 8e045d47).
 
 ## Sprüche
 
+- n-turm-spiess, Sachkern für den Integrator: Steht der König vor seinem ungedeckten Turm auf derselben Linie, vertreibt ein Turmschach den König und legt das zweite Ziel frei. Ein Schach auf einer anderen Linie genügt nicht. Bitte genau einen kurzen Spruch schreiben.
+
 - n-turm-hinter-freibauer, Sachkern für den Integrator: Der Turm deckt den Freibauern von hinten; vor dem Schritt auf die siebte Reihe muss hier der eigene König heran. Deckt er den Bauern, kann der Turm die Linie wechseln. Bitte genau einen kurzen Spruch schreiben.
 
 - n-philidor, Sachkern für den Integrator: Erst sperrt der Turm die sechste Reihe; nach dem
@@ -272,7 +274,7 @@ der Remisstellung.
 
 ## Nächster Schritt
 
-n-turm-hinter-freibauer fertig; Integrator liest den Kurs, schreibt den Merkspruch und ergänzt den Index als Entwurf. Nächste Scheibe: n-turm-spiess offline aus kurse/plan/endspiele.json und Ablage tb/serie/n-turm-spiess.json. Zuerst Absicht des Schülers und Hoffnung des Gegners im Status notieren. n-springergabel-turm NICHT beginnen; keine Live-Aufrufe.
+n-turm-spiess zur Lesung übergeben; Integrator schreibt den Merkspruch und ergänzt den Index als Entwurf. Nächste Scheibe: n-gedeckter-freibauer offline aus kurse/plan/endspiele.json und Ablage tb/serie/n-gedeckter-freibauer.json. Zuerst Absicht des Schülers und Hoffnung des Gegners im Status notieren. n-springergabel-turm NICHT beginnen; keine Live-Aufrufe.
 
 ## Runde 30 · n-koenigsdurchbruch (ke-weiter4, 30.12.)
 
@@ -486,3 +488,46 @@ Spur-Gate dieser Runde (exakte Befehle im Worktree, STOCKFISH auf die freigegebe
   /tmp/ke-hinter-<Testdatei>.log. Keine fremden Dateien geändert.
 - Bereitmeldung nach der ausdrücklichen Sandbox-Ausnahme. Runner führt das volle Gate
   vor dem Merge außerhalb der Sandbox aus; Browserabnahme bei 390×800 bleibt offen.
+
+## Laufende Scheibe: n-turm-spiess
+
+Absicht des Schülers: Auf einer Linie König und ungedeckten Turm erkennen; mit Schach zuerst den König vertreiben, dann den Turm schlagen. Hoffnung des Gegners: Weitere Schachs statt des sofortigen Turmgewinns; beim verlockenden Schach auf e5 bleibt sein Turm verschont. Die Startstellung zeigt genau diese Anordnung auf der h-Linie. Nur vorhandene Offline-Belege, keine Live-Aufrufe.
+
+## Runde 33 · n-turm-spiess (KE.6, Konto x1, 30.12.)
+
+Ein Kurs aus der vorhandenen KN.6-Liste und Offline-Ablage: acht Teile, zwei Kartenfragen,
+33 Halbzüge bis zum Matt, 34 Tablebase-Werte und Übungsbaum mit 276 Verteidigungsstellungen.
+Nur Turm h1 gewinnt in der Startstellung; nach König g4 gewinnt nur das sofortige Schlagen
+auf h8. Der verlockende Fehlzug Turm e5 mit Schach steht samt vollständiger KN.6-Widerlegung
+in der ersten Frage. Der Mattweg zeigt anschließend Königshilfe, Absperren und Randmatt.
+Kurzfassung [1,2,7]. Keine unbelegte Geschichte, kein Verweis auf den fehlenden Musterkurs
+m-spiess. Keine Shared Files geändert; KE.6 bleibt offen, TASKS.md unverändert.
+
+Gezielte Tests: node tests/kurse-serie-b.test.mjs 17/17 grün, keine Skips.
+Zusätzlicher Bretttest: König vor ungedecktem Turm; jede legale Antwort auf das Spießschach
+räumt die h-Linie und erlaubt den Turmgewinn; das andere Schach auf e5 tut dies nicht;
+die Felder b6, b7 und b8 sind beim Randmatt tatsächlich angegriffen.
+node tools/kurs-pruef.mjs n-turm-spiess gut (17 Schritte, zwei Fragen), nur Merkspruch fehlt.
+git diff --check grün. Browserdurchsicht durch zweimaliges Socket-EPERM auf 8995 blockiert.
+Keine neuen Abhängigkeiten, keine GPU, keine Live-Aufrufe.
+
+Spur-Gate (exakte Befehle im Worktree; STOCKFISH auf freigegebene lokale Engine):
+
+- node --test tests/*.test.mjs: 172/187 Testdateien grün, 15 rot, keine Skips,
+  177,9 Sekunden. Eigene Serie B grün. Log /tmp/ke-spiess-gate-tests.log.
+- node tools/check.mjs: grün, 144 Lektionen, drei vorhandene Hinweise.
+  Log /tmp/ke-spiess-gate-check.log.
+- Alle 15 roten Dateien sind gegenüber main unverändert (Diff leer). Jede separat geprüft:
+  kg-warnung einzeln 5/5 grün (bekannte fremde Zeitgrenze unter Last); die übrigen 14
+  durch Sandbox blockiert: be-messung schreibgeschützter uv-Zwischenspeicher;
+  kurs-film-bild, kurs-film, kurs-seite-browser listen EPERM; kurs-film-kern/-meta
+  spawnSync git/ffmpeg EPERM; kurse-london, kurse-nachtrag, kurse-pilot-muster,
+  kurse-serie-e-italienisch, kurse-serie-m und syntax spawnSync node EPERM.
+  profil und varianten erwarten Unterprozess-Fehlermeldungen, erhalten leere Ausgabe;
+  separate spawnSync-Node-Probe bestätigt error EPERM. Einzelprotokolle
+  /tmp/ke-spiess-<Testdatei>.log.
+- Bereitmeldung nach Sandbox-/Fremdbefund-Regel. Runner fährt volles Gate außerhalb
+  der Sandbox; Browserabnahme bleibt offen.
+
+Integrator: genau einen Merkspruch nach Sachkern unter „Sprüche“ schreiben, danach
+kurse/index.json als Entwurf ergänzen (je ein Eintrag). Muster erst verknüpfen, wenn vorhanden.
