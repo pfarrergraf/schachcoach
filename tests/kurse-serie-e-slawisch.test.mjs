@@ -9,9 +9,9 @@ const plan=lies('kurse/plan/eroeffnungen.json').kurse.find(k=>k.id=='e-slawisch'
 const P=Ku.bilder(K),fragen=P.filter(b=>b.frage),haupt=P.filter(b=>b.haupt),T=Ku.texte(K,{sprueche:{}});
 const nach=(fen,z)=>{const c=new Chess(fen);for(const m of z.split(' '))c.move(m);return c};
 
-// R3: Teile 1 bis 7 (bis zum Springer nach b6) und die Falle, die Schwarz stellt; der Hauptfilm endet nach dem Springer nach b6.
+// R4: Hauptweg ganz (Teile 1 bis 11) mit der Falle, die Schwarz stellt; es fehlen Vertiefungen, Falle meiden, Tafeln, Abzweigungen, Übungen.
 // Die Falle auf c4 bleibt ohne haeufig: ab dem Bauern nach b5 gibt es keine Stellung mehr in human.json (wiring).
-const UNFERTIG={fehler:['Hauptfilm endet vor Zug 30 ohne Matt (Zug 13)'],
+const UNFERTIG={fehler:[],
  hinweise:['Merkspruch e-slawisch fehlt in kurse/merksprueche.json','keine Falle, in die die Seite des Kurses tappen kann',
   'kein Verweis auf ein Muster','kein Statistik-Schritt {stat}','keine belegte Partie in quellen','Falle „Der Läufer schlägt auf c4“ ohne haeufig']};
 
@@ -112,5 +112,35 @@ test('e-slawisch: Fragen von b5 bis zum Springer nach d5, Fehlzüge mit Werten, 
  const n=nach(nd5.fen,'Nd5');assert.ok(n.attackers('d5','b').includes('e6'));
  // nach dem Springer auf b5 hängt c4 (Läufer und Dame), der Springer nach b6 deckt; Ende ausgeglichen mit gleich vielen Bauern
  const sb=nach(nd5.fen,'Nd5 Nxb5');assert.deepEqual(sb.attackers('c4','w').sort(),['c2','e2']);assert.ok(!sb.isAttacked('c4','b'));
- const ende=haupt.at(-1),brett=ende.fen.split(' ')[0],z=ch=>[...brett].filter(x=>x==ch).length;
+ const ende=haupt.find(b=>b.zug?.san=='N7b6'),brett=ende.fen.split(' ')[0],z=ch=>[...brett].filter(x=>x==ch).length;
  assert.equal(ende.zug.san,'N7b6');assert.equal(z('P'),z('p'));assert.ok(Math.abs(W.k[Ku.epd(ende.fen)].cp)<60);assert.ok(new Chess(ende.fen).isAttacked('c4','b'))});
+
+// R4: der Bauer nach c3 (sonst fällt ein Springer), Springer nach f6 gegen das Matt auf h7, h6 vor dem Schlagen auf d7 (der Turm f8 hängt am Läufer a3);
+// Ende mit einem Bauern weniger, aber ausgeglichen, und der Hauptfilm erreicht Zug 30
+test('e-slawisch: Fragen von c3 bis h6, Matt auf h7 widerlegt, Ende mit offener Bilanz',()=>{
+ const q=m=>fragen.findLast(b=>b.haupt&&b.frage.m==m),v=(b,z)=>W.k[Ku.epd(nach(b.fen,z).fen())];
+ assert.deepEqual(fragen.filter(b=>b.haupt).slice(7).map(b=>b.frage.m),['c3','Nf6','h6']);
+ const c3=q('c3'),n=nach(c3.fen,'c3');for(const f of['b4','d5'])assert.ok(n.attackers('c3','b').includes(f),'deckt c3: '+f);
+ // nach der Rochade fällt c4 (der Läufer e2 deckt das Feld), Weiß hat einen Bauern mehr und steht klar besser
+ assert.ok(v(c3,'O-O').cp>=300,'Rochade');const ro=nach(c3.fen,'O-O bxc4');assert.ok(ro.attackers('c4','w').includes('e2')&&ro.attackers('d5','w').includes('c4'));
+ const roz=nach(c3.fen,'O-O '+c3.frage.w['O-O'][1]).fen().split(' ')[0],rz=ch=>[...roz].filter(x=>x==ch).length;assert.equal(rz('P')-rz('p'),1);for(const[a,b]of[['N','n'],['B','b'],['R','r']])assert.equal(rz(a),rz(b));
+ const nf6=q('Nf6'),h7=new Chess(nf6.fen);assert.deepEqual(h7.attackers('h7','w').sort(),['c2','g5']);
+ assert.deepEqual(Object.keys(nf6.frage.w).sort(),['Qxd6','Qxg5','g6','h6']);
+ for(const s of['Qxd6','h6'])assert.ok(nach(nf6.fen,s+' '+nf6.frage.w[s][1]).isCheckmate(),s+' erlaubt Matt');
+ assert.ok(v(nf6,'Qxg5').cp>=500);assert.ok(nach(nf6.fen,'g6 Ne4').attackers('f6','w').includes('e4'));// g6 hält h7, ist aber schlechter (Tiefe 24: +0,71 gegen +0,17; wert.json mit 3 s nur knapp), kein Materialverlust
+ const g6=v(nf6,'g6').cp-v(nf6,'Nf6').cp;assert.ok(g6>0&&g6<100,'g6 etwas schlechter');
+ assert.ok(nach(nf6.fen,'Nf6').attackers('h7','b').includes('f6'));
+ const h6=q('h6'),d7=new Chess(h6.fen);assert.ok(d7.attackers('f8','w').includes('a3'),'Läufer greift f8 an');
+ assert.deepEqual(Object.keys(h6.frage.w).sort(),['Nbxd7','Qxd7']);for(const s of['Nbxd7','Qxd7'])assert.ok(v(h6,s).cp>=120,s);
+ assert.ok(nach(h6.fen,'h6').attackers('g5','b').includes('h6'));
+ // nimmt Weiß den Turm, schlägt Schwarz den Springer und holt d7: Turm für Springer und Bauer (Tiefe 24 nach Bc5 Nbd5 Bc4 Qxd7: 0,00)
+ const tz=nach(h6.fen,'h6 Bxf8 hxg5 Bc5 Nbd5 Bc4 Qxd7').fen().split(' ')[0],t=(ch,f=tz)=>[...f].filter(x=>x==ch).length-[...h6.fen.split(' ')[0]].filter(x=>x==ch).length;
+ assert.deepEqual(['r','N','P','p','n','R'].map(ch=>t(ch)),[-1,-1,-1,0,0,0],'Turm gegen Springer und den Bauern d7');
+ // nach dem Bauern d7: Weiß einen Bauern mehr, Figuren gleich, Stockfish ausgeglichen; der Film endet nach Zug 30
+ const film=haupt.filter(b=>b.zug),d7f=film.find(b=>b.zug.san=='Qxd7'),zahl=(fen,ch)=>[...fen.split(' ')[0]].filter(x=>x==ch).length;
+ assert.equal(zahl(d7f.fen,'P')-zahl(d7f.fen,'p'),1);for(const[a,b]of[['Q','q'],['R','r'],['B','b'],['N','n']])assert.equal(zahl(d7f.fen,a),zahl(d7f.fen,b));
+ assert.ok(Math.abs(W.k[Ku.epd(d7f.fen)].cp)<60);assert.equal(film.length,plan.hauptfolge.z.split(' ').length);
+ const ende=film.at(-1);assert.equal(ende.zug.san,'Rd8');assert.ok(Math.abs(W.k[Ku.epd(ende.fen)].cp)<60);
+ const e=new Chess(ende.fen);assert.ok(e.attackers('f5','b').includes('d6')&&!e.isAttacked('f5','w'),'Springer nach f5');
+ const f5=new Chess(ende.fen.replace(' w ',' b '));f5.move('Nf5');assert.deepEqual(f5.attackers('d4','b').sort(),['d8','f5']);
+ const letzt=K.teile.at(-1);assert.equal(letzt.k,'Was du mitnimmst');assert.ok(letzt.z.every(z=>typeof z=='string'))});
