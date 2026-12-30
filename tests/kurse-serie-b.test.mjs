@@ -275,6 +275,8 @@ test('n-turm-spiess: Schach räumt die Linie, jede Königsantwort verliert den T
  }
  const anders=new Chess(k.fen);anders.move('Re5+');assert.ok(anders.inCheck());anders.move('Kg4');
  assert.ok(!anders.moves().some(s=>s.includes('xh8')),'Schach auf e5 legt keinen Turm frei');
+ // ke-les-n-turm-spiess: Vor der ersten Frage verrät kein Pfeil das Lösungsfeld h1.
+ for(const b of B.slice(0,B.findIndex(b=>b.frage)))assert.ok(!(b.a||[]).some(p=>p[0]=='h1'||p[1]=='h1'),'Pfeil vor der Frage zeigt h1');
  const ende=new Chess(k.fen);for(const b of B.filter(b=>b.haupt&&b.zug))ende.move(b.zug.san);
  assert.ok(ende.isCheckmate());assert.equal(ende.get('c7')?.type,'k');
  for(const f of ['b6','b7','b8'])assert.ok(ende.isAttacked(f,'w'),f+' vom König gesperrt');
@@ -345,6 +347,16 @@ test('n-turm-bauer: Reihensperre, Königshilfe und sicherer Bauerngewinn',()=>{
  assert.ok(partie.isCheckmate());assert.equal(partie.get('a1')?.type,'r');
  for(const f of ['b2','b3','b4'])assert.ok(partie.isAttacked(f,'w'),f+': Fluchtfeld gesperrt');
  assert.equal(k.ueben[0].ziel,'matt');
+});
+
+// ke-les-n-turm-bauer: Tg5 und Th5 halten die fünfte Reihe und geben trotzdem den Gewinn her.
+// Der sonst-Text nennt deshalb keine Regel über die Sperre, nur die nötige Königshilfe.
+test('n-turm-bauer: nach Kb6 gewinnt nur der Königszug, auch Turmzüge auf der fünften Reihe nicht',{skip:ohneTB},()=>{
+ const Q=Ku.bilder(K['n-turm-bauer']).filter(b=>b.frage).map(b=>b.frage)[1],t=TB['n-turm-bauer'];
+ for(const s of new Chess(Q.fen).moves()){const c=new Chess(Q.fen);c.move(s);const v=t.T[Ku.epd(c.fen())];
+  assert.ok(v,s+': Ablage');assert.equal(weiss(c.fen(),v)=='win',[Q.m,...Object.keys(Q.ok)].includes(s),s)}
+ for(const s of ['Rg5','Rh5']){const c=new Chess(Q.fen);c.move(s);assert.ok(['c5','d5','e5','f5'].every(f=>c.isAttacked(f,'w')),s+' sperrt weiter')}
+ assert.doesNotMatch(Q.sonst,/Sperre|neben den/);assert.match(Q.sonst,/König/);
 });
 
 
