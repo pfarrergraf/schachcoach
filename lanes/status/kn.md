@@ -1,20 +1,39 @@
-# Runde 2026-12-30T15:00Z · c1 (claude): KN.6 Rang 44 vollständig
+# Runde 2026-12-30 · x2 (codex): Merge-Gate 19fef3c385 repariert
 
-Genau eine Scheibe abgeschlossen: n-damentausch-freibauer (Rang 44, Gewinn).
-Weiß steht zu Beginn im Schach (Qd8 gegen Kf6); nur Qxd8+ gewinnt.
-Folge Qxd8+ Kxd8 Kf7 Kc7 e7 Kb6 e8=Q, dann 14 Halbzüge bis Qa8#.
-Fehlzüge: e7 (Sperre, loss nach Qxd1) und nach dem Tausch e7+ (draw,
-Ke8 Ke5 Kxe7). 202 Belege unter
-~/.local/share/schachcoach/kurse/tb/serie/n-damentausch-freibauer.a54a6181.json.
-Zwei Offline-Läufe bytegleich, 0 Netzabfragen; nur der Rang-44-Abschnitt
-in kurse/plan/endspiele.json geändert. Plan-Datei 209514 Bytes.
+Eine Scheibe: Die fünf roten Tests des Merge-Gates stammen aus der nur halb
+übernommenen Umstellung von n-turm-abtausch-freibauer. Der KN-Plan und die
+zugehörige Ablage enthalten die neue b-Bauern-Stellung, während KE-Kurs,
+Wertdatei und Paket-B-Tests noch die alte e-Bauern-Stellung verlangen.
+
+Die fünf KN-Dateien sind deshalb auf den kompatiblen main-Stand zurückgestellt.
+Die vollständige neue Umsetzung bleibt in handoff/lanes/kn-abtausch.patch
+verlustfrei erhalten (einschließlich Werkzeug, Plandaten, Dokumentation und
+Regressionstests). git apply --check ist grün. Den Patch ausschließlich zusammen
+mit dem KE-Umbau übernehmen. Externe Belege wurden weder gelesen noch geändert;
+die vorhandenen Ablagen für beide Fassungen bleiben erhalten. Keine fremden
+Kursdateien, Shared Files oder Tests geändert; keine Prüfung abgeschwächt.
 
 ## Prüfung
 
-- node --test tests/*.test.mjs: 2036/2036 bestanden, 0 Skips, 0 Fehler.
-- node tools/check.mjs: grün, 144 Lektionen, 3 vorhandene Hinweise.
-- Logs: /tmp/kn-44-own.log, /tmp/kn-44-gate-tests.log, /tmp/kn-44-gate-check.log.
+- node --test tests/*.test.mjs: durchgelaufen, 177/194 Testdateien grün;
+  17 Fehler ausschließlich in gegenüber main unveränderten fremden Tests.
+  Direkte Wiederholung bestätigt listen/spawnSync EPERM, bei be-messung den
+  schreibgeschützten UV-Cache. profil/varianten scheitern an leerem stderr der
+  gesperrten spawnSync-Aufrufe; minimale Probe bestätigt error=EPERM.
+- node tools/check.mjs: grün, 144 Lektionen, drei vorhandene Hinweise.
+- Betroffene Regression: node --test mit beiden kurs-plan-n-Testdateien und
+  kurse-serie-b: 3/3 Dateien grün. Direkt: Paket B 22/22, KN-Plan 13/13,
+  KN-Tablebase 107 bestanden und 6 fehlende externe Ablagen übersprungen.
+- git diff --check und git apply --check handoff/lanes/kn-abtausch.patch grün.
+- Logs: /tmp/kn-unit-repair.log, /tmp/kn-check-exact-repair.log,
+  /tmp/kn-regression-repair.log, /tmp/kn-sandbox-diagnosis.log;
+  Einzelbelege /tmp/kn-diag-*.log. Keine neuen Abhängigkeiten.
+
+Bereitmeldung gemäß Sandbox-Ausnahme: commit.json enthält ready:true;
+der Runner trägt erst die tatsächlich erzeugte Commit-SHA ins Beiblatt ein.
 
 ## Nächster Schritt
 
-KN.6 Rang 45 (n-springer-bauer-gabel, Remis) als nächste einzelne Scheibe offline erzeugen (SERIE, SERIENPLAN, ggf. SERIENFEHLER bzw. Remis-Konfiguration in tools/kurs-tb.mjs; Lauf `node tools/kurs-tb.mjs --serie --offline --cache /home/benjamin_graf/.local/share/schachcoach/kurse/tb/roh` zweimal, bytegleich; nur der neue Abschnitt in endspiele.json darf sich ändern; Test in tests/kurs-plan-n-tb.test.mjs). Danach 46, 47, 48. Fehlende FENs an /tmp/kn-fehlt-2.txt anhängen und sofort den nächsten belegten Rang nehmen. Zurückgestellt: Rang 30/31, 33/34, 37, 39 (FENs in /tmp/kn-fehlt-2.txt), Rang 25 (Größenentscheidung), Paket 5.
+KN.6 Rang 47 n-dame-bauer, danach Rang 48 n-laeufer-diagonale wie im Beiblatt.
+Turmtausch-Patch erst gemeinsam mit KE-Kurs, Wertdatei und Paket-B-Tests
+übernehmen; allein angewandt erzeugt er wieder die fünf Merge-Gate-Fehler.
