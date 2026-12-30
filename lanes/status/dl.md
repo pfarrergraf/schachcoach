@@ -43,7 +43,10 @@ Danach DL.3 („Coach fragen“ als Knopf in der neuen Leiste neben Ton und Temp
   Worktree: mit echter Aufnahme dauert „Später weiter“ etwa 2,9 s, die Probe wartet 2,5 s. Nicht von DL.2; alle anderen Punkte grün.
 - **Kurse:** `tests/kurse-sicht.mjs` scheitert auf dem alten Stand schon bei 390×800 (zwei Knöpfe „Weiter“: ▶︎ der alten Kopfleiste und
   der des Kursfilms). Mit DL.2 laufen 390 und 412 durch (51 Prüfungen); bei 1280×800 steht der Film nach 3,2 s schon bei der Übung
-  (kein Knopf „Pause“). Ergebnis der Wiederholung siehe Beiblatt.
+  (kein Knopf „Pause“); in der Wiederholung lief 1280×800 durch (Zeitfrage). Wiederholt rot: `probe-e-412x790-*-tafel` – der
+  Kursfilm trägt vier eigene Knöpfe (Zurück, Pause, Vor, Selbst spielen, ohne Hauptknopf), die nicht neben Ton/Tempo/Mehr passen; sie
+  stehen als Reihe darüber, der Verlauf verliert dort etwa 54 px und die Tafel ist nicht mehr ganz im Bild (390×800 grün). Zurück, Pause
+  und Vor doppeln die Leiste (Mehr, Hauptknopf; der Film meldet seine Pause schon über `zgPlayer`) – Vorschlag unter `wiring`.
 - Gate: `node --test tests/*.test.mjs` 1954/1954, `node tools/check.mjs` in Ordnung.
 
 ## Stand 30.12. (DL.1 fertig)
