@@ -200,6 +200,29 @@ test('KN.6 Turmmotive: Abschneiden, Bauernschach beantworten und Spieß gewinnen
  assert.deepEqual(spiess.fehler.map(f=>[f.vor,f.m,f.tb]),[[[],'Re5+','draw']]);
 });
 
+test('KN.6 gedeckter Freibauer, Läuferspieß und Turm gegen Bauer',()=>{
+ const gedeckt=liste.find(e=>e.id==='n-gedeckter-freibauer');
+ assert.equal(gedeckt.fen,'8/8/3k4/3Pp3/4P2p/3K4/8/8 w - - 0 1');
+ const g=new Chess(gedeckt.fen);assert.ok(!g.isCheck());assert.ok(g.isAttacked('d5','w'),'e4 deckt den Freibauern');
+ const h=gedeckt.folge.indexOf('Kxh2');assert.ok(h>0,'der König holt den h-Bauern');
+ assert.deepEqual(gedeckt.folge.slice(0,3),['Ke3','Ke7','Kf3']);
+ for(const san of gedeckt.folge.slice(0,h+1))g.move(san);
+ assert.equal(g.get('d5')?.type,'p','der gedeckte Bauer steht noch');
+ assert.deepEqual(gedeckt.fehler.map(f=>[f.vor,f.m,f.tb]),[[[],'Kc4','loss']]);
+ const laeufer=liste.find(e=>e.id==='n-laeuferspiess-turm');
+ assert.equal(laeufer.folge[0],'Bb2+');assert.equal(laeufer.folge[2],'Bxh8');
+ const l=new Chess(laeufer.fen);for(const san of laeufer.folge.slice(0,3))l.move(san);
+ assert.equal(l.board().flat().filter(x=>x?.color==='b'&&x.type==='r').length,0);
+ // Die Umwandlung ist selbst Matt: kein leerer bisMatt-Rest.
+ assert.equal(laeufer.ende,'matt');assert.equal(laeufer.bisMatt,undefined);assert.match(laeufer.folge.at(-1),/=Q#$/);
+ assert.deepEqual(laeufer.fehler.map(f=>[f.vor,f.m,f.tb]),[[[],'Kf4','draw']]);
+ const tb=liste.find(e=>e.id==='n-turm-bauer');
+ assert.equal(tb.folge[0],'Rf5');
+ const t=new Chess(tb.fen);t.move('Rf5');
+ for(const f of ['b5','c5','d5','e5'])assert.ok(t.isAttacked(f,'w'),'der Turm sperrt die fünfte Reihe: '+f);
+ assert.deepEqual(tb.fehler.map(f=>[f.vor,f.m,f.tb]),[[[],'Rb1','draw']]);
+});
+
 test('KN.6 Remis-Kurse: Lehrbuchversuche des Angreifers enden in Wiederholung oder Patt',()=>{
  const soll={
   'n-philidor':['Ra6 e6 Ra1 Kd6 Rd1+ Ke5 Re1+','tablebase',['Rh3','Ra8','Kf8']],
