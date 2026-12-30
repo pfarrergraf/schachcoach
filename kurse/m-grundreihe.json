@@ -1,0 +1,354 @@
+{
+ "v": 1,
+ "id": "m-grundreihe",
+ "art": "muster",
+ "rang": 2,
+ "stufe": 1400,
+ "titel": "Die Grundreihe",
+ "kurz": "Der König hinter seinen Bauern: wann der Einbruch matt setzt und wann ein Luftloch rettet",
+ "seite": "w",
+ "gruppe": "Mattnetz",
+ "merksatz": "m-grundreihe",
+ "quellen": [
+  {
+   "k": "sf",
+   "art": "engine",
+   "text": "Stockfish (Entwicklungsstand Dezember 2026): Rechnungen der Musterliste (Tiefe 26) und Werte in m-grundreihe.wert.json; Nachprüfung der Verteidigung vor dem Springerzug nach f6 und des Luftlochs mit Tiefe 20"
+  }
+ ],
+ "zeichen": [
+  "Der König steht hinter seinen eigenen Bauern und kann nicht nach vorn.",
+  "Die Grundreihe deckt nur eine Figur oder gar keine.",
+  "Dein Turm oder deine Dame erreicht die letzte Reihe."
+ ],
+ "bedingungen": [
+  {
+   "k": "luft",
+   "text": "Der König hat kein Fluchtfeld: Seine eigenen Bauern versperren es, oder deine Figuren beherrschen es.",
+   "f": "g2 h2"
+  },
+  {
+   "k": "zugang",
+   "text": "Der Gegner kann den Einbruch nicht widerlegen: Du greifst das Einbruchsfeld öfter an, als er es deckt, und Dazwischenstellen kostet ihn nur mehr.",
+   "f": "a8 c8"
+  }
+ ],
+ "in": [
+  "e-caro-vorstoss",
+  "e-slawisch",
+  "e-beschleunigter-drache"
+ ],
+ "geht": [
+  {
+   "fen": "r2r2k1/pp3ppp/3R4/3QPb2/8/5N2/Pq2BPPP/5RK1 w - - 3 19",
+   "s": "e4 c6 d4 d5 e5 Bf5 Be3 e6 Nd2 Ne7 Ngf3 Nd7 Be2 c5 O-O Nc6 c4 Be7 cxd5 exd5 dxc5 Bxc5 Bxc5 Nxc5 Nb3 Qb6 Nxc5 Qxc5 Rc1 Qb6 Qxd5 Qxb2 Rxc6 O-O Rd6 Rfd8",
+   "aus": "e-caro-vorstoss",
+   "m": "Rxd8+",
+   "folge": [
+    "Rxd8",
+    "Qxd8#"
+   ],
+   "warum": "Der König kommt an seinen eigenen Bauern nicht vorbei. Dein Turm schlägt auf d8 mit Schach, und nach dem Zurückschlagen setzt die Dame matt."
+  },
+  {
+   "fen": "2r3k1/1p3ppp/pq2pn2/8/3PnB2/1B2P3/PQ3PPP/2R3K1 w - - 5 21",
+   "s": "d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6 Nf3 e6 Bf4 Bb4 Rc1 O-O e3 Bxc3+ bxc3 Bd7 Ne5 a6 Be2 Bb5 c4 dxc4 Nxc4 Nbd7 O-O Rc8 Qd2 Ne4 Qb2 Bxc4 Rxc4 Rxc4 Bxc4 Qb6 Bb3 Rc8 Rc1 Ndf6",
+   "aus": "e-slawisch",
+   "m": "Rxc8+",
+   "folge": [
+    "Qd8",
+    "Rxd8+",
+    "Ne8",
+    "Rxe8#"
+   ],
+   "warum": "Der Turm auf c8 hat keinen Beschützer, und der König hat kein Fluchtfeld. Dame und Springer können sich nur dazwischenstellen und gehen dabei verloren."
+  },
+  {
+   "fen": "5rk1/pR3p1p/5Qp1/6q1/8/2r5/P1P2PPP/2R3K1 b - - 4 21",
+   "s": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nxc6 bxc6 Qd4 Nf6 e5 Nd5 Nc3 Bg7 Nxd5 cxd5 Qxd5 Rb8 Bc4 O-O O-O d6 exd6 Be6 dxe7 Qxe7 Qd3 Bxb2 Rb1 Bxc4 Qxc4 Rbc8 Qa6 Bxc1 Rfxc1 Rc3 Rb7 Qg5 Qf6",
+   "aus": "e-beschleunigter-drache",
+   "m": "Qxc1#",
+   "folge": [],
+   "warum": "Der weiße Turm auf c1 hat keinen Beschützer, und der weiße König hat hinter seinen Bauern kein Fluchtfeld. Die Dame schlägt mit Matt."
+  },
+  {
+   "fen": "3r4/5pk1/1Q4p1/7p/PR5P/3q1PP1/2r5/1R4K1 b - - 0 29",
+   "s": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nxc6 bxc6 Qd4 Nf6 e5 Nd5 Nc3 Bg7 Nxd5 cxd5 Qxd5 Rb8 Bc4 O-O O-O d6 exd6 Be6 dxe7 Qxe7 Qd3 Bxb2 Rb1 Bxc4 Qxc4 Rbc8 Qa6 Bxc1 Rfxc1 Rc3 Rb7 Qg5 Rd1 h5 Qxa7 Qg4 Rdb1 Qf4 g3 Qe4 h4 Rxc2 a4 Kg7 R7b4 Qd3 Qb6 Rd8 f3",
+   "aus": "e-beschleunigter-drache",
+   "m": "Qd1+",
+   "folge": [
+    "Rxd1",
+    "Rxd1#"
+   ],
+   "warum": "Vor dem weißen König sind f2, g2 und h2 frei, doch der Turm auf c2 beherrscht die ganze zweite Reihe. Die Dame opfert sich auf d1, nach dem Zurückschlagen ist der König matt."
+  }
+ ],
+ "gehtNicht": [
+  {
+   "fen": "q1r3k1/1p3ppp/p3pn2/8/3PnB2/1B2P3/PQ3PPP/2R3K1 w - - 5 21",
+   "s": "d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6 Nf3 e6 Bf4 Bb4 Rc1 O-O e3 Bxc3+ bxc3 Bd7 Ne5 a6 Be2 Bb5 c4 dxc4 Nxc4 Nbd7 O-O Rc8 Qd2 Ne4 Qb2 Bxc4 Rxc4 Rxc4 Bxc4 Qa8 Bb3 Rc8 Rc1 Ndf6",
+   "aus": "e-slawisch",
+   "m": "Rxc8+",
+   "folge": [
+    "Qxc8"
+   ],
+   "warum": "Die Dame auf a8 deckt den Turm auf c8. Nach dem Schlag nimmt sie zurück, und Weiß hat nur die Türme getauscht. Besser greift der Bauer von f3 aus den Springer e4 an.",
+   "fehlt": "zugang",
+   "besser": "f3"
+  },
+  {
+   "fen": "3r4/5pk1/1Q4p1/7p/PR5P/3q1P2/2r3P1/1R4K1 b - - 0 29",
+   "s": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nxc6 bxc6 Qd4 Nf6 e5 Nd5 Nc3 Bg7 Nxd5 cxd5 Qxd5 Rb8 Bc4 O-O O-O d6 exd6 Be6 dxe7 Qxe7 Qd3 Bxb2 Rb1 Bxc4 Qxc4 Rbc8 Qa6 Bxc1 Rfxc1 Rc3 Rb7 Qg5 Rd1 h5 Qxa7 Qg4 Rdb1 Qf4 h3 Qe4 h4 Rxc2 a4 Kg7 R7b4 Qd3 Qb6 Rd8 f3",
+   "aus": "e-beschleunigter-drache",
+   "m": "Qd1+",
+   "folge": [
+    "Rxd1",
+    "Rxd1+",
+    "Kh2"
+   ],
+   "warum": "Der weiße Bauer steht noch auf g2 und versperrt dem Turm c2 den Weg nach h2. Nach dem Damenopfer flieht der König dorthin, und Schwarz hat die Dame für einen Turm gegeben.",
+   "fehlt": "luft",
+   "besser": "Qd2"
+  }
+ ],
+ "teile": [
+  {
+   "k": "Kein Fluchtfeld",
+   "fen": "r2r2k1/pp3ppp/3R4/3QPb2/8/5N2/Pq2BPPP/5RK1 w - - 3 19",
+   "z": [
+    "Hinter seinen eigenen Bauern steht der König sicher, solange niemand auf seine Grundreihe kommt. Kommt doch einer, sperren ihn die eigenen Bauern ein.",
+    "Caro-Kann, Vorstoßvariante, neunzehnter Zug. Schwarz hat eben seinen Turm nach d8 gestellt und greift deinen Turm d6 an.",
+    {
+     "q": "Der schwarze König steht hinter den Bauern f7, g7 und h7. Wie nutzt du das?",
+     "m": "Rxd8+",
+     "t": "Dein Turm schlägt auf d8 mit Schach. Schwarz muss zurückschlagen, und dann kommt deine Dame.",
+     "h": "Auf der d-Linie stehen dein Turm und deine Dame hintereinander.",
+     "sonst": "Auch so stehst du klar besser, doch auf d8 ist sofort Schluss: Der Turm schlägt mit Schach, und nach dem Zurückschlagen setzt die Dame matt.",
+     "hk": "E",
+     "karte": true,
+     "a": "d6d8 d5d8",
+     "f": "f7 g7 h7"
+    },
+    [
+     "Rxd8",
+     "Schwarz muss mit dem Turm a8 zurückschlagen. Einen anderen Zug hat er nicht.",
+     {
+      "h": "E"
+     }
+    ],
+    [
+     "Qxd8#",
+     "Deine Dame schlägt auf d8, matt. Der König kommt an seinen eigenen Bauern nicht vorbei.",
+     {
+      "h": "E",
+      "f": "f7 g7 h7"
+     }
+    ],
+    "Zwei Angreifer gegen einen Verteidiger auf d8: Das reicht, wenn der König kein Fluchtfeld hat."
+   ]
+  },
+  {
+   "k": "Dazwischen hilft nicht",
+   "fen": "2r3k1/1p3ppp/pq2pn2/8/3PnB2/1B2P3/PQ3PPP/2R3K1 w - - 5 21",
+   "z": [
+    "Slawisch, einundzwanzigster Zug. Dein Turm und der schwarze Turm stehen sich auf der offenen c-Linie gegenüber.",
+    {
+     "q": "Der schwarze Turm auf c8 hat keinen Beschützer. Wie nutzt du die schwache Grundreihe?",
+     "m": "Rxc8+",
+     "t": "Dein Turm schlägt auf c8 mit Schach. Zurückschlagen kann Schwarz nicht, er kann sich nur dazwischenstellen.",
+     "h": "Zähle, wer das Feld c8 deckt.",
+     "w": {
+      "h3": [
+       "Ein Luftloch für deinen König ist oft klug, aber jetzt fehlt die Zeit dafür. Schwarz stellt die Dame nach d8 und deckt seine Grundreihe.",
+       "Qd8"
+      ]
+     },
+     "sonst": "Damit lässt du Schwarz Zeit, seine Grundreihe zu decken. Auf c8 schlägt dein Turm sofort mit Schach.",
+     "hk": "E",
+     "karte": true,
+     "a": "c1c8"
+    },
+    [
+     "Qd8",
+     "Die Dame stellt sich auf d8 dazwischen.",
+     {
+      "h": "E"
+     }
+    ],
+    {
+     "q": "Die Dame steht jetzt zwischen deinem Turm und dem König. Wie geht es weiter?",
+     "m": "Rxd8+",
+     "t": "Dein Turm schlägt auch die Dame, wieder mit Schach.",
+     "h": "Dein Turm darf noch einmal schlagen.",
+     "sonst": "Damit lässt du die Dame entkommen. Dein Turm schlägt sie auf d8, wieder mit Schach.",
+     "hk": "E",
+     "karte": true,
+     "a": "c8d8"
+    },
+    [
+     "Ne8",
+     "Jetzt stellt sich der Springer dazwischen.",
+     {
+      "h": "E"
+     }
+    ],
+    [
+     "Rxe8#",
+     "Dein Turm schlägt ihn, matt.",
+     {
+      "h": "E",
+      "f": "f7 g7 h7"
+     }
+    ],
+    "Dazwischenstellen kostet nur noch mehr. Gegen den Einbruch hilft nur ein Fluchtfeld oder ein zweiter Wächter."
+   ]
+  },
+  {
+   "k": "Ein Stein Unterschied",
+   "fen": "q1r3k1/1p3ppp/p3pn2/8/3PnB2/1B2P3/PQ3PPP/2R3K1 w - - 5 21",
+   "z": [
+    "Dieselbe Stellung, nur steht die schwarze Dame auf a8 statt auf b6. Von dort sieht sie das Feld c8.",
+    [
+     "Rxc8+??",
+     "Der Schlag sieht aus wie eben: Schach, und der König hat kein Fluchtfeld.",
+     {
+      "a": "c1c8",
+      "h": "E"
+     }
+    ],
+    [
+     "Qxc8",
+     "Doch die Dame schlägt zurück. Statt Matt hast du nur die Türme getauscht.",
+     {
+      "a": "a8c8r",
+      "f": "a8",
+      "h": "E"
+     }
+    ],
+    "Vor dem Tausch stand Weiß laut Stockfish gut vier Bauern besser, danach ist es ausgeglichen. Besser greift der Bauer von f3 aus den Springer e4 an."
+   ]
+  },
+  {
+   "k": "Was Schwarz vorher tut",
+   "art": "abweichung",
+   "fen": "2r3k1/1p1n1ppp/pq2p3/8/3PnB2/1B2P3/PQ3PPP/2R3K1 b - - 4 20",
+   "z": [
+    [
+     "Rxc1+",
+     "Schwarz nimmt dir das Muster vorher weg: Er tauscht die Türme selbst. Ohne deinen Turm kommt niemand auf seine Grundreihe. Ein Luftloch allein reicht hier nicht mehr, denn der Turm c8 hat keinen Beschützer.",
+     {
+      "h": "E",
+      "a": "c8c1"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Die zweite Reihe",
+   "fen": "3r4/5pk1/1Q4p1/7p/PR5P/3q1PP1/2r5/1R4K1 b - - 0 29",
+   "z": [
+    "Jetzt geht es um deinen eigenen König. Beschleunigter Drache, Schwarz ist am Zug. Vor deinem König sind die Felder f2, g2 und h2 frei.",
+    [
+     "",
+     "Doch der schwarze Turm auf c2 beherrscht die ganze zweite Reihe.",
+     {
+      "a": "c2h2",
+      "f": "f2 g2 h2"
+     }
+    ],
+    [
+     "Qd1+",
+     "Die schwarze Dame opfert sich auf d1 mit Schach.",
+     {
+      "h": "E",
+      "a": "d3d1"
+     }
+    ],
+    [
+     "Rxd1",
+     "Dein Turm muss sie schlagen.",
+     {
+      "h": "E"
+     }
+    ],
+    [
+     "Rxd1#",
+     "Der schwarze Turm schlägt zurück, matt. Alle drei Felder vor deinem König beherrscht der Turm auf c2.",
+     {
+      "h": "E",
+      "f": "f2 g2 h2"
+     }
+    ],
+    "Ein Luftloch hilft nur, wenn der Gegner es nicht beherrscht."
+   ]
+  },
+  {
+   "k": "Ein Bauer Unterschied",
+   "fen": "3r4/5pk1/1Q4p1/7p/PR5P/3q1P2/2r3P1/1R4K1 b - - 0 29",
+   "z": [
+    "Dieselbe Stellung, nur steht dein Bauer noch auf g2 statt auf g3. Er versperrt dem Turm c2 den Weg nach h2.",
+    [
+     "Qd1+??",
+     "Schwarz versucht dasselbe Opfer.",
+     {
+      "h": "E",
+      "a": "d3d1"
+     }
+    ],
+    [
+     "Rxd1 Rxd1+",
+     "Dein Turm schlägt, und der schwarze Turm schlägt mit Schach zurück.",
+     {
+      "h": "EE"
+     }
+    ],
+    [
+     "Kh2",
+     "Doch dein König geht nach h2. Dorthin kommt der Turm c2 nicht, der Bauer g2 steht ihm im Weg.",
+     {
+      "h": "E",
+      "a": "g1h2",
+      "f": "g2"
+     }
+    ],
+    "Schwarz hat seine Dame für einen Turm gegeben, laut Stockfish steht Weiß jetzt mehr als zehn Bauern besser. Besser zieht die schwarze Dame nach d2 und bleibt im Angriff."
+   ]
+  },
+  {
+   "k": "Die Prüfliste",
+   "fen": "r2r2k1/pp3ppp/3R4/3QPb2/8/5N2/Pq2BPPP/5RK1 w - - 3 19",
+   "z": [
+    "Bevor du auf der Grundreihe zuschlägst, prüfst du drei Dinge.",
+    [
+     "",
+     "Zuerst das Fluchtfeld: Der König steht hinter seinen Bauern und kann nicht nach vorn.",
+     {
+      "f": "f7 g7 h7"
+     }
+    ],
+    [
+     "",
+     "Dann die Wächter: Auf d8 greifst du zweimal an, mit Turm und Dame. Schwarz deckt das Feld nur mit dem Turm a8.",
+     {
+      "a": "d6d8 d5d8 a8d8r",
+      "f": "d8"
+     }
+    ],
+    [
+     "",
+     "Zuletzt das Dazwischenstellen: Am Ende erreicht keine schwarze Figur die Felder e8 oder f8.",
+     {
+      "f": "e8 f8"
+     }
+    ],
+    "Fehlt ein Punkt, such einen anderen Zug. Und deinem eigenen König gibst du rechtzeitig ein Luftloch, das der Gegner nicht beherrscht."
+   ]
+  }
+ ],
+ "ueben": [],
+ "kurzfassung": [
+  1,
+  3,
+  7
+ ]
+}
