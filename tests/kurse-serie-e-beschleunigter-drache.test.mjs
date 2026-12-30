@@ -6,10 +6,10 @@ import {Chess} from '../chess.js';import * as Ku from '../kurse.js';import {spie
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
 const K=lies('kurse/e-beschleunigter-drache.json'),W=lies('kurse/e-beschleunigter-drache.wert.json'),buch=lies('book.json'),S=lies('kurse/stufen.json');
 const plan=lies('kurse/plan/eroeffnungen.json').kurse.find(k=>k.id=='e-beschleunigter-drache');
-const ABZ=['Der Tausch auf d4','Der Springer am Rand'];
+const ABZ=['Der Tausch auf d4','Der Springer am Rand','Erst zählen, dann schlagen','Der Bauer auf e5 ohne Schutz'];
 const P=Ku.bilder(K),fragen=P.filter(b=>b.frage),haupt=P.filter(b=>b.haupt),T=Ku.texte(K,{sprueche:{}});
 
-// R6: Hauptfilm, Vertiefungen, beide Fallen, Tafel, Partie und die Abzweigungen S1, S2 liegen; offen sind S3, W1–W3 und Übungen.
+// R7: Hauptfilm, Vertiefungen, beide Fallen, Tafel, Partie und die Abzweigungen S1, S2, S3, W1 liegen; offen sind W2, W3 und Übungen.
 // Die Falle auf g3 bleibt ohne haeufig: ab dem Bauern nach e5 gibt es keine Stellung mehr in human.json (wiring).
 const UNFERTIG={fehler:[],
  hinweise:['Merkspruch e-beschleunigter-drache fehlt in kurse/merksprueche.json','kein Verweis auf ein Muster','Falle „Der Läufer auf g3“ ohne haeufig']};
@@ -199,3 +199,40 @@ test('e-beschleunigter-drache: Abzweigung S2 Springer am Rand: nach dem Bauern n
  // Ende: Weiß eine Figur für einen Bauern, mindestens drei Bauern vorn
  const z=B.filter(b=>b.zug).at(-1);assert.equal(z.zug.san,'Bc3');assert.equal(material(z.fen),2);assert.ok(W.k[Ku.epd(z.fen)].cp>=300,`${W.k[Ku.epd(z.fen)].cp}`);
  assert.match(B.at(-2).text,/^Die Bilanz: Weiß hat eine Figur für einen Bauern/);assert.match(B.at(-1).text,/^Richtig ist der Rückzug nach g8/)});
+
+// R7: S3 (Fehler von Schwarz, hängt am Ratesatz vor der Frage h5) und W1 (Fehler von Weiß nach dem Rückzug nach g8, Frage aus Sicht von Schwarz)
+test('e-beschleunigter-drache: Abzweigung S3 Erst zählen: zwei gegen zwei, wer zuerst auf e5 schlägt, verliert Läufer und Turm',()=>{
+ const i=K.teile.findIndex(T=>T.k=='Erst zählen, dann schlagen'),T0=K.teile[i],B=P.filter(b=>b.teil==i);
+ assert.equal(K.teile[i-1].k,'Wer deckt e5?');assert.equal(T0.art,'abweichung');assert.ok(T0.tiefer&&T0.stufe>K.stufe);
+ // beginnt in der Stellung der Frage Bauer nach h5 (Hauptfilm), ohne eigene Frage, ohne Zahl, Herkunft E
+ const h5=fragen.find(b=>b.haupt&&b.frage.m=='h5');assert.equal(Ku.epd(B[0].fen),Ku.epd(h5.fen));assert.ok(B.every(b=>!b.frage));
+ assert.ok(!/jeder|viele|Prozent/i.test(B.map(b=>b.text||'').join(' ')));assert.ok(B.filter(b=>b.zug).every(b=>b.hk=='E'));
+ // Warnsignal: zwei greifen e5 an, zwei decken
+ const c=new Chess(h5.fen);assert.equal(c.attackers('e5','b').length,2);assert.equal(c.attackers('e5','w').length,2);
+ const bx=B.filter(b=>b.zug?.san=='Bxe5');assert.equal(bx.length,2);assert.equal(bx[0].m,'??');assert.ok(W.k[Ku.epd(bx[0].fen)].cp-W.k[Ku.epd(bx[0].zug.before)].cp>=300);
+ // der Rückschlag greift Dame und Turm an; die Dame kann nicht zurückschlagen, weil die weiße Dame den Läufer deckt
+ const d=new Chess(bx[1].fen);assert.ok(d.isAttacked('c7','w')&&d.get('c7')?.type=='q'&&d.isAttacked('h8','w')&&d.get('h8')?.type=='r');assert.ok(d.attackers('e5','w').some(q=>d.get(q).type=='q'));
+ // derselbe Weg wie im Fehlzug der Frage h5
+ const zs=B.filter(b=>b.zug).map(b=>b.zug.san).join(' ');assert.ok(zs.includes(['Bxe5',h5.frage.w.Bxe5[1]].join(' ')));
+ // Ende: Weiß Läufer und Turm für einen Bauern, klar vorn
+ const z=B.filter(b=>b.zug).at(-1);assert.equal(z.zug.san,'Bxh8');assert.equal(material(z.fen),7);assert.ok(W.k[Ku.epd(z.fen)].cp>=300,`${W.k[Ku.epd(z.fen)].cp}`);
+ assert.match(B.at(-2).text,/^Die Bilanz: Du hast einen Bauern geholt, Weiß einen Läufer und einen Turm/);assert.match(B.at(-1).text,/^Richtig ist der Bauer nach h5/)});
+
+test('e-beschleunigter-drache: Abzweigung W1 Bauer auf e5 ohne Schutz: der Läufer nach c4 lässt e5 hängen, Schwarz behält einen Mehrbauern',()=>{
+ const i=K.teile.findIndex(T=>T.k=='Der Bauer auf e5 ohne Schutz'),T0=K.teile[i],B=P.filter(b=>b.teil==i);
+ assert.equal(K.teile[i-1].k,'Der Springer am Rand');assert.equal(T0.art,'abweichung');assert.ok(T0.tiefer&&T0.stufe>K.stufe);
+ // beginnt nach dem Rückzug nach g8 (Hauptfilm), statt der Dame nach e2 der Läufer nach c4; keine Zahl, Herkunft E
+ const ng8=fragen.find(b=>b.haupt&&b.frage.m=='Ng8'),n=new Chess(ng8.fen);n.move('Ng8');assert.equal(Ku.epd(B[0].fen),Ku.epd(n.fen()));
+ assert.ok(!/jeder|viele|Prozent/i.test(B.map(b=>b.text||'').join(' ')));assert.ok(B.filter(b=>b.zug).every(b=>b.hk=='E'));
+ const bc=B.find(b=>b.zug?.san=='Bc4');assert.equal(bc.m,'?');assert.ok(W.k[Ku.epd(bc.fen)].cp-W.k[Ku.epd(bc.zug.before)].cp<=-100);
+ // Warnsignal: e5 angegriffen, nicht gedeckt
+ const c=new Chess(bc.fen);assert.ok(c.isAttacked('e5','b'));assert.ok(!c.isAttacked('e5','w'));
+ // Frage aus Sicht von Schwarz: Läufer schlägt auf e5; der Bauer nach d5 wird im Vorbeigehen geschlagen, danach ausgeglichen
+ const fr=B.filter(b=>b.frage);assert.equal(fr.length,1);assert.equal(fr[0].frage.m,'Bxe5');assert.ok(fr[0].frage.karte&&fr[0].frage.seite=='b');
+ assert.deepEqual(Object.keys(fr[0].frage.w),['d5']);const e=new Chess(fr[0].fen);e.move('d5');assert.equal(e.move(fr[0].frage.w.d5[1]).flags.includes('e'),true);
+ const d5=new Chess(fr[0].fen);d5.move('d5');assert.ok(Math.abs(W.k[Ku.epd(d5.fen())].cp)<60);
+ // Läuferopfer auf f7: der König schlägt (Satz), Stockfish Tiefe 24 −5,70
+ assert.ok(B.some(b=>/Läufer auf f7 mit Schach, schlägst du mit dem König/.test(b.text)));
+ // Ende: Schwarz einen Bauern mehr, mindestens einen Bauern vorn
+ const z=B.filter(b=>b.zug).at(-1);assert.equal(z.zug.san,'Nf6');assert.equal(material(z.fen),-1);assert.ok(W.k[Ku.epd(z.fen)].cp<=-100,`${W.k[Ku.epd(z.fen)].cp}`);
+ assert.match(B.at(-2).text,/^Die Bilanz: Du hast einen Bauern mehr/);assert.match(B.at(-1).text,/^Richtig spielt Weiß hier die Dame nach e2/)});
