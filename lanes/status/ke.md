@@ -280,7 +280,14 @@ der Remisstellung.
 
 ## Nächster Schritt
 
-Lesebefunde (ke-lesung10) weiter als eigene Scheiben, höchstens zwei Kurse je Runde, je Kurs ein Commit. Erledigt: n-fern-Kurzfassung (ke-fernkurz9), n-philidor. n-turm-abtausch-freibauer wartet auf neue Tablebase-Belege vom Integrator (siehe Runde 50). Nächste: n-ungleiche-laeufer, dann n-gedeckter-freibauer, n-koenigsdurchbruch (vertont: geänderte Sätze unter wiring), n-turm-spiess (Kurzfassung ändert sich → kf über wiring), n-turm-bauer, n-bauernrennen, n-turm-hinter-freibauer. Jeden MUSS-Punkt vorher an Ablage oder Stellung prüfen. Erst danach neue Kurse nach Rang (n-turm-aktiver-koenig). Keine Live-Aufrufe.
+Lesebefunde (ke-lesung10) weiter als eigene Scheiben, höchstens zwei Kurse je Runde, je Kurs ein Commit. Erledigt: n-fern-Kurzfassung, n-philidor, n-ungleiche-laeufer. Nächste: n-gedeckter-freibauer, dann n-koenigsdurchbruch (vertont: geänderte Sätze unter wiring), n-turm-spiess (Kurzfassung ändert sich → kf über wiring), n-turm-bauer, n-bauernrennen, n-turm-hinter-freibauer. n-turm-abtausch-freibauer umbauen, sobald der geänderte Eintrag in kurse/plan/endspiele.json (kn-abtausch11) auf main liegt – am Rundenanfang selbst prüfen, keine Wartezeile (ke-abtausch12). Jeden MUSS-Punkt vorher an Ablage oder Stellung prüfen. Erst danach neue Kurse nach Rang (n-turm-aktiver-koenig). Keine Live-Aufrufe.
+
+## Runde 51 · Lesebefund n-ungleiche-laeufer (30.12.)
+
+- ke-abtausch12 umgesetzt: waits_on geleert; n-turm-abtausch-freibauer kommt, sobald kn die neue Planzeile auf main hat.
+- ke-les-n-ungleiche-laeufer, alle fünf MUSS am Brett geprüft und übernommen: (1) Lf3 greift d3 nicht an (f3–e2–d1 und f3–e4–d5), Antwort jetzt „bewacht von f3 aus über e2 das Feld d1“; dazu den Pfeil f3→d3 (für einen Läufer unmöglich) auf f3→d1 gesetzt. (2) ok Le4: „bewacht d3“ statt „greift d5 an“ (d5 ist leer); den Nachsatz „gegen d3 oder d1 umgruppieren“ durch „Dein König bleibt vor dem b-Bauern.“ ersetzt. (3) ok Ka2: Ablage 8/8/8/2k1b3/1p6/3p1B2/K7/8 b remis, nach d2 Ld1 über e2. (4) ok Ld1 bei Bauer d3: „wartest schon am Umwandlungsfeld“. (5) „Trotzdem muss dein König nicht hinterher …“.
+- KANN übernommen: Wiederholung angezählt (Ld1/Kd4 mit Weiß am Zug: Teil 3 erstes, Teil 5 Schritt 1 zweites, Schritt 3 drittes Mal; Lc2/Ke3: Teil 4 erstes, Teil 5 Schritt 2 zweites Mal); Schluss „Nicht jedes Endspiel mit ungleichfarbigen Läufern ist remis.“
+- kurs-pruef gut (15 Schritte, 2 Fragen); Gate: node --test 2046/2046 grün, check.mjs grün (144 Lektionen, drei alte Hinweise).
 
 ## Runde 50 · Lesebefunde: n-fern, n-philidor, n-turm-abtausch-freibauer (30.12.)
 
