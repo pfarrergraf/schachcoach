@@ -546,9 +546,23 @@ Falle stellen ersetzt durch 6.Lxc4? bxc4, sechs Abzweigungen S1–S3/W1–W3, da
   Falle: Sf6 im Schritt erzählt, „Schlägst du zurück, nimmt der Springer auf d5“, „Nur wenige … nach deinem Läufer nach f5 …“; A ok e6 ohne „Halbslawisch“ (nach 3.Sc3 e6 ist es ein anderes System).
 - Tests: 3 neue (Vertiefungen/Partie, Fragen der Vertiefungen, Falle Dame b7, Tafeln + Film); `nf6`/`dx` im alten Test auf `b.haupt` beschränkt. Spur-Gate grün (2163 pass, check ok).
 
-**Nächster Schritt**: e-slawisch R6 – Abzweigungen S1 (vorher mit Tiefe 24 verlängern, siehe „Offen für die Bauphase“) und S2 laut Tabelle in „KB.5 Schritt 5“ (`tiefer:true`, `art:'abweichung'`, stufe 1600,
-Herkunft E, keine Zahl ohne Daten; S1 hat 29 % von n 1817). Vorlage: Drache-Abzweigungen und deren Tests. Danach R7 S3, W1; R8 W2, W3; R9 Übungen/Kurzfassung/Sicht 390×800/ready.
-e-italienisch, e-caro-kann und e-beschleunigter-drache nicht mehr ändern (außer auf Antwort).
+**e-slawisch R6 fertig (30.12., Commits `cc6a88c8` und Nachtrag `b5d614ff`)**: Abzweigungen S1 und S2 (`tiefer`, `art:'abweichung'`, stufe 1600). Werte Tiefe 24 (Sicht Weiß),
+Ausgaben /tmp/kbsl/r6a.out, r6b.out, r6c.out; Anzeige der Teile mit Werten: `node /tmp/kbsl/r6show.mjs`.
+- S1 „Der Läufer wird gejagt“ (hinter Teil 5 „Du schlägst auf c4“, Start = Stellung der Frage 4…dxc4): 4…Lg4?! (Herkunft S, „Fast jeder Dritte auf Stufe 1400“, human.json 29,3 % von n 1817;
+  Tiefe 24 +0,79) 5.Se5 (S, „Nur jeder Achte“, 12,5 % von n 559, Stockfish-Bester) Lh5? (+2,86; 5…Lc8 +0,73) 6.cxd5 Sxd5 7.g4 Lg6 8.h4! (+3,04, droht h5: dann hat der Läufer
+  kein sicheres Feld, Test) 8…Sd7 9.Sxd7 Sxc3 10.bxc3 Dxd7 11.h5 Le4 12.f3 Ld5 13.e4 Le6: +3,10, wert.json 281, **Material gleich**.
+  **Abweichung vom Plan**: kein Läuferfang mit Tiefe 24 (nach dem Tausch auf c3 ist e4 frei); 8…f6 und 8…Sd7 gleichauf (+3,16), darum „Eine der besten Verteidigungen“.
+  Bilanz: sechs Läuferzüge, weiße Mitte, keine Rochade, „klar besser“. Satz statt 5…Lf5? 6.cxd5 h5 7.Db3 (Plan) jetzt 5…Lf5 (nach 5.Se5) 6.cxd5 und 7.e4 greift den Läufer an
+  (6…Sxd5 +3,51, 6…cxd5 7.e4 +4,17). Teil 5 w Lg4: „meist“ → „am besten“ (keine Daten nach 5.Se5). Quelle `stufen` um die beiden Zahlen ergänzt.
+- S2 „Der Läufer auf d6“ (hinter „Der Läufer nach b4“, Start = Stellung der Frage 7…Lb4): 7…Ld6?? (+6,37) 8.e5! Le7 9.exf6 Lxf6 (+6,35) 10.a4 0-0 11.axb5 cxb5 12.Sxb5 (wert 602):
+  Weiß eine Figur für einen Bauern, c4 ungedeckt. Satz: 8…Sd5 9.exd6. Ohne Daten, keine Zahl.
+- Tests: zwei neue (S1: Daten, Zeichen, Drohung h5, Fluchtweg e4, sechs Läuferzüge, Material, Bilanz, Satz e4; S2: Gabel, Satz Sd5, Material, c4 hängt), Liste `ABZ` für den Vertiefungstest.
+- `kurs-pruef`: gut (117 Schritte, 15 Fragen), nur Merkspruch, Muster, Falle c4 ohne haeufig. Spur-Gate grün (2174 pass, check ok).
+
+**Nächster Schritt**: e-slawisch R7 – Abzweigungen S3 (Hauptweg bis 16.Sg5, 16…Dxd6?? 17.Dxh7#; hinter „Wer deckt h7?“, Start = Stellung der Frage 16…Sf6) und W1 (Hauptweg bis 10…cxb5,
+11.Lg5? statt 11.e5, q 11…Lxc3 aus Sicht von Schwarz; Strafe 11…Lxc3 12.Dxc3 Sxe4 13.Lxd8 Sxc3 14.bxc3 Kxd8 −5,06, besser 12.e5 Lb4 13.exf6 gxf6 −2,58) laut Tabelle „KB.5 Schritt 5“,
+je Tiefe 24 nachrechnen (`node /tmp/kbdr/ln.mjs 24 3 "<Zeile>"`), dann `node tools/kurs-pruef.mjs e-slawisch --wert`, Tests nach Vorlage der S1/S2-Tests (ABZ-Liste ergänzen).
+Danach R8 W2, W3; R9 Übungen/Kurzfassung/Sicht 390×800/ready. e-italienisch, e-caro-kann und e-beschleunigter-drache nicht mehr ändern (außer auf Antwort).
 
 **e-beschleunigter-drache R8 fertig (30.12., Commits `c80adf05` und Nachtrag)**: Abzweigungen W2 und W3 (`tiefer`, `art:'abweichung'`, stufe 1600, Herkunft E, keine Zahl). Damit liegen alle sechs Abzweigungen.
 - W2 „Die Dame greift zweimal an“ (hinter „Die Dame auf e5“, Start nach 12…Dxe5): 13.Df3?? (greift c6 an; d7 deckt c6), **q 13…Dxg5+** (w d5: versperrt nur den Weg nach c6, 14.Lf4 greift die Dame an, ausgeglichen), 14.Kb1.

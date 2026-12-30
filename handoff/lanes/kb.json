@@ -1,6 +1,6 @@
 {
   "lane": "kb",
-  "ready": "6908bd41",
+  "ready": "b5d614ff",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -31,13 +31,14 @@
     "Plan e-slawisch (Integrator, Hinweis): Die Hauptfolge folgt ab 5.e4 dem Geller-Gambit (linien.json slaw-v5, 55 % von n 161 auf 1400), nicht der Theorie-Hauptlinie 5.a4; 5.a4 kommt als Vertiefung D. Ab 20…Sbd5 hat Weiß einen Bauern mehr bei Stockfish 0,0 bis +0,2; der Kurs nennt das offen und endet bei 24…Dxd7.",
     "Falle 'Der Läufer schlägt auf c4' in e-slawisch (fuer:'b', Köder 5…b5, Fehler 6.Lxc4?? bxc4 7.Da4) hat kein haeufig: ab 5…b5 keine Stellung in human.json. kurs-pruef meldet dauerhaft 'Falle … ohne haeufig' (wie Drache); vor 'geprueft' Ausnahme oder Daten nötig.",
     "Plan e-slawisch (ke/Integrator, Hinweis): plan.partie.turnier sagt 'CCT Final Playoff 2023', der Broadcast-Link (lokal.adresse) aber rr7-game-1. Der Kurs sagt darum nur '2023 im Schnellschach in Toronto' (Quelle carlsen-firouzja). Bitte in kurse/plan/eroeffnungen.json klären.",
-    "Plan e-slawisch (Integrator, Hinweis): Plan-Frage 4 (3.e3: m Lf5) steht in Vertiefung C erst bei 4…Lf5 (nach 3…Sf6 4.Sf3), weil der Kurs der Plan-Folge (Buch) folgt; nach 3.e3 Lf5 4.Db3 wäre Dc7 nötig, nach 4.Sf3 Lf5 5.Db3 halten Db6 und Dc7 (Tiefe 24 +0,05/+0,08)."
+    "Plan e-slawisch (Integrator, Hinweis): Plan-Frage 4 (3.e3: m Lf5) steht in Vertiefung C erst bei 4…Lf5 (nach 3…Sf6 4.Sf3), weil der Kurs der Plan-Folge (Buch) folgt; nach 3.e3 Lf5 4.Db3 wäre Dc7 nötig, nach 4.Sf3 Lf5 5.Db3 halten Db6 und Dc7 (Tiefe 24 +0,05/+0,08).",
+    "e-slawisch S1 „Der Läufer wird gejagt“ (Integrator, Abweichung vom Plan): kein Läuferfang mit Stockfish Tiefe 24 (nach 8…Sd7 9.Sxd7 Sxc3 ist e4 frei); S1 endet nach 13…Le6 bei gleichem Material, +3,10 (wert 281), Bilanz „sechs Läuferzüge, weiße Mitte, keine Rochade, klar besser“ – kein Gewinn bis Material. Satz statt 5…Lf5? 6.cxd5 h5 7.Db3 jetzt 5…Lf5 (nach 5.Se5) 6.cxd5 und 7.e4. Bitte bestätigen oder anders entscheiden."
   ],
   "questions": [],
-  "next": "KB.5 e-slawisch R6: Abzweigungen S1 und S2 laut Tabelle in lanes/status/kb.md „KB.5 Schritt 5“ (S1 4…Lg4?! 5.Se5 Lh5? 6.cxd5 Sxd5 7.g4 Lg6 8.h4 – vorher mit Tiefe 24 bis zum Läuferfang verlängern, sonst Ende bei ≥ +3; Satz 5…Lf5? 6.cxd5 h5 7.Db3; S2 7…Ld6?? 8.e5 Le7 9.exf6), je tiefer:true, art:'abweichung', stufe 1600, Herkunft E, Zahl nur S1 (29 % von n 1817). Werte Tiefe 24 (node /tmp/kbdr/ln.mjs 24 3 \"<Zeile>\"), dann node tools/kurs-pruef.mjs e-slawisch --wert, Tests nach Vorlage Drache-Abzweigungen. Danach R7 S3, W1; R8 W2, W3; R9 Übungen, Kurzfassung, Sicht 390x800, ready mit wiring (index, Merkspruch, kf). e-italienisch, e-caro-kann und e-beschleunigter-drache nicht mehr ändern (außer auf Antwort in handoff/answers/kb.md). KB.5 erst abhaken, wenn alle sieben Kurse liegen.",
+  "next": "KB.5 e-slawisch R7: Abzweigungen S3 (16…Dxd6?? 17.Dxh7#, hinter „Wer deckt h7?“, Start = Stellung der Frage 16…Sf6) und W1 (11.Lg5? statt 11.e5, q 11…Lxc3 aus Sicht von Schwarz, Strafe 12.Dxc3 Sxe4 13.Lxd8 Sxc3 14.bxc3 Kxd8 −5,06; besser 12.e5 Lb4 13.exf6 gxf6 −2,58) laut Tabelle in lanes/status/kb.md „KB.5 Schritt 5“, je tiefer:true, art:abweichung, stufe 1600, Herkunft E, keine Zahl. Werte Tiefe 24 (node /tmp/kbdr/ln.mjs 24 3 \"<Zeile>\"), dann node tools/kurs-pruef.mjs e-slawisch --wert, Tests nach Vorlage der S1/S2-Tests in tests/kurse-serie-e-slawisch.test.mjs (Liste ABZ ergänzen). Danach R8 W2, W3; R9 Übungen, Kurzfassung, Sicht 390x800, ready mit wiring (index, Merkspruch, kf). e-italienisch, e-caro-kann und e-beschleunigter-drache nicht mehr ändern (außer auf Antwort in handoff/answers/kb.md). KB.5 erst abhaken, wenn alle sieben Kurse liegen.",
   "round": {
-    "turns": 50,
-    "minutes": 75,
+    "turns": 45,
+    "minutes": 60,
     "account": "c3"
   }
 }
