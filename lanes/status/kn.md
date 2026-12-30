@@ -1,3 +1,43 @@
+# Runde 2026-12-30T12:40+01:00 · x3 (codex): KN.6 Rang 28 vollständig
+
+Genau eine Scheibe abgeschlossen: n-vierte-reihe-opposition (Rang 28).
+Vorführung: Kc6 d5+ Kb6 d6 Kc6 d7 Kc7 d8=Q+ Kxd8, danach Materialremis.
+Drei verlockende Fehlzüge mit belegter bester Gegenwehr: Ke6, Kb7, Kd6;
+jeder verliert. 30 Stellungsbelege einschließlich Alternativen und Übungsbaum.
+Zwei Offline-Läufe bytegleich, 0 Netzabfragen. Ablage:
+/tmp/schachcoach-kurse/tb/serie/n-vierte-reihe-opposition.d9a62643.json.
+Plan-Datei: 198737 Bytes. KN.6 bleibt als Gesamtpunkt offen; kein Häkchen gesetzt.
+
+## Prüfung
+
+- node --test tests/kurs-plan-n*.mjs: beide Testdateien grün.
+- Direkter Tablebase-Test: 83 bestanden, 0 Fehler, 3 bestehende Skips;
+  neuer kompakter Kurs, Regression und externer Belegabgleich alle bestanden.
+- Direkter Plan-Test: 13 bestanden, 0 Fehler.
+- node tools/check.mjs: grün, 144 Lektionen, drei vorhandene Hinweise.
+- node --test tests/*.test.mjs: 190 Testdateien, 174 grün, 16 rot.
+  Einzelproben: Sandbox sperrt uv-Cache (read-only), spawnSync node/git/ffmpeg
+  (EPERM) und listen (EPERM). profil, varianten und kurse-nachtrag erwarten
+  stderr gesperrter Unterprozesse und erhalten leeren Text. Keine KN-Fehler.
+  Betroffen: be-messung, kurs-film-bild, kurs-film-kern, kurs-film-meta,
+  kurs-film-reihe, kurs-film, kurs-seite-browser, kurse-london,
+  kurse-nachtrag, kurse-pilot-muster, kurse-serie-e-italienisch,
+  kurse-serie-m, kurse-ton-adresse, profil, syntax, varianten.
+- Logs: /tmp/kn-28-gate-tests.log, /tmp/kn-28-gate-check.log,
+  /tmp/kn-28-direct.log, /tmp/kn-28-plan-direct.log,
+  /tmp/kn-28-be-diagnose.log und /tmp/kn-28-diagnose-*.log.
+- git diff --check: grün. Bereitmeldung gemäß Sandbox-Ausnahme;
+  der Runner muss das volle Gate außerhalb der Sandbox ausführen.
+
+## Nächster Schritt
+
+KN.6 Rang 29 n-ferne-opposition offline vollständig erzeugen; danach 30 und 31.
+KAI bestätigt Belege in kn-tb10. Bei fehlendem Lehrplan-Beleg FEN an
+/tmp/kn-fehlt-2.txt anhängen und sofort nächsten belegten Rang nehmen.
+Paket 5 und Größenentscheidung zu Rang 25 bleiben zurückgestellt.
+
+---
+
 # Runde 2026-12-30T12:14+01:00 · x2 (codex): KN.6 Rang 27 vollständig
 
 Antwort kn-tb10 gelesen; KAI hat den Rohcache für Rang 27–31 ergänzt.

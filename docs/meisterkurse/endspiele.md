@@ -548,3 +548,15 @@ noch nicht abgenommen (KN.3).
 KN.5 bleibt offen: `stufe`/`muster` für die restlichen Einträge und die neue
 Rechnung Häufigkeit × Punktverlust × Übertragbarkeit folgen in einer eigenen
 Scheibe. Die bisherige Reihenfolge wird in dieser Teilprüfung nicht geändert.
+
+## KN.6: Opposition auf der vierten Reihe (Rang 28)
+
+`n-vierte-reihe-opposition` ist vollständig offline aus den gespeicherten
+Tablebase-Antworten erzeugt: neun Halbzüge bis zum Materialremis, drei
+Fehlzüge (`Ke6`, `Kb7`, `Kd6`) mit Verlusturteil und bester Gegenwehr.
+Schwarz hält mit `Kc6` die Opposition und fängt nach dem Bauernvorstoß die
+Umwandlung auf d8 ab. Alle Alternativen und Antworten liegen mit 30
+Stellungsbelegen in der externen, nach Inhalt benannten Serienablage
+`serie/n-vierte-reihe-opposition.d9a62643.json`. Zwei Erzeugungsläufe sind
+bytegleich; neue Tablebase-Abfragen: 0. Die Plan-Datei umfasst danach
+198737 Bytes; vollständige Antworttabellen bleiben außerhalb des Repos.
