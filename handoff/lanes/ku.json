@@ -1,6 +1,6 @@
 {
  "lane": "ku",
- "ready": "4e37966",
+ "ready": "9d3cf15",
  "done": false,
  "waits_on": [],
  "wiring": [
@@ -13,13 +13,14 @@
   "Hinweis an Integrator und Besitzer von kompetenz.js (nur Text, schon erledigt in 23c1966): KARTE_KOMPETENZ um kurs:'eroeffnung' ergänzt, in kompetenzKarte Kurskarte mit art:'endspiel' → 'endspiel' (2 Zeilen); nötig, weil tests/kompetenz.test.mjs für jede Kartenart aus lernen.js eine Kompetenz verlangt.",
   "TASKS.md Schnittstelle (nur Text, 1 Zeile): karten(K) liefert zusätzlich art, h?, ok?, w?; lernen.js: kursFrage/kursGesehen/kursStand (Kartentyp kurs, Fortschritt stand.ku[id] = {bis, r}). Volltext in docs/meisterkurse/format.md.",
   "TASKS.md Schnittstelle (nur Text, 1 Zeile): kurse.js neu tafel(S, epd) (Zeilen der Statistik-Tafel, alte und neue Zugform von stufen.json) und stufenFuer(K, echt, probe); Volltext in docs/meisterkurse/format.md.",
-  "TASKS.md Schnittstelle (nur Text, 1 Zeile): lernen.js kursTiefer(stand,id,wahl?) (stand.ku[id].tiefer); kurse-lauf.js ctx.tiefer?(wahl?), Frage vor dem ersten tiefer-Teil (Ja, zeigen / Nein, weiter); Volltext in docs/meisterkurse/format.md."
+  "TASKS.md Schnittstelle (nur Text, 1 Zeile): lernen.js kursTiefer(stand,id,wahl?) (stand.ku[id].tiefer); kurse-lauf.js ctx.tiefer?(wahl?), Frage vor dem ersten tiefer-Teil (Ja, zeigen / Nein, weiter); Volltext in docs/meisterkurse/format.md.",
+  "TASKS.md Schnittstelle (nur Text, 1 Zeile): kurse-lauf.js uebe(ctx, M, L) „Geht das hier?“ (L = Ku.mischung(M, n, zufall, vorn), vorn = zuletzt falsche); lernen.js kursMuster(stand, id, e?) in stand.ku[id].g; ctx.muster?(e). Volltext in docs/meisterkurse/format.md."
  ],
  "questions": [],
- "next": "KU.7b im Abspieler (Reihenfolge Integrator, answers/ku.md 30.12. 00:07; Tafel {stat} fertig d0a00bf, Frage vor tiefer fertig 4e37966 mit ctx.tiefer/Ln.kursTiefer): (5) 'Geht das hier?' über Ku.mischung (Ja/Nein, dann Zug; Ergebnis je Muster im Stand, falsche früher wieder – Muster wie kursFrage in lernen.js). Dann ready. Tests je Teil in tests/kurse-lauf.test.mjs, Bilder in tests/kurse-sicht.mjs (Server: python3 -m http.server 8990 --bind 127.0.0.1; KURSE=probe-e für schnelle Läufe). Knöpfe im Film mit acts-Art 'klein' (eine Reihe bei 390), neue Knöpfe ebenso. Danach KU.3 (Liste Meisterkurse aus kurse/index.json mit Stand je Kurs über Ln.kursStand(LZ,id,{anzahl:Ku.anzahl(K)}), Endspiele aus endspiele.js in derselben Liste, Knopf 'Link zu dieser Stelle' kopiert Ku.link(K,nr)), KU.5 (dabei Kurskarte im Tagesplan ansehen), KU.6 und der Rest von KU.7b (Fallen-Kennzeichen, Musterverweis mit Sprung, Merkspruch-Schlusstafel und auf der Karte: kursKarte in app.js hat k.merk). Abhaken: KU.7 erst nach allen Teilen von (b). Gate in der Spur: node --test tests/kurse*.test.mjs plus Tests, die geänderte Dateien lesen (grep -lE in tests/*.test.mjs), und node tools/check.mjs; das volle Gate fährt der Runner vor dem Merge.",
+ "next": "KU.3 (Liste 'Meisterkurse' aus kurse/index.json, Eröffnungen und Endspiele getrennt, Stand je Kurs über Ln.kursStand(LZ,id,{anzahl:Ku.anzahl(K)}), Endspiele aus endspiele.js in derselben Liste ohne Doppelbau, Start eines Kurses über kursStart(id) in app.js, Knopf 'Link zu dieser Stelle' kopiert Ku.link(K,nr); index.json ist leer, solange Probekurse fehlen: Liste muss leer/mit Endspielen allein gehen). Dann KU.5 (dabei Kurskarte im Tagesplan ansehen), KU.6 und der Rest von KU.7b (Fallen-Kennzeichen: wer stellt sie, gesund oder nicht; Musterverweis 'Das kennst du aus …' mit Sprung in den Musterkurs und zurück; Merkspruch als Schlusstafel und auf der Karte: kursKarte in app.js hat k.merk). 'Geht das hier?' ist fertig (9d3cf15: Kl.uebe, Ln.kursMuster, Ku.mischung vorn). Abhaken: KU.7 erst nach allen Teilen von (b). Tests je Teil in tests/kurse-lauf.test.mjs, Bilder in tests/kurse-sicht.mjs (Server: python3 -m http.server 8990 --bind 127.0.0.1; KURSE=probe-e oder probe-m für schnelle Läufe; Server danach per PID beenden, nicht mit pkill -f, das trifft die eigene Shell). Knöpfe im Film mit acts-Art 'klein'. Gate in der Spur: node --test tests/kurse*.test.mjs plus Tests, die geänderte Dateien lesen (grep -lE in tests/*.test.mjs), und node tools/check.mjs; das volle Gate fährt der Runner vor dem Merge.",
  "round": {
-  "turns": 40,
-  "minutes": 40,
+  "turns": 35,
+  "minutes": 45,
   "account": "c1"
  }
 }

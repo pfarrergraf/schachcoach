@@ -59,6 +59,10 @@ Stand 30.12.2026, Runde 6 (Konto c1).
   Zurück oder ein Link in den Teil spielt ihn ohne Frage. Nach dem Film bietet `app.js` „Vertiefung ansehen“ an (merkt Ja, startet am ersten `tiefer`-Teil). Ohne
   `ctx.tiefer` keine Frage. Tests +5 (`kurse-lauf`, `kurse-karten`, mit gebautem Kurs, dessen Vertiefung in der Mitte liegt); `kurse-sicht.mjs` mit Bild der Frage
   (probe-e, 6 Ansichten sichtbar). Gate: alle Tests, die die geänderten Dateien lesen (685/685), `check` in Ordnung.
+- 30.12. KU.7b „Geht das hier?“ (9d3cf15): `Kl.uebe(ctx, M, L)` mit `L = Ku.mischung(M, n, zufall, vorn)`; nach dem Film eines Musterkurses bietet die App
+  „Geht das hier?“ an. Erst Ja/Nein (Brett nimmt noch keinen Zug), dann Schlüsselzug bzw. besserer Zug; bei `gehtNicht` „Dafür fehlt: …“ mit Feldern und Pfeilen
+  der verletzten Bedingung, dann `warum` mit vorgespielter Widerlegung. `Ln.kursMuster` merkt das Ergebnis je Stelle (`stand.ku[id].g`), zuletzt falsche kommen
+  zuerst. Tests +6; `kurse-sicht.mjs` mit `KURSE=probe-m` (36 Ansichten sichtbar, Bilder angesehen). Gate: Tests der geänderten Dateien 675/675, `check` in Ordnung.
 
 ## Annahmen (selbst entschieden)
 
@@ -87,10 +91,13 @@ Stand 30.12.2026, Runde 6 (Konto c1).
   Beim Selbstspielen kein `ctx.stelle` (der Fortschritt „gesehen bis“ zählt nur den Film). Aus `baum` immer der erste Zug (vorhersagbar, testbar).
 - Vertiefung: Die gemerkte Wahl ersetzt die Frage; der Weg zurück ist „Vertiefung ansehen“ nach dem Film (oder Zurück in den Teil). Die Frage zeigt noch das Brett
   des Schritts davor, nicht die Startstellung der Vertiefung.
+- „Geht das hier?“: Die Frage nennt den Titel des Musters, nicht den Zug (sonst wäre der Zug danach geschenkt). Die Herkunft (`aus`) bleibt unsichtbar, weil sie
+  oft eine Kurskennung ist. Keine eigene Karte, das Ergebnis lebt nur in `stand.ku[id].g` (ein neuer Kartentyp bräuchte eine Kompetenz in kompetenz.js).
 - KU.4: Verlangt eine Zugkarte in derselben Stellung einen anderen Zug als die Kursfrage, entsteht keine Kurskarte (die Frage zählt nur für den
   Fortschritt); zwei Karten mit widersprüchlichem Ziel wären schlimmer. Fortschritt `r` je Frage zeigt den letzten Durchgang, nicht den allerersten.
 
 ## Nächster Schritt
 
-KU.7b weiter: gemischte Übung „Geht das hier?“ über `Ku.mischung`. Danach KU.3 (Liste mit `Ln.kursStand`), KU.5, KU.6 und der Rest von KU.7b.
+KU.3: Liste „Meisterkurse“ aus `kurse/index.json` mit Stand je Kurs (`Ln.kursStand`), Endspiele aus `endspiele.js` in derselben Liste, Knopf „Link zu dieser Stelle“.
+Danach KU.5, KU.6 und der Rest von KU.7b (Fallen-Kennzeichen, Musterverweis mit Sprung, Merkspruch-Schlusstafel und auf der Karte).
 Einzelheiten im Beiblatt (`next`).
