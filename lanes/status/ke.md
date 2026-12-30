@@ -84,6 +84,6 @@ E-Züge ohne dreifache Wiederholung (Stockfish sieht die Partiegeschichte nicht)
 
 ## Nächster Schritt
 
-Paket 1 einsammeln: London, Italienisch, Caro-Kann, Drache, Slawisch sind fertig (Slawisch 01:55 UTC 00:55);
-die Serie rechnet weiter (Läuferspiel …). Nur diese fünf <id>.json in einen Unterordner kopieren, dort
---einsammeln, Gate, Commit, ready; stat-EPDs mit stellung-nicht-erfasst an sf.
+Paket 1 eingesammelt (3d61af8d, ready; Einsammel-Test startet jetzt vom Plan ohne serieQuelle). Läuferspiel und
+Philidor fertig, Schottisch rechnet. Sobald vier neue Eröffnungen fertig sind: Paket 2 in eigenem Unterordner
+einsammeln, Gate, Commit, ready; neue stellung-nicht-erfasst-Stellen an sf. Bis dahin wartet die Spur auf die Rechnung.
