@@ -224,6 +224,20 @@
    ]
   },
   {
+   "k": "So gewinnst du daraus",
+   "art": "abweichung",
+   "fen": "5rk1/p4p2/1p1Np1p1/4P2p/Pq5P/1Pn1Q1P1/5P2/R5K1 w - - 0 31",
+   "z": [
+    ["", "Weiß hält das Gleichgewicht mit ruhigen Zügen, etwa dem König nach f1. Die weiße Dame bleibt dabei auf e3, nah am eigenen König, und hält das Feld e2 im Blick.", {"a": "g1f1", "f": "e2"}],
+    ["Qh6", "Verlockend ist für Weiß aber der Ausflug der Dame nach h6, ganz nah an deinen König. Das sieht nach Angriff aus, doch die Dame droht dort nichts. Das ist ein Fehler.", {"h": "E", "m": "?", "a": "e3h6r"}],
+    {"q": "Die weiße Dame steht jetzt auf h6, weit weg vom Zentrum und von ihrem eigenen König. Wie nutzt du das sofort aus?", "m": "Ne2+", "t": "Dein Springer springt mit Schach nach e2. Dieses Feld hat die Dame von e3 aus bis eben bewacht.", "h": "Such ein Schach. Welches Feld hat die weiße Dame bis eben bewacht?", "w": {"Qxb3": ["Der Bauer auf b3 ist zwar frei, doch dann kehrt die weiße Dame nach d2 zurück, nah an ihren König. Die Chance ist vorbei, und die Stellung ist wieder ausgeglichen.", "Qd2"]}, "sonst": "Damit lässt du Weiß Zeit, die Dame zurückzuholen. Nur das Schach mit dem Springer nutzt den Ausflug sofort aus.", "hk": "E", "a": "c3e2", "f": "e2", "karte": true},
+    ["Kg2 Qd4", "Der König muss ausweichen. Deine Dame springt ins Zentrum nach d4. Von dort zielt sie auf den Turm in der Ecke, auf den Bauern auf e5 und auf den Bauern auf f2.", {"h": "EE", "a": "d4a1 d4e5 d4f2"}],
+    ["Ra2 Qd5+ f3 Qxe5", "Der Turm rettet sich nach a2. Du gibst auf d5 Schach, Weiß zieht den Bauern nach f3 dazwischen, und deine Dame schlägt den Bauern auf e5.", {"h": "EEEE", "f": "e5"}],
+    "Die Bilanz: Du hast einen Bauern mehr, die weißen Bauern vor dem König sind gelockert, und Stockfish bewertet die Stellung mit gut einem Bauern für dich.",
+    "Zieht die weiße Dame weit weg, such sofort nach einem Schach. Oft ist dann ein Feld frei, das sie bis eben bewacht hat."
+   ]
+  },
+  {
    "k": "Was du mitnimmst",
    "z": [
     "Gegen den Königsbauern antwortest du mit dem Bauern nach c6 und danach nach d5.",
@@ -234,5 +248,9 @@
    ]
   }
  ],
- "ueben": []
+ "kurzfassung": [2, 8, 10],
+ "ueben": [
+  {"fen": "r3kb1r/pp3pp1/q3p1n1/4P2p/P2NQ2P/1P6/5PP1/R1B2RK1 b kq - 0 20", "seite": "b", "ziel": "remis", "zuege": 15, "text": "Spiel den Plan selbst: der Turm auf die offene c-Linie, dann der König in Sicherheit. Halte die Stellung fünfzehn Züge lang mindestens ausgeglichen."},
+  {"fen": "rnbqkb1r/pp2pNp1/2p2n1p/8/3P4/8/PPP2PPP/R1BQKBNR b KQkq - 0 6", "seite": "b", "ziel": "remis", "zuege": 10, "text": "Der weiße Springer hat auf f7 geschlagen und greift deine Dame und deinen Turm an. Nutze den Fehler und spiel die nächsten zehn Züge sicher weiter."}
+ ]
 }

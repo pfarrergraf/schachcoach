@@ -284,6 +284,8 @@ Kursdateien, darum bleibt das Gate mit dem halben Kurs grün. Der Kurs steht nic
 
 - **e-italienisch** – Sachkern: Erst die ruhigen Bauern c3 und d3 und die Rochade, der Bauer nach d4 kommt erst, wenn alles steht;
   der Läufer auf c4 zielt dabei auf f7. Fassung (Vorschlag): „Erst c3 und d3, dann rochieren – d4 kommt, wenn alles steht.“
+- **e-caro-kann** – Sachkern: Nach c6 und d5 kommt der helle Läufer heraus, bevor der Bauer nach e6 seine Diagonale schließt; danach greift
+  der Bauer nach c5 die Basis der weißen Kette an. Fassung (Vorschlag): „Erst der Läufer, dann e6 – und c5 greift die Kette an der Wurzel.“
 
 ## Nächster Schritt
 
@@ -302,9 +304,19 @@ Kursdateien, darum bleibt das Gate mit dem halben Kurs grün. Der Kurs steht nic
 - Test: `UNFERTIG.hinweise` nur noch „Merkspruch fehlt“; neue Tests Fallen (wie e-italienisch), Vertiefungen gegen `plan.abweichungen`, Tafeln und Film-Zeit.
   wert.json neu (133 Stellungen). Spur-Gate grün (1924 pass, check ok). `ready` bleibt null bis R5.
 
-**Nächste Runde R5**: (1) „So gewinnst du daraus“ vor „Was du mitnimmst“: typischer weißer Fehler nach 30…b6 (Plan Punkt 10, Stockfish Tiefe 26,
-/tmp/kbsf/sf.mjs: Zeile, von, bis, Tiefe, MultiPV), beste Verteidigung zuerst, Frage für Schwarz; gelingt das nicht in etwa 20 Minuten, ohne den Teil und
-hier offen führen. (2) Übungen (Plan „Übungen (2)“): Planstellung nach 20.a4 (`ziel:'remis'`, `zuege:15`) und Stellung nach 6.Sxf7 (Schwarz am Zug,
-Wert aus Sicht Schwarz ≥ 150) samt Test wie e-italienisch. (3) `kurzfassung` (höchstens drei) und Test hoch ≤ 180 s wie e-italienisch. (4) Durchsicht 390×800
-(Server Port 9000). (5) UNFERTIG ganz entfernen, Merkspruch-Hinweis wie im Test von e-italienisch herausfiltern; Werte neu (`--wert`), Gate, `ready`, Merkspruch-Vorschlag
-unter „Sprüche“, wiring (index.json, merksprueche.json, m-f7-f2 `in` um e-caro-kann ergänzen).
+**R5 fertig (30.12., Commit `feat(kb): e-caro-kann R5 …`, Kurs ganz, `stand` entwurf, `ready`)**:
+- Neuer Teil „So gewinnst du daraus“ (Nr. 16, `art:'abweichung'`, nicht tiefer, also im Film; `fen` = Stellung nach 30…b6) vor „Was du mitnimmst“:
+  beste Verteidigung zuerst (ruhig, etwa 31.Kf1; Dame bleibt auf e3 und hält e2 im Blick; Stockfish Tiefe 26: Kf1/Df3/Kh2/Tc1 alle ±0,1),
+  dann der Fehler 31.Dh6? (droht nichts, Nullzug-Probe Tiefe 20: +0,2 für Weiß; Herkunft `E`, weil die Rechnung von Stockfish stammt,
+  Daten zur Stellung gibt es nicht, darum kein „viele“), Frage 31…Se2+ (karte; w Dxb3 mit Dd2: Chance vorbei, −0,16), 32.Kg2 Dd4 (einziger Zug,
+  Alternativen ≤ −0,5) 33.Ta2 Dd5+ 34.f3 Dxe5. Tiefe 26: nach 32.Kg2 −2,29, nach 34…Dxe5 −1,24; wert.json (5 s je Stellung) −1,15.
+  Bilanz darum ohne „klar“/„deutlich“: „Du hast einen Bauern mehr …, und Stockfish bewertet die Stellung mit gut einem Bauern für dich.“
+- Übungen (Schwarz am Zug, `ziel:'remis'`): (1) Planstellung nach 20.a4, `zuege` 15, Wert +0,32; (2) nach 6.Sxf7, `zuege` 10, Wert aus Sicht Schwarz +2,45.
+- `kurzfassung` [2, 8, 10] („Die Antwort auf e4“, „Der Läufer kommt vor e6 heraus“, „Der Hebel gegen die Kette“): hochkant 150,9 s. Film quer 783,3 s.
+- Test: `UNFERTIG` entfernt, Merkspruch-Hinweis herausgefiltert wie bei e-italienisch; neue Tests Schlussteil, Übungen, Kurzfassung. `kurs-pruef --wert`: gut
+  (94 Schritte, 12 Fragen). Durchsicht 390×800 hell und dunkel (`KURS=e-caro-kann GROESSEN=390x800 node tests/kurse-serie-e-sicht.mjs`, FEHLZUG für
+  e-caro-kann ergänzt): 88 Messungen, „alles sichtbar“; Bilder `/tmp/kurse-serie-e-sicht/e-caro-kann/`. Spur-Gate grün (1930 pass, check ok).
+
+**Nächste Runde**: Zuerst `handoff/answers/kb.md` auf eine Antwort zu e-caro-kann prüfen und Befunde in einer Runde umsetzen (dann Werte neu, Gate, `ready`).
+Ohne Antwort: KB.5 Schritt 4 `e-beschleunigter-drache` planen wie Schritt 3 (Plan aus `kurse/plan/eroeffnungen.json`, Plan und Hauptweg erst hier im
+Status notieren, dann je Runde ein Teil). Offener Punkt e-italienisch: Schlussteil „So gewinnst du daraus“ (Eigentümer entscheidet).

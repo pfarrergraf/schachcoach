@@ -1,6 +1,5 @@
 // Serie Eröffnungen (Spur kb, TASKS.md KB.5): e-caro-kann nach der Form von e-italienisch, aus Sicht von Schwarz. Eigenschaften, keine Hashes fremder Dateien.
-// Alle Züge aus kurse/plan/eroeffnungen.json (ke). Der Kurs entsteht in Runden (Plan im Statusbericht lanes/status/kb.md, „KB.5 Schritt 3“):
-// solange er nicht ganz ist, sind nur die Meldungen in UNFERTIG erlaubt; mit dem letzten Teil wird die Liste leer.
+// Alle Züge aus kurse/plan/eroeffnungen.json (ke); Plan im Statusbericht lanes/status/kb.md, „KB.5 Schritt 3“.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import {Chess} from '../chess.js';import * as Ku from '../kurse.js';import {spiele} from '../kurse-lauf.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
@@ -8,13 +7,10 @@ const K=lies('kurse/e-caro-kann.json'),W=lies('kurse/e-caro-kann.wert.json'),buc
 const plan=lies('kurse/plan/eroeffnungen.json').kurse.find(k=>k.id=='e-caro-kann');
 const P=Ku.bilder(K),fragen=P.filter(b=>b.frage),haupt=P.filter(b=>b.haupt),T=Ku.texte(K,{sprueche:{}});
 
-// R4: Vertiefungen, Fallen, Partie und Tafeln stehen; offen sind 'So gewinnst du daraus', Übungen und Kurzfassung (R5).
-// Den Merkspruch trägt nur der Integrator ein.
-const UNFERTIG={fehler:[],hinweise:['Merkspruch e-caro-kann fehlt in kurse/merksprueche.json']};
-
-test('e-caro-kann: Prüfung mit Werten und Buch, nur die Meldungen des unfertigen Kurses',()=>{
- assert.deepEqual(Ku.pruefe(K,{wert:W,buch}),UNFERTIG.fehler);
- assert.deepEqual(Ku.hinweise(K,{sprueche:lies('kurse/merksprueche.json'),stufen:S}),UNFERTIG.hinweise);
+test('e-caro-kann: Prüfung mit Werten und Buch ohne Fehler, nur die erwarteten Hinweise',()=>{
+ assert.deepEqual(Ku.pruefe(K,{wert:W,buch}),[]);
+ // den Merkspruch trägt nur der Integrator ein
+ assert.deepEqual(Ku.hinweise(K,{sprueche:lies('kurse/merksprueche.json'),stufen:S}).filter(h=>!/^Merkspruch e-caro-kann fehlt/.test(h)),[]);
  assert.equal(K.stand,'entwurf');assert.equal(K.seite,'b');assert.equal(K.gruppe,'Caro-Kann (Schwarz)');assert.equal(K.merksatz,'e-caro-kann');
  // Verweis auf den Musterkurs m-f7-f2 bei der Falle auf f7 (es gibt ihn); m-opfer-e6-f7 gibt es nicht
  assert.ok(fs.existsSync(new URL('../kurse/m-f7-f2.json',import.meta.url)));assert.ok(!/m-opfer/.test(JSON.stringify(K)));
@@ -109,3 +105,30 @@ test('e-caro-kann: Tafeln aus kurse/stufen.json; im Film höchstens eine, nicht 
  const {execFileSync}=await import('node:child_process'),film=new URL('../tools/kurs-film.mjs',import.meta.url).pathname;
  const quer=JSON.parse(execFileSync(process.execPath,[film,'e-caro-kann','--plan'],{encoding:'utf8'}));
  const t=quer.zeitleiste.find(z=>z.stat);assert.ok(t&&t.t0>=120,`erste Tafel bei ${t?.t0} s`);assert.ok(quer.sekunden<=960,`${quer.sekunden} s`)});
+
+// kb-ital1 (9), für alle Eröffnungen ohne durchgehende Meisterpartie: Schluss mit Verwertung. Erst die beste Verteidigung (ruhig, König nach f1),
+// dann der Fehler (Dame nach h6, Stockfish Tiefe 26: nach dem Schach auf e2 und der Dame nach d4 rund −2,3), Frage für Schwarz, Bilanz.
+test('e-caro-kann: So gewinnst du daraus, nach dem Hauptweg und vor dem Schluss',()=>{
+ const i=K.teile.findIndex(T=>T.k=='So gewinnst du daraus'),T0=K.teile[i];assert.equal(K.teile[i+1].k,'Was du mitnimmst');assert.equal(i+2,K.teile.length);
+ assert.equal(T0.art,'abweichung');assert.ok(!T0.tiefer);assert.ok(Ku.kern(K).teile.some(T=>T.k==T0.k));
+ const ende=haupt.filter(b=>b.zug).at(-1);assert.equal(Ku.epd(T0.fen),Ku.epd(ende.fen));
+ const B=P.filter(b=>b.teil==i),cp=b=>W.k[Ku.epd(b.fen)].cp;
+ assert.match(B[0].text,/König nach f1/);assert.ok(Math.abs(W.k[Ku.epd(ende.fen)].cp)<60,'vor dem Fehler ausgeglichen');
+ const qh6=B.find(b=>b.zug?.san=='Qh6');assert.equal(qh6.m,'?');assert.match(qh6.text,/Das ist ein Fehler\.$/);
+ const fr=B.find(b=>b.frage);assert.equal(fr.frage.m,'Ne2+');assert.equal(fr.frage.seite,'b');assert.ok(fr.frage.karte);
+ assert.deepEqual(Object.keys(fr.frage.w),['Qxb3']);const c=new Chess(fr.fen);c.move('Qxb3');assert.ok(Math.abs(W.k[Ku.epd(c.fen())].cp)<60,'nach dem Bauern b3 wieder ausgeglichen');
+ const z=B.filter(b=>b.zug).at(-1);assert.equal(z.zug.san,'Qxe5');assert.ok(cp(z)<=-100,`Schwarz deutlich vorn: ${cp(z)}`);
+ assert.match(B.at(-2).text,/einen Bauern mehr.*gut einem Bauern für dich/)});
+
+test('e-caro-kann: Übungen ab der Planstellung und nach dem Springer auf f7, beide aus dem Kurs',()=>{
+ const [plan1,falle]=K.ueben,w=u=>-W.k[Ku.epd(u.fen)].cp;assert.equal(K.ueben.length,2);
+ // ziel 'remis' wie e-london und e-italienisch: die Ergebnissätze von 'halten' hat die Stimme noch nicht (tools/stimme.mjs, wiring)
+ for(const u of K.ueben){assert.equal(u.ziel,'remis');assert.equal(u.seite,'b');assert.ok(P.some(b=>Ku.epd(b.fen)==Ku.epd(u.fen)),u.text);assert.doesNotMatch(u.text,/Remis|\b[KQRBN][a-h][1-8]/);assert.ok(w(u)>-50)}
+ assert.equal(plan1.zuege,15);assert.ok(Math.abs(w(plan1))<60);
+ assert.ok(haupt.some(b=>b.zug?.san=='a4'&&Ku.epd(b.fen)==Ku.epd(plan1.fen)));
+ assert.ok(w(falle)>=150);assert.ok(P.some(b=>b.zug?.san=='Nxf7'&&Ku.epd(b.fen)==Ku.epd(falle.fen)))});
+
+test('e-caro-kann: Kurzfassung höchstens drei Teile, hochkant höchstens drei Minuten',async()=>{
+ assert.ok(K.kurzfassung.length>=1&&K.kurzfassung.length<=3);for(const n of K.kurzfassung)assert.ok(K.teile[n-1]&&!K.teile[n-1].tiefer,n);
+ const {execFileSync}=await import('node:child_process'),film=new URL('../tools/kurs-film.mjs',import.meta.url).pathname;
+ const hoch=JSON.parse(execFileSync(process.execPath,[film,'e-caro-kann','--plan','--format','hoch'],{encoding:'utf8'}));assert.ok(hoch.sekunden<=180,`${hoch.sekunden} s`)});
