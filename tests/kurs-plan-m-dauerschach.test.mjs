@@ -56,6 +56,9 @@ test('MU.3 Dauerschach: Prüfung verwirft Gewinn statt Rettung, gewinnende Alter
   bad(q => {q.geht[0].rechnung.vorher.varianten.find((v, i) => i > 0).wert = {cp:-100};});
   bad(q => {for (const x of q.gehtNicht) x.fehlt = x.fehlt === 'schutz' ? 'notlage' : 'schutz';});
   bad(q => {q.geht[1].folge = q.geht[1].folge.slice(0, 3);});
+  // Eine Königsflucht ist am Brett belegt, nicht nur durch die Rechnung.
+  bad(q => {q.gehtNicht.find(x => x.fehlt === 'notlage').fehlt = 'zyklus';});
+  bad(q => {q.gehtNicht.find(x => x.fehlt === 'schutz').fehlt = 'zyklus';});
   // Ein besseres Remisschach macht kein lehrreiches Gegenbeispiel.
   const x = p.geht[0], r = structuredClone(x.rechnung);
   r.vorher.varianten[0] = {wert:{cp:0}, t:26, folge:[x.m]};

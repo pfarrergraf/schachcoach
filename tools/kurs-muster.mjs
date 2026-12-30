@@ -893,11 +893,10 @@ export const MUSTER3 = {
           return b.moves({verbose:true}).some(a => a.captured && WERT[a.captured] >= 3 && !b.attackers(a.to, c.turn()).length);
         },
       },
-      // Kein Block und kein Schlag, aber der König läuft aus der Serie: die beste Antwort ist
-      // ein Königszug, und die Rechnung zeigt, dass danach kein Remis bleibt.
+      // Kein Block und kein Schlag, aber der König entkommt auf ein Feld ohne weiteres sicheres Schach.
       zyklus: {
-        brett: c => {const d = dauerschach(c); return !!d && !d.schutz.length;},
-        antwort: (san, zug) => new Chess(zug.after).move(san).piece === 'k',
+        brett: c => {const d = dauerschach(c); return !!d && !d.schutz.length && d.flucht.length > 0;},
+        antwort: (san, zug) => dauerschach(new Chess(zug.after)).flucht.includes(san),
       },
     },
   },
@@ -1782,7 +1781,7 @@ Zugwert und beste Antwort höchstens 0,50 von 0,00 entfernt, höchstens 0,30 hin
 und der beste Zug ohne Schach unter den drei Varianten verliert mindestens 2,00 für die ziehende Seite.
 Weil die Varianten absteigend sortiert sind, verliert damit jeder Zug ohne Schach mindestens so viel.
 Am Brett: Nach dem Schlüsselzug hat der Gegner nur Königszüge, nach jedem bleibt ein Schach, dessen Geber nicht angegriffen ist.
-Jeder eigene Zug der Folge gibt Schach, und die Folge kehrt in eine schon gezeigte Stellung zurück.
+Jeder eigene Zug der Folge gibt Schach, und eine Stellung oder ein Schachzug kehrt wieder: Stockfish bricht die Variante oft vor der Stellungswiederholung ab.
 Die Gegenbeispiele nutzen die gewöhnlichen Schwellen (mindestens 1,50 hinter dem Bestzug); der bessere Zug ist kein anderes Remisschach.
 \`schutz\`: Ein Stein kann dazwischenziehen oder den Schachgeber schlagen. \`notlage\`: Vor dem Schach steht ein ungedeckter Stein
 ab Springerwert zum Schlagen; das Dauerschach verschenkt den Gewinn. \`zyklus\` prüft jede positive Stellung über das Motiv;
