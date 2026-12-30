@@ -101,8 +101,9 @@ test('KN.1 zweites Paket enthält eigenständige Material- und Rettungsmotive',(
   for(const zug of zuege)c.move(zug);
   return c;
  };
- const n=spiele('n-springerunterverwandlung-schach',['g8=N+']);
- assert.ok(n.isCheck());assert.equal(n.get('g8').type,'n');
+ // Der Verteidiger rettet sich: Springer mit Schach gabelt König und Dame.
+ const n=spiele('n-springerunterverwandlung-schach',['e1=N+','Ke2','Nxd3']);
+ assert.equal(n.get('d3').type,'n');assert.ok(n.isInsufficientMaterial());
  assert.ok(spiele('n-patt-turmopfer',['Rh3+','Kxh3']).isStalemate());
  assert.ok(spiele('n-laeuferopfer-letzter-bauer',['Bxa2','Kxa2']).isInsufficientMaterial());
  for(const id of ['n-reserve-tempo','n-turm-abschneiden','n-springer-blockade','n-dame-koenigshilfe']){

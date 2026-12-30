@@ -2027,7 +2027,7 @@
     "rang": 11,
     "gruppe": "bauernendspiele",
     "titel": "Der aktive König dringt ein",
-    "fen": "8/5k2/8/3K1p2/5P2/8/8/8 w - - 0 1",
+    "fen": "8/8/3k4/p4p2/P4P2/4K3/8/8 w - - 0 1",
     "seite": "w",
     "ziel": "gewinn",
     "lerngewinn": {
@@ -2037,11 +2037,23 @@
       "geschaetzt": true
     },
     "gewicht": 0.036,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1600,
     "muster": [
       "m-zugzwang"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 7,
+      "dtm": 49,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F3k4%2Fp4p2%2FP4P2%2F4K3%2F8%2F8%20w%20-%20-%200%201",
+        "stand": "2026-12-30T02:25:33.862Z",
+        "sha256": "b5288a7d1f5bfebf301362a881caa88c6e35604ddacaaeaee12452f4ca148feb"
+      }
+    }
   },
   {
     "id": "n-lucena",
@@ -3516,7 +3528,7 @@
     "rang": 29,
     "gruppe": "bauernendspiele",
     "titel": "Die entfernte Opposition",
-    "fen": "8/8/4k3/8/8/4P3/4K3/8 w - - 0 1",
+    "fen": "3k4/8/8/5p1p/5P1P/4K3/8/8 w - - 0 1",
     "seite": "w",
     "ziel": "gewinn",
     "lerngewinn": {
@@ -3526,11 +3538,23 @@
       "geschaetzt": true
     },
     "gewicht": 0.015,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1800,
     "muster": [
       "m-zugzwang"
-    ]
+    ],
+    "urteil": {
+      "tb": "win",
+      "dtz": 5,
+      "dtm": 37,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=3k4%2F8%2F8%2F5p1p%2F5P1P%2F4K3%2F8%2F8%20w%20-%20-%200%201",
+        "stand": "2026-12-30T02:27:43.370Z",
+        "sha256": "9798a3b62ae4a0889bf2f588ab6e2fed41e9181109f2adc663d6b281a867af65"
+      }
+    }
   },
   {
     "id": "n-philidor-von-hinten",
@@ -6390,8 +6414,8 @@
     "rang": 111,
     "gruppe": "umwandlungen-rettungen",
     "titel": "Springerunterverwandlung mit Schach",
-    "fen": "8/4k1P1/5r2/8/8/8/8/7K w - - 0 1",
-    "seite": "w",
+    "fen": "8/8/8/8/8/3Q1K2/4p3/6k1 b - - 0 1",
+    "seite": "b",
     "ziel": "remis",
     "lerngewinn": {
       "haeufig": 0.005,
@@ -6400,9 +6424,21 @@
       "geschaetzt": true
     },
     "gewicht": 0.0012,
-    "pruefung": "offen",
+    "pruefung": "tablebase",
     "stufe": 1800,
-    "muster": []
+    "muster": [],
+    "urteil": {
+      "tb": "draw",
+      "dtz": 0,
+      "dtm": 0,
+      "sicht": "am-zug",
+      "quelle": {
+        "art": "tablebase",
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F8%2F8%2F3Q1K2%2F4p3%2F6k1%20b%20-%20-%200%201",
+        "stand": "2026-12-30T02:33:11.897Z",
+        "sha256": "9df8ebe6e22a759641b7b8caa033ee184700273f6fda4867fc9de2d9b977b3c0"
+      }
+    }
   },
   {
     "id": "n-turm-laeufer",
