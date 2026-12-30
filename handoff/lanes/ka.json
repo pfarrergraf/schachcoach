@@ -1,10 +1,10 @@
 {
   "lane": "ka",
-  "ready": "5c6247ea",
+  "ready": null,
   "done": false,
   "waits_on": [],
   "wiring": [
-    "kurse/index.json: n-turmmatt, n-schluesselfelder, n-lucena, m-griechisches-geschenk aufnehmen (node tools/kurs-pruef.mjs alle --index; nur Integrator). n-schluesselfelder bleibt entwurf bis m-zugzwang; m-griechisches-geschenk bleibt entwurf, bis e-colle und e-alapin als Kurse existieren (e-london liegt seit kb auf main) (Hinweis „in: Kurs … gibt es nicht“). e-colle und e-alapin sind in kurse/plan/eroeffnungen.json nur Kandidaten; bleiben sie ungebaut, bitte über in entscheiden (mu nannte Colle-System und Alapin).",
+    "kurse/index.json und kurse/merksprueche.json: n-opposition aufnehmen (stand entwurf; Spruchvorschlag unter „Sprüche“ in lanes/status/ka.md), sobald ready mit n-quadrat kommt. Die Pilot-Kurse und m-griechisches-geschenk stehen auf main schon im Index.",
     "Gate-Hinweis: tests/kurse-pilot.test.mjs prüft Werte, Fragen und Herkunft T gegen die externe Tablebase-Ablage von kn (TB_ABLAGE, ~/.local/share/schachcoach/kurse/tb, erzeugt mit node tools/kurs-tb.mjs --pilot); fehlt sie auf der Gate-Maschine, werden diese drei Tests übersprungen statt rot (wie kurs-plan-n-tb). Wunsch an KU bleibt: kurs-pruef --wert soll Endspielwerte aus dieser Ablage statt Stockfish-cp nehmen (ca. 10 Zeilen)",
     "Wunsch an kn: node tools/kurs-tb.mjs --pilot soll die Ablage über die Umwandlung hinaus füllen, bis zum Matt (KQK nach n-lucena 9.b8=D und n-schluesselfelder e8=D, zäheste Verteidigung). Dann werden die E-Züge der Teile 'Bis zum Matt' zu T. Bis dahin erster Halbzug T, Rest Stockfish E.",
     "Hinweis an sf (bleibt): tools/stufen.mjs schluessel() spielt jedes Teil-s ab der Grundstellung; ka nutzt in Endspielkursen fen statt relativem s.",
@@ -13,10 +13,10 @@
     "Wunsch an KU (kurse-lauf.js uebe, ca. 3 Zeilen): In „Geht das hier?“ sind die Pfeile der Bedingung fest grün (#15781b), auch der Schlagzug des schwarzen Läufers e7–g5 bei der Bedingung g5 (Stellen gehtNicht 2 und 7 im Musterkurs). Im Film (Prüfliste) ist derselbe Pfeil rot. Vorschlag: Die Farbe in bedingungen[].a erlauben, oder Pfeile, die von einer Figur der Gegenseite ausgehen, rot zeichnen. Bilder: ~/.local/share/schachcoach/kurse/sicht/ka/m-griechisches-geschenk-390x800-*-geht7-richtig.png und -geht8-falsch.png. Für KF ist bei KA.3 nichts aufgefallen."
   ],
   "questions": [],
-  "next": "KA.5/KA.6 in der Reihenfolge aus ka-serie2: zuerst n-opposition und n-quadrat (KA.5, Form wie n-lucena; Züge und Urteile aus KN.6 kurse/plan/endspiele.json und ~/.local/share/schachcoach/kurse/tb/serie/<id>.json; fehlt etwas, mit tools/kurs-tb.mjs über flock netz.lock holen). Neu entstehen nur kurse/<id>.json, kurse/<id>.wert.json und tests/kurse-serie-a*.mjs; merksprueche.json und index.json nicht anfassen, den Spruch als Vorschlag in den Status (KB.5). Durchsicht bei 390x800 mit tests/ka-sicht.mjs (KURS=<id>, GROESSEN=390x800, SCHEMA=light; FEHL-Tabelle für Fragen ohne w anpassen), dann ready. Danach m-gabel und m-grundreihe (KA.6; Einwände aus ka-mugegen1 beachten, bis mu berichtigt hat), dann ready. Vorher handoff/answers/ka.md auf Einträge nach 03:54 (ka-mugegen1) prüfen. KA.4: KB.3 ist abgehakt; prüfen, ob e-london auf main KA.4 erfüllt, dann abhaken.",
+  "next": "KA.5: n-quadrat bauen wie n-opposition (kurse/n-opposition.json als Vorlage; Folge, bisMatt, fehler aus kurse/plan/endspiele.json, Baum und Zuglisten aus ~/.local/share/schachcoach/kurse/tb/serie/n-quadrat.json). Werte: Hilfsskript liest die Ablage (stellungen plus Kinder der zuege, auf Weiß umgerechnet: tb drehen, dtz/dtm mal -1 wenn Schwarz am Zug) und schreibt kurse/n-quadrat.wert.json, Rest mit node tools/kurs-pruef.mjs n-quadrat --wert. tests/kurse-serie-a.test.mjs nimmt den Kurs automatisch auf; einen Sachtest für die Quadratregel ergänzen. Fragen an die fehler-Stellen der Liste, alle gewinnenden Züge in m/ok. Durchsicht: Server python3 -m http.server 8997 --bind 127.0.0.1, KURS=n-quadrat GROESSEN=390x800 SCHEMA=light node tests/ka-sicht.mjs. Spruchvorschlag in den Status. Gate, dann ready auf den Kopf mit beiden Kursen (n-opposition liegt seit diesem Commit fertig auf ka). Danach KA.6 m-gabel und m-grundreihe (Einwände ka-mugegen1). Vorher handoff/answers/ka.md auf Einträge nach 04:08 (ka-film1) prüfen.",
   "round": {
-    "turns": 40,
-    "minutes": 45,
+    "turns": 45,
+    "minutes": 50,
     "account": "c1"
   }
 }

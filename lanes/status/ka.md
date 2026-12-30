@@ -1,5 +1,20 @@
 # Spur KA – Meisterkurse: Pilot
 
+## Sprüche
+
+- n-opposition: Sachkern: Stehen sich die Könige mit einem Feld dazwischen gegenüber, muss weichen, wer ziehen muss; ist man selbst am Zug, gibt ein Bauernschritt um ein Feld den Zug ab (ein Doppelschritt verschenkt ihn). Fassung: „Wer ziehen muss, weicht – drum halt dir einen Bauernschritt bereit.“
+
+## Stand 30.12. (KA.5 n-opposition, noch nicht ready: ready nach n-quadrat)
+
+- **Kurs:** `kurse/n-opposition.json` (Stufe 1400, Rang 1, 21 Schritte, 3 Fragen, `stand` entwurf im Index durch den Integrator) mit `kurse/n-opposition.wert.json` (47 Stellungen, alle aus der Ablage `~/.local/share/schachcoach/kurse/tb/serie/n-opposition.json`, auf Weiß umgerechnet; kein Stockfish nötig).
+- **Lehrweg:** genau die Folge von KN.6 (Kd4 Kd6 e3 … e8=D), dann „Bis zum Matt“ (tiefer, 1600) genau `bisMatt` bis Db1#, danach ein Schlusssatz. Alle Züge tragen T, auch nach der Umwandlung: Die Ablage reicht bis zum Matt.
+- **Fragen an den drei Fehlerstellen der Liste:** (1) Start, du bist am Zug: König nach d4; e3 (nach der Tablebase am schnellsten) und Kf4 gelten als richtig, Kd3? mit Widerlegung Kd5. (2) Nach Kd4 Kd6: der Wartezug e3 (Tipp wörtlich aus endspiele.js), Ke4 gilt auch, e4? mit Widerlegung Ke6. (3) Bauer e5, König e8: nur König nach e6 gewinnt; e6? mit Widerlegung Kf8 und dem Patt nach e7+ Ke8 Ke6.
+- **Haken:** ohne Fremdquelle, aus der Tablebase: Du bist am Zug, obwohl das in der Opposition schlecht ist, und gewinnst trotzdem, weil der Bauer warten kann. „Worauf hofft der Verteidiger“: auf den voreiligen Bauernzug und das Patt.
+- **kurzfassung** [1,2,4,5]: 134 s hochkant; Kern quer 172 s.
+- **Test:** `tests/kurse-serie-a.test.mjs` prüft jeden vorhandenen Kurs der Paket-A-Liste gegen KN.6 (Lehrweg = folge, Bis zum Matt = bisMatt, Schlusssatz, Baum der Ablage, Werte und Fragen gegen die Tablebase, T-Herkunft, keine Zugschrift in gesprochenen Sätzen, jede Frage nur einmal über alle Endspielkurse). Tablebase-Teile werden übersprungen, wenn die Ablage fehlt.
+- **Durchsicht am Brett** (390×800 hell, `KURS=n-opposition GROESSEN=390x800 SCHEMA=light node tests/ka-sicht.mjs`): 19 Bilder, jede Frage richtig und mit dem verlockenden Fehler samt Widerlegung, alles sichtbar, keine Seitenfehler. Bilder: `~/.local/share/schachcoach/kurse/sicht/ka/n-opposition-390x800-light-*.png`.
+- **Gate:** `node --test tests/*.test.mjs` 1783 von 1784; der eine Fehler war `tests/kg-warnung.test.mjs` („langsamste Warnung 3529 ms“, Zeitgrenze unter Last), allein wiederholt grün. `node tools/check.mjs` grün (drei alte Hinweise). `kurs-pruef alle` gut.
+
 ## Stand 30.12. (KA.3 Durchsicht am Brett, Musterkurs dunkel und hell, Prüfliste und Übung)
 
 Nach ka-serie1 (03:31) hat der Integrator e-london, die drei Endspiele und den Musterkurs (hell) bei allen drei Größen schon durchgespielt. Von ka kam noch der Musterkurs im dunklen Schema dazu, dazu die Prüfliste und die Übung „Geht das hier?“ in beiden Schemata.
@@ -130,4 +145,5 @@ Alle Punkte aus ka-gegen1 sind in einem Durchgang berichtigt (Commits 2ccce197 u
 
 ## Nächster Schritt
 
+`n-opposition` ist fertig (nicht ready). Jetzt `n-quadrat` wie `n-opposition` bauen: Liste in `kurse/plan/endspiele.json`, Ablage `serie/n-quadrat.json`; Werte mit einem Hilfsskript aus der Ablage (Kinder der Zuglisten mitnehmen, auf Weiß umrechnen), Rest mit `kurs-pruef --wert`; `tests/kurse-serie-a.test.mjs` nimmt den Kurs von selbst auf, nur einen eigenen Sachtest ergänzen. Dann Gate, `ready` auf den Kopf mit beiden Kursen.
 Reihenfolge nach ka-serie2 (KA.6): zuerst zwei Endspiele, `n-opposition` und `n-quadrat` (KA.5), dann `ready`. Danach zwei Musterkurse, `m-gabel` und `m-grundreihe` (KA.6), dann `ready`. Danach geht es im Wechsel weiter; wird die Zeit knapp, haben die Muster Vorrang. Bei den Endspielen kommen Züge und Urteile aus KN.6 (`kurse/plan/endspiele.json`, Baum in `~/.local/share/schachcoach/kurse/tb/serie/<id>.json`); fehlt etwas, holst du es mit `tools/kurs-tb.mjs` über `flock …/netz.lock`. Die Form folgt `n-lucena`, neu entstehen nur `kurse/<id>.json`, `kurse/<id>.wert.json` und `tests/kurse-serie-a*.mjs`. Den Merkspruch schlägst du hier im Status vor (Sachkern plus Fassung, KB.5). Vorsicht bei `m-grundreihe` und `m-gabel`: Die Einwände aus ka-mugegen1 gelten (grundreihe-drache-zweite-rb3, gabel-damengambit-d4), bis mu sie berichtigt hat.
