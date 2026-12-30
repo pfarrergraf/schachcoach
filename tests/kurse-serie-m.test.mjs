@@ -27,7 +27,10 @@ test('Serie M: Stellen aus der Liste von mu, Folge wie die Rechnung, ehrliche Ei
   assert.ok(new Set([...k.geht,...k.gehtNicht].map(S=>S.aus)).size>=3,id+': Stellen aus mindestens drei Eröffnungen');
   for(const[art,nicht]of[['geht',false],['gehtNicht',true]])for(const S of k[art]){const q=p[art].find(x=>x.fen==S.fen);assert.ok(q,`${id} ${art}: ${S.fen} nicht in der Liste`);
    assert.equal(S.m,q.m);assert.equal(S.s,q.s);assert.deepEqual(S.folge,q.folge.slice(1,1+S.folge.length),`${q.id}: folge wie die Liste`);
-   const w=q.rechnung.zugwert.cp;if(nicht){assert.equal(S.fehlt,q.fehlt);assert.equal(S.besser,q.besser);assert.ok(w<0,`${q.id}: ${w}`)}else assert.ok(w>=200,`${q.id}: ${w}`);
+   // Werte der Liste aus Sicht von Weiß (Matt in n = ±(10000-10n)), hier aus Sicht der Seite am Zug
+   const cp=v=>v.matt!=null?Math.sign(v.matt)*(1e4-10*Math.abs(v.matt)):v.cp,s=S.fen.split(' ')[1]=='w'?1:-1,w=s*cp(q.rechnung.zugwert);
+   if(nicht){assert.equal(S.fehlt,q.fehlt);assert.equal(S.besser,q.besser);const b=s*cp(q.rechnung.vorher.varianten[0].wert);
+    assert.equal(q.rechnung.vorher.varianten[0].folge[0],q.besser);assert.ok(w<200&&b-w>=150,`${q.id}: ${w} gegen ${b}`)}else assert.ok(w>=200,`${q.id}: ${w}`);
    assert.ok(!/Französisch/.test(S.aus)||S.s.startsWith('e4 e6 d4 d5'),S.s)}
   for(const b of k.bedingungen){assert.ok(b.f||b.a,`${id}: Bedingung ${b.k} ohne Felder`);assert.ok(k.gehtNicht.some(S=>S.fehlt==b.k)||/^Voraussetzung/.test(b.text),`${id}: Bedingung ${b.k} ohne Gegenbeispiel`)}}});
 
@@ -79,3 +82,21 @@ test('m-gabel: London-Paar d5/d6, Italienisch nennt den Springerfehler, Lxg5 sta
  for(const S of k.gehtNicht){const bd=k.bedingungen.find(b=>b.k==S.fehlt),A=brett(S.fen);assert.ok(!bd.a,bd.k);assert.ok(bd.f.split(' ').some(q=>A[q]),bd.k)}
  // 1.d4 d5 2.c4 dxc4: angenommenes Damengambit, so heißt es auch in aus
  for(const S of[k.geht.find(S=>S.m=='Qa4+'),D]){assert.ok(S.s.startsWith('d4 d5 c4 dxc4'));assert.equal(S.aus,'Angenommenes Damengambit')}});
+
+test('m-grundreihe: Paare Dame a8/b6 und Bauer g2/g3, zweite Reihe, Verteidiger tauscht, Luftloch zu spät',{skip:!K['m-grundreihe']},()=>{
+ const k=K['m-grundreihe'],w=W['m-grundreihe'],G=f=>k.geht.find(S=>S.fen==f),N=x=>k.gehtNicht.find(S=>S.fehlt==x);
+ // Slawisch: nur die Dame steht anders, von a8 deckt sie c8
+ const za=N('zugang'),ja=k.geht.find(S=>S.aus==za.aus);assert.deepEqual(unterschied(ja.fen,za.fen),['a8','b6']);
+ const deckt=(f,von,nach)=>new Chess(f.replace(/ [wb] /,' b ')).moves({verbose:true}).some(m=>m.from==von&&m.to==nach);
+ const c=new Chess(za.fen);c.move('Rxc8+');assert.ok(c.moves().includes('Qxc8'));assert.ok(!deckt(ja.fen,'b6','c8'));
+ // Drache: nur der Bauer g2/g3; mit g3 beherrscht der Turm c2 f2, g2 und h2, mit g2 kommt der König nach h2
+ const lu=N('luft'),zw=k.geht.find(S=>unterschied(S.fen,lu.fen).length==2);assert.deepEqual(unterschied(zw.fen,lu.fen),['g2','g3']);
+ const turm=f=>new Chess(f).moves({verbose:true}).filter(m=>m.from=='c2').map(m=>m.to);
+ assert.ok(['f2','g2','h2'].every(q=>turm(zw.fen).includes(q)));assert.ok(!turm(lu.fen).includes('h2'));
+ const d=new Chess(lu.fen);for(const m of['Qd1+','Rxd1','Rxd1+'])d.move(m);assert.ok(d.moves().includes('Kh2'));
+ const e=new Chess(zw.fen);for(const m of['Qd1+','Rxd1','Rxd1#'])e.move(m);assert.ok(e.isCheckmate());
+ // Verteidiger: Schwarz tauscht vor dem Springerzug die Türme, danach etwa ausgeglichen
+ const V=k.teile.find(T=>T.art=='abweichung');assert.equal(V.z[0][0],'Rxc1+');const v=new Chess(V.fen);v.move('Rxc1+');assert.ok(Math.abs(Ku.wertVon(w,v.fen()))<100);
+ // Luftloch zu spät: nach h3 deckt die Dame d8 die Grundreihe, Weiß hat das Matt aus der Hand gegeben
+ const Q=Ku.bilder(k).find(b=>b.frage?.w?.h3);const h=new Chess(Q.fen);h.move('h3');assert.ok(Ku.wertVon(w,h.fen())<300);h.move('Qd8');assert.ok(!h.moves().some(m=>/#/.test(m)));
+ assert.ok(G(ja.fen)&&G(zw.fen))});
