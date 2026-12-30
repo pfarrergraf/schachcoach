@@ -1,27 +1,26 @@
 # Spur MU – Musterkatalog
 
-Stand: 2026-12-30T18:10+01:00 · Konto c3 · eine Scheibe: MU.3 m-doppelschach
+Stand: 2026-12-30T20:50+01:00 · Konto c3 · eine Scheibe: MU.3 m-fesselung-e-linie
 
 ## Ergebnis dieser Runde
 
-- Vier positive Doppelschach-Stellungen, T26/MultiPV 3, jeweils Abstand 0:
-  - doppel-italienisch (Zweispringer/Max Lange, 8…Qa5 9.Nxe4 Bf5?): Nf6+ Kd8 Re8#.
-  - doppel-schottisch (Schottisches Gambit, 8…Qh5 9.Nxe4 Bg4?): Nf6+ Kd8 Re8#.
-  - doppel-schottisch-dame (8…Qd6 9.Nxe4 Bg4?): Nf6+ Kd8 Re8#.
-  - doppel-russisch (Russisch, konstruiert): Nxd6# sofort. Nf6# ist ein gleichwertiges zweites Doppelschachmatt.
+- m-fesselung-e-linie (Rang 16), vier geht, T26/MultiPV 3, Abstand 0:
+  - fessel-russisch (e-russisch, Halbzug 22): Turm e1 fesselt Springer e5 an König e8, d4 O-O-O dxe5 (+6,03; ohne Fesselzug Nbd2 +1,18).
+  - fessel-russisch-dame (e-russisch, Halbzug 17, Schwarz): Dame e7 fesselt Springer e4 an König e1, d5 Be3 dxe4 (−4,85; ohne Nxe4 −0,52).
+  - fessel-vierspringer (e-vierspringer, Halbzug 20): Re1 fesselt Springer e4, Re1 O-O Rxe4 (+6,27).
+  - fessel-philidor (e-philidor, Halbzug 33, Schwarz): Turm e8 fesselt Läufer e4 an Dame e1, Bf5 Nd2 d5 Bf2 c5 b4 dxe4 (−2,85; ohne Fesselangriff a5 +4,13).
 - Zwei Einzelstein-Gegenbeispiele mit gleichem Inventar:
-  - doppel-italienisch-be6 (Buchzug 9…Be6 statt Bf5, fehlt doppelt): Der Läufer sperrt die e-Linie, Nf6+ gxf6, −7,75, Verlust 7,77, besser Neg5.
-  - doppel-schottisch-dame-bd7 (Läufer d7 statt g4, fehlt koenig): Der Läufer deckt e8, nach Kd8 ist Re8 kein Matt; +0,61, Verlust 12,49. Besser ist Nxd6+, selbst ein Doppelschach (Springer und Abzug des Turms e1), das die Dame gewinnt.
-- Neues Brettprädikat doppelschach (Schachgeber, angegriffener gezogener Stein, Fluchtzüge ohne Matt in eins). Bedingungsschlüssel doppelt/koenig unverändert, kurz-Texte präzisiert; in ergänzt um e-schottisch.
-- Ehrlichkeitshinweis: Drei der vier geht zeigen dasselbe Max-Lange-Netz (zwei Zugfolgen: Zweispringer und Schottisches Gambit). Nur doppel-russisch hat ein eigenes Netz; dessen schwarze Wartezüge …b6/a6/h6/b5 sind konstruiert.
-- Vollständiger JSON-Vergleich gegen HEAD: nur m-doppelschach geändert (bedingungen, in, geht, gehtNicht).
+  - fessel-russisch-be6 (fehlt bindung): schwarzer Läufer e6 statt g4 steht zwischen Springer und König, d4 Nxf3+ (+0,04), besser Ng5 (+4,09).
+  - fessel-philidor-f3 (fehlt druck): weißer Bauer f3 statt f4 deckt Läufer e4, Bf5 Qb1 (+5,13), besser d5 (0,00).
+- Neue Prädikate eFesselung, tausch (Schlagabtausch mit legalen Zügen), reingewinn (Material über die Folge minus bester Rückschlag). Italienisch f4 verworfen: Weiß holt den Läufer d5 sofort zurück (reingewinn 1).
+- Katalog: in jetzt e-russisch, e-philidor, e-vierspringer; Bedingungstexte präzisiert. JSON-Vergleich gegen HEAD: nur m-fesselung-e-linie (bedingungen, in, geht, gehtNicht).
 
 ## Prüfungen
 
+- node --test tests/*.test.mjs: Exit 0, 2124 Tests, 2124 pass, 0 fail.
 - node tools/check.mjs: Exit 0, 144 Lektionen, drei bekannte Hinweise.
 - node tools/kurs-muster.mjs --check: Exit 0.
-- node --test tests/*.test.mjs: Exit 0, 2072 Tests, 2072 pass, 0 fail.
-- Rechnung: /tmp/schachcoach-kurse/muster/doppel/t26/muster3.json (eine Lieferung, nichts verworfen, keine Fehler). Logs unter /tmp/schachcoach-kurse/muster/doppel/.
+- Rechnung: /tmp/schachcoach-kurse/muster/fessel/t26/muster3.json. Logs unter /tmp/schachcoach-kurse/muster/fessel/.
 
 ## Stellungsbelege in Rangfolge
 
@@ -43,13 +42,13 @@ Vollständig für die Stellungs-Scheibe (geht / gehtNicht, gerechnete Belege; ei
 | 12 | m-hinlenkung | 3 | 2 |
 | 13 | m-springervorposten | 4 | 2 |
 | 14 | m-doppelschach | 4 | 2 |
+| 15 | m-dauerschach | 4 | 2 |
+| 16 | m-fesselung-e-linie | 4 | 2 |
 | 26 | m-griechisches-geschenk | 6 | 8 |
 | 31 | m-zugzwang | 3 | 2 |
 
 Noch ohne Stellungsbelege, in Rangfolge:
 
-- 15: m-dauerschach
-- 16: m-fesselung-e-linie
 - 17: m-turm-siebte
 - 18: m-ungleiche-rochaden
 - 19: m-offene-linie
@@ -69,4 +68,4 @@ Noch ohne Stellungsbelege, in Rangfolge:
 
 ## Nächster Schritt
 
-MU.3 nächste einzelne Scheibe: m-dauerschach (Rang 15), danach m-fesselung-e-linie (16). Zuerst neueste Antwortdatei lesen. Je mindestens drei geht aus drei Eröffnungen und zwei gehtNicht als Einzelsteinpaare mit gleichem Inventar, je eine verletzte Bedingung. T26/MultiPV 3, vorhandene Stellungen unverändert lassen. MUSTER3/STELLEN3 und Brettprädikate in tools/kurs-muster.mjs ergänzen, nur das neue Muster rechnen (Vorlage /tmp/schachcoach-kurse/muster/doppel/rechne.mjs mit STOCKFISH=/home/benjamin_graf/.local/bin/stockfish und nice -n 15, Filter ändern; Kandidatensuche: doppel/q.mjs, doppel/mut.mjs, doppel/ml.mjs), dann --uebernehmen3 und JSON-Vergleich gegen HEAD. Eine Scheibe je Runde. MU.4-Zweiquellenbelege bleiben offen.
+MU.3 nächste Scheibe: m-turm-siebte (Rang 17), danach m-ungleiche-rochaden (18). Zuerst neueste Antwortdatei lesen. Je mindestens drei geht aus drei Eröffnungen (aus = tatsächliche Zugfolge, nicht der Scan-Startpunkt) und zwei gehtNicht als Einzelsteinpaare, je eine verletzte Bedingung. Vorlagen unter /tmp/schachcoach-kurse/muster/fessel/: scan.mjs (Detektor über alle legalen Züge, Engine nur bei Treffer), dbg2.mjs (Paarsuche ohne Engine über alle Treffer), mut.mjs (Paare mit Engine), pruef.mjs (T18 + bis), rechne.mjs (T26; STOCKFISH=/home/benjamin_graf/.local/bin/stockfish, nice -n 15, höchstens 4 Fäden insgesamt), dann --uebernehmen3 und JSON-Vergleich gegen HEAD. Prozesse nur per PID beenden (pkill -f trifft die eigene Shell). m-turm-siebte ist ein Strukturmuster: „Plan trägt“/„Plan trägt nicht“ mit gerechnetem Abstand; eventuell Folge-Prädikat über reingewinn. MU.4 bleibt offen.
