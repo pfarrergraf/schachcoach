@@ -1,6 +1,6 @@
 # Spur ku – Meisterkurse: Format, Prüfung, Abspieler (Abschnitt KU)
 
-Stand 30.12.2026, Runde 7 (Konto c1).
+Stand 30.12.2026 03:30 (Konto c1).
 
 ## Erledigt
 
@@ -112,9 +112,15 @@ Stand 30.12.2026, Runde 7 (Konto c1).
 - KU.4: Verlangt eine Zugkarte in derselben Stellung einen anderen Zug als die Kursfrage, entsteht keine Kurskarte (die Frage zählt nur für den
   Fortschritt); zwei Karten mit widersprüchlichem Ziel wären schlimmer. Fortschritt `r` je Frage zeigt den letzten Durchgang, nicht den allerersten.
 
+- **Übungen nach dem Film / halten** (bereit `47fe6d6`, KAI ku-planziel1): nach dem Film Knopf „Selbst üben“ (nur mit `ueben`), Übungen der Reihe nach
+  (`Kl.uebung(ctx, u, {nr, von})`, Knöpfe „Neu beginnen“/„Beenden“, Leiste aus, keine Notation; danach Nächste Übung / Noch einmal / Zurück zum Kurs / Fertig).
+  Ende als reine Funktion `uebungEnde(u, c, n, m, cp?)`: matt, umwandlung, gewinn (Matt oder ≥ 3 Bauern nach `zuege`), remis (nach `zuege`, sonst 12; nicht unter −2,5),
+  halten (`Ku.zielText` vorher, `Ku.haltenErgebnis` danach). Genau eine Bewertung, wenn fällig: `ctx.bewerte` = `rechne(fen,{ms:1500})`, auf Weiß gedreht; Endstellungen ohne Engine.
+  Neue Sätze in `SAETZE` und mit Stimme. `format.md` (Abschnitt Übungen). 8 neue Tests in `tests/kurse-lauf.test.mjs` (Inline-Fixtures halten für Weiß und Schwarz).
+  Gate: 1739/1740 bei Last 47; der eine Fehler war der Zeittest `tests/kg-gegner.test.mjs` (1244 ms statt < 1 s, fremde Datei), einzeln 12/12 grün. `check` in Ordnung. Browser (Rauchtest, Port 8990): probe-n `#kurs=probe-n&zug=99` → Selbst üben → a1-a7, h1-h8 → „Matt. Geschafft.“, Knöpfe Noch einmal / Zurück zum Kurs / Fertig, Beenden hängt nicht, keine Seitenfehler; Bilder `/tmp/kurse-sicht/ueben-{390-light,1280-dark}-{start,ende}.png` angesehen.
+
 ## Nächster Schritt
 
-Übungen nach dem Film / halten (KAI ku-planziel1): nach dem Film die Übungen (`ueben`) anbieten, `halten` über `Ku.zielText`/`Ku.haltenErgebnis` mit eigener Bewertung (`analyse`, ≥ 1,5 s).
-KU.3 ist fertig und abgehakt (`129f5402`): Liste „Meisterkurse“ (Eröffnungen › Sammlung) mit Stand je Kurs, alte Endspiele ohne Doppel, Knopf „Link zu dieser Stelle“ in der Pause.
-Bilder: `/tmp/kurse-sicht/liste-*.png`, `/tmp/kurse-sicht/probe-n-*-pause.png` (alle 390/412/1280, hell und dunkel: sichtbar, kein Querscrollen).
-Danach KU.5, KU.6 und der Rest von KU.7b. Einzelheiten im Beiblatt (`next`).
+KAI ku-ton1 (offen, war vor KU.4 bestellt): (1) alle festen Sätze aus `SAETZE` in `kurse-lauf.js` auch sprechen (heute `say(…,null)` = nur Schrift), in Reihenfolge;
+beim Kursstart `V.preload('kurs-'+id)` und, falls vorhanden, `V.kursTon?.(id)` (voice.js nicht ändern). (2) `tools/kurs-pruef.mjs`: englische Figur in deutschem Satz
+(`Rd4`, `Nxe5`, `Qh5`) als Fehler, reine Zugfelder ausgenommen. Danach ku-regeln1 (a)–(e), dann KU.5, KU.6, Rest von KU.7b. Einzelheiten im Beiblatt (`next`).

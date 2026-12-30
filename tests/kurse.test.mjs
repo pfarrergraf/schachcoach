@@ -141,3 +141,8 @@ test('Index-Eintrag: Schritte und ersetzte Übung',()=>{const e=Ku.eintrag(N,'en
  // jede Kennung in vorhanden gibt es in endspiele.js
  const p=new URL('../kurse/plan/endspiele.json',import.meta.url);if(!fs.existsSync(p))return;
  return import('../endspiele.js').then(({ENDSPIELE})=>{const ids=new Set(ENDSPIELE.map(e=>e.id));for(const k of JSON.parse(fs.readFileSync(p,'utf8')))if(k.vorhanden)assert.ok(ids.has(k.vorhanden),k.id+' → '+k.vorhanden)})});
+
+test('Prüfung: englische Figur in einem deutschen Satz ist ein Fehler, Zugfelder und deutsche Notation nicht (KAI ku-ton1)',()=>{const eng=F=>F.filter(f=>/^englische Figur/.test(f));
+ let K=kopie(N);K.teile[0].z[1].t+=' Danach Nxe5, Rad1 und e8=Q.';const F=eng(pe(K,WN));assert.equal(F.length,1);assert.match(F[0],/: Nxe5, Rad1, e8=Q \(deutsch/);
+ K=kopie(N);K.teile[0].z[1].t+=' Der Turm schlägt (Txa7), dann Lxg5 und e8=D.';K.teile[0].z[1].sonst='Ra7?!';assert.deepEqual(eng(pe(K,WN)),[]);
+ assert.deepEqual(Ku.englisch('Qh5??'),[]);assert.deepEqual(Ku.englisch('Nach Bxh7+ kommt Qh5.'),['Bxh7','Qh5']);assert.deepEqual(Ku.englisch('Bauer b5, Nebenfeld a4.'),[])});

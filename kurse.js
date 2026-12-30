@@ -162,6 +162,10 @@ const verweise=K=>[...(K.muster||[]),...(K.teile||[]).flatMap(T=>[...(T.muster||
 
 // Prüfung. opt: {wert: Inhalt von <id>.wert.json, buch: book.json}. Ohne wert werden Zeichen nicht geprüft, ohne buch braucht jeder Zug Herkunft.
 // Liefert eine Liste von harten Fehlern (leer = gut). Die zusätzlichen Meldungen des Nachtrags liefern hinweise() und quer().
+// Englische Figur in einem deutschen Satz (KAI ku-ton1): R, N, B, Q vor einem Feld ('Rd4', 'Nxe5', 'Qh5', 'Rad1') oder als Umwandlung ('e8=Q').
+// Ein Text, der nur aus einem Zug besteht (auch mit ?! oder ??), ist ein Zugfeld und zählt nicht. Liefert die Fundstellen.
+const ENGLISCH=/(?<![\p{L}\d])(?:[RNBQ][a-h1-8]?x?[a-h][1-8]|[a-h]x?[a-h]?[18]=[RNBQ])(?![\p{L}\d])/gu;
+export const englisch=t=>typeof t!='string'||/^\s*\S+\s*$/.test(t)?[]:t.match(ENGLISCH)||[];
 export function pruefe(K,{wert,buch}={}){const F=[],f=t=>F.push(t);
  if(!K||typeof K!='object')return['kein Kurs'];
  // Form
@@ -259,6 +263,7 @@ export function pruefe(K,{wert,buch}={}){const F=[],f=t=>F.push(t);
   for(const[k,L]of Object.entries(u.baum||{})){let p;try{p=new Chess(k+' 0 1')}catch{f(`${wo}: baum-Stellung ungültig ${k}`);continue}
    if(epd(p.fen())!=k&&k.split(' ').length!=4)f(`${wo}: baum-Schlüssel ist keine EPD`);if(p.turn()==u.seite)f(`${wo}: baum ${k}: dort zieht der Gegner`);
    if(!Array.isArray(L)||!L.length||L.some(s=>!zug(p.fen(),s)))f(`${wo}: baum ${k}: Züge nicht regelgerecht`)}}
+ for(const t of texte(K)){const e=englisch(t);if(e.length)f(`englische Figur in „${t.length>70?t.slice(0,67)+'…':t}“: ${e.join(', ')} (deutsch: K D T L S)`)}
  if(K.art=='muster')muster(K,f);
  return F}
 
