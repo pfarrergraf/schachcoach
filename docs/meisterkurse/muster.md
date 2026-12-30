@@ -426,6 +426,9 @@ Jedes Paar versetzt genau einen Stein; Figuren- und Bauerninventar beider Stellu
 Ein Gegenbeispiel verliert mindestens 1,50 gegenüber dem besten Zug und gewinnt selbst nicht mehr klar (unter 2,00 für die ziehende Seite).
 Setzt der Schlüsselzug sofort matt, bleibt die Rechnung nach dem Zug leer; Wert und Folge stammen aus der Rechnung davor.
 Der Mechanismus der Bedingung ist geprüft: am Brett nach dem Schlüsselzug oder als bester Gegenzug der Rechnung.
+Jede Folge endet beim belegten Motivgewinn. Jede spätere Entscheidung des Gegners in der Folge ist eigens gerechnet
+(`rechnung.gegner`, Tiefe 26, MultiPV 3; außerhalb der drei Varianten zusätzlich die Stellung nach dem Zug) und liegt höchstens 0,50 hinter seinem besten Zug.
+Brettbehauptungen in `warum` („ungedeckt … auf“, „nur“, „frei“, Feldbeziehungen) stimmen in mindestens einer Stellung der Folge.
 Bei Ablenkung werden sämtliche legalen Annahmen des Angebots sowie eine Ablehnung als eigene Zweige gerechnet
 (`rechnung.zweige`, jeweils Tiefe 26, MultiPV 3). Die Ablehnung ist die beste in den drei Hauptvarianten enthaltene;
 fehlt dort eine legale Ablehnung, muss die Suchvorlage sie ausdrücklich nennen. Die Hauptrechnung nach dem Angebot

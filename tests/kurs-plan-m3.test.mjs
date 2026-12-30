@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {pruefeMuster3, zugfolge3, ziele, grundreihe, ueberlastet, abzug, ablenkung, spiele, MUSTER3, STELLEN3, redaktion3, paarinventar3} from '../tools/kurs-muster.mjs';
+import {pruefeMuster3, gegnerabweichung3, brett3, zugfolge3, ziele, grundreihe, ueberlastet, abzug, ablenkung, spiele, MUSTER3, STELLEN3, redaktion3, paarinventar3} from '../tools/kurs-muster.mjs';
 
 const plan = JSON.parse(readFileSync(new URL('../kurse/plan/muster.json', import.meta.url), 'utf8'));
 const geliefert = plan.muster.filter(x => MUSTER3[x.id] && x.geht);
@@ -323,4 +323,56 @@ test('MU Gegenlesung: Lehrfolgen enden vor den beanstandeten späteren Fehlern',
   }
   assert.match(hole('grundreihe-drache-zweite-g2').warum, /g2/);
   assert.doesNotMatch(hole('gabel-damengambit-d4').warum, /nur den König/);
+});
+
+test('MU Werkzeug: spätere Gegnerzüge jeder Folge sind gegen Alternativen gerechnet', () => {
+  for (const p of geliefert) for (const s of [...p.geht, ...p.gehtNicht]) {
+    const gegner = s.rechnung.gegner;
+    assert.deepEqual(gegner.map(g => g.i), s.folge.map((_, i) => i).filter(i => i >= 3 && i % 2), s.id);
+    for (const g of gegner) assert.ok(gegnerabweichung3(g, s.folge[g.i]) <= 50, s.id + ' ' + g.i);
+  }
+  // Schwarz am Zug: der gespielte Zug liegt vier Bauern hinter dem besten.
+  const fen = '6k1/8/8/8/8/8/8/6K1 b - - 0 1';
+  const rechnung = {varianten:[{wert:{cp:-300}, folge:['Kf7']}, {wert:{cp:100}, folge:['Kh7']}]};
+  assert.equal(gegnerabweichung3({fen, rechnung}, 'Kh7'), 400);
+  assert.equal(gegnerabweichung3({fen, rechnung}, 'Kf7'), 0);
+  // Außerhalb der MultiPV zählt die Rechnung nach dem gespielten Zug; ohne sie keine Bewertung.
+  assert.equal(gegnerabweichung3({fen, rechnung, nach:{varianten:[{wert:{matt:3}}]}}, 'Kg7'), 10270);
+  assert.ok(Number.isNaN(gegnerabweichung3({fen, rechnung}, 'Kg7')));
+  // Fehlt die Gegnerrechnung, scheitert die Übernahme.
+  const ohne = structuredClone(geliefert.find(p => p.id === 'm-gabel'));
+  delete ohne.geht.find(s => s.id === 'gabel-italienisch').rechnung.gegner;
+  assert.ok(pruefeMuster3(ohne).some(e => e.includes('gabel-italienisch: spätere Gegnerzüge nicht gerechnet')));
+  // Ein gespielter Gegnerzug, der mehr als 0,5 verliert, scheitert ebenfalls.
+  const schlecht = structuredClone(geliefert.find(p => p.id === 'm-gabel'));
+  const g = schlecht.geht.find(s => s.id === 'gabel-italienisch').rechnung.gegner[0];
+  // Schwarz nimmt mit dem König; Läufer d8 wäre hier künstlich 3,7 Bauern besser.
+  const [k, l] = g.rechnung.varianten;
+  g.rechnung.varianten.splice(0, 2, {...l, wert:{cp:500}}, k);
+  assert.ok(pruefeMuster3(schlecht).some(e => /gabel-italienisch: Gegnerzug 4 .* verliert/.test(e)));
+});
+
+test('MU Werkzeug: Brettbehauptungen „ungedeckt“, „nur“, „frei“ gegen die Stellungen der Folge', () => {
+  for (const p of geliefert) for (const s of [...p.geht, ...p.gehtNicht]) assert.deepEqual(brett3(s), [], s.id);
+  const z = (fen, m, warum) => brett3({fen, m, folge:[m], warum});
+  const meldet = (fen, m, warum) => assert.equal(z(fen, m, warum).length, 1, warum);
+  const still = (fen, m, warum) => assert.deepEqual(z(fen, m, warum), [], warum);
+  // Alte Fehler aus der Gegenlesung: gemeldet; berichtigte Fassung: still.
+  const d4 = geliefert.find(p => p.id === 'm-gabel').gehtNicht.find(s => s.id === 'gabel-damengambit-d4');
+  assert.match(brett3({...d4, warum:'Die Dame trifft nur den König.'})[0], /a4 trifft nicht nur König/);
+  meldet('6k1/8/8/8/8/8/2P5/6K1 w - - 0 1', 'Kh1', 'Die zweite Reihe ist frei.');
+  still('6k1/8/8/8/8/8/8/6K1 w - - 0 1', 'Kh1', 'Die zweite Reihe ist frei.');
+  still('6k1/8/8/8/8/8/2P5/6K1 w - - 0 1', 'Kh1', 'Die zweite Reihe ist nicht frei.');
+  // Ungedeckt: der Bauer e5 deckt den Springer.
+  meldet('4k3/8/8/4p3/3n4/8/8/Q3K3 w - - 0 1', 'Qa4+', 'Die Dame greift den ungedeckten Springer auf d4 an.');
+  still('4k3/8/8/8/3n4/8/8/Q3K3 w - - 0 1', 'Qa4+', 'Die Dame greift den ungedeckten Springer auf d4 an.');
+  // Nur: ohne Feld ist die Figur des Schlüsselzugs gemeint.
+  meldet('4k3/8/8/8/3n4/8/8/Q3K3 w - - 0 1', 'Qa4+', 'Die Dame greift nur den König an.');
+  still('4k3/8/8/8/8/8/8/Q3K3 w - - 0 1', 'Qa4+', 'Die Dame greift nur den König an.');
+  // Deckungsaufgaben zählen nur angegriffene eigene Steine.
+  meldet('6k1/8/8/3p4/2r1n3/8/1N6/4R1K1 w - - 0 1', 'Kh1', 'Der Bauer auf d5 hat nur eine Deckungsaufgabe.');
+  still('6k1/8/8/3p4/2r1n3/8/8/4R1K1 w - - 0 1', 'Kh1', 'Der Bauer auf d5 hat nur eine Deckungsaufgabe.');
+  // Feldbeziehungen aus kurse.js gelten in irgendeiner Stellung der Folge.
+  meldet('4k3/8/8/8/3n4/8/8/Q3K3 w - - 0 1', 'Qa4+', 'Die Dame auf a4 greift den Springer auf c6 an.');
+  still('4k3/8/8/8/3n4/8/8/Q3K3 w - - 0 1', 'Qa4+', 'Die Dame auf a4 greift den Springer auf d4 an.');
 });
