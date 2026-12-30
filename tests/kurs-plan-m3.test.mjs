@@ -353,7 +353,8 @@ test('MU Gegenlesung: Lehrfolgen enden vor den beanstandeten späteren Fehlern',
   const hole = id => stellen.find(s => s.id === id);
   assert.deepEqual(hole('ueberlastung-slawisch').folge, ['Bxa5', 'Nxg3', 'hxg3']);
   assert.deepEqual(hole('gabel-damengambit-d4').folge, ['Qa4+', 'b5', 'Qd1']);
-  for (const s of stellen.filter(x => STELLEN3.find(y => y.id === x.id)?.bis)) {
+  // Zugzwang folgt der längsten Tablebase-Verteidigung, geprüft in kurs-plan-m-zugzwang.
+  for (const s of stellen.filter(x => !x.rechnung.tablebase && STELLEN3.find(y => y.id === x.id)?.bis)) {
     const quelle = STELLEN3.find(y => y.id === s.id);
     assert.equal(s.folge.length, quelle.bis);
     assert.deepEqual(s.folge, [s.m, ...s.rechnung.zug.varianten[0].folge].slice(0, quelle.bis));

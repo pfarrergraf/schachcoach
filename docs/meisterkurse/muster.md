@@ -1,7 +1,7 @@
 # Musterkatalog – MU.1 und Pilot MU.2
 
 32 Muster; Stichpunkte, Bedingungen und Schätzrechnung. Keine Lehrtexte oder Merksprüche.
-Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung, m-f7-f2.
+Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung, m-f7-f2, m-zugzwang.
 
 ## Rechnung und Grenzen
 
@@ -420,7 +420,7 @@ Nur Stammdaten und Züge übernommen, keine fremden Kommentare.
 ## MU.3 – weitere Muster nach Rang
 
 Je Muster mindestens zwei Stellungen, in denen der Schlüsselzug geht, und zwei ähnliche, in denen er nicht geht,
-aus mindestens drei Eröffnungen. Gleiche Schwellen und Rechnung wie im Pilot (Tiefe 26, MultiPV 3, Werte aus Weißsicht).
+aus mindestens drei Eröffnungen. Taktische Muster: gleiche Schwellen und Rechnung wie im Pilot (Tiefe 26, MultiPV 3, Werte aus Weißsicht).
 Jedes Gegenbeispiel ändert genau eine Zugentscheidung seines Partners und nennt die verletzte Bedingung.
 Jedes Paar versetzt genau einen Stein; Figuren- und Bauerninventar beider Stellungen sind gleich. Höchstens zwei Gegenbeispiele je Bedingung.
 Ein Gegenbeispiel verliert mindestens 1,50 gegenüber dem besten Zug und gewinnt selbst nicht mehr klar (unter 2,00 für die ziehende Seite).
@@ -439,6 +439,19 @@ In der JSON heißen die Felder `zug`, `zugwert` und `zugwertAus`; im Pilot `opfe
 Die gezeigten Folgen enden beim Motivgewinn beziehungsweise seiner Widerlegung.
 Die vollständigen Enginevarianten bleiben als Rechnungsbelege erhalten; spätere Züge darin sind keine Lehrfolge.
 Alle Beispiele sind konstruierte legale Übungsstellungen; keine Aussage über Häufigkeit.
+
+Ausnahme Zugzwang: drei positive Stellungen und zwei Gegenbeispiele, höchstens sieben Steine.
+Das Urteil stammt aus der Lichess-Tablebase und gilt aus Sicht der jeweils ziehenden Seite.
+Vor dem Schlüsselzug gewinnt der Angreifer; danach verliert der Verteidiger bei jedem legalen Zug.
+Mit gedachtem Aussetzen hält er mindestens remis. Die Nullzugstellung ändert ausschließlich das Zugrecht.
+Im Gegenbeispiel vergibt derselbe Schlüsselzug eine Ergebnisklasse; der bessere Zug erhält sie.
+Ein freier Bauernzug beziehungsweise ein haltender Königszug belegt die fehlende Bedingung.
+Die Folgen aus zwei Halbzügen zeigen die beste Verteidigung, in Verluststellung mit größter Mattdistanz (sonst Nullzugdistanz).
+`rechnung.tablebase` enthält vorher, zug und bei positiven Stellungen nullzug; jeweils Quelle, Abrufdatum, SHA-256,
+vollständige Zugprojektion und die vollständige Antwort für die Offlineprüfung des Hashs.
+Die Quellenadresse ist eine Herkunftsangabe, keine kryptografische Signatur des Anbieters.
+Stockfish Tiefe 26 bleibt als Zusatzrechnung erhalten; seine Centipawns sind hier keine Urteilsschwelle.
+Beim erneuten `--rechnen3` werden die Tablebase-Belege aus der vorhandenen JSON übernommen, ohne neue Abfragen.
 
 ### 1. Gabel (m-gabel)
 
@@ -501,6 +514,16 @@ Alle Beispiele sind konstruierte legale Übungsstellungen; keine Aussage über H
 | f7-zweispringer-h6 | geht | e-italienisch | Nxf7 | 7.16 | 0 | – | – | – |
 | f7-laeuferspiel-nh6 | geht nicht | e-laeuferspiel | Qxf7+ | -10.45 | 10.61 | deckung | Nc3 | Schwarzer Springer h6 statt f6 |
 | f7-zweispringer-bb5 | geht nicht | e-italienisch | Nxf7 | -5.25 | 4.78 | angreifer | Nf3 | Weißer Läufer b5 statt c4 |
+
+### 31. Zugzwang (m-zugzwang)
+
+| Stellung | Urteil | Eröffnung | Zug | Wert | Abstand | Fehlt | Besser | Unterschied |
+| --- | --- | --- | --- | ---: | ---: | --- | --- | --- |
+| zugzwang-slawisch | geht | e-slawisch | Kf5 | 5.32 | 0 | – | – | – |
+| zugzwang-spanisch | geht | e-spanisch | Kc4 | 5.42 | 0 | – | – | – |
+| zugzwang-caro-kann | geht | e-caro-kann | Kd8 | 5.66 | 0.02 | – | – | – |
+| zugzwang-slawisch-wartezug | geht nicht | e-slawisch | Kf5 | 0.00 | 5.06 | vollstaendig | Kf6 | Schwarzer König e8 statt f7 |
+| zugzwang-caro-kann-reserve | geht nicht | e-caro-kann | Kd8 | 0.00 | 5.45 | tempo | b4 | Schwarzer Bauer a6 statt a5 |
 
 ## Noch offene Belege
 
