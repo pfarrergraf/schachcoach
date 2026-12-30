@@ -575,6 +575,16 @@ export function zwischenzug(c, zug) {
   return rueck && (c.inCheck() || ziele(c, zug).length > 0) ? vor.to : null;
 }
 
+// König im Zentrum: Ein Linienstein gibt dem gegnerischen König auf der d-/e-Linie Schach.
+// Das ist ein Brettmerkmal, kein Gewinnurteil; Opfer und Verteidigung belegt erst die Rechnung.
+export function zentrumschach(c, zug) {
+  if (c.turn() === zug.color) return [];
+  const k = c.board().flat().find(p => p?.type === 'k' && p.color !== zug.color);
+  if (!k || !'de'.includes(k.square[0])) return [];
+  if (k.color === 'w' ? Number(k.square[1]) > 3 : Number(k.square[1]) < 6) return [];
+  return c.attackers(k.square, zug.color).filter(q => 'brq'.includes(c.get(q).type));
+}
+
 // f7/f2: Schlag auf das Feld neben dem König der Grundstellung; deckung = andere Verteidiger als der König.
 const f7f2 = (c, zug) => !!zug.captured && zug.to === (zug.color === 'w' ? 'f7' : 'f2');
 const f7deckung = (c, zug) => c.attackers(zug.to, c.turn()).filter(q => c.get(q).type !== 'k');
@@ -584,6 +594,16 @@ const f7deckung = (c, zug) => c.attackers(zug.to, c.turn()).filter(q => c.get(q)
 export const MUSTER3 = {
   // Das Urteil folgt hier den Ergebnisklassen der Tablebase, nicht Centipawns.
   'm-zugzwang': {fehlt:{tempo:{}, vollstaendig:{}}},
+  'm-koenig-im-zentrum': {
+    motiv: (c, zug) => zentrumschach(c, zug).length > 0,
+    fehlt: {
+      linien: {brett: (c, zug) => !zentrumschach(c, zug).length && !c.inCheck()},
+      opfer: {
+        brett: (c, zug) => zentrumschach(c, zug).length > 0,
+        antwort: (san, zug) => /x([a-h][1-8])/.exec(san)?.[1] === zug.to,
+      },
+    },
+  },
   'm-gabel': {
     motiv: (c, zug) => ziele(c, zug).length >= 2,
     fehlt: {
@@ -660,6 +680,23 @@ export const MUSTER3 = {
 };
 
 export const STELLEN3 = [
+  // Das Caro-Paar ist eine Analysevariation des bekannten Damenopfer-Motivs, keine Partiequelle.
+  // Die legalen Turm-/Springertempi erlauben den Vergleich d1/e2 bei sonst identischem Brett.
+  {muster:'m-koenig-im-zentrum', id:'zentrum-caro', bis:5, aus:'e-caro-kann',
+    s:'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Qd3 e5 dxe5 Qa5+ Bd2 Qxe5 O-O-O Nxe4 Re1 Nd6 Rd1 Ne4', m:'Qd8+',
+    warum:'Das Damenopfer zieht den König auf die d-Linie. Der Läufer räumt die Turmlinie mit Doppelschach. Danach folgt Matt.'},
+  {muster:'m-koenig-im-zentrum', id:'zentrum-caro-re2', bis:2, ja:'zentrum-caro', fehlt:'opfer', i:18, ersatz:'Re2',
+    vergleich:'Weißer Turm e2 statt d1.',
+    warum:'Der Turm steht neben der d-Linie. Nach dem Damenopfer fehlt das Doppelschach. Schwarz gewinnt die Dame gegen unzureichende Kompensation.'},
+  {muster:'m-koenig-im-zentrum', id:'zentrum-hollaendisch', bis:1, aus:'Holländisch: Staunton-Gambit',
+    s:'d4 f5 e4 g5 exf5 Nc6', m:'Qh5#',
+    warum:'Die geöffneten Diagonalen zum König erlauben das sofortige Matt. Der vorgerückte g-Bauer kann das Schach nicht mehr abwehren.'},
+  {muster:'m-koenig-im-zentrum', id:'zentrum-hollaendisch-g6', bis:2, ja:'zentrum-hollaendisch', fehlt:'linien', i:3, ersatz:'g6',
+    vergleich:'Schwarzer Bauer g6 statt g5.',
+    warum:'Der g-Bauer versperrt die Schachdiagonale. Der Damenausfall ist kein Schach. Der Bauer schlägt die Dame.'},
+  {muster:'m-koenig-im-zentrum', id:'zentrum-spanisch', bis:5, aus:'e-spanisch',
+    s:'e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 Nxe5 Qd4 Nxf7', m:'Qxe4+',
+    warum:'Das Schach auf der offenen e-Linie gewinnt Zeit gegen den unrochierten König. Schwarz erobert danach den Springer auf f7.'},
   {muster:'m-gabel', id:'gabel-italienisch', bis:4, aus:'e-italienisch', s:'e4 e5 Nf3 Nc6 Bc4 Be7 Ng5 h6', m:'Nxf7',
     warum:'Der Springer greift die Dame und den Turm an. Die Dame hat kein Fluchtfeld und geht verloren. Der Läufer deckt den Springer.'},
   {muster:'m-gabel', id:'gabel-london', bis:3, aus:'e-london', s:'d4 d5 Bf4 c5 e3 Nc6 Nc3 Nf6 Nb5 a6', m:'Nc7+',
@@ -1272,6 +1309,12 @@ In der JSON heißen die Felder \`zug\`, \`zugwert\` und \`zugwertAus\`; im Pilot
 Die gezeigten Folgen enden beim Motivgewinn beziehungsweise seiner Widerlegung.
 Die vollständigen Enginevarianten bleiben als Rechnungsbelege erhalten; spätere Züge darin sind keine Lehrfolge.
 Alle Beispiele sind konstruierte legale Übungsstellungen; keine Aussage über Häufigkeit.
+
+König im Zentrum: Die Brettprüfung verlangt ein Schach durch Läufer, Turm oder Dame gegen den König
+auf der d-/e-Linie in seinen drei hinteren Reihen. Ein zentrales Endspiel oder ein Springerschach allein genügt nicht.
+Das Caro-Paar enthält zusätzliche legale Turm-/Springertempi zum Vergleich Turm d1/e2;
+es behauptet keine historische Partiefolge. Das Gegenbeispiel auf e2 verliert nach Annahme des Damenopfers.
+Im Staunton-Paar steht derselbe g-Bauer auf g5 beziehungsweise g6; auf g6 unterbricht er die Schachdiagonale.
 
 Ausnahme Zugzwang: drei positive Stellungen und zwei Gegenbeispiele, höchstens sieben Steine.
 Das Urteil stammt aus der Lichess-Tablebase und gilt aus Sicht der jeweils ziehenden Seite.

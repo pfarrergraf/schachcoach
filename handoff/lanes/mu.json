@@ -1,6 +1,6 @@
 {
   "lane": "mu",
-  "ready": "8347e563357686c4c9e1ffcb4ba828de727d8bc4",
+  "ready": null,
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -26,13 +26,16 @@
     "KN/KA: mu-patt1 geliefert. Neue Kennungen m-patt ('Patt als Rettung', Verteidigung, 1600, Rang 32) und m-unterverwandlung (Umwandlung, 1800, Rang 34) in kurse/plan/muster.json, je mit Zusatzfeld endspiele: m-patt → n-patt-damenopfer, n-patt-turmopfer, n-matt-statt-patt; m-unterverwandlung → n-turmunterverwandlung, n-springerunterverwandlung-schach, n-springerunterverwandlung-gabel. KN kann diese Kennungen in endspiele.json unter muster eintragen (kurs-plan-n prüft nur, dass sie existieren). Rangänderung: m-festung 32 → 33; Ränge 1–31 und alle gelieferten Muster unverändert. Katalog 34 Muster. Keine Shared Files.",
     "Alle Leser von zaehlung: je SAN-Regel neues Feld gelegenheiten (Zahl der EPDs mit legalem passendem Zug, gespielt oder nicht; bewusst ohne Besuchssumme). kurs-linien liest nur id/san, keine Änderung nötig. Griechisches Geschenk bleibt Rang 26 (Bxh7+ legal in 10 EPDs, gespielt in 0; Begründung in docs/meisterkurse/muster.md).",
     "KA/KU: m-zwischenzug geliefert (Rang 7): drei geht – zwischen-slawisch (Rxc8+ Nf8 Qxb3, e-slawisch), zwischen-caro-vorstoss (Schwarz Nxd4+ Nxd4 Nxc5, e-caro-vorstoss), zwischen-caro-kann (Schwarz Rxe2+ Kxe2 Bxf4, e-caro-kann); jede Folge endet mit dem Rückschlag auf dem Schlagfeld des Gegners. Zwei Einzelstein-Gegenbeispiele: zwischen-slawisch-ke7 (fehlt tempo, König e7 statt g8, Rxc8 ohne Schach, Qd1#, besser axb3) und zwischen-caro-vorstoss-be3 (fehlt rueckkehr, Läufer e3 statt d2 deckt d4, Bxd4, besser Bxc5; der Turm kommt auf c5 zurück, verloren ist der Springer für einen Bauern). Bedingungsschlüssel tempo/rueckkehr wie im Katalog. Neues Brettprädikat zwischenzug in tools/kurs-muster.mjs; es braucht die Zugfolge im Verlauf (aus s nachspielen), aus fen allein liefert es null. Bekanntes Stelle-Format, keine Leseränderung, keine Shared Files.",
-    "SF: m-zwischenzug ergänzt fünf s-Stellungen bei Halbzug 40 (Slawisch und Gegenbeispiel), 33 (Caro-Vorstoß und Gegenbeispiel) und 33 (Caro-Kann). Beim nächsten ohnehin vorgesehenen Stufen-Neubau berücksichtigen; kein Neubau durch mu."
+    "SF: m-zwischenzug ergänzt fünf s-Stellungen bei Halbzug 40 (Slawisch und Gegenbeispiel), 33 (Caro-Vorstoß und Gegenbeispiel) und 33 (Caro-Kann). Beim nächsten ohnehin vorgesehenen Stufen-Neubau berücksichtigen; kein Neubau durch mu.",
+    "KA/KU: m-koenig-im-zentrum (Rang 8) geliefert: drei geht (zentrum-caro, zentrum-hollaendisch, zentrum-spanisch), zwei Einzelstein-Gegenbeispiele (zentrum-caro-re2 fehlt opfer; zentrum-hollaendisch-g6 fehlt linien), T26/MultiPV 3. Normales Stelle-Format. Caro enthält ausdrücklich konstruierte Turm-/Springertempi, keine historische Partie. Spanischer Schlüsselzug von Schwarz; Werte aus Weißsicht. Keine Schnittstellenänderung, keine Shared Files.",
+    "SF: m-koenig-im-zentrum ergänzt fünf s-Stellungen bei Halbzug 20 (Caro-Paar), 6 (Staunton-Paar) und 11 (Spanisch). Beim nächsten ohnehin vorgesehenen Stufen-Neubau berücksichtigen; kein Neubau durch mu.",
+    "Runner: MU-Schlussgate 173/187 Testdateien, 14 ausschließlich eingegrenzte Sandbox-Ausnahmen (uv-Cache RO, listen/spawnSync EPERM; fremde Tests unverändert zu main). Eigene MU.3-Datei 23/23, check 144 Lektionen grün. Details und alle betroffenen Dateien lanes/status/mu.md; bereit gemäß Sandbox-Regel, volles Gate außerhalb der Sandbox wiederholen."
   ],
   "questions": [],
-  "next": "MU.3 nach Rang: m-koenig-im-zentrum (Rang 8), danach m-freibauer (9), m-spiess (10). Je drei geht und zwei gehtNicht als Einzelsteinpaare mit gleichem Inventar (pruefeMuster3), T26/MultiPV 3, Folge bis zum Motivgewinn, gehtNicht über die Katalog-Bedingungsschlüssel. Werkzeuge unter ~/.local/share/schachcoach/kurse/muster/mu3/: zw.mjs (Kandidaten aus linien.json + eroeffnungen.json), zw-paar.mjs (Paarsuche), zw-pv.mjs (flache PV-Probe), lauf-zw.mjs als Vorlage (STELLEN3 filtern), dann node tools/kurs-muster.mjs --uebernehmen3 <ordner>/muster3.json. Neues Brettprädikat und MUSTER3-Eintrag; T26-Cache mu3/t26. Nach je drei Mustern ready (mu-weiter1).",
+  "next": "MU.3 nächste einzelne Scheibe: m-freibauer (Rang 9), danach m-spiess (10). Je drei geht aus drei Eröffnungen und zwei gehtNicht als Einzelsteinpaare mit gleichem Inventar, T26/MultiPV 3, Folge bis zum Motivgewinn. Zuerst Katalog-Bedingungsschlüssel lesen, Brettprädikat und MUSTER3/STELLEN3 ergänzen. rechneMuster3 auf das neue Muster filtern, Zwischenstände unter /tmp/schachcoach-kurse/muster/, dann --uebernehmen3. Vorhandene Stellungen unverändert lassen. Eine Scheibe je Runde; MU.4-Zweiquellenbelege bleiben offen.",
   "round": {
-    "turns": 30,
-    "minutes": 40,
-    "account": "c3"
+    "turns": 60,
+    "minutes": 20,
+    "account": "x1"
   }
 }
