@@ -82,6 +82,15 @@ Stand 30.12.2026 (Konto c1).
   n-turm-grundreihenmatt, m-gabel; `entwurf` e-italienisch (muster-Verweis m-f7-f2 ohne Musterkurs) und n-fern (Merkspruch fehlt). Heute Infos „mehr als dreimal im Kurs“ in
   e-italienisch („der bauer geht nach“ 10×), e-london, n-halten; kursübergreifend keine. Volles Gate 1881/1881, `check` in Ordnung.
 
+- **ku-sicht1 (3), ceaceba6:** Statistik-Tafel in der App: `Ku.tafel(S,ep,{seite})` dreht die Punkte auf die Seite des Lernenden (1 − p, wenn die andere Seite zieht) und
+  liefert `von`/`nach` je Zug; `ctx.tafel(zeilen,{seite,ep})`. Kopf „wie oft · Punkte für Weiß/Schwarz“; jede Zeile mit Zahlen ist ein Knopf (aria-pressed), Antippen zeigt ihre
+  sichtbaren Züge (am Handy zwei, breit drei) als Pfeile in den Farben der Zugnamen, erneutes Antippen nimmt sie weg; nur solange das Brett die Tafelstellung zeigt.
+  Kurstitel im Kurs zweizeilig (`h1.zwei`, 15 px; sichtbar, wenn die Filmleiste fehlt, z. B. „Geht das hier?“, Übung, Pause). `tests/kurse-sicht.mjs`: Tafelkopf, Pfeile
+  (in der Pause), `titelGanz` je Bild; `bisEnde` sagt bei weiteren Vertiefungsfragen „Ja, zeigen“ und wartet bis 300 s; Bild `-haengt.png`, wenn das Ende nicht kommt;
+  der Nein-Weg entfällt (vermerkt) bei Filmen über 100 Bilder (e-london 208 Bilder: nach 600 s erst bei zwei Dritteln). Sichttest probe-n, probe-e, probe-m, n-turmmatt hell:
+  146 ok, 0 FEHL; e-london, m-griechisches-geschenk hell: 90 ok, 0 FEHL. Bekannte Grenze: in der Pause (eine Knopfzeile mehr) passt die Probetafel mit sieben Stufen bei
+  412×790 nicht ganz ins Gesprächsfeld (GM-Zeile verdeckt); im Film passt sie. Spur-Gate 1890/1891, einziger Fehler extern (KN.6 n-fern, siehe waits_on); `check` in Ordnung.
+
 ## Annahmen (selbst entschieden)
 
 - `in:` gegen `linien.json`: ein System `<id>` gilt als Kennung `e-<id>` (`e-alapin`, aber auch `e-ital`, `e-carovor`, die anders heißen als in der Planliste);
@@ -168,6 +177,5 @@ Stand 30.12.2026 (Konto c1).
 
 ## Nächster Schritt
 
-ku-bilanz1 als Ort und Vorschlag übergeben (fremde Dateien). ku-sicht1 (1)+(2) stumm fertig. Sobald der Stimm-Agent `tools/stimme.mjs` erweitert hat
-(siehe `wiring`): in `uebe` Überschrift `SAETZE.fehlt='Bedingung: {t}'` mit `Ku.bedingungKurz(b)` und nach dem besseren Zug `say('Besser ist: '+Ku.zugWorte(…)+'.')`.
-Bis dahin: ku-sicht1 (3) Tafel-Kopf „Punkte für Weiß/Schwarz“, Zeile antippen → Pfeile, Kurstitel bei 390 zweizeilig; danach KU.5, KU.6, Rest KU.7b.
+ku-sicht1 fertig bis auf die zwei Sätze in `uebe`, die auf den Stimm-Agenten warten (`grep "bedingungKurz\|besser" tools/stimme.mjs`): dann Überschrift
+`SAETZE.fehlt='Bedingung: {t}'` mit `Ku.bedingungKurz(b)` und nach dem besseren Zug `SAETZE.besser` mit `Ku.zugWorte(…)`. Sonst weiter mit KU.5, KU.6, Rest KU.7b.

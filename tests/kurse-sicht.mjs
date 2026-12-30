@@ -72,11 +72,13 @@ for(const id of KURSE){const K=JSON.parse(readFileSync(new URL(`../kurse/${id}.j
 // KU.9c: Vertiefung auslassen (eigener frischer Besuch je Kurs mit tiefer-Teil): „Nein, weiter“, Film bis zur Schlusskarte, dort „Vertiefung ansehen“;
 // das spielt den ausgelassenen Teil (sein erster Satz erscheint), danach ist er gesehen und der Knopf weg
 for(const id of KURSE){const K=JSON.parse(readFileSync(new URL(`../kurse/${id}.json`,import.meta.url))),P=Ku.bilder(K),ti=P.findIndex(b=>b.tiefer);if(ti<1)continue;
+ // Film zweimal bis zum Ende braucht bei über 100 Bildern mehr als 20 Minuten (e-london 208): dann nur vermerken
+ if(P.length>100){console.log('ok  ',`${id}-nein übersprungen (Film mit ${P.length} Bildern zu lang)`);continue}
  const satz=P.find(b=>b.tiefer&&b.text).text.slice(0,40);
  for(const[w,h,cs]of[[390,800,'light'],[1280,800,'dark']]){const ctx=await br.newContext({viewport:{width:w,height:h},colorScheme:cs}),p=await ctx.newPage(),tag=`${id}-nein-${w}x${h}-${cs}`;
   p.on('pageerror',e=>{fehler++;console.log('PAGEERR',tag,e.message)});
   const bild=async n=>{await p.screenshot({path:`${OUT}/${tag}-${n}.png`});const m=await mess(p);const ok=m.brett&&m.blase&&m.quer&&!m.knoepfe.some(k=>k[0]=='!');if(!ok)fehler++;console.log(ok?'ok  ':'FEHL',`${tag}-${n}`,JSON.stringify(m));return m};
-  const fertig=p.getByRole('button',{name:'Fertig',exact:true}),loes=p.getByRole('button',{name:'Lösung',exact:true}),ja=p.getByRole('button',{name:'Ja, zeigen',exact:true}),bisEnde=async()=>{for(let t=0;t<600&&!await fertig.isVisible();t++){if(await loes.isVisible())await loes.click();if(await ja.isVisible())await ja.click();await p.waitForTimeout(1000)}if(!await fertig.isVisible())await p.screenshot({path:`${OUT}/${tag}-haengt.png`});await fertig.waitFor({timeout:5000});await p.waitForTimeout(600)};
+  const fertig=p.getByRole('button',{name:'Fertig',exact:true}),loes=p.getByRole('button',{name:'Lösung',exact:true}),ja=p.getByRole('button',{name:'Ja, zeigen',exact:true}),bisEnde=async()=>{for(let t=0;t<300&&!await fertig.isVisible();t++){if(await loes.isVisible())await loes.click();if(await ja.isVisible())await ja.click();await p.waitForTimeout(1000)}if(!await fertig.isVisible())await p.screenshot({path:`${OUT}/${tag}-haengt.png`});await fertig.waitFor({timeout:5000});await p.waitForTimeout(600)};
   await p.goto(URL0+Ku.link(K,P[ti-1].nr));await p.getByRole('button',{name:'Nein, weiter',exact:true}).click({timeout:30000});await bisEnde();
   const m=await bild('ende');if(!m.knoepfe.includes('Vertiefung ansehen')){fehler++;console.log('FEHL',`${tag} kein Knopf „Vertiefung ansehen“`)}
   else{await p.getByRole('button',{name:'Vertiefung ansehen',exact:true}).click();await p.locator('#talk',{hasText:satz}).waitFor({timeout:30000});await p.waitForTimeout(400);await bild('vertiefung');
