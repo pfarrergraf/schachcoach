@@ -370,7 +370,7 @@ den Verteidiger f4 ab, danach holt die Dame e5. Zweites Motiv (Fallen und Abzwei
 | S3 | Schwarz | Hauptweg bis 10.Lf4 | 10…Lxe5?? | – | 11.Lxe5 Db6 12.Lxh8 +8,34 | 10…h5 0,00 | Zählen: zwei gegen zwei, wer zuerst schlägt, verliert |
 | W1 | Weiß | Hauptweg bis 8…Sg8 | 9.Lc4? | – | 9…Lxe5 10.0-0 d5 11.Te1 Lg7 12.Ld3 Sf6 −1,62 (Mehrbauer) | 9.De2 0,00 | e5 ohne Deckung |
 | W2 | Weiß | Hauptweg bis 12…Dxe5 | 13.Df3?? | – | 13…Dxg5+ −7,59 (Dd3?? −7,43) | 13.Le3 0,00 | Doppelangriff der Dame (e-Linie und g5) |
-| W3 | Weiß | Hauptweg bis 13…Sf6 | 14.Dd3? | – | 14…Sg4 15.Ld4 Df4+ 16.Td2 Dxd4 17.Dxd4 Lxd4 18.Txd4 Sxf2 −2,01 | 14.Ld4 −0,07 | Springer g4 greift e3 und f2 an |
+| W3 | Weiß | Hauptweg bis 17…e5 | 18.Lxe5? | – | 18…dxe5 19.Txe5+ Kf8! (Kd8? 20.Lxc6 +0,56; Le6? 20.Lxc6+ +1,49) −3,21: Läufer gegen zwei Bauern | 18.Le3 0,00 | Zwei gegen einen, aber ein Läufer für einen gedeckten Bauern (R8 statt 14.Dd3? Sg4: dort hält 15.Le2 Sxe3 16.fxe3 bei −2,00 ohne Material) |
 
 Nach Zug 8: S3, W1, W2, W3 (Pflicht ≥ 2). Paare: W1/S3 (e5 ungedeckt gegen e5 zu früh genommen), Falle stellen/W2 (der Läufer auf g5 bzw. g3).
 **Offen für die Bauphase**: S1 endet bisher ohne Material (+3,1, König kommt nach Sd6+ nicht mehr zur Rochade): in der Baurunde 8–12 Halbzüge weiter rechnen;
@@ -400,6 +400,18 @@ Fassung: „Läufer nach g7, Dame nach c7 – erst h5, dann g5, dann fällt e5.�
 R8 W2, W3; R9 Übungen, Kurzfassung, wert.json, Durchsicht 390×800, `ready`.
 
 ## Nächster Schritt
+
+**e-beschleunigter-drache R8 fertig (30.12., Commits `c80adf05` und Nachtrag)**: Abzweigungen W2 und W3 (`tiefer`, `art:'abweichung'`, stufe 1600, Herkunft E, keine Zahl). Damit liegen alle sechs Abzweigungen.
+- W2 „Die Dame greift zweimal an“ (hinter „Die Dame auf e5“, Start nach 12…Dxe5): 13.Df3?? (greift c6 an; d7 deckt c6), **q 13…Dxg5+** (w d5: versperrt nur den Weg nach c6, 14.Lf4 greift die Dame an, ausgeglichen), 14.Kb1.
+  Tiefe 24: nach 13.Df3 −7,84, 13.Dd3?? −7,48 (Satz), nach 13…d5 −0,32; Ende nach Kb1 −7,51, Schwarz einen Läufer mehr. wert.json: Ende −746, d5 −22.
+- W3 „Zwei Bauern für den Läufer“ (hinter „Der König geht in die Mitte“, Start nach 17…e5): **Abweichung vom Plan**: 14.Dd3? Sg4 trägt nicht (15.Le2! Sxe3 16.fxe3 −2,00, nur Läuferpaar, kein Material;
+  15.Ld4 Df4+ 16.Td2 … Sxf2 holt Weiß mit Txh5 zurück). Ersatz 18.Lxe5?? (Weiß zählt Ld4 + Te1 gegen d6) dxe5 19.Txe5+, **q 19…Kf8** (w Le6: 20.Lxc6+ Ke7 21.Lxa8, +1,49;
+  w Kd8: Ld7 gefesselt, 20.Lxc6 greift a8 an, +0,56). Ende nach Kf8 Tiefe 24 −3,21 bis −3,50, wert.json −261, Material Läufer gegen zwei Bauern. Zeichen `??` laut kurs-pruef (Verlust 23 Punkte).
+- Tests: zwei neue (Warnsignal, Frage, Fehlantworten mit Werten, Material, Bilanz); ABZ-Liste um beide ergänzt. Spur-Gate grün (2085 pass, check ok). Im ersten vollen Lauf fiel einmal der fremde
+  Zeittest BE.35 in `tests/be.test.mjs` („ohne Tempo 2: 899“), allein und im zweiten vollen Lauf grün.
+- Skripte: `/tmp/kbdr/ln.mjs` (Tiefe, MultiPV, Zeilen) und neu `/tmp/kbdr/allm.mjs Tiefe "<Zeile>"` (jeder legale Zug mit searchmoves, sortiert – zum Suchen von Fehlzügen).
+**Nächster Schritt Drache R9**: zwei Übungen (Schwarz am Zug) laut „KB.5 Schritt 4“: (1) nach 12.Lxg5 (Dxe5), `ziel:'remis'`, `zuege` 15; (2) nach 6.Le3 (Sf6 hält, `ziel:'remis'`) oder nach 12.Lg3?? (h4 gewinnt, Wert ≥ 150).
+Dann Kurzfassung, Durchsicht 390×800 (tests/kurse-serie-e-sicht.mjs), UNFERTIG so weit möglich leeren, `ready`.
 
 **e-beschleunigter-drache R7 fertig (30.12., Commits `1ba2b146`, `d99182d9`)**: Abzweigungen S3 und W1 (`tiefer`, `art:'abweichung'`, stufe 1600, Herkunft E, keine Zahl).
 - S3 „Erst zählen, dann schlagen“ (hinter „Wer deckt e5?“, Start = Stellung der Frage 10…h5): 10…Lxe5?? 11.Lxe5 (greift Dc7 und Th8 an; Dxe5?? Dxe5) Db6 12.Lxh8.
