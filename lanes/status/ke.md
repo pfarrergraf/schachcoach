@@ -278,6 +278,14 @@ wie kn belegt]. `kurz`: „Der a-Bauer lockt den König weg. Dein König holt
 inzwischen den anderen Flügel.“ quellen: tb-URL der neuen Startstellung und
 der Remisstellung.
 
+## Gate-Rot 678ec5ccde (30.12.)
+
+Ein Test rot: `tests/be.test.mjs` „BE.35: ohne Signal … Tempo teilt sie“, gemessen 936 ms statt
+unter 450 ms. Zeitmessung unter Last, kein Bezug zu ke (nur Kursdateien). Lokal 3× einzeln grün,
+volles Spur-Gate auf 69c4ab14 grün (2062/0, check ok); main 276123e8 hatte ebenfalls ein grünes
+Gate. `ready` neu auf den rebasten feat-Commit 498544a6. Tritt der Test erneut rot auf: BE-Spur
+bitten, die Zeitgrenze lastfester zu machen (be.test.mjs gehört nicht ke).
+
 ## Nächster Schritt
 
 Neue Antwort zu ke-abtausch13 prüfen: lokaler Merge 825e631f kollidierte zuvor in handoff/lanes/kn.json und lanes/status/kn.md und wurde abgebrochen. Ohne neue Freigabe nicht erneut versuchen. Liegt die neue Startstellung in kurse/plan/endspiele.json auf main, n-turm-abtausch-freibauer vorrangig umbauen. n-turm-abschneiden ist als Entwurf übergeben; nachrangig n-turm-siebte-reihe (Rang 19) aus vorhandenen KN.6-Offline-Belegen bauen. n-turm-spiess und n-turm-bauer warten für die Matt-Vertiefung auf KU/KN (wiring Runde 53); keine halbe Textscheibe. Neue Lesebefunde gehen vor neuen Kursen. Keine Live-Aufrufe.

@@ -1,6 +1,6 @@
 {
   "lane": "ke",
-  "ready": "7afd57fa2240abe8411c43524c62f0606cdfd3c4",
+  "ready": "498544a626efcfe8ab44e4836127015fa501a35c",
   "done": false,
   "waits_on": [],
   "questions": [],
@@ -49,8 +49,8 @@
   ],
   "next": "Neue Antwort zu ke-abtausch13 prüfen: lokaler Merge 825e631f kollidierte zuvor in handoff/lanes/kn.json und lanes/status/kn.md und wurde abgebrochen. Ohne neue Freigabe nicht erneut versuchen. Liegt die neue Startstellung in kurse/plan/endspiele.json auf main, n-turm-abtausch-freibauer vorrangig umbauen. n-turm-abschneiden ist als Entwurf übergeben; nachrangig n-turm-siebte-reihe (Rang 19) aus vorhandenen KN.6-Offline-Belegen bauen. n-turm-spiess und n-turm-bauer warten für die Matt-Vertiefung auf KU/KN (wiring Runde 53); keine halbe Textscheibe. Neue Lesebefunde gehen vor neuen Kursen. Keine Live-Aufrufe.",
   "round": {
-    "turns": 31,
-    "minutes": 14,
-    "account": "x2"
+    "turns": 10,
+    "minutes": 8,
+    "account": "c3"
   }
 }
