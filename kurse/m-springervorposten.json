@@ -71,7 +71,7 @@
     "Rf6",
     "Bg5"
    ],
-   "warum": "Kein schwarzer Bauer kommt mehr nach d6 oder f6. Gedeckt vom Bauern d4 steht der Springer auf e5 sicher."
+   "warum": "Die Bauern d5 und f5 kommen nicht mehr nach d6 oder f6. Gedeckt vom Bauern d4 steht der Springer auf e5 sicher."
   },
   {
    "fen": "rnb1q1k1/1pp2rpp/p2bp2n/3p1pB1/2PP4/4PN2/PP1NBPPP/R2Q1RK1 w - - 1 10",
@@ -120,9 +120,9 @@
     "Ein Vorposten ist ein Feld im gegnerischen Lager, das kein gegnerischer Bauer mehr angreifen kann. Steht dort dein Springer, gedeckt von einem eigenen Bauern, bleibt er lange stehen.",
     "London-System, achter Zug. Die schwarzen Bauern stehen auf d5, e6 und f5. Keiner von ihnen kommt mehr nach d6 oder f6, von wo er e5 angreifen könnte.",
     {
-     "q": "Kein schwarzer Bauer kann das Feld e5 noch angreifen. Wohin gehört dein Springer?",
+     "q": "Die Bauern d5 und f5 sind an e5 vorbei und können es nie mehr angreifen. Wohin gehört dein Springer?",
      "m": "Ne5",
-     "t": "Richtig, nach e5. Dort deckt ihn dein Bauer d4, und kein schwarzer Bauer vertreibt ihn. Nebenbei greift er den Turm f7 an, doch auch danach bleibt der Springer stehen.",
+     "t": "Richtig, nach e5. Dort deckt ihn dein Bauer d4, und die Bauern d5 und f5 können ihn nicht mehr vertreiben. Nebenbei greift er den Turm f7 an, doch auch danach bleibt der Springer stehen.",
      "h": "Welche Bauern könnten e5 angreifen? Schau auf d6 und f6.",
      "ok": {
       "Bxh6": "Auch gut: Dein Läufer nimmt den Springer h6 und reißt die Bauern vor dem schwarzen König auseinander. Stockfish hält das für fast ebenso stark."
