@@ -349,6 +349,16 @@ test('n-turm-bauer: Reihensperre, Königshilfe und sicherer Bauerngewinn',()=>{
  assert.equal(k.ueben[0].ziel,'matt');
 });
 
+// ke-les-n-turm-bauer: Tg5 und Th5 halten die fünfte Reihe und geben trotzdem den Gewinn her.
+// Der sonst-Text nennt deshalb keine Regel über die Sperre, nur die nötige Königshilfe.
+test('n-turm-bauer: nach Kb6 gewinnt nur der Königszug, auch Turmzüge auf der fünften Reihe nicht',{skip:ohneTB},()=>{
+ const Q=Ku.bilder(K['n-turm-bauer']).filter(b=>b.frage).map(b=>b.frage)[1],t=TB['n-turm-bauer'];
+ for(const s of new Chess(Q.fen).moves()){const c=new Chess(Q.fen);c.move(s);const v=t.T[Ku.epd(c.fen())];
+  assert.ok(v,s+': Ablage');assert.equal(weiss(c.fen(),v)=='win',[Q.m,...Object.keys(Q.ok)].includes(s),s)}
+ for(const s of ['Rg5','Rh5']){const c=new Chess(Q.fen);c.move(s);assert.ok(['c5','d5','e5','f5'].every(f=>c.isAttacked(f,'w')),s+' sperrt weiter')}
+ assert.doesNotMatch(Q.sonst,/Sperre|neben den/);assert.match(Q.sonst,/König/);
+});
+
 
 // Zwei getrennte Aufgaben, unterschiedliche Feldfarben und die tatsächliche Wiederholung:
 // Auf d1 blockiert der Läufer; von c2 aus kann er jede Umwandlung schlagen.

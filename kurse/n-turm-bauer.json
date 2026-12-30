@@ -68,7 +68,7 @@
        "Kxb5"
       ]
      },
-     "sonst": "Damit geht der Gewinn verloren. Die übrigen Turmzüge lösen die Sperre auf oder stellen den Turm neben den schwarzen König.",
+     "sonst": "Damit geht der Gewinn verloren. Jetzt braucht dein Turm keinen Zug, dein König muss helfen.",
      "hk": "T",
      "karte": true,
      "a": "h8g7"
@@ -176,7 +176,7 @@
     ],
     [
      "Rxb5",
-     "Dein Turm schlägt auf b5. Der schwarze König steht auf c2 und kann ihn dort nicht zurückschlagen. Übrig bleibt das gewonnene Turmendspiel.",
+     "Dein Turm schlägt auf b5. Der schwarze König steht auf c2 und kann ihn dort nicht zurückschlagen. Jetzt hast du König und Turm gegen den König allein.",
      {
       "h": "T",
       "f": "b5 c2"
