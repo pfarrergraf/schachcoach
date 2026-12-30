@@ -255,5 +255,9 @@ Stand 30.12.2026 (Konto c1).
 
 ## Nächster Schritt
 
-30.12.: Neuer Kurs m-freibauer (ka) hatte keinen Merkspruch und keinen Index-Eintrag. Eingetragen: „Bevor der Freibauer läuft: Wer hält ihn auf, wer ist zuerst da?“ (12 Wörter; Sachkern von ka: Der Freibauer läuft nur los, wenn kein gegnerischer Bauer ihn schlagen und der König nicht mehr vor ihn kommen kann und kein gegnerischer Bauer zuerst ankommt, oder dein König steht schon vor ihm. Vorschlag von ka „Kein Wächter, kein schnellerer Lauf – dann zieh zur Dame hinauf.“ nicht übernommen: Unklar, wer „Wächter“ ist, und „Lauf“ ist mehrdeutig.) Index neu erzeugt (38 Kurse, m-freibauer entwurf, 32 Schritte). kurs-pruef meldet für m-freibauer nur Infos (e-slawisch, e-spanisch noch ohne Kurs).
-In 8860336c, Spur-Gate grün (2076 Tests, 0 fail; check ok), ready. Offen: nichts in KU; neue Kurse auf main weiter mit Spruch und Index versorgen.
+30.12.: Zwei neue Kurse auf main hatten keinen Merkspruch und keinen Index-Eintrag.
+- m-spiess (ka): Vorschlag von ka übernommen: „Vorne muss weichen, hinten deckt keiner – dann trifft der Spieß.“ (10 Wörter).
+- e-beschleunigter-drache (kb): kb schlug „Läufer nach g7, Dame nach c7 – erst h5, dann g5, dann fällt e5.“ vor. Das sind 13 Wörter und es beginnt wie „Läufer raus“ (e-caro-kann). Eingetragen: „Dame c7 und Läufer g7 gegen e5 – g5 verjagt seinen Verteidiger.“ (11 Wörter; Sachkern laut Kurs: g5 greift den Läufer f4 an, schlägt er, fehlt e5 ein Verteidiger; kein König im Spruch).
+- Index neu erzeugt (40 Kurse, beide entwurf; Drache 135 Schritte, Spieß 36).
+- tests/kurse-serie-e-beschleunigter-drache.test.mjs (kb): Diese Datei erwartete wörtlich die Meldung „Merkspruch … fehlt“. Nur diese eine Zeile ist aus UNFERTIG.hinweise gestrichen, sonst nichts. Hinweis an kb: Den Spruch nicht in einen Test schreiben, der ihn als fehlend erwartet.
+Bereit ist 75fdf6e6. Das Spur-Gate ist grün (2114 Tests, 0 fail; check ok). Offen in KU: nichts. Neue Kurse auf main bekommen weiter einen Spruch und einen Index-Eintrag.
