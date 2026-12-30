@@ -4,7 +4,7 @@
   "done": false,
   "waits_on": [
     "KN.6: Vorführfolgen, bisMatt, Fehlzüge und Übungsbäume für Paket B fehlen (zuerst n-turm-grundreihenmatt und n-fern).",
-    "Rechnung: Paket 5 erst bei allen drei Ergebnisdateien einsammeln; derzeit nur e-vierspringer.json vorhanden."
+    "Rechnung: Paket 5 erst bei allen drei Ergebnisdateien einsammeln; e-vierspringer.json und e-veresov.json vorhanden, e-caro-vorstoss.json fehlt."
   ],
   "questions": [],
   "wiring": [
@@ -14,10 +14,10 @@
     "ka: partie je Serienkurs ist Bezug zur Eröffnung (nicht die Hauptfolge); Felder tempo, online, kernBei, hauptfolgeGemeinsamBis; Tabelle in docs/meisterkurse/eroeffnungen.md (Meisterpartien je Eröffnung).",
     "KN/Integrator: Keine der zehn KE.6-Kennungen hat folge im Plan oder eine Ergebnisdatei unter ~/.local/share/schachcoach/kurse/tb/serie/. Bei n-turm-grundreihenmatt und n-fern fehlt bereits der Rohbeleg nach dem ersten Zug (Ra8+ bzw. a6). Bitte KN.6-Ergebnisdateien liefern. Der aktuelle Runner-Prompt untersagt Live-Aufrufe; deshalb keine Tablebase-Netzabfrage gestartet. Keine Shared Files oder Kursdaten geändert."
   ],
-  "next": "Zuerst prüfen, ob KN.6-Ergebnisse n-turm-grundreihenmatt.json und n-fern.json unter ~/.local/share/schachcoach/kurse/tb/serie/ vorliegen und im Plan verknüpft sind. Dann die ersten zwei KE.6-Kurse nach KA.5/KB.5 schreiben; Pilotkurse wurden in dieser Runde vollständig gelesen, in frischer Sitzung erneut als Maßstab lesen. Züge ausschließlich aus KN.6. Keine Live-Aufrufe nach aktuellem Runner-Prompt. Falls stattdessen alle drei Paket-5-Ergebnisse e-vierspringer.json, e-veresov.json, e-caro-vorstoss.json fertig sind, dieses Paket als eigene Scheibe einsammeln. Serienprozess niemals stoppen oder neu starten. Nach zwei Endspielkursen ready und waits_on Integrator liest Paket B. KE.6 bleibt bis zum Abschluss offen.",
+  "next": "Zuerst KN.6-Ergebnisdateien n-turm-grundreihenmatt.json und n-fern.json unter ~/.local/share/schachcoach/kurse/tb/serie/ und ihre Planverknüpfungen prüfen. Wenn vollständig: die drei Pilotkurse ganz sowie KA.5/KB.5 lesen und genau die ersten zwei KE.6-Kurse schreiben; Züge ausschließlich aus KN.6, keine Live-Aufrufe. Alternativ Paket 5 als eigene Scheibe einsammeln, sobald e-vierspringer.json, e-veresov.json und e-caro-vorstoss.json unter ~/.local/share/schachcoach/kurse/serie/ fertig vorliegen (aktuell fehlt nur e-caro-vorstoss.json). Serienprozess niemals stoppen oder neu starten. Vor ready die beiden exakten Spur-Gate-Befehle aus dem Runner-Prompt ausführen. Nach zwei Endspielkursen waits_on Integrator liest Paket B. KE.2–KE.6 bleiben bis zum jeweiligen Abschluss offen.",
   "round": {
     "turns": 1,
-    "minutes": 7,
+    "minutes": 3,
     "account": "x1"
   }
 }
