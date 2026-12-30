@@ -118,7 +118,7 @@ test('Auswahl „Ähnliche Stellungen unterscheiden“: eigene offene Paare zuer
 test('Einbau: Knopf in „Mein Repertoire“, eigener Zweig in baumStart, Baustein in „Heute“ mit Beschriftung und Ausführung, Zugkarten merken',async()=>{
  const A=attrappe();let html='';A.ctx.talk={set innerHTML(h){html=h},get innerHTML(){return html},querySelectorAll:()=>[]};const p=Bm.baumWahl(A.ctx,BW);
  assert.match(html,/data-m="zwillinge"><b>Ähnliche Stellungen unterscheiden<\/b>/);A.knopf('Zurück')[1]();await p;
- const a=datei('app.js');assert.match(a,/w\.modus=='zwillinge'\)\{await ruHol\(\);alive\(\);await Bm\.zwillinge\(ctxB\(\),T\)\}else\{/);
+ const a=datei('app.js');assert.match(a,/w\.modus=='zwillinge'\)\{await ruHol\(\);lebt\(\);await Bm\.zwillinge\(ctxB\(\),T\)\}else\{/);
  assert.match(a,/it\.art=='zwilling'\?'Ähnliche Stellungen'/);assert.match(a,/e\.typ=='baum'\?lbl\(e\)/);assert.match(a,/Bm\.zwHeuteItems\(LZ,/);assert.match(a,/it\.typ=='baum'&&it\.art=='zwilling'\)\{.*Bm\.zwillingLauf\(ctxB\(\),T,it\.paar\)/);
  assert.match(a,/hint:sq=>B\.hint\(sq\),stand:LZ\},Ur,H/,'Zugkarten geben den Lernstand an ruHilfe');
  assert.ok(a.indexOf("it.art=='zwilling'){")<a.indexOf("if(it.typ=='baum'){"),'vor dem Sparring')});

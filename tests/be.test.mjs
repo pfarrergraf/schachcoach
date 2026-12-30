@@ -459,7 +459,7 @@ test('BE.10: Taktik, Zugkarte, eigene Fehler und Blickschule begründen den rich
  const pu=fn('async function puzzle(','\nasync function tactics(');
  assert.match(pu,/\{k1\?\?=\{f,a,m\};von\.push\(f\);c\.move\(a\.san\)/);assert.match(pu,/if\(k1\)\{B\.set\(k1\.f,\{last:k1\.m\}\);B\.arrows\(\[\[k1\.a\.from,k1\.a\.to\]\]\);const ent=entNeu\(von\);await richtigZeig\(k1\.f,k1\.a,/);
  assert.ok(pu.indexOf('richtigZeig(')>pu.indexOf('Sauber gelöst!'),'erst nach der Lösung');
- assert.match(fn('async function zugKarte(','\n// Sicher oder Falle?'),/ok\?\?=true;zug=m\.san;/);assert.match(a,/res=await zugKarte\(k\);alive\(\);const m=res\.zug&&Wl\.zug\(k\.fen,res\.zug\);if\(m\)await richtigZeig\(k\.fen,m,/);
+ assert.match(fn('async function zugKarte(','\n// Sicher oder Falle?'),/ok\?\?=true;zug=m\.san;/);assert.match(a,/res=await zugKarte\(k\);lebt\(\);const m=res\.zug&&Wl\.zug\(k\.fen,res\.zug\);if\(m\)await richtigZeig\(k\.fen,m,/);
  assert.match(fn('async function bsGefuehrt(','\n// Schritt 4 und Form F'),/await bsKontrolle\(A,ant\[4\]\.zug\);if\(!w\.fehler\)\{const x=bsZug\(A\.fen,ant\[4\]\.zug\);await richtigZeig\(A\.fen,x,/);
  assert.match(fn('async function bsFrei(','\n// Ergebnis speichern'),/bsMerke\(r,sek\);if\(!r\.fehler\)\{const x=bsZug\(A\.fen,u\);await richtigZeig\(A\.fen,x,/,'erst speichern, dann rechnen')});
 
@@ -482,7 +482,7 @@ test('BE.16: Zugkarte mit Eintrag aus warum.json: kein zweiter Absatz, der allge
  r=await rzLauf(RICHTIG.pflicht);assert.deepEqual(r.txt,['Ich rechne die Stellung durch …',satz,'dann']);
  const a=datei('app.js'),zk=a.slice(a.indexOf('async function zugKarte('),a.indexOf('\n// Sicher oder Falle?'));
  assert.match(zk,/return\{ok,tipp,fehl:falsch,sek,zug,eintrag:!!W&&zug==k\.soll,/,'nur wenn der Eintrag den gespielten Zug erklärt (nicht bei „Auch gut“)');
- assert.match(a,/res=await zugKarte\(k\);alive\(\);const m=res\.zug&&Wl\.zug\(k\.fen,res\.zug\);if\(m\)await richtigZeig\(k\.fen,m,\{back:\{fen:m\.after,last:m\},urteil:false,eintrag:res\.eintrag,c:res\.idee\.c\}\)/)});
+ assert.match(a,/res=await zugKarte\(k\);lebt\(\);const m=res\.zug&&Wl\.zug\(k\.fen,res\.zug\);if\(m\)await richtigZeig\(k\.fen,m,\{back:\{fen:m\.after,last:m\},urteil:false,eintrag:res\.eintrag,c:res\.idee\.c\}\)/)});
 
 // BE.11 (PLAN.md Abschnitt 15.2): drei Urteile, Absicht, zwei Wege, Partiezug. beurteilt, partieZeig und richtigZeig aus app.js mit
 // nachgestellter Engine aus den eingefrorenen Werten URTEIL (Dame c4 und g4, Tiefe 18); die Tests rechnen nichts.
@@ -552,10 +552,10 @@ test('BE.11: Fehlerkarte, Taktik und Zugkarte rufen das Urteil; „Das reicht ni
  const a=datei('app.js'),fn=(von,bis)=>a.slice(a.indexOf(von),a.indexOf(bis,a.indexOf(von)));
  assert.doesNotMatch(a,/Das reicht nicht/);const mi=fn('async function mistake(','\nconst faelligeFehler');
  assert.match(mi,/if\(u=='genau'\|\|u=='geht'\)\{ask\(''\);sek=\(t1-t0\)\/1e3;geht=u=='geht';dann\(\);break\}wrong\+\+/);
- assert.match(mi,/if\(!pz\)\{await partieZeig\(x\.fen,x\.san,pv,ent\);alive\(\)\}/);assert.match(mi,/pv=rz\?\.verlockend\?\.find\(v=>v\.frueher\)\?\?null;if\(pv&&rz\.mehr\)pz=true;break\}/,'unter „Mehr“ schon gezeigt: nicht noch einmal');
+ assert.match(mi,/if\(!pz\)\{await partieZeig\(x\.fen,x\.san,pv,ent\);lebt\(\)\}/);assert.match(mi,/pv=rz\?\.verlockend\?\.find\(v=>v\.frueher\)\?\?null;if\(pv&&rz\.mehr\)pz=true;break\}/,'unter „Mehr“ schon gezeigt: nicht noch einmal');
  assert.match(a,/if\(m\)await richtigZeig\(k\.fen,m,\{back:\{fen:m\.after,last:m\},urteil:false,/,'Zugkarte: kein Urteil über den Lektionszug');assert.match(mi,/\.\.\.\(geht&&!wrong\?\{note:2\}:\{\}\)/,'„geht“ zählt als gelöst mit Note 2');
  assert.match(fn('async function zugKarte(','\n// Sicher oder Falle?'),/wl\?widerlegt\(m,\{fen:k\.fen,last\},\{urteil:true,vorab:wl,c:wc\}\)/);
- assert.match(a,/async function widerlegt\(m,back,\{stark=null,knopf=null,urteil=false,vorab=null,faust=null,c=new Map\(\)\}=\{\}\)\{if\(urteil\)return beurteilt\(m,back,\{knopf,anders:ANDERS,vorab,c\}\)/);
+ assert.match(a,/async function widerlegt\(m,back,\{stark=null,knopf=null,urteil=false,vorab=null,faust=null,c=new Map\(\)\}=\{\}\)\{const lebt=alive;if\(urteil\)return beurteilt\(m,back,\{knopf,anders:ANDERS,vorab,c\}\)/);
  assert.match(a,/if\(m\)await richtigZeig\(k\.fen,m,\{back:\{fen:m\.after,last:m\},urteil:false,eintrag:res\.eintrag,c:res\.idee\.c\}\)\}/,'BE.22: Zugkarte, Begründung und Idee mit einem Speicher')});
 
 test('BE.11: Partiezug nach dem schnellen „Genau.“: schon unter „Mehr“ gezeigt, sonst erst jetzt gerechnet (BE.12)',async()=>{
@@ -728,10 +728,10 @@ test('BE.19: Taktik, eigene Fehler und Zugkarte bieten nach der Karte „Eigene 
  assert.match(fn('async function mistake(','\nconst faelligeFehler'),/idee:\{fen:x\.fen,c:wc\}\}\}$/);
  assert.match(fn('async function zugKarte(','\n// Sicher oder Falle?'),/idee:\{fen:k\.fen,last,c:wc\}\}\}$/);
  const tr=fn('const train=','\n// ---------- Neue Karten');assert.ok(tr.indexOf('mitIdee(res.idee,')>tr.indexOf('await stepItem(it,se)'));
- assert.match(fn('async function eigene(','\n'),/const r=await uebe\(x\);alive\(\);const k=await mitIdee\(r\.idee,\[\['Weiter',1,1\],\['Fertig','x'\]\]\)/);
+ assert.match(fn('async function eigene(','\n'),/const r=await uebe\(x\);lebt\(\);const k=await mitIdee\(r\.idee,\[\['Weiter',1,1\],\['Fertig','x'\]\]\)/);
  assert.equal((a.match(/await mitIdee\(\w+\.idee,\[\['Weiter',1,1\]\]\)/g)||[]).length,2,'Fehler aus der Partie und aus der Auswertung');
  const id=fn('async function ideeZeig(','\n// ---------- Taktik');assert.doesNotMatch(id,/Ln\.|addMistake|bump|done\(|S\.(r|th|hist)/,'die Idee zählt nicht');
- assert.match(a,/r=await tue\(it\.x\);alive\(\);se\.zugabe\(\(performance\.now\(\)-t0\)\/1e3\);pruefPlan\(\);return\{idee:r\?\.idee\}\}/,'Fehlerkarte der Kur (tue → uebe)');
+ assert.match(a,/r=await tue\(it\.x\);lebt\(\);se\.zugabe\(\(performance\.now\(\)-t0\)\/1e3\);pruefPlan\(\);return\{idee:r\?\.idee\}\}/,'Fehlerkarte der Kur (tue → uebe)');
  assert.match(id,/beurteilt\(m,\{fen:I\.fen,last:I\.last\},\{knopf:'Weiter',rang:true,c:I\.c\}\)/,'ohne anders: die Aufgabe ist gelöst')});
 
 test('BE.22: Rangliste und „Eigene Idee prüfen“ rechnen die Stellung einmal (Speicher der Karte): derselbe Zug, derselbe Wert',async()=>{
@@ -897,10 +897,10 @@ test('BE.20: Einbau: Taktik und Fehlerkarte mit Speicher, Tipp, Folgeentscheidun
  const a=datei('app.js'),fn=(von,bis)=>a.slice(a.indexOf(von),a.indexOf(bis,a.indexOf(von)));
  const pu=fn('async function puzzle(','\nasync function tactics('),mi=fn('async function mistake(','\nconst faelligeFehler'),bs=fn('async function bsGefuehrt(','\n// Schritt 4 und Form F');
  assert.match(pu,/if\(i==1\)return\(tp1\?\?=tippMitImpuls\(f,wc,st,\(\)=>c\.fen\(\)==f\)\)\(\);st\(h\+\+\)/,'Taktik: Impuls nur beim ersten Zug');
- assert.match(pu,/richtigZeig\(k1\.f,k1\.a,\{back:\{fen:k1\.f,last:k1\.m\},c:wc,ent\}\);alive\(\);await merkSag\(k1\.f,wc,\{pointe:ent\.pointe,regel:MERK_REGEL\}\)/);
+ assert.match(pu,/richtigZeig\(k1\.f,k1\.a,\{back:\{fen:k1\.f,last:k1\.m\},c:wc,ent\}\);lebt\(\);await merkSag\(k1\.f,wc,\{pointe:ent\.pointe,regel:MERK_REGEL\}\)/);
  assert.match(mi,/const tipp=tippMitImpuls\(x\.fen,wc,k=>\{if\(d\?\.tipp&&!k\)say\(d\.tipp\);/);assert.match(mi,/\['Tipp',\(\)=>\{h\+\+;tipp\(\)\}\]/);
  assert.match(mi,/richtigZeig\(x\.fen,m,\{frueher:x\.san,back:\{fen:m\.after,last:m\},dann,urteil:false,c:wc,ent\}\)/);
- assert.match(mi,/if\(!d\?\.merksatz\)\{await merkSag\(x\.fen,wc,\{pointe:ent\.pointe,regel:MERK_REGEL\}\);alive\(\)\}/,'höchstens ein Merksatz');
+ assert.match(mi,/if\(!d\?\.merksatz\)\{await merkSag\(x\.fen,wc,\{pointe:ent\.pointe,regel:MERK_REGEL\}\);lebt\(\)\}/,'höchstens ein Merksatz');
  assert.match(bs,/imp=impuls\(A\.fen,new Map\(\)\);/);assert.doesNotMatch(fn('async function bsFrei(','\n// Ergebnis speichern'),/impuls/,'Form F ohne Hilfe');assert.ok(bs.indexOf('impulsSatz(A.fen')>bs.indexOf('if(n==4)')&&bs.indexOf('impulsSatz(A.fen')<bs.indexOf("say('Zieh deinen Zug.')"),'vor dem eigenen Zug, nach Frage 1 bis 3');
  assert.doesNotMatch(fn('async function ideeZeig(','\n// BE.20 (PLAN.md 16.2)'),/ent/,'die eigene Idee fragt nicht und zählt nicht');
  assert.doesNotMatch(fn('async function zugKarte(','\n// Sicher oder Falle?'),/tippMitImpuls|merkSag/,'Zugkarte: Ziel ist der Lektionszug, nicht der beste der Engine');

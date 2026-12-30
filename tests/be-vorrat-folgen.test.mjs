@@ -42,7 +42,7 @@ test('„Selbst üben“ nur, wo die Folge eine Abzweigung hat (falleAusFolge mi
  const mensch=J('human.json'),ohne=[];for(const F of ALLE){const f=Co.falleAusFolge(F,baum);if(f?.ab!=null){assert.ok(f.ab<=f.pfad.length,F.id);assert.ok(Co.varianten(f,{baum,mensch}).length>=1,F.id)}else ohne.push(F.id)}
  assert.ok(ohne.length<=2,'ohne Runde: '+ohne.join(', '));
  for(const F of ALLE.filter(F=>F.art=='verwerten'))assert.equal(Co.falleAusFolge(F,baum).quelle,'folge',F.id);
- assert.match(app,/if\(vr&&fa===undefined\)\{fa=Co\.falleAusFolge\(F,\{weiss:await baumHol\('weiss'\),schwarz:await baumHol\('schwarz'\)\}\);alive\(\);if\(fa\?\.ab==null\)fa=null\}/);
+ assert.match(app,/if\(vr&&fa===undefined\)\{fa=Co\.falleAusFolge\(F,\{weiss:await baumHol\('weiss'\),schwarz:await baumHol\('schwarz'\)\}\);a\(\);if\(fa\?\.ab==null\)fa=null\}/);
  assert.match(app,/\(!vr\|\|fa\)&&\['Selbst üben','k',!N\]/,'ohne Abzweigung fehlt der Knopf');
  assert.match(app,/const f=vr\?fa:Co\.falleAusFolge/,'kein Rückfall auf den Koffer für Vorrat-Folgen');
  assert.match(app,/vtKnopf\(\{folge:F\.id,fens:vr\?vrFens\(F\):null\}\)/,'„Möchtest du mehr wissen?“ nur mit Eintrag in vertiefung.json');
