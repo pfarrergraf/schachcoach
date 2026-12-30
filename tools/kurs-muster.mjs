@@ -459,6 +459,19 @@ export function grundreihe(c, zug) {
     flucht:c.moves({verbose:true}).filter(z => z.piece === 'k' && z.to[1] !== reihe).length};
 }
 
+// Überlastung: ein Verteidiger der Seite am Zug deckt das Zielfeld des Schlüsselzugs und ist zugleich
+// einziger Verteidiger eines weiteren angegriffenen Steins. Liefert Verteidigerfeld + Steinfeld.
+export function ueberlastet(c, zug) {
+  const v = c.turn(), d = [];
+  for (const s of c.attackers(zug.to, v)) for (const file of 'abcdefgh') for (const rank of '12345678') {
+    const q = file + rank, t = c.get(q);
+    if (!t || t.color !== v || t.type === 'k' || q === zug.to || q === s) continue;
+    const def = c.attackers(q, v);
+    if (def.length === 1 && def[0] === s && c.attackers(q, zug.color).length) d.push(s + q);
+  }
+  return d;
+}
+
 // motiv: Brettbedingung jeder geht-Stellung nach dem Schlüsselzug.
 // fehlt[k].brett: gilt nach dem Schlüsselzug im Gegenbeispiel; fehlt[k].antwort: bester Gegenzug.
 export const MUSTER3 = {
@@ -475,6 +488,14 @@ export const MUSTER3 = {
       luft: {brett: (c, zug) => grundreihe(c, zug).flucht > 0},
       // Eindringfeld öfter verteidigt als vom Angreifer nachgedeckt.
       zugang: {brett: (c, zug) => c.attackers(zug.to, c.turn()).length > c.attackers(zug.to, zug.color).length},
+    },
+  },
+  'm-ueberlastung': {
+    motiv: (c, zug) => ueberlastet(c, zug).length > 0,
+    fehlt: {
+      aufgaben: {brett: (c, zug) => !ueberlastet(c, zug).length},
+      // Die beste Antwort ist ein Schach: die Drohungen kommen nicht der Reihe nach.
+      reihenfolge: {antwort: san => san.includes('+')},
     },
   },
 };
@@ -510,6 +531,24 @@ export const STELLEN3 = [
   {muster:'m-grundreihe', id:'grundreihe-drache-zweite-rb3', ja:'grundreihe-drache-zweite', fehlt:'luft', i:49, ersatz:'Rb3',
     warum:'Turm b3 statt c2: die zweite Reihe ist frei; nach Qd1+ Rxd1 Rxd1+ flieht der König nach f2, Schwarz hat die Dame für einen Turm gegeben',
     vergleich:'Schwarzer Turm b3 statt c2, weißer Bauer c2'},
+  {muster:'m-ueberlastung', id:'ueberlastung-london', aus:'e-london',
+    s:'d4 Nf6 Bf4 d5 e3 c5 Nf3 Nc6 Nbd2 cxd4 exd4 Bf5 c3 e6 Bg3 Bd6 a4 O-O Bb5 a6 Bxd6 Qxd6 Be2 Rfc8 h3 h6 O-O Qd8 Qb3 Ne4 Qd1 Qb6 Qb3 Qd8 Qd1 Nd6 Ne5 Qb6 Nxc6 Rxc6 Nb3 Ne4 a5 Qa7 Nc1 Nd6 Bd3 Qb8 Ra2 Bxd3 Nxd3 Ne4 Qg4 Rc7 Re1 Re7 Qf3 Qd6 Qf4 Qc6 Re3 Qb5 Ra3 Rc8 Qh4 Rec7 Qg4 Rc4 Qh4 Qe8 Ne5 Rd8', m:'Rxe4',
+    warum:'Bauer d5 deckt den Springer e4 und den Turm c4; nach dxe4 schlägt der Springer e5 den Turm c4'},
+  {muster:'m-ueberlastung', id:'ueberlastung-slawisch', aus:'e-slawisch',
+    s:'d4 d5 c4 c6 cxd5 cxd5 Bf4 Nf6 e3 Bf5 Qb3 Qb6 Qxb6 axb6 Nc3 e6 Rc1 Bb4 a3 Bxc3+ Rxc3 Nc6 f3 O-O Ne2 Na5 g4 Bb1 g5 Nh5 Bc7 Rfc8 Ng3 b5', m:'Bxa5',
+    warum:'Turm a8 deckt den Springer a5 und den Turm c8; nach Rxa5 setzt Rxc8 auf der Grundreihe matt, also bleibt der Springer verloren'},
+  {muster:'m-ueberlastung', id:'ueberlastung-caro-zweispringer', aus:'Caro-Kann: Zweispringer',
+    s:'e4 c6 Nc3 d5 Nf3 Bg4 h3 Bxf3 Qxf3 Nf6 Be2 dxe4 Nxe4 Nbd7 Nxf6+ Nxf6 O-O e6 Rd1 Be7 d4 Qd5 Qe3 Qe4 c4 O-O Bf3 Qxe3 fxe3 h6 Bd2 Nh7 b4 a6 Be1 Ng5 Be2 f5 c5 Ne4 Kf1 Bg5 Bc4 Kf7 Bf2 Rad8 g3 g6 h4 Be7 a4 Ra8 Kg2 Rg8 Bd3 g5 Bxe4 fxe4 h5 g4 b5 Rgb8 Rf1 axb5 axb5 Bg5 Be1+ Ke8 Ba5 Rc8 b6 Bxe3 Bc3 e5 Ra5', m:'Rxa5',
+    warum:'Läufer c3 deckt den Turm a5 und den Bauern d4; nach Bxa5 schlägt exd4, und die Bauern d4 und e4 laufen'},
+  {muster:'m-ueberlastung', id:'ueberlastung-italienisch', aus:'e-italienisch',
+    s:'e4 e5 Nf3 Nc6 Bc4 h6 O-O Nf6 d3 d6 c3 g5 Nbd2 Bg7 a4 a5 h3 g4 hxg4 Nxg4 Re1 Qf6 Nf1 h5 Bg5 Qg6 Qd2 Bf6 Bxf6 Nxf6 Qg5 Be6', m:'Qxg6',
+    warum:'Bauer f7 deckt die Dame g6 und den Läufer e6; nach fxg6 schlägt Bxe6'},
+  {muster:'m-ueberlastung', id:'ueberlastung-london-nf4', ja:'ueberlastung-london', fehlt:'aufgaben', i:70, ersatz:'Nf4',
+    warum:'Springer f4 greift den Turm c4 nicht an; d5 hat nur eine Aufgabe, dxe4 gewinnt die Qualität',
+    vergleich:'Weißer Springer f4 statt e5'},
+  {muster:'m-ueberlastung', id:'ueberlastung-caro-zweispringer-rf5', ja:'ueberlastung-caro-zweispringer', fehlt:'reihenfolge', i:68, ersatz:'Rf5',
+    warum:'Turm f5 statt f1: nach Rxa5 schlägt Weiß zuerst Rxe5 mit Schach und nimmt danach a5',
+    vergleich:'Weißer Turm f5 statt f1'},
 ];
 
 export function zugfolge3(x, stellen = STELLEN3) {

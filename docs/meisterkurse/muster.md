@@ -1,7 +1,7 @@
 # Musterkatalog – MU.1 und Pilot MU.2
 
 32 Muster; Stichpunkte, Bedingungen und Schätzrechnung. Keine Lehrtexte oder Merksprüche.
-Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe.
+Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung.
 
 ## Rechnung und Grenzen
 
@@ -106,7 +106,7 @@ Zeichen: Eine Figur erfüllt mehrere Deckungsaufgaben; Matt- oder Materialdrohun
 - aufgaben: Zwei nicht gleichzeitig erfüllbare Aufgaben
 - reihenfolge: Kein Gegenschach zwischen den Drohungen
 
-Eröffnungen: e-london; e-italienisch; e-slawisch.
+Eröffnungen: e-london; e-italienisch; e-slawisch; Caro-Kann: Zweispringer.
 
 ### 4. Abzugsangriff (m-abzug)
 
@@ -449,6 +449,17 @@ Alle Beispiele sind konstruierte legale Übungsstellungen; keine Aussage über H
 | grundreihe-drache-zweite | geht | e-beschleunigter-drache | Qd1+ | Matt -2 | 0 | – | – | – |
 | grundreihe-slawisch-qa8 | geht nicht | e-slawisch | Rxc8+ | 0.22 | 4.25 | zugang | f3 | Schwarze Dame a8 statt b6 |
 | grundreihe-drache-zweite-rb3 | geht nicht | e-beschleunigter-drache | Qd1+ | 7.89 | 7.89 | luft | Qe2 | Schwarzer Turm b3 statt c2, weißer Bauer c2 |
+
+### 3. Überlastung (m-ueberlastung)
+
+| Stellung | Urteil | Eröffnung | Zug | Wert | Abstand | Fehlt | Besser | Unterschied |
+| --- | --- | --- | --- | ---: | ---: | --- | --- | --- |
+| ueberlastung-london | geht | e-london | Rxe4 | 7.42 | 0.26 | – | – | – |
+| ueberlastung-slawisch | geht | e-slawisch | Bxa5 | 7.53 | 0 | – | – | – |
+| ueberlastung-caro-zweispringer | geht | Caro-Kann: Zweispringer | Rxa5 | -8.45 | 0 | – | – | – |
+| ueberlastung-italienisch | geht | e-italienisch | Qxg6 | 7.27 | 0 | – | – | – |
+| ueberlastung-london-nf4 | geht nicht | e-london | Rxe4 | -4.36 | 4.43 | aufgaben | Nh5 | Weißer Springer f4 statt e5 |
+| ueberlastung-caro-zweispringer-rf5 | geht nicht | Caro-Kann: Zweispringer | Rxa5 | 0.00 | 7.25 | reihenfolge | exd4 | Weißer Turm f5 statt f1 |
 
 ## Noch offene Belege
 

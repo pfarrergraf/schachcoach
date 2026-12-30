@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {pruefeMuster3, zugfolge3, ziele, grundreihe, spiele, MUSTER3, STELLEN3} from '../tools/kurs-muster.mjs';
+import {pruefeMuster3, zugfolge3, ziele, grundreihe, ueberlastet, spiele, MUSTER3, STELLEN3} from '../tools/kurs-muster.mjs';
 
 const plan = JSON.parse(readFileSync(new URL('../kurse/plan/muster.json', import.meta.url), 'utf8'));
 const geliefert = plan.muster.filter(x => MUSTER3[x.id] && x.geht);
@@ -119,4 +119,34 @@ test('MU.3 Grundreihe: Motiv am Brett, zugang und luft im Gegenbeispiel', () => 
   assert.ok(spiele('Qd1+ Rxd1 Rxd1+', rb3.fen).moves().includes('Kf2'));
   assert.equal(spiele('Qd1+ Rxd1 Rxd1#', zweite.fen).isCheckmate(), true);
   assert.equal(rb3.folge[1], 'Rxd1');
+});
+
+test('MU.3 Überlastung: Verteidiger mit zwei Aufgaben, aufgaben und reihenfolge im Gegenbeispiel', () => {
+  const spec = MUSTER3['m-ueberlastung'];
+  const ue = plan.muster.find(x => x.id === 'm-ueberlastung');
+  assert.ok(ue.geht.length >= 4 && ue.gehtNicht.length >= 2);
+  assert.deepEqual(new Set(ue.gehtNicht.map(x => x.fehlt)), new Set(['aufgaben', 'reihenfolge']));
+  const nach = s => {const c = spiele(s.s); return {c, zug:c.move(s.m)};};
+  for (const s of ue.geht) {
+    const {c, zug} = nach(s);
+    assert.ok(spec.motiv(c, zug) && !spec.fehlt.aufgaben.brett(c, zug), s.id);
+  }
+  // Nimmt der Verteidiger zurück, fällt der zweite Stein.
+  const geht = id => ue.geht.find(x => x.id === id);
+  assert.deepEqual(ueberlastet(...Object.values(nach(geht('ueberlastung-london')))), ['d5c4']);
+  assert.ok(spiele('Rxe4 dxe4 Nxc4', geht('ueberlastung-london').fen));
+  assert.ok(spiele('Bxa5 Rxa5 Rxc8#', geht('ueberlastung-slawisch').fen).isCheckmate());
+  assert.ok(spiele('Rxa5 Bxa5 exd4', geht('ueberlastung-caro-zweispringer').fen));
+  assert.ok(spiele('Qxg6 fxg6 Bxe6', geht('ueberlastung-italienisch').fen));
+  // Springer f4 statt e5: c4 ist nicht angegriffen, d5 hat nur eine Aufgabe.
+  const nf4 = ue.gehtNicht.find(x => x.id === 'ueberlastung-london-nf4');
+  const a = nach(nf4);
+  assert.ok(spec.fehlt.aufgaben.brett(a.c, a.zug));
+  assert.ok(!spiele('Rxe4 dxe4', nf4.fen).moves().some(m => m.includes('xc4')));
+  // Turm f5: Überlastung steht am Brett, doch Weiß schiebt Rxe5+ dazwischen.
+  const rf5 = ue.gehtNicht.find(x => x.id === 'ueberlastung-caro-zweispringer-rf5');
+  const r = nach(rf5);
+  assert.ok(spec.motiv(r.c, r.zug));
+  assert.equal(rf5.folge[1], 'Rxe5+');
+  assert.ok(spec.fehlt.reihenfolge.antwort(rf5.folge[1]));
 });
