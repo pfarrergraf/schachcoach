@@ -476,6 +476,31 @@ test('KN.6 Dreiecksmanöver: gleiche Stellung mit umgekehrtem Zugrecht',()=>{
  assert.equal(a.board().flat().filter(p=>p?.color==='w'&&p.type==='p').length,0);
 });
 
+test('KN.6 Randbauernspieß: Turm hinter den König stellen und nach der Umwandlung zurückschlagen',()=>{
+ const e=liste.find(e=>e.id==='n-turm-spiess-randbauer'),c=new Chess(e.fen);
+ assert.equal(e.urteil.tb,'win');assert.equal(e.urteil.dtm,41);
+ assert.equal(e.folge[0],'Rh8');c.move(e.folge[0]);
+ // Nimmt Schwarz statt der zähesten Schachserie den Bauern, erzwingt der Spieß den Turmgewinn.
+ const a=new Chess(c.fen());a.move('Rxa7');a.move('Rh7+');
+ assert.ok(a.isCheck());assert.ok(!a.isAttacked('a7','w'),'noch verdeckt der König den Turm');
+ assert.ok(a.moves({verbose:true}).every(m=>m.piece==='k'),'nur der König kann das Schach abwehren');
+ for(const san of a.moves()){
+  const b=new Chess(a.fen());b.move(san);assert.ok(b.isAttacked('a7','w'));b.move('Rxa7');
+  assert.equal(b.board().flat().filter(p=>p?.color==='b'&&p.type==='r').length,0);
+ }
+ assert.deepEqual(e.folge.slice(1,4),['Ra1+','Kf2','Ra2+']);
+ for(const san of e.folge.slice(1))c.move(san);
+ assert.equal(c.get('a8')?.type,'q');assert.equal(e.ende,'umwandlung');
+ assert.deepEqual(e.bisMatt.slice(0,2),['Rxa8','Rxa8']);
+ for(const san of e.bisMatt.slice(0,2))c.move(san);
+ assert.equal(c.get('a8')?.color,'w');assert.equal(c.get('a8')?.type,'r');
+ assert.equal(c.board().flat().filter(p=>p?.color==='b'&&p.type!=='k').length,0);
+ for(const san of e.bisMatt.slice(2))c.move(san);assert.ok(c.isCheckmate());
+ assert.deepEqual(e.fehler.map(f=>[f.vor,f.m,f.tb]),[[[],'Kf1','draw']]);
+ const f=e.fehler[0],b=new Chess(f.fen);b.move(f.m);b.move(f.widerlegung[0]);
+ assert.ok(b.isCheck());assert.equal(b.get('a8')?.type,'r','der Turm blockiert weiterhin den Bauern');
+});
+
 test('KN.6 Ablage nach Inhalt: Name aus Kennung und sha256 des Eintrags',()=>{
  const e={id:'n-x',fen:'8/8/8/8/8/8/8/K6k w - - 0 1'};
  assert.match(serieName(e),/^n-x\.[0-9a-f]{8}\.json$/);

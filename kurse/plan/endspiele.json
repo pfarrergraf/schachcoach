@@ -7399,7 +7399,77 @@
         "stand": "2026-12-30T01:35:58.854Z",
         "sha256": "ccc0903b4f85cd4b7d1084de29031aa4b6c15e376d4f80a8aac8e6d9a73041d9"
       }
-    }
+    },
+    "plan": [
+      "Rh8"
+    ],
+    "folge": [
+      "Rh8",
+      "Ra1+",
+      "Kf2",
+      "Ra2+",
+      "Ke1",
+      "Ra1+",
+      "Kd2",
+      "Ra2+",
+      "Kc3",
+      "Ra3+",
+      "Kb4",
+      "Ra1",
+      "a8=Q"
+    ],
+    "ende": "umwandlung",
+    "bisMatt": [
+      "Rxa8",
+      "Rxa8",
+      "Ke6",
+      "Kc4",
+      "Ke5",
+      "Ra5+",
+      "Ke4",
+      "Kc3",
+      "Ke3",
+      "Ra4",
+      "Ke2",
+      "Kd4",
+      "Kf2",
+      "Kd3",
+      "Kf3",
+      "Kd2",
+      "Kf2",
+      "Ra3",
+      "Kf1",
+      "Ke3",
+      "Kg2",
+      "Ke2",
+      "Kg1",
+      "Kf3",
+      "Kh1",
+      "Kg3",
+      "Kg1",
+      "Ra1#"
+    ],
+    "fehler": [
+      {
+        "fen": "R7/P4k2/8/8/8/8/r7/6K1 w - - 0 1",
+        "vor": [],
+        "m": "Kf1",
+        "tb": "draw",
+        "widerlegung": [
+          "Ra1+",
+          "Ke2",
+          "Ra2+",
+          "Kd1"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=R7%2FP4k2%2F8%2F8%2F8%2F8%2Fr7%2F3K4%20b%20-%20-%200%201",
+          "stand": "2026-12-30T11:52:41.879Z",
+          "sha256": "365ff5e1e62334c7764053338b69879d05d02507b5fb1e1266e351bc2b9f8e37"
+        }
+      }
+    ]
   },
   {
     "id": "n-turm-umwandlung-schach",
