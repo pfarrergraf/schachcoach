@@ -1,11 +1,44 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {pruefeMuster3, gegnerabweichung3, brett3, zugfolge3, ziele, grundreihe, ueberlastet, abzug, ablenkung, mattablenkung, hebel, hebellinie, zwischenzug, zentrumschach, spiele, freibauernzug, MUSTER3, STELLEN3, redaktion3, paarinventar3} from '../tools/kurs-muster.mjs';
+import {pruefeMuster3, gegnerabweichung3, brett3, zugfolge3, ziele, grundreihe, ueberlastet, abzug, ablenkung, mattablenkung, hebel, hebellinie, zwischenzug, zentrumschach, spiele, freibauernzug, spiess, spiesszwang, MUSTER3, STELLEN3, redaktion3, paarinventar3} from '../tools/kurs-muster.mjs';
 
 const plan = JSON.parse(readFileSync(new URL('../kurse/plan/muster.json', import.meta.url), 'utf8'));
 const geliefert = plan.muster.filter(x => MUSTER3[x.id] && x.geht);
 const epd = fen => fen.split(' ').slice(0, 4).join(' ');
+
+test('MU.3 Spieß: Strahl, Wertfolge, Zwang und Deckung hinten', () => {
+  const nach = fen => {const c = spiele('', fen), zug = c.move('Rd1'); return [spiess(c, zug), spiesszwang(c, zug)];};
+  assert.deepEqual(nach('3r4/8/8/8/3k4/8/8/R6K w - - 0 1')[1], [{vorne:'d4', hinten:'d8', gedeckt:false}]);
+  // Ein Bauer hinter dem König zählt nicht; ein eigener Stein versperrt den Strahl.
+  assert.deepEqual(nach('3r4/8/3p4/8/3k4/8/8/R6K w - - 0 1')[0], []);
+  assert.deepEqual(nach('3r4/8/8/8/3k4/3P4/8/R6K w - - 0 1')[0], []);
+  // Der billigere Stein vorne ist eine Fesselung, kein Spieß.
+  assert.deepEqual(nach('3k4/8/8/8/3r4/8/8/R6K w - - 0 1')[0], []);
+  // Der Springer deckt den Turm hinten; Turm gegen Turm gewinnt dann nichts.
+  assert.deepEqual(nach('3r4/5n2/8/8/3k4/8/8/R6K w - - 0 1')[1], [{vorne:'d4', hinten:'d8', gedeckt:true}]);
+  // Greift der Zug zusätzlich einen Stein außerhalb des Strahls an, ist es eine Gabel.
+  const [geo, zwang] = nach('3r4/8/8/8/3k4/8/8/R5nK w - - 0 1');
+  assert.equal(geo.length, 1);
+  assert.deepEqual(zwang, []);
+});
+
+test('MU.3 Spieß: drei Eröffnungen, Gewinn hinten ohne Rücknahme, beide Bedingungen belegt', () => {
+  const a = plan.muster.find(x => x.id === 'm-spiess');
+  assert.ok(a.geht.length >= 3 && a.gehtNicht.length >= 2);
+  assert.equal(new Set(a.geht.map(x => x.aus)).size, 3);
+  assert.deepEqual(new Set(a.gehtNicht.map(x => x.fehlt)), new Set(['zwang', 'hinten']));
+  for (const x of a.geht) assert.ok(MUSTER3[a.id].folge(x), x.id);
+  // Deckt der weichende König das hintere Ziel, ist der Spieß nur ein Tausch.
+  const tausch = {fen:'1r4kr/p4pp1/3b4/4n1Bp/NPR4P/6P1/P3PP2/2R3K1 w - - 1 28', m:'Rc8+', folge:['Rc8+', 'Kh7', 'Rxh8+']};
+  assert.equal(MUSTER3[a.id].folge(tausch), false);
+  const zwang = a.gehtNicht.find(x => x.fehlt === 'zwang'), hinten = a.gehtNicht.find(x => x.fehlt === 'hinten');
+  assert.equal(zwang.folge[1], 'Qxg5');
+  assert.equal(hinten.besser, 'Kxg2');
+  const falsch = structuredClone(a);
+  for (const x of falsch.gehtNicht) x.fehlt = x.fehlt === 'zwang' ? 'hinten' : 'zwang';
+  assert.ok(pruefeMuster3(falsch).length > 0);
+});
 
 test('MU.3 Freibauer: freie Nachbarlinien, Umwandlung und legale Rücknahmen', () => {
   const nach = (fen, san) => {const c = spiele('', fen); return freibauernzug(c, c.move(san));};

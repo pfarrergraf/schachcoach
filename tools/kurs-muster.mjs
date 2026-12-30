@@ -464,6 +464,42 @@ export function pruefePilot(p) {
 // ändert genau eine Zugentscheidung seines geht-Partners (ein Stein steht anders) und
 // nennt die verletzte Bedingung; ihr Mechanismus ist am Brett oder als bester Zug prüfbar.
 const WERT = {p:1, n:3, b:3, r:5, q:9, k:100};
+// Zwei gegnerische Ziele auf einem Strahl hintereinander. Der wertvollere Stein
+// steht vorne; Blockaden und eigene Steine beenden den Strahl.
+export function spiess(c, zug) {
+  if (!'brq'.includes(zug.piece)) return [];
+  const out = [], x = zug.to.charCodeAt(0) - 97, y = +zug.to[1] - 1;
+  const dirs = [...(zug.piece !== 'b' ? [[1,0],[-1,0],[0,1],[0,-1]] : []),
+    ...(zug.piece !== 'r' ? [[1,1],[1,-1],[-1,1],[-1,-1]] : [])];
+  for (const [dx,dy] of dirs) {
+    let vorne;
+    for (let a=x+dx,b=y+dy; a>=0 && a<8 && b>=0 && b<8; a+=dx,b+=dy) {
+      const q = String.fromCharCode(97+a)+(b+1), t = c.get(q);
+      if (!t) continue;
+      if (t.color === zug.color) break;
+      if (!vorne) {vorne = {...t, square:q}; continue;}
+      if (WERT[vorne.type] > WERT[t.type] && t.type !== 'p')
+        out.push({vorne:vorne.square, hinten:q});
+      break;
+    }
+  }
+  return out;
+}
+// Spieß mit Zwang: Der vordere Stein ist der König im Schach, wertvoller als der
+// Angreifer oder ungedeckt. Ausgeschlossen: Das hintere Ziel war schon vorher mit
+// Gewinn schlagbar, oder der Zug greift außerhalb des Strahls ein weiteres Ziel an (Gabel).
+// gedeckt: hinten hat einen anderen Verteidiger als vorne und ist nicht wertvoller als der Angreifer.
+export function spiesszwang(c, zug) {
+  const feind = c.turn(), vorher = new Chess(zug.before);
+  return spiess(c, zug).filter(({vorne, hinten}) => {
+    const v = c.get(vorne), h = c.get(hinten);
+    if (!(v.type === 'k' ? c.inCheck() : WERT[v.type] > WERT[zug.piece] || !c.attackers(vorne, feind).length)) return false;
+    const vor = vorher.attackers(hinten, zug.color);
+    if (vor.length && (!vorher.attackers(hinten, feind).length || vor.some(q => WERT[vorher.get(q).type] < WERT[h.type]))) return false;
+    return ziele(c, zug).every(z => z.slice(1) === vorne || z.slice(1) === hinten);
+  }).map(x => ({...x, gedeckt:c.attackers(x.hinten, feind).some(q => q !== x.vorne) &&
+    WERT[c.get(x.hinten).type] <= WERT[zug.piece]}));
+}
 // Lohnende Ziele des gezogenen Steins: König, wertvollerer oder ungedeckter Stein.
 export function ziele(c, zug) {
   const z = [];
@@ -638,7 +674,35 @@ export function freibauernzug(c, zug) {
 
 // motiv: Brettbedingung jeder geht-Stellung nach dem Schlüsselzug.
 // fehlt[k].brett: gilt nach dem Schlüsselzug im Gegenbeispiel; fehlt[k].antwort: bester Gegenzug.
+const zwischen = (a, b) => {
+  const xy = s => [s.charCodeAt(0) - 97, Number(s[1]) - 1], [ax, ay] = xy(a), [bx, by] = xy(b);
+  const dx = Math.sign(bx - ax), dy = Math.sign(by - ay), out = [];
+  for (let x = ax + dx, y = ay + dy; x !== bx || y !== by; x += dx, y += dy) out.push(String.fromCharCode(97 + x) + (y + 1));
+  return out;
+};
 export const MUSTER3 = {
+  'm-spiess': {
+    motiv: (c, zug) => spiesszwang(c, zug).some(x => !x.gedeckt),
+    // Die Folge zeigt den Spieß: Der vordere Stein weicht, dann schlägt der Angreifer hinten.
+    // Deckt der weichende Stein das hintere Ziel, ist es nur ein Tausch gleicher Steine.
+    folge: x => {
+      const d = spiele(x.folge.slice(0, 3), x.fen), h = d.history({verbose:true}), c = spiele('', x.fen), zug = c.move(x.m);
+      return h.length >= 3 && spiesszwang(c, zug).some(s => !s.gedeckt && h[1].from === s.vorne &&
+        h[2].from === zug.to && h[2].to === s.hinten &&
+        (!d.attackers(s.hinten, d.turn()).length || WERT[h[2].captured] > WERT[zug.piece]));
+    },
+    fehlt: {
+      // Der vordere Stein muss nicht weichen: Schlag des Angreifers oder Dazwischenziehen.
+      zwang: {
+        brett: (c, zug) => spiess(c, zug).length > 0,
+        antwort: (san, zug) => {
+          const c = new Chess(zug.after), a = c.move(san);
+          return a.to === zug.to || spiess(new Chess(zug.after), zug).some(s => zwischen(zug.to, s.vorne).includes(a.to));
+        },
+      },
+      hinten: {brett: (c, zug) => {const s = spiesszwang(c, zug); return s.length > 0 && s.every(x => x.gedeckt);}},
+    },
+  },
   'm-freibauer': {
     motiv: (c, zug) => {
       const f = freibauernzug(c, zug);
@@ -743,6 +807,11 @@ export const MUSTER3 = {
 };
 
 export const STELLEN3 = [
+  {"muster": "m-spiess", "id": "spiess-spanisch", "aus": "e-spanisch", "s": "e4 e5 Nf3 Nc6 Bb5 Nf6 d4 Nxd4 Nxd4 exd4 Qxd4 c5 Qd3 a6 e5 Ng4 Qe4 Qg5 Kd1 c4 Qe1 Qf4 Qb4 b6 Qxf8+ Rxf8 Bxf4 axb5 Ke1 f6 h3 fxe5 hxg4 Rxf4 Rxh7 Rxg4 Rh5 Rxg2 Kf1 Bb7 Nd2 d6 a3 Ba6", "m": "Rh8+", "bis": 3, "warum": "Der weiße Turm gibt auf der achten Reihe Schach. Der König muss die Reihe verlassen. Danach schlägt der Turm den Turm a8."},
+  {"muster": "m-spiess", "id": "spiess-spanisch-bc8", "ja": "spiess-spanisch", "fehlt": "hinten", "i": 43, "ersatz": "Bc8", "bis": 3, "vergleich": "Schwarzer Läufer c8 statt a6.", "warum": "Hinter dem König steht jetzt der Läufer c8. Der Turm a8 deckt ihn. Nach dem Schach tauscht Weiß den Turm gegen den Läufer. Der König schlägt besser den Turm g2."},
+  {"muster": "m-spiess", "id": "spiess-caro", "aus": "e-caro-kann", "s": "e4 c6 d3 Nf6 Nc3 g6 e5 Nh5 Bd2 c5 h4 d5 exd6 Qxd6 Be2 Qc6 d4 Qd7 d5 Qd6 Nh3 Qe5 Nb5 Bg4 Ba5 Na6 Bc3 Qxe2+ Qxe2 Bxe2 Kxe2 Bg7 Rad1 Bxc3 bxc3 Rd8 c4 Nf6 a3 O-O Rd3 Ne8 h5 Nac7 Nxa7 Ra8 Nb5 Nxb5 cxb5 gxh5 Re3 Nf6 c4 Rfe8 Rc1 b6 Rcc3 Kf8 Kd3 h4 Ng5 Ra7 Nf3 e6 Nxh4 exd5 cxd5 Rea8 Kc4 Ng8 Nf5 Ra5 d6 Nf6 Nh4", "m": "Ra4+", "bis": 3, "warum": "Der schwarze Turm gibt auf der vierten Reihe Schach. Der König muss die Reihe verlassen. Danach schlägt der Turm den Springer h4."},
+  {"muster": "m-spiess", "id": "spiess-italienisch", "aus": "e-italienisch", "s": "e4 e5 Nf3 Nc6 Bc4 Be7 h3 d6 O-O g5 d4 g4 hxg4 Bxg4 c3 a6 Qb3 Na5 Bxf7+ Kf8 Qd1 Kxf7 Nxe5+ dxe5 Qxg4 Nf6 Qf5 Qc8 Qxe5 Nc4 Bf4 Ng4 Qh5+ Kf6", "m": "Bg5+", "bis": 3, "warum": "Der Läufer gibt auf der Diagonale Schach. Der König muss weichen. Danach schlägt der Läufer den Läufer e7."},
+  {"muster": "m-spiess", "id": "spiess-italienisch-qg8", "ja": "spiess-italienisch", "fehlt": "zwang", "i": 27, "ersatz": "Qg8", "bis": 3, "vergleich": "Schwarze Dame g8 statt c8.", "warum": "Die Dame g8 schlägt den schachgebenden Läufer. Der König muss nicht weichen. Weiß gibt besser mit der Dame auf f5 Schach."},
   {"muster": "m-freibauer", "id": "frei-caro-durchbruch", "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 f3 Nd7 Bd3 Bg6 Qe2 e6 Nh3 Ngf6 Be3 Qa5+ c3 Nxe4 fxe4 e5 O-O Bd6 Ng5 O-O Nf3 Rfe8 Bf2 exd4 cxd4 Bxe4 Bxe4 Nf6 Nd2 Nxe4 Nxe4 Qd5 Rae1 f5 Nc3 Rxe2 Nxd5 Rxe1 Bxe1 cxd5 Rxf5 Rd8 h3 g6 Bh4 gxf5 Bxd8 Bf8 Bf6 Bd6 Kf1 Bf4 Bh4 Bc1 b3 Kg7 Kf2 Bb2 Ke3 Kg6 Bd8 Bc1+ Ke2 Bb2 Ke3 Kf7 Kf4 Ke6 Ke3 Ba3 Kf4 Bb2 Ke3 Kd7 Be7 Kxe7 Kd3 Bxd4 Kxd4 Kd7 a4 Kc8 Kxd5 Kd8 Kd6 Ke8 Ke6 Kf8 Kxf5 Kg8 Ke6 Kg7 Kd7 Kh6 Kc8 Kh5 Kd8 Kh4 Ke8 Kg3 Kf8 Kh4 g4 Kxh3 Ke7 Kh2 Kd6 Kg2 Kc7 Kf2 Kxb7 Ke3 Kxa7 Kd4 Kb6 Kc3 Kc5 Kxb3 Kd4 Kxa4 Ke3 Kb4 Kf3 Kc5 Kg3 Kd6 Kf4 Kc7 Kf3 Kb8 Kg3 Ka8 Kf3 h5", "m": "g5", "aus": "e-caro-kann", "bis": 3, "warum": "Der Vorstoß bildet einen Freibauern. Der schwarze König ist am anderen Flügel. Der weiße König hält den gegnerischen Bauern auf."},
   {"muster": "m-freibauer", "id": "frei-caro-durchbruch-h6", "ja": "frei-caro-durchbruch", "fehlt": "blockade", "i": 139, "ersatz": "h6", "bis": 3, "vergleich": "Schwarzer Bauer h6 statt h5.", "warum": "Der schwarze Bauer steht eine Reihe weiter hinten. Er schlägt den vorgerückten Bauern. Der Vorstoß vergibt den Gewinn. Ein Königszug hält ihn fest."},
 
@@ -1246,6 +1315,7 @@ export function pruefeMuster3(p, seen = new Set()) {
       if (group === 'geht') {
         if (x.paar !== x.id || x.fehlt || x.besser) fail(label + ': geht ohne Gegenbeispielfelder');
         if (!spec.motiv(c, zug)) fail(label + ': Motiv am Brett fehlt');
+        if (spec.folge && !spec.folge(x)) fail(label + ': Folge zeigt das Motiv nicht');
         if (w.sign * centi(w.zugwert) < 200 || w.sign * centi(r.zug.varianten[0]?.wert ?? w.zugwert) < 200 || w.verlustCp > 30) fail(label + ': Gewinnschwelle');
       } else {
         const b = spec.fehlt[x.fehlt];

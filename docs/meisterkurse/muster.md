@@ -1,7 +1,7 @@
 # Musterkatalog – MU.1 und Pilot MU.2
 
 34 Muster; Stichpunkte, Bedingungen und Schätzrechnung. Keine Lehrtexte oder Merksprüche.
-Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung, m-bauernhebel, m-zwischenzug, m-koenig-im-zentrum, m-freibauer, m-f7-f2, m-zugzwang.
+Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung, m-bauernhebel, m-zwischenzug, m-koenig-im-zentrum, m-freibauer, m-spiess, m-f7-f2, m-zugzwang.
 
 ## Rechnung und Grenzen
 
@@ -177,7 +177,7 @@ Zeichen: Wertvolle Figur vor einem zweiten Ziel; Offene Linie oder Diagonale.
 - zwang: Vorderes Ziel muss weichen
 - hinten: Hinteres Ziel danach nicht ausreichend gedeckt
 
-Eröffnungen: e-spanisch; e-caro-kann; e-slawisch.
+Eröffnungen: e-spanisch; e-caro-kann; e-slawisch; e-italienisch.
 
 ### 11. Schwäche f7/f2 (m-f7-f2)
 
@@ -608,6 +608,16 @@ Beim erneuten `--rechnen3` werden die Tablebase-Belege aus der vorhandenen JSON 
 | frei-caro | geht | e-caro-kann | b7 | Matt 17 | 0.2 | – | – | – |
 | frei-caro-durchbruch-h6 | geht nicht | e-caro-kann | g5 | 0.00 | 5.16 | blockade | Kf4 | Schwarzer Bauer h6 statt h5. |
 | frei-caro-kf2 | geht nicht | e-caro-kann | b7 | 0.00 | 4.85 | rennen | Kg2 | Weißer König f2 statt g2. |
+
+### 10. Spieß (m-spiess)
+
+| Stellung | Urteil | Eröffnung | Zug | Wert | Abstand | Fehlt | Besser | Unterschied |
+| --- | --- | --- | --- | ---: | ---: | --- | --- | --- |
+| spiess-spanisch | geht | e-spanisch | Rh8+ | 7.47 | 0 | – | – | – |
+| spiess-caro | geht | e-caro-kann | Ra4+ | -6.39 | 0 | – | – | – |
+| spiess-italienisch | geht | e-italienisch | Bg5+ | 6.37 | 0 | – | – | – |
+| spiess-spanisch-bc8 | geht nicht | e-spanisch | Rh8+ | 0.68 | 6.17 | hinten | Kxg2 | Schwarzer Läufer c8 statt a6. |
+| spiess-italienisch-qg8 | geht nicht | e-italienisch | Bg5+ | -5.64 | 12.86 | zwang | Qf5+ | Schwarze Dame g8 statt c8. |
 
 ### 11. Schwäche f7/f2 (m-f7-f2)
 
