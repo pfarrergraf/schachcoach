@@ -1,0 +1,323 @@
+{
+ "v": 1,
+ "id": "m-koenig-im-zentrum",
+ "art": "muster",
+ "rang": 8,
+ "stufe": 1400,
+ "titel": "Der König in der Mitte",
+ "kurz": "Wenn der König nicht rochiert hat: wann ein Opfer die Linie zu ihm aufreißt und wann ein einziger Stein alles verhindert",
+ "seite": "w",
+ "gruppe": "Königsangriff",
+ "merksatz": "m-koenig-im-zentrum",
+ "quellen": [
+  {
+   "k": "sf",
+   "art": "engine",
+   "text": "Stockfish (Entwicklungsstand Dezember 2026): Rechnungen der Musterliste (Tiefe 26, drei Varianten) und Werte in m-koenig-im-zentrum.wert.json; Nachprüfung mit Tiefe 22 eine Stelle vorher: Caro-Kann vor dem Springerzug nach e4 Schwarz gut fünf Bauern besser (am stärksten die Dame nach d5), Holländisch vor dem Springerzug nach c6 Schwarz schon gut fünf Bauern schlechter (am besten der Springer nach f6), Spanisch vor dem Springerschlag auf f7 etwa ausgeglichen (am besten der Springer zurück nach f3)"
+  }
+ ],
+ "zeichen": [
+  "Der gegnerische König steht noch auf seinem Ausgangsfeld und kann nicht schnell rochieren.",
+  "Eine Linie zu ihm ist offen, oder ein Opfer kann sie öffnen.",
+  "Deine Figuren stehen bereit, seine noch nicht."
+ ],
+ "bedingungen": [
+  {
+   "k": "linien",
+   "text": "Die Linie ist wirklich offen: Zwischen deinem Stein und dem König steht nichts mehr. Ein einziger Bauer darauf genügt, und alles ist vorbei.",
+   "f": "h5 g6 e8"
+  },
+  {
+   "k": "opfer",
+   "text": "Nach der Annahme schlägt der nächste Stein zu: Nimmt der Gegner dein Opfer, muss sofort ein weiteres Schach oder Matt bereitstehen. Andernfalls ist das Material einfach weg.",
+   "f": "d1 e2 d8"
+  }
+ ],
+ "in": [
+  "e-italienisch",
+  "e-schottisch",
+  "e-mittelgambit",
+  "e-caro-kann",
+  "e-spanisch"
+ ],
+ "geht": [
+  {
+   "fen": "rnb1kb1r/pp3ppp/2p5/4q3/4n3/3Q4/PPPB1PPP/2KR1BNR w kq - 4 11",
+   "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Qd3 e5 dxe5 Qa5+ Bd2 Qxe5 O-O-O Nxe4 Re1 Nd6 Rd1 Ne4",
+   "aus": "e-caro-kann",
+   "m": "Qd8+",
+   "folge": [
+    "Kxd8",
+    "Bg5+",
+    "Ke8",
+    "Rd8#"
+   ],
+   "warum": "Schwarz hat noch nicht rochiert, und die d-Linie ist offen. Nach dem Damenopfer auf d8 muss der König nehmen, und das Doppelschach von Läufer und Turm setzt bald matt."
+  },
+  {
+   "fen": "r1bqkbnr/ppppp2p/2n5/5Pp1/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 1 4",
+   "s": "d4 f5 e4 g5 exf5 Nc6",
+   "aus": "Holländisch: Staunton-Gambit",
+   "m": "Qh5#",
+   "folge": [],
+   "warum": "Die Felder g6 und f7 sind leer, die Diagonale von h5 nach e8 ist frei. Ein Damenzug nach h5 setzt sofort matt."
+  },
+  {
+   "fen": "r1b1kbnr/1pp2Npp/p1p5/8/3qP3/8/PPPP1PPP/RNBQK2R b KQkq - 0 6",
+   "s": "e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 Nxe5 Qd4 Nxf7",
+   "aus": "e-spanisch",
+   "m": "Qxe4+",
+   "folge": [
+    "Qe2",
+    "Qxe2+",
+    "Kxe2",
+    "Kxf7"
+   ],
+   "warum": "Diesmal steht der weiße König auf e1, und die e-Linie ist offen. Schwarz schlägt mit der Dame auf e4 und gibt Schach, nach dem Damentausch fällt der Springer auf f7."
+  }
+ ],
+ "gehtNicht": [
+  {
+   "fen": "rnb1kb1r/pp3ppp/2p5/4q3/4n3/3Q4/PPPBRPPP/2K2BNR w kq - 4 11",
+   "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Qd3 e5 dxe5 Qa5+ Bd2 Qxe5 O-O-O Nxe4 Re1 Nd6 Re2 Ne4",
+   "aus": "e-caro-kann",
+   "m": "Qd8+",
+   "folge": [
+    "Kxd8"
+   ],
+   "warum": "Hier steht der weiße Turm auf e2 statt auf d1. Nach dem Damenopfer fehlt der Turm hinter dem Läufer, es gibt kein Doppelschach, und die Dame ist verloren.",
+   "fehlt": "opfer",
+   "besser": "Rxe4"
+  },
+  {
+   "fen": "r1bqkbnr/ppppp2p/2n3p1/5P2/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 1 4",
+   "s": "d4 f5 e4 g6 exf5 Nc6",
+   "aus": "Holländisch: Staunton-Gambit",
+   "m": "Qh5",
+   "folge": [
+    "gxh5"
+   ],
+   "warum": "Der schwarze g-Bauer steht auf g6 statt auf g5. Er sperrt die Diagonale nach e8 und schlägt die Dame auf h5.",
+   "fehlt": "linien",
+   "besser": "fxg6"
+  }
+ ],
+ "teile": [
+  {
+   "k": "Die offene d-Linie",
+   "fen": "rnb1kb1r/pp3ppp/2p5/4q3/4n3/3Q4/PPPB1PPP/2KR1BNR w kq - 4 11",
+   "z": [
+    "Steht der König noch in der Mitte, während deine Figuren schon bereitstehen, kann ein Opfer die Linie zu ihm aufreißen. Dann zählt die Zeit mehr als das Material.",
+    "Caro-Kann, elfter Zug. Du hast lang rochiert, Schwarz hat einen Springer mehr, und sein König steht noch auf e8.",
+    {
+     "q": "Direkt neben dem schwarzen König auf e8 liegt die offene d-Linie. Wie zwingst du ihn auf diese Linie?",
+     "m": "Qd8+",
+     "t": "Deine Dame geht mit Schach nach d8 und gibt sich hin. Der König muss sie schlagen und steht danach auf der d-Linie, vor deinem Turm.",
+     "h": "Welche Linie führt von deinem Turm zum Feld neben dem König?",
+     "w": {
+      "Qxe4": [
+       "Deine Dame nimmt den Springer auf e4, doch die schwarze Dame deckt ihn. Sie nimmt zurück, und dir fehlt die Dame.",
+       "Qxe4"
+      ]
+     },
+     "sonst": "So bleibt ein Matt in drei Zügen ungenutzt. Auf der offenen d-Linie fehlt nur noch, dass der König dorthin muss.",
+     "hk": "E",
+     "karte": true,
+     "a": "d3d8",
+     "f": "e8"
+    },
+    [
+     "Kxd8",
+     "Nur der König kann die Dame schlagen, und er muss es.",
+     {
+      "h": "E",
+      "a": "e8d8"
+     }
+    ],
+    [
+     "Bg5+",
+     "Nun zieht dein Läufer weg und gibt Schach, und zugleich gibt der Turm auf der d-Linie Schach. Gegen ein Doppelschach hilft nur ein Königszug.",
+     {
+      "h": "E",
+      "a": "d2g5",
+      "f": "d1 d8"
+     }
+    ],
+    [
+     "Ke8",
+     "Zurück nach e8 geht der König.",
+     {
+      "h": "E",
+      "a": "d8e8"
+     }
+    ],
+    [
+     "Rd8#",
+     "Der Turm setzt auf d8 matt. Wäre der König nach c7 gegangen, hätte der Läufer auf d8 matt gesetzt.",
+     {
+      "h": "E",
+      "a": "d1d8"
+     }
+    ],
+    "Laut Stockfish stand Schwarz einen Zug vorher klar auf Gewinn. Mit dem Springerzug nach e4 gab er die Zeit her, die sein König für die Rochade noch brauchte."
+   ]
+  },
+  {
+   "k": "Ein Turm Unterschied",
+   "fen": "rnb1kb1r/pp3ppp/2p5/4q3/4n3/3Q4/PPPBRPPP/2K2BNR w kq - 4 11",
+   "z": [
+    "Gleiche Stellung, nur dein Turm steht auf e2 statt auf d1. Trägt das Damenopfer auch hier?",
+    [
+     "Qd8+??",
+     "Wie eben opfert sich die Dame auf d8.",
+     {
+      "h": "E",
+      "a": "d3d8"
+     }
+    ],
+    [
+     "Kxd8",
+     "Der König nimmt sie. Hinter deinem Läufer steht diesmal kein Turm auf der d-Linie, ein Doppelschach gibt es nicht.",
+     {
+      "h": "E",
+      "a": "e8d8r",
+      "f": "d1"
+     }
+    ],
+    "Laut Stockfish hattest du eben eine Gewinnstellung, jetzt ist die Dame weg. Besser schlägt dein Turm den Springer auf e4: Turm und Dame greifen ihn an, nur die schwarze Dame deckt ihn. Ein Opfer am König braucht den Stein, der danach zuschlägt."
+   ]
+  },
+  {
+   "k": "Die Diagonale nach e8",
+   "fen": "r1bqkbnr/ppppp2p/2n5/5Pp1/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 1 4",
+   "z": [
+    "Holländisch, Staunton-Gambit, vierter Zug. Schwarz hat seinen f-Bauern verloren und den g-Bauern weit vorgeschoben.",
+    "Das ist kein typischer Angriff durchs Zentrum, sondern die kürzeste Form des Musters: Der König steht noch auf seinem Ausgangsfeld, und eine Linie zu ihm ist frei.",
+    {
+     "q": "Der schwarze f-Bauer ist weg, der g-Bauer steht auf g5. Welche Linie führt jetzt zum König?",
+     "m": "Qh5#",
+     "t": "Nach h5 mit der Dame, und es ist matt. Kein Stein kann sich dazwischenstellen, und der König hat kein freies Feld.",
+     "h": "Welche Diagonale endet auf e8?",
+     "w": {
+      "Bxg5": [
+       "Der Läufer gewinnt einen Bauern, und laut Stockfish bleibst du klar besser. Doch Schwarz darf nun ziehen, und das Matt ist vorbei.",
+       "Bg7"
+      ]
+     },
+     "sonst": "So verpasst du ein Matt in einem Zug. Schau, welche Linie zum König offen ist.",
+     "hk": "E",
+     "karte": true,
+     "a": "d1h5",
+     "f": "e8"
+    },
+    "Schon vor dem Springerzug stand Schwarz laut Stockfish klar schlechter. Mit dem Springer auf f6 statt c6 hätte er wenigstens h5 gedeckt."
+   ]
+  },
+  {
+   "k": "Ein Bauer Unterschied",
+   "fen": "r1bqkbnr/ppppp2p/2n3p1/5P2/3P4/8/PPP2PPP/RNBQKBNR w KQkq - 1 4",
+   "z": [
+    "Ein einziger Bauer ist umgezogen: Schwarz hat ihn auf g6 statt auf g5. Geht die Dame auch hier nach h5?",
+    [
+     "Qh5??",
+     "Wieder nach h5 mit der Dame, doch diesmal ist es kein Schach.",
+     {
+      "h": "E",
+      "a": "d1h5"
+     }
+    ],
+    [
+     "gxh5",
+     "Der Bauer auf g6 steht genau auf der Diagonale und schlägt die Dame.",
+     {
+      "h": "E",
+      "a": "g6h5r",
+      "f": "g6"
+     }
+    ],
+    "Stockfish sah Weiß zuvor klar vorn, jetzt ist die Dame weg. Das Bessere: Dein Bauer auf f5 schlägt den Bauern auf g6. Eine Linie zum König nützt nur, wenn wirklich kein Stein darauf steht."
+   ]
+  },
+  {
+   "k": "Auch dein König steht in der Mitte",
+   "fen": "r1b1kbnr/1pp2ppp/p1p5/4N3/3qP3/8/PPPP1PPP/RNBQK2R w KQkq - 1 6",
+   "z": [
+    "Spanisch, Abtauschvariante, sechster Zug. Dein Springer hat den Bauern auf e5 genommen, die schwarze Dame greift ihn und deinen Bauern auf e4 an.",
+    {
+     "q": "Dein Springer könnte auf f7 einen Bauern nehmen und den Turm auf h8 angreifen. Lohnt sich das, oder gibt es Dringenderes?",
+     "m": "Nf3",
+     "t": "Der Springer kehrt nach f3 zurück und greift die Dame an. Den Bauern auf e4 holt sich Schwarz, doch nach dem Damentausch steht es laut Stockfish ausgeglichen.",
+     "h": "Was steht zwischen der schwarzen Dame und deinem König, wenn der Bauer auf e4 fällt?",
+     "ok": {
+      "Ng4": "Auch gut: Kommt das Schach auf e4, zieht der Springer nach e3 dazwischen."
+     },
+     "w": {
+      "Nxf7": [
+       "Der Springer greift den Turm an, doch die e-Linie zu deinem König ist offen. Schwarz nimmt auf e4 mit Schach, tauscht die Damen, und sein König holt sich deinen Springer.",
+       "Qxe4+ Qe2 Qxe2+ Kxe2 Kxf7"
+      ]
+     },
+     "sonst": "Dein Springer auf e5 ist angegriffen, und die e-Linie zu deinem König ist offen. Bring ihn mit einem Angriff auf die Dame zurück.",
+     "hk": "E",
+     "karte": true,
+     "a": "e5f3",
+     "f": "e1"
+    },
+    "Solange dein eigener König auf e1 steht, ist jeder Damenschlag auf e4 ein Schach. Darum erst rochieren, dann Bauern sammeln."
+   ]
+  },
+  {
+   "k": "Was Schwarz vorher tut",
+   "art": "abweichung",
+   "fen": "rnb1kb1r/pp3ppp/2pn4/4q3/8/3Q4/PPPB1PPP/2KR1BNR b kq - 3 10",
+   "z": [
+    [
+     "Qd5",
+     "Statt den Springer nach e4 zu ziehen, bietet Schwarz mit der Dame auf d5 den Tausch an; der Bauer auf c6 deckt sie. Ohne Damen gibt es kein Opfer auf d8, und der Springer mehr bleibt. Laut Stockfish ist das der stärkste Zug, Schwarz steht danach klar auf Gewinn.",
+     {
+      "h": "E",
+      "a": "e5d5",
+      "f": "d8"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Die Prüfliste",
+   "fen": "rnb1kb1r/pp3ppp/2p5/4q3/4n3/3Q4/PPPB1PPP/2KR1BNR w kq - 4 11",
+   "z": [
+    "Bevor du opferst, um an den König in der Mitte zu kommen, prüfst du drei Dinge.",
+    [
+     "",
+     "Erstens: Steht der König noch in der Mitte, und liegt neben ihm eine offene Linie, auf die du ihn zwingen kannst? Hier ist es die d-Linie.",
+     {
+      "a": "d3d8",
+      "f": "e8"
+     }
+    ],
+    [
+     "",
+     "Zweitens: Folgt auf die Annahme sofort der nächste Schlag? Nach dem Damenopfer gibt der Läufer Doppelschach.",
+     {
+      "a": "d2g5",
+      "f": "d8"
+     }
+    ],
+    [
+     "",
+     "Drittens: Ist jede Flucht versperrt? Ob der König nach e8 oder nach c7 geht, auf d8 setzt ein Stein matt.",
+     {
+      "f": "e8 c7 d8"
+     }
+    ],
+    "Heißt eine Antwort Nein, entwickle lieber weiter. Und steht dein eigener König noch in der Mitte, rochiere, bevor du Bauern sammelst."
+   ]
+  }
+ ],
+ "ueben": [],
+ "kurzfassung": [
+  1,
+  2,
+  7
+ ]
+}
