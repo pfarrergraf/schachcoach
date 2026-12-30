@@ -173,8 +173,8 @@ export const SERIENPLAN={
  'n-ungleiche-laeufer':['Bf3','Bg4','Bd1','Bc2'],
  // Remis: Der König bleibt auf der c-Linie und sperrt den anderen in die Ecke.
  'n-randbauer':['Kc2','Kc1','Kc2'],
- // Erst die Türme tauschen, damit der Freibauer ungehindert durchläuft.
- 'n-turm-abtausch-freibauer':['Rxd8+','Kf7','e7','e8=Q'],
+ // Erst die Türme tauschen (kein Schach), dann der König vor den Bauern, erst danach zieht der Bauer.
+ 'n-turm-abtausch-freibauer':['Rxd8','Kb6'],
  // Opposition halten; nach dem Bauernvorstoß auf die Umwandlungslinie zurück.
  'n-vierte-reihe-opposition':['Kc6'],
  // Nur Kd4 gewinnt: König aktivieren, bevor die Bauern vorgehen.
@@ -239,8 +239,9 @@ const SERIENFEHLER={
  'n-ungleiche-laeufer':[{vor:[],m:'Ka4',n:1},{vor:['Bf3','d3'],m:'Bd5',n:1}],
  // Der König verlässt die c-Linie: Kb2 befreit den schwarzen König.
  'n-randbauer':[{vor:[],m:'Kd2'}],
- // Vor dem Turmtausch verliert Weiß nach Rxd1 erst den Turm, dann den Bauern.
- 'n-turm-abtausch-freibauer':[{vor:[],m:'e7'}],
+ // Nach dem Tausch zu früh b5: Kc7 kommt vor den Bauern, nur remis.
+ // Der Turm weicht dem Tausch aus: Rc8+ treibt den König vom Bauern weg, nur remis.
+ 'n-turm-abtausch-freibauer':[{vor:['Rxd8','Kxd8'],m:'b5'},{vor:[],m:'Rh1'}],
  // Der verfrühte Bauernvorstoß erlaubt der Dame, den Bauern zu nehmen.
  'n-dame-spiess':[{vor:[],m:'g7'}],
  // Ein Königszug lässt die Dame auf der offenen d-Linie ungedeckt.

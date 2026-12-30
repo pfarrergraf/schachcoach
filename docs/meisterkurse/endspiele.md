@@ -61,13 +61,16 @@ Ra7 lenkt auf die siebte Reihe ab und verpasst den zwingenden Gewinn;
 die Widerlegung ist nur h6 (Luft): Gegen Turm und zwei Mehrbauern fällt
 das Tablebase-Urteil auf Verlust, nicht bloß auf Remis.
 Kuratierte Fehlzugfragen ersetzen die automatisch gesammelten Königstempi.
-Beim Turmtausch vor der Umwandlung lautet der belegte Lehrweg
-`Rxd8+ Kxd8 Kf7 Kc7 e7 Kb6 e8=Q`: Nach dem Tausch muss der König zuerst
-vor den Bauern. Sofortiges `e7+` nach dem Tausch hält nur remis.
-Das verfrühte `e7` in der Startstellung verliert dagegen nach `Rxd1`
-und `Kxe7`. Die Vorführung umfasst sieben Halbzüge bis zur Umwandlung und
-14 weitere bis Matt; 206 Stellungen sind offline belegt. Zwei bytegleiche
-Erzeugungsläufe benötigten jeweils null neue Tablebase-Abfragen.
+Beim Turmtausch vor der Umwandlung (neue Startstellung
+`3r4/4k3/8/2K5/1P6/8/8/3R4 w`, Matt in 31) gewinnen nur `Rxd8`, `Re1+` und
+`Rb1`; der Tausch ist der schnellste Weg. Nach `Rxd8 Kxd8` gewinnen nur die
+Königszüge `Kb6`, `Kc6`, `Kb5` und `Kd6`, der Bauernzug `b5` hält nur remis.
+Belegter Lehrweg: `Rxd8 Kxd8 Kb6 Kd7 b5 … b8=Q` (13 Halbzüge, 18 weitere bis
+Matt): erst tauschen, dann der König vor den Bauern, erst danach zieht er.
+Fehlzüge: das verfrühte `b5` nach dem Tausch (`Kc7` stellt sich vor den
+Bauern) und `Rh1` statt des Tauschs (`Rc8+` treibt den König weg), beide
+remis. 291 Stellungen sind offline belegt; der zweite Erzeugungslauf war
+bytegleich und brauchte null neue Tablebase-Abfragen.
 Beim Reservetempo gewinnt nur h3: Nach h4 h5 hat Weiß kein Tempo mehr und
 steht selbst im Zugzwang (Verlust). Bei der Springergabel lässt a4 das
 Schach Sf6+ aus und hält nur remis. Beim Turm hinter dem Freibauern sind
