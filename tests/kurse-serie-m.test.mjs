@@ -4,7 +4,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const LISTE=['m-gabel','m-grundreihe','m-zugzwang','m-f7-f2','m-ueberlastung','m-abzug','m-bauernhebel','m-zwischenzug','m-ablenkung','m-koenig-im-zentrum','m-freibauer','m-spiess','m-springervorposten','m-doppelschach','m-dauerschach','m-fesselung-e-linie'];
+const LISTE=['m-gabel','m-grundreihe','m-zugzwang','m-f7-f2','m-ueberlastung','m-abzug','m-bauernhebel','m-zwischenzug','m-ablenkung','m-koenig-im-zentrum','m-freibauer','m-spiess','m-springervorposten','m-doppelschach','m-dauerschach','m-fesselung-e-linie','m-turm-siebte'];
 const IDS=LISTE.filter(id=>fs.existsSync(new URL(`../kurse/${id}.json`,import.meta.url)));
 const buch=lies('book.json'),sprueche=lies('kurse/merksprueche.json'),plan=lies('kurse/plan/muster.json').muster,linien=lies('linien.json'),eroeff=lies('kurse/plan/eroeffnungen.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
@@ -450,3 +450,30 @@ test('m-fesselung-e-linie: gefesselter Stein ohne Zug, Paare Läufer g4/e6 (bind
  const V=k.teile.find(T=>T.art=='abweichung'),u=new Chess();for(const m of ru.s.split(' ').slice(0,-1))u.move(m);assert.equal(u.fen(),V.fen);
  assert.equal(V.z[0][0],'Be7');assert.ok(zuege(nach(V.fen,['Be7','d4']),'e5')>0);assert.ok(Math.abs(wv(V.fen,['Be7']))<100);
  const zug=T=>T.z.filter(Array.isArray)[0][0];assert.equal(zug(k.teile.find(T=>T.fen==bi.fen)),'d4??');assert.equal(zug(k.teile.find(T=>T.fen==dr.fen)),'Bf5??')});
+
+test('m-turm-siebte: Turm dringt über offene Linie ein, Paare Turm d4/e1 (einbruch) und Läufer f3/d3 (aktivitaet), Tc7 und Txc7 stehen ungedeckt, Txf4 gibt den Turm, Verteidiger hält mit f4 die e-Linie zu',{skip:!K['m-turm-siebte']},()=>{
+ const k=K['m-turm-siebte'],w=W['m-turm-siebte'],N=x=>k.gehtNicht.find(S=>S.fehlt==x),G=m=>k.geht.find(S=>S.m==m),nach=(f,L)=>{const c=new Chess(f);for(const m of L)c.move(m);return c},wv=(f,L)=>Ku.wertVon(w,nach(f,L).fen());
+ const reihe=S=>{const c=nach(S.fen,[S.m]),z=c.history({verbose:true}).at(-1).to;return z[1]==(S.fen.split(' ')[1]=='w'?'7':'2')};
+ // jeder Einbruch landet auf der siebten Reihe aus Sicht der ziehenden Seite, der Wert nach dem Zug bleibt klar
+ for(const S of k.geht){assert.ok(reihe(S),S.fen);const s=S.fen.split(' ')[1]=='w'?1:-1;assert.ok(s*wv(S.fen,[S.m])>=200,S.fen)}
+ const ca=G('Rxb7'),la=G('Re7'),it=G('Rd7+'),sd=G('Ree7'),ei=N('einbruch'),ak=N('aktivitaet');
+ // einbruch: nur der zweite Turm steht anders; auf d4 deckt der Turm d3 das Feld d7, auf e1 schlägt der König
+ assert.deepEqual(unterschied(it.fen,ei.fen),['d4','e1']);assert.ok(!nach(it.fen,['Rd7+']).moves().includes('Kxd7'));assert.ok(nach(ei.fen,['Rd7+']).moves().includes('Kxd7'));
+ assert.ok(Ku.wertVon(w,ei.fen)>100&&wv(ei.fen,['Rd7+','Kxd7'])<-500);assert.equal(ei.besser,'Kh1');
+ // aktivitaet: nur der weiße Läufer steht anders; mit d3 gibt Lc6 Schach und öffnet der Dame a7 den Weg nach e7, mit f3 kein Schach
+ assert.deepEqual(unterschied(la.fen,ak.fen),['d3','f3']);assert.ok(nach(ak.fen,['Re7','Bc6+']).inCheck());assert.ok(!nach(la.fen,['Re7','Bc6']).inCheck());
+ assert.ok(nach(ak.fen,['Re7','Bc6+','Rxc6']).moves().includes('Qxe7'));assert.ok(Math.abs(Ku.wertVon(w,ak.fen))<100&&wv(ak.fen,['Re7','Bc6+'])<-500);assert.equal(ak.besser,'d5');
+ // mit dem Läufer f3: zieht der Läufer d7 weg, schlägt der Turm die Dame; am Ende der Folge ein Läufer mehr
+ assert.ok(nach(la.fen,['Re7','Bb5']).moves().includes('Rxa7'));const e=nach(la.fen,[la.m,...la.folge]),z=t=>e.board().flat().filter(q=>q&&q.type==t);
+ assert.equal(z('q').length,0);assert.equal(z('b').filter(q=>q.color=='w').length,1);assert.equal(z('b').filter(q=>q.color=='b').length,0);
+ // Fragen: Caro Txb7 (b-Linie offen), Läufer f3 Te7 (Tc7 steht im Blick der Dame), Italienisch Td7+ (Txf4 Turm gegen Läufer), Spanisch Tee7 (Txc7, der Turm c3 schlägt zurück)
+ const F=Ku.bilder(k).filter(b=>b.frage).map(b=>b.frage);assert.deepEqual(F.map(f=>f.m),['Rxb7','Re7','Rd7+','Ree7']);
+ assert.equal(F[0].w.Rxh5[1],'gxh5');assert.ok(new Chess(ca.fen).attackers('h5','b').includes('g6')&&wv(ca.fen,['Rxh5'])<-100);assert.equal(F[1].w.Rc7[1],'Qxc7');assert.ok(wv(la.fen,['Rc7'])<-500);assert.ok(new Chess(la.fen).moves().includes('Re7')&&nach(la.fen,['Re7']).attackers('e7','b').length==0);
+ assert.equal(F[2].w.Rxf4[1],'Rxf4');assert.ok(Math.abs(wv(it.fen,['Rxf4']))<100);assert.ok(new Chess(it.fen).attackers('d4','b').includes('e5'));
+ assert.equal(F[3].w.Rxc7[1],'Rxc7');assert.ok(wv(sd.fen,['Rxc7'])<-500);assert.ok(nach(sd.fen,['Rxc7']).attackers('c7','b').includes('c3'));
+ // Schwarz dringt auf der zweiten Reihe ein, a2 ist ohne Schutz
+ const sw=k.geht.find(S=>S.fen.split(' ')[1]=='b');assert.equal(new Chess(sw.fen).attackers('a2','w').length,0);assert.ok(nach(sw.fen,['Re2']).attackers('a2','b').includes('e2'));
+ // Verteidiger: eine Stelle vor Sg4 deckt Schwarz den Springer e3 mit f4, er sperrt die e-Linie, Te7 ist unmöglich
+ const V=k.teile.find(T=>T.art=='abweichung'),u=new Chess();for(const m of la.s.split(' ').slice(0,-1))u.move(m);assert.equal(u.fen(),V.fen);
+ assert.equal(V.z[0][0],'f4');const v=nach(V.fen,['f4']);assert.ok(v.attackers('e3','b').includes('f4'));assert.ok(!v.moves().includes('Re7'));assert.ok(wv(V.fen,['f4'])<Ku.wertVon(w,la.fen));
+ const zug=T=>T.z.filter(Array.isArray)[0][0];assert.equal(zug(k.teile.find(T=>T.fen==ei.fen)),'Rd7+??');assert.equal(zug(k.teile.find(T=>T.fen==ak.fen)),'Re7??')});
