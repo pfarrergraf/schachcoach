@@ -134,6 +134,34 @@
    "Darum schlägst du als Nächstes zuerst auf b4. Ziehst du stattdessen den Turm nach d7, läuft der schwarze Bauer bis c2, und Stockfish sieht Schwarz rund einen Bauern vorn.",
    "Für den Bauern auf b6 hast du die aktiveren Figuren, und Stockfish sieht die Stellung ausgeglichen. Beide Seiten haben ihren Plan umgesetzt: Schwarz hat das Läuferpaar bekommen, und du hast es ihm wieder genommen."
   ]},
+  {"k":"Der Bauer eilt nach d4", "art":"falle", "fuer":"b", "gesund":true, "haeufig":{"n":939,"anteil":0.038,"stufe":"1400"}, "tiefer":true, "stufe":1600, "s":"e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 O-O", "verteidigung":{"s":"O-O","t":"Richtig ist die Rochade. Dein König verlässt die Linie, auf der ihn der Läufer sonst mit Schach treffen kann."}, "z": [
+   ["","Schwarz hat schon rochiert, dein König steht noch auf e1. Das ist das Warnzeichen.",{"f":"e1"}],
+   "Der Bauer nach d4 lockt: Er würde den Läufer und den Bauern auf e5 zugleich angreifen.",
+   ["d4","Manche ziehen ihn sofort. Das ist der Fehler.",{"h":"S","m":"?","a":"d4c5 d4e5"}],
+   ["exd4 cxd4","Schwarz schlägt auf d4, und du nimmst mit dem Bauern zurück. Jetzt ist der Weg von b4 zu deinem König frei.",{"h":"EE","f":"b4 c3 d2"}],
+   ["Bb4+","Der Läufer gibt Schach.",{"h":"E","a":"b4e1r"}],
+   ["Nc3","Du stellst den Springer dazwischen. Er scheint auch deinen Bauern auf e4 zu decken.",{"h":"E","a":"c3e4"}],
+   ["Nxe4","Doch dein Springer ist gefesselt, denn hinter ihm steht dein König. Der schwarze Springer schlägt auf e4.",{"h":"E","a":"b4e1r","f":"e4"}],
+   ["O-O Bxc3 bxc3","Du rochierst. Schwarz tauscht auf c3 und reißt deine Bauern auseinander.",{"h":"EEE"}],
+   ["d5","Der Bauer auf d5 greift deinen Läufer an.",{"h":"E","a":"d5c4r"}],
+   ["Bd3 Nxc3","Dein Läufer weicht aus. Der Springer schlägt auf c3 und greift deine Dame an.",{"h":"EE","a":"c3d1r"}],
+   "Die Bilanz: Schwarz hat zwei Bauern mehr, und Stockfish sieht Schwarz klar vorn. Gehst du statt des Springers mit dem König nach f1, fällt der Bauer auf e4 genauso, und rochieren kannst du nicht mehr.",
+   "Die Falle ist gesund: Die schwarze Rochade ist ein guter Zug. Im Hauptweg rochierst du zuerst und stellst den Bauern erst viel später nach d4."
+  ]},
+  {"k":"Der Bauer auf a6", "art":"falle", "fuer":"w", "gesund":true, "haeufig":{"n":980,"anteil":0.091,"stufe":"1400"}, "tiefer":true, "stufe":1600, "s":"e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 h6 O-O", "verteidigung":{"s":"d6","t":"Richtig ist der Bauer nach d6. Er deckt den Bauern auf e5, und dein Bauernzug nach d4 bringt dann nichts."}, "z": [
+   ["","Schwarz hat den Bauern nach h6 gezogen, und du hast rochiert.",{"f":"h6"}],
+   ["a6","Nun zieht Schwarz noch einen Randbauern, nach a6. Der Läufer soll sich auf a7 verstecken können.",{"h":"S","m":"?","a":"c5a7"}],
+   ["","Achte auf zwei Warnzeichen: Der schwarze König steht noch in der Mitte, und den Bauern auf e5 deckt nur der Springer.",{"f":"e8 e5"}],
+   {"q":"Schwarz hat zwei Randbauern gezogen und noch nicht rochiert. Mit welchem Bauernzug öffnest du jetzt die Mitte?","m":"d4","t":"Der Bauer geht nach d4. Er greift den Läufer auf c5 und den Bauern auf e5 zugleich an.","h":"Dein d-Bauer darf zwei Felder weit ziehen.","w":{"Re1":["Der Turm deckt deinen Bauern auf e4. Das ist solide, aber zu langsam: Der Läufer weicht nach a7 aus, und Schwarz stützt e5 mit dem Bauern nach d6. Dann bringt der Bauernzug nach d4 nichts mehr.","Ba7 Nbd2 d6"]},"sonst":"Am stärksten ist der Bauer nach d4. Jeder ruhige Zug gibt Schwarz die Zeit zur Rochade.","hk":"E","karte":true,"a":"d4c5 d4e5","f":"e5"},
+   ["Ba7 Nxe5","Der Läufer weicht nach a7 aus. Dein Springer schlägt auf e5. Nimmt der schwarze Springer zurück, schlägt dein Bauer wieder und vertreibt den Springer von f6.",{"h":"EE","f":"e5"}],
+   ["d5","Schwarz wehrt sich in der Mitte: Der Bauer auf d5 greift deinen Läufer und deinen Bauern auf e4 an.",{"h":"E","a":"d5c4r d5e4r"}],
+   ["Nxc6 bxc6 exd5 cxd5","Du tauschst die Springer und schlägst auf d5. Schwarz nimmt mit dem Bauern zurück.",{"h":"EEEE"}],
+   ["Re1+","Dein Turm gibt Schach auf der offenen e-Linie.",{"h":"E","a":"e1e8"}],
+   ["Kf8","Am besten geht der König nach f8. Rochieren darf er dann nicht mehr.",{"h":"E"}],
+   ["Be2","Dein Läufer bringt sich vor dem Bauern auf d5 in Sicherheit.",{"h":"E"}],
+   "Die Bilanz: Du hast einen Bauern mehr, und der schwarze König steht ungeschützt. Stockfish sieht Weiß klar vorn.",
+   "Die Falle ist gesund: Deine Rochade ist auch gegen den besten Zug gut. Mit dem Bauern nach d6 hätte Schwarz den Bauern auf e5 gedeckt."
+  ]},
   {"k":"Was du mitnimmst", "z": [
    "Der Läufer kommt nach c4 und zielt auf f7. Dann folgen die ruhigen Bauern nach d3 und c3, die Rochade und der Turm nach e1.",
    "Erst wenn alles steht, gewinnst du am Damenflügel Raum und gehst mit dem Bauern nach d4.",
