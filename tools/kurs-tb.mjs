@@ -131,7 +131,7 @@ export const SERIE=['n-opposition','n-quadrat','n-damenmatt','n-sechste','n-halt
  'n-turm-abschneiden','n-turm-siebte-reihe','n-turm-spiess',
  'n-gedeckter-freibauer','n-laeuferspiess-turm','n-turm-bauer',
  'n-ungleiche-laeufer','n-randbauer','n-turm-abtausch-freibauer','n-vierte-reihe-opposition','n-ferne-opposition',
- 'n-dame-spiess','n-matt-statt-patt','n-dame-schlaegt-turm','n-bauernrennen-schach','n-zwei-gegen-einen'];
+ 'n-dame-spiess','n-matt-statt-patt','n-dame-schlaegt-turm','n-bauernrennen-schach','n-zwei-gegen-einen','n-dame-dauerschach'];
 // Vorrang haben die übertragbaren Lehrzüge; die Tablebase darf sie ablehnen.
 export const SERIENPLAN={
  'n-opposition':['Kd4'],
@@ -185,7 +185,9 @@ export const SERIENPLAN={
  // Die Umwandlung mit Schach gewinnt das Tempo vor dem schwarzen g-Bauern.
  'n-bauernrennen-schach':['d8=Q+'],
  // König aktivieren; den g-Bauern als späteres Reservetempo behalten.
- 'n-zwei-gegen-einen':['Kf2','Ke3']
+ 'n-zwei-gegen-einen':['Kf2','Ke3'],
+ // Sofort Schach geben: Jede ruhige Zeit wandelt Schwarz den a-Bauern um.
+ 'n-dame-dauerschach':['Qe6+']
 };
 const SERIENFEHLER={
  // Nach Ra7 genügt h6: Luft, das Matt ist weg, Schwarz behält zwei Mehrbauern.
@@ -239,7 +241,9 @@ const SERIENFEHLER={
  // Ein Königszug lässt die Dame auf der offenen d-Linie ungedeckt.
  'n-dame-schlaegt-turm':[{vor:[],m:'Kb1',n:1}],
  // Ein Königszug erlaubt sofort g1=D: Das Damenendspiel ist nur noch remis.
- 'n-bauernrennen-schach':[{vor:[],m:'Ka2'}]
+ 'n-bauernrennen-schach':[{vor:[],m:'Ka2'}],
+ // Der ruhige Königszug lässt a1=D zu: Schwarz hat zwei Damen.
+ 'n-dame-dauerschach':[{vor:[],m:'Kf1',n:1}]
 };
 
 // Remis-Kurse: Lehrbuchversuche des Angreifers; jede Wahl gilt je Stellung

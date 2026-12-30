@@ -194,6 +194,19 @@ test('KN.6 Zwei gegen einen: König aktivieren und Reservetempo bewahren',()=>{
  assert.ok(matt.isCheckmate());
 });
 
+test('KN.6 Dauerschach: jede weiße Zeit ein Schach, bis die Stellung sich wiederholt',()=>{
+ const e=liste.find(e=>e.id==='n-dame-dauerschach');
+ assert.equal(e.ziel,'remis');assert.equal(e.urteil.tb,'draw');
+ assert.deepEqual(e.plan,['Qe6+']);
+ const c=new Chess(e.fen);
+ e.folge.forEach((san,i)=>{if(i%2===0)assert.ok(c.move(san).san.endsWith('+'),`${san} gibt kein Schach`);else c.move(san);});
+ assert.ok(c.isThreefoldRepetition(),'Die Folge endet in der dreimaligen Wiederholung');
+ const f=e.fehler.find(f=>f.fen===e.fen&&f.m==='Kf1');assert.ok(f);
+ assert.equal(f.tb,'loss');assert.equal(f.widerlegung[0],'a1=Q');
+ const a=new Chess(f.fen);a.move(f.m);
+ assert.equal(a.move(f.widerlegung[0]).promotion,'q','Ohne Schach wandelt Schwarz um');
+});
+
 test('KN.6 Damenspieß: erst Schach geben, dann die Dame gewinnen',()=>{
  const e=liste.find(e=>e.id==='n-dame-spiess');
  assert.deepEqual(e.plan,['Qb2+','Qxh8']);
