@@ -153,6 +153,13 @@ beim nächsten Aufruf, wird der Film übersprungen (`"uebersprungen": true`), Me
 trotzdem neu. Ein neuer oder geänderter Kurs, ein neuer Tonexport oder ein von Hand ersetzter Film wird neu
 gerendert. Derselbe Aufruf setzt also eine abgebrochene Serie fort.
 
+Stand auf main: Vor dem ersten Film vergleicht die Serie für jeden Kurs `kurse/<id>.json`, `kurse/<id>.wert.json`
+und `kurse/merksprueche.json` im Worktree (`git hash-object`) mit dem Blob auf main (`git rev-parse main:<pfad>`).
+Weicht eine Datei ab oder fehlt sie auf einer Seite, bricht die ganze Serie ab, bevor etwas gerendert wird; die
+Meldung nennt Datei und beide Hashes, danach `git merge main` und neu starten. Der Einzelaufruf ohne `--plan` prüft
+ebenso. Die Blob-Hashes stehen in `render.json` unter `blobs` (die drei Pfade, dazu `ton`: Git-Blob-Hash der
+`index.json` des Tonexports oder `null` bei stumm), nachprüfbar mit `git hash-object`.
+
 Übersicht: Am Ende schreibt die Serie die Metadaten aller vorhandenen Filme des ganzen Index neu (auch bei einer
 Serie mit genannten Kennungen; die eben geschriebenen werden nicht doppelt erzeugt) und `<Filmordner>/uebersicht.json`:
 je Kurs und Format `video`, `sekunden` (Ende der Zeitleiste), `ton` (Audiospur laut ffprobe: `true`/`false`, `null`

@@ -1,4 +1,35 @@
-# Spur KF – Stand 30.12.2026 (KF.8 fertig: London endgültig, vier Kurse mit Ton, Filmübersicht)
+# Spur KF – Stand 30.12.2026 (Blob-Prüfung gegen main fest in der Serie; Filme von 05:10 sind veraltet)
+
+## Runde c3, 30.12.2026 ~06:00: Blob-Prüfung gegen main (kf-london5, kf-ton3 Punkt 1)
+
+**Berichtigung zur Runde 05:10:** Die dort genannte Herkunft „main 8e045d47“ für e-london war falsch. Der Worktree stand auf
+a0777a86 und enthielt 8e045d47 nicht. Belegt mit `git rev-parse --short=8 a0777a86:kurse/<id>.json` gegen `main:…`:
+
+| Kurs | Film 05:10 aus | main jetzt |
+|---|---|---|
+| e-london | 83f0274a | 0356f24a |
+| n-lucena | 1858fcab | a1636e3e |
+| m-griechisches-geschenk | 25724867 | a396e458 |
+| n-schluesselfelder | b4e15c46 | 980c15a9 |
+| n-turmmatt | 3f244297 | 3f244297 (gleich) |
+
+Dazu `kurse/merksprueche.json` cbd642ec → 8cb17d4c. Damit sind alle Filme von 05:10 außer n-turmmatt aus einem alten
+Kurs gerendert. Den Haken an KF.8 darf ich nicht zurücknehmen (nur `[ ]` → `[x]` erlaubt); das steht unter `wiring`.
+
+- main hereingeholt (Merge auf cdbd7cc9). `git diff --quiet main -- kurse/` ist sauber.
+- `tools/kurs-film.mjs`: `mainstand(id)` vergleicht `kurse/<id>.json`, `kurse/<id>.wert.json` und
+  `kurse/merksprueche.json` (`git hash-object`) mit `git rev-parse main:<pfad>`. Die Serie prüft alle Kurse vor dem
+  ersten Film. Bei einer Abweichung bricht sie ganz ab, die Meldung nennt Datei und beide Hashes. Der Einzelaufruf ohne
+  `--plan` prüft ebenso. `render.json` bekommt `blobs` (die drei Pfade sowie `ton` = Git-Blob-Hash der `index.json` des
+  Tonexports, `null` bei stumm). Live geprüft: Gegen `a0777a86` meldet sie „kurse/e-london.json (Worktree 0356f24a,
+  a0777a86 83f0274a); kurse/merksprueche.json (…)“.
+- Nebenbei behoben: Die Serie gab der Filmübersicht `schon` nicht als Option weiter, deshalb entstanden die eben
+  geschriebenen Metadaten doppelt.
+- Tests in `tests/kurs-film-kern.test.mjs`: Abweichung und fehlende Datei melden, Serie rendert dann nichts, echtes Git
+  gegen HEAD, `blobs` in render.json, Ton-Blob gleich `git hash-object`. Doku in `docs/meisterkurse/film.md`.
+- Gerendert wurde nichts. KAI kf-ton3: London und n-schluesselfelder erst nach der Tonmeldung. n-damenmatt und
+  n-sechste sind noch nicht auf main.
+- Gate: `node --test tests/*.test.mjs` 1826/1826 grün, `node tools/check.mjs` in Ordnung (3 Hinweise).
 
 ## Runde c3, 30.12.2026 05:10: London endgültig, vier Kurse mit Ton, Übersicht (KF.8 abgehakt)
 
@@ -199,7 +230,12 @@ Zwölf tatsächlich angesehene Standbilder unter `/tmp/schachcoach-kurse/film/kf
 
 ## Nächster Schritt
 
-KF ist abgearbeitet (KF.8 abgehakt). Offen nur, wenn neu: London mit Ton, sobald `~/.local/share/schachcoach/kurse/stimme/e-london/index.json` liegt, und neue Kurse im Index: jeweils `kai gpu run --klasse stapel --name kf --nicht-warten -- node tools/kurs-film.mjs --serie` (ohne Kennungen, rendert nur Neues oder Geändertes), danach Dauer, Ton und Standbilder hier.
+kf-ton3 Punkt 2: Prüfung nach dem Render als Werkzeug in `tools/kurs-film.mjs`. Sie prüft, ob eine Tonspur da ist,
+ob Ton- und Bildlänge gleich sind (ffprobe je Stream), die längste stille Strecke (silencedetect −40 dB) und ob jede
+Szene mit `ton` in der Zeitleiste hörbaren Ton hat. Das Ergebnis kommt in `render.json` unter `pruefung`, mit Test.
+Danach Punkt 3: Vorschaubild 1280×720, Titel, Beschreibung und Kapitel lokal für n-lucena, n-turmmatt und
+m-griechisches-geschenk. Erst rendern (`kai gpu run … --serie`), wenn KAI den Ton für London meldet oder neue Kurse
+auf main liegen. Die Serie rendert dann wegen der neuen Merksprüche ohnehin alles neu.
 
 ## Runde x1, 30.12.2026: Musterzeile auf den betreffenden Abschnitt begrenzt
 
