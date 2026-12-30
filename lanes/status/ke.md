@@ -280,7 +280,7 @@ der Remisstellung.
 
 ## Nächster Schritt
 
-Neue Antwort zu ke-abtausch13 prüfen: lokaler Merge 825e631f kollidierte zuvor in handoff/lanes/kn.json und lanes/status/kn.md und wurde abgebrochen. Ohne neue Freigabe nicht erneut versuchen. Liegt die neue Startstellung in kurse/plan/endspiele.json auf main, n-turm-abtausch-freibauer vorrangig umbauen. n-turm-aktiver-koenig ist als Entwurf übergeben; nachrangig n-turm-abschneiden (Rang 17) aus vorhandenen KN.6-Offline-Belegen bauen. n-turm-spiess und n-turm-bauer warten für die Matt-Vertiefung auf KU/KN (wiring Runde 53); keine halbe Textscheibe. Neue Lesebefunde gehen vor neuen Kursen. Keine Live-Aufrufe.
+Neue Antwort zu ke-abtausch13 prüfen: lokaler Merge 825e631f kollidierte zuvor in handoff/lanes/kn.json und lanes/status/kn.md und wurde abgebrochen. Ohne neue Freigabe nicht erneut versuchen. Liegt die neue Startstellung in kurse/plan/endspiele.json auf main, n-turm-abtausch-freibauer vorrangig umbauen. n-turm-abschneiden ist als Entwurf übergeben; nachrangig n-turm-siebte-reihe (Rang 19) aus vorhandenen KN.6-Offline-Belegen bauen. n-turm-spiess und n-turm-bauer warten für die Matt-Vertiefung auf KU/KN (wiring Runde 53); keine halbe Textscheibe. Neue Lesebefunde gehen vor neuen Kursen. Keine Live-Aufrufe.
 
 ## Runde 53 · Lesebefund n-turm-hinter-freibauer (30.12., Konto x2)
 
@@ -848,6 +848,24 @@ Absicht des Schülers: Schritte bis zur Dame zählen und prüfen, ob sie den geg
 - Genau vorgegebenes Vollgate `node --test tests/*.test.mjs`: 177/194 Testdateien grün, 17 fremde Dateien rot, kein Skip. Alle roten Testdateien gegenüber main unverändert. Separate Unterprozessprobe bestätigt `spawnSync /usr/bin/node EPERM`; keine fremden Fehler weiter untersucht. Bereit nach Sandbox-/Fremdbefund-Regel; Runner muss das volle Gate außerhalb der Sandbox bestätigen.
 - Logs: /tmp/ke-r54-eigen.log, /tmp/ke-r54-gate.log, /tmp/ke-r54-check.log, /tmp/ke-r54-kurs.log. Keine Live-Aufrufe, keine GPU, kein eigener Commit.
 
+
+## Runde 56 · n-turm-abschneiden: Absicht vor dem Bau
+
+Absicht des Schülers: Den schwarzen König mit einer Turmsperre vom Freibauern fernhalten, dann den eigenen König und den Bauern vorbringen. Hoffnung des Gegners: Den weißen König mit Schachs vertreiben und den ungeschützten Bauern angreifen. Die zweite Frage entsteht nach Turm e2: Der Bauer e6 braucht Deckung, König f7 gibt sie von vorn. König f6, König f5 und Turm d6 gewinnen ebenfalls und werden als Alternativen erklärt. Ausschließlich Plan und vorhandene Offline-Belege; keine Live-Aufrufe.
+
+- Keine neue Freigabe auf ke-abtausch13; die alte Startstellung liegt weiter auf main. Den bereits abgebrochenen Merge nicht wiederholt. Stattdessen nächster unabhängiger Kurs nach Rang gemäß dem bisherigen nächsten Schritt. TASKS.md unverändert, KE.6 ist bereits abgehakt.
+- n-turm-abschneiden: 17 Schritte, zwei Kartenfragen, 58 Tablebase-Werte, vollständiger Übungsbaum mit 292 Verteidigungsstellungen. Folge, bisMatt, Fehler und Baum ausschließlich aus Plan/Offline-Ablage (`n-turm-abschneiden.c9e9adfe.json`, über `serieDatei` aufgelöst). Hauptfilm endet mit e8=D; Matt als Vertiefung mit zwei Zugschritten und Schlusssatz. Die Dame darf beim anschließenden Turmtausch fallen: Der König schlägt zurück.
+- Alle Gewinnalternativen der Fragen erklärt: am Anfang König f6; bei der Deckung von e6 König f6, König f5 und Turm d6. Neuer Test prüft die komplette Sperre auf der d-Linie, die Schachs der Widerlegung, die fehlende/erneuerte Deckung auf e6 und den Rücktausch nach der Umwandlung. Die gemeinsamen Serienprüfungen prüfen zusätzlich Werte, Herkunft, Vollständigkeit der Antworten, Folge und Übungsbaum gegen die Ablage.
+- Formprüfung `node tools/kurs-pruef.mjs n-turm-abschneiden`: gut, nur erwarteter fehlender Merkspruch. Paket-B-Prüfung direkt und mit `node --test tests/kurse-serie-b.test.mjs`: 24/24, kein Skip (`/tmp/ke-abschneiden-direkt2.log`, `/tmp/ke-abschneiden-eigen2.log`). `node tools/check.mjs`: grün, 144 Lektionen, drei vorhandene Hinweise (`/tmp/ke-abschneiden-check.log`). `git diff --check`: grün.
+- Browserdurchsicht auf Port 8995 zweimal schon am Server-Socket durch PermissionError EPERM blockiert (`/tmp/ke-abschneiden-server.log`, `/tmp/ke-abschneiden-server2.log`). Kein anderer Port, keine Live-Aufrufe, keine GPU.
+
+- Exaktes Spur-Gate auf dem endgültigen Stand: `node --test tests/*.test.mjs` → 177/194 Testdateien grün, 17 rot, kein Skip, 207,3 s (`/tmp/ke-abschneiden-gate2.log`). Eigene Paket-B-Datei grün. Alle 17 roten Dateien sind gegenüber main unverändert. Separate Einzelprüfungen bestätigen `spawnSync /usr/bin/node EPERM` (syntax und kurse-nachtrag) sowie den schreibgeschützten uv-Cache (be-messung). Keine Behauptung, alle übrigen Fehler seien einzeln als Sandboxursache nachgewiesen. Keine fremden Dateien geändert. Bereit nach Sandbox-/Fremdbefund-Regel; Runner muss das volle Gate außerhalb der Sandbox bestätigen.
+- Rote fremde Testdateien: be-messung.test.mjs, kurs-film-bild.test.mjs, kurs-film-kern.test.mjs, kurs-film-meta.test.mjs, kurs-film-reihe.test.mjs, kurs-film.test.mjs, kurs-seite-browser.test.mjs, kurse-london.test.mjs, kurse-nachtrag.test.mjs, kurse-pilot-muster.test.mjs, kurse-serie-e-caro-kann.test.mjs, kurse-serie-e-italienisch.test.mjs, kurse-serie-m.test.mjs, kurse-ton-adresse.test.mjs, profil.test.mjs, syntax.test.mjs, varianten.test.mjs.
+- Runner-Auftrag: `handoff/lanes/ke.commit.json` mit `ready:true`; Beiblatt `ready:null` bis zur SHA des Runners. Kein eigener Commit, kein Merge, keine Veröffentlichung.
+
+### Sprüche · Runde 56
+
+n-turm-abschneiden: Sachkern: Der Turm hält den gegnerischen König vom Freibauern fern. Der eigene König begleitet und deckt den Bauern, bis er umwandelt. Vorschlag: Den König sperrt der Turm, den Bauern führt der König.
 
 ## Runde 55 · n-turm-aktiver-koenig (30.12., Konto x2)
 
