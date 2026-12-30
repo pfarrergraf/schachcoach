@@ -1,4 +1,4 @@
-# Spur KE – ke-fern1 umgesetzt (n-fern auf neuer Startstellung), ke-reserve2 erledigt
+# Spur KE – ke-philidor8: Philidor-Kurs und Kurzfassung n-halten
 
 ## Gate-Fix (30.12., aed088d0)
 
@@ -186,6 +186,9 @@ nicht rebasen, jetzt auf 8e045d47).
 
 ## Sprüche
 
+- n-philidor, Sachkern für den Integrator: Erst sperrt der Turm die sechste Reihe; nach dem
+  Bauernvorstoß halten Schachs von hinten das Remis. Bitte genau einen Spruch schreiben.
+
 - n-koenigsdurchbruch, Sachkern für den Integrator: Wenn nur die Könige ziehen, entscheidet die
   Opposition; weicht der andere König zur einen Seite aus, dringt deiner auf der anderen ein. Ein
   festgelegter Bauer bleibt als Köder stehen, während der König den anderen Flügel holt.
@@ -267,14 +270,11 @@ der Remisstellung.
 
 ## Nächster Schritt
 
-n-koenigsdurchbruch ist fertig (5d62267d). `n-philidor` ist der nächste Kurs, aber blockiert:
-tests/kurse-serie-a.test.mjs (Datei von ka) führt n-philidor in der LISTE und prüft Fragen nur auf
-Gewinnzüge (Zeile 65, `tb=='loss'`); sobald kurse/n-philidor.json existiert, wird serie-a rot. Erst
-bauen, wenn ka/Integrator dort einen Remis-Zweig ergänzt oder n-philidor aus der LISTE genommen hat
-(dann in serie-b prüfen). Bis dahin der nächste KE.6-Kurs: `n-turm-hinter-freibauer` (rang 18,
-folge auf main, Ablage tb/serie/n-turm-hinter-freibauer.json), danach `n-turm-spiess`. Zuerst Absicht
-und Hoffnung notieren, Kurs offline aus Plan und Ablage, Vorbild n-lucena/n-turmmatt.
-`n-springergabel-turm` NICHT beginnen. Live bleibt verboten.
+ke-philidor8 fertig; Integrator liest n-philidor, schreibt den Merkspruch und ergänzt den
+Index als Entwurf. In der nächsten Runde n-turm-hinter-freibauer (KE.6, rang 18) bauen,
+dann n-turm-spiess. Zuerst Absicht und Hoffnung notieren, nur Offline-Belege aus Plan und
+Ablage nutzen. Vorbilder n-lucena/n-turmmatt. n-springergabel-turm NICHT beginnen.
+Live bleibt verboten. Die Serie-A-Sperre für Philidor ist nach ke-philidor8 aufgehoben.
 
 ## Runde 30 · n-koenigsdurchbruch (ke-weiter4, 30.12.)
 
@@ -395,3 +395,50 @@ KE.6 bleibt offen; kein Haken in TASKS.md.
 
 Runner-Auftrag: `handoff/lanes/ke.commit.json` mit `ready:true`.
 Keine Commit-SHA selbst als ready eingetragen; der Runner committet und trägt sie ein.
+
+## Runde 31 · n-philidor (ke-philidor8, Konto x2, 30.12.)
+
+Absicht vor dem Schreiben: Schwarz sperrt mit dem Turm die sechste Reihe, solange der Bauer
+auf e5 steht. Nach e6 wechselt der Turm nach hinten und gibt Schach. Weiß hofft, seinen König
+vor den Bauern zu bringen; der vorgerückte Bauer schützt ihn nicht vor Schachs von hinten.
+
+Umgesetzt: n-philidor aus der KN.6-Folge, ohne Live-Aufruf. Vier Teile, drei Kartenfragen,
+13 Halbzüge; alle haltenden Antworten stehen in ok, die drei Fehlzüge mit vollständiger
+Widerlegung aus dem Plan. 31 Tablebase-Werte aus vorhandenen Offline-Belegen; Übungsbaum mit
+32 Verteidigungsstellungen. Der Hauptfilm endet durch echte dreifache Wiederholung, geprüft
+durch Nachspielen der ganzen Partie. Kein Bis-zum-Matt-Teil in diesem Remiskurs.
+
+Wie ausdrücklich genehmigt nur n-philidor aus LISTE in tests/kurse-serie-a.test.mjs genommen;
+die vollständige Prüfung liegt in serie-b. Dort Remis-Endprüfung um Stellungswiederholung
+erweitert und Kurskennungen für die Fragen-Einmaligkeit dedupliziert. Neuer Bretttest prüft
+Sperre, Deckung des Bauern, Schachzwang und erfolgreiche Remisübung. n-halten.kurzfassung ist
+wie beauftragt [1,3,4]; alle übrigen Kursdaten unverändert.
+
+Eigene Prüfung: node tools/kurs-pruef.mjs n-philidor grün (12 Schritte laut Zählung des Werkzeugs,
+3 Fragen), nur der erwartete fehlende Merkspruch. serie-b: 15/15 grün, kein Skip. Die Sandbox
+verweigert W_OK auf die Ablage im Home; deshalb wählt kurs-tb.mjs /tmp/schachcoach-kurse/tb.
+Die vorhandenen serie-/zusatz-JSON wurden offline dorthin kopiert, danach alle Belege geprüft.
+Browserdurchsicht 390×800 blockiert: HTTP-Socket 127.0.0.1:8995 zweimal listen EPERM
+(/tmp/ke-browser-probe.log). Keine Live-Seite geöffnet. Keine GPU, keine neuen Abhängigkeiten.
+
+Spur-Gate (exakt im Worktree ausgeführt):
+
+- `node --test tests/*.test.mjs`: 171/187 Testdateien grün, 16 rot, 0 Skip
+  (216 Sekunden; /tmp/ke-gate-tests.log). Eigene Serie A und Serie B im Gate grün.
+- `node tools/check.mjs`: grün, 144 Lektionen, drei vorhandene Hinweise
+  (/tmp/ke-gate-check.log).
+- Die 16 roten Dateien einzeln nachgeprüft, ohne Änderungen an fremden Dateien:
+  be-messung: uv-Home-Zwischenspeicher schreibgeschützt. kurs-film-bild, kurs-film,
+  kurs-seite-browser: listen EPERM. kurs-film-meta/-kern: spawnSync ffmpeg bzw. git EPERM.
+  kurse-london, kurse-nachtrag, kurse-pilot-muster, kurse-serie-e-italienisch,
+  kurse-serie-m und syntax: spawnSync node EPERM. profil und varianten erwarten
+  Fehlermeldungen aus Unterprozessen, bekommen in der Sandbox leere Ausgabe; eine separate
+  spawnSync-Probe mit node --version bestätigt EPERM. Logs /tmp/ke-fremd-<Testname>.log,
+  be-messung unter /tmp/ke-fremd-be.log.
+- kg-gegner und kg-warnung: im vollen Gate rot, einzeln 12/12 bzw. 5/5 grün ohne Skip.
+  Die beiden Testdateien stimmen mit main überein; bekannte Wanduhr-Zeitgrenzen unter Last.
+  /tmp/ke-fremd-kg-gegner.log und /tmp/ke-fremd-kg-warnung.log.
+- `git diff --check` grün. Bereitmeldung gemäß Sandbox-/Fremdbefund-Regel. Runner fährt
+  das volle Gate vor dem Merge außerhalb der Sandbox; Browserabnahme 390×800 bleibt offen.
+
+KE.6 bleibt offen, weil weitere Kurse fehlen. TASKS.md unverändert.
