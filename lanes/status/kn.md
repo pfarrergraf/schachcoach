@@ -1,4 +1,4 @@
-# Spur kn – KN.6 Rang 37 (Turm hinter dem Bauern) belegt
+# Spur kn – KN.6 Rang 37 (Freibauer von hinten angreifen) belegt
 
 Netz zur Lichess-Tablebase offen. Rang 37 `n-turm-bauern-von-hinten`:
 
@@ -8,12 +8,15 @@ Netz zur Lichess-Tablebase offen. Rang 37 `n-turm-bauern-von-hinten`:
 - Fehler nur auf Nebenwegen, auf denen der Turm die a-Linie verlassen hat
   und der Bauer auf a2 steht (kein Turmeinsteller Rb2, kein Turmmattfehler):
   `Rb1 a3 Rb3 a2 Kf3?` (nur `Ra3`, `Rh3+`, `Rb7+` gewinnen) und
-  `Rc1 a3 Kf3 a2 Rc2?` (Seitenangriff, a1 bleibt frei). Beide verlieren
+  `Rc1 a3 Kf3 a2 Rc2?` (der Turm deckte a1 über die Grundreihe; der
+  Seitenangriff gibt a1 frei). Beide verlieren
   nach `a1=Q`, Widerlegung je ein Halbzug (`n: 1`).
 - Ablage `serie/n-turm-bauern-von-hinten.933fc0aa.json`, 184 Belege. 15 neue
   Abfragen für Erkundung, Serienlauf 0, zwei Offline-Läufe bytegleich; Diff
   in `kurse/plan/endspiele.json` nur Rang 37 (jetzt 245380 Bytes).
-- Regressionstest `KN.6 Turm hinter dem Bauern`.
+- Regressionstest `KN.6 Freibauer von hinten`.
+- Hinweis an KAI/ke: Der Turm auf a1 steht vor dem Bauern (Umwandlungsfeld),
+  nicht dahinter; das Titelthema zeigen nur die Fehlerfragen.
 
 Turmtausch-Eintrag und seine Ablagen unverändert (Patch nur gemeinsam mit KE).
 KN.1-Paket 5 bleibt zurückgestellt.

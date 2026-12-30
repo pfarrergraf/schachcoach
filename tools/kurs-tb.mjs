@@ -233,7 +233,7 @@ export const SERIENPLAN={
  'n-verbundene-freibauern':['e7'],
  // Greift der König einen Bauern an, zieht der andere: Nach b6 Kc6 läuft f6, nach Kd6 b7.
  'n-getrennte-freibauern':['b6'],
- // Der Turm steht schon hinter dem Bauern: sofort schlagen, dann das Turmmatt.
+ // Der Turm steht auf a1 vor dem Bauern und schlägt ihn sofort, dann das Turmmatt.
  'n-turm-bauern-von-hinten':['Rxa4']
 };
 const SERIENFEHLER={
@@ -346,9 +346,9 @@ const SERIENFEHLER={
  // Dann muss der andere sofort laufen (Quadratregel), jeder Königszug hält nur remis. Im zweiten Nebenweg
  // ist f7 ein Köder: Der König geht nach f7 aus dem Weg, nur b6 gewinnt, Kb2 kommt einen Takt zu spät.
  'n-getrennte-freibauern':[{vor:['Ka2','Kc5','Kb3','Kxb5'],m:'Kc3',n:1},{vor:['f6','Ke6','f7','Kxf7'],m:'Kb2',n:1}],
- // Hat der Turm die a-Linie verlassen und der Bauer steht auf a2, muss der Turm sofort zurück hinter
- // den Bauern (Ra3) bzw. auf die Grundreihe (Ra1, Rf1): Der König kommt zu spät, ein Seitenangriff
- // auf a2 hält a1 nicht. Widerlegung je ein Halbzug: die Umwandlung, danach gewinnt Schwarz.
+ // Hat der Turm die a-Linie verlassen und der Bauer steht auf a2: Von b3 muss der Turm hinter den
+ // Bauern (Ra3), der König kommt zu spät. Von c1 deckt der Turm a1 über die Grundreihe und muss dort
+ // bleiben; der Seitenangriff Rc2 gibt a1 frei. Widerlegung je ein Halbzug: a1=Q, danach gewinnt Schwarz.
  'n-turm-bauern-von-hinten':[{vor:['Rb1','a3','Rb3','a2'],m:'Kf3',n:1},{vor:['Rc1','a3','Kf3','a2'],m:'Rc2',n:1}]
 };
 

@@ -1037,7 +1037,7 @@ test('KN.6 Getrennte Freibauern: greift der König einen Bauern an, läuft der a
  }
 });
 
-test('KN.6 Turm hinter dem Bauern: hat der Turm die a-Linie verlassen, muss er zurück',async t=>{
+test('KN.6 Freibauer von hinten: hat der Turm die a-Linie verlassen, muss er hinter den Bauern oder a1 halten',async t=>{
  const e=liste.find(e=>e.id==='n-turm-bauern-von-hinten');
  assert.equal(e.ziel,'gewinn');assert.equal(e.urteil.tb,'win');
  assert.equal(e.folge[0],'Rxa4');assert.equal(e.ende,'matt');assert.equal(e.bisMatt,undefined);
@@ -1053,11 +1053,12 @@ test('KN.6 Turm hinter dem Bauern: hat der Turm die a-Linie verlassen, muss er z
  // Steht der Bauer auf a2, gewinnt neben Schachs nur der Turm hinter dem Bauern; der König kommt zu spät.
  const z1=r.stellungen[epd(e.fehler[0].fen)].zuege;
  assert.deepEqual(z1.filter(z=>z.tb==='loss').map(z=>z.san).sort(),['Ra3','Rb7+','Rh3+']);
- // Der Turm auf der c-Linie muss auf die Grundreihe (oder der Bauer wird später geschlagen); jeder Turmzug
- // auf der c-Linie, auch der Seitenangriff Rc2, lässt a1=Q zu.
+ // Der Turm auf c1 deckt a1 über die Grundreihe und muss dort bleiben; jeder Turmzug auf der c-Linie
+ // außer dem Schach Rc7+, auch der Seitenangriff Rc2, lässt a1=Q zu. Jeder Königszug gewinnt.
  const z2=r.stellungen[epd(e.fehler[1].fen)].zuege;
  assert.ok(['Ra1','Rf1','Rg1'].every(san=>z2.find(z=>z.san===san).tb==='loss'));
  assert.ok(z2.filter(z=>/^Rc[2-8]$/.test(z.san)).every(z=>z.tb==='win'));
+ assert.ok(z2.filter(z=>z.san.startsWith('K')).every(z=>z.tb==='loss'));
 });
 
 test('KN.1 --liste: Rang nach Lerngewinn, Gleichstand nach Kennung, Pilotrang als Schranke',()=>{
