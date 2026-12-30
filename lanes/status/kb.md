@@ -167,6 +167,34 @@
 - Spur-Gate zweimal: je 1864/1865, rot nur `kg-warnung` „in Kinderpartien … schnell“ (langsamste Warnung 300 bzw. 342 ms gegen
   die Grenze 300 ms, Last 40–68 auf 32 Kernen); einzeln 5/5 grün, nicht meine Dateien. `check.mjs` in Ordnung.
 
+## KB.5 Schritt 2c: e-italienisch nach kb-ital1/kb-ital2 von 06:11 (30.12., Commit 8923f049, stand entwurf)
+
+Stockfish Tiefe 26 (24 Fäden) für den d6-Teil, Tiefe 22 bis 24 für den Rest; Werte neu in `e-italienisch.wert.json`.
+- d6-Teil (ital1 1, ital2 1): Nach 5.Db3 zuerst die beste Verteidigung 5…Dd7 (Weiß +1,22). Neue Frage: Dxb7 (+1,06, Tb8 Da6)
+  mit Fehlzug Lxf7+ (Dxf7, dann Dxb7 Kd7 Dxa8 Lxf3: Schwarz +1,6), als Falle für Weiß bezeichnet. „Ungenau“ bezieht sich jetzt
+  ausdrücklich auf den Läuferzug nach g4.
+- **Abweichung von der Anweisung:** Den Springer nach a5 nenne ich nicht „Fehler“. Tiefe 26: 5…Sa5 −1,23, 5…Dd7 −1,22, also
+  gleich gut; beide kosten einen Bauern. Häufigkeit: Die Stellung steht weder in `kurse/stufen.json` noch in `human.json`.
+  Darum eigener Vertiefungsteil „Der Springer nach a5“ (nach dem d6-Teil): „Schwarz hat eine zweite Verteidigung, die ebenso viel
+  kostet“, am Ende „Den Bauern kostet schon der ungenaue Läuferzug nach g4.“
+- g4-Teil (ital1 4, ital2 2): „und du hättest eine Figur für zwei Bauern gewonnen“ (6.d4 Sxf2 7.Kxf2 exd4 cxd4 Sxd4: +5,7).
+  Zeichen für 5…Sg4 jetzt `?` (Prüfung grün); 5…d6 −0,18 gegen 5…Sg4 d4 −2,47.
+- Falle (ital1 3, ital2 4): Titel „Die Dame eilt nach f3“; der Springer auf d4 „greift deine Dame an und droht auf c2 eine Gabel“,
+  die Dame „weicht aus und schlägt dabei auf f7“. „Diesmal richtig“: statt 5…Sxd5 spielt Schwarz besser 5…Sa5 (−0,11 gegen
+  schlechter für Sxd5), Satz ergänzt.
+- h6-Teil (ital2 3): „Im Moment hast du einen Bauern weniger. Dein Springer holt ihn bald auf d4 zurück“ (7…Sd7 Te1 Sc5 Sxd4, +0,43);
+  c3: „Schwarz gewinnt … deinen Bauern auf e4 … Du bekommst dafür nur wenig“.
+- Wörter (ital1 2, ital2 5 bis 8): „Stellung vom ruhigen Weg“ statt Hauptfilm; „Schwarz schlägt zurück“; „Bis hierher reicht die
+  Theorie“; „Ohne Damen zählt jetzt der Plan“; b6 heißt in der Frage „Bauernopfer“, danach „Schwarz nimmt das Opfer an“;
+  „Such diesmal den richtigen Zug“; Schluss „Die Italienische Partie ist kein Überfall, sondern ein Plan: erst alles aufstellen,
+  dann der Bauer nach d4.“ (ital2 5 und 6: „Läufer und Springer draußen“, „a-Bauern werden getauscht“ standen nicht mehr drin.)
+- Straffen (ital1 5, ital2 9): Züge 16 bis 18 in einem Schritt mit einem Satz Absicht; 22 bis 30 standen schon in drei Etappen.
+  Endstellung +0,07 (Tiefe 22): Schlusssatz „Mit ihnen spielst du weiter, und dein Turm will auf die offene a-Linie.“
+- Kurzfassung auf die neuen Teilnummern [2, 10, 11]. Neuer Test „Berichtigungen kb-ital1/kb-ital2“.
+- Gate: Suite 1890/1890, `check.mjs` in Ordnung. Sicht im Browser in dieser Runde nicht neu gelaufen (Zeit).
+- e-caro-kann heute nicht begonnen (Annahmeschluss). Vorarbeit: der Plan in `kurse/plan/eroeffnungen.json` ist gelesen, die Regeln
+  stehen unter „Nächster Schritt“.
+
 ### Sprüche
 
 - **e-italienisch** – Sachkern: Erst die ruhigen Bauern c3 und d3 und die Rochade, der Bauer nach d4 kommt erst, wenn alles steht;
@@ -174,6 +202,7 @@
 
 ## Nächster Schritt
 
+Erst die Antwort des Integrators auf 8923f049 lesen (e-italienisch). Ist nichts offen und gibt der Integrator e-caro-kann frei:
 KB.5 weiter mit `e-caro-kann` (Schwarz-Eröffnung, `seite:'b'`: aus Sicht von Schwarz erzählen und fragen), von Anfang an mit
 den Regeln aus kb-ital1 (Schockeinstieg mit Frage, Fehler nur wo es Fehler sind, ok-Texte mit Warum und ohne Doppel, Stockfish-
 Strecke in Etappen, Schlussteil „So gewinnst du daraus“ versuchen). Alles aus `kurse/plan/eroeffnungen.json`, Zahlen aus
