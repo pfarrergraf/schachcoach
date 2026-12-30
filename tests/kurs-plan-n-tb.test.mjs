@@ -207,6 +207,20 @@ test('KN.6 Dauerschach: jede weiße Zeit ein Schach, bis die Stellung sich wiede
  assert.equal(a.move(f.widerlegung[0]).promotion,'q','Ohne Schach wandelt Schwarz um');
 });
 
+test('KN.6 Damentausch: aus dem Schach tauschen, dann geht der König vor den Bauern',()=>{
+ const e=liste.find(e=>e.id==='n-damentausch-freibauer');
+ assert.equal(e.ziel,'gewinn');assert.equal(e.urteil.tb,'win');
+ assert.ok(new Chess(e.fen).inCheck(),'Weiß steht zu Beginn im Schach');
+ assert.deepEqual(e.folge.slice(0,3),['Qxd8+','Kxd8','Kf7']);
+ const c=new Chess(e.fen);for(const san of [...e.folge,...e.bisMatt])c.move(san);
+ assert.ok(c.isCheckmate());
+ const frueh=e.fehler.find(f=>f.m==='e7+');assert.ok(frueh);
+ assert.deepEqual(frueh.vor,['Qxd8+','Kxd8']);assert.equal(frueh.tb,'draw');
+ assert.equal(frueh.widerlegung[0],'Ke8','Der König stellt sich vor den Bauern');
+ const sperre=e.fehler.find(f=>f.fen===e.fen&&f.m==='e7');assert.ok(sperre);
+ assert.equal(sperre.tb,'loss');assert.deepEqual(sperre.widerlegung,['Qxd1']);
+});
+
 test('KN.6 Damenspieß: erst Schach geben, dann die Dame gewinnen',()=>{
  const e=liste.find(e=>e.id==='n-dame-spiess');
  assert.deepEqual(e.plan,['Qb2+','Qxh8']);

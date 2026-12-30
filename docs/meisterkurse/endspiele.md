@@ -654,3 +654,18 @@ die FENs stehen in `/tmp/kn-fehlt-2.txt`. 35 Stellungsbelege liegen unter
 `serie/n-dame-dauerschach.577794fe.json`. Zwei Erzeugungsläufe sind
 bytegleich, neue Tablebase-Abfragen: 0. Die Plan-Datei umfasst nun
 207968 Bytes.
+
+## KN.6: Damentausch in das gewonnene Bauernendspiel (Rang 44)
+
+`n-damentausch-freibauer` ist vollständig offline belegt. Weiß steht zu
+Beginn im Schach (`Qd8` gegen `Kf6`); nur `Qxd8+` gewinnt, alle
+Königszüge verlieren die Dame. Folge: `Qxd8+ Kxd8 Kf7 Kc7 e7 Kb6 e8=Q`,
+danach 14 Halbzüge bis `Qa8#`. Belegte Fehlzüge: `e7` (den Schach mit
+dem Bauern abdecken) verliert nach `Qxd1`; nach dem Tausch hält das
+voreilige `e7+` nur remis, weil `Ke8` sich vor den Bauern stellt und
+`Ke5 Kxe7` folgt. Der König gehört zuerst nach f7.
+
+202 Stellungsbelege liegen unter
+`serie/n-damentausch-freibauer.a54a6181.json`. Zwei Erzeugungsläufe sind
+bytegleich, neue Tablebase-Abfragen: 0. Die Plan-Datei umfasst nun
+209514 Bytes.
