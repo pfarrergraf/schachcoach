@@ -501,6 +501,21 @@ test('KN.6 Randbauernspieß: Turm hinter den König stellen und nach der Umwandl
  assert.ok(b.isCheck());assert.equal(b.get('a8')?.type,'r','der Turm blockiert weiterhin den Bauern');
 });
 
+test('KN.6 Umwandlung mit Schach: sofort umwandeln, sonst schlägt der König g7',()=>{
+ const e=liste.find(e=>e.id==='n-turm-umwandlung-schach'),c=new Chess(e.fen);
+ assert.equal(e.urteil.tb,'win');assert.equal(e.urteil.dtm,17);
+ assert.ok(c.isAttacked('g7','b'),'der schwarze König greift den Bauern an');
+ assert.deepEqual(e.folge,['g8=Q+']);assert.equal(e.ende,'umwandlung');
+ c.move(e.folge[0]);assert.ok(c.isCheck());
+ // Die Dame entsteht mit Schach: Schwarz hat keine Zeit, sie zu schlagen oder g7 zu nehmen.
+ assert.ok(!c.isAttacked('g8','b'));
+ for(const san of e.bisMatt)c.move(san);assert.ok(c.isCheckmate());
+ assert.deepEqual(e.fehler.map(f=>[f.vor,f.m,f.tb]),[[[],'Rb8','draw']]);
+ const f=e.fehler[0],b=new Chess(f.fen);b.move(f.m);
+ assert.equal(f.widerlegung[0],'Kxg7');b.move(f.widerlegung[0]);
+ assert.equal(b.board().flat().filter(p=>p?.type==='p').length,0,'Turm gegen Turm bleibt übrig');
+});
+
 test('KN.6 Ablage nach Inhalt: Name aus Kennung und sha256 des Eintrags',()=>{
  const e={id:'n-x',fen:'8/8/8/8/8/8/8/K6k w - - 0 1'};
  assert.match(serieName(e),/^n-x\.[0-9a-f]{8}\.json$/);
