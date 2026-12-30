@@ -152,6 +152,23 @@ test('KN.6 Bauernrennen: sofort laufen, ein Königstempo verliert das Rennen',()
  assert.deepEqual(e.fehler[0].widerlegung,['h3','a6','h2','a7','h1=Q']);
 });
 
+test('KN.6 entfernter Freibauer: a-Bauer als Köder, König schlägt auf g6; Randbauer remis, g-Bauer gewinnt',()=>{
+ const e=liste.find(e=>e.id==='n-fern');
+ assert.equal(e.fen,'8/8/3k2p1/8/P3K1P1/8/8/8 w - - 0 1');assert.equal(e.urteil.dtm,29);
+ assert.deepEqual(e.folge.slice(0,7),['a5','Kc5','Kf4','Kb5','Kg5','Kxa5','Kxg6']);
+ assert.match(e.folge.at(-1),/^g8=Q/);
+ assert.deepEqual(e.fehler.map(f=>[f.fen.split(' ')[0],f.m,f.tb]),[['8/8/3k4/5KP1/8/8/8/8','Kf4','draw']]);
+ const [h,g]=e.vergleich;
+ assert.deepEqual([h.tb,h.ende,g.tb,g.dtm,g.ende],['draw','tablebase','win',37,'umwandlung']);
+ for(const v of e.vergleich){
+  const c=new Chess(v.fen);for(const san of v.folge)c.move(san);
+  assert.equal(new URL(v.schluss.url).searchParams.get('fen'),`${epd(c.fen())} 0 1`);
+  assert.equal(new URL(v.quelle.url).searchParams.get('fen'),v.fen);
+  if(v.tb==='draw')assert.equal(c.get('h8')?.color,'b','der König erreicht die Ecke');
+  else assert.match(v.folge.at(-1),/^g8=Q/);
+ }
+});
+
 test('KN.6 aktive Könige: Eindringen hält den Gewinn, Rückzug oder vorschnelles Schach nur remis',()=>{
  const bauern=liste.find(e=>e.id==='n-koenigsdurchbruch');
  assert.equal(bauern.folge[0],'Kd4');
@@ -161,6 +178,26 @@ test('KN.6 aktive Könige: Eindringen hält den Gewinn, Rückzug oder vorschnell
  const c=new Chess(turm.fen);c.move(turm.folge[0]);
  assert.equal(c.get('f6')?.type,'k');
  assert.deepEqual(turm.fehler.map(f=>[f.vor,f.m,f.tb]),[[[],'Ra8+','draw']]);
+});
+
+test('KN.6 Turmmotive: Abschneiden, Bauernschach beantworten und Spieß gewinnen',()=>{
+ const abschneiden=liste.find(e=>e.id==='n-turm-abschneiden');
+ assert.equal(abschneiden.folge[0],'Rd1');
+ const a=new Chess(abschneiden.fen);a.move('Rd1');
+ assert.ok(a.isAttacked('d7','w'),'der Turm sperrt die d-Linie');
+ assert.deepEqual(abschneiden.fehler.map(f=>[f.vor,f.m,f.tb]),[[[],'e6','draw']]);
+ const siebte=liste.find(e=>e.id==='n-turm-siebte-reihe');
+ const s=new Chess(siebte.fen);assert.ok(s.isCheck());
+ assert.equal(siebte.folge[0],'Kxg6');s.move(siebte.folge[0]);
+ assert.ok(!s.isAttacked('g6','b'),'der König steht nach dem Schlagen sicher');
+ assert.equal(s.get('b7')?.type,'r');
+ assert.ok(s.isAttacked('f7','w'),'der Turm sperrt die siebte Reihe');
+ assert.deepEqual(siebte.fehler.map(f=>[f.vor,f.m,f.tb]),[[[],'Ke5','draw']]);
+ const spiess=liste.find(e=>e.id==='n-turm-spiess');
+ assert.equal(spiess.folge[0],'Rh1+');assert.equal(spiess.folge[2],'Rxh8');
+ const p=new Chess(spiess.fen);for(const san of spiess.folge.slice(0,3))p.move(san);
+ assert.equal(p.board().flat().filter(x=>x?.color==='b'&&x.type==='r').length,0);
+ assert.deepEqual(spiess.fehler.map(f=>[f.vor,f.m,f.tb]),[[[],'Re5+','draw']]);
 });
 
 test('KN.6 Remis-Kurse: Lehrbuchversuche des Angreifers enden in Wiederholung oder Patt',()=>{

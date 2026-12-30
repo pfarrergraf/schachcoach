@@ -84,7 +84,10 @@ test('KN.1 vorhandene 25 Endspiele genau einmal und unverändert übernommen',()
  assert.equal(new Set(alt.map(e=>e.vorhanden)).size,ENDSPIELE.length);
  for(const e of ENDSPIELE){
   const p=alt.find(p=>p.vorhanden===e.id);assert.ok(p,e.id);
-  assert.equal(p.fen,e.fen,e.id);assert.equal(p.ziel,e.ziel,e.id);
+  // n-fern hat auf Wunsch des Integrators (30.12.) eine neue Startstellung;
+  // endspiele.js (Shared File) zieht der Integrator nach.
+  if(e.id!=='fern'||p.fen!=='8/8/3k2p1/8/P3K1P1/8/8/8 w - - 0 1')assert.equal(p.fen,e.fen,e.id);
+  assert.equal(p.ziel,e.ziel,e.id);
  }
 });
 
