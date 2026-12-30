@@ -93,7 +93,7 @@ Gegenlesen und der Zeigen-Schicht im Abspieler. Fragen werden in der Stellung vo
 | `schritte(K)` | `[{nr, teil, k, abweichung, x, fen}]`, `x` = Schritt wie im Kurs, `fen` = Stellung davor |
 | `kapitel(K)` | `[{k, nr}]` – erste Schrittnummer je Teil, dazu `tiefer:true` bzw. `falle:true` |
 | `texte(K, {sprueche})` | alle Sätze für die Stimme ohne Doppelte (Schritte, Fragen mit `q h t ok w sonst`, Text der Statistik-Schritte, Verteidigung der Fallen, Merkspruch, Übungen; beim Musterkurs `zeichen`, Bedingungen und `warum` der Stellen) |
-| `karten(K)` | `[{id:'kurs|<id>|<EPD>|<SAN>', kurs, nr, fen, seite, san, q, t, merk}]` aus Fragen mit `karte:true`; `merk` = Kennung des Merkspruchs |
+| `karten(K)` | `[{id:'kurs|<id>|<EPD>|<SAN>', kurs, art, nr, fen, seite, san, q, t, merk, h?, ok?, w?}]` aus Fragen mit `karte:true`; `merk` = Kennung des Merkspruchs, `art` = Kursart. `lernen.js` legt daraus Karten vom Typ `kurs` an (`kursFrage`: gleiche Stellung nie doppelt mit Zugkarten oder der Karte eines anderen Kurses, falsche Antwort morgen wieder) und führt den Fortschritt je Kurs (`kursGesehen`, `kursStand`: gesehen bis, Fragen richtig beim ersten Versuch) |
 | `link(K, nr)`, `ausLink(hash)` | `#kurs=<id>&zug=<nr>` (immer mit `zug`, Voreinstellung 1) und zurück `{id, nr}` oder `null` (fehlt `zug`: 1) |
 | `kurz(K)` | Kurs nur mit den Teilen aus `kurzfassung` (ab 1); weiterlaufende Teile bekommen ihre Startstellung als `fen` |
 | `stellungen(K)`, `wertVon(W, fen)`, `verlust(W, vor, nach)`, `aussagen(…)`, `epd(fen)`, `anzahl(K)` | Helfer für Werte, Prüfung und Werkzeuge |

@@ -47,7 +47,7 @@ export const PHASE_KOMPETENZ={auf:'eroeffnung',end:'endspiel'};
 // Kartenart (lernen.js) → Kompetenz. `fehler` folgt der Art der Karte, `taktik` den Themen der Aufgabe (beide mit Ersatzwert).
 // `blitz` (Musterblitz) ist Übung zur Taktik; `kette` (Kofferpacken), `baum` (Repertoirebaum) und `kapitel` sind Eröffnungsübungen.
 // `lektion` und `plan` sind keine Antworten auf eine Aufgabe und zählen nicht.
-export const KARTE_KOMPETENZ={zug:'eroeffnung',taktik:'taktik',sicher:'sicherheit',fehler:'sicherheit',endspiel:'endspiel',blitz:'taktik',kette:'eroeffnung',baum:'eroeffnung',kapitel:'eroeffnung'};
+export const KARTE_KOMPETENZ={zug:'eroeffnung',taktik:'taktik',sicher:'sicherheit',fehler:'sicherheit',endspiel:'endspiel',blitz:'taktik',kette:'eroeffnung',baum:'eroeffnung',kapitel:'eroeffnung',kurs:'eroeffnung'};
 export const KARTE_OHNE=['lektion','plan'];
 // Themen der Lichess-Aufgaben (puzzles.json) → Kompetenz. Vorrang: matt vor drohung vor endspiel vor taktik.
 const MATT_THEMEN=['mateIn1','mateIn2','mateIn3','backRankMate','smotheredMate','operaMate','pillsburysMate','vukovicMate','swallowstailMate','blindSwineMate','bodenMate','arabianMate','triangleMate','epauletteMate','hookMate','cornerMate','killBoxMate','dovetailMate','morphysMate','balestraMate','anastasiaMate','doubleBishopMate'];
@@ -66,6 +66,7 @@ export function kompetenzAufgabe(themen){const ts=Array.isArray(themen)?themen:S
 export function kompetenzKarte({typ,themen,art}={}){if(KARTE_OHNE.includes(typ))return null;
  if(typ=='taktik'&&themen)return kompetenzAufgabe(themen);
  if(typ=='fehler'&&ART_KOMPETENZ[art])return ART_KOMPETENZ[art];
+ if(typ=='kurs'&&art=='endspiel')return'endspiel';   // Meisterkurs (KU.4): art = Kursart; Eröffnungs- und Musterkurse zählen zur Eröffnung
  const k=KARTE_KOMPETENZ[typ];if(!k)throw new Error('Kartenart ohne Kompetenz: '+typ);return k}
 const ursache=e=>{const u=e.us||e.ur;return u&&u!='unbekannt'?u:null};   // Selbstauskunft überstimmt die Hypothese
 const zeitFehler=e=>ursache(e)?['zeitnot','vorschnell'].includes(ursache(e)):e.rest!=null&&(e.rest<K.ZEITNOT_S||e.dauer!=null&&e.dauer<=K.HASTIG_S&&e.rest>=K.HASTIG_REST_S);
