@@ -6331,7 +6331,125 @@
         "stand": "2026-12-30T01:37:35.513Z",
         "sha256": "f7d8e8dd5641dbf27826975f5be7f274b8e8bd1c9a64d59d55bf88afcb6521e2"
       }
-    }
+    },
+    "plan": [
+      "Kf2",
+      "Ke3"
+    ],
+    "folge": [
+      "Kf2",
+      "Ke5",
+      "Ke3",
+      "Kd5",
+      "f4",
+      "Ke6",
+      "Ke4",
+      "gxf4",
+      "Kxf4",
+      "Kf6",
+      "g3",
+      "Kg6",
+      "Kg4",
+      "Kf6",
+      "Kh5",
+      "Kg7",
+      "Kg5",
+      "Kh7",
+      "Kf6",
+      "Kh8",
+      "g4",
+      "Kg8",
+      "Kg6",
+      "Kh8",
+      "g5",
+      "Kg8",
+      "Kh6",
+      "Kf7",
+      "g6+",
+      "Kf8",
+      "Kh7",
+      "Ke7",
+      "g7",
+      "Kd6",
+      "g8=Q"
+    ],
+    "ende": "umwandlung",
+    "bisMatt": [
+      "Kc5",
+      "Kg6",
+      "Kd4",
+      "Kf5",
+      "Kd3",
+      "Ke5",
+      "Kc3",
+      "Ke4",
+      "Kc2",
+      "Kd4",
+      "Kb2",
+      "Kc4",
+      "Kb1",
+      "Kb3",
+      "Kc1",
+      "Qd5",
+      "Kb1",
+      "Qd1#"
+    ],
+    "fehler": [
+      {
+        "fen": "8/8/8/5kp1/8/5PK1/6P1/8 w - - 0 1",
+        "m": "f4",
+        "tb": "draw",
+        "widerlegung": [
+          "gxf4+",
+          "Kf2",
+          "Ke4",
+          "g3"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F8%2F4kp2%2F6P1%2F5K2%2F8%20b%20-%20-%200%201",
+          "stand": "2026-12-30T11:28:15.422Z",
+          "sha256": "a23a34164ac2c60ebee49de6d9fec1117de20b035f34730d80e78c02971aeedc"
+        }
+      },
+      {
+        "fen": "8/8/8/4k1p1/8/5P2/5KP1/8 w - - 2 2",
+        "m": "f4+",
+        "tb": "draw",
+        "widerlegung": [
+          "Kxf4",
+          "g3+",
+          "Ke4",
+          "g4"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F6p1%2F4k1P1%2F8%2F5K2%2F8%20b%20-%20-%200%201",
+          "stand": "2026-12-30T11:28:18.657Z",
+          "sha256": "b20e688ae86a79211bd61fedcb279e57f3a2067463e7315231a850b5987afe0a"
+        }
+      },
+      {
+        "fen": "8/8/8/3k2p1/8/4KP2/6P1/8 w - - 4 3",
+        "m": "g4",
+        "tb": "draw",
+        "widerlegung": [
+          "Ke5",
+          "f4+",
+          "gxf4+",
+          "Kd2"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F4k3%2F5pP1%2F8%2F3K4%2F8%20b%20-%20-%200%201",
+          "stand": "2026-12-30T11:28:22.408Z",
+          "sha256": "a9d265522493c157fb252dfe4f320e80002f271d013c6e5ab9aaafabc49afa39"
+        }
+      }
+    ]
   },
   {
     "id": "n-dame-dauerschach",

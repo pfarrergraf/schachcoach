@@ -131,7 +131,7 @@ export const SERIE=['n-opposition','n-quadrat','n-damenmatt','n-sechste','n-halt
  'n-turm-abschneiden','n-turm-siebte-reihe','n-turm-spiess',
  'n-gedeckter-freibauer','n-laeuferspiess-turm','n-turm-bauer',
  'n-ungleiche-laeufer','n-randbauer','n-turm-abtausch-freibauer','n-vierte-reihe-opposition','n-ferne-opposition',
- 'n-dame-spiess','n-matt-statt-patt','n-dame-schlaegt-turm','n-bauernrennen-schach'];
+ 'n-dame-spiess','n-matt-statt-patt','n-dame-schlaegt-turm','n-bauernrennen-schach','n-zwei-gegen-einen'];
 // Vorrang haben die übertragbaren Lehrzüge; die Tablebase darf sie ablehnen.
 export const SERIENPLAN={
  'n-opposition':['Kd4'],
@@ -183,7 +183,9 @@ export const SERIENPLAN={
  'n-matt-statt-patt':['Qd8#'],
  'n-dame-schlaegt-turm':['Qxd8+'],
  // Die Umwandlung mit Schach gewinnt das Tempo vor dem schwarzen g-Bauern.
- 'n-bauernrennen-schach':['d8=Q+']
+ 'n-bauernrennen-schach':['d8=Q+'],
+ // König aktivieren; den g-Bauern als späteres Reservetempo behalten.
+ 'n-zwei-gegen-einen':['Kf2','Ke3']
 };
 const SERIENFEHLER={
  // Nach Ra7 genügt h6: Luft, das Matt ist weg, Schwarz behält zwei Mehrbauern.

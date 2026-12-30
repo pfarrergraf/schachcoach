@@ -177,6 +177,23 @@ test('KN.6 Bauernrennen: Umwandlung mit Schach gewinnt das entscheidende Tempo',
  assert.ok(a.moves().includes('d8=Q+'),'Die spätere Umwandlung mit Schach rettet nur remis');
 });
 
+test('KN.6 Zwei gegen einen: König aktivieren und Reservetempo bewahren',()=>{
+ const e=liste.find(e=>e.id==='n-zwei-gegen-einen');
+ assert.deepEqual(e.plan,['Kf2','Ke3']);
+ assert.deepEqual(e.folge.slice(0,5),['Kf2','Ke5','Ke3','Kd5','f4']);
+ const c=new Chess(e.fen);
+ for(const san of e.folge.slice(0,5))c.move(san);
+ assert.equal(c.get('g2').type,'p','Das Reservetempo bleibt erhalten');
+ assert.equal(c.get('e3').type,'k','Der König steht vor dem Bauernvorstoß aktiv');
+ const f=e.fehler.find(f=>f.fen===e.fen&&f.m==='f4');assert.ok(f);
+ assert.equal(f.tb,'draw');assert.equal(f.widerlegung[0],'gxf4+');
+ const a=new Chess(f.fen);a.move(f.m);
+ assert.equal(a.move(f.widerlegung[0]).captured,'p');
+ const matt=new Chess(e.fen);
+ for(const san of [...e.folge,...e.bisMatt])matt.move(san);
+ assert.ok(matt.isCheckmate());
+});
+
 test('KN.6 Damenspieß: erst Schach geben, dann die Dame gewinnen',()=>{
  const e=liste.find(e=>e.id==='n-dame-spiess');
  assert.deepEqual(e.plan,['Qb2+','Qxh8']);

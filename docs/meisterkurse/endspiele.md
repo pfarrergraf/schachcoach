@@ -622,3 +622,18 @@ Die Widerlegung enthält die beste Gegenwehr samt belegtem Schlussurteil.
 `/tmp/schachcoach-kurse/tb/`). Zwei Erzeugungsläufe sind bytegleich,
 neue Tablebase-Abfragen: 0. Die Plan-Datei umfasst nun 204469 Bytes;
 die offene Größenentscheidung bleibt beim Integrator.
+
+## KN.6: Zwei gegen einen, Reservetempo bewahren (Rang 42)
+
+`n-zwei-gegen-einen` ist vollständig offline belegt. Der Lehrweg beginnt
+mit `Kf2 Ke5 Ke3 Kd5 f4`: Erst wird der König aktiviert, der g-Bauer
+bleibt als Reservetempo stehen. Sofortiges `f4` gibt nach `gxf4+` den
+Gewinn ab. Zwei weitere belegte Fehlzüge im späteren Verlauf sind
+`f4+` und `g4`; beide halten ebenfalls nur remis.
+
+Die Folge führt in 35 Halbzügen zur Umwandlung `g8=Q`, danach in
+18 weiteren Halbzügen bis `Qd1#`. 323 Stellungsbelege samt Alternativen
+und Übungsbaum liegen extern unter `serie/n-zwei-gegen-einen.a2164431.json`
+(in dieser Sandbox unter `/tmp/schachcoach-kurse/tb/`). Zwei Erzeugungsläufe
+sind bytegleich, neue Tablebase-Abfragen: 0. Die Plan-Datei umfasst nun
+206970 Bytes; die Größenentscheidung bleibt beim Integrator.
