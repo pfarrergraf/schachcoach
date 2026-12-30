@@ -135,7 +135,8 @@ export const SERIE=['n-opposition','n-quadrat','n-damenmatt','n-sechste','n-halt
  'n-damentausch-freibauer','n-turm-bauern-viertere','n-dame-bauer','n-laeufer-diagonale','n-dame-springerbauer','n-dreieck','n-turm-spiess-randbauer',
  'n-turm-umwandlung-schach','n-turm-verbundene-bauern','n-turm-bauer-mit-schach',
  'n-opposition-bauernopfer','n-passiv-laeuferbauer','n-philidor-von-hinten','n-turm-randbauer-g7','n-springer-bauer-gabel',
- 'n-randbauer-abschneiden','n-turm-seitenschach','n-turm-frontal','n-verbundene-freibauern','n-getrennte-freibauern'];
+ 'n-randbauer-abschneiden','n-turm-seitenschach','n-turm-frontal','n-verbundene-freibauern','n-getrennte-freibauern',
+ 'n-turm-bauern-von-hinten'];
 // Vorrang haben die übertragbaren Lehrzüge; die Tablebase darf sie ablehnen.
 export const SERIENPLAN={
  'n-opposition':['Kd4'],
@@ -231,7 +232,9 @@ export const SERIENPLAN={
  // e7 steht sofort unter dem Schutz von d6 – derselbe Gedanke wie in den Fehlerfragen.
  'n-verbundene-freibauern':['e7'],
  // Greift der König einen Bauern an, zieht der andere: Nach b6 Kc6 läuft f6, nach Kd6 b7.
- 'n-getrennte-freibauern':['b6']
+ 'n-getrennte-freibauern':['b6'],
+ // Der Turm steht auf a1 vor dem Bauern und schlägt ihn sofort, dann das Turmmatt.
+ 'n-turm-bauern-von-hinten':['Rxa4']
 };
 const SERIENFEHLER={
  // Nach Ra7 genügt h6: Luft, das Matt ist weg, Schwarz behält zwei Mehrbauern.
@@ -342,7 +345,11 @@ const SERIENFEHLER={
  // Nach Ka2 Kc5 gewinnt jeder weiße Zug; der Fehler kommt erst, wenn der König einen Bauern geschlagen hat.
  // Dann muss der andere sofort laufen (Quadratregel), jeder Königszug hält nur remis. Im zweiten Nebenweg
  // ist f7 ein Köder: Der König geht nach f7 aus dem Weg, nur b6 gewinnt, Kb2 kommt einen Takt zu spät.
- 'n-getrennte-freibauern':[{vor:['Ka2','Kc5','Kb3','Kxb5'],m:'Kc3',n:1},{vor:['f6','Ke6','f7','Kxf7'],m:'Kb2',n:1}]
+ 'n-getrennte-freibauern':[{vor:['Ka2','Kc5','Kb3','Kxb5'],m:'Kc3',n:1},{vor:['f6','Ke6','f7','Kxf7'],m:'Kb2',n:1}],
+ // Hat der Turm die a-Linie verlassen und der Bauer steht auf a2: Von b3 muss der Turm hinter den
+ // Bauern (Ra3), der König kommt zu spät. Von c1 deckt der Turm a1 über die Grundreihe und muss dort
+ // bleiben; der Seitenangriff Rc2 gibt a1 frei. Widerlegung je ein Halbzug: a1=Q, danach gewinnt Schwarz.
+ 'n-turm-bauern-von-hinten':[{vor:['Rb1','a3','Rb3','a2'],m:'Kf3',n:1},{vor:['Rc1','a3','Kf3','a2'],m:'Rc2',n:1}]
 };
 
 // Remis-Kurse: Lehrbuchversuche des Angreifers; jede Wahl gilt je Stellung
