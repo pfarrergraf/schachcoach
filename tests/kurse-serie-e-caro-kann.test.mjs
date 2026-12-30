@@ -82,7 +82,7 @@ test('e-caro-kann: Fallen aus dem Plan, beide Seiten, Häufigkeit aus human.json
  assert.equal(lehr.frage.m,'Bxf3');assert.deepEqual(Object.keys(lehr.frage.w),['Bh5']);assert.deepEqual(Object.keys(lehr.frage.ok).sort(),['Bd7','Bf5'])});
 
 test('e-caro-kann: Vertiefungen Abtausch, Springer nach f3 und Läufer nach c4 aus dem Plan; Partie aus dem Plan',()=>{
- const V=K.teile.filter(T=>T.tiefer);assert.deepEqual(V.map(T=>T.k),['Nach dem Springer auf f7','Der Abtausch auf d5','Der Läufer nach f4','Der Springer nach f3','Der Läufer nach c4','Der Bauer sofort nach c5','Die Dame nach c7','Der Springer verlässt d4']);
+ const V=K.teile.filter(T=>T.tiefer);assert.deepEqual(V.map(T=>T.k),['Nach dem Springer auf f7','Der Abtausch auf d5','Der Läufer nach f4','Der Springer nach f3','Der Läufer nach c4','Der Bauer sofort nach c5','Die Dame nach c7','Der Springer verlässt d4','Der Springer holt sich a2']);
  for(const T of V){assert.equal(T.art,'abweichung');assert.ok(T.stufe>K.stufe)}
  // Weg eines Teils: s, dann Züge der Schritte und richtige Antworten der Fragen
  const weg=T=>{const c=new Chess();for(const m of [...T.s.split(' '),...T.z.flatMap(x=>Array.isArray(x)?x[0].split(' '):Ku.istFrage(x)?[x.m]:[])].filter(Boolean))c.move(m);return c.history()};
@@ -224,3 +224,21 @@ test('e-caro-kann: Abzweigung W3 Springer verlässt d4: nach a6 muss er zurück,
  const zz=B.filter(b=>b.zug).at(-1);assert.equal(material(zz.fen),-1);assert.ok(W.k[Ku.epd(zz.fen)].cp<=-100,`${W.k[Ku.epd(zz.fen)].cp}`);
  assert.equal(new Chess(zz.fen).get('g8')?.type,'k');
  assert.match(B.at(-2).text,/^Die Bilanz: Du hast einen Bauern mehr/);assert.match(B.at(-1).text,/Bauer nach h4/)});
+
+test('e-caro-kann: Abzweigung S3 Springer holt sich a2: zweimal angegriffen, einmal gedeckt, Weiß gewinnt die Figur',()=>{
+ const i=K.teile.findIndex(T=>T.k=='Der Springer holt sich a2'),T0=K.teile[i],B=P.filter(b=>b.teil==i);
+ assert.equal(K.teile[i-1].k,'Das Feld e4');assert.equal(T0.art,'abweichung');assert.ok(T0.tiefer&&T0.stufe>K.stufe);
+ // zweigt in der Hauptfolge nach 17.Dc2 ab (statt 17...Se4); keine Daten, darum keine Zahl und Herkunft E
+ const z=plan.hauptfolge.z.split(' ');assert.equal(T0.s,z.slice(0,33).join(' '));assert.equal(z[33],'Ne4');
+ assert.ok(!/jeder|viele|Prozent/i.test(B.map(b=>b.text||'').join(' ')));assert.ok(B.filter(b=>b.zug).every(b=>b.hk=='E'));assert.ok(B.every(b=>!b.frage));
+ const na2=B.find(b=>b.zug?.san=='Nxa2');assert.equal(na2.m,'??');assert.ok(W.k[Ku.epd(na2.fen)].cp-W.k[Ku.epd(na2.zug.before)].cp>=300);
+ // auf a2 greifen Turm a1 und Dame c2 an, gedeckt nur von der Dame a5
+ const c=new Chess(na2.fen);assert.deepEqual(c.attackers('a2','w').sort(),['a1','c2']);assert.deepEqual(c.attackers('a2','b'),['a5']);
+ // Ende: Weiß eine Figur für zwei Bauern, Wert mindestens drei Bauern
+ const zz=B.filter(b=>b.zug).at(-1);assert.equal(zz.zug.san,'Rxa2');assert.equal(material(zz.fen),1);assert.ok(W.k[Ku.epd(zz.fen)].cp>=300,`${W.k[Ku.epd(zz.fen)].cp}`);
+ assert.match(B.at(-2).text,/^Die Bilanz: Weiß hat eine Figur für zwei Bauern/);assert.match(B.at(-1).text,/^Richtig ist der Springer nach e4/);
+ // Springer auf e4 sperrt die Diagonale c2-g6; nach Sb5 schlägt der Springer von d4 auf e6, nach fxe6 die Dame auf g6 mit Schach
+ const e=new Chess(na2.zug.before);e.move('Nb5');e.move('Ndxe6');e.move('fxe6');assert.equal(e.move('Qxg6+').san,'Qxg6+');
+ // Fehlantwort Sxc3 bei der Frage nach dem Bauern auf h5: De1 fesselt den Springer an die Dame
+ const qh5=fragen.find(b=>b.frage.m=='h5');assert.deepEqual(qh5.frage.w.Nxc3[1],'Qe1 Qc7 Be3');
+ const d=new Chess(qh5.fen);d.move('Nxc3');assert.ok(W.k[Ku.epd(d.fen())].cp>=200);d.move('Qe1');assert.equal(d.get('a5')?.type,'q');assert.equal(d.get('c3')?.type,'n')});

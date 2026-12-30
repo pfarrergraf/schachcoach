@@ -430,8 +430,18 @@ plausibel spielt und dessen Widerlegung in ein bis zwei Sätzen erklärbar ist; 
   fesselt den Springer an die Dame a5. Beste Verteidigung 16…Dc7 17.Le3 (+4,4) La3 18.h5 Sf8 (+4,5); Stockfish dann 19.Ld2 (+4,93) Se4 20.Sb5 (Gabel Dc7/La3) bzw.
   19.Lb2 – noch keine saubere Linie „Figur verloren“ gefunden. Andere Antworten bei 15.h4: Tc8 +1,48, a6 +1,83, h5 +0,55.
   Spur-Gate grün (1982 pass, check ok). `ready` bleibt null bis R10/R11.
-**Nächste Runde R10**: S3 entscheiden und bauen. (a) 15…Sxc3? nur, wenn sich mit Tiefe 24 eine Linie bis „Figur verloren“ (Material Weiß ≥ +2) in 8–12 Halbzügen
-findet, die in ein bis zwei Sätzen erklärbar ist (Fesselung durch De1, h5 vertreibt Sg6, zweiter Angriff auf c3); dazu klären, warum derselbe Schlag nach 15…h5 16.Sg5
-geht (16.Sg5 Sxc3 17.De1? prüfen) und der Hauptfrage 15…h5 ein `w` Nxc3 geben. Teil hinter W3, `s` = Hauptfolge bis 15.h4, Ratesatz. (b) Sonst eine häufige
-schwarze Abweichung an Zug 4–6 mit Daten (human.json, Erreichbarkeitsfilter wie R6). Rechnen sparsam: Last ~97, `sf.mjs` über 9 Stellungen > 10 min; lieber
-`fen.mjs`/`forced.mjs` an Einzelstellungen. Danach R11 Durchsicht 390×800, `kurs-film --plan`, Gate, `ready`.
+**R10 fertig (30.12., Commit `feat(kb): e-caro-kann R10 …`)**: sechste Abzweigung, Teil `tiefer:true`, `art:'abweichung'`, `stufe` 1600:
+- **S3 „Der Springer holt sich a2“** (Teil 18, nach „Das Feld e4“; `s` = Hauptfolge bis 17.Dc2, statt 17…Se4): Ratesatz (Dame a5 deckt a2), 17…Sxa2?? (E; +40 → +832),
+  Zählsatz (Turm a1 und Dame c2 greifen an, nur die Dame deckt), 18.Txa2 (+731; Tiefe 24 +7,16, beste Antwort Dc5), Bilanz „Figur für zwei Bauern“, Schlusssatz:
+  Se4 ist gedeckt und sperrt die Diagonale c2–g6; nach etwa 17…Sb5? schlägt der Springer von d4 auf e6, nach fxe6 Dxg6+ (Tiefe 24: Sb5 +4,66, Sxa2 +8,17, Se2+ +6,6 bei Tiefe 22).
+- Frage 15…h5 hat jetzt `w` Sxc3: 16.De1 fesselt an die Dame a5, 16…Dc7 17.Le3 (wert.json +256; Tiefe 22 nach Le3 +2,93), „klar vorn“, kein Figurengewinn behauptet.
+- **Verworfen**: 15…Sxc3 als eigene Abzweigung (Tiefe 22: nach 16.De1 Dc7 hält nur 17.Le3 den Vorteil, alle anderen ≈ 0; keine Linie bis Material). Häufige schwarze
+  Abweichungen an Zug 4–6 mit Daten sind alle gesund (Tiefe 20–22: nach 6.Dxd3 c5 0,08, Sd7 0,28, Se7 0,27, Lb4+ 0,65; nach 5.Ld3 Lg6 0,36, Se7 0,11, Lg4 0,48;
+  5…Se7 6.Lxf5 Sxf5 7.g4? −0,59 zu klein). 9…Lxc5 nach 9.dxc5 auch gesund (0,57). 17…Sb5 als Hauptlinie verworfen: beste Verteidigung 18…Se7 bleibt verwickelt.
+- Sechs neue Abzweigungen damit komplett: S1, S2, S3 (Schwarz) und W1, W2, W3 (Weiß); nach Zug 8: W2 10.0-0, S2 13…Dc7, W3 15.Sb5, S3 17…Sxa2.
+- Test S3 (Abzweigstelle Halbzug 33, keine Zahl, Herkunft E, Zeichen ??, Verlust ≥ 300, Angreifer a1/c2 gegen Verteidiger a5, Ende Material +1 und ≥ 300, Sb5-Motiv legal,
+  w Sxc3 ≥ 200); Vertiefungsliste mit neun Teilen. `kurs-pruef --wert`: gut (154 Schritte, 20 Fragen, 214 Stellungen). `kurzfassung` [2, 10, 13] unverändert.
+  Film quer 794,5 s (+2 s Karte). Spur-Gate grün (1994 pass, check ok). `ready` bleibt null bis R11.
+**Nächste Runde R11**: Durchsicht 390×800 hell und dunkel (`KURS=e-caro-kann GROESSEN=390x800 node tests/kurse-serie-e-sicht.mjs`, Bilder unter
+`/tmp/kurse-serie-e-sicht/e-caro-kann/`), Texte der sechs Abzweigungen einmal am Stück lesen (doppelte Sätze, Wörter Film/Buch, Zahlen nur mit Daten),
+`kurs-film --plan`, Gate, dann `ready` setzen und Verdrahtung (index, merksprueche, kf Stimmen, Codex-Gegenlesung) im Beiblatt aktualisieren.
