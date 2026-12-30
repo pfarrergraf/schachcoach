@@ -943,7 +943,7 @@ Fragen hat dieselbe Form), danach auf `kurse.bilder` umstellen. Stockfish nicht 
   mit Merkspruch), Dauer des Kerns und Pfade im Status. `e-london` und `m-griechisches-geschenk` folgen als zweite Scheibe, sobald sie im Index stehen; die Texte der Endspiele
   bekommen noch eine Nacharbeit (Teil „Bis zum Matt“), danach genügt ein erneuter Aufruf: den Lauf als ein Skript mit Liste halten.
 
-- [ ] KF.8 **Aus `PILOT OK` (KAI 30.12. 03:37) und Serie:** (a) Die Zeile „Muster: …“ nur in den Teilen zeigen, die das Muster behandeln (Schritt oder Teil mit `muster`), nicht auf jedem Bild.
+- [x] KF.8 **Aus `PILOT OK` (KAI 30.12. 03:37) und Serie:** (a) Die Zeile „Muster: …“ nur in den Teilen zeigen, die das Muster behandeln (Schritt oder Teil mit `muster`), nicht auf jedem Bild.
   (b) `e-london` endgültig rendern, sobald kb die drei Punkte aus kb-pilot1 auf main hat; `m-griechisches-geschenk` quer und hochkant jetzt (liegt auf main, 334858d5). (c) Serie als ein Skriptlauf:
   jeder Kurs, der in `kurse/index.json` neu oder geändert ist, wird quer und hochkant stumm gerendert (höchstens zwei Läufe zugleich, GPU nur über `kai gpu run`), Dauer und Standbilder im Status;
   Metadaten (`tools/kurs-meta.mjs alle`) und die Kursübersicht danach neu. Liegt Kurston unter `$HOME/.local/share/schachcoach/kurse/stimme/<id>/`, mit Ton rendern (`--clips-dir`), sonst stumm.

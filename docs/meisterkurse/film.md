@@ -153,6 +153,12 @@ beim nächsten Aufruf, wird der Film übersprungen (`"uebersprungen": true`), Me
 trotzdem neu. Ein neuer oder geänderter Kurs, ein neuer Tonexport oder ein von Hand ersetzter Film wird neu
 gerendert. Derselbe Aufruf setzt also eine abgebrochene Serie fort.
 
+Übersicht: Am Ende schreibt die Serie die Metadaten aller vorhandenen Filme des ganzen Index neu (auch bei einer
+Serie mit genannten Kennungen; die eben geschriebenen werden nicht doppelt erzeugt) und `<Filmordner>/uebersicht.json`:
+je Kurs und Format `video`, `sekunden` (Ende der Zeitleiste), `ton` (Audiospur laut ffprobe: `true`/`false`, `null`
+bei Prüffehler), `meta` und `standbilder` (relativ zum Filmordner). Fehlt ein Film, steht dort `"fehlt": true`;
+scheitert die Metadatenerzeugung eines Films, steht die Meldung in `metaFehler`, die übrigen laufen weiter.
+
 ## Rendern (KF.1, KU-Anbindung KF.5)
 
 Der Renderer liest `kurse/<id>.json` und `kurse/<id>.wert.json`. Quer verwendet er die

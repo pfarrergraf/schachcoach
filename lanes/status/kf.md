@@ -1,4 +1,29 @@
-# Spur KF – Stand 30.12.2026 (KF.8b Musterkurs gerendert, KF.8c Serie fortsetzbar und mit Ton je Kurs)
+# Spur KF – Stand 30.12.2026 (KF.8 fertig: London endgültig, vier Kurse mit Ton, Filmübersicht)
+
+## Runde c3, 30.12.2026 05:10: London endgültig, vier Kurse mit Ton, Übersicht (KF.8 abgehakt)
+
+Commit `3e97cd3d`: Die Serie schreibt am Ende die Metadaten aller vorhandenen Filme des ganzen Index neu (die eben geschriebenen nicht doppelt) und `<Filmordner>/uebersicht.json` (je Kurs/Format Video, Sekunden, Tonspur laut ffprobe, Metadatenpfad, Standbilder; `fehlt` bzw. `metaFehler`). Test in `tests/kurs-film-kern.test.mjs`, Doku `docs/meisterkurse/film.md`. Die Kursübersicht `kurse.html` lädt `kurse/index.json` zur Laufzeit; dort ist nichts zu erzeugen.
+
+Ein Lauf (04:55–05:05, exit 0): `kai gpu run --klasse stapel --name kf --nicht-warten -- node tools/kurs-film.mjs --serie e-london n-lucena n-turmmatt n-schluesselfelder m-griechisches-geschenk`. Ton automatisch aus `~/.local/share/schachcoach/kurse/stimme/<id>/`; kein „Stimme-B-Clip fehlt“.
+
+| Film | quer | hoch | Ton |
+|---|---|---|---|
+| e-london (main 8e045d47, kb e8f97a18) | **915,9 s (15:16)**, unter 16 min | 167,4 s | stumm (kein Export) |
+| n-lucena | 270,2 s | 149,2 s | ja |
+| n-turmmatt | 184,5 s | 160,3 s | ja |
+| n-schluesselfelder | 187,0 s | 152,6 s | ja |
+| m-griechisches-geschenk | 322,5 s | 168,8 s | ja |
+
+- Hinweise „Kern kürzer als 8 Minuten“ bei den drei Endspielen und dem Musterkurs, wie bisher erwartet.
+- Ton und Bild, je Tonfilm drei Stellen (früh, Mitte, letzter gesprochener Satz). Satzanfang = Sprechbeginn laut ffmpeg silencedetect (−40 dB, 0,25 s) gegen den Segmentanfang `t0`; unabhängig davon der Bildwechsel aus den Filmbildern (192×108 grau, mittlere Differenz t0−0,6→t0−0,2 „ruhig“ gegen t0−0,2→t0+0,3 „Wechsel“). Überall setzt die Stimme 0,01–0,03 s nach dem Bildwechsel ein, vorher steht das Bild (Differenz ≤ 0,08, Wechsel 1,2–10,8):
+  - n-lucena quer 15,2 s +0,01 · 131,0 s +0,02 · 257,8 s +0,01; hoch 15,2 s +0,01 · 75,2 s +0,03 · 138,8 s +0,01
+  - n-turmmatt quer 10,2 s +0,01 · 91,0 s +0,03 · 169,3 s +0,01; hoch 10,2 s +0,01 · 66,8 s +0,03 · 145,1 s +0,01
+  - n-schluesselfelder quer 13,6 s +0,01 · 98,4 s +0,01 · 173,0 s +0,02; hoch 13,6 s +0,01 · 82,4 s +0,02 · 140,6 s +0,02
+  - m-griechisches-geschenk quer 12,2 s +0,02 · 159,4 s +0,01 · 315,7 s +0,01; hoch 12,2 s +0,02 · 78,8 s +0,03 · 146,4 s +0,03
+  - Die Merkspruch-Schlusstafel (je 3 s) ist in allen acht Tonfilmen stumm (volumedetect −91 dB); der Merkspruch wird im Teil davor gesprochen. n-lucena spricht ab 0,0 s.
+- `uebersicht.json`: zehn Filme, Ton true bei acht, false bei London; Standbilder je Film 4 bis 6 (London mit Statistiktafel 5; der Musterkurs behält zusätzlich die handgezogenen Bilder).
+- Angesehen: `e-london.quer.einstieg.png` (WM 2023, Partie 6, ohne Musterzeile), `e-london.quer.merkspruch.png` (neuer Merkspruch „Erst der Läufer, dann e3: Sonst ist seine Freiheit vorbei.“).
+- London mit Ton: Sobald KAI den Export unter `stimme/e-london/` ablegt, rendert derselbe Serienaufruf nur London neu (Inhaltskennung).
 
 ## Runde c3, 30.12.2026: Musterkurs gerendert, Serie fortsetzbar (KF.8b/c)
 
@@ -174,7 +199,7 @@ Zwölf tatsächlich angesehene Standbilder unter `/tmp/schachcoach-kurse/film/kf
 
 ## Nächster Schritt
 
-KF.8 bleibt offen (8b London, 8c Ton und Übersicht). (1) Ton: `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-lucena n-turmmatt` **ohne** `--stumm` (Serie wählt den Export je Kurs); danach n-schluesselfelder und m-griechisches-geschenk. Möglich: „Stimme-B-Clip fehlt“, bisher ist nur der Kopf des Exports geprüft. (2) London endgültig, sobald kb `e8f97a18` auf main ist (`git merge-base --is-ancestor e8f97a18 main`; Stand dieser Runde: noch nicht). (3) Lücke KF.8c: Nach der Serie `tools/kurs-meta.mjs alle` und die Kursübersicht neu erzeugen; die Serie schreibt bisher nur Metadaten je Film.
+KF ist abgearbeitet (KF.8 abgehakt). Offen nur, wenn neu: London mit Ton, sobald `~/.local/share/schachcoach/kurse/stimme/e-london/index.json` liegt, und neue Kurse im Index: jeweils `kai gpu run --klasse stapel --name kf --nicht-warten -- node tools/kurs-film.mjs --serie` (ohne Kennungen, rendert nur Neues oder Geändertes), danach Dauer, Ton und Standbilder hier.
 
 ## Runde x1, 30.12.2026: Musterzeile auf den betreffenden Abschnitt begrenzt
 
