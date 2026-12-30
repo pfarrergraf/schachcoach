@@ -28,32 +28,371 @@
    "k": "Wer steht besser?",
    "s": "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 e4 b5 Bxc4 bxc4 Qa4",
    "z": [
-    ["", "Weiß hat seinen Läufer auf c4 gegeben, und dein Bauer von b5 hat ihn geschlagen. Jetzt steht die weiße Dame auf a4 und greift deine Bauern auf c4 und c6 zugleich an. Wer steht besser?", {"f": "c4 c6"}],
-    ["", "Schwarz, also du. Du hast einen ganzen Läufer mehr. Selbst wenn Weiß sich einen Bauern zurückholt, wiegt der Läufer viel schwerer, und Stockfish sieht dich klar vorn. Wie es dazu kommt, zeige ich dir.", {"f": "a4"}]
+    [
+     "",
+     "Weiß hat seinen Läufer auf c4 gegeben, und dein Bauer von b5 hat ihn geschlagen. Jetzt steht die weiße Dame auf a4 und greift deine Bauern auf c4 und c6 zugleich an. Wer steht besser?",
+     {
+      "f": "c4 c6"
+     }
+    ],
+    [
+     "",
+     "Schwarz, also du. Du hast einen ganzen Läufer mehr. Selbst wenn Weiß sich einen Bauern zurückholt, wiegt der Läufer viel schwerer, und Stockfish sieht dich klar vorn. Wie es dazu kommt, zeige ich dir.",
+     {
+      "f": "a4"
+     }
+    ]
    ]
   },
   {
    "k": "Die Antwort auf das Damengambit",
    "s": "",
    "z": [
-    ["d4 d5", "Weiß beginnt mit dem Damenbauern nach d4. Du antwortest mit deinem Bauern nach d5.", {"h": "BB"}],
-    ["c4", "Weiß stellt den zweiten Bauern nach c4 und greift deinen Bauern auf d5 an. Das ist das Damengambit.", {"h": "B", "a": "c4d5"}],
-    {"q": "Dein Bauer auf d5 wird vom Bauern auf c4 angegriffen. Welcher Bauernzug deckt ihn, ohne deinem Läufer auf c8 den Weg zu versperren?", "m": "c6", "t": "Der Bauer geht nach c6 und deckt d5. Die Diagonale deines Läufers auf c8 bleibt offen. Das ist die Slawische Verteidigung.", "h": "Nimm den Nachbarn deines d-Bauern auf der Seite deiner Dame. Er steht keinem Läufer im Weg.", "ok": {"e6": "Der Bauer nach e6 deckt d5 genauso gut, Stockfish sieht beide Züge gleichauf. Er schließt aber die Diagonale deines Läufers auf c8. Das ist das abgelehnte Damengambit, eine andere Eröffnung.", "dxc4": "Das Schlagen auf c4 ist ebenfalls gut. Dann gibst du die Mitte vorerst auf, und Weiß holt sich den Bauern meist bald zurück. Das ist das angenommene Damengambit, eine andere Eröffnung."}, "sonst": "In diesem Kurs deckst du mit dem Bauern nach c6: Er hält d5 und lässt deinem Läufer auf c8 den Weg frei.", "hk": "B", "karte": true, "a": "c6d5", "f": "d5"},
+    [
+     "d4 d5",
+     "Weiß beginnt mit dem Damenbauern nach d4. Du antwortest mit deinem Bauern nach d5.",
+     {
+      "h": "BB"
+     }
+    ],
+    [
+     "c4",
+     "Weiß stellt den zweiten Bauern nach c4 und greift deinen Bauern auf d5 an. Das ist das Damengambit.",
+     {
+      "h": "B",
+      "a": "c4d5"
+     }
+    ],
+    {
+     "q": "Dein Bauer auf d5 wird vom Bauern auf c4 angegriffen. Welcher Bauernzug deckt ihn, ohne deinem Läufer auf c8 den Weg zu versperren?",
+     "m": "c6",
+     "t": "Der Bauer geht nach c6 und deckt d5. Die Diagonale deines Läufers auf c8 bleibt offen. Das ist die Slawische Verteidigung.",
+     "h": "Nimm den Nachbarn deines d-Bauern auf der Seite deiner Dame. Er steht keinem Läufer im Weg.",
+     "ok": {
+      "e6": "Der Bauer nach e6 deckt d5 genauso gut, Stockfish sieht beide Züge gleichauf. Er schließt aber die Diagonale deines Läufers auf c8. Das ist das abgelehnte Damengambit, eine andere Eröffnung.",
+      "dxc4": "Das Schlagen auf c4 ist ebenfalls gut. Dann gibst du die Mitte vorerst auf, und Weiß holt sich den Bauern meist bald zurück. Das ist das angenommene Damengambit, eine andere Eröffnung."
+     },
+     "sonst": "In diesem Kurs deckst du mit dem Bauern nach c6: Er hält d5 und lässt deinem Läufer auf c8 den Weg frei.",
+     "hk": "B",
+     "karte": true,
+     "a": "c6d5",
+     "f": "d5"
+    },
     "Weiß hat jetzt mehrere gute Wege: den Springer nach f3, den Springer nach c3 oder das Schlagen auf d5. Hier kommt zuerst der Springer nach f3; die anderen Wege zeige ich dir später."
    ]
   },
   {
    "k": "Erst der Springer",
    "z": [
-    ["Nf3", "Weiß entwickelt den Springer nach f3. Er deckt den Bauern auf d4.", {"h": "B", "f": "d4"}],
-    {"q": "Dein Läufer auf c8 hätte freie Bahn, aber er deckt noch den Bauern auf b7. Welche Figur bringst du stattdessen ins Spiel, damit sie das Feld e4 überwacht?", "m": "Nf6", "t": "Der Springer kommt nach f6. Er überwacht e4 und d5 und bereitet die Rochade vor. Der Läufer auf c8 bleibt vorerst zu Hause und deckt b7.", "h": "Es ist eine Leichtfigur vom Königsflügel. Sie springt vor deinen Läuferbauern.", "ok": {"e6": "Den Bauern nach e6 hält Stockfish für genauso gut. Er deckt d5 ein zweites Mal, sperrt aber deinen Läufer auf c8 hinter der Bauernkette ein.", "dxc4": "Das Schlagen auf c4 geht hier auch. Weiß spielt dann den Bauern nach e3 oder a4 und holt sich den Bauern bald zurück."}, "w": {"Bf5": ["Der Läufer nach f5 sieht aktiv aus, aber er deckt jetzt den Bauern auf b7 nicht mehr. Weiß tauscht auf d5 und bringt die Dame nach b3. Sie greift b7 und d5 zugleich an, und du musst dich mühsam verteidigen. Stockfish sieht Weiß besser.", "cxd5 cxd5 Qb3"]}, "sonst": "Bring hier den Springer nach f6. Der Läufer auf c8 wartet noch, solange er b7 decken muss.", "hk": "B", "karte": true, "a": "f6e4", "f": "e4 b7"}
+    [
+     "Nf3",
+     "Weiß entwickelt den Springer nach f3. Er deckt den Bauern auf d4.",
+     {
+      "h": "B",
+      "f": "d4"
+     }
+    ],
+    {
+     "q": "Dein Läufer auf c8 hätte freie Bahn, aber er deckt noch den Bauern auf b7. Welche Figur bringst du stattdessen ins Spiel, damit sie das Feld e4 überwacht?",
+     "m": "Nf6",
+     "t": "Der Springer kommt nach f6. Er überwacht e4 und d5 und bereitet die Rochade vor. Der Läufer auf c8 bleibt vorerst zu Hause und deckt b7.",
+     "h": "Es ist eine Leichtfigur vom Königsflügel. Sie springt vor deinen Läuferbauern.",
+     "ok": {
+      "e6": "Den Bauern nach e6 hält Stockfish für genauso gut. Er deckt d5 ein zweites Mal, sperrt aber deinen Läufer auf c8 hinter der Bauernkette ein.",
+      "dxc4": "Das Schlagen auf c4 geht hier auch. Weiß spielt dann den Bauern nach e3 oder a4 und holt sich den Bauern bald zurück."
+     },
+     "w": {
+      "Bf5": [
+       "Der Läufer nach f5 sieht aktiv aus, aber er deckt jetzt den Bauern auf b7 nicht mehr. Weiß tauscht auf d5 und bringt die Dame nach b3. Sie greift b7 und d5 zugleich an, und du musst dich mühsam verteidigen. Stockfish sieht Weiß besser.",
+       "cxd5 cxd5 Qb3"
+      ]
+     },
+     "sonst": "Bring hier den Springer nach f6. Der Läufer auf c8 wartet noch, solange er b7 decken muss.",
+     "hk": "B",
+     "karte": true,
+     "a": "f6e4",
+     "f": "e4 b7"
+    }
    ]
   },
   {
    "k": "Du schlägst auf c4",
    "z": [
-    ["Nc3", "Weiß bringt den anderen Springer nach c3. Er schaut auf d5 und e4.", {"h": "B", "a": "c3e4"}],
-    {"q": "Der weiße Bauer auf c4 ist von keiner Figur gedeckt. Mit welchem Zug nimmst du ihn, auch wenn Weiß ihn zurückhaben will?", "m": "dxc4", "t": "Dein Bauer schlägt auf c4, und du hast einen Bauern mehr. Weiß will ihn zurückholen, am liebsten mit dem Läufer. Wie du ihn eine Weile hältst, siehst du gleich.", "h": "Dein Bauer auf d5 kann schräg nach vorn schlagen.", "ok": {"e6": "Der Bauer nach e6 ist genauso gut und hält d5 fest. Dann bleibt dein Läufer auf c8 hinter den Bauern. Das ist die Halbslawische Verteidigung, eine eigene große Eröffnung.", "a6": "Der Bauer nach a6 ist ebenfalls gut. Er bereitet den Bauern nach b5 vor, bevor du auf c4 schlägst. Das ist eine eigene Spielweise mit viel Theorie."}, "w": {"Bg4": ["Der Läufer nach g4 kommt zu früh. Weiß greift ihn mit dem Springer nach e5 an, und meist geht er gleich wieder nach c8 zurück. Dann hast du zwei Züge verloren, und Weiß steht besser.", "Ne5 Bc8"], "Bf5": ["Auch nach dem Läufer nach f5 fehlt die Deckung von b7. Die weiße Dame kommt nach b3 und greift b7 an. Du deckst mit der Dame nach b6, nach dem Damentausch steht Weiß etwas besser.", "Qb3 Qb6 c5 Qxb3 axb3"]}, "sonst": "Schlag hier auf c4. Danach hältst du den Bauern eine Weile mit deinem b-Bauern.", "hk": "B", "karte": true, "a": "d5c4", "f": "c4"}
+    [
+     "Nc3",
+     "Weiß bringt den anderen Springer nach c3. Er schaut auf d5 und e4.",
+     {
+      "h": "B",
+      "a": "c3e4"
+     }
+    ],
+    {
+     "q": "Der weiße Bauer auf c4 ist von keiner Figur gedeckt. Mit welchem Zug nimmst du ihn, auch wenn Weiß ihn zurückhaben will?",
+     "m": "dxc4",
+     "t": "Dein Bauer schlägt auf c4, und du hast einen Bauern mehr. Weiß will ihn zurückholen, am liebsten mit dem Läufer. Wie du ihn eine Weile hältst, siehst du gleich.",
+     "h": "Dein Bauer auf d5 kann schräg nach vorn schlagen.",
+     "ok": {
+      "e6": "Der Bauer nach e6 ist genauso gut und hält d5 fest. Dann bleibt dein Läufer auf c8 hinter den Bauern. Das ist die Halbslawische Verteidigung, eine eigene große Eröffnung.",
+      "a6": "Der Bauer nach a6 ist ebenfalls gut. Er bereitet den Bauern nach b5 vor, bevor du auf c4 schlägst. Das ist eine eigene Spielweise mit viel Theorie."
+     },
+     "w": {
+      "Bg4": [
+       "Der Läufer nach g4 kommt zu früh. Weiß greift ihn mit dem Springer nach e5 an, und meist geht er gleich wieder nach c8 zurück. Dann hast du zwei Züge verloren, und Weiß steht besser.",
+       "Ne5 Bc8"
+      ],
+      "Bf5": [
+       "Auch nach dem Läufer nach f5 fehlt die Deckung von b7. Die weiße Dame kommt nach b3 und greift b7 an. Du deckst mit der Dame nach b6, nach dem Damentausch steht Weiß etwas besser.",
+       "Qb3 Qb6 c5 Qxb3 axb3"
+      ]
+     },
+     "sonst": "Schlag hier auf c4. Danach hältst du den Bauern eine Weile mit deinem b-Bauern.",
+     "hk": "B",
+     "karte": true,
+     "a": "d5c4",
+     "f": "c4"
+    }
+   ]
+  },
+  {
+   "k": "b5 hält den Bauern",
+   "z": [
+    [
+     "e4",
+     "Weiß stellt den Bauern nach e4 und baut eine breite Mitte. Den Bauern auf c4 will er bald mit dem Läufer zurückholen.",
+     {
+      "h": "B",
+      "f": "d4 e4",
+      "a": "f1c4r"
+     }
+    ],
+    {
+     "q": "Der weiße Läufer will auf c4 schlagen, und dort deckt noch keine deiner Figuren. Mit welchem Bauernzug deckst du den Bauern auf c4?",
+     "m": "b5",
+     "t": "Der Bauer geht nach b5 und deckt den Bauern auf c4. Schlägt der Läufer jetzt auf c4, schlägt dein Bauer zurück.",
+     "h": "Ein Bauer deckt schräg nach vorn. Welcher Bauer kann sich schräg hinter c4 stellen?",
+     "w": {
+      "Bg4": [
+       "Der Läufer nach g4 fesselt den Springer an die Dame, aber er deckt den Bauern auf c4 nicht. Weiß schlägt mit dem Läufer auf c4 zurück und hat die breite Mitte und die schnellere Entwicklung. Stockfish sieht Weiß deutlich besser.",
+       "Bxc4 e6"
+      ],
+      "e6": [
+       "Der Bauer nach e6 öffnet deinem Läufer auf f8 den Weg, deckt aber den Bauern auf c4 nicht. Weiß holt ihn mit dem Läufer zurück, und dein Läufer auf c8 steht hinter dem Bauern auf e6. Stockfish sieht Weiß klar besser.",
+       "Bxc4"
+      ]
+     },
+     "sonst": "Deck hier den Bauern auf c4 mit dem Bauern nach b5. Sonst holt Weiß ihn mit dem Läufer einfach zurück.",
+     "hk": "B",
+     "karte": true,
+     "a": "b5c4",
+     "f": "c4"
+    }
+   ]
+  },
+  {
+   "k": "Der Läufer schlägt auf c4",
+   "art": "falle",
+   "fuer": "b",
+   "gesund": true,
+   "s": "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 e4",
+   "verteidigung": {
+    "s": "Be2",
+    "t": "Richtig ist der Läufer nach e2. Er bereitet die Rochade vor, und Weiß lässt dir den Bauern auf c4 vorerst. Stockfish sieht die Stellung ausgeglichen."
+   },
+   "z": [
+    [
+     "",
+     "Noch einmal die Stellung nach dem weißen Bauern auf e4. Jetzt stellst du Weiß eine Falle.",
+     {
+      "f": "e4 c4"
+     }
+    ],
+    [
+     "b5",
+     "Dein Bauer geht nach b5 und deckt den Bauern auf c4. Das ist zugleich der Köder.",
+     {
+      "h": "B",
+      "a": "b5c4"
+     }
+    ],
+    "Der Läufer könnte trotzdem auf c4 schlagen. Dein Bauer schlägt zurück, aber dann kommt die weiße Dame nach a4 und greift deine Bauern auf c4 und c6 an. Weiß hofft, sich die Bauern zurückzuholen. Klingt schlau, oder?",
+    [
+     "Bxc4",
+     "Der Läufer schlägt auf c4. Das ist der Fehler.",
+     {
+      "h": "E",
+      "m": "??",
+      "f": "c4"
+     }
+    ],
+    [
+     "bxc4",
+     "Dein Bauer von b5 schlägt den Läufer.",
+     {
+      "h": "E",
+      "f": "c4"
+     }
+    ],
+    [
+     "Qa4",
+     "Die Dame kommt nach a4 und greift deine Bauern auf c4 und c6 an. Schach ist das nicht: Dein Bauer auf c6 versperrt ihr den Weg zu deinem König.",
+     {
+      "h": "E",
+      "a": "a4c4 a4c6"
+     }
+    ],
+    "Die Bilanz: Den Bauern auf c6 deckt dein Springer, nur der Bauer auf c4 kann fallen. Dann hast du einen Läufer für einen Bauern, und Stockfish sieht dich klar vorn. Das ist die Stellung vom Anfang.",
+    "Auch das Schlagen mit dem Springer auf b5 hilft Weiß nicht: Dein Bauer von c6 schlägt zurück, und Weiß hat einen Springer weniger.",
+    "Die Falle ist gesund: Der Bauer nach b5 ist auch gegen die beste Antwort ein guter Zug. Weiß sollte den Läufer nach e2 stellen und rochieren."
+   ]
+  },
+  {
+   "k": "Der Läufer nach b4",
+   "z": [
+    [
+     "Be2",
+     "Zurück zur Stellung nach deinem Bauern auf b5. Weiß macht es richtig und stellt den Läufer nach e2. Er bereitet die Rochade vor.",
+     {
+      "h": "B",
+      "f": "e2"
+     }
+    ],
+    [
+     "e6",
+     "Du stellst den Bauern nach e6. Er deckt das Feld d5 und öffnet deinem Läufer auf f8 den Weg. Der Läufer auf c8 kommt später über b7 heraus.",
+     {
+      "h": "B",
+      "a": "f8b4"
+     }
+    ],
+    [
+     "O-O",
+     "Weiß rochiert.",
+     {
+      "h": "B"
+     }
+    ],
+    {
+     "q": "Dein Läufer auf f8 hat freie Bahn. Wohin stellst du ihn, damit er den Springer auf c3 angreift, der den Bauern auf e4 deckt?",
+     "m": "Bb4",
+     "t": "Der Läufer geht nach b4 und greift den Springer auf c3 an. Dieser Springer deckt den Bauern auf e4. Fällt er weg, hängt e4.",
+     "h": "Zieh den Läufer so weit, bis er auf den Springer auf c3 schaut.",
+     "ok": {
+      "Be7": "Der Läufer nach e7 ist genauso gut. Er steht dort sicher und macht die Rochade frei, greift aber nichts an.",
+      "a5": "Der Bauer nach a5 ist ebenfalls gut. Er stützt deinen Bauern auf b5, bevor Weiß mit dem a-Bauern dagegen drückt.",
+      "Bb7": "Den Läufer nach b7 hält Stockfish für genauso gut. Er zielt schon jetzt über die lange Diagonale auf e4; diesen Zug spielst du im Hauptweg etwas später."
+     },
+     "w": {
+      "Bd6": [
+       "Auf d6 steht der Läufer schräg vor dem Bauern auf e4. Weiß schiebt den Bauern nach e5 und greift Läufer und Springer zugleich an. Einer von beiden geht verloren.",
+       "e5 Be7 exf6"
+      ]
+     },
+     "sonst": "Stell den Läufer hier nach b4. Er greift den Springer an, der den Bauern auf e4 deckt.",
+     "hk": "B",
+     "karte": true,
+     "a": "b4c3",
+     "f": "c3 e4"
+    },
+    [
+     "Qc2",
+     "Weiß deckt den Bauern auf e4 mit der Dame ein zweites Mal.",
+     {
+      "h": "B",
+      "a": "c2e4"
+     }
+    ],
+    [
+     "Nbd7",
+     "Dein Springer kommt nach d7. Von dort kann er nach b6 springen und den Bauern auf c4 decken.",
+     {
+      "h": "B",
+      "a": "d7b6"
+     }
+    ],
+    [
+     "a4",
+     "Weiß greift deinen Bauern auf b5 mit dem a-Bauern an. Fällt b5, ist auch der Bauer auf c4 nicht mehr gedeckt.",
+     {
+      "h": "B",
+      "a": "a4b5r"
+     }
+    ],
+    {
+     "q": "Weiß will auf b5 tauschen. Welche Figur entwickelst du jetzt, damit sie nach dem Tausch über die lange Diagonale auf den Bauern auf e4 zielt?",
+     "m": "Bb7",
+     "t": "Der Läufer kommt nach b7. Nach dem Tausch auf b5 ist die lange Diagonale frei, und er zielt auf den Bauern auf e4. Einen Bauern auf b7 muss er nicht mehr decken, der steht längst auf b5.",
+     "h": "Es ist die Figur, die bisher zu Hause gewartet hat.",
+     "ok": {
+      "Qb6": "Die Dame nach b6 ist fast genauso gut. Sie deckt den Bauern auf b5 von der Seite. Dein Läufer auf c8 bleibt dabei aber noch zu Hause."
+     },
+     "sonst": "Entwickle hier den Läufer nach b7. Nach dem Tausch auf b5 zielt er über die lange Diagonale auf e4.",
+     "hk": "B",
+     "karte": true,
+     "a": "b7e4",
+     "f": "e4"
+    },
+    [
+     "axb5 cxb5",
+     "Weiß schlägt auf b5, und dein Bauer von c6 schlägt zurück. Jetzt steht dein Läufer auf b7 auf der offenen langen Diagonale.",
+     {
+      "h": "BB",
+      "a": "b7e4"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Der Bauer kommt nach e5",
+   "z": [
+    [
+     "e5",
+     "Weiß schiebt den Bauern nach e5 und greift deinen Springer auf f6 an.",
+     {
+      "h": "B",
+      "a": "e5f6r"
+     }
+    ],
+    {
+     "q": "Dein Springer auf f6 wird vom Bauern angegriffen. Auf welches Feld springt er, damit er sicher in der Mitte steht?",
+     "m": "Nd5",
+     "t": "Der Springer springt nach d5. Dort kann ihn kein weißer Bauer mehr vertreiben, und er greift den Springer auf c3 an.",
+     "h": "Such ein Feld in der Mitte, das dein Bauer auf e6 deckt.",
+     "w": {
+      "O-O": [
+       "Die Rochade lässt den Springer im Stich. Der Bauer schlägt auf f6, und dir fehlt eine ganze Figur.",
+       "exf6"
+      ],
+      "Ne4": [
+       "Auf e4 greifen Springer und Dame deinen Springer an, und nur dein Läufer deckt ihn. Weiß schlägt ihn, und nach dem Tausch fehlt dir eine Figur.",
+       "Nxe4 Bxe4 Qxe4"
+      ],
+      "Ng8": [
+       "Zurück nach g8 ist der Springer sicher, aber er steht wieder zu Hause. Weiß holt sich den Bauern auf b5 und steht deutlich besser.",
+       "Nxb5"
+      ]
+     },
+     "sonst": "Spring hier mit dem Springer nach d5. Dort kann ihn kein weißer Bauer vertreiben.",
+     "hk": "B",
+     "karte": true,
+     "a": "d5c3",
+     "f": "d5"
+    },
+    [
+     "Nxb5",
+     "Weiß schlägt mit dem Springer auf b5 und holt seinen Bauern zurück. Jetzt hängt dein Bauer auf c4: Läufer und Dame greifen ihn an.",
+     {
+      "h": "B",
+      "a": "e2c4r c2c4r"
+     }
+    ],
+    [
+     "N7b6",
+     "Dein Springer von d7 springt nach b6 und deckt den Bauern auf c4. Beide Seiten haben gleich viele Bauern, und Stockfish sieht die Stellung ausgeglichen.",
+     {
+      "h": "B",
+      "a": "b6c4"
+     }
+    ]
    ]
   }
  ]
