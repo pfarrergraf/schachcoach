@@ -8107,7 +8107,80 @@
         "stand": "2026-12-30T01:35:59.162Z",
         "sha256": "05069f3cbe85cb9913d6b9d2afe17fbc5d529edebadb121bc428a834fae1ff9f"
       }
-    }
+    },
+    "plan": [
+      "Kh7",
+      "Kg7"
+    ],
+    "folge": [
+      "Kf1",
+      "Kh7",
+      "Ke1",
+      "Kg7",
+      "Kd1",
+      "Kh7",
+      "Kc1",
+      "Kg7",
+      "Kb1",
+      "Ra3",
+      "Kb2",
+      "Ra4",
+      "Kb1",
+      "Kh7",
+      "Kb2",
+      "Kg7",
+      "Kb1",
+      "Kh7",
+      "Kb2",
+      "Kg7"
+    ],
+    "ende": "tablebase",
+    "fehler": [
+      {
+        "fen": "R7/P5k1/8/8/8/8/r7/5K2 b - - 1 1",
+        "vor": [
+          "Kf1"
+        ],
+        "m": "Kf7",
+        "tb": "loss",
+        "widerlegung": [
+          "Rh8",
+          "Re2",
+          "Kxe2",
+          "Ke6"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=7R%2FP7%2F4k3%2F8%2F8%2F8%2F4K3%2F8%20w%20-%20-%200%201",
+          "stand": "2026-12-30T12:13:28.202Z",
+          "sha256": "fdf5dbda0740cec980d050da72f2ddc00c41bde4fdcb4ee48b9194ec2d4a0e0d"
+        }
+      },
+      {
+        "fen": "R7/P6k/8/8/8/8/r7/4K3 b - - 3 2",
+        "vor": [
+          "Kf1",
+          "Kh7",
+          "Ke1"
+        ],
+        "m": "Kg6",
+        "tb": "loss",
+        "widerlegung": [
+          "Rg8+",
+          "Kh5",
+          "a8=Q",
+          "Ra5"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=Q5R1%2F8%2F8%2Fr6k%2F8%2F8%2F8%2F4K3%20w%20-%20-%200%201",
+          "stand": "2026-12-30T12:13:31.063Z",
+          "sha256": "438f1bd3ad4b95b4b1aed0dc28e506bbdcd5b66c7db0dc67feb0eca56855c303"
+        }
+      }
+    ]
   },
   {
     "id": "n-randbauer-abschneiden",

@@ -134,7 +134,7 @@ export const SERIE=['n-opposition','n-quadrat','n-damenmatt','n-sechste','n-halt
  'n-dame-spiess','n-matt-statt-patt','n-dame-schlaegt-turm','n-bauernrennen-schach','n-zwei-gegen-einen','n-dame-dauerschach',
  'n-damentausch-freibauer','n-turm-bauern-viertere','n-dame-bauer','n-laeufer-diagonale','n-dame-springerbauer','n-dreieck','n-turm-spiess-randbauer',
  'n-turm-umwandlung-schach','n-turm-verbundene-bauern','n-turm-bauer-mit-schach',
- 'n-opposition-bauernopfer','n-passiv-laeuferbauer','n-philidor-von-hinten'];
+ 'n-opposition-bauernopfer','n-passiv-laeuferbauer','n-philidor-von-hinten','n-turm-randbauer-g7'];
 // Vorrang haben die übertragbaren Lehrzüge; die Tablebase darf sie ablehnen.
 export const SERIENPLAN={
  'n-opposition':['Kd4'],
@@ -216,7 +216,9 @@ export const SERIENPLAN={
  // Gegen den Läuferbauern reicht die passive Verteidigung nicht: Nach f6 verliert jeder schwarze Zug.
  'n-passiv-laeuferbauer':['f6'],
  // Rückenschach treibt den König zurück; danach bleibt das Umwandlungsfeld e8 gedeckt.
- 'n-philidor-von-hinten':['Rf1+']
+ 'n-philidor-von-hinten':['Rf1+'],
+ // g7 und h7 halten die Umwandlung unter Kontrolle; der Turm weicht dem nahenden König aus.
+ 'n-turm-randbauer-g7':['Kh7','Kg7']
 };
 const SERIENFEHLER={
  // Nach Ra7 genügt h6: Luft, das Matt ist weg, Schwarz behält zwei Mehrbauern.
@@ -302,7 +304,9 @@ const SERIENFEHLER={
  // Kf6 verstellt dem Bauern das Feld f6; f7+ zu früh lässt den König nach f8 vor den Bauern.
  'n-passiv-laeuferbauer':[{vor:[],m:'Kf6'},{vor:['f6','Rd8'],m:'f7+'}],
  // Ohne Rückenschach gewinnt Rh8+; vor e8 darf der König später nicht weichen.
- 'n-philidor-von-hinten':[{vor:[],m:'Kd8'},{vor:['Rf1+','Ke5','Kd8','e7+'],m:'Kc7'}]
+ 'n-philidor-von-hinten':[{vor:[],m:'Kd8'},{vor:['Rf1+','Ke5','Kd8','e7+'],m:'Kc7'}],
+ // Zur f-Linie oder zur sechsten Reihe weichen erlaubt die Befreiung des Turms auf a8.
+ 'n-turm-randbauer-g7':[{vor:['Kf1'],m:'Kf7'},{vor:['Kf1','Kh7','Ke1'],m:'Kg6'}]
 };
 
 // Remis-Kurse: Lehrbuchversuche des Angreifers; jede Wahl gilt je Stellung

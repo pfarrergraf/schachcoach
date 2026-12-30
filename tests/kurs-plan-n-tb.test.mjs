@@ -105,7 +105,7 @@ test('KN.6 Serie verwirft ein falsches Ziel vor der Erzeugung von Folgen',async(
 
 for(const id of SERIE)test(`KN.6 ${id}: kompakte Folge bis Matt oder gesichertes Remis`,()=>{
  const e=liste.find(e=>e.id===id);assert.ok(e.folge?.length,id);
- assert.equal(e.folge[0],SERIENPLAN[id][0],id+' geprüfter Lehrzug');
+ assert.equal(e.folge[new Chess(e.fen).turn()===e.seite?0:1],SERIENPLAN[id][0],id+' geprüfter Lehrzug');
  assert.equal(e.auch,undefined);assert.equal(e.baum,undefined);
  const c=new Chess(e.fen),linie=[...e.folge,...e.bisMatt??[]],fragen=new Set();
  assert.ok(linie.length<=240);assert.ok(e.fehler.length>=1&&e.fehler.length<=3);
@@ -130,6 +130,30 @@ for(const id of SERIE)test(`KN.6 ${id}: kompakte Folge bis Matt oder gesichertes
  }
  assert.equal(new Set(e.fehler.map(f=>epd(f.fen))).size,e.fehler.length);
  assert.equal(new Set(e.fehler.map(f=>f.m)).size,e.fehler.length);
+});
+
+test('KN.6 Randbauer: König bleibt auf g7/h7, Turm weicht dem weißen König aus',()=>{
+ const e=liste.find(e=>e.id==='n-turm-randbauer-g7'),c=new Chess(e.fen);
+ assert.equal(c.turn(),'w');assert.equal(e.seite,'b');assert.equal(e.urteil.tb,'draw');
+ assert.deepEqual(e.folge.slice(0,8),['Kf1','Kh7','Ke1','Kg7','Kd1','Kh7','Kc1','Kg7']);
+ for(const san of e.folge){
+  const vorher=new Chess(c.fen());
+  const m=c.move(san);
+  if(m.color==='b'&&m.piece==='k')assert.ok(['g7','h7'].includes(m.to));
+  if(m.color==='b'&&m.piece==='r'){
+   assert.ok(vorher.isAttacked(m.from,'w'),'Turm reagiert auf den Königsangriff');
+   assert.ok(!c.isAttacked(m.to,'w'),'Turm bleibt außerhalb der Reichweite des Königs');
+  }
+ }
+ assert.ok(c.isThreefoldRepetition());assert.equal(e.ende,'tablebase');assert.equal(e.bisMatt,undefined);
+ assert.deepEqual(e.fehler.map(f=>[f.m,f.tb]),[['Kf7','loss'],['Kg6','loss']]);
+ const [f,g]=e.fehler;
+ const a=new Chess(f.fen);a.move(f.m);assert.equal(f.widerlegung[0],'Rh8');
+ for(const san of f.widerlegung)a.move(san);
+ assert.equal(a.board().flat().filter(p=>p?.color==='b'&&p.type==='r').length,0);
+ const b=new Chess(g.fen);b.move(g.m);
+ for(const san of g.widerlegung)b.move(san);
+ assert.equal(b.get('a8')?.type,'q');assert.equal(b.get('a8')?.color,'w');
 });
 
 test('KN.6 Matt statt Patt: Dame gibt Schach statt den letzten Fluchtweg zu sperren',()=>{

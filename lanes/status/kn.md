@@ -1,56 +1,51 @@
-# Runde 2026-12-30 · x1 (codex): KN.6 Offline-Belege nachprüfen
+# Runde 2026-12-30 · x1 (codex): KN.6 Rang 59 abgeschlossen
 
-Keine neue Serie fertiggestellt; keine Änderung an Kursdaten, Werkzeugen,
-Tests oder Shared Files. Keine Bereitmeldung.
+Genau eine Scheibe: `n-turm-randbauer-g7` ist vollständig. Keine Änderung
+an Shared Files oder fremden Kursdateien. KN.6 bleibt als Gesamtpunkt offen.
 
-Rang 59 fehlen weiterhin Belege nach `Kf1 Ra1+ Ke2`; auch die Alternativen
-`Kf2` und `Kg2` sind nicht vollständig. Ein regulärer lesender Abruf über
-`tools/kurs-tb.mjs` unter `flock netz.lock` scheiterte mit `fetch failed
-EAI_AGAIN`. Keine Umgehung, keine neuen Tablebase-Antworten gespeichert.
+## Ergebnis
 
-Rang 31: Der zuvor fehlende Beleg nach `Ra6+ Kd5` ist inzwischen vorhanden.
-Für die vorgeschriebene Prüfung aller haltenden Alternativen fehlt jedoch
-unter anderem `Ra1` in dieser Stellung. Nach `Ra6+ Kf5` fehlt ebenfalls
-noch ein Beleg. Kein Ersatz durch eine themenfremde Königspendellinie.
-
-Rang 60: Neue, zur Abschneidung passende Fehlzugfrage gefunden. Der
-vollständig belegte Gewinnvorlauf lautet `a6 Ke7 a7 Kd6 Ka6 Kc7`.
-Die Antworttabelle der letzten Stellung bewertet sowohl `Ka5` als auch
-`Kb5` als remis. Der König gibt die Sperre zum Randbauern auf. Für beide
-Fehlstellungen fehlen die eigenen Antworttabellen und die Widerlegung;
-deshalb noch kein Eintrag in `fehler` und keine Unterverwandlungsfrage
-als Ersatz. Dies ist der kleinste nächste Abschlusskandidat.
-
-Weitere Offline-Proben: Rang 25 fehlt bereits nach `a5` ein Beleg;
-Rang 49 weiterhin nach `Rd6+ Kc3`; bei Rang 45 fehlt nach der echten
-Gabel `Nf6+` und `Nxh5` der Schlussbeleg für jede der vier haltenden
-Königsantworten. Rang 33/34/39 liefern auf den vollständig vorhandenen
-Standardlinien weiterhin keine passende Fehlzugfrage. Rang 37 bietet
-auf der belegten direkten Schlagfolge nur allgemeine Turmmattfragen.
-Diese Ergebnisse rechtfertigen keine Abschwächung der Prüfungen.
-
-12 priorisierte FENs: `/tmp/kn-fehlt.txt`, mit Zuordnung zu Rang und
-Zugfolge in `/tmp/kn-cache-fehlt.tsv`; 11 zusätzliche FENs wurden ohne
-Dopplung an `/tmp/kn-fehlt-2.txt` angehängt. Offline-Suchprotokoll:
-`/tmp/kn-search.log` (nur Diagnose, keine neuen Urteile).
+- 20 Halbzüge bis dreimalige Wiederholung, Tablebase-Remis durchgehend erhalten.
+- Schwarz hält den König auf g7/h7. Der weiße König nähert sich über f1–b1;
+  der Turm entzieht sich dessen Angriff über a3/a4.
+- Zwei motivbezogene Fehlzüge: Kf7 erlaubt Rh8 und den Turmgewinn;
+  Kg6 erlaubt Rg8+ und a8=Q. Beide führen laut Tablebase zum Verlust.
+- Alle haltenden Alternativen und beste Antworten im Übungsbaum: 54 Belege.
+- Ablage: `~/.local/share/schachcoach/kurse/tb/serie/n-turm-randbauer-g7.22f893e6.json`,
+  zusätzlich `/tmp/schachcoach-kurse/tb/serie/` mit demselben Dateinamen.
+- Zwei Offline-Läufe bytegleich, null Netzabfragen; gemeinsame Ablage nochmals
+  bytegleich geprüft. Nur der Eintrag für Rang 59 wurde im Plan geändert.
+- Regressionstest prüft Königszone, angegriffenen ausweichenden Turm,
+  dreimalige Wiederholung und beide konkreten Verlustfolgen.
+- Allgemeiner Serien-Test prüft den ersten eigenen Lernzug auch dann korrekt,
+  wenn der Gegner beginnt (hier Weiß, Lernseite Schwarz).
 
 ## Prüfung
 
-- `node --test tests/kurs-plan-n*.test.mjs`: beide Dateien grün.
-- `node tools/check.mjs`: grün, bestehende drei Gambit-Hinweise.
-- Logs: `/tmp/kn-cache-own.log`, `/tmp/kn-cache-check.log`.
-- Gesamtes Spur-Gate nicht erneut ausgeführt: keine Code-/Datenänderung
-  und keine Bereitmeldung. Der Commit-Auftrag enthält `ready:false`.
+- `node --test tests/*.test.mjs`: außerhalb der Sandbox grün,
+  2128 bestanden, 0 Fehler, 1 bestehender externer Beleg-Skip
+  (`n-philidor-von-hinten.36aca282.json` fehlt). Der neue Rang 59 wurde
+  einschließlich externer Belege geprüft und nicht übersprungen.
+- `node tools/check.mjs`: grün, 144 Lektionen, drei bestehende Gambit-Hinweise.
+- Eigene KN-Testdateien auch innerhalb der Sandbox grün.
+- Sandbox-Gesamtlauf traf zuvor den unveränderten BE-Profiltest mit
+  schreibgeschütztem UV-Cache. Doppelte Sandbox-Läufe beendet; freigegebener
+  vollständiger Gate-Lauf danach erfolgreich abgeschlossen.
+- Logs: `/tmp/kn-59-gate-unsandboxed.log`, `/tmp/kn-59-gate-check.log`,
+  `/tmp/kn-59-own-final.log`, `/tmp/kn-59-own-direct.log`.
+- `git diff --check`: grün. Commit-Auftrag mit `ready:true` für den Runner;
+  keine eigene Commit-SHA und kein eigener Commit.
 
 ## Nächster Schritt
 
-Zuerst KN.6 Rang 60 abschließen, sobald KAI die zwei Fehlstellungen nach
-`a6 Ke7 a7 Kd6 Ka6 Kc7 Ka5` bzw. `Kb5` samt Widerlegungsweg nachgeliefert
-hat (FENs in `/tmp/kn-fehlt.txt`). Sonst Rang 31/59 auf neue Belege prüfen.
-Bleiben die Tablebase-Lehrwege blockiert, als unabhängigen Arbeitspunkt
-KN.6 Rang 38 (`n-durchbruch`, acht Steine) untersuchen: vorhandene
-Tiefe-30-Enginebelege mit beiden Schlagantworten in ein eigenes
-Engine-Serienformat bis Matt samt Fehlerfragen und Baum überführen;
-Tablebase-Serienformat nicht für acht Steine erzwingen. Höchstens acht
-Stockfish-Fäden, nativer Pfad `$HOME/.local/bin/stockfish`.
-Turmtausch-Patch weiterhin nur gemeinsam mit dem KE-Umbau übernehmen.
+Zuerst KN.6 Rang 60: Rohcache für die Fehlerstellungen nach
+`a6 Ke7 a7 Kd6 Ka6 Kc7 Ka5` bzw. `Kb5` prüfen. Beide fehlen noch;
+Hauptfolge `a6 Ke7 a7 Kd6 a8=Q` samt Mattfortsetzung ist belegt.
+Sonst Rang 31 mit Plan `Ra6+` prüfen: weiterhin fehlt unter anderem
+`5k2/7R/8/3KP3/8/8/8/r7 w - - 0 1`.
+Rang 59 ist abgeschlossen, nicht erneut bearbeiten.
+Bleiben die Lehrwege unbelegt, unabhängigen Rang 38 `n-durchbruch`
+(acht Steine, vorhandene Tiefe-30-Belege für beide Schlagantworten)
+in eigenes Engine-Serienformat bis Matt samt Fehlerfragen und Baum
+überführen. Nativer Stockfish, höchstens acht Fäden.
+Turmtausch-Patch nur gemeinsam mit dem KE-Umbau übernehmen.
