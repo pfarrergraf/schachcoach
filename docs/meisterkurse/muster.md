@@ -315,7 +315,7 @@ Zeichen: Läuferdiagonale b1–h7 beziehungsweise b8–h2; Rochierter König mit
 - dame: Nach Springerabzug ist Dh5/Dh4 legal; Verteidigung vorher berechnen
 - f6: Kein wirksamer Springer-Verteidiger auf f6/f3
 - g5: Falls Lxg5/Lxg4 legal: Rücknahme und Fortsetzung müssen den Angriff erhalten
-- flucht: Königswege über g6/f5 beziehungsweise g3/f4 konkret geprüft
+- flucht: Königswege über g6/h6/f5 beziehungsweise g3/h3/f4 konkret geprüft
 - zentrum: Bauer e5/e4 kontrolliert f6/f3; freie Diagonalen des Läufers c1/f4 beziehungsweise c8/f5 und Königsflucht über f5/f4 einzeln prüfen
 - verteidigung: Annahme, Ablehnung, Kg8 und Kg6 jeweils mit bester Fortsetzung berechnet
 
