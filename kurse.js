@@ -325,9 +325,13 @@ const DATENWORT=/nicht\s+erfasst|zu\s+wenig\s+Partien|in\s+deinen\s+Partien/giu;
 // (a) deutsche Kurznotation in gesprochenen Sätzen ('Lxg5', 'Ke3', 'Dc2+'); (b) Musterkurs: Bedingung, die in keinem gehtNicht fehlt;
 // (c) Musterkurs: aus einer Stelle passt nicht zu s (Kennung oder Name aus kurse/plan/eroeffnungen.json, sonst linien.json mit vor; Kernstellung auf dem Weg von s,
 // Zugumstellung zählt; nicht auffindbar = still); (d) 'ungedeckt' mit Feld, auf dem eine gedeckte Figur steht; 'niemand schlägt' / 'kann nicht schlagen'
-// mit Feld, auf das vor und nach dem Schritt ein Schlagzug geht; (e) dieselbe Frage q mehr als zweimal. opt: {plan: kurse/plan/eroeffnungen.json, linien: linien.json}.
+// mit Feld, auf das vor und nach dem Schritt ein Schlagzug geht; (e) dieselbe Frage q mehr als zweimal; (f) zwei Felder mit Strich in gesprochenen Sätzen
+// (texte ohne zeichen eines Musterkurses; quellen sind ohnehin nicht dabei). opt: {plan: kurse/plan/eroeffnungen.json, linien: linien.json}.
 const DEUTSCH=/(?<![\p{L}\d])(?:[KDTLS][a-h1-8]?x?[a-h][1-8]|[a-h]x?[a-h]?[18]=[DTLS])[+#]?(?![\p{L}\d])/gu;
 export const deutsch=t=>typeof t!='string'||/^\s*\S+\s*$/.test(t)?[]:t.match(DEUTSCH)||[];
+// (f) ku-strich1: zwei Felder mit Strich ohne Leerzeichen ('e3–e4', 'b1-h7'; 'e4 – d5' ist ein Gedankenstrich); die Stimme verschluckt den Strich. strich(t) → [{s:'e3–e4', von, nach}]
+const STRICH=/(?<![\p{L}\d])([a-h][1-8])[-–—‑]([a-h][1-8])(?![\p{L}\d])/gu;
+export const strich=t=>typeof t!='string'?[]:[...t.matchAll(STRICH)].map(m=>({s:m[0],von:m[1],nach:m[2]}));
 const auszug=t=>`„${t.length>70?t.slice(0,67)+'…':t}“`,FELD=/(?<![\p{L}\d])[a-h][1-8](?![\p{L}\d])/g;
 const DECKUNG=/ungedeckt|niemand\s+deckt|deckt\s+niemand|nicht\s+gedeckt/iu,SCHLAG=/niemand\s+schlägt|schlägt\s+niemand|kann\s+(?:\p{L}+\s+|[a-h][1-8]\s+){0,5}?nicht\s+(?:zurück)?schlagen/iu;
 const schlaege=(fen,q)=>{try{return new Chess(fen).moves({verbose:true}).filter(m=>m.to==q&&m.captured)}catch{return[]}};
@@ -340,6 +344,7 @@ function schlagSaetze(text,vor,nach){const o=[];
  return o}
 export function regeln(K,{plan,linien}={}){const H=[],h=t=>H.push(t);if(!obj(K)||!Array.isArray(K.teile))return H;
  for(const t of texte(K))if(deutsch(t).length)for(const m of t.matchAll(DEUTSCH)){const a=Math.max(0,m.index-30),e=m.index+m[0].length+30;h(`Notation ${m[0]} in „${a?'…':''}${t.slice(a,e)}${e<t.length?'…':''}“ (in Worten sagen)`)}
+ for(const t of texte({...K,zeichen:[]}))for(const x of strich(t))h(`Strich ${x.s} in ${auszug(t)} (sagen: von ${x.von} nach ${x.nach})`);
  const Q=new Map;for(const T of K.teile)for(const x of T.z||[])if(istFrage(x)&&str(x.q)){const q=x.q.trim().replace(/\s+/g,' ');Q.set(q,(Q.get(q)||0)+1)}
  for(const[q,n]of Q)if(n>2)h(`Frage ${auszug(q)} ${n}-mal`);
  let P=null;try{P=bilder(K)}catch{}
