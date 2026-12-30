@@ -1,5 +1,22 @@
 # Spur KA – Meisterkurse: Pilot
 
+## Stand 30.12. (Musterkurs, ready c9b757fc)
+
+**Musterkurs `m-griechisches-geschenk` fertig** (ka-muster1). `kurs-pruef` meldet „gut“: 30 Schritte und 3 Fragen. Es bleiben nur drei Hinweise, `in: Kurs e-london/e-colle/e-alapin gibt es nicht`. Deshalb bleibt der Kurs `entwurf`, bis diese Kurse existieren. Test: `tests/kurse-pilot-muster.test.mjs`.
+
+- **Stellen:** 6 `geht` und 8 `gehtNicht` aus der Liste von mu, aus vier Eröffnungen (e-london, Französisch, e-colle, e-alapin). `fen`, `m`, `fehlt` und `besser` sind wie in der Liste. `folge` sind die ersten zehn Halbzüge der Rechnung nach dem Opfer. Jedes `warum` ist neu als Satz für den Lernenden geschrieben. Der Test prüft, dass jedes `geht` laut Liste mit mindestens +200 bewertet ist und jedes `gehtNicht` negativ.
+- **Film:**
+  1. london-ja: Frage Lxh7+ (Karte), Kxh7, Frage Sg5+ (Karte, laut Stockfish der einzige Zug). Danach Kg6 als zäheste Antwort, bis zur Springergabel Sf7+ und Sxd8.
+  2. Abweichung „Nimmt Schwarz den Springer“: Lxg5?? hxg5+. Der Bauer h4 öffnet die h-Linie mit Schach, es folgt Matt. Das ist der Unterschied zu h3.
+  3. Abweichung „Zurück nach g8“: Kg8?? Dh5.
+  4. london-nein: Zuerst kommt Lxh7+?? Kxh7 Sg5+? mit Pfeilen f3g5 und d1h5, dann Lxg5 mit rotem Pfeil e7g5. Alle Züge tragen E. Danach folgt die Bilanz: vorher +0,5, nach Kxh7 etwa −5 (auch mit Dc2+), nach Lxg5 etwa −7,6. Besser ist die kurze Rochade.
+  5. Französisch, Läufer e7: Frage h4 (Karte). Der verlockende Fehler Lxh7+ wird mit Kxh7 Sg5+ Lxg5 widerlegt.
+  6. Vertiefung (1800): Lasker gegen Bauer, Amsterdam 1889, Halbzüge 29 bis 45 der belegten Partie (M). Sie ist als Verwandter des Musters eingeordnet: zwei Läufer, kein Springer.
+- **Merkspruch:** „Erst g5 prüfen, dann h7 nehmen.“ Damit stehen 4 von 5 Sprüchen in `kurse/merksprueche.json`; den fünften (e-london) trägt kb ein.
+- **Gemischte Übung:** Sie ist `Ku.mischung(K)` über geht und gehtNicht, `ueben` bleibt leer. Der Test prüft, dass alle 14 Stellen vorkommen und nie zweimal hintereinander dieselbe Eröffnung. Die App ruft `mischung` noch nicht auf (siehe Wiring).
+- **Werte:** `node tools/kurs-pruef.mjs m-griechisches-geschenk --wert` mit `STOCKFISH=~/.local/bin/stockfish`, `KURS_SEKUNDEN=5` und nice 15. 52 Stellungen.
+- **Gate:** `node --test tests/*.test.mjs` 1691 von 1691 grün, `node tools/check.mjs` grün (drei alte Hinweise).
+
 ## Stand 30.12. (Nacharbeit Endspiele, ready 3667345602)
 
 **KA.2 fertig und nachgearbeitet** nach der Integrator-Lesung (ka-lesung1) und der Rückmeldung von KAI (ka-kai0055). Die drei Endspielkurse liegen unter `kurse/n-turmmatt.json`, `kurse/n-schluesselfelder.json` und `kurse/n-lucena.json`, jeweils mit `.wert.json`. `kurse/merksprueche.json` enthält drei von fünf Sprüchen. Test: `tests/kurse-pilot.test.mjs`.
@@ -30,13 +47,8 @@
 
 ## Offen
 
-- Musterkurs `m-griechisches-geschenk` ist die nächste Scheibe, danach KA.3, die Durchsicht am Brett per Link `#kurs=<id>&zug=<nr>`, auch bei 412×790. `e-london` baut seit 30.12. 01:15 die Spur kb.
+- KA.3: Durchsicht am Brett per Link `#kurs=<id>&zug=<nr>` für n-turmmatt, n-schluesselfelder, n-lucena und m-griechisches-geschenk, bei 390×800, 412×790 und 1280×800. `e-london` baut seit 30.12. 01:15 die Spur kb.
 
 ## Nächster Schritt
 
-Musterkurs `kurse/m-griechisches-geschenk.json` aus `kurse/plan/muster.json`, wie in ka-muster1 bestellt:
-- Paar london-ja/london-nein, je mindestens drei `geht` und drei `gehtNicht` aus mindestens drei Eröffnungen.
-- In `gehtNicht` zuerst den Zug zeigen, den der Lernende im Kopf hat (Sg5+), mit Pfeil. Dazu, warum er scheitert: Lxg5, weil Le7 g5 deckt und kein h-Bauer zurückschlägt. Mit Stockfish prüfen und als E kennzeichnen. Erst danach kommt die ehrliche Bilanz mit Wert.
-- Belegte Partie, Merkspruch in `kurse/merksprueche.json`, gemischte Übung.
-
-Danach KA.3: Durchsicht am Brett für die vier Kurse, auch bei 412×790.
+KA.3: Durchsicht am Brett. Testserver auf Port 8997, Playwright. Für jeden der vier Kurse jede Frage einmal richtig und einmal mit dem verlockenden Fehler beantworten. Bilder in den Status, Schwächen des Werkzeugs unter `wiring` (für KU, KF). Danach `ready`, dann KA.3 in TASKS.md abhaken.
