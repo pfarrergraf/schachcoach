@@ -1,7 +1,7 @@
 # Musterkatalog – MU.1 und Pilot MU.2
 
 34 Muster; Stichpunkte, Bedingungen und Schätzrechnung. Keine Lehrtexte oder Merksprüche.
-Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung, m-bauernhebel, m-zwischenzug, m-koenig-im-zentrum, m-freibauer, m-spiess, m-f7-f2, m-hinlenkung, m-zugzwang.
+Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung, m-bauernhebel, m-zwischenzug, m-koenig-im-zentrum, m-freibauer, m-spiess, m-f7-f2, m-hinlenkung, m-springervorposten, m-zugzwang.
 
 ## Rechnung und Grenzen
 
@@ -201,10 +201,10 @@ Eröffnungen: e-italienisch; e-london; e-koenigsgambit; e-caro-kann; e-mittelgam
 
 Zeichen: Bauerngedecktes Feld im gegnerischen Lager; Gegnerischer Bauer kann den Springer nicht leicht vertreiben.
 
-- halt: Abtausch oder Bauernhebel gegen den Springer geprüft
-- wirkung: Reale Ziele vom Vorposten erreichbar
+- halt: Kein gegnerischer Bauer auf einer benachbarten Linie kann das Feld erreichen
+- deckung: Ein eigener Bauer deckt den Springer; Rücknahmen geprüft
 
-Eröffnungen: e-london; e-caro-kann; e-spanisch.
+Eröffnungen: e-london; e-caro-kann; e-spanisch; e-slawisch.
 
 ### 14. Doppelschach (m-doppelschach)
 
@@ -497,6 +497,21 @@ jetzt `alternativen`: Sie umfasst andere Annahmen ebenso wie echte Ablehnungen d
 Jeder positive Zweig muss Matt ergeben, die Hauptfolge beim Matt enden. Im alternativen Gegenbeispiel
 ist das Doppelschach noch kein Gewinnbeleg; beide Annahmen werden separat gerechnet.
 
+Springervorposten: konstruierte Planbeispiele aus London, Slawisch und Caro-Kann.
+Sie zeigen bewusst denselben Stützpunkt e5 mit Bauerndeckung d4 und Tempo gegen den Turm f7;
+das ist kein Häufigkeitsbeleg und keine Behauptung, dass ein Vorposten allein jede Stellung gewinnt.
+Auch hier bleiben die Schwellen unverändert: mindestens +2,00 aus Sicht der ziehenden Seite,
+höchstens 0,30 hinter dem Bestzug. Die kurze Folge zeigt die Besetzung und den nächsten Planzug,
+gegebenenfalls einen günstigen Läufertausch mit Bauernrücknahme statt eines bleibenden Springers.
+Die Brettprüfung ist bewusst streng: ruhiger Springerzug auf die fünfte/sechste Reihe
+(für Schwarz vierte/dritte), eigener deckender Bauer, kein gegnerischer Bauer auf einer Nachbarlinie,
+der das Feld durch Vorstoß erreichen könnte. Eine solche Möglichkeit zählt auch bei noch blockiertem Vorstoß.
+Das ersetzt nicht die Rechnung von Figurenabtausch und Gegenspiel. Die beiden Bedingungen heißen
+`halt` (gegnerische Bauern) und `deckung` (eigene Bauerndeckung); das frühere allgemeine `wirkung` entfällt.
+Im f-Paar nimmt der schwarze Bauer von f6 den Springer, von f5 geht das nicht.
+Im d-Paar fehlt mit Bauer d3 die Rücknahme nach dem Läuferschlag; mit d4 ist sie möglich.
+Alle Paarstellungen behalten dasselbe Inventar und unterscheiden sich durch genau einen Bauernzug.
+
 König im Zentrum: Die Brettprüfung verlangt ein Schach durch Läufer, Turm oder Dame gegen den König
 auf der d-/e-Linie in seinen drei hinteren Reihen. Ein zentrales Endspiel oder ein Springerschach allein genügt nicht.
 Das Caro-Paar enthält zusätzliche legale Turm-/Springertempi zum Vergleich Turm d1/e2;
@@ -650,6 +665,17 @@ Beim erneuten `--rechnen3` werden die Tablebase-Belege aus der vorhandenen JSON 
 | hin-russisch | geht | e-russisch | Qd8+ | Matt 3 | 0 | – | – | – |
 | hin-caro-re2 | geht nicht | e-caro-kann | Qd8+ | -10.21 | 18.88 | annahme | Rxe4 | Weißer Turm e2 statt d1. |
 | hin-caro-qb6 | geht nicht | e-caro-kann | Qd8+ | -10.76 | 16.71 | alternativen | Qxe4+ | Schwarze Dame b6 statt e5. |
+
+### 13. Springervorposten (m-springervorposten)
+
+| Stellung | Urteil | Eröffnung | Zug | Wert | Abstand | Fehlt | Besser | Unterschied |
+| --- | --- | --- | --- | ---: | ---: | --- | --- | --- |
+| vorposten-london | geht | e-london | Ne5 | 2.34 | 0 | – | – | – |
+| vorposten-slawisch | geht | e-slawisch | Ne5 | 2.37 | 0 | – | – | – |
+| vorposten-caro | geht | e-caro-kann | Ne5 | 2.87 | 0 | – | – | – |
+| vorposten-london-tausch | geht | e-london | Ne5 | 2.29 | 0.04 | – | – | – |
+| vorposten-london-f6 | geht nicht | e-london | Ne5 | -4.19 | 5.71 | halt | Bxh6 | Schwarzer Bauer f6 statt f5. |
+| vorposten-london-tausch-d3 | geht nicht | e-london | Ne5 | -3.76 | 5.61 | deckung | d4 | Weißer Bauer d3 statt d4. |
 
 ### 31. Zugzwang (m-zugzwang)
 
