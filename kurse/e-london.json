@@ -33,7 +33,7 @@
    ["d5 e3","Schwarz besetzt mit dem Bauern die Mitte. Du stellst den Bauern nach e3, und dein Läufer steht schon draußen.",{"h":"BB","a":"e3d4","f":"d4"}],
    {"stat":true,"text":"Und so spielen die Stufen jetzt mit Schwarz."},
    "Auf Stufe 1400 kam diese Stellung 737 Mal vor. Nur 8 Prozent spielten den Bauern nach c5, so wie die Meister.",
-   "Häufiger kamen der Bauer nach e6, der Springer nach c6 oder der Läufer nach f5. Dein nächster Zug ist dann fast immer derselbe: der Springer nach f3.",
+   "Häufiger kamen der Bauer nach e6, der Springer nach c6 oder der Läufer nach f5. Dein Aufbau bleibt derselbe: Springer nach f3, Bauer nach c3, Springer nach d2. Die Reihenfolge passt du dem Gegner an.",
    ["c5","Hier spielt Schwarz wie die Meister. Der Bauer auf c5 greift dein Zentrum an.",{"h":"B","a":"c5d4r"}],
    ["Nf3 Nc6","Dein Springer kommt nach f3 und deckt den Bauern auf d4. Schwarz antwortet mit dem Springer nach c6.",{"h":"BB","a":"f3d4 c6d4r"}],
    {"q":"Bauer und Springer von Schwarz zielen jetzt auf d4. Wohin entwickelst du deinen zweiten Springer?","m":"Nbd2","t":"Der Springer geht nach d2, nicht nach c3. So bleibt c3 frei für deinen Bauern. Dann steht die Pyramide aus c3, d4 und e3.","h":"Das Feld c3 brauchst du noch für einen Bauern.","ok":{"Be2":"Auch gut. Der Springer kommt dann im nächsten Zug nach d2.","c3":"Auch gut. Die Pyramide steht, und der Springer folgt nach d2."},"sonst":"Das ist spielbar. Im Londoner System geht der Springer aber nach d2, damit der Bauer nach c3 ziehen kann.","hk":"B","karte":true,"a":"b1d2","f":"c3"}
@@ -67,7 +67,7 @@
    ["Re8?! Nc5","Schwarz stellt den Turm nach e8. Das ist ungenau, besser ist der Läufer nach f5. Dein Springer springt jetzt nach c5, auf ein starkes Feld am Damenflügel.",{"h":"MM","f":"c5"}]
   ]},
   {"k":"Die Mitte bricht auf", "z": [
-   ["e5","Schwarz öffnet mit dem Bauern e5 die Mitte.",{"h":"M","a":"e6e5"}],
+   ["e5","Schwarz öffnet mit dem Bauern e5 die Mitte. Ruhiger war der zweite Turm nach c8.",{"h":"M","a":"e6e5"}],
    ["Rb3","Ding stellt den Turm nach b3 und greift den Bauern auf b7 an. Das ist ungenau, denn jetzt ist dein Bauer auf a5 schwach. Stärker wäre der Bauer nach b4 gewesen, der a5 deckt.",{"h":"M","m":"?!","a":"b3b7","f":"a5"}],
    ["Nxa5 Rxe5","Schwarz schlägt den Bauern auf a5. Ding nimmt dafür den Bauern auf e5. Die Mitte gehört jetzt dir.",{"h":"MM"}],
    ["Qf6 Ra3 Nc4 Bxc4 dxc4","Dein Turm jagt den Springer, und dein Läufer tauscht sich gegen ihn. Deine Figuren stehen jetzt aktiver.",{"h":"MMMMM"}],
@@ -78,7 +78,7 @@
    ["Ra5 Kh7","Dein Turm kommt nach a5. Schwarz bringt seinen König nach h7, weg von der Grundreihe.",{"h":"MM"}]
   ]},
   {"k":"Der Wendepunkt", "z": [
-   ["Rc5","Ding greift den Bauern auf c4 an. Das ist ein Fehler, denn jetzt ist dein Bauer auf c3 ungedeckt. Stärker wäre die Dame nach e1 gewesen. Sie hätte c3 gedeckt.",{"h":"M","m":"?","a":"c5c4","f":"c3"}],
+   ["Rc5","Ding greift den Bauern auf c4 an. Das ist ein Fehler. Dabei bleibt dein Bauer auf c3 ungedeckt, und die schwarze Dame steht schon daneben. Stärker wäre die Dame nach e1 gewesen. Sie hätte c3 gedeckt.",{"h":"M","m":"?","a":"c5c4","f":"c3"}],
    ["Qc1+","Und jetzt der große Fehler von Schwarz. Die Dame gibt Schach, statt den Bauern auf c3 zu schlagen. Danach steht Weiß klar auf Gewinn.",{"h":"M","m":"??","f":"c3"}],
    "Hätte Schwarz auf c3 geschlagen, wäre die Partie noch offen gewesen. So aber steht die schwarze Dame auf c1 weit weg vom eigenen König.",
    ["Kh2 f6","Dein König geht nach h2. Schwarz greift mit dem Bauern f6 deine Dame an.",{"h":"MM","a":"f6e5r"}],
@@ -92,9 +92,9 @@
    ["a2","Schwarz schiebt den a-Bauern bis a2. Das ist ungenau, besser war die Dame nach b2.",{"h":"M","m":"?!"}],
    ["Qc7 Kh7 Ng6","Deine Dame dringt nach c7 ein. Der Springer springt nach g6, gedeckt von deinem Bauern auf h5.",{"h":"MMM","a":"h5g6"}],
    ["Rg8","Schwarz stellt den Turm nach g8, um seinen König zu schützen.",{"h":"M"}],
-   {"q":"Der schwarze König steht auf h7, eingeklemmt von deinem Springer. Mit welchem Damenzug drohst du Matt?","m":"Qf7","t":"Die Dame geht nach f7. Danach gab Schwarz auf.","h":"Deine Dame will neben den schwarzen König, gedeckt von deinem Turm.","sonst":"Damit gibst du Schwarz Luft. Die Dame gehört nach f7.","hk":"M","a":"f7g8","f":"g8"}
+   {"q":"Der schwarze König steht auf h7, eingeklemmt von deinem Springer. Mit welchem Damenzug drohst du Matt?","m":"Qf7","t":"Die Dame geht nach f7. Danach gab Schwarz auf.","h":"Deine Dame will auf die siebte Reihe, gedeckt von deinem Turm.","sonst":"Damit gibst du Schwarz Luft. Die Dame gehört nach f7.","hk":"M","a":"f7g8","f":"g8"}
   ]},
-  {"k":"Was droht", "art":"abweichung", "fen":"6r1/R4Qpk/5pNp/3P3P/8/2P5/p4PPK/1bq5 w - - 5 44", "z": [
+  {"k":"Was droht", "fen":"6r1/R4Qpk/5pNp/3P3P/8/2P5/p4PPK/1bq5 w - - 5 44", "z": [
    "Schwarz ist am Zug. Stell dir trotzdem vor, Schwarz dürfte einfach aussetzen. Dann siehst du die Drohung.",
    ["Qxg8+ Kxg8","Die Dame schlägt auf g8 mit Schach. Der König muss zurückschlagen.",{"h":"EE"}],
    ["Ra8+ Kf7 Rf8#","Dein Turm gibt auf a8 Schach und setzt auf f8 matt. Der Springer auf g6 deckt das Feld f8.",{"h":"EEE","a":"g6f8"}],

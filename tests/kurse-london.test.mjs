@@ -10,6 +10,8 @@ test('e-london: Prüfung mit Werten und Buch ohne Fehler',()=>{assert.deepEqual(
 
 test('e-london: Hauptfilm endet im Matt, die Partie läuft bis zum letzten Zug von Weiß',()=>{
  assert.ok(new Chess(haupt.at(-1).fen).isCheckmate());
+ // Drohung gehört zum Hauptfilm: ein Matt, das Weiß setzt, vor dem Matt der besten Verteidigung
+ assert.ok(haupt.slice(0,-1).some(b=>b.zug?.color=='w'&&new Chess(b.fen).isCheckmate()),'Drohung nicht im Hauptfilm');
  // Partie mit Zugumstellung: nach dem Buch (14 Halbzüge) dieselbe Stellung, danach dieselben Züge bis zur Aufgabe
  const g=new Chess();for(const z of partie.zuege.split(' '))g.move(z);const zz=g.history();
  const film=new Chess();for(const z of zz.slice(0,14))film.move(z);
