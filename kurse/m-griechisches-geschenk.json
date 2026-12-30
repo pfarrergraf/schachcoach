@@ -49,8 +49,7 @@
   {
    "k": "dame",
    "text": "Deine Dame kommt danach sofort auf die h-Linie, meist über h5.",
-   "f": "h5",
-   "a": "d1h5"
+   "f": "h5"
   },
   {
    "k": "f6",
@@ -371,7 +370,7 @@
      "m": "Bxh7+",
      "t": "Der Läufer schlägt h7 mit Schach. Das ist das griechische Geschenk: Eine Figur ist weg, dafür liegt der König offen.",
      "h": "Den Bauern h7 deckt nur noch der König.",
-     "sonst": "Solide, aber du lässt den Moment aus. Hier trägt das Opfer auf h7, Stockfish sieht Weiß danach mehr als drei Bauern vorn.",
+     "sonst": "Damit lässt du den Moment aus. Hier trägt das Opfer auf h7, Stockfish sieht Weiß danach mehr als drei Bauern vorn.",
      "hk": "E",
      "karte": true,
      "a": "d3h7"
@@ -417,7 +416,7 @@
     ],
     [
      "Kh6 Nf7+",
-     "Der König muss nach h6. Jetzt gabelt der Springer König und Dame.",
+     "Kf5 und Kf6 laufen ins Matt, also geht der König nach h6. Jetzt gabelt der Springer König und Dame.",
      {
       "h": "EE",
       "a": "f7h6 f7d8"
@@ -541,7 +540,7 @@
        "Kxh7 Ng5+ Bxg5"
       ]
      },
-     "sonst": "Das ist solide, aber ohne Plan gegen den König. Erst h4 macht das Opfer möglich.",
+     "sonst": "Damit fehlt dir der Plan gegen den König. Erst h4 macht das Opfer möglich.",
      "hk": "E",
      "karte": true,
      "f": "h4 g5"
@@ -578,7 +577,7 @@
     ],
     [
      "e5 Rh3+ Qh6 Rxh6+ Kxh6",
-     "Schwarz muss die Dame geben, um das Matt abzuwenden.",
+     "Bauer gab die Dame, um das Matt abzuwenden.",
      {
       "h": "MMMMM"
      }
