@@ -890,7 +890,7 @@ Nicht: Dateien von st, `folgen.js`, `zeigen.js`, `board.js` (nur lesen und benut
   falscher Antwort mit Widerlegung, Selberspielen und Link-Einstieg; Bilder ansehen (nichts überlappt, Text ohne Scrollen lesbar, Brett nicht verdeckt). Pfade der Bilder im Status.
 - [x] KU.6 Stimme vorbereiten: `texte(K)` so, dass `voice.js` jeden Satz zerlegen kann (Zug am Satzanfang oder nach Doppelpunkt); Liste der Sätze je Kurs für den Integrator
   (`node tools/kurs-pruef.mjs <id> --texte`), Zahl unter `wiring`. Ohne Clips läuft der Film stumm mit Lesezeit.
-- [ ] KU.7 **Nachtrag (Schnittstelle, letzter Punkt). Reihenfolge: KU.1 → `ready` → KU.7a → `ready` → KU.2 und weiter.**
+- [x] KU.7 **Nachtrag (Schnittstelle, letzter Punkt). Reihenfolge: KU.1 → `ready` → KU.7a → `ready` → KU.2 und weiter.**
   (a) `kurse.js`: `pruefe`, `bilder`, `schritte`, `texte`, `karten`, `kurz` kennen `stufe`, `tiefer`, `muster`, `art:'muster'` (`zeichen`, `bedingungen`, `geht`, `gehtNicht`, `in`),
   `art:'falle'` (`fuer`, `haeufig`, `gesund`), Schritt `{stat}`, Quelle `art:'partie'`, `merksatz` als Kennung in `kurse/merksprueche.json`; neu `mischung(M, n, zufall)` und `kern(K)`
   (Kurs ohne `tiefer`-Teile, für das Video). `tools/kurs-pruef.mjs` mit den zusätzlichen Meldungen der Schnittstelle (kursübergreifende Prüfungen bei `alle`). Probekurs `kurse/probe-m.json`
