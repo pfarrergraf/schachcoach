@@ -120,3 +120,15 @@ test('e-italienisch: Regeln aus PILOT OK',()=>{
  const t=T.join(' ');assert.doesNotMatch(t,/nicht erfasst|in den Daten|nur \d+ Mal|in deinen Partien|Beschreibung|Links?\b/);
  assert.ok(K.quellen.find(q=>q.art=='statistik').text.includes('Datenlücken'));
  assert.equal(typeof K.teile.at(-1).z.at(-1),'string')});
+
+// kb-ital1/kb-ital2 (06:11, kb-ital3): d6-Teil zuerst mit der besten Verteidigung Dame d7 (dort b7, nicht f7: Stockfish Tiefe 26 +1,1 gegen -1,6),
+// der Springer nach a5 eigener Teil und laut Tiefe 26 gleich gut (-1,22 gegen -1,23), darum nicht 'Fehler'; kein Film-Wort, Bilanzen wie gerechnet
+test('e-italienisch: Berichtigungen kb-ital1/kb-ital2 (Dame d7 vor Springer a5, Bilanzen, Wörter)',()=>{
+ const d7=fragen.find(b=>b.frage.m=='Qxb7');assert.ok(d7&&d7.tiefer);assert.equal(new Chess(d7.fen).get("d7")?.type,"q");
+ assert.deepEqual(Object.keys(d7.frage.w),['Bxf7+']);assert.equal([].concat(d7.frage.w['Bxf7+'])[1],'Qxf7');
+ const i=K.teile.findIndex(T=>T.k=='Der Bauer auf d6'),a5=K.teile[i+1];assert.equal(a5.k,'Der Springer nach a5');assert.equal(a5.tiefer,true);assert.ok(a5.s.endsWith('Qb3'));
+ assert.doesNotMatch(JSON.stringify(a5),/Fehler von Schwarz|häufige Fehler/);
+ assert.deepEqual(K.kurzfassung.map(n=>K.teile[n-1].k),['Der schwache Punkt','Der ruhige Weg','Der Springer nach g4']);
+ const t=T.join(' ');assert.doesNotMatch(t,/Hauptfilm|trotzdem gehangen|Hier endet das Buch|Plan im Endspiel|den kennst du jetzt|Diesmal findest du/);
+ assert.match(t,/eine Figur für zwei Bauern gewonnen/);assert.match(t,/greift deine Dame an und droht auf c2/);
+ assert.ok(K.teile.some(T=>T.k=='Die Dame eilt nach f3'&&T.art=='falle'))});
