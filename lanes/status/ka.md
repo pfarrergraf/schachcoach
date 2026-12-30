@@ -2,6 +2,7 @@
 
 ## Sprüche
 
+- m-abzug (neu, fehlt noch in `kurse/merksprueche.json`): Sachkern: Ein Abzug trifft zweimal, wenn hinter dem wegziehenden Stein eine Linie auf ein Ziel frei wird und der Stein selbst etwas schlägt, droht oder Schach gibt, ohne einfach zu fallen. Vorschlag: „Zieht der Vordere mit Drohung fort, trifft der Hintere dort.“ (10 Wörter). Der Kurs trägt ihn: Einstieg („Dann drohen beide auf einmal“), die Paare Bauer e4/e3 (Stein fällt) und Läufer e3/g5 (keine Linie), Prüfliste Punkt 1 und 2.
 - m-ueberlastung (neu, fehlt noch in `kurse/merksprueche.json`): Sachkern: Ein Verteidiger mit zwei Aufgaben erfüllt nur eine; greif beide gedeckten Steine an, wenn der Gegner keinen Zwischenzug hat. Vorschlag: „Wer zwei Herren dienen soll, dient keinem voll.“ (8 Wörter). Der Kurs trägt ihn: Einstieg („kann nicht an zwei Orten zugleich sein“), Teil 1 („Der Bauer konnte nur eine seiner beiden Aufgaben erfüllen“), Prüfliste Punkt 1 und Schlusssatz.
 - m-f7-f2 (neu, fehlt noch in `kurse/merksprueche.json`): Sachkern: Auf f7 schlägst du nur zu, wenn allein der König den Punkt deckt und ein zweiter Stein den Schlag stützt. Vorschlag: „Deckt nur der König f7, tut ein gestützter Schlag dort weh.“ (11 Wörter). Der Kurs trägt ihn: Teil 1 („Wer deckt den Bauern dort? Nur der König“), die Paare Springer h6/f6 (Deckung) und Läufer b5/c4 (Stütze), Prüfliste Punkt 1 und 2.
 - m-zugzwang (neu, fehlt noch in `kurse/merksprueche.json`): Sachkern: Zugzwang gibt es nur, wenn der Gegner aussetzen möchte und keinen Wartezug mehr hat. Vorschlag: „Wer gern aussetzen will und nicht darf, verliert.“ (8 Wörter). Der Kurs trägt ihn: Prüfliste Punkt 1 („Würde Schwarz jetzt gern aussetzen?“) und Punkt 3 (Wartezüge), Schlusssatz („hebst du dir einen Wartezug auf“).
@@ -9,6 +10,16 @@
 - m-grundreihe: Spruch aus `kurse/merksprueche.json` („Ein Luftloch zur rechten Zeit, und das Matt ist weit.“). Der Kurs trägt ihn: verlockender Fehler h3 in „Dazwischen hilft nicht“ (Luftloch, aber jetzt fehlt die Zeit), „Die zweite Reihe“ (Luftloch hilft nur, wenn der Gegner es nicht beherrscht), Schlusssatz der Prüfliste.
 - n-opposition und n-quadrat: freigegeben in `kurse/merksprueche.json` (KAI), keine eigene Fassung mehr.
 - n-quadrat: Tritt der König ins Quadrat, kommt der Bauer nicht zur Tat. Sachkern: Kann der König am Zug ins Quadrat vom Bauern bis zur letzten Reihe treten, holt er ihn ein, sonst nicht. Der Kurstext sagt genau das („Was du mitnimmst“, Satz 1).
+
+## Stand 30.12. 09:50 (KA.6 m-abzug, ready d6f55aa2)
+
+- Neu `kurse/m-abzug.json` (Rang 4, Stufe 1400, „Der Abzug“, Gruppe Doppelangriff) mit `.wert.json`; alle Stellungen aus `kurse/plan/muster.json` (mu: 3 geht, 2 gehtNicht), folge = Liste ohne ersten Zug.
+- Teile: Der Springer gibt die Linie frei (Italienisch nach 4…Sh5: Sg5 g6 Lxf7+, +6,4; Fehlzug Sh4 Dxh4, −6,0) · Ein Bauer Unterschied (e3 statt e4: Sg5?? Dxg5, roter Pfeil, der Bauer e3 sperrt Lc1; vorher +0,8, danach −6,1; besser e4) · Zwei Läufer auf einer Linie (Caro-Kann Vorstoß: Sxf5 Lxe3 Sxe3, +5,7; ok Lb5+, +6,1; Fehlzug Rochade Lxd4, 0,1) · Ein Läufer Unterschied (Lg5 statt Le3: Sxf5?? Dxg5; vorher +9,5, danach −2,4; besser Lxd8) · Schwarz zieht ab (London, Schwarz am Zug nach 16.Ld3: Sxd2 Sxd2 Lxd3, −6,2; vor Ld3 ausgeglichen, Stockfish Tiefe 20 Dd1 −0,05) · Was Schwarz vorher tut (abweichung, Italienisch vor Sh5: Le7, +0,2) · Prüfliste (Linie, Zug des Steins davor, Antwort). Kurzfassung [1,2,7].
+- `aus`: „Italienischer Aufbau mit Bauer e3“ (Liste: e-italienisch, aber 1.e3 e5) und „London-System mit Springer f6 und d5“ (wie in m-ueberlastung). `in`: e-italienisch, e-caro-vorstoss, e-london, e-caro-kann.
+- Kein Partiebezug (keiner belegt). Keine Statistik-Tafel.
+- Test: eigener Test in `tests/kurse-serie-m.test.mjs` (Paare e4/e3 und e3/g5, Dame trifft h5 erst nach dem Abzug, Lc1 deckt g5 nur mit e4, Le3 trifft c5 erst nach Sxf5, Fehlzüge Sh4 und Rochade, London: d3 danach ungedeckt, Abweichung eine Stelle vor Sh5, Bilanzen).
+- `tests/ka-sicht.mjs` klickt jetzt nach jeder Stelle von „Geht das hier?“ auf „Weiter“ (seit ku f6b35311 bleibt die Stelle stehen; ohne den Klick lief der Sichttest an der zweiten Stelle in die Zeitgrenze). Durchsicht 390x800 hell, VOLL=1: 28 Bilder ok, Geht das hier? 5 von 5. Gate grün (1916 pass, 0 fail, 4 übersprungen; check.mjs in Ordnung).
+- Für KAI zum Sprechen: m-abzug ganz (neu).
 
 ## Stand 30.12. 09:15 (KA.6 m-ueberlastung, ready f04e07ad)
 
@@ -271,4 +282,4 @@ Alle Punkte aus ka-gegen1 sind in einem Durchgang berichtigt (Commits 2ccce197 u
 
 ## Nächster Schritt
 
-KA.6 weiter: m-abzug (Rang 4; Stellungen in kurse/plan/muster.json, 3 geht, 2 gehtNicht), danach m-ablenkung und m-bauernhebel. m-zugzwang, m-f7-f2 und m-ueberlastung warten nur auf den Merkspruch (Integrator).
+KA.6 weiter: m-ablenkung (Rang 5; Stellungen in kurse/plan/muster.json, 3 geht, 2 gehtNicht), danach m-bauernhebel (Rang 6, 3/2). m-zugzwang, m-f7-f2, m-ueberlastung und m-abzug warten nur auf den Merkspruch (Integrator).
