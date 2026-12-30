@@ -288,7 +288,16 @@ bitten, die Zeitgrenze lastfester zu machen (be.test.mjs gehört nicht ke).
 
 ## Nächster Schritt
 
-Neue Antwort zu ke-abtausch13 prüfen: lokaler Merge 825e631f kollidierte zuvor in handoff/lanes/kn.json und lanes/status/kn.md und wurde abgebrochen. Ohne neue Freigabe nicht erneut versuchen. Liegt die neue Startstellung in kurse/plan/endspiele.json auf main, n-turm-abtausch-freibauer vorrangig umbauen. n-turm-abschneiden ist als Entwurf übergeben; nachrangig n-turm-siebte-reihe (Rang 19) aus vorhandenen KN.6-Offline-Belegen bauen. n-turm-spiess und n-turm-bauer warten für die Matt-Vertiefung auf KU/KN (wiring Runde 53); keine halbe Textscheibe. Neue Lesebefunde gehen vor neuen Kursen. Keine Live-Aufrufe.
+Nächste Scheibe: n-turm-siebte-reihe (Rang 19) aus den vorhandenen KN.6-Offline-Belegen bauen (Absicht/Hoffnung vorher notieren). n-turm-spiess und n-turm-bauer warten für die Matt-Vertiefung auf KU/KN (wiring Runde 53); keine halbe Textscheibe. Neue Lesebefunde gehen vor neuen Kursen. Keine Live-Aufrufe.
+
+## Runde 54 · ke-abtausch13 umgesetzt: n-turm-abtausch-freibauer auf neuer Startstellung (30.12., Konto c3)
+
+- **kn-Stand per Cherry-pick, nicht per Merge.** 825e631f ist **kein** Vorfahr des bereit-Kopfs. `main..825e631f` sind nur zwei Commits: der Kern 825e631f (= f96135ec, rebased) und bb14d3aa (chore, nur kn-Übergabedateien). Die frühere Kollision kam allein aus bb14d3aa. Der Kern ließ sich konfliktfrei übernehmen und ist inhaltlich identisch mit `handoff/lanes/kn-abtausch.patch` auf main (geprüft per Zeilenvergleich). Commit b65ac730 trägt die Nachricht von 825e631f plus Herkunftsvermerk; kn-Übergabedateien unverändert.
+- Absicht des Schülers: den angegriffenen, ungedeckten Turm d1 nicht retten, sondern tauschen und dann mit dem König vor den Bauern. Hoffnung des Gegners: nach dem Zurückschlagen schiebt Weiß den Bauern sofort vor, und der schwarze König stellt sich davor (b5 Kc7 b6+ Kb7, remis).
+- Kurs neu aus `serie/n-turm-abtausch-freibauer.5fb49e1b.json`: Frage 1 Tausch (schnellster Gewinn, 30 Halbzüge), ok Te1+ (50) und Tb1 (64) ohne „schneller“, Th1 mit Widerlegung Tc8+ Kb5 Tb8+ Ka4 (remis); „sonst“: remis oder Verlust. Frage 2 nach Txd8 Kxd8: König b6, ok c6/b5/d6, b5 mit Widerlegung (remis), „sonst“ (Kc4, Kd4, Kd5) remis. Hauptfilm = folge bis b8=Q, Bis zum Matt = bisMatt in zwei Einträgen plus Schlusssatz. Übungsbaum und 38 Werte aus der Ablage (Skript wie `tb()` im Test). Geometrische Aussagen mit chess.js geprüft (Turm d1 angegriffen und ungedeckt, König a7 bewacht b7/b8 und deckt b6/b8, König b6 deckt b5, Widerlegungen enden wie beschrieben).
+- Lesebefund ke-les-n-turm-abtausch-freibauer: MUSS 1 umgesetzt. MUSS 2 und 3 sowie KANN (e7+ patt) entfallen, weil Teil 2 der alten Stellung nicht mehr existiert.
+- Kurstest in tests/kurse-serie-b.test.mjs auf die neue Stellung umgeschrieben (Turm ungedeckt, Tausch ohne Schach und schnellster Gewinn, Gewinnzüge nach dem Tausch genau Kb5/Kb6/Kc6/Kd6, b5 remis, Widerlegung endet mit König b7 vor Bauer b6).
+- Kursprüfung: gut (17 Schritte, 2 Fragen). Fokussiert serie-b + kurs-plan-n + kurs-plan-n-tb: 165/165. Spur-Gate: `node --test tests/*.test.mjs` 2069/2069 grün, 0 Skips; `node tools/check.mjs` grün (144 Lektionen, 3 Hinweise). Bereit: cd20e4ca (enthält b65ac730).
 
 ## Runde 53 · Lesebefund n-turm-hinter-freibauer (30.12., Konto x2)
 
