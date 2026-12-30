@@ -2,12 +2,28 @@
 
 ## Nächster Schritt
 
-DL.4: Wie viel der Coach redet (ausführlich, kurz, nur bei Fehlern) als Abschnitt im selben Blatt „Coach fragen“ (`fragenSheet` in `app.js`),
-gemerkt in `S` (wie `S.vmode`). „Kurz“: nur der erste Satz des Urteils; „nur bei Fehlern“: bei `bester`/`gleich` ein Häkchen am Feld und sofort
-weiter (in `spiele`, `coachpartie-lauf.js`: der Zweig mit `vonSelbst`), Fehler immer erklärt. Daumen rechts oder links als Wahl (Leiste spiegeln).
-Das Blatt ist heute nur offen, wenn es Fragen gibt (`zgFr.l.length`); für DL.4 muss es auch gesperrt-ohne-Fragen die Einstellung zeigen.
-Neue Abläufe in `app.js`: `const lebt=alive;` und `lebt()` nach jedem `await` (`node tools/laeufe.mjs` → 0). Proben: `tests/dl-fragen-sicht.mjs`,
-`tests/dl-leiste-sicht.mjs` auf Port 9002.
+DL.5: Browserprobe über eine ganze Runde (zwölf Züge) mit und ohne Ton in 412×790 und 390×700, hell und dunkel: Bilder ansehen, nichts
+verdeckt, kein Knopf springt zwischen zwei Schritten; Zahl der Tipper für zwölf Züge vorher (Stand vor DL.2, z. B. Commit 28fccd3d in einem
+eigenen Worktree unter /tmp) und nachher nennen. Grundlage: `tests/dl-leiste-sicht.mjs` (zählt schon Tipper, ZUEGE hat zwölf Züge) und
+`tests/dl-rede-sicht.mjs` (Daumen links, „Nur bei Fehlern“). Mit Ton: Clips nicht abfangen (`ctx.route('**/audio/**')` weglassen), Ton im
+Blatt „Ton“ an. Auffällig aus DL.4: bei 390 px steht neben „Weiterspielen“ der Knopf „Tipp“ nur angeschnitten in der rollbaren Zeile
+(vor DL.4 genauso, rechts); in DL.5 prüfen und, wenn nötig, beheben.
+
+## Stand 30.12. (DL.4 fertig)
+
+**Blatt „Coach fragen“** (`fragenSheet`, `app.js`) öffnet jetzt immer (Knopf nie gesperrt, `aria-disabled` und die blasse Regel sind weg):
+oben die Fragen (ohne Fragen ein Satz „Fragen kannst du nach deinem nächsten Zug stellen.“), dann „Wie viel der Coach redet“ (Ausführlich,
+Kurz, Nur bei Fehlern; `S.rede`, Vorgabe `voll`) und „Daumen“ (Rechts, Links; `S.hand`). Eine Wahl bleibt im offenen Blatt markiert.
+**Lauf** (`spiele`, `coachpartie-lauf.js`): `ctx.rede()` (aus `ctxB`) bei jedem Zug, der einfach steht (aktion `weiter`, nicht ungenau/fehler).
+Kurz: erster Satz des Urteils (`ersterSatz`, eigene Regel, weil `zeigen.js saetze` vor „dxe5 schlägt …“ nicht trennt). Nur bei Fehlern:
+bester/gleich ohne Satz, `B.badge(feld,'✓','good')` nach `Br.set`, Fragen der Stelle trotzdem gemeldet, kein Warten; mit Fallen-Notiz wird
+geredet; spielbar wie kurz mit Vorschlag. Gründe zählen nur als bekannt, wenn sie ganz gesagt sind. Ohne `ctx.rede` byte-gleicher Ablauf (Test).
+**Daumen links:** `body[data-hand-l]` (`zgHand`, beim Laden und bei der Wahl), CSS spiegelt `#zgl` (row-reverse), Hauptknopf `order:-9` links,
+`#zgm` rechts, `data-voll`-Hauptknopf links, beide Media-Queries; `zgActs` misst links von Mehr. Kinderzugang ausgenommen.
+**Tests:** `tests/dl-rede.test.mjs` (6, im Gate), DL.3-Prüfungen in `tests/dl-fragen.test.mjs` auf „nie gesperrt“ angepasst. Browser:
+`tests/dl-rede-sicht.mjs` 4 Züge in 412×790 und 390×700, hell und dunkel, alles OK (Blatt vor dem ersten Zug, Spiegelung, Häkchen 4 von 4,
+kein Urteil guter Züge im Verlauf, nichts springt, nach Neuladen weiter links); `tests/dl-fragen-sicht.mjs` 390×700 OK (öffnet das Blatt nun
+erst, wenn Fragen darin stehen). Keine neuen Sätze für die Stimme (gekürzte Urteile sind die ersten Bausteine, das Häkchen ist stumm).
 
 ## Stand 30.12. (DL.3 fertig)
 

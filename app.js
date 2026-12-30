@@ -191,14 +191,22 @@ let zgZu;let zgHk=null;zgMeld=()=>{const e=$('#zgl');if(!e)return;const s=e.quer
 // Weiterspielen wie „Überspringen“; ist der Lernende schon dran, endet nur, was gerade läuft (sonst bliebe die Erklärung nach seinem Zug stumm)
 function zgWeiter(){if(zgP)zgPause();if(B._can){hush();zgWeck();zgMeld()}else zgSkip()}
 // DL.3 „Coach fragen“ (Sprechblase in #zgl): ctx.fragen(l), l = [[ganzer Satz, fn]] zur Stelle, die gerade steht (coachpartie-lauf.js). Der Knopf
-// steht, sobald ein Lauf ihn einmal meldet, bis zum Verlassen (springt nie); ohne Fragen ist er gesperrt. Er öffnet ein Blatt von unten; ein Satz
-// schließt es und fragt. Gemeldet wird nur für den eigenen Lauf (zgFr.a wie zgJ). Fragen setzen wie Knöpfe in #acts das Überspringen zurück.
+// steht, sobald ein Lauf ihn einmal meldet, bis zum Verlassen (springt nie). Er öffnet ein Blatt von unten; ein Satz schließt es und fragt.
+// DL.4: im selben Blatt, auch ohne Fragen, wie viel der Coach redet (S.rede, ctx.rede) und mit welchem Daumen (S.hand, zgHand). Gemeldet wird nur für den eigenen Lauf (zgFr.a wie zgJ). Fragen setzen wie Knöpfe in #acts das Überspringen zurück.
 // coLauf meldet schon vor dem Laden (der Knopf steht ab dem Start); „Ausspielen“ der Vertiefung (vtMehr) meldet über seinen ctx und räumt danach.
 let zgFr=null;function fragen(l){if(l.length)zgSpr=null;zgFr={a:alive,l};zgFrMeld()}
-function zgFrMeld(){const b=$('#zgl [data-zg=f]');if(!b)return;const an=zgFr?.a===alive;b.hidden=!an;b.ariaDisabled=String(!(an&&zgFr.l.length))}
-function fragenSheet(){const l=zgFr?.a===alive?zgFr.l:[];if(!l.length)return;
- sheet('Coach fragen',()=>`<div class="list">${l.map(([t],i)=>`<button class="row" data-fr="${i}"><span class="tx"><b>${esc(t)}</b></span></button>`).join('')}</div>`,
-  r=>r.querySelectorAll('[data-fr]').forEach(b=>b.onclick=()=>{r.closest('dialog').querySelector('.x').click();if(zgFr?.l!==l)return;hush();l[+b.dataset.fr][1]()}))}
+function zgFrMeld(){const b=$('#zgl [data-zg=f]');if(!b)return;b.hidden=zgFr?.a!==alive}
+const REDE=[['voll','Ausführlich','Jeder Zug mit Begründung'],['kurz','Kurz','Nur der erste Satz'],['fehler','Nur bei Fehlern','Gute Züge bekommen ein Häkchen']],HAND=[['r','Rechts'],['l','Links']];
+const wahlListe=(name,attr,l,an)=>`<div class="list" role="radiogroup" aria-label="${name}">${l.map(([k,t,u])=>`<button class="row opt" role="radio" aria-checked="${k==an}" ${attr}="${k}"><span class="tx"><b>${t}</b>${u?`<small>${u}</small>`:''}</span></button>`).join('')}</div>`;
+function fragenSheet(){if(zgFr?.a!==alive)return;const l=zgFr.l;
+ sheet('Coach fragen',()=>`${l.length?`<div class="list">${l.map(([t],i)=>`<button class="row" data-fr="${i}"><span class="tx"><b>${esc(t)}</b></span></button>`).join('')}</div>`:'<p class="soft" style="margin:4px 16px 0;font-size:15px">Fragen kannst du nach deinem nächsten Zug stellen.</p>'}
+  <h3 class="sec">Wie viel der Coach redet</h3>${wahlListe('Wie viel der Coach redet','data-rede',REDE,S.rede||'voll')}<p class="soft" style="margin:8px 16px 0;font-size:13px">Fehler erklärt der Coach immer.</p>
+  <h3 class="sec">Daumen</h3>${wahlListe('Daumen','data-hand',HAND,S.hand||'r')}`,
+  (r,paint)=>{r.querySelectorAll('[data-fr]').forEach(b=>b.onclick=()=>{r.closest('dialog').querySelector('.x').click();if(zgFr?.l!==l)return;hush();l[+b.dataset.fr][1]()});
+   r.querySelectorAll('[data-rede]').forEach(b=>b.onclick=()=>{S.rede=b.dataset.rede;save();paint()});
+   r.querySelectorAll('[data-hand]').forEach(b=>b.onclick=()=>{S.hand=b.dataset.hand;save();zgHand();paint()})})}
+// DL.4 Daumen links: die Leiste gespiegelt (Hauptknopf unten links, Ton, Tempo, Fragen, Mehr rechts); nicht im Kinderzugang (style.css)
+function zgHand(){document.body.toggleAttribute('data-hand-l',S.hand=='l');zgActs()}
 // DL.3: eine einzelne Frage als Vorschlag im Verlauf (nach einem Fehler oder einer verpassten Chance), ohne Stimme -> Funktion, die ihn zurücknimmt
 function vorschlag(t,fn){const a=alive,p=document.createElement('p'),b=document.createElement('button');p.className='vs';b.type='button';b.textContent=t;
  b.onclick=()=>{p.remove();if(a!==alive)return;hush();fn()};p.append(b);$('#talk').append(p);zgRoll(p);return()=>p.remove()}
@@ -212,13 +220,13 @@ function zgTonAn(){S.voice=!S.voice;if(!S.voice)V.hush();save();vo()}
 function zgActs(){const a=$('#acts'),l=[...a.children].filter(x=>!x.hidden),p=l.filter(x=>x.tagName=='BUTTON'&&x.classList.contains('p')).at(-1)||null;
  for(const x of a.querySelectorAll('.hk'))if(x!==p)x.classList.remove('hk');if(p&&!p.classList.contains('hk'))p.classList.add('hk');
  const z=$('#zgl');a.removeAttribute('data-voll');if(z.offsetParent&&!a.classList.contains('reihe')&&!document.body.classList.contains('kind')){
-  const frei=z.getBoundingClientRect().right-parseFloat(getComputedStyle(z).paddingRight)-z.querySelector('[data-zg=m]').getBoundingClientRect().right-4;
+  const zr=z.getBoundingClientRect(),mr=z.querySelector('[data-zg=m]').getBoundingClientRect(),zs=getComputedStyle(z),frei=S.hand=='l'?mr.left-zr.left-parseFloat(zs.paddingLeft)-4:zr.right-parseFloat(zs.paddingRight)-mr.right-4;
   a.setAttribute('data-mess','');const n=l.reduce((n,x)=>n+x.getBoundingClientRect().width,0)+6*Math.max(0,l.length-1);a.removeAttribute('data-mess');if(n>frei+1&&l.some(x=>x!==p))a.setAttribute('data-voll','')}
  if(zgHk!==p){zgHk=p;zgMeld()}}
 {const e=$('#zgl');e.onclick=v=>{const k=v.target.closest('[data-zg]')?.dataset.zg;if(!k)return;v.stopPropagation();if(k!='m'&&k!='z'&&k!='v'&&k!='p')zgMehr(false);
   ({ton:zgTonAn,t:zgTempo,f:fragenSheet,m:()=>zgMehr($('#zgm').hidden),z:()=>zgSchritt(-1),p:zgPause,v:()=>zgSchritt(1),k:zgKann,e:tonSheet,s:()=>zgP?zgPause():zgWeiter()})[k]()};
  document.addEventListener('pointerdown',v=>{if(!v.target.closest?.('#zgm,[data-zg=m]'))zgMehr(false)},true);e.addEventListener('keydown',v=>{if(v.key=='Escape'&&!$('#zgm').hidden){zgMehr(false);e.querySelector('[data-zg=m]').focus()}});
- new MutationObserver(zgActs).observe($('#acts'),{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});addEventListener('resize',zgActs);zgActs()}
+ new MutationObserver(zgActs).observe($('#acts'),{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});addEventListener('resize',zgActs);zgHand()}
 // DL.2: tippt der Lernende während einer Erklärung auf eine eigene Figur, endet sie; ist er dran, wählt derselbe Tipp schon die Figur (board.js).
 // Nicht in einem Abspieler (Zeig mir, Kursfilm: zgPl): dort zieht niemand, Weiterspielen machte den Rest des Films stumm.
 B.el.addEventListener('pointerdown',v=>{if(!(zgN||zgL||zgP||zgTon)||$('#stage').hidden||zgPl&&zgPl.a===alive)return;const q=B.at(v),f=q&&B.game.get(q);if(f&&f.color==(B._can||B.side))zgWeiter()},true);
@@ -1080,7 +1088,7 @@ const ruKarte=async k=>{const lebt=alive,side=k.seite,f=FB[side];let H=null;try{
 let BG=null;const begl=async()=>{if(BG)return BG;const d=await repDaten(),b=await need('begleiter','begleiter.json',null);if(d&&b)BG=Bg.begleiter(BM.weiss||Bm.baum(d,'weiss'),b);return BG};
 // BE.23: Gegnerplan und Pläne stehen als Ganzes in begleiter.json (tools/stimme.mjs, Paket begleiter) und sprechen; Sätze mit Zug oder Zahl bleiben stumm
 const BGK={droht:'trap',ueblich:'stat'},BGV=new Set(['gegnerplan','plan']),begleite=(G,sans,o)=>Ln.begleitung(Bg.eintrag(G,sans),{modus:'coach',darf:Bg.darf,de,...o})?.saetze.map(x=>({t:x.t,cls:BGK[x.k]||'',v:BGV.has(x.k)||BE.includes(x.t)?x.t:null}))||[];
-const ctxB=()=>{const gesagt=new Set,lauf=alive;return{B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk:$('#talk'),fragen:l=>{if(lauf===alive)fragen(l)},vorschlag:(t,f)=>lauf===alive?vorschlag(t,f):()=>{},md:Md.einbau(MDO),zurueck:(f,t)=>{halt=f;$('#back').ariaLabel=f?t:'Zurück'},stand:LZ,kat:K,erklaere:erklaereZug,save,hint:sq=>B.hint(sq),idx:IDX,wert:D.lw||null,ru:D.unterschied||null,absicht:D.absicht||null,begleiter:BG,imRep:inRep,ton:v=>{if(S.voice&&v){V.hush();V.talk(v)}},// RU.9: Buch und Engine
+const ctxB=()=>{const gesagt=new Set,lauf=alive;return{B,say,ask,acts,input,choose,pause,alive,bar,line,de,talk:$('#talk'),fragen:l=>{if(lauf===alive)fragen(l)},vorschlag:(t,f)=>lauf===alive?vorschlag(t,f):()=>{},rede:()=>S.rede||'voll',md:Md.einbau(MDO),zurueck:(f,t)=>{halt=f;$('#back').ariaLabel=f?t:'Zurück'},stand:LZ,kat:K,erklaere:erklaereZug,save,hint:sq=>B.hint(sq),idx:IDX,wert:D.lw||null,ru:D.unterschied||null,absicht:D.absicht||null,begleiter:BG,imRep:inRep,ton:v=>{if(S.voice&&v){V.hush();V.talk(v)}},// RU.9: Buch und Engine
  widerlege:(fen,san)=>{const m=Wl.zug(fen,san);return m?rechnend(()=>wlFolge(m.after)).catch(()=>null):null},// RU.3: Folge eines falschen Zugs auf der Muster-Karte
  urteile:(fen,san)=>rechnend(async()=>{const r=rechner(URTEIL_BIS),R=await Wl.urteilKurz(fen,san,r);return R?.urteil?.t=='fehler'?Wl.urteilMehr(R,r):R}).catch(()=>null),// RU.10: Urteil mit Abstand, bei Fehler mit Widerlegung
  begleite:(farbe,sans)=>farbe=='weiss'&&BG?begleite(BG,sans,{stufe:S.help,zug:false,gesagt}):[]}};

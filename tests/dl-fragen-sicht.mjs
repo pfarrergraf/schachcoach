@@ -1,5 +1,5 @@
 // DL.3 Browserprüfung (nicht im Gate): Coach-Partie in 412×790 und 390×700, hell und dunkel. „Coach fragen“ steht vom Start an in der Leiste
-// (gesperrt), nach dem ersten Zug frei, an derselben Stelle; das Blatt zeigt die Fragen als ganze Sätze, eine Frage schließt es und der
+// (seit DL.4 nie gesperrt: das Blatt trägt auch die Einstellungen), an derselben Stelle; das Blatt zeigt die Fragen als ganze Sätze, eine Frage schließt es und der
 // Coach antwortet; in der ganzen Runde kein Knopf „Weiter“ und keine Fragen in der Zeile. Ton aus, keine Clips.
 // Server vorher: python3 -m http.server 9002 --bind 127.0.0.1. Aufruf: node tests/dl-fragen-sicht.mjs [Züge=4] (Bilder nach /tmp/dl3)
 import {mkdirSync} from 'node:fs';
@@ -19,13 +19,15 @@ async function lauf(W,schema){const ctx=await b.newContext({viewport:W,colorSche
  await p.goto(`http://127.0.0.1:${PORT}/`);await p.waitForTimeout(1500);
  await p.locator('[data-t=lessons]').first().click();await p.waitForTimeout(600);const cop=p.locator('[data-cop]').first();await cop.scrollIntoViewIfNeeded();await cop.click();
  for(let t=0;t<20&&!await knopf(p);t++)await p.waitForTimeout(500);await p.waitForTimeout(500);
- const k0=await knopf(p);ok(k0&&k0.gesperrt,`${tag} Start: „Coach fragen“ steht gesperrt ${JSON.stringify(k0)}`);ok(k0&&k0.w>=48&&k0.h>=48,`${tag} Ziel mindestens 48 px`);
+ const k0=await knopf(p);ok(k0&&!k0.gesperrt,`${tag} Start: „Coach fragen“ steht (seit DL.4 nie gesperrt) ${JSON.stringify(k0)}`);ok(k0&&k0.w>=48&&k0.h>=48,`${tag} Ziel mindestens 48 px`);
  const stellen=new Set,zeilen=new Set;let frei=false,gefragt=false;
  for(let i=0;i<N;i++){await zieh(p,ZUEGE[i]);
   for(let t=0;t<16;t++){await p.waitForTimeout(500);const k=await knopf(p);if(k)stellen.add(k.x+','+k.y);if(process.env.DIAG)console.log(i,t,JSON.stringify(k),gefragt);for(const z of await zeile(p))zeilen.add(z);if(k&&!k.gesperrt)frei=true}
   await p.screenshot({path:`/tmp/dl3/${tag}-z${i}.png`});
   if(!gefragt&&frei){await p.locator('#zgl [data-zg=f]').click();await p.waitForTimeout(400);
-   const S=await p.evaluate(()=>[...document.querySelectorAll('dialog.sh[open] [data-fr]')].map(x=>x.textContent));await p.screenshot({path:`/tmp/dl3/${tag}-blatt.png`});
+   const S=await p.evaluate(()=>[...document.querySelectorAll('dialog.sh[open] [data-fr]')].map(x=>x.textContent));
+   if(!S.length&&i<N-1){await p.locator('dialog.sh[open] .x').click();await p.waitForTimeout(300);continue}   // DL.4: gerade nichts zu fragen (eine Antwort läuft)
+   await p.screenshot({path:`/tmp/dl3/${tag}-blatt.png`});
    ok(S.length>=3&&S.every(t=>FRAGEN.includes(t))&&S.includes(FRAGEN[0]),`${tag} Blatt: ${S.join(' | ')}`);
    const n0=await p.locator('#talk p').count();await p.locator('dialog.sh[open] [data-fr]').first().click();await p.waitForTimeout(2500);
    ok(!await p.locator('dialog.sh[open]').count(),`${tag} die Frage schließt das Blatt`);ok(await p.locator('#talk p').count()>n0,`${tag} der Coach antwortet`);

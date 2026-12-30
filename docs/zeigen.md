@@ -204,8 +204,9 @@ keine eigene Uhr hat.
 - **Pause** hält Vorführung und Ablauf an, Weiter setzt beide fort. Die Stimme verstummt, weil `voice.js` nicht anhalten kann
   (Verdrahtung beim Integrator gemeldet); danach läuft die Vorführung still im Tempo weiter.
 - **Coach fragen** (Sprechblase neben Ton und Tempo, DL.3) steht in der Coach-Partie und in den Fallen-Runden vom Start bis zum
-  Verlassen an derselben Stelle; solange es nichts zu fragen gibt (vor dem ersten Zug, während einer Antwort, im Abschluss), ist er
-  gesperrt. Er öffnet ein Blatt von unten mit ganzen Sätzen zum letzten eigenen Zug, der steht: „Warum ist der Zug gut?“, „Was hätte der
+  Verlassen an derselben Stelle und ist nie gesperrt (DL.4). Er öffnet ein Blatt von unten, oben mit ganzen Sätzen zum letzten eigenen
+  Zug, der steht (vor dem ersten Zug, während einer Antwort und im Abschluss steht dort nur „Fragen kannst du nach deinem nächsten Zug
+  stellen.“): „Warum ist der Zug gut?“, „Was hätte der
   Gegner noch spielen können?“ (nur, wenn der Gegner vorher auch anders spielen konnte; jedes Mal die nächste andere Antwort), „Einen
   anderen Zug ausprobieren“, „Ab hier allein spielen“. Ein Satz schließt das Blatt, der Coach antwortet und kehrt zum Brett von jetzt
   zurück. Die Fragen gelten bis zum nächsten eigenen Zug. Die Partie läuft nach jedem Zug ohne „Weiter“ von selbst weiter (Lesezeit
@@ -214,6 +215,16 @@ keine eigene Uhr hat.
   steht die Frage zusätzlich als einzelner Knopf im Verlauf, ohne Stimme, bis zum nächsten eigenen Zug. Wahl und Abwägung bleiben
   Entscheidungen mit eigenen Knöpfen. Ablauf: `coachpartie-lauf.js` (`spiele`, `ctx.fragen`, `ctx.vorschlag`), Knopf und Blatt: `app.js`
   (`fragen`, `fragenSheet`, `vorschlag`); ein verlassener Lauf meldet nichts mehr auf die neue Seite.
+- **Wie viel der Coach redet** (DL.4, im Blatt „Coach fragen“, gemerkt in `S.rede`, gelesen bei jedem Zug über `ctx.rede`):
+  *Ausführlich* wie bisher; *Kurz* sagt bei einem Zug, der einfach steht, nur den ersten Satz des Urteils („Das ist der Zug deines
+  Repertoires.“), die Lesezeit wird entsprechend kürzer; *Nur bei Fehlern* sagt bei bestem oder gleich gutem Zug nichts, setzt ein
+  Häkchen ans Zielfeld (`B.badge`, bis zum Gegnerzug) und spielt sofort weiter; die Fragen zu diesem Zug stehen trotzdem im Blatt.
+  Ein spielbarer Zug bekommt dort wie bei „Kurz“ den ersten Satz und seinen Vorschlag. Fehler, ungenaue Züge, das Zeigen des richtigen
+  Zugs, Abwägung und Wahl kommen immer ganz, Fallen-Notizen auch nach einem guten Zug. Gründe guter Züge zählen erst als bekannt
+  (Kurzfassung bei Wiederholung), wenn sie ganz gesagt sind. Ohne `ctx.rede` (andere Läufe) bleibt alles ausführlich.
+- **Daumen** rechts oder links (DL.4, im selben Blatt, `S.hand`, `body[data-hand-l]`, `zgHand` beim Laden): links ist die Leiste
+  gespiegelt, Ton, Tempo, Fragen und Mehr stehen rechts, der Hauptknopf unten links; die übrigen Knöpfe in `#acts` behalten ihre
+  Lesereihenfolge rechts neben ihm. `zgActs` misst den freien Platz dann links von Mehr. Kinderzugang unverändert.
 - **Tempo** 1×, 1,5×, 2× als Schalter in der Leiste und als Einstellung unter „Ton“. Es gilt für die Stimme (Abspielrate in
   `voice.js`), für die Bilder der Vorführung und für die Wartezeiten der Abläufe. Ältere Werte (0,8×, 1,25×) gehen beim
   nächsten Schalten in die Reihe über.
