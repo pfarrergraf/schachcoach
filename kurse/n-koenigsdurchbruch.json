@@ -11,6 +11,9 @@
  "fen": "8/8/3k4/p4p2/P4P2/4K3/8/8 w - - 0 1",
  "ziel": "gewinn",
  "merksatz": "n-koenigsdurchbruch",
+ "muster": [
+  "m-zugzwang"
+ ],
  "quellen": [
   {
    "k": "tb",
@@ -42,7 +45,7 @@
     {
      "q": "Die Bauern sind festgelegt, nur die Könige ziehen. Wohin gehört deiner?",
      "m": "Kd4",
-     "t": "Dein König geht nach d4, genau gegenüber dem schwarzen König auf d6, mit einem Feld dazwischen. Jetzt ist Schwarz am Zug und muss zur Seite. Das nennt man Opposition, und der Zwang zum Ziehen heißt Zugzwang.",
+     "t": "Dein König geht nach d4, genau gegenüber dem schwarzen König auf d6, mit einem Feld dazwischen. Jetzt ist Schwarz am Zug und muss weichen. Das nennt man Opposition, und der Zwang zum Ziehen heißt Zugzwang.",
      "h": "Stell deinen König dem schwarzen gegenüber, mit einem Feld dazwischen, und lass Schwarz ziehen.",
      "w": {
       "Kd2": [
@@ -55,7 +58,10 @@
      "hk": "T",
      "karte": true,
      "a": "e3d4",
-     "f": "d4 d6"
+     "f": "d4 d6",
+     "muster": [
+      "m-zugzwang"
+     ]
     }
    ]
   },
@@ -79,11 +85,11 @@
       "Kc5": "Dein König geht gleich nach c5. Auch von dort kommt er über b5 oder b6 an den a-Bauern heran, genauso schnell wie über c4."
      },
      "w": {
-      "Kc3": "Dein König weicht nach c3 zurück. Damit gibst du das Feld d4 wieder her, der schwarze König darf nach vorn, und mehr als Remis bleibt nicht.",
-      "Ke3": "Dein König geht nach e3 zum f-Bauern zurück. Dort ist nichts zu holen, das Feld d4 ist wieder frei für Schwarz, und es bleibt remis.",
+      "Kc3": "Dein König weicht nach c3 zurück. Der schwarze König darf nach d5 in die Mitte, und mehr als Remis bleibt nicht.",
+      "Ke3": "Dein König geht nach e3 zum f-Bauern zurück. Dort ist nichts zu holen. Schwarz stellt sich auf d5 in die Mitte, und es bleibt remis.",
       "Kd3": "Nach d3 stellt sich der schwarze König auf d5 vor dich, und du musst wieder ausweichen. Das verliert sogar."
      },
-     "sonst": "Weicht dein König zurück, bekommt der schwarze König das Feld d4 wieder, und dein Vorsprung in der Mitte ist weg.",
+     "sonst": "Weicht dein König zurück, kommt der schwarze König nach d5, und dein Vorsprung in der Mitte ist weg.",
      "hk": "T",
      "karte": true,
      "a": "d4c4",
@@ -143,7 +149,7 @@
      }
     ],
     {
-     "q": "Der a-Bauer kommt nicht weiter. Was ist jetzt die Aufgabe deines Königs?",
+     "q": "Der schwarze König steht dem a-Bauern im Weg. Was ist jetzt die Aufgabe deines Königs?",
      "m": "Kc4",
      "t": "Dein König lässt den a-Bauern stehen und geht nach c4, Richtung f-Bauer. Holt sich Schwarz den a-Bauern, steht sein König weit weg am Rand, und dein König schlägt auf f5.",
      "h": "Der a-Bauer hat seine Arbeit getan. Wo gibt es noch etwas zu holen?",

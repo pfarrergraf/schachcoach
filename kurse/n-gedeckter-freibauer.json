@@ -34,7 +34,7 @@
      }
     ],
     {
-     "q": "Deine Bauern stehen geschützt, der schwarze Randbauer ist frei. Wohin beginnt die Reise deines Königs?",
+     "q": "Deine Bauern stehen geschützt, der schwarze Randbauer ist frei. Wohin geht dein König zuerst?",
      "m": "Ke3",
      "t": "Dein König geht nach e3, zum h-Bauern hin. Der gedeckte Freibauer auf d5 bleibt stehen. Erst hältst du den gegnerischen Bauern auf.",
      "h": "Vergleiche, wie schnell die beiden Freibauern ohne Hilfe laufen.",
@@ -68,9 +68,9 @@
      "q": "Schwarz hat seinen König zurückgezogen. Welcher Königszug hält den Weg zum h-Bauern offen?",
      "m": "Kf3",
      "t": "Nur der Schritt nach f3 gewinnt. Dein König nähert sich dem h-Bauern. Auf e2 oder f2 verlierst du Zeit und musst dich mit remis begnügen.",
-     "h": "Dein König muss gleichzeitig nach rechts und auf der dritten Reihe bleiben.",
+     "h": "Geh nach rechts und bleib auf der dritten Reihe.",
      "w": {
-      "d6+": "Das Schach hilft Schwarz. Dein Bauer verlässt die Deckung von e4, und dein König hält den h-Bauern nicht auf. Bei genauem Spiel gewinnt Schwarz."
+      "d6+": "Das Schach verschenkt deinen Freibauern: Der schwarze König schlägt auf d6. Mit dem Mehrbauern gewinnt Schwarz bei genauem Spiel."
      },
      "sonst": "Damit verpasst du den Gewinn. Nach e2 oder f2 wird es remis; nach links oder mit dem Bauernschach verlierst du.",
      "hk": "T",
@@ -79,7 +79,7 @@
     },
     [
      "h3 Kg3",
-     "Schwarz schiebt den h-Bauern vor. Er hofft, dass du dich von ihm ablenken lässt und deine Bauern zu früh auflöst. Dein König kommt nach g3.",
+     "Schwarz schiebt den h-Bauern vor. Er hofft, dass sein König deine Bauern erobert, während deiner unterwegs ist. Dein König kommt nach g3.",
      {
       "h": "TT",
       "a": "f3g3"
@@ -226,7 +226,7 @@
    "z": [
     [
      "Kf5 e6 Ke4 e7 Ke3 e8=Q+",
-     "Auch der zweite Bauer wird zur Dame. Die erste Dame hält den schwarzen König von seinem Weg fern.",
+     "Auch der zweite Bauer wird zur Dame, und das mit Schach.",
      {
       "h": "TTTTTT"
      }
