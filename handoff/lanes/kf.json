@@ -1,18 +1,21 @@
 {
   "lane": "kf",
-  "ready": "39999e29bfd14ec36d4d8c1a318a00aac6fde362",
+  "ready": null,
   "done": false,
-  "waits_on": [],
+  "waits_on": [
+    "Integrator/Runner: Worktree vor dem nächsten Render auf main synchronisieren. main enthält Änderungen unter audio/ (strikter Tabu-Pfad der Spur); deshalb kein eigener git merge. Renderer stoppt alle drei freigegebenen Kurse wegen kurse/merksprueche.json: Worktree 8cb17d4c, main 0cb27d74."
+  ],
   "wiring": [
     "KU/Integrator (kurse.js, Shared): Statistik-Schritt soll optional stufen:['1400','2000','GM'] tragen dürfen (Prüfung Zeile ~192 lässt nur stat,text,muster zu) und bilder() reicht es als statStufen durch. tools/kurs-film.mjs nimmt dann diese höchstens drei Stufen, sonst 1400/2000/GM. Etwa 2 Zeilen.",
     "KU/Integrator: tools/kurs-pruef.mjs --index soll je Eintrag die optionalen Felder stufe (K.stufe) und merkspruch (Text aus kurse/merksprueche.json über K.merksatz) schreiben. kurse-seite.js liest sie und kommt ohne sie aus. Etwa 2 Zeilen.",
-    "Integrator (TASKS.md, 1 Zeichen): KF.8 auf [ ] zurücksetzen, wie der Orchestrator in kf-london5 verlangt. Die Filme von 05:10 stammen aus alten Kursständen (e-london 83f0274a statt 0356f24a, ebenso n-lucena, m-griechisches-geschenk und n-schluesselfelder; Tabelle in lanes/status/kf.md). Die Spur darf nur [ ] → [x] setzen. Wieder abhaken, sobald die Serie aus main gerendert hat."
+    "Integrator (TASKS.md, 1 Zeichen): KF.8 auf [ ] zurücksetzen, wie der Orchestrator in kf-london5 verlangt. Die Filme von 05:10 stammen aus alten Kursständen (e-london 83f0274a statt 0356f24a, ebenso n-lucena, m-griechisches-geschenk und n-schluesselfelder; Tabelle in lanes/status/kf.md). Die Spur darf nur [ ] → [x] setzen. Wieder abhaken, sobald die Serie aus main gerendert hat.",
+    "Integrator/Runner: Worktree vor dem nächsten Render mit main synchronisieren (einschließlich kurse/merksprueche.json). Kein Feature-Fix nötig; mainstand() bricht nachweislich vor dem Render ab. Spur führt wegen des absoluten Tabus für audio/ keinen Merge mit diesen Änderungen aus."
   ],
   "questions": [],
-  "next": "KF.8 / kf-ton4: e-london mit Ton quer und hoch rendern. KAI hat in der Antwortdatei am 30.12. um 05:49 den vollständigen Stimme-B-Export (268 Clips, Kursblob 0356f24a) freigegeben. Zuerst Antwortdatei erneut auf neue Freigaben prüfen, dann Kurs-, Bewertungs- und Merkspruchdateien gegen main vergleichen (die feste mainstand-Prüfung ist vorhanden). Lauf: /home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf --nicht-warten -- node tools/kurs-film.mjs --serie e-london > /tmp/kf-london-ton.out 2> /tmp/kf-london-ton.err. Danach Blob-Hashes, Dauer und pruefung aus render.json, erste Statistiktafel (soll erst in Die Pyramide liegen), Musterzeile nur im Geschenk-Teil und Standbilder im Status belegen. n-schluesselfelder erst nach ausdrücklicher Tonfreigabe rendern; n-damenmatt/n-sechste sind im aktuellen Index noch nicht enthalten. Die drei Vorschaupakete aus dieser Runde nach den zugehörigen Neurendern mit den neuen Zeitleisten erneut erzeugen (--vorschaubild).",
+  "next": "Nach Synchronisierung durch Integrator/Runner zuerst mainstand für e-london, n-schluesselfelder und n-lucena prüfen. Ton für alle drei freigegeben (kf-ton6 / 06:36). Genau die nächste Scheibe e-london quer und hoch mit Ton über kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie e-london rendern; bei fehlendem Schreibrecht auf Standardausgabe --film-dir /tmp/schachcoach-kurse/film verwenden. Blob-Hashes, Tonprüfung, Dauer, erste Statistiktafel und Musterzeile anhand der neuen Dateien belegen. Danach eigene nächste Runde für n-schluesselfelder, dann n-lucena; keine weiteren Kurse beginnen. Annahmeschluss 07:30 laut Antwortdatei. Bisherige sechs externe Marker enthalten keine blobs/pruefung, keine aktuelle Abnahme behaupten.",
   "round": {
     "turns": 1,
-    "minutes": 20,
+    "minutes": 5,
     "account": "x2"
   }
 }

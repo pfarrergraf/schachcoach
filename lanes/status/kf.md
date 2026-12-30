@@ -251,11 +251,7 @@ Zwölf tatsächlich angesehene Standbilder unter `/tmp/schachcoach-kurse/film/kf
 
 ## Nächster Schritt
 
-kf-ton3 Punkt 3: Vorschaubild 1280×720, YouTube-Titel, Beschreibung mit Kapitelmarken und App-Link lokal für
-n-lucena, n-turmmatt und m-griechisches-geschenk (`tools/kurs-meta.mjs` prüfen, was fehlt; nichts hochladen).
-Rendern erst auf Auslöser: KAI meldet den Ton für e-london in der Antwortdatei, oder n-damenmatt/n-sechste stehen
-in `kurse/index.json` auf main. Dann main holen und `kai gpu run --klasse stapel --name kf --nicht-warten -- node
-tools/kurs-film.mjs --serie`; danach je Film Blob-Hash, Dauer und `pruefung` aus render.json melden.
+Nach Synchronisierung durch Integrator/Runner zuerst mainstand für e-london, n-schluesselfelder und n-lucena prüfen. Ton für alle drei freigegeben (kf-ton6 / 06:36). Genau die nächste Scheibe e-london quer und hoch mit Ton über kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie e-london rendern; bei fehlendem Schreibrecht auf Standardausgabe --film-dir /tmp/schachcoach-kurse/film verwenden. Blob-Hashes, Tonprüfung, Dauer, erste Statistiktafel und Musterzeile anhand der neuen Dateien belegen. Danach eigene nächste Runde für n-schluesselfelder, dann n-lucena; keine weiteren Kurse beginnen. Annahmeschluss 07:30 laut Antwortdatei. Bisherige sechs externe Marker enthalten keine blobs/pruefung, keine aktuelle Abnahme behaupten.
 
 ## Runde x1, 30.12.2026: Musterzeile auf den betreffenden Abschnitt begrenzt
 
@@ -286,3 +282,53 @@ Prüfungen:
 - `git diff --check` grün. Keine neuen Abhängigkeiten.
 
 Übergabe dieser abgegrenzten Portkorrektur über `handoff/lanes/kf.commit.json`; kein eigener Commit. Die Filmabnahme ist nicht Teil dieser Bereitmeldung.
+
+
+## Runde x2, 30.12.2026: Lokale Vorschaubilder und Metadaten (kf-ton3, Punkt 3)
+
+Genau eine Scheibe: `tools/kurs-meta.mjs --vorschaubild` ergänzt den vorhandenen Metadatenexport um eigenständige SVG-Vorschaubilder und PNGs in 1280×720. Erste Kernstellung wie im Film, Brettrichtung nach Kursfarbe, eingebettete vorhandene Figuren, Titel mit Wortumbruch, Kursart und Stufe. Die Figuren erben ausdrücklich nicht die weiße Textfarbe. PNG mit vorhandenem ffmpeg/librsvg auf der CPU; kein Browser und kein Netz erforderlich. Standardexport ohne die neue Option bleibt ohne ffmpeg nutzbar. Neue Tests für Stellung, Richtung, Farben, XML-Escaping sowie echte PNG-/Metadatenpakete aller drei Kurse. Dokumentiert in `docs/meisterkurse/film.md`.
+
+Über `kai gpu run --klasse stapel --name kf --nicht-warten` tatsächlich erzeugt, Log `/tmp/kf-meta-pakete.log`:
+
+| Kurs | PNG (1280×720), unter `/tmp/schachcoach-kurse/film/kf-ton3-meta/meta/` | Bytes | SHA-256-Anfang | Kapitel |
+| --- | --- | ---: | --- | ---: |
+| n-lucena | `n-lucena.quer.png` | 57281 | `3349525e7081` | 5 |
+| n-turmmatt | `n-turmmatt.quer.png` | 52940 | `d2e65437b882` | 6 |
+| m-griechisches-geschenk | `m-griechisches-geschenk.quer.png` | 88806 | `e1959ffaacd4` | 7 |
+
+Zu jedem PNG liegen gleichnamige `.svg`, `.json` und `.txt` mit YouTube-Titel (höchstens 70 Zeichen), Beschreibung, Kapitelmarken ab 0:00 und App-Links vor. Alle drei endgültigen PNGs tatsächlich angesehen: vollständiges Brett, richtige Figurenfarben, lesbarer Titel. Keine MP4 neu gerendert, nichts hochgeladen. Die Zeitleisten wurden unverändert von den vorhandenen Filmen unter `$HOME/.local/share/schachcoach/kurse/film/` kopiert; nach den anstehenden Neurendern Metadaten erneut aus deren Zeitleisten erzeugen. Diese Runde behauptet keine neue Film- oder Tonabnahme.
+
+Prüfungen:
+
+- `node --test tests/kurs-film*.mjs tests/kurs-seite*.mjs` außerhalb der Sandbox: **40/40 grün**, nichts übersprungen, 38,9 Sekunden; `/tmp/kf-eigene-final.log`. Darin die neun Metadaten-/Vorschautests grün.
+- `node tools/check.mjs`: **Exit 0**, 144 Lektionen, drei bestehende Gambit-Hinweise; `/tmp/kf-gate-check.log`.
+- Der vorgeschriebene Gesamtbefehl `node --test tests/*.test.mjs` wurde in der Sandbox ausgeführt und nach Fehler in der fremden Datei `be-messung` und ausbleibendem Fortschritt mit Strg-C beendet (Exit 130); `/tmp/kf-gate-tests.log`. Kein grünes Gesamtgate behauptet; fremden Fehler gemäß kf-gate nicht untersucht. Der Runner fährt das vollständige Gate vor Merge. Das eigene Gate oben ist vollständig grün.
+- Die Sandbox verweigerte beim neuen PNG-Test `spawnSync ffmpeg EPERM`; derselbe Test außerhalb der Sandbox vollständig grün. Browserversuche vor Umstellung auf ffmpeg scheiterten in zwei Versuchen; die fertige Lösung benötigt keinen Browser für Vorschaubilder.
+- `git diff --check`: grün. Keine neue Paketabhängigkeit; ffmpeg mit librsvg ist hier vorhanden.
+
+`TASKS.md` unverändert: KF.1 bis KF.8 sind bereits abgehakt; das bestehende Wiring zum verfrühten Haken KF.8 bleibt beim Integrator. Commit nur als Auftrag in `handoff/lanes/kf.commit.json`, nicht selbst erstellt. Keine Shared Files geändert. Nächste Scheibe: London mit Ton gemäß der inzwischen vorliegenden Freigabe kf-ton4.
+
+
+## Runde x2, 30.12.2026, 06:35: Render-Vorprüfung, Synchronisierung erforderlich
+
+Nächste Scheibe war e-london mit Ton (kf-ton4); neu gelesen: Freigaben auch für n-schluesselfelder und n-lucena (kf-ton5/6 und Integrator 06:36). Keine Filme neu erzeugt. Kein GPU-Auftrag gestartet, keine Tabu-Dateien geöffnet oder verändert, kein Merge und kein eigener Commit.
+
+Beleg: Worktree HEAD `f34db3245ed7913666b53b86cc79ddb0ed8f3b29`, lokales main `1a610c7af5824280492b9c8c652a91bdb84a908a`. `mainstand()` für alle drei freigegebenen Kurse meldet dieselbe Abweichung: `kurse/merksprueche.json` Worktree `8cb17d4c`, main `0cb27d74`. Vollständige Meldungen: `/tmp/kf-mainstand-20261230.log`. Der Vergleich der Dateinamen zwischen HEAD und main zeigt auch Änderungen unter `audio/`. Dieser Pfad ist im aktuellen Spurauftrag absolut tabu. Ein eigener Merge würde ihn verändern; Synchronisierung deshalb beim Runner/Integrator angefordert. Keine Sperre umgangen und kein alter Film erneut als aktuell ausgegeben. Alle KF-Punkte sind bereits abgehakt; keinen unabhängigen offenen Punkt gefunden. Der vorhandene Wiring-Hinweis zum verfrühten Haken KF.8 bleibt bestehen.
+
+Kurs-Blobs auf main (mit `git rev-parse main:kurse/<id>.json` geprüft):
+
+| Kurs | Blob auf main | vorhandene Dauer quer / hoch |
+| --- | --- | --- |
+| e-london | `0356f24a5cebe36b50453478555f907786ecca13` | 915,9 s / 167,4 s |
+| n-schluesselfelder | `980c15a9e5267ea67331614a75dfeb9f0576cb72` | 187 s / 152,6 s |
+| n-lucena | `a1636e3e558257786ad65e042a6ebaf1e6a1b1dc` | 270,167 s / 149,167 s |
+
+Die Dauern stammen ausschließlich aus den sechs bereits vorhandenen `<id>.<format>.render.json` unter `$HOME/.local/share/schachcoach/kurse/film/`. Alle sechs enthalten weder `blobs` noch `pruefung`. Damit sind aktueller Kursstand und Tonprüfung **nicht belegt**. Die drei gewünschten aktuellen Filme in jeweils beiden Formaten fehlen als abgenommene Exporte. Keine neuen Standbilder und keine neue Ton-/Bildabnahme behauptet.
+
+Gate dieser Runde:
+
+- `node tools/check.mjs`: Exit 0, 144 Lektionen, drei bestehende Gambit-Hinweise; `/tmp/kf-check-20261230.log`.
+- `node --test tests/*.test.mjs`: exakt gestartet, fremder Fehler `tests/be-messung.test.mjs`, danach ohne weiteren Fortschritt beendet (Strg-C, Exit 130); `/tmp/kf-tests-20261230.log`. Kein grünes Gesamtgate behauptet; fremden Fehler nicht untersucht.
+- Ergänzend eigene Tests `node --test tests/kurs-film*.mjs tests/kurs-seite*.mjs`: Exit 1, 1/6 Dateitests grün, 5/6 fehlgeschlagen; `/tmp/kf-own-20261230.log`. Direkter Kerntest `node tests/kurs-film-kern.test.mjs`: 10/12 grün, die zwei übrigen scheitern mit `spawnSync git EPERM` und `spawnSync ffmpeg EPERM`; `/tmp/kf-own-direct-20261230.log`. Diese direkte Diagnose belegt Sandboxfehler für diese beiden Prüfungen, nicht für sämtliche fremden Fehler.
+
+Übergabe nur der Spurdateien. `ready: null`, kein `ready: true` im Commitauftrag, weil die eigentliche Render-Scheibe noch offen ist. Keine neuen Abhängigkeiten.
