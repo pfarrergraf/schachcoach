@@ -76,8 +76,9 @@ test('Paket B: Ende matt, Bis zum Matt höchstens drei Einträge mit Schlusssatz
   else{assert.equal(tief.length,0,id+': Hauptfilm endet selbst matt');assert.ok(new Chess(B.filter(b=>b.haupt&&b.zug).at(-1).zug.after).isCheckmate())}}});
 
 test('Paket B: Sprache: Hoffnung des Verteidigers, Fragen nur einmal, keine Zugschrift, kein App/Video, kein Personenbezug',()=>{
- const fragen=[];for(const id of[...IDS,...PILOTEN]){for(const b of Ku.bilder(lies(`kurse/${id}.json`)))if(b.frage)fragen.push(b.frage.q)}
- assert.equal(new Set(fragen).size,fragen.length,'jede Frage nur einmal');assert.ok(fragen.every(q=>!/^Was spielst du/.test(q)));
+ const SERIE_A=['n-opposition','n-quadrat','n-bauernrennen','n-philidor','n-randbauer','n-matt-statt-patt','n-zwei-tuerme'].filter(id=>fs.existsSync(new URL(`../kurse/${id}.json`,import.meta.url)));
+ const fragen=[];for(const id of[...IDS,...PILOTEN,...SERIE_A]){for(const b of Ku.bilder(lies(`kurse/${id}.json`)))if(b.frage)fragen.push(b.frage.q)}
+ assert.equal(new Set(fragen).size,fragen.length,'jede Frage nur einmal über alle Endspielkurse');assert.ok(fragen.every(q=>!/^Was spielst du/.test(q)));
  const re=/(?<![A-Za-z])[QRBN][a-h1-8]?x?[a-h][1-8]|(?<![A-Za-z])=Q|(?<![A-Za-z])K[a-h][1-8]/,daten=['zuege','fen','m','a','f','s','baum'],treffer=[];
  const lauf=(v,ort)=>{
   if(typeof v==='string'){if(/[a-zäöü]{3} /.test(v)&&(re.test(v)||/\b(App|Video|Film)\b|deine[nr]? Partien/.test(v)))treffer.push(ort+': '+v.slice(0,80));return}
