@@ -9,10 +9,10 @@
     "KAI/Integrator, Stimme B: Für die geplante Bauernendspiel-Reihe sieben kurze Kapitelansagen gemäß Tabelle in docs/meisterkurse/film.md bereitstellen (oder vorhandene passende B-Clips wiederverwenden). Außerdem fehlt der externe Tonexport für n-fern. Kein Upload; Zusammenbau erst nach vollständigen Einzelfilmen."
   ],
   "questions": [],
-  "next": "Nächste Render-Scheibe: `n-halten` mit Ton fertigstellen. Kursblob `aaeae9cda0459f4b87198f777928bdab8e0004d5` entspricht main, Kurzfassung `[1,3,4]`. Der heutige KAI-Aufruf wartete nur auf `schach-ton` und wurde vor Start beendet; keine neuen Filme erzeugt. Vor erneutem Start Kurs gegen main prüfen, dann `/home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-halten > /tmp/kf-serie16.log 2>&1`. Danach Blob, Dauer, Tonprüfung und sechs angesehene Standbilder dokumentieren. Unabhängig davon ist der Reihenplan fertig in `docs/meisterkurse/film.md` (kf-reihen8); mögliche nächste technische Scheibe: Eingabeprüfung und Zeitleisten für den Zusammenbau, mit Probedaten ohne GPU. Für die fertige Reihe fehlen außerdem `n-fern` samt Stimme-B-Export und sieben kurze Kapitelansagen.",
+  "next": "Nächste Render-Scheibe: n-halten mit Ton fertigstellen (Blob vor Start gegen main prüfen), nur über kai gpu run --klasse stapel --name kf; danach Dauer, Tonprüfung und sechs angesehene Standbilder dokumentieren. Alternativ nächste technische Scheibe aus kf-reihen8: Dateiaufrufer für reihenplan(index,quellen) bauen, frische SHA256/serienkennung und ffprobe-Segmentdauern liefern; Codec-Kompatibilität vor Zusammenschnitt prüfen. Reiner Planer samt Tests ist fertig. n-fern und sieben Stimme-B-Kapitelansagen fehlen weiterhin; keine fertige Reihe behaupten.",
   "round": {
     "turns": 1,
-    "minutes": 12,
+    "minutes": 15,
     "account": "x1"
   }
 }

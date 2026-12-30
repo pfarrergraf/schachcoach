@@ -397,3 +397,24 @@ Zwischenbilder und kein wachsender Tonversatz. Kapitelmarken am fertigen MP4 pr�
 Zusätzlich Einstieg, Frage/Auflösung und Schluss stichprobenartig prüfen. Für den späteren
 Zusammenbau passende Tests für Reihenfolge, fehlende/veraltete Quellen, Zeitverschiebung
 und einen kurzen echten Zusammenschnitt vorsehen. Hochladen bleibt beim Eigentümer.
+
+### Technische Vorprüfung und Gesamtzeitleiste
+
+`reihenplan(index, quellen)` aus `tools/kurs-film.mjs` berechnet den Plan als reine Funktion.
+Es schreibt keine Dateien und startet keinen Zusammenbau. `quellen` ist nach Kurs-ID
+geordnet. Jeder Eintrag enthält `film:{sekunden,sha256}`, `ansage:{sekunden,sha256,stimme:'B'}`,
+`bericht` (Inhalt der `render.json`), `kennung` (frisch berechnete `serienkennung` der
+Querfassung mit Ton) und `zeit` (Einzelzeitleiste). Segmentdauern sind die tatsächlich
+gemessenen Dauern der fertigen Segmente; bei der Ansage also einschließlich Atempause.
+
+Die Vorprüfung verweigert fehlende Ansagen, veraltete Kennungen, fehlgeschlagene Tonprüfungen,
+abweichende Dauern und lückenhafte Zeitleisten. Sie wählt die geprüften Bauernendspiele nach
+Rang und liefert `segmente` mit Herkunft, `kapitel` ab Ansagebeginn mit abgerundeten
+YouTube-Marken und `zeitleiste` mit verschobenen Szenen einschließlich Ansagen.
+Alle Kapitel sind mindestens zehn Sekunden lang. Die Eingaben bleiben unverändert.
+
+Die Funktion prüft gelieferte Werte, keine Dateien: Der spätere Zusammenbau muss unmittelbar
+vorher SHA256 und Kennung neu berechnen, Dauer und Codec-Kompatibilität aus den Dateien
+prüfen und die fertigen Segmente abhören. Dieser Aufrufer, die Trenner und der echte
+Zusammenschnitt sind noch offen. Tests: `tests/kurs-film-reihe.test.mjs`, mit Probedaten
+für fehlende und veraltete Quellen, Rangfolge, Kapitelzeiten und verschobene Denkpausen.

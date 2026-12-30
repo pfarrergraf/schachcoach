@@ -18,6 +18,52 @@ import {filmordner, pruefeFilmordner, main as metaMain} from './kurs-meta.mjs';
 
 const ROOT=fileURLToPath(new URL('../',import.meta.url));
 export const FORMATE={quer:{width:1920,height:1080},hoch:{width:1080,height:1920}};
+// Reine Vorprüfung: Der Aufrufer liefert frisch gelesene Quellen und die aktuelle
+// serienkennung. Noch kein ffmpeg, keine Dateien und keine Freigabe zur Veröffentlichung.
+export function reihenplan(index,quellen){
+ const auswahl=index.filter(k=>k.art==='endspiel'&&k.gruppe==='Bauernendspiele'&&k.stand==='geprueft');
+ if(!auswahl.length)throw Error('Keine geprüften Bauernendspiele im Index.');
+ const ids=new Set(),raenge=new Set();
+ for(const k of auswahl){
+  if(!/^[a-z0-9-]+$/.test(k.id)||ids.has(k.id)||!Number.isFinite(k.rang)||raenge.has(k.rang))throw Error('Ungültige oder doppelte Kurskennung/Rang.');
+  ids.add(k.id);raenge.add(k.rang);
+ }
+ auswahl.sort((a,b)=>a.rang-b.rang);
+ const segmente=[],kapitel=[],zeitleiste=[];let ende=0;
+ const positiv=x=>Number.isFinite(x)&&x>0;
+ const sha=x=>typeof x==='string'&&/^[a-f0-9]{64}$/.test(x);
+ const r=x=>Math.round(x*1e6)/1e6;
+ for(const k of auswahl){
+  const q=quellen[k.id],fail=t=>{throw Error(`${k.id}: ${t}`)};
+  if(!q)fail('Quelle fehlt.');
+  const {film,ansage,bericht,kennung,zeit}=q;
+  if(!film||!ansage||!positiv(film.sekunden)||!positiv(ansage.sekunden)||!sha(film.sha256)||!sha(ansage.sha256))fail('Film/Ansage fehlt oder Dauer/SHA256 ungültig.');
+  if(ansage.stimme!=='B')fail('Kapitelansage braucht Stimme B.');
+  if(!sha(kennung)||bericht?.kennung!==kennung)fail('Renderbericht fehlt oder ist veraltet.');
+  if(!bericht.blobs?.ton||!bericht.pruefung?.ok||!bericht.pruefung.tonspur||!positiv(bericht.pruefung.ton))fail('Geprüfter Kurston fehlt.');
+  if(!positiv(bericht.ergebnis?.sekunden)||Math.abs(bericht.ergebnis.sekunden-film.sekunden)>.1||!positiv(bericht.pruefung.bild)||Math.abs(bericht.pruefung.bild-film.sekunden)>.1||Math.abs(bericht.pruefung.ton-film.sekunden)>.1)fail('Filmdauer passt nicht zum Renderbericht/Ton.');
+  if(!Array.isArray(zeit)||!zeit.length)fail('Zeitleiste fehlt.');
+  let bis=0;
+  for(const z of zeit){
+   if(!Number.isFinite(z.t0)||!Number.isFinite(z.t1)||z.t0<0||z.t1<=z.t0||Math.abs(z.t0-bis)>.001)fail('Zeitleiste ist ungültig oder lückenhaft.');
+   bis=z.t1;
+  }
+  if(Math.abs(bis-film.sekunden)>.1)fail('Zeitleiste passt nicht zur Filmdauer.');
+  const start=ende,sekunde=Math.floor(start);
+  if(kapitel.length&&sekunde-kapitel.at(-1).sekunde<10)fail('Kapitelmarken liegen weniger als zehn Sekunden auseinander.');
+  kapitel.push({id:k.id,titel:k.titel,t0:start,sekunde,marke:`${Math.floor(sekunde/60)}:${String(sekunde%60).padStart(2,'0')}`,
+   url:`https://pfarrergraf.github.io/schachcoach/#kurs=${k.id}`});
+  for(const [art,s]of [['ansage',ansage],['film',film]]){
+   const t0=ende;ende=r(ende+s.sekunden);
+   segmente.push({id:k.id,art,sha256:s.sha256,t0,t1:ende,sekunden:s.sekunden,
+    ...(art==='film'?{kennung,blobs:{...bericht.blobs}}:{stimme:'B'})});
+   if(art==='ansage')zeitleiste.push({id:k.id,phase:'ansage',t0,t1:ende,ton:s.sekunden});
+   else for(const z of zeit)zeitleiste.push({...z,id:k.id,t0:r(t0+z.t0),t1:r(t0+z.t1)});
+  }
+ }
+ if(ende-kapitel.at(-1).t0<10)throw Error('Letztes Kapitel ist kürzer als zehn Sekunden.');
+ return {v:1,id:'bauernendspiele',format:'quer',sekunden:ende,segmente,kapitel,zeitleiste};
+}
 const FPS=30,HZ=24000,TAFEL={vertiefung:2,merkspruch:3},SEITE={w:'Weiß',b:'Schwarz'};
 const ff=(args,opt={})=>execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y',...args],{maxBuffer:1<<28,...opt});
 const lauf=args=>new Promise((resolve,reject)=>{
