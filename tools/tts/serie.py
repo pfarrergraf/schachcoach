@@ -78,8 +78,25 @@ def feldfehler(ref, hyp, wav):
     return n
 
 
-TRIM = ("silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.03,areverse,"
-        "silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05,areverse")
+def zuschnitt(roh):
+    """Schneidet die Stille relativ zur Spitze: vorn knapp (-45 dB, 20 ms Vorlauf), hinten erst unter -60 dB mit 80 ms Nachlauf und 18 ms
+    Ausblenden, dahinter 40 ms echte Stille. So bleiben leise Auslaute (f, s, t) erhalten; eine feste Schwelle schnitt sie ab."""
+    with wave.open(str(roh)) as f:
+        sr = f.getframerate()
+        x = np.frombuffer(f.readframes(f.getnframes()), dtype="<i2").astype("float32")
+    n = sr // 100
+    r = np.array([np.sqrt(np.mean(x[i:i + n] ** 2)) for i in range(0, len(x) - n + 1, n)])
+    if len(r) and r.max() > 0:
+        vorn, hinten = np.where(r > r.max() * 10 ** (-45 / 20))[0][0], np.where(r > r.max() * 10 ** (-60 / 20))[0][-1]
+        x = x[max(0, vorn * n - 2 * n):min(len(x), (hinten + 1) * n + 8 * n)].copy()
+        aus, ein = min(len(x), sr * 18 // 1000), min(len(x), sr * 5 // 1000)
+        x[len(x) - aus:] *= np.linspace(1, 0, aus, dtype="float32")
+        x[:ein] *= np.linspace(0, 1, ein, dtype="float32")
+        x = np.concatenate([x, np.zeros(sr * 4 // 100, dtype="float32")])
+    ziel = roh.with_suffix(".zu.wav")
+    with wave.open(str(ziel), "wb") as f:
+        f.setnchannels(1); f.setsampwidth(2); f.setframerate(sr); f.writeframes(x.astype("<i2").tobytes())
+    return ziel
 
 
 def ffmpeg(args, **kw):
@@ -93,8 +110,9 @@ def ffmpeg(args, **kw):
 
 
 def kodieren(roh, ziel):
-    """Zuschnitt, zweistufiges loudnorm (-18 LUFS, TP -2), AAC-LC in MP4 (faststart, ohne Metadaten)."""
-    m = ffmpeg(["-hide_banner", "-y", "-i", str(roh), "-af", TRIM + ",loudnorm=I=-18:TP=-2:LRA=11:print_format=json", "-f", "null", "-"],
+    """Zuschnitt (zuschnitt()), zweistufiges loudnorm (-18 LUFS, TP -2), AAC-LC in MP4 (faststart, ohne Metadaten)."""
+    zu = zuschnitt(roh)
+    m = ffmpeg(["-hide_banner", "-y", "-i", str(zu), "-af", "loudnorm=I=-18:TP=-2:LRA=11:print_format=json", "-f", "null", "-"],
                        capture_output=True, text=True)
     try:
         j = json.loads(re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", m.stderr, re.S).group(0))
@@ -108,7 +126,7 @@ def kodieren(roh, ziel):
     tmp = roh.with_suffix(".m4a")
     leiser = 0.0
     for _ in range(5):  # AAC schwingt über den Begrenzer hinaus: bis die Spitze höchstens SPITZE ist, leiser kodieren
-        ffmpeg(["-loglevel", "error", "-y", "-i", str(roh), "-af", TRIM + "," + ln + ",alimiter=limit=0.79:level=disabled,volume=" + f"{-leiser:.2f}dB", "-ar", "24000", "-ac", "1",
+        ffmpeg(["-loglevel", "error", "-y", "-i", str(zu), "-af", ln + ",alimiter=limit=0.79:level=disabled,volume=" + f"{-leiser:.2f}dB", "-ar", "24000", "-ac", "1",
                         "-c:a", "aac", "-b:a", BITRATE, "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", "-movflags", "+faststart", str(tmp)], check=True)
         m = ffmpeg(["-hide_banner", "-i", str(tmp), "-af", "volumedetect", "-f", "null", "-"], capture_output=True, text=True).stderr
         spitze = float(re.search(r"max_volume: (-?[\d.]+) dB", m).group(1))
@@ -116,7 +134,7 @@ def kodieren(roh, ziel):
             break
         leiser += spitze - SPITZE + 0.3
     teil = ziel.with_suffix(".teil")
-    shutil.copyfile(tmp, teil); os.replace(teil, ziel); tmp.unlink()
+    shutil.copyfile(tmp, teil); os.replace(teil, ziel); tmp.unlink(); zu.unlink()
 
 
 class Worker:

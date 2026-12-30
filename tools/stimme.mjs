@@ -127,7 +127,7 @@ for(const f of fs.readdirSync(new URL('../kurse/',import.meta.url)).filter(f=>/^
  for(const s of C.gehtNicht||[]){const z=s.besser&&zugWorte(s.fen,s.besser);if(z)kurs('kurs-'+C.id,BESSER.replace('{z}',z))}}
 // Feste Sätze des Abspielers (kurse-lauf.js SAETZE, seit KU mit Stimme) nach kurs-fest; ausgenommen Knöpfe, Zeilen und Vorlagen mit Platzhalter.
 // Die Vorlagen füllt der Kurs: Zahl der Züge (Übung), Stufe und Titel (Vertiefung), Name (Musterfrage), Startfeld (Tipp in der Musterübung).
-const STUMM=new Set('tipp tiefer ja nein geht gehtZeile ja1 nein1 beenden fehlt besser zugTipp ueben uebZeile neu hoechstens remisZuege'.split(' '));
+const STUMM=new Set('tipp tiefer ja nein geht gehtZeile ja1 nein1 beenden fehlt besser kennst zumKurs zugTipp ueben uebZeile neu hoechstens remisZuege'.split(' '));
 for(const[k,t]of Object.entries(KURS))if(!STUMM.has(k))kurs('kurs-fest',t);
 for(const f of fs.readdirSync(new URL('../kurse/',import.meta.url)).filter(f=>/^[enm]-[a-z0-9-]+\.json$/.test(f)).sort()){const C=json('kurse/'+f),p='kurs-'+C.id;
  for(const u of C.ueben||[]){const mx=u.zuege??(u.ziel=='remis'?12:null);if(mx!=null&&u.ziel!='halten')kurs(p,(u.ziel=='remis'?KURS.remisZuege:KURS.hoechstens).replace('{n}',mx))}
