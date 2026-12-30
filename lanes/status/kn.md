@@ -1,3 +1,48 @@
+# Runde 2026-12-30T13:09+01:00 · x3 (codex): KN.6 Rang 29 vollständig
+
+Genau eine Scheibe abgeschlossen: n-ferne-opposition (Rang 29).
+Nur Kd4 hält den Gewinn am Anfang; Lehrweg Kd4 Kd7 Ke5 Ke7 Kxf5.
+29 Halbzüge bis f8=Q, acht weitere bis Qa8# gegen zäheste Gegenwehr.
+Drei belegte Fehlzüge mit Remisurteil: f7+, f7 sowie Kd2 am Anfang.
+258 Stellungsbelege samt Alternativen und Übungsbaum liegen unter
+/tmp/schachcoach-kurse/tb/serie/n-ferne-opposition.6a595f59.json.
+Zwei vollständige Offline-Läufe bytegleich, 0 Netzabfragen. Rohcache:
+/home/benjamin_graf/.local/share/schachcoach/kurse/tb/roh.
+Plan-Datei jetzt 201041 Bytes; die überschrittene 200-KB-Zielmarke ist
+unter wiring gemeldet. Volltabellen bleiben extern. KN.6 bleibt als
+Gesamtpunkt offen; TASKS.md und Shared Files unverändert.
+
+## Prüfung
+
+- node --test tests/kurs-plan-n*.mjs: beide Testdateien grün.
+- Direkter Tablebase-Test: 86 bestanden, 0 Fehler, 3 bestehende Skips;
+  neue Formprüfung, motivbezogene Regression und Abgleich mit externer
+  Ablage bestanden.
+- Direkter Plan-Test: 13 bestanden, 0 Fehler.
+- node tools/check.mjs: grün, 144 Lektionen, 3 vorhandene Hinweise.
+- node --test tests/*.test.mjs: 191 Testdateien, 175 grün, 16 rot.
+  Dieselben fremden Testdateien wie im vorigen Lauf: be-messung;
+  kurs-film-bild/kern/meta/reihe sowie kurs-film; kurs-seite-browser;
+  kurse-london/nachtrag/pilot-muster/serie-e-italienisch/serie-m/ton-adresse;
+  profil; syntax; varianten. Keine KN-Fehler. Gemäß Übergabe keine
+  weitere Untersuchung fremder Fehler; bisher dokumentierte Sandbox-
+  Sperren bzw. fremde Browserprobe. Runner fährt volles Gate außerhalb
+  der Sandbox vor Merge. Bereitmeldung nach Regel für fremde Befunde.
+- git diff --check: grün.
+- Logs: /tmp/kn-29-own.log, /tmp/kn-29-own-direct.log,
+  /tmp/kn-29-plan-direct.log, /tmp/kn-29-gate-tests.log,
+  /tmp/kn-29-gate-check.log.
+
+## Nächster Schritt
+
+KN.6 Rang 30 n-philidor-von-hinten offline vollständig erzeugen, danach
+Rang 31 n-turm-seitenschach. Rohcache ausdrücklich wie oben angeben.
+KAI bestätigt Belege in kn-tb10. Bei fehlendem Lehrplan-Beleg FEN an
+/tmp/kn-fehlt-2.txt anhängen und sofort nächsten belegten Rang nehmen.
+Paket 5 und Größenentscheidung zu Rang 25 bleiben zurückgestellt.
+
+---
+
 # Runde 2026-12-30 · x3 (codex): Merge-Gate ee710a1ef0 eingeordnet
 
 Die gemeldete Merge-Blockade betrifft ausschließlich die fremde Browserprobe

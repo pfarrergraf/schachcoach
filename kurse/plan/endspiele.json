@@ -5316,7 +5316,110 @@
         "stand": "2026-12-30T02:27:43.370Z",
         "sha256": "9798a3b62ae4a0889bf2f588ab6e2fed41e9181109f2adc663d6b281a867af65"
       }
-    }
+    },
+    "plan": [
+      "Kd4",
+      "Ke5",
+      "Kxf5"
+    ],
+    "folge": [
+      "Kd4",
+      "Kd7",
+      "Ke5",
+      "Ke7",
+      "Kxf5",
+      "Kf7",
+      "Kg5",
+      "Ke6",
+      "f5+",
+      "Ke7",
+      "Kg6",
+      "Kf8",
+      "f6",
+      "Kg8",
+      "Kxh5",
+      "Kf7",
+      "Kg5",
+      "Ke6",
+      "h5",
+      "Kf7",
+      "h6",
+      "Kg8",
+      "Kf5",
+      "Kf7",
+      "h7",
+      "Ke8",
+      "f7+",
+      "Kd7",
+      "f8=Q"
+    ],
+    "ende": "umwandlung",
+    "bisMatt": [
+      "Kc6",
+      "h8=Q",
+      "Kb5",
+      "Ke4",
+      "Ka5",
+      "Qb2",
+      "Ka4",
+      "Qa8#"
+    ],
+    "fehler": [
+      {
+        "fen": "6k1/8/5PK1/7p/7P/8/8/8 w - - 1 8",
+        "m": "f7+",
+        "tb": "draw",
+        "widerlegung": [
+          "Kf8",
+          "Kf5",
+          "Kxf7",
+          "Ke4"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F5k2%2F8%2F7p%2F4K2P%2F8%2F8%2F8%20b%20-%20-%200%201",
+          "stand": "2026-12-30T10:57:52.515Z",
+          "sha256": "54a0be396a59d231921fb5a23aa750f89d5bf2e939db15e69fac2b6bb23e7a5f"
+        }
+      },
+      {
+        "fen": "8/8/4kP2/6K1/7P/8/8/8 w - - 3 10",
+        "m": "f7",
+        "tb": "draw",
+        "widerlegung": [
+          "Kxf7",
+          "h5",
+          "Ke7",
+          "h6"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F4k3%2F7P%2F6K1%2F8%2F8%2F8%2F8%20b%20-%20-%200%201",
+          "stand": "2026-12-30T06:27:27.545Z",
+          "sha256": "f388cadef63e278d3b46b6a95ab5d077a95e94a44d976adea783577b4972998c"
+        }
+      },
+      {
+        "fen": "3k4/8/8/5p1p/5P1P/4K3/8/8 w - - 0 1",
+        "m": "Kd2",
+        "tb": "draw",
+        "widerlegung": [
+          "Kc7",
+          "Kc1",
+          "Kb6",
+          "Kb2"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F1k6%2F5p1p%2F5P1P%2F8%2F1K6%2F8%20b%20-%20-%200%201",
+          "stand": "2026-12-30T10:57:56.174Z",
+          "sha256": "a76a32335bb5338cd4fab33e394ec4e9520317e3cc40c34bf53f333858470c57"
+        }
+      }
+    ]
   },
   {
     "id": "n-philidor-von-hinten",
