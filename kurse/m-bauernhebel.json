@@ -1,0 +1,308 @@
+{
+ "v": 1,
+ "id": "m-bauernhebel",
+ "art": "muster",
+ "rang": 6,
+ "stufe": 1600,
+ "titel": "Der Bauernhebel",
+ "kurz": "Ein Bauer greift einen Bauern an: wann der Tausch dir eine Linie öffnet und wann er dich den Bauern kostet",
+ "seite": "w",
+ "gruppe": "Bauernstruktur",
+ "merksatz": "m-bauernhebel",
+ "quellen": [
+  {
+   "k": "sf",
+   "art": "engine",
+   "text": "Stockfish (Entwicklungsstand Dezember 2026): Rechnungen der Musterliste (Tiefe 26) und Werte in m-bauernhebel.wert.json; Nachprüfung mit Tiefe 22: Caro-Kann vor dem Schlag auf c5 (Bauer nach c3 statt Schlag: Schwarz schließt mit c4, nur noch leicht besser für Weiß), Slawisch vor dem Schlag auf e5 (Springer schlägt auf e5: gut einen Bauern besser statt vier), Slawisch vor dem Bauernzug nach e5 (Springer nach c6: ausgeglichen)"
+  }
+ ],
+ "zeichen": [
+  "Ein Bauer steht schräg vor einem gegnerischen Bauern, oft an einer Kette.",
+  "Ein Tausch der beiden öffnet eine Linie.",
+  "Hinter dieser Linie wartet ein Läufer, Turm oder die Dame."
+ ],
+ "bedingungen": [
+  {
+   "k": "ruecknahme",
+   "text": "Beide Schläge gerechnet: Du weißt, was geschieht, wenn du schlägst und wenn der Gegner schlägt. Der Bauer, der hebelt, braucht genug Deckung.",
+   "f": "d5 h6 b3"
+  },
+  {
+   "k": "oeffnung",
+   "text": "Eine Linie für dich: Nach dem Tausch nutzt ein eigener Läufer, Turm oder die Dame die offene Linie.",
+   "f": "h6 d4 c5"
+  }
+ ],
+ "in": [
+  "e-caro-vorstoss",
+  "e-spanisch",
+  "e-slawisch"
+ ],
+ "geht": [
+  {
+   "fen": "r2qkb1r/p2nnppp/4p3/1pppPb2/3P4/4BN2/PPPNBPPP/R2Q1RK1 w kq - 0 9",
+   "s": "e4 c6 d4 d5 e5 Bf5 Be3 e6 Nd2 Ne7 Ngf3 Nd7 Be2 c5 O-O b5",
+   "aus": "e-caro-vorstoss",
+   "m": "dxc5",
+   "folge": [
+    "a6",
+    "c3"
+   ],
+   "warum": "Der Bauer schlägt auf c5 und öffnet die Diagonale von e3 nach c5. Der Läufer deckt den Bauern, und der schwarze Läufer auf f8 steht hinter dem eigenen Springer."
+  },
+  {
+   "fen": "r1bq1rk1/2ppbppp/p1n2n2/4p3/Pp2P1P1/1B3N2/1PPP1P1P/RNBQR1K1 b - - 0 9",
+   "s": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O a4 b4 g4",
+   "aus": "e-spanisch",
+   "m": "d5",
+   "folge": [
+    "exd5",
+    "Bxg4"
+   ],
+   "warum": "Der Bauer greift den Bauern auf e4 an und räumt dem Läufer auf c8 die Diagonale. Nach dem Tausch schlägt der Läufer auf g4 und fesselt den Springer an die Dame."
+  },
+  {
+   "fen": "rnbqkb1r/pp3ppp/5n2/3pp3/3P4/2N2N2/PP2PPPP/R1BQKB1R w KQkq - 0 6",
+   "s": "d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6 Nf3 e5",
+   "aus": "e-slawisch",
+   "m": "dxe5",
+   "folge": [
+    "Ne4",
+    "Qxd5"
+   ],
+   "warum": "Der Bauer schlägt auf e5, greift den Springer auf f6 an und öffnet die d-Linie. Weicht der Springer aus, fällt der Bauer auf d5."
+  }
+ ],
+ "gehtNicht": [
+  {
+   "fen": "r1bq1rk1/2ppbppp/p1n4n/4p3/Pp2P1P1/1B3N2/1PPP1P1P/RNBQR1K1 b - - 0 9",
+   "s": "e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nh6 O-O Be7 Re1 b5 Bb3 O-O a4 b4 g4",
+   "aus": "e-spanisch",
+   "m": "d5",
+   "folge": [
+    "Bxd5"
+   ],
+   "warum": "Der Springer steht auf h6 statt auf f6 und deckt d5 nicht. Der Läufer auf b3 schlägt den Bauern, der hebeln sollte. Die Dame darf nicht zurückschlagen, sonst nimmt der Bauer auf e4 sie.",
+   "fehlt": "ruecknahme",
+   "besser": "Nxg4"
+  },
+  {
+   "fen": "r2qkb1r/p2nnppp/4p2B/1pppPb2/3P4/5N2/PPPNBPPP/R2Q1RK1 w kq - 0 9",
+   "s": "e4 c6 d4 d5 e5 Bf5 Bh6 e6 Nd2 Ne7 Ngf3 Nd7 Be2 c5 O-O b5",
+   "aus": "e-caro-vorstoss",
+   "m": "dxc5",
+   "folge": [
+    "gxh6"
+   ],
+   "warum": "Der Läufer steht auf h6 statt auf e3. Durch die offene Diagonale nach c5 sieht kein weißer Stein, und der Bauer auf g7 schlägt den Läufer.",
+   "fehlt": "oeffnung",
+   "besser": "Be3"
+  }
+ ],
+ "teile": [
+  {
+   "k": "Der Hebel öffnet die Diagonale",
+   "fen": "r2qkb1r/p2nnppp/4p3/1pppPb2/3P4/4BN2/PPPNBPPP/R2Q1RK1 w kq - 0 9",
+   "z": [
+    "Ein Bauernhebel ist ein Bauer, der einen gegnerischen Bauern angreift. Wer schlägt, öffnet eine Linie. Wichtig ist, wem sie danach nützt.",
+    "Caro-Kann, Vorstoßvariante, neunter Zug. Der schwarze Bauer auf c5 greift deinen Bauern auf d4 an.",
+    {
+     "q": "Dein Bauer auf d4 und der Bauer auf c5 berühren sich. Welcher Zug öffnet eine Linie für dich?",
+     "m": "dxc5",
+     "t": "Dein Bauer schlägt auf c5. Jetzt sieht dein Läufer auf e3 bis c5 und deckt den Bauern.",
+     "h": "Welcher deiner Steine steht hinter dem Bauern auf d4?",
+     "w": {
+      "c3": [
+       "Du stützt den Bauern auf d4, aber Schwarz schiebt den Bauern nach c4. Die Kette ist zu, und dein Läufer auf e3 bleibt hinter d4 eingesperrt.",
+       "c4"
+      ]
+     },
+     "sonst": "Das ist schwächer. Dein Bauer auf d4 kann schlagen und dabei deinem Läufer die Diagonale bis c5 öffnen.",
+     "hk": "E",
+     "karte": true,
+     "a": "d4c5 e3c5",
+     "f": "c5"
+    },
+    [
+     "a6",
+     "Schwarz deckt zuerst den Bauern auf b5.",
+     {
+      "h": "E",
+      "a": "a7a6"
+     }
+    ],
+    [
+     "c3",
+     "Dein Bauer zieht nach c3 und nimmt dem Bauern auf b5 das Feld b4.",
+     {
+      "h": "E",
+      "a": "c2c3",
+      "f": "b4"
+     }
+    ],
+    "Den Bauern auf c5 holt Schwarz nicht zurück: Dein Läufer deckt ihn, und der schwarze Läufer auf f8 steht hinter dem eigenen Springer. Laut Stockfish stehst du klar besser."
+   ]
+  },
+  {
+   "k": "Schwarz hebelt",
+   "fen": "r1bq1rk1/2ppbppp/p1n2n2/4p3/Pp2P1P1/1B3N2/1PPP1P1P/RNBQR1K1 b - - 0 9",
+   "z": [
+    "Hier hebelt der Gegner. Spanisch, neunter Zug: Dein Bauer ist eben nach g4 gezogen, Schwarz ist am Zug.",
+    [
+     "",
+     "Der schwarze Läufer auf c8 steht hinter dem eigenen Bauern auf d7. Am Ende seiner Diagonale steht dein Bauer auf g4, ohne Schutz.",
+     {
+      "a": "c8g4",
+      "f": "d7"
+     }
+    ],
+    [
+     "d5",
+     "Der Bauer zieht nach d5 und greift deinen Bauern auf e4 an. Zugleich räumt er dem Läufer den Weg.",
+     {
+      "h": "E",
+      "a": "d7d5"
+     }
+    ],
+    [
+     "exd5",
+     "Dein Bauer schlägt.",
+     {
+      "h": "E",
+      "a": "e4d5"
+     }
+    ],
+    [
+     "Bxg4",
+     "Der Läufer schlägt den Bauern auf g4 und fesselt deinen Springer an die Dame.",
+     {
+      "h": "E",
+      "a": "c8g4",
+      "f": "f3 d1"
+     }
+    ],
+    "Laut Stockfish steht Schwarz jetzt klar besser. Der Fehler war schon dein Bauernzug nach g4. Der Hebel bestraft ihn am härtesten: Er öffnet die Mitte und die Diagonale nach g4."
+   ]
+  },
+  {
+   "k": "Ein Springer Unterschied",
+   "fen": "r1bq1rk1/2ppbppp/p1n4n/4p3/Pp2P1P1/1B3N2/1PPP1P1P/RNBQR1K1 b - - 0 9",
+   "z": [
+    "Nur ein Stein ist anders: Der schwarze Springer steht auf h6 statt auf f6. Geht der Hebel nach d5 auch hier?",
+    [
+     "d5??",
+     "Der Bauer zieht wie eben nach d5.",
+     {
+      "h": "E",
+      "a": "d7d5"
+     }
+    ],
+    [
+     "Bxd5",
+     "Doch dein Läufer schlägt den Bauern auf d5. Der Springer auf h6 deckt ihn nicht, nur die Dame. Schlägt sie zurück, nimmt dein Bauer auf e4 sie.",
+     {
+      "h": "E",
+      "a": "b3d5r",
+      "f": "d5 h6"
+     }
+    ],
+    "Vorher stand Schwarz laut Stockfish etwa drei Bauern besser, jetzt ist es ausgeglichen. Besser schlägt der Springer von h6 den Bauern auf g4."
+   ]
+  },
+  {
+   "k": "Zu früh gehebelt",
+   "fen": "rnbqkb1r/pp3ppp/5n2/3pp3/3P4/2N2N2/PP2PPPP/R1BQKB1R w KQkq - 0 6",
+   "z": [
+    "Slawisch, sechster Zug. Schwarz hat eben den Bauern nach e5 gezogen und greift deinen Bauern auf d4 an.",
+    {
+     "q": "Schwarz bietet den Tausch auf d4 an. Welcher Schlag bringt dir mehr?",
+     "m": "dxe5",
+     "t": "Dein Bauer schlägt auf e5 und greift den Springer auf f6 an. Weicht der Springer aus, deckt nur noch die Dame den Bauern auf d5, und du greifst ihn zweimal an.",
+     "h": "Welchen schwarzen Stein kann dein Bauer angreifen?",
+     "w": {
+      "Nxe5": [
+       "Dein Springer nimmt den Bauern, aber die d-Linie bleibt zu. Schwarz stellt den Springer nach c6 und greift ihn an, und der Bauer auf d5 bleibt gedeckt.",
+       "Nc6"
+      ]
+     },
+     "sonst": "Damit lässt du Schwarz die Wahl, wann auf d4 getauscht wird. Schlag selbst, und zwar so, dass dein Schlag etwas angreift.",
+     "hk": "E",
+     "karte": true,
+     "a": "d4e5",
+     "f": "f6 d5"
+    },
+    [
+     "Ne4",
+     "Der Springer weicht nach e4 aus und greift deinen Springer auf c3 an.",
+     {
+      "h": "E",
+      "a": "f6e4"
+     }
+    ],
+    [
+     "Qxd5",
+     "Deine Dame schlägt den Bauern auf d5 und greift dabei den Springer auf e4 an.",
+     {
+      "h": "E",
+      "a": "d1d5",
+      "f": "e4"
+     }
+    ],
+    "Du hast zwei Bauern mehr, laut Stockfish stehst du klar besser. Schwarz hat beim Hebel nur an den Schlag auf d4 gedacht, nicht an deinen Schlag auf e5."
+   ]
+  },
+  {
+   "k": "Was Schwarz vorher tut",
+   "art": "abweichung",
+   "fen": "rnbqkb1r/pp2pppp/5n2/3p4/3P4/2N2N2/PP2PPPP/R1BQKB1R b KQkq - 3 5",
+   "z": [
+    [
+     "Nc6",
+     "Schwarz entwickelt erst den Springer nach c6. Er deckt das Feld e5 mit, und ein Hebel dort hätte später einen Helfer. Laut Stockfish ist die Stellung ausgeglichen.",
+     {
+      "h": "E",
+      "a": "b8c6",
+      "f": "e5"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Die Prüfliste",
+   "fen": "r2qkb1r/p2nnppp/4p3/1pppPb2/3P4/4BN2/PPPNBPPP/R2Q1RK1 w kq - 0 9",
+   "z": [
+    "Bevor du einen Hebel spielst oder annimmst, gehst du drei Fragen durch.",
+    [
+     "",
+     "Erstens der Kontakt: Welche Bauern greifen sich an? Hier stehen dein Bauer auf d4 und der Bauer auf c5 schräg voreinander.",
+     {
+      "a": "d4c5",
+      "f": "d4 c5"
+     }
+    ],
+    [
+     "",
+     "Zweitens beide Schläge: Was geschieht, wenn du schlägst, und was, wenn der Gegner schlägt? Schlägt hier Schwarz auf d4, nimmt dein Läufer zurück.",
+     {
+      "a": "c5d4 e3d4"
+     }
+    ],
+    [
+     "",
+     "Drittens die offene Linie: Welcher Stein nutzt sie danach? Nach dem Schlag auf c5 sieht dein Läufer auf e3 bis c5.",
+     {
+      "a": "e3c5",
+      "f": "c5"
+     }
+    ],
+    "Geht eine der drei Fragen gegen dich aus, lass die Bauern stehen. Bei jedem Hebel des Gegners gilt dasselbe: Wem nützt die Linie, die er öffnet?"
+   ]
+  }
+ ],
+ "ueben": [],
+ "kurzfassung": [
+  2,
+  3,
+  6
+ ]
+}

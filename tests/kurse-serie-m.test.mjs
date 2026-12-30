@@ -4,7 +4,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const LISTE=['m-gabel','m-grundreihe','m-zugzwang','m-f7-f2','m-ueberlastung','m-abzug'];
+const LISTE=['m-gabel','m-grundreihe','m-zugzwang','m-f7-f2','m-ueberlastung','m-abzug','m-bauernhebel'];
 const IDS=LISTE.filter(id=>fs.existsSync(new URL(`../kurse/${id}.json`,import.meta.url)));
 const buch=lies('book.json'),sprueche=lies('kurse/merksprueche.json'),plan=lies('kurse/plan/muster.json').muster,linien=lies('linien.json'),eroeff=lies('kurse/plan/eroeffnungen.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
@@ -193,3 +193,32 @@ test('m-abzug: Paare Bauer e4/e3 und Läufer e3/g5, Linie frei nach dem Abzug, a
  // Bilanzen: e3 vorher leicht besser, nach dem Damenschlag eine Figur zurück; g5 vorher Gewinn, nach dem Damenschlag schlechter
  assert.ok(Ku.wertVon(w,te.fen)>0&&Ku.wertVon(w,te.fen)<150&&Ku.wertVon(w,nach(te.fen,['Ng5','Qxg5']).fen())<-400);
  assert.ok(Ku.wertVon(w,li.fen)>600&&Ku.wertVon(w,nach(li.fen,['Nxf5','Qxg5']).fen())<-100)});
+
+test('m-bauernhebel: Paare Läufer e3/h6 und Springer f6/h6, Diagonale nach c5 erst nach dem Schlag offen, d5 gedeckt, Spanisch gegen dich, zu früher Hebel in Slawisch, Verteidiger entwickelt den Springer',{skip:!K['m-bauernhebel']},()=>{
+ const k=K['m-bauernhebel'],w=W['m-bauernhebel'],N=x=>k.gehtNicht.find(S=>S.fehlt==x),G=m=>k.geht.find(S=>S.m==m);
+ const nach=(f,L)=>{const c=new Chess(f);for(const m of L)c.move(m);return c},kann=(f,von,nach)=>new Chess(f.replace(/ [wb] /,' '+brett(f)[von][0]+' ')).moves({verbose:true}).some(m=>m.from==von&&m.to==nach);
+ const mitW=(f,q)=>{const c=new Chess(f.replace(/ [wb] /,' w '));c.remove(q);c.put({type:'n',color:'w'},q);return c.fen()};
+ // oeffnung: nur der Läufer steht anders; von e3 sieht er nach dem Schlag bis c5, vorher verdeckt d4; von h6 nicht, dort schlägt g7
+ const ca=G('dxc5'),oe=N('oeffnung');assert.deepEqual(unterschied(ca.fen,oe.fen),['e3','h6']);
+ assert.ok(!kann(ca.fen,'e3','c5'),'vorher verdeckt d4 die Diagonale');
+ const c5=nach(ca.fen,['dxc5']);assert.ok(kann(c5.fen().replace(' b ',' w '),'e3','d4'));assert.ok(c5.moves().includes('Nxc5'));
+ const x=nach(ca.fen,['dxc5','Nxc5']);assert.ok(x.moves().includes('Bxc5'),'Läufer schlägt zurück');assert.ok(!kann(c5.fen(),'f8','c5'),'Läufer f8 steht hinter dem Springer');
+ assert.ok(nach(oe.fen,['dxc5']).moves().includes('gxh6'));const y=nach(oe.fen,['dxc5','Nxc5']);assert.ok(!y.moves().some(m=>m.endsWith('xc5')),'auf h6 deckt niemand c5');
+ // ruecknahme: nur der Springer steht anders; von f6 deckt er d5, von h6 nicht
+ const sp=k.geht.find(S=>S.aus=='e-spanisch'),ru=N('ruecknahme');assert.deepEqual(unterschied(sp.fen,ru.fen),['f6','h6']);
+ assert.ok(kann(mitW(sp.fen,'d5').replace(' w ',' b '),'f6','d5'));assert.ok(!kann(mitW(ru.fen,'d5').replace(' w ',' b '),'h6','d5'));
+ assert.ok(nach(sp.fen,['d5','exd5']).moves().includes('Bxg4'));assert.ok(nach(ru.fen,['d5']).moves().includes('Bxd5'));
+ // die Dame deckt d5 in beiden Stellungen, doch nach dem Läuferschlag nähme der Bauer e4 sie
+ for(const f of[sp.fen,ru.fen])assert.ok(kann(mitW(nach(f,['d5']).fen(),'d5').replace(' w ',' b '),'d8','d5'));assert.ok(nach(ru.fen,['d5','Bxd5','Qxd5']).moves().includes('exd5'));
+ assert.ok(!kann(sp.fen,'c8','g4'),'vor dem Hebel verdeckt d7 die Diagonale');const pin=nach(sp.fen,['d5','exd5','Bxg4']);assert.ok(kann(pin.fen().replace(' w ',' b '),'g4','f3'));
+ // Slawisch: nach dem Schlag auf e5 greift der Bauer f6 an; nach Ne4 Qxd5 hängt der Springer, vorher deckten Springer und Dame d5
+ const sl=G('dxe5');assert.ok(kann(nach(sl.fen,['dxe5']).fen().replace(' b ',' w '),'e5','f6'));
+ const q=nach(sl.fen,['dxe5','Ne4','Qxd5']);assert.ok(kann(q.fen().replace(' b ',' w '),'d5','e4'));assert.ok(!kann(q.fen(),'d8','e4')&&!q.moves({verbose:true}).some(m=>m.to=='e4'&&m.from!='e4'));
+ const F=Ku.bilder(k).filter(b=>b.frage).map(b=>b.frage);assert.equal(F[0].w.c3[1],'c4');assert.equal(F[1].w.Nxe5[1],'Nc6');
+ assert.ok(Ku.wertVon(w,nach(ca.fen,['c3']).fen())<200&&Ku.wertVon(w,nach(sl.fen,['Nxe5']).fen())<200,'Fehlzüge kosten über zwei Bauern');
+ // Verteidiger: eine Stelle vor e5 entwickelt Schwarz den Springer nach c6, etwa ausgeglichen
+ const V=k.teile.find(T=>T.art=='abweichung'),s=new Chess();for(const m of sl.s.split(' ').slice(0,-1))s.move(m);assert.equal(s.fen(),V.fen);
+ assert.equal(V.z[0][0],'Nc6');assert.ok(Math.abs(Ku.wertVon(w,nach(V.fen,['Nc6']).fen()))<100);
+ // Bilanzen: Spanisch mit h6 vorher Schwarz über drei Bauern besser, nach dem Läuferschlag ausgeglichen; Hauptstellungen klar besser
+ assert.ok(Ku.wertVon(w,ru.fen)<-300&&Math.abs(Ku.wertVon(w,nach(ru.fen,['d5','Bxd5']).fen()))<100);
+ assert.ok(Ku.wertVon(w,nach(ca.fen,['dxc5','a6','c3']).fen())>300&&Ku.wertVon(w,pin.fen())<-300&&Ku.wertVon(w,q.fen())>300)});
