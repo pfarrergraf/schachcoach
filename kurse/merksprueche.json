@@ -45,5 +45,7 @@
  "n-vierte-reihe-opposition": {"text": "Stell dich seinem König entgegen, bleib seinem Bauern nah.", "fuer": "n-vierte-reihe-opposition"},
  "n-ferne-opposition": {"text": "Nimm die Opposition schon auf Abstand: Dann muss sein König weichen.", "fuer": "n-ferne-opposition"},
  "n-dame-spiess": {"text": "Der Bauer wartet: Diagonalschach, dann fällt die Dame hinter seinem König.", "fuer": "n-dame-spiess"},
- "n-kurze-seite": {"text": "Dein König zur kurzen Seite, von der langen Seite Turmschachs mit Abstand.", "fuer": "n-kurze-seite"}
+ "n-kurze-seite": {"text": "Dein König zur kurzen Seite, von der langen Seite Turmschachs mit Abstand.", "fuer": "n-kurze-seite"},
+ "m-doppelschach": {"text": "Beim Doppelschach muss sein König ziehen: Zähl zuerst seine freien Felder.", "fuer": "m-doppelschach"},
+ "n-dame-schlaegt-turm": {"text": "Schlag den Turm zuerst mit Schach, dann hol deinen König zum Matt.", "fuer": "n-dame-schlaegt-turm"}
 }
