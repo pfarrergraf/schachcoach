@@ -3,7 +3,7 @@
   "ready": null,
   "done": false,
   "waits_on": [
-    "KAI: Tablebase-Liste /tmp/kn-fehlt.txt; 13 von 16 FENs weiterhin ohne Rohbeleg, insbesondere Rang 60/31/49."
+    "KAI: Tablebase-Liste /tmp/kn-fehlt.txt; Prüfung 30.12. 19:00: weiterhin 13 von 16 FENs ohne Rohbeleg (roh/ zuletzt 17:28 geändert), insbesondere Rang 60/31/49."
   ],
   "wiring": [
     "Integrator/ke: Gate 19fef3c385 repariert, indem die noch nicht gemeinsam landbare Turmtausch-Umstellung aus den fünf KN-Dateien auf main zurückgestellt wurde. Vollständige neue Umsetzung einschließlich Regressionstests liegt verlustfrei in handoff/lanes/kn-abtausch.patch; git apply --check ist grün. Patch erst gemeinsam mit dem Umbau von kurse/n-turm-abtausch-freibauer.json, .wert.json und tests/kurse-serie-b.test.mjs durch ke übernehmen. Neue Ablage serie/n-turm-abtausch-freibauer.5fb49e1b.json bleibt erhalten; aktueller Plan verwendet wieder die zur alten Kursfassung gehörende Ablage. Das bewahrt die neue fachlich geprüfte Stellung, ohne fremde Dateien zu ändern oder Tests abzuschwächen.",
@@ -58,8 +58,8 @@
   "questions": [],
   "next": "KN.6: Erst nach neuen Rohbelegen fortsetzen. Vorrang Rang 60 n-randbauer-abschneiden: 8/P1k5/8/K7/8/8/8/8 b - - 0 1 und 8/P1k5/8/1K6/8/8/8/8 b - - 0 1; Hauptplan a6/a7/a8=Q, Fehlervorlauf a6 Ke7 a7 Kd6 Ka6 Kc7 mit Ka5 oder Kb5. Danach Rang 31 mit Ra6+ und Rang 49 mit Rd6+, dann 25/33/34/39. Offline-Existenzprüfung dieser Runde: 13/16 FENs in /tmp/kn-fehlt.txt fehlen in beiden Rohablagen; die drei vorhandenen Belege (33/34/39, Stand 14:30) waren bereits in der vorigen Prüfung enthalten und reichen dort nicht aus. Keine erneuten Serienläufe ohne Cacheänderung. Rang 37 nicht mit Turmeinsteller Rb2 oder reinem Turmmatt abschließen. KN.1-Paket 5 bleibt zurückgestellt. Turmtausch-Eintrag nicht ändern; Patch nur gemeinsam mit KE übernehmen.",
   "round": {
-    "turns": 1,
-    "minutes": 4,
-    "account": "x1 (codex)"
+    "turns": 8,
+    "minutes": 3,
+    "account": "c3 (claude)"
   }
 }
