@@ -19,12 +19,12 @@
  "zeichen": [
   "Eine Linie ist offen und führt deinen Turm bis auf die siebte Reihe des Gegners.",
   "Dort stehen noch Bauern oder Figuren des Gegners, die er nur schwer decken kann.",
-  "Der gegnerische König steht auf der Grundreihe und wird vom Turm abgeschnitten."
+  "Oft steht der gegnerische König auf der Grundreihe und wird vom Turm abgeschnitten."
  ],
  "bedingungen": [
   {
    "k": "einbruch",
-   "text": "Das Feld, auf dem der Turm eindringt, ist sicher: Kein Stein schlägt ihn dort, oder ein zweiter Turm deckt ihn von hinten. Steht der zweite Turm nicht auf derselben Linie, schlägt der König.",
+   "text": "Das Feld, auf dem der Turm eindringt, ist sicher: Kein Stein schlägt ihn dort. Steht der König daneben, braucht der Turm Deckung, im Beispiel durch den zweiten Turm von hinten.",
    "f": "d3 d7 e7"
   },
   {
@@ -140,7 +140,7 @@
    "fen": "r6k/pp2pp1p/3p2p1/7n/P3P3/2P2P1R/2P5/1R2K3 w - - 2 27",
    "z": [
     "Ein Turm auf der siebten Reihe greift die Bauern des Gegners von der Seite an. Dort stehen sie noch auf ihren Ausgangsfeldern, und kein anderer Bauer kann sie decken.",
-    "Caro-Kann, siebenundzwanzigster Zug. Die Damen sind getauscht. Dein Turm steht auf b1, und die b-Linie ist bis b7 offen.",
+    "Diese Partie begann als Caro-Kann, doch Schwarz zog den c-Bauern gleich weiter nach c5. Im siebenundzwanzigsten Zug sind die Damen getauscht. Dein Turm steht auf b1, und die b-Linie ist bis b7 offen.",
     {
      "q": "Die b-Linie führt bis zur siebten Reihe. Wie nutzt du deinen Turm auf b1?",
      "m": "Rxb7",
@@ -181,10 +181,10 @@
    "k": "Zwei Bauern im Visier",
    "fen": "8/1p3ppk/2p4r/5P2/r7/6R1/1PP2PP1/3R1K2 w - - 0 32",
    "z": [
-    "Spanisch, zweiunddreißigster Zug. Die d-Linie ist offen, und auf der siebten Reihe stehen die schwarzen Bauern b7 und f7.",
+    "Spanisch, zweiunddreißigster Zug. Die d-Linie ist offen bis d7.",
     [
      "Rd7",
-     "Dein Turm zieht nach d7 und greift beide Bauern zugleich an.",
+     "Dein Turm zieht nach d7 und greift die Bauern b7 und f7 zugleich an.",
      {
       "h": "E",
       "a": "d1d7",
@@ -214,7 +214,7 @@
    "k": "Hinter dem Läufer die Dame",
    "fen": "6k1/q2b1p1p/6p1/r4pP1/3P2n1/5B2/1Q5P/2R1R2K w - - 6 43",
    "z": [
-    "Der Turm greift auf der siebten Reihe nicht nur Bauern an. Caro-Kann, dreiundvierzigster Zug. Der schwarze Springer ist eben von e3 nach g4 gesprungen, und die e-Linie ist frei.",
+    "Auf der siebten Reihe greift der Turm auch Figuren an. Caro-Kann, dreiundvierzigster Zug. Der schwarze Springer ist eben von e3 nach g4 gesprungen, und die e-Linie ist frei.",
     {
      "q": "Auf der siebten Reihe stehen der schwarze Läufer und dahinter die Dame. Wohin mit deinem Turm?",
      "m": "Re7",
@@ -264,7 +264,7 @@
       "a": "d7a7"
      }
     ],
-    "Die Damen sind vom Brett, und du hast einen Läufer mehr. Laut Stockfish stehst du jetzt gut sechs Bauern besser."
+    "Die Damen sind vom Brett, und der Läufer d7 ist gefallen. Laut Stockfish stehst du jetzt gut sechs Bauern besser."
    ]
   },
   {
