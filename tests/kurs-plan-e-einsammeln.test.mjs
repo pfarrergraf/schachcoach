@@ -10,6 +10,8 @@ import {read, texte, plan, kurs, replay, analyse, pruefeKurs} from './kurs-plan-
 const alle = {...texte, muster: read('kurse/plan/muster.json'), stufen: read('kurse/stufen.json')};
 const regeln = JSON.parse(alle.muster).zaehlung.filter(r => r.san);
 const stufen = JSON.parse(alle.stufen);
+// Plan vor jedem Einsammeln: ohne serieQuelle liest vorhandeneSerie() nichts, die Pakete auf main stören den Test nicht.
+const planOhneSerie = (p => JSON.stringify({...p, kurse: p.kurse.map(({serieQuelle, ...k}) => k)}))(JSON.parse(texte.plan));
 
 function pruefeEingesammelt(k) {
   if (k.hauptfilm) return;
@@ -37,7 +39,7 @@ test('KE-Einsammeln: Stub-Ergebnisse einmalig übernehmen, London nur Fallen erg
     const engine = {name: 'stub', sha256: '0'.repeat(64)};
     await rechneSerie(dir, {analyse, engine, texte, nur: ['e-london', 'e-slawisch'], log: () => {}});
     const erg = ['e-london', 'e-slawisch'].map(id => JSON.parse(readFileSync(join(dir, `${id}.json`), 'utf8')));
-    const r = einsammeln(texte.plan, erg, alle);
+    const r = einsammeln(planOhneSerie, erg, alle);
     assert.deepEqual(r.uebernommen, ['e-london', 'e-slawisch']);
     const neu = erstelle(undefined, undefined, undefined, undefined, undefined, r.serie);
     const text = JSON.stringify(neu, null, 2) + '\n';

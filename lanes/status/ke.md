@@ -1,4 +1,16 @@
-# Spur KE – Serie läuft, Einsammeln gebaut (ke-serie1)
+# Spur KE – ke-q1 fertig (Meisterpartien), Paket 1 fertig gerechnet
+
+## Ergebnis (30.12. 02:03, Runde ke-q1)
+
+Commit 7803ced0 (ready): alle 19 Serienkurse haben `partie` – Masters-Explorer (Kernstellung,
+since=2023, topGames=15, nur Siege der Lernseite), vollständige Zugfolge exakt gleich im lokalen
+Broadcast-Auszug (roh/elite, 36 Monatsdateien, 781 757 Partien gelesen). Wahl: am Brett vor
+online/Armageddon, klassisch vor schnell (Tempo aus der ersten %clk), dann Rang. 7 klassisch,
+11 schnell, Englund Tempo unbekannt; Vierspringer nur online belegt (chess.com, flag online).
+19 Explorer- + 53 PGN-Abfragen, kein 429, keine Wikipedia-Abfrage. Tatsachen als PARTIEN im
+Skript, `meisterPartie()` prüft legal/kanonisch, Kern erreicht, Sieg der Lernseite; Overlay in
+erstelle(), übersteht --einsammeln (Round-Trip-Test grün). Sammelskript:
+~/.local/share/schachcoach/kurse/partien/ke-q1.mjs. Gate: kurs-plan-e* 34/34, check.mjs, --check grün.
 
 ## Ergebnis (30.12. 01:40, Runde Einsammeln)
 
@@ -72,5 +84,6 @@ E-Züge ohne dreifache Wiederholung (Stockfish sieht die Partiegeschichte nicht)
 
 ## Nächster Schritt
 
-Lauf prüfen (30.12. 01:51, Slawisch bei 75 Suchen; 01:48: London, Italienisch, Caro-Kann, Drache fertig und im Trockenlauf grün; Slawisch läuft seit 01:47, ~01:58 fertig);
-sobald e-beschleunigter-drache und e-slawisch fertig sind: --einsammeln, Gate, Commit, ready (Paket 1 plus London-Fallen); stat-EPDs an sf melden.
+Paket 1 einsammeln: London, Italienisch, Caro-Kann, Drache, Slawisch sind fertig (Slawisch 01:55 UTC 00:55);
+die Serie rechnet weiter (Läuferspiel …). Nur diese fünf <id>.json in einen Unterordner kopieren, dort
+--einsammeln, Gate, Commit, ready; stat-EPDs mit stellung-nicht-erfasst an sf.
