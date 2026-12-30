@@ -15,7 +15,7 @@ kein Knopf angeschnitten oder außerhalb, Leiste nicht über dem Brett, Verlauf 
 `git archive 28fccd3d` (ohne Tonordner und Tabu-Dateien), kein zweiter Server. Zufall per Saat fest, die Partien weichen trotzdem leicht ab
 (Gegnerzüge hängen am Takt); eine Runde endet teils vor zwölf Zügen („Noch eine Runde“), gezählt wird dann bis dorthin.
 
-**Zwei Befunde, behoben:**
+**Drei Befunde, behoben:**
 1. Ist der Lernende dran und läuft noch der Rest einer Erklärung, verdeckte „Weiterspielen“ den Knopf „Tipp“ zur Hälfte (412 und 390 px;
    vor DL.4 genauso). Jetzt: `zgMeld` zeigt „Weiterspielen“ nicht, solange `B.can` (außer angehalten: „Weiter“); `B.onwarte` meldet die Leiste
    neu. Ein Tipp auf die eigene Figur beendet die Erklärung (DL.2). Test in `tests/dl-leiste.test.mjs`; `tests/zeigen-kurz.test.mjs` (fremd)
@@ -23,6 +23,12 @@ kein Knopf angeschnitten oder außerhalb, Leiste nicht über dem Brett, Verlauf 
 2. Am Ende der Runde („Fertig“ als volle Reihe oben, „Noch eine Runde“ unten rechts) rutschten Ton, Tempo, Fragen, Mehr 6 px tiefer und der
    Hauptknopf berührte die Reihe darüber: die untere Zeile war nur 48 px hoch. Jetzt `#zgl>button:not([data-zg=s]){margin-block:6px}`
    (Zeile immer 60 px, in der einzeiligen Leiste ändert sich nichts).
+3. Ebenfalls am Rundenende lag „Noch eine Runde“ bei 390 px über „Mehr“ (rechter und linker Daumen; die Probe prüft jetzt jedes Knopfpaar auf
+   Überlappung): `max-width` des Hauptknopfs unter der vollen Reihe stammte aus der Zeit mit drei kleinen Knöpfen (`100% - 180px`), jetzt
+   `100% - 232px`; bei 390 px bricht er zweizeilig um. Nachher am Rundenende 390/412, rechts/links: nichts übereinander.
+
+Dazu Tastatur: da „Weiterspielen“ fehlt, solange der Lernende dran ist, beendet jetzt auch Enter/Leertaste auf der eigenen Figur die
+Erklärung wie ein Tipp (`keydown` neben dem `pointerdown` in `app.js`, Test in `tests/dl-leiste.test.mjs`).
 
 **Tipper für eine Runde** (stumm; „Bedienung“ = alles außer Zügen und „Zurücknehmen“; Züge je 2 Tipper, mit Wiederholungen nach Zurücknehmen):
 
@@ -35,10 +41,11 @@ kein Knopf angeschnitten oder außerhalb, Leiste nicht über dem Brett, Verlauf 
 | nachher mit Ton | 412 hell/dunkel, 390 hell/dunkel | 12/12/10*/11* | 34/31/33/38 | – | 3/2/4/5 | je 1 (Ton an) |
 | vorher, eilig | 412×790 / 390×700 | 12/12 | 47/43 | 28/26 | 2/1 | 17/16 |
 | nachher, eilig | 412×790 / 390×700 | 12/8* | 35/33 | 24/20 | 0/2 | 11/11 |
+| nachher, eilig (zweiter Lauf) | 390 hell / 390 dunkel / 390 links | 12/12/12 | 47/53/48 | 30/32/30 | 3/4/3 | 14/17/15 |
 
 (* Runde vorher zu Ende.) Ergebnis: Wer die Partie laufen lässt, tippt nachher außer seinen Zügen nichts mehr (vorher 2–4 × „Weiter“ je
-zwölf Züge); wer eilt, tippt etwa ein Drittel weniger, weil nach dem Zug die Fragen nicht mehr in der Zeile warten. Die Zahl der Rücknahmen hängt
-an der Partie, nicht an der Bedienung.
+zwölf Züge). Wer eilt, tippt je Zugversuch etwa ein Fünftel weniger auf die Leiste (vorher 1,2 je Zug, nachher 0,9–1,1), die Summe hängt
+an der Zahl der Rücknahmen (jede bringt einen Zug und ein Überspringen mehr). Die Rücknahmen hängen an der Partie, nicht an der Bedienung.
 
 **Bilder** (`/tmp/dl5`, angesehen: 412 hell bei Zug 3 vorher mit halbem Tipp, 390 dunkel Zug 7 am Zug, 412 dunkel mit Ton beim Reden,
 Rundenende 412 vor und nach der Korrektur): nichts verdeckt, Verlauf drei bis vier Zeilen, Häkchen und Fragenblatt aus DL.4 unverändert.

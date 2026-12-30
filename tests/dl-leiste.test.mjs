@@ -82,4 +82,16 @@ test('DL.5: ist der Lernende dran (B.can), steht kein „Weiterspielen“ (verde
 
 test('DL.5: die Zeile der kleinen Knöpfe ist immer 60 px hoch (48 + 2×6), auch wenn die Wahl in der vollen Reihe oben steht',()=>{
  assert.match(css,/body:not\(\.kind\) #zgl>button:not\(\[data-zg=s\]\)\{margin-block:6px\}/);
- assert.match(css,/#zgl>\[data-zg=s\],body:not\(\.kind\) #zgl #acts button\.hk\{min-height:60px;height:60px/,'Hauptknopf 60 px')});
+ assert.match(css,/#zgl>\[data-zg=s\],body:not\(\.kind\) #zgl #acts button\.hk\{min-height:60px;height:60px/,'Hauptknopf 60 px');
+ assert.match(css,/#zgl #acts\[data-voll\] button\.hk\{position:absolute;[^}]*max-width:calc\(100% - 232px\)/,'Hauptknopf unter der vollen Reihe lässt Ton, Tempo, Fragen, Mehr frei (390 px: „Noch eine Runde“ lag über Mehr)')});
+
+test('DL.5: Enter/Leertaste auf der eigenen Figur beendet die Erklärung wie ein Tipp (Tastatur hat dann kein „Weiterspielen“ mehr)',()=>{
+ const z=app.match(/B\.el\.addEventListener\('keydown',(v=>\{[^\n]*\}),true\);/);assert.ok(z,'Handler im Fang-Durchlauf');
+ const zgWeiter=app.match(/function zgWeiter\(\)\{[^\n]*/)[0];
+ const lauf=(st,key)=>{const L=[];const f=new Function('st','L',`let {zgN,zgL,zgP,zgTon,zgPl}=st;const alive=st.alive,B={_can:st.can,side:st.side,cur:st.cur,game:{get:q=>st.brett[q]}},$=()=>({hidden:false});
+   const hush=()=>L.push('hush'),zgWeck=()=>L.push('weck'),zgMeld=()=>{},zgSkip=()=>L.push('skip'),zgPause=()=>{L.push('pause');zgP=false};${zgWeiter};return ${z[1]}`)(st,L);f({key});return L};
+ const brett={e2:{color:'w',type:'p'},e7:{color:'b',type:'p'}},S={zgN:1,zgL:null,zgP:false,zgTon:0,can:'w',side:'w',cur:'e2',brett};
+ assert.deepEqual(lauf(S,'Enter'),['hush','weck'],'dran: Enter auf eigener Figur verstummt');assert.deepEqual(lauf(S,' '),['hush','weck'],'Leertaste ebenso');
+ assert.deepEqual(lauf(S,'ArrowUp'),[],'Pfeile nicht');assert.deepEqual(lauf({...S,cur:'e7'},'Enter'),[],'fremde Figur nicht');
+ assert.deepEqual(lauf({...S,cur:null},'Enter'),[],'ohne Cursor nicht');assert.deepEqual(lauf({...S,zgN:0},'Enter'),[],'ohne Erklärung nichts');
+ assert.deepEqual(lauf({...S,can:null},'Enter'),['skip'],'noch nicht dran: wie Weiterspielen')});

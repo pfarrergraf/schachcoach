@@ -4,12 +4,12 @@
 // erlaubten ruhigen Zug. Prüft bei jedem Schritt: Knöpfe der Leiste (Ton, Tempo, Fragen, Mehr) und der Hauptknopf springen nicht, kein Knopf
 // liegt angeschnitten oder außerhalb, die Leiste deckt Brett und Verlauf nicht zu, der Verlauf zeigt mindestens drei Zeilen.
 // Server vorher: python3 -m http.server 9002 --bind 127.0.0.1 (im Worktree; für den Stand vorher im entpackten alten Stand).
-// Aufruf: node tests/dl-runde-sicht.mjs [Name=nachher] [Maße=412x790,390x700] [Schema=light,dark] [Ton=0,1]   (Bilder nach /tmp/dl5)
+// HAND=l: Daumen links (Blatt „Coach fragen“). Aufruf: node tests/dl-runde-sicht.mjs [Name=nachher] [Maße=412x790,390x700] [Schema=light,dark] [Ton=0,1]   (Bilder nach /tmp/dl5)
 // Name 'vorher' prüft nur Tipper (der alte Stand hat keine Leiste unten, ohne Ton): die Seite kommt dann aus VORHER_DIR (Vorgabe /tmp/dl-vorher,
 // z. B. git archive 28fccd3d -- . ':(exclude)audio' ':(exclude)plan.bin'), über ctx.route statt eines zweiten Servers. Das Brett wird nur für die Probe über die geladene board.js
 // erreichbar gemacht (globalThis.__brett), am Code ändert sich nichts.
 import {mkdirSync,readFileSync,existsSync} from 'node:fs';
-mkdirSync('/tmp/dl5',{recursive:true});const PORT=process.env.PORT||9002,N=+(process.env.ZUEGE||12),EILE=process.env.EILE=='1';
+mkdirSync('/tmp/dl5',{recursive:true});const PORT=process.env.PORT||9002,N=+(process.env.ZUEGE||12),EILE=process.env.EILE=='1',HAND=process.env.HAND||'r';
 const [NAME='nachher',MASSE='412x790,390x700',SCHEMA='light,dark',TON='0,1']=process.argv.slice(2),VORHER=NAME=='vorher';
 const {chromium}=await import(process.env.PW||process.env.HOME+'/.npm/_npx/31e32ef8478fbf80/node_modules/playwright/index.mjs');
 const b=await chromium.launch({executablePath:process.env.CHROME||process.env.HOME+'/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell',
@@ -24,9 +24,10 @@ const blick=p=>p.evaluate(()=>{const B=globalThis.__brett,vis=e=>e&&(e.offsetPar
  const $=s=>document.querySelector(s),acts=$('#acts'),ar=acts&&r(acts),talk=$('#talk'),lp=talk&&talk.querySelector('p'),lh=lp?parseFloat(getComputedStyle(lp).lineHeight)||22:22;
  const kn=[...document.querySelectorAll('#zgl button,#acts button')].map(e=>({e,q:r(e)})).filter(x=>x.q&&x.q.w>0);
  const schnitt=kn.filter(({e,q})=>q.x<-1||q.r>innerWidth+1||q.u>innerHeight+1||q.y<-1||(e.closest('#acts')&&ar&&getComputedStyle(acts).overflowX!='visible'&&(q.x<ar.x-1||q.r>ar.r+1))).map(x=>x.q.t+' '+x.q.x+'–'+x.q.r);
+ const ueber=[];for(let i=0;i<kn.length;i++)for(let j=i+1;j<kn.length;j++){const a=kn[i].q,c=kn[j].q;if(Math.min(a.r,c.r)-Math.max(a.x,c.x)>0&&Math.min(a.u,c.u)-Math.max(a.y,c.y)>0)ueber.push(a.t+' ∩ '+c.t)}
  const hk=r($('#acts button.hk'))||r($('#zgl [data-zg=s]:not([hidden])')),zgl=r($('#zgl')),brett=r($('#board'));
  return{can:!!(B&&B.can&&B.game.turn()==B.can),fen:B?.game.fen(),side:B?.side,talkT:talk?.textContent.length||0,talkH:talk?.clientHeight||0,lh,
-  ton:r($('#zgl [data-zg=ton]')),t:r($('#zgl [data-zg=t]')),f:r($('#zgl [data-zg=f]')),m:r($('#zgl [data-zg=m]')),hk,zgl,brett,schnitt,
+  ton:r($('#zgl [data-zg=ton]')),t:r($('#zgl [data-zg=t]')),f:r($('#zgl [data-zg=f]')),m:r($('#zgl [data-zg=m]')),hk,zgl,brett,schnitt,ueber,
   klein:kn.filter(({e,q})=>q.h<(e.classList.contains('hk')?60:48)||q.w<44).map(x=>x.q.t+' '+x.q.w+'×'+x.q.h),
   acts:kn.filter(x=>x.e.closest('#acts')).map(x=>x.q.t),p:kn.filter(x=>x.e.matches('#acts button.p')).map(x=>x.q.t),innen:innerHeight}},).catch(e=>({err:e.message}));
 // weg = Züge, die der Coach zurücknehmen ließ (sonst zöge die Probe sie wieder). Ohne London-Zug: ein Zug, der nichts einstellt (kein
@@ -46,17 +47,18 @@ async function lauf(W,schema,ton){const ctx=await b.newContext({viewport:W,color
  if(!VORHER)await ctx.route('**/board.js',async r=>{const a=await r.fetch(),t=await a.text();await r.fulfill({response:a,body:t.replace('constructor(el){this.el=el;',"constructor(el){this.el=el;if(el&&el.id=='board')globalThis.__brett=this;")})});
  // gleicher Zufall in jedem Lauf (Gegnerzüge), damit vorher und nachher dieselbe Partie sehen, soweit beide gleich viel Zufall ziehen
  await ctx.addInitScript(()=>{let a=12345;Math.random=()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}});
- const p=await ctx.newPage();p.on('pageerror',e=>{console.log('PAGEERR',e.message);fehler++});const tag=`${NAME}${EILE?'-eilig':''}-${W.width}x${W.height}-${schema}-${ton?'ton':'stumm'}`;
+ const p=await ctx.newPage();p.on('pageerror',e=>{console.log('PAGEERR',e.message);fehler++});const tag=`${NAME}${EILE?'-eilig':''}${HAND=='l'?'-links':''}-${W.width}x${W.height}-${schema}-${ton?'ton':'stumm'}`;
  await p.goto(`http://127.0.0.1:${PORT}/`);await p.waitForTimeout(1500);
  await p.locator('[data-t=lessons]').first().click();await p.waitForTimeout(600);const cop=p.locator('[data-cop]').first();await cop.scrollIntoViewIfNeeded();await cop.click();
  for(let t=0;t<30&&!(await blick(p)).fen;t++)await p.waitForTimeout(300);
  let tipper=0;const log=[];
+ if(HAND=='l'){await p.locator('#zgl [data-zg=f]').click();await p.waitForTimeout(400);await p.locator('dialog.sh[open] [data-hand=l]').click();await p.locator('dialog.sh[open] .x').click();await p.waitForTimeout(300)}
  if(ton){const an=await p.evaluate(()=>document.querySelector('#zgl [data-zg=ton]')?.ariaPressed);if(an!='true'){await p.locator('#zgl [data-zg=ton]').click();tipper++}}
- const fest={ton:new Set,t:new Set,f:new Set,m:new Set},hkS=new Set,schnitt=new Set,klein=new Set,deckt=new Set;let wenigZeilen=0,schritte=0,still=0,lastT=-1,zuege=0,skipT=-1,zt=0,zurueck=0,ende=false;const weg=new Set;
+ const fest={ton:new Set,t:new Set,f:new Set,m:new Set},hkS=new Set,schnitt=new Set,ueber=new Set,klein=new Set,deckt=new Set;let wenigZeilen=0,schritte=0,still=0,lastT=-1,zuege=0,skipT=-1,zt=0,zurueck=0,ende=false;const weg=new Set;
  const t0=Date.now();await p.screenshot({path:`/tmp/dl5/${tag}-start.png`});
  while(zuege<N&&Date.now()-t0<(ton?900:420)*1000){await p.waitForTimeout(300);const v=await blick(p);if(v.err)continue;schritte++;
   if(!VORHER){for(const k of Object.keys(fest))if(v[k]){const x=`${v[k].x},${v[k].y}`;if(fest[k].size&&!fest[k].has(x)&&k=='ton'){console.log(`  ${tag} Sprung nach Zug ${zuege}: ${x}, zgl ${JSON.stringify(v.zgl)}, hk ${JSON.stringify(v.hk)}, acts ${v.acts.join('|')}`);await p.screenshot({path:`/tmp/dl5/${tag}-sprung-${zuege}.png`})}fest[k].add(x)}if(v.hk&&!v.can)hkS.add(`${v.hk.r},${v.hk.u},${v.hk.h}`);
-   v.schnitt.forEach(s=>schnitt.add(s));v.klein.forEach(s=>klein.add(s));
+   v.schnitt.forEach(s=>schnitt.add(s));v.ueber.forEach(s=>ueber.add(s));v.klein.forEach(s=>klein.add(s));
    if(v.zgl&&v.brett&&v.zgl.y<v.brett.u-1)deckt.add(`Leiste über Brett ${v.zgl.y}<${v.brett.u}`);if(v.talkH<3*v.lh-2)wenigZeilen++}
   if(v.talkT!=lastT){lastT=v.talkT;still=0}else still++;
   if(v.acts.includes('Noch eine Runde')){ende=true;break}   // die Runde ist vorher zu Ende (Buch des Gegners erschöpft)
@@ -75,7 +77,7 @@ async function lauf(W,schema,ton){const ctx=await b.newContext({viewport:W,color
  ok(zuege>=N||ende&&zuege>=8,`${tag} ganze Runde gespielt (${zuege} Züge${ende?', Runde zu Ende':''})`);
  if(!VORHER){for(const [k,s] of Object.entries(fest))ok(s.size==1,`${tag} ${k} bleibt an einer Stelle: ${[...s].join(' ')}`);
   console.log(`  ${tag} Hauptknopf (rechts,unten,Höhe): ${[...hkS].join(' · ')}`);
-  ok(!schnitt.size,`${tag} kein Knopf angeschnitten: ${[...schnitt].slice(0,6).join(' · ')}`);ok(!klein.size,`${tag} Knöpfe groß genug: ${[...klein].slice(0,6).join(' · ')}`);
+  ok(!schnitt.size,`${tag} kein Knopf angeschnitten: ${[...schnitt].slice(0,6).join(' · ')}`);ok(!ueber.size,`${tag} keine Knöpfe übereinander: ${[...ueber].slice(0,6).join(' · ')}`);ok(!klein.size,`${tag} Knöpfe groß genug: ${[...klein].slice(0,6).join(' · ')}`);
   ok(!deckt.size,`${tag} Leiste deckt das Brett nicht: ${[...deckt].slice(0,3).join(' · ')}`);ok(!wenigZeilen,`${tag} Verlauf mindestens drei Zeilen (${wenigZeilen} von ${schritte} Schritten darunter)`);
   if(ton)ok(clips>0,`${tag} Clips gespielt (${clips})`)}
  await ctx.close();return{tag,tipper,zuege,zt,zurueck,bed}}

@@ -231,6 +231,8 @@ function zgActs(){const a=$('#acts'),l=[...a.children].filter(x=>!x.hidden),p=l.
 // DL.2: tippt der Lernende während einer Erklärung auf eine eigene Figur, endet sie; ist er dran, wählt derselbe Tipp schon die Figur (board.js).
 // Nicht in einem Abspieler (Zeig mir, Kursfilm: zgPl): dort zieht niemand, Weiterspielen machte den Rest des Films stumm.
 B.el.addEventListener('pointerdown',v=>{if(!(zgN||zgL||zgP||zgTon)||$('#stage').hidden||zgPl&&zgPl.a===alive)return;const q=B.at(v),f=q&&B.game.get(q);if(f&&f.color==(B._can||B.side))zgWeiter()},true);
+// DL.5: dasselbe mit der Tastatur (Enter/Leertaste auf der eigenen Figur): ist der Lernende dran, steht kein „Weiterspielen“ mehr zum Ansteuern
+B.el.addEventListener('keydown',v=>{if(!/^(Enter| )$/.test(v.key)||!(zgN||zgL||zgP||zgTon)||$('#stage').hidden||zgPl&&zgPl.a===alive)return;const f=B.cur&&B.game.get(B.cur);if(f&&f.color==(B._can||B.side))zgWeiter()},true);
 // ZG.5 Folge aus einer Zeile pv ab fen (Verwerten, Endspiel, Chance „Stark!“): jeder Zug mit seinem Grund als Satz (zugSatz), den die
 // Schicht vorführt, Schritt wie in folgeZeig; den ersten erklärt meist schon der Satz davor (erklaert), dann wartet still() nur auf dessen Vorführung.
 async function zeigZeile(fen,pv,n,ich,{erklaert=true}={}){for(let i=0;i<Math.min(n,pv?.length||0);i++){const z=Wl.zug(fen,pv[i]);if(!z)break;const p=[[z.from,z.to]];
