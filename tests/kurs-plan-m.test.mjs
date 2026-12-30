@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-import {erstelle, dokument, zaehle, pruefePilot, spiele, PILOTPAARE, MUSTER3} from '../tools/kurs-muster.mjs';
+import {erstelle, dokument, zaehle, gelegenheiten, pruefePilot, spiele, PILOTPAARE, MUSTER3} from '../tools/kurs-muster.mjs';
 
 const read = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 const plan = JSON.parse(read('kurse/plan/muster.json'));
@@ -113,6 +113,7 @@ test('MU.1: jede Zählung gegen die Quelldaten und beide Artefakte reproduzierba
       }
       assert.equal(z.stellungen, epds);
       assert.ok(Math.abs(z.zugbesuche - n) <= .5);
+      assert.deepEqual({gelegenheiten: z.gelegenheiten, gelegenheitBesuche: z.gelegenheitBesuche}, gelegenheiten(h, z.san));
     }
   }
   assert.equal(read('kurse/plan/muster.json'), JSON.stringify(erstelle(), null, 2) + '\n');
@@ -241,4 +242,24 @@ test('MU.2: London-Beispiel als zusätzlicher Zweig und vollständige belegte Pa
   assert.equal(q.legende, undefined);
   const c = spiele('Bxh7+', q.fen);
   assert.ok(c.isCheck());
+});
+
+test('mu-patt1: Patt und Unterverwandlung mit Endspielkennungen; breitere Zählung legaler Gelegenheiten', () => {
+  const n = new Set(JSON.parse(read('kurse/plan/endspiele.json')).map(x => x.id));
+  for (const id of ['m-patt', 'm-unterverwandlung']) {
+    const x = plan.muster.find(y => y.id === id);
+    assert.ok(x, id);
+    assert.ok(x.endspiele.length >= 3 && x.endspiele.every(e => n.has(e)), id);
+    assert.ok(x.bedingungen.some(b => b.k === 'ausweg'), id + ': wann es nicht geht');
+  }
+  // Legal, aber nicht gespielt, zählt als Gelegenheit; beide Farben.
+  const human = {
+    'rnbq1rk1/ppp1bppp/4pn2/3p4/3P1B2/3BPN2/PPP2PPP/RN1QK2R w KQ -': [50, [['O-O', 1, 0]]],
+    'rnbqk2r/ppp2ppp/3b1n2/3p4/3P4/5N2/PPP1BPPP/RNBQ1RK1 b kq -': [7, [['O-O', 1, 0]]],
+    'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -': [99, [['e4', 1, 0]]],
+  };
+  assert.deepEqual(gelegenheiten(human, '^Bxh[27]\\+$'), {gelegenheiten: 2, gelegenheitBesuche: 57});
+  const gift = plan.zaehlung.find(x => x.id === 'm-griechisches-geschenk');
+  assert.ok(gift.gelegenheiten >= gift.stellungen);
+  assert.equal(plan.muster.find(x => x.id === 'm-griechisches-geschenk').rang, 26);
 });

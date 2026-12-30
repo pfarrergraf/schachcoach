@@ -148,6 +148,21 @@ export const AUSWAHL = [
     ['Jeder Zug gibt eine Deckung oder ein Schlüsselfeld auf', 'Wenige freie Tempozuege'],
     [['vollstaendig', 'Alle legalen Wartezüge geprüft'], ['tempo', 'Zugrecht, Opposition und Bauernreserven berücksichtigt']],
     ['e-caro-kann', 'e-slawisch', 'e-spanisch']),
+  // Endspielmuster (mu-patt1); endspiele: Kennungen aus kurse/plan/endspiele.json.
+  {...m('patt', 'Patt als Rettung', 'Verteidigung', 1600, [.08, .45, .6],
+    ['König ohne legalen Zug, eigene Bauern blockiert', 'Letzte bewegliche Schwerfigur kann sich mit Schach aufdrängen'],
+    [['zugrecht', 'Nach Wegfall der Opferfigur hat die Verteidigung keinen legalen Zug und steht nicht im Schach'],
+      ['annahme', 'Jede Annahme des Opfers ergibt Patt oder Dauerschach; Ablehnung und Ausweichen des Königs geprüft'],
+      ['ausweg', 'Geht nicht, wenn die stärkere Seite ein Feld freigeben oder mit einem Ruhezug das Patt vermeiden kann']],
+    ['e-caro-kann', 'e-slawisch', 'e-london']),
+    endspiele: ['n-patt-damenopfer', 'n-patt-turmopfer', 'n-matt-statt-patt']},
+  {...m('unterverwandlung', 'Unterverwandlung', 'Umwandlung', 1800, [.02, .40, .5],
+    ['Bauer auf der vorletzten Reihe', 'Damenumwandlung setzt patt, verliert gegen Schach oder lässt eine Gabel aus'],
+    [['dame', 'Damenumwandlung konkret geprüft: Patt, Schach des Gegners oder verlorener Gewinn'],
+      ['figur', 'Turm vermeidet das Patt beziehungsweise Springer gibt Schach oder Gabel'],
+      ['ausweg', 'Geht nicht, wenn die Dame dasselbe erreicht oder der Bauer vorher geschlagen wird']],
+    ['e-caro-kann', 'e-spanisch', 'e-london']),
+    endspiele: ['n-turmunterverwandlung', 'n-springerunterverwandlung-schach', 'n-springerunterverwandlung-gabel']},
   m('festung', 'Festung', 'Verteidigung', 2200, [.08, .40, .65],
     ['Materielles Ungleichgewicht ohne Einbruchsfeld', 'Stabile Blockade und Wartezüge'],
     [['durchbruch', 'Alle Bauernhebel und Opferdurchbrüche geprüft'], ['halten', 'Verteidigungsaufstellung gegen Zugzwang haltbar']],
@@ -176,6 +191,16 @@ export function zaehle(human, traps, spuren = SPUREN) {
       zugbesuche: san ? Math.round(zugbesuche) : null,
       fallen: t.length, fallenBesuche: t.reduce((n, x) => n + x.n, 0)};
   });
+}
+
+// Breitere Zählung: EPDs, in denen ein passender Zug legal ist (gespielt oder nicht), und deren Besuche.
+export function gelegenheiten(human, san) {
+  const muster = new RegExp(san);
+  let stellungen = 0, besuche = 0;
+  for (const [epd, [n]] of Object.entries(human)) {
+    if (new Chess(epd + ' 0 1').moves().some(z => muster.test(z))) { stellungen++; besuche += n; }
+  }
+  return {gelegenheiten: stellungen, gelegenheitBesuche: besuche};
 }
 
 // Je Paar genau eine veränderte Figurenstellung; die s-Folgen bleiben legal.
@@ -1104,7 +1129,7 @@ function gespeicherteTablebase3() {
 }
 
 export function erstelle(pilot = gespeicherterPilot(), lieferungen = gespeicherteLieferungen()) {
-  const h = read('human.json'), t = read('traps.json');
+  const h = read('human.json'), t = read('traps.json'), human = JSON.parse(h);
   const muster = structuredClone(AUSWAHL).map(x => ({...x,
     gewicht: x.lerngewinn.haeufig * x.lerngewinn.verlust * x.lerngewinn.uebertragbar,
   })).sort((a, b) => b.gewicht - a.gewicht || a.id.localeCompare(b.id, 'en'))
@@ -1142,7 +1167,7 @@ export function erstelle(pilot = gespeicherterPilot(), lieferungen = gespeichert
     verlust: 'Geschätzte verlorene Gewinnaussicht beim Verkennen der Gelegenheit, 0 bis 1; keine Centipawns.',
     uebertragbar: 'Geschätzter Nutzwert über Eröffnungen und Phasen, 0 bis 1; 1 = sehr breit.',
     gleichstand: 'Kennung aufsteigend',
-  }, zaehlung: zaehle(JSON.parse(h), JSON.parse(t)), muster};
+  }, zaehlung: zaehle(human, JSON.parse(t)).map(z => z.san ? {...z, ...gelegenheiten(human, z.san)} : z), muster};
 }
 
 function pilotDokument(p) {
@@ -1236,6 +1261,15 @@ ${[...x.geht, ...x.gehtNicht].map(s => `| ${s.id} | ${s.fehlt ? 'geht nicht' : '
 `).join('\n')}`;
 }
 
+function griechischDokument(plan) {
+  const z = plan.zaehlung.find(x => x.id === 'm-griechisches-geschenk');
+  const g = plan.muster.find(x => x.id === 'm-griechisches-geschenk');
+  return `Griechisches Geschenk (mu-patt1): Gezählt sind auch alle Stellungen, in denen Bxh7+/Bxh2+ legal ist und das Opfer also zu prüfen wäre,
+nicht nur die gespielten: ${z.gelegenheiten} EPDs mit ${z.gelegenheitBesuche} Besuchen, gespielt in ${z.stellungen}.
+\`human.json\` reicht nur bis in die frühe Eröffnung, in der rochierter König und Läufer auf d3 noch selten zusammentreffen; die breitere Zählung kann den Faktor daher weder stützen noch anheben.
+Die geschätzte Häufigkeit ${g.lerngewinn.haeufig} meint bereits jede Prüfgelegenheit, auch die, in denen das Opfer nicht geht; deshalb bleibt Rang ${g.rang}.`;
+}
+
 export function dokument(plan) {
   const zahl = x => x.toFixed(5);
   return `# Musterkatalog – MU.1 und Pilot MU.2
@@ -1269,10 +1303,13 @@ Fallenbesuche = Summe \`n\` der Treffer, ohne Gewichtung mit der Fehlzughäufigk
 Ein Schlag auf f7 ist weder automatisch ein Opfer noch ein korrektes Motiv.
 Die Bxh7+/Bxh2+-Spur beweist insbesondere kein griechisches Geschenk.
 Ein fehlender Treffer bedeutet keine Abwesenheit des Motivs.
+Legal = EPDs, in denen ein passender Zug legal ist, gespielt oder nicht; Legal-Besuche = Summe \`n\` dieser EPDs.
 
-| Kennung | Regel (SAN oder Label) | EPDs | Zugbesuche ≈ | Fallen | Fallenbesuche |
-| --- | --- | ---: | ---: | ---: | ---: |
-${plan.zaehlung.map(z => `| ${z.id} | ${z.san ? z.san.replaceAll('|', '\\|') : 'motiv=' + z.motiv} | ${z.stellungen ?? '–'} | ${z.zugbesuche ?? '–'} | ${z.fallen} | ${z.fallenBesuche} |`).join('\n')}
+| Kennung | Regel (SAN oder Label) | EPDs | Zugbesuche ≈ | Legal | Legal-Besuche | Fallen | Fallenbesuche |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+${plan.zaehlung.map(z => `| ${z.id} | ${z.san ? z.san.replaceAll('|', '\\|') : 'motiv=' + z.motiv} | ${z.stellungen ?? '–'} | ${z.zugbesuche ?? '–'} | ${z.gelegenheiten ?? '–'} | ${z.gelegenheitBesuche ?? '–'} | ${z.fallen} | ${z.fallenBesuche} |`).join('\n')}
+
+${griechischDokument(plan)}
 
 ## Rang und Rechnung
 
@@ -1291,7 +1328,7 @@ Zeichen: ${x.zeichen.join('; ')}.
 ${x.bedingungen.map(b => `- ${b.k}: ${b.kurz}`).join('\n')}
 
 Eröffnungen: ${x.in.join('; ')}.
-`).join('\n')}
+${x.endspiele ? `\nEndspiele: ${x.endspiele.join('; ')}.\n` : ''}`).join('\n')}
 ${pilotDokument(plan.muster.find(x => x.id === 'm-griechisches-geschenk'))}
 ${mu3Dokument(plan)}
 ## Noch offene Belege
