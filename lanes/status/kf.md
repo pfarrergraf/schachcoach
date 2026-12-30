@@ -1,4 +1,20 @@
-# Spur KF – Stand 30.12.2026 07:15 (London und Schlüsselfelder aus aktuellem main mit Ton fertig; Lucena als Nächstes)
+# Spur KF – Stand 30.12.2026 07:25 (London, Schlüsselfelder und Lucena aus aktuellem main mit Ton fertig; kf-film8 als Nächstes)
+
+## Runde c3, 30.12.2026 07:12–07:25: n-lucena mit Ton gerendert
+
+Genau eine Scheibe: n-lucena quer und hochkant mit Ton aus dem aktuellen Kurs. Kein Code geändert.
+
+- Vor dem Render belegt: `git rev-parse HEAD:kurse/n-lucena.json` = `main:…` = **a1636e3e**. `kai gpu status`: Stapel-Jobs frei. Die bisherigen Lucena-Filme von 05:00 (quer 4:30) stammten aus dem alten Text und sind jetzt ersetzt.
+- Aufruf: `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-lucena`, Exit 0, Log `/tmp/kf-render-lucena.log`.
+- `render.json` beider Formate: Kurs a1636e3e, `n-lucena.wert.json` 961140a6, Merksprüche 0cb27d74, Ton-Index cadce608.
+- **quer:** 274,2 s (4:34), Tonspur vorhanden, Bild = Ton = 274,2 s, längste Stille 7,8 s (−40 dB), 27 Szenen, keine stumme Szene; Hinweis des Werkzeugs: Kern kürzer als 8 Minuten. mp4 sha256 1539193c46a6e529….
+- **hoch:** 149,2 s (2:29), 1080×1920 mit Audiospur (ffprobe), Bild = Ton = 149,2 s, längste Stille 6,4 s, 15 Szenen, keine stumme Szene. mp4 sha256 7c8ec860f647ab87….
+- Angesehene Standbilder: `standbilder/n-lucena.quer.frage.png` (Teil „Der eigene König im Weg“, Frage „Wie holst du deinen König heraus?“, Weiß am Zug, Stellung Kb8/b7, Kd8, Ta2, Tc1; lesbar, keine Musterzeile) und `standbilder/n-lucena.hoch.einstieg.png` (Einstiegstext über Lucena/Salvio vollständig, nicht abgeschnitten; schmale Bewertungsleiste zeigt wieder nur „#“, kf-film8 Punkt 1).
+- Nicht geprüft: Satzanfang gegen Zug von Hand; belegt ist nur die Werkzeugprüfung.
+- Spur-Gate: `node --test tests/*.test.mjs` 1890/1892, zwei fremde Zeittests rot (`kg-gegner` „langsamster Zug 1754 ms“, `kg-warnung`), einmalige Wiederholung beider Dateien **17/17 grün** (`/tmp/kf-wdh.log`, Gesamtlog `/tmp/kf-gate-tests-c3b.log`); `node tools/check.mjs` Exit 0 (`/tmp/kf-gate-check-c3b.log`).
+
+Damit liegen mit Ton aus main: e-london (0356f24a), n-schluesselfelder (980c15a9), n-lucena (a1636e3e). Ältere Filme (n-turmmatt, m-griechisches-geschenk) siehe frühere Runden; n-damenmatt, n-sechste, n-opposition noch nicht gerendert.
+
 
 ## Runde c3, 30.12.2026 07:03–07:15: n-schluesselfelder mit Ton gerendert
 
@@ -12,6 +28,7 @@ Genau eine Scheibe: n-schluesselfelder quer und hochkant mit Ton aus dem aktuell
 - Angesehene Standbilder: `standbilder/n-schluesselfelder.quer.frage.png` (Frage „Bauer oder König: Was ziehst du zuerst?“, Brett und Text lesbar, keine Musterzeile) und `standbilder/n-schluesselfelder.hoch.einstieg.png` (Einstiegstext vollständig, nicht abgeschnitten; schmale Bewertungsleiste zeigt nur „#“, siehe kf-film8 Punkt 1).
 - Nicht geprüft: Satzanfang gegen Zug an einzelnen Stellen von Hand; belegt ist nur die Werkzeugprüfung (jede gesprochene Szene hat Ton, Ton- gleich Bildlänge).
 - n-lucena in dieser Runde nicht gerendert (eigene Runde laut Plan).
+- Spur-Gate auf 6f6d6d76: `node --test tests/*.test.mjs` **1890/1890 grün** (Log `/tmp/kf-gate-tests-c3.log`), `node tools/check.mjs` Exit 0 (`/tmp/kf-gate-check-c3.log`).
 
 
 ## Runde x2, 30.12.2026 06:40–06:47: London aus aktuellem main mit Ton neu gerendert
@@ -318,7 +335,7 @@ Zwölf tatsächlich angesehene Standbilder unter `/tmp/schachcoach-kurse/film/kf
 
 ## Nächster Schritt
 
-Genau nächste Scheibe, eigene Runde: n-lucena quer und hoch mit Ton rendern. Vorher prüfen, dass `git rev-parse HEAD:kurse/n-lucena.json` gleich `git rev-parse main:kurse/n-lucena.json` ist (a1636e3e). Aufruf: `/home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-lucena` (Log nach /tmp umleiten). Danach Blobs, Dauer, Tonprüfung aus `n-lucena.<format>.render.json` und zwei angesehene Standbilder dokumentieren. Keine weiteren Kurse beginnen (Annahmeschluss 07:30). Erst nach Lucena die drei Punkte aus kf-film8: (1) Bewertung „+#8“ → „Matt in 8“, schmale Leiste „M8“ (hochkant zeigt die schmale Leiste derzeit nur „#“, gesehen im Einstiegsbild n-schluesselfelder hoch); (2) geschützter Bindestrich im Hochkant-Titel „WM-Kampf“; (3) London-Statistikszene (quer 75,4–85,7 s, 3,6 s Ton bei zwei Sätzen) prüfen, fehlenden Satz unter wiring melden.
+Die drei Punkte aus kf-film8, je eine Runde, Code in `tools/kurs-film.mjs`/Filmseite mit Test, danach nicht automatisch alle Filme neu rendern, sondern im Status melden, welche betroffen sind: (1) Bewertung „+#8“ → Klartext „Matt in 8“ im Textfeld bzw. an der Leiste, schmale Leiste hochkant „M8“ statt nur „#“ (gesehen in n-schluesselfelder und n-lucena hoch, Einstiegsbild); (2) geschützter Bindestrich (U+2011) im Hochkant-Titel „WM-Kampf“; (3) London-Statistikszene (quer 75,4–85,7 s, 3,6 s Ton bei zwei Sätzen) prüfen, fehlenden Satz unter wiring melden. Danach n-damenmatt, n-sechste, n-opposition mit Ton (Ton seit 56d0c127 auf main), Blob vorher gegen main prüfen.
 
 ## Runde x1, 30.12.2026: Musterzeile auf den betreffenden Abschnitt begrenzt
 
