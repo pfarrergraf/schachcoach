@@ -1,9 +1,9 @@
 {
   "lane": "ke",
-  "ready": "c71eb5f364ab3fab586b6a8774fcf69d3858bda5",
+  "ready": null,
   "done": false,
   "waits_on": [
-    "Integrator: ke-fern1 braucht lokale Tablebase-Belege samt Vorführfolge und Übungsbaum für 8/8/3k2p1/8/P3K1P1/8/8/8 w sowie ein belegtes Remis-Gegenbeispiel. Aktueller Spurauftrag verbietet Live-Aufrufe; beide lokalen Rohablagen ohne Startstellungs-Beleg."
+    "kn: kn-fern1 – Belege für n-fern (8/8/3k2p1/8/P3K1P1/8/8/8 w: folge, bisMatt, fehler, Baum) sowie Remisbeispiel 8/8/2k5/8/1P1K3p/7P/8/8 w und Zwilling 8/8/2k5/8/1P1K2p1/6P1/8/8 w auf main. kn arbeitet daran (Worktree kn hat ungestagte Änderungen an kurse/plan/endspiele.json)."
   ],
   "questions": [],
   "wiring": [
@@ -18,10 +18,10 @@
     "KE.6 n-reserve-tempo fertig: 16 Schritte, zwei Kartenfragen, 34 Tablebase-Werte, kompletter KN.6-Übungsbaum (249 Verteidigungsstellungen), keine Shared Files geändert. Integrator: Merkspruch nach Sachkern unter Sprüche in lanes/status/ke.md schreiben (ein Eintrag), dann kurse/index.json als Entwurf ergänzen (ein Eintrag). Kein muster-Verweis auf fehlendes m-zugzwang, keine unbelegte historische Szene. Eigene 10/10 ohne Skip; check grün. Volles Gate 173/186 Testdateien; dieselben 13 fremden Dateien rot, gegenüber main unverändert. Sandbox EPERM separat bestätigt; Browser auf 8995 zweimal am Server-Socket gescheitert. Bereit nach Sandbox-/Fremdbefund-Regel; Logs und Einzelheiten im Status.",
     "ke-tempo1: alle zehn Berichtigungen an n-reserve-tempo umgesetzt; neue zweite Frage bei angegriffenem d4 statt wiederholter h4-Frage, Übung bis Umwandlung. Keine Shared Files. ke-fern1 hat Priorität, wurde aber wegen fehlender Offline-Belege und Live-Verbot nicht geändert; Tempo-Korrektur als unabhängige Scheibe vorgezogen. Integrator/kn: bitte neue Hauptfolge samt Baum und Remis-Gegenbeispiel lokal bereitstellen; Plan/Serie enthält weiterhin die alte Quadrat-Stellung. Keine neue Kursscheibe begonnen. Gate mit erweiterter Berechtigung vollständig grün: 1882/1882, 0 Skip; check grün (144 Lektionen, 3 vorhandene Hinweise). Runner-Commit-Auftrag ready:true."
   ],
-  "next": "ke-tempo1 ist als eine Scheibe fertig (vor ke-fern1 vorgezogen, weil dessen Belege offline fehlen). Zuerst ke-fern1 umbauen, sobald die neuen Tablebase-Belege samt Folge/Baum und einem Remis-Gegenbeispiel lokal vorliegen; keine Live-Aufrufe im aktuellen Spurauftrag. n-springergabel-turm NICHT beginnen (ke-tempo1). Danach nur Stand festhalten. Paket-5-Serienprozess niemals stoppen oder neu starten.",
+  "next": "ke-fern1: Nach Rebase prüfen, ob kn die n-fern-Belege auf main gebracht hat (grep -c '3k2p1/8/P3K1P1' kurse/plan/endspiele.json > 0). Dann den Abschnitt 'Entwurf n-fern' in lanes/status/ke.md in kurse/n-fern.json umsetzen (alle Züge/Zahlen nur aus den Belegen, offline), .wert.json, Test, Gate, ready. Bis dahin nichts Neues; n-springergabel-turm NICHT beginnen. Serienprozess nie stoppen/neu starten.",
   "round": {
-    "turns": 26,
-    "minutes": 17,
-    "account": "x2"
+    "turns": 10,
+    "minutes": 8,
+    "account": "c3"
   }
 }

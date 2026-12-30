@@ -196,21 +196,78 @@ nicht rebasen, jetzt auf 8e045d47).
   der Turm nutzt die offene Grundreihe sofort und schlägt einen ungedeckten Sperrturm mit Matt.
   Der Kurs verwendet bereits die Kennung, erfindet aber keinen zweiten Spruchautor.
 
+## Entwurf n-fern (ke-fern1, 30.12. 07:10, Züge offen)
+
+Aufbau nach ke-fern1/ke-fern3. Startstellung `8/8/3k2p1/8/P3K1P1/8/8/8 w`
+(Weiß: König e4, Bauern a4 und g4; Schwarz: König d6, Bauer g6). Alle Züge,
+Urteile und Zählungen in eckigen Klammern erst aus den Belegen von kn
+(kn-fern1, kurse/plan/endspiele.json + Ablage `tb/serie/n-fern.json`) eintragen;
+nichts davon ist bisher geprüft. Regeln: keine Plattform-Wörter, kein Strich
+zwischen Feldern, keine englische Notation in Sätzen, kein nackter Zug am Ende,
+jedes ok/sonst mit Warum und einmalig, das Wort Tablebase nur in `quellen`.
+Kein muster-Verweis, keine Szene (kein Beleg).
+
+1. **Zwei Flügel, ein König** (Einführung, 2 Schritte)
+   - „Auf beiden Flügeln steht je ein Bauer. Links ist dein a-Bauer frei, rechts
+     stehen sich die g-Bauern gegenüber. Der schwarze König steht dazwischen.“
+   - Felder a4, g4, g6 zeigen; Pfeil a4 nach a8.
+   - **Frage 1** (Warum a5): „Welcher Zug stellt den schwarzen König vor eine
+     Entscheidung?“ m: [a5]. t: „Der Bauer rückt nach a5. Jetzt muss sich der
+     schwarze König entscheiden: Läuft er zum Bauern, bleibt g6 allein. Bleibt er
+     am Königsflügel, wird der Bauer zur Dame.“ ok: [Kf4, g5 – nur wenn als
+     Gewinn belegt; je eigener Grund]. sonst: Grund aus dem Fehlzug der Belege.
+2. **Der Köder läuft** (Hauptfolge, aufgeteilt)
+   - [a5 Kc5] „Schwarz geht nach c5 zum Bauern. Er muss, sonst läuft der Bauer
+     durch.“ + ein Satz: „Läuft Schwarz nicht zum Bauern, wandelst du um.“
+   - [Ke5] „Dein König geht nach e5, nicht hinterher zum a-Bauern, sondern zum
+     anderen Flügel.“
+   - **Frage 2**: „Schwarz holt deinen a-Bauern. Wohin geht dein König?“
+     m: [Ke5 bzw. den belegten Zug]. t: „Zum Bauern auf g6. Was du links
+     verlierst, holst du rechts zurück, und dein König steht dann näher an
+     deinem g-Bauern als der schwarze.“
+   - [Kb5 Kf6] „Schwarz ist schon fast am Ziel, dein König auch.“
+   - [Kxa5 Kxg6] „Der a-Bauer ist weg, der g-Bauer auch. Zähle: Der schwarze
+     König auf a5 braucht [n] Züge bis g8, dein Bauer nur [m] bis zur Dame.“
+3. **Der g-Bauer wird Dame** (1 bis 2 Schritte, je ein Satz Absicht)
+   - [Folge bis Umwandlung] „Dein König geht zur Seite, der Bauer läuft. Der
+     schwarze König kommt nicht mehr heran.“
+4. **Wann der Köder nicht reicht** (art abweichung, fen
+   `8/8/2k5/8/1P1K3p/7P/8/8 w`, remis laut kn)
+   - Einleitung: „Gleiche Idee, anderer Flügel: Dein b-Bauer ist der Köder,
+     rechts stehen sich die h-Bauern gegenüber.“
+   - Zählen auf dem Brett: Pfeile König d4 nach h4 und König c6 über b4 nach h8,
+     Satz mit den Zügen beider Könige [aus Folge].
+   - [belegte Remisfolge] „Dein König schlägt auf h4, aber übrig bleibt ein
+     Randbauer. Der schwarze König erreicht die Ecke h8 rechtzeitig, und aus der
+     Ecke kann ihn niemand vertreiben: remis.“
+   - Zwilling `8/8/2k5/8/1P1K2p1/6P1/8/8 w` (gewonnen, Matt in 37) als ein
+     Schritt oder Satz: „Eine Linie weiter, mit g-Bauern statt h-Bauern, gewinnst
+     du.“ [Begründung erst aus der Zwillingsfolge ableiten.]
+     [Nur wenn kn den Zwilling mit Folge belegt; sonst nur das Urteil nennen.]
+5. **Was du mitnimmst** (2 Sätze, Merkspruch schreibt der Integrator)
+   - „Der entfernte Freibauer ist ein Köder: Holt ihn der König, ist er am
+     anderen Flügel zu spät.“
+   - „Zähle vorher: Bleibt dir nach dem Tausch nur ein Randbauer und kommt der
+     König in die Ecke, ist es remis.“
+6. **Bis zum Matt** (tiefer, stufe 1800, 2 bis 3 Schritte statt neun Züge in
+   einem): Dame kommt, Dame engt ein, König hilft, Matt [Züge aus bisMatt].
+
+`ueben`: fen = Startstellung, Baum aus der Ablage, Ziel [umwandlung oder matt,
+wie kn belegt]. `kurz`: „Der a-Bauer lockt den König weg. Dein König holt
+inzwischen den anderen Flügel.“ quellen: tb-URL der neuen Startstellung und
+der Remisstellung.
+
 ## Nächster Schritt
 
-`ke-fern1` bleibt vorrangig: Für die neue Stellung
-`8/8/3k2p1/8/P3K1P1/8/8/8 w` fehlen lokal die Tablebase-Belege,
-eine geprüfte Vorführfolge samt Übungsbaum und das verlangte Remis-Gegenbeispiel.
-Sowohl die reguläre Rohablage unter `~/.local/share/schachcoach/kurse/tb/roh`
-als auch die Sandbox-Ablage `/tmp/schachcoach-kurse/tb/roh` wurden nur offline
-abgefragt; beide melden für diese Stellung „Fehlender Offline-Beleg“.
-Keine Live-Aufrufe laut aktuellem Spurauftrag. Integrator/kn muss die Belege
-lokal bereitstellen. `n-fern` und der KN-Plan sind unverändert.
-
-`ke-tempo1` wurde als unabhängige Scheibe vorgezogen und ist vollständig.
-Danach gemäß ke-tempo1 keine neue Scheibe: `n-springergabel-turm` NICHT beginnen.
-Serienprozess niemals stoppen oder neu starten.
-
+`ke-fern1` (Umbau n-fern) wartet nur auf kn (kn-fern1): Belege für
+`8/8/3k2p1/8/P3K1P1/8/8/8 w` (folge, bisMatt, fehler, Baum in
+`kurse/plan/endspiele.json` auf main und `~/.local/share/schachcoach/kurse/tb/serie/n-fern.json`)
+sowie Remisbeispiel `8/8/2k5/8/1P1K3p/7P/8/8 w` und Zwilling
+`8/8/2k5/8/1P1K2p1/6P1/8/8 w`. Prüfen: `grep -c "3k2p1/8/P3K1P1" kurse/plan/endspiele.json`
+nach Rebase auf main. Liegt es vor: Abschnitt „Entwurf n-fern“ oben in
+`kurse/n-fern.json` umsetzen (Züge nur aus den Belegen), `.wert.json` neu,
+Tests in tests/kurse-serie-b.test.mjs, Gate, ready. Live bleibt verboten.
+`n-springergabel-turm` NICHT beginnen. Serienprozess nie stoppen/neu starten.
 
 ## Runde 26 · ke-tempo1 (30.12.)
 
