@@ -143,8 +143,9 @@ Verweise auf `probe-m`), `probe-m.json` (Musterkurs), `probe-merksprueche.json` 
   nicht zum Hauptfilm, und der nächste Teil ohne `fen` und `s` geht am Ende des letzten Hauptteils weiter. Darum landet „Nein, weiter“ in der App
   dort, wo der Kern weitergeht. `kern(K)` lässt die Vertiefungen weg (Video).
 - **Falle** Teil `art:'falle'`, ebenfalls ein Nebenteil: `fuer:'w'|'b'` (wer sie stellt), `gesund:true|false`, `haeufig?:{n, anteil?, stufe}`
-  (`anteil` 0 bis 1 erst ab `n` = 100; `stufe` wie am Kurs oder als Schlüssel aus `kurse/stufen.json`, also auch `'2500+'`, `'GM'`; fehlt `haeufig`,
-  ist das ein Hinweis) und **`verteidigung:{s:'SAN-Folge', t:'warum'}`**. **Fehlzug** ist der erste Zug im Teil von der Seite, die hineintappt
+  (`anteil` 0 bis 1 erst ab `n` = 100; auch ab `n` = 100 darf `anteil` fehlen, wenn `kurse/stufen.json` den Fehlzug in dieser Stellung und Stufe
+  nicht ausweist, er also unter der Zählschwelle liegt: dann „selten“, ohne Zahl; `stufe` wie am Kurs oder als Schlüssel aus `kurse/stufen.json`,
+  also auch `'2500+'`, `'GM'`, Kursstufe `2500` liest `'2500+'`; fehlt `haeufig`, ist das ein Hinweis) und **`verteidigung:{s:'SAN-Folge', t:'warum'}`**. **Fehlzug** ist der erste Zug im Teil von der Seite, die hineintappt
   (davor darf der Köder der stellenden Seite stehen); `verteidigung.s` ist die richtige Folge ab der Stellung vor dem Fehlzug, mit einem anderen
   ersten Zug. `bilder()` liefert dazu `falle.fehlzug:{nr, san, fen}` (`fen` = Stellung davor).
 - **Statistik-Schritt** `{stat:true|'<EPD>', text?, muster?}`: Tafel „So spielen es die Stufen“ für die Stellung auf dem Brett (`true`) oder die genannte;
@@ -168,7 +169,7 @@ besteht (auch `Rd4?!`), ist ein Zugfeld und zählt nicht; die Zugfelder selbst (
 **Hinweise** (`hinweise`, `quer`; Fehler bei Kursen, die `kurse/index.json` als `geprueft` führt): `stufe` fehlt; Merkspruch fehlt, gehört zu
 einem anderen Kurs, ist doppelt vergeben oder hat denselben Text wie ein anderer; derselbe Satzanfang (erste vier Wörter) in mehr als drei Kursen;
 Eröffnungskurs ohne Falle, die die Seite des Kurses stellt, ohne Falle, in die sie tappen kann, ohne Verweis auf ein Muster, ohne Statistik-Schritt,
-ohne belegte Partie; Falle ohne `haeufig`; Musterkurs mit weniger als zwei `geht` oder zwei `gehtNicht`, aus weniger als drei Eröffnungen, mit
+ohne belegte Partie; Falle ohne `haeufig`; Falle mit `haeufig.n` ab 100 ohne `anteil`, obwohl `kurse/stufen.json` den Fehlzug dort ausweist (der Hinweis nennt den Anteil); Musterkurs mit weniger als zwei `geht` oder zwei `gehtNicht`, aus weniger als drei Eröffnungen, mit
 weniger als drei Eröffnungen in `in` oder einer Kennung in `in`, die es weder als Kurs noch in `kurse/plan/eroeffnungen.json` (Kurse und Kandidaten)
 oder `linien.json` (System `<id>` als `e-<id>`) gibt; eine geplante Eröffnung ohne Kurs ist erlaubt (Info des Werkzeugs, kein Hinweis; der Abspieler
 zeigt sie als Text statt als Link, `inKurse(M, kurse)`); `muster`-Verweis auf eine Kennung ohne Musterkurs; `stat` ohne Eintrag
