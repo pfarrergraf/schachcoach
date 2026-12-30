@@ -9,11 +9,13 @@ const LISTE=['n-opposition','n-quadrat','n-bauernrennen','n-philidor','n-randbau
 const IDS=LISTE.filter(id=>fs.existsSync(new URL(`../kurse/${id}.json`,import.meta.url)));
 const buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json'),P=id=>plan.find(e=>e.id==id),ohne=s=>s.replace(/[!?]+$/,'');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
-const ablage=id=>{try{return JSON.parse(fs.readFileSync(path.join(TB_ABLAGE,'serie',id+'.json'),'utf8'))}catch{return null}};
-// Stellung -> {tb, dtz, dtm} aus Sicht der Seite am Zug; dazu jedes Kind über die Zugliste
-function tb(d){if(!d)return null;const T={},Z={};for(const [k,v] of Object.entries(d.stellungen)){T[k]=v;Z[k]=v.zuege||[]}
- for(const v of Object.values(d.stellungen))for(const z of v.zuege||[]){const c=new Chess(v.fen);c.move(z.san);T[Ku.epd(c.fen())]??=z}return{T,Z,d}}
-const TB=Object.fromEntries(IDS.map(id=>[id,tb(ablage(id))])),ohneTB=IDS.some(id=>!TB[id])&&'externe Tablebase-Ablage fehlt: '+TB_ABLAGE;
+const ablage=(id,dir='serie')=>{try{return JSON.parse(fs.readFileSync(path.join(TB_ABLAGE,dir,id+'.json'),'utf8'))}catch{return null}};
+// Stellung -> {tb, dtz, dtm} aus Sicht der Seite am Zug; dazu jedes Kind über die Zugliste. Stellungen außerhalb der KN.6-Folge (Teil mit
+// eigener fen) liegen in TB_ABLAGE/zusatz/<id>.json (node tests/kurse-serie-b-zusatz.mjs <id>, mit flock auf netz.lock).
+function tb(d,zu){if(!d)return null;const S={...d.stellungen,...zu?.stellungen},T={},Z={};for(const [k,v] of Object.entries(S)){T[k]=v;Z[k]=v.zuege||[]}
+ for(const v of Object.values(S))for(const z of v.zuege||[]){const c=new Chess(v.fen);c.move(z.san);T[Ku.epd(c.fen())]??=z}return{T,Z,d,zu}}
+const TB=Object.fromEntries(IDS.map(id=>[id,tb(ablage(id),ablage(id,'zusatz'))])),ohneTB=IDS.some(id=>!TB[id])&&'externe Tablebase-Ablage fehlt: '+TB_ABLAGE
+ ||IDS.some(id=>K[id].teile.some(T=>T.fen&&!TB[id].T[Ku.epd(T.fen)]))&&'Zusatz-Belege fehlen: node tests/kurse-serie-b-zusatz.mjs <id>';
 const weiss=(e,t)=>e.split(' ')[1]=='w'?t.tb:{win:'loss',loss:'win',draw:'draw'}[t.tb];
 
 test('Serie A: mindestens ein Kurs, Prüfung ohne Fehler, Werte vollständig, nur bekannte Hinweise',()=>{
@@ -78,14 +80,25 @@ test('n-opposition: Wartezug e3 gewinnt, e4 nicht; vor dem Bauern auf e5 gewinnt
  const c=new Chess('4k3/8/5K2/4P3/8/8/8/8 w - - 0 1');for(const s of['e6','Kf8','e7+','Ke8','Ke6'])c.move(s);assert.ok(c.isStalemate())});
 
 // n-quadrat: Quadratregel gegen die Tablebase. Am Anfang gewinnt nur der Bauernzug; in jeder Stellung der Ablage mit Schwarz am Zug und Bauer
-// auf dem Brett hält genau der Königszug remis, der ins Quadrat des Bauern führt (vom Bauern bis zur letzten Reihe, genauso breit wie hoch)
+// auf dem Brett hält genau der Königszug remis, der ins Quadrat des Bauern führt (vom Bauern bis zur letzten Reihe, genauso breit wie hoch;
+// auf dem Ausgangsfeld ab dem Feld vor ihm, wegen des Doppelschritts)
 test('n-quadrat: nur a5 gewinnt, und remis hält genau der Schritt ins Quadrat',{skip:!IDS.includes('n-quadrat')||ohneTB},()=>{
  const {Z,d}=TB['n-quadrat'];
  assert.deepEqual(Z[Ku.epd('8/8/8/8/P4k2/8/8/K7 w - - 0 1')].filter(x=>x.tb=='loss').map(x=>x.san),['a5']);
  let n=0;for(const v of Object.values(d.stellungen)){const c=new Chess(v.fen),S=c.board().flat().filter(Boolean),p=S.find(x=>x.type=='p');if(c.turn()!='b'||!p||S.length!=3)continue;
-  const f=p.square.charCodeAt(0),r=+p.square[1],drin=q=>+q[1]>=r&&Math.abs(q.charCodeAt(0)-f)<=8-r;
+  const f=p.square.charCodeAt(0),r=Math.max(3,+p.square[1]),drin=q=>+q[1]>=r&&Math.abs(q.charCodeAt(0)-f)<=8-r;
   const remis=v.zuege.filter(z=>z.tb=='draw').map(z=>z.san).sort(),quadrat=v.zuege.filter(z=>drin(z.san.slice(1,3))).map(z=>z.san).sort();
   assert.deepEqual(remis,quadrat,v.fen);n++}
  assert.ok(n>=10,'zu wenige Stellungen mit Bauer');
  // nach dem Königszug b1 tritt Schwarz nach e4 oder e5 ins Quadrat a4–e8
  assert.deepEqual(Z[Ku.epd('8/8/8/8/P4k2/8/8/1K6 b - - 0 1')].filter(x=>x.tb=='draw').map(x=>x.san).sort(),['Ke4','Ke5'])});
+
+// ka-quadrat3: Bauer auf dem Ausgangsfeld. Der König auf g5 steht im Quadrat a2–g8, aber nicht in a3–f8 (ab dem Feld vor dem Bauern):
+// nur der Doppelschritt gewinnt, ein Feld vor hält remis; die Szene markiert genau a3 bis f8
+test('n-quadrat: vom Ausgangsfeld zählt das Quadrat ab dem Feld vor dem Bauern',{skip:!IDS.includes('n-quadrat')||ohneTB},()=>{
+ const {Z}=TB['n-quadrat'],e=Ku.epd('8/8/8/6k1/8/8/P7/K7 w - - 0 1'),z=Z[e];
+ assert.deepEqual(z.filter(x=>x.tb=='loss').map(x=>x.san),['a4']);assert.equal(z.find(x=>x.san=='a3').tb,'draw');
+ const T=K['n-quadrat'].teile.find(t=>t.fen&&Ku.epd(t.fen)==e);assert.ok(T&&T.art=='abweichung','Szene als Teil mit eigener fen');
+ const B=Ku.bilder(K['n-quadrat']).filter(b=>b.teil==K['n-quadrat'].teile.indexOf(T)),F=B.find(b=>b.felder?.length)?.felder.slice().sort();
+ const q=[];for(const c of 'abcdef')for(let r=3;r<=8;r++)q.push(c+r);assert.deepEqual(F,q.sort(),'Quadrat a3 bis f8 markiert');
+ assert.ok(B.some(b=>b.zug?.san=='a4'),'Doppelschritt am Brett')});
