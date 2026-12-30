@@ -33,15 +33,15 @@ Stand 30.12.2026, Runde 6 (Konto c1).
   Browser: `tests/kurse-sicht.mjs` um `-selbst` und `-zurueck` erweitert, 2 Kurse × 2 Breiten × hell/dunkel alles sichtbar; Bilder angesehen
   (`/tmp/kurse-sicht/probe-e-390x800-dark-selbst.png`: Gegenzug der Engine auf dem Brett; `probe-n-390x800-light-frage.png`: ohne Leiste und Zugzeile).
   Gate: `node --test tests/*.test.mjs` 1622/1622 grün, `node tools/check.mjs` in Ordnung.
-- **KU.4** (bereit `23c1966`, abgehakt): `lernen.js` neu `kursFrage(stand, kat, id, e, karte)`, `kursGesehen(stand, id, nr)`, `kursStand(stand, id, {anzahl})`.
+- **KU.4** (bereit `f42b0c1`, Arbeit in `23c1966` und `f42b0c1`, abgehakt): `lernen.js` neu `kursFrage(stand, kat, id, e, karte)`, `kursGesehen(stand, id, nr)`, `kursStand(stand, id, {anzahl})`.
   Karten vom Typ `kurs` aus `Ku.karten(K)` (Kennung `kurs|<id>|<EPD>|<SAN>` stabil), selbsttragend im Stand (fen, san, Frage, Erklärung, Tipp, `ok`, `w`, Kursart),
   weil der Kurs erst beim Abspielen geladen wird; `karteAus` baut sie daraus, Planer und Sitzung nehmen sie wie Fehlerkarten. Gleiche Stellung nie doppelt: steht dort
-  eine Zugkarte (`kat.nach.zug`, auch Vertiefung und Linien) oder die Karte eines anderen Kurses, zählt bzw. rückt diese. Note aus dem Film: auf Anhieb 3, nach
+  eine Zugkarte mit demselben Zug (`kat.karten`, auch ungeübt, Vertiefung und Linien) oder die Karte eines anderen Kurses, wird die Antwort dort gebucht. Note aus dem Film: auf Anhieb 3, nach
   Fehlversuch gelöst 2, Lösung gezeigt 1 (morgen wieder). Film zweimal am Tag: keine zweite Buchung, nur ein Fehler holt die Karte vor. Fortschritt `stand.ku[id] =
   {bis, r:{nr:1|0}}` (letzter Durchgang je Frage). `app.js`: `kursKarte` im Tagesplan (Frage, Zug, `ok`/`w`, Tipp nach zwei, Lösung nach drei Fehlversuchen),
-  Film meldet `stelle` (nur `Ln.speichern`, kein voller `save()` je Schritt) und `frage`; `lernen()` lädt nebenher. `kursLink` über `Ku.ausLink` (eine Quelle).
+  Film meldet `stelle` (nur `Ln.speichern`, kein voller `save()` je Schritt) und `frage`; beide warten auf `lernen()` (nebenher geladen), damit beim Link-Einstieg nichts verloren geht. `kursLink` über `Ku.ausLink` (eine Quelle).
   Außerhalb der Liste: `kompetenz.js` eine Zeile (`kurs:'eroeffnung'`, Endspielkurs → `endspiel`), sonst fällt `tests/kompetenz.test.mjs` (jede Kartenart braucht eine Kompetenz).
-  Tests `tests/kurse-karten.test.mjs` (8). Gate: alle Tests, die `app.js`/`lernen.js`/`kompetenz.js`/`kurse.js` lesen (666/666), `check` in Ordnung. Kein Browserlauf in dieser Scheibe
+  Tests `tests/kurse-karten.test.mjs` (8, darunter ungeübte Zugkarte und anderer Sollzug). Gate: alle Tests, die `app.js`/`lernen.js`/`kompetenz.js`/`kurse.js` lesen (666/666), `check` in Ordnung. Kein Browserlauf in dieser Scheibe
   (die Kurskarte erscheint erst am Folgetag im Plan; Sichtprüfung mit KU.5).
 
 ## Annahmen (selbst entschieden)
@@ -69,6 +69,8 @@ Stand 30.12.2026, Runde 6 (Konto c1).
   Eigene Sätze des Abspielers (`SAETZE`: „Richtig.“, „Ich zeige dir die Lösung.“) laufen ohne Stimme (KU.6). Der Link verschwindet nach dem Öffnen aus der Adresse, damit Zurück nicht wieder in den Kurs führt.
 - Selbst spielen: `engine.js` setzt keine Fäden, Stockfish bleibt bei seiner Voreinstellung (1 Faden), die Grenze „höchstens 4“ hält ohne Änderung an der Shared File.
   Beim Selbstspielen kein `ctx.stelle` (der Fortschritt „gesehen bis“ zählt nur den Film). Aus `baum` immer der erste Zug (vorhersagbar, testbar).
+- KU.4: Verlangt eine Zugkarte in derselben Stellung einen anderen Zug als die Kursfrage, entsteht keine Kurskarte (die Frage zählt nur für den
+  Fortschritt); zwei Karten mit widersprüchlichem Ziel wären schlimmer. Fortschritt `r` je Frage zeigt den letzten Durchgang, nicht den allerersten.
 
 ## Nächster Schritt
 
