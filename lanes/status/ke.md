@@ -1,4 +1,4 @@
-# Spur KE – ke-tempo1 berichtigt; ke-fern1 wartet auf Offline-Belege
+# Spur KE – ke-fern1 umgesetzt (n-fern auf neuer Startstellung), ke-reserve2 erledigt
 
 ## Gate-Fix (30.12., aed088d0)
 
@@ -186,6 +186,10 @@ nicht rebasen, jetzt auf 8e045d47).
 
 ## Sprüche
 
+- n-bauernrennen, Sachkern für den Integrator: Bei gleich vielen Schritten gewinnt, wer am Zug ist;
+  entschieden ist das Rennen, wenn die neue Dame Schach gibt oder das Umwandlungsfeld des Gegners bewacht.
+  Vorschlag: „Zähl die Schritte, schau aufs Feld: Wer zuerst ankommt, hält den andern fest.“
+
 - n-reserve-tempo, Sachkern für den Integrator: Den möglichen Doppelschritt in zwei Einzelzüge
   teilen; der aufgesparte Bauernzug zwingt den gegnerischen König, die Deckung aufzugeben.
 
@@ -196,21 +200,137 @@ nicht rebasen, jetzt auf 8e045d47).
   der Turm nutzt die offene Grundreihe sofort und schlägt einen ungedeckten Sperrturm mit Matt.
   Der Kurs verwendet bereits die Kennung, erfindet aber keinen zweiten Spruchautor.
 
+## Entwurf n-fern (ke-fern1, 30.12. 07:10; umgesetzt in Runde 29, siehe dort)
+
+Aufbau nach ke-fern1/ke-fern3. Startstellung `8/8/3k2p1/8/P3K1P1/8/8/8 w`
+(Weiß: König e4, Bauern a4 und g4; Schwarz: König d6, Bauer g6). Alle Züge,
+Urteile und Zählungen in eckigen Klammern erst aus den Belegen von kn
+(kn-fern1, kurse/plan/endspiele.json + Ablage `tb/serie/n-fern.json`) eintragen;
+nichts davon ist bisher geprüft. Regeln: keine Plattform-Wörter, kein Strich
+zwischen Feldern, keine englische Notation in Sätzen, kein nackter Zug am Ende,
+jedes ok/sonst mit Warum und einmalig, das Wort Tablebase nur in `quellen`.
+Kein muster-Verweis, keine Szene (kein Beleg).
+
+1. **Zwei Flügel, ein König** (Einführung, 2 Schritte)
+   - „Auf beiden Flügeln steht je ein Bauer. Links ist dein a-Bauer frei, rechts
+     stehen sich die g-Bauern gegenüber. Der schwarze König steht dazwischen.“
+   - Felder a4, g4, g6 zeigen; Pfeil a4 nach a8.
+   - **Frage 1** (Warum a5): „Welcher Zug stellt den schwarzen König vor eine
+     Entscheidung?“ m: [a5]. t: „Der Bauer rückt nach a5. Jetzt muss sich der
+     schwarze König entscheiden: Läuft er zum Bauern, bleibt g6 allein. Bleibt er
+     am Königsflügel, wird der Bauer zur Dame.“ ok: [Kf4, g5 – nur wenn als
+     Gewinn belegt; je eigener Grund]. sonst: Grund aus dem Fehlzug der Belege.
+2. **Der Köder läuft** (Hauptfolge, aufgeteilt)
+   - [a5 Kc5] „Schwarz geht nach c5 zum Bauern. Er muss, sonst läuft der Bauer
+     durch.“ + ein Satz: „Läuft Schwarz nicht zum Bauern, wandelst du um.“
+   - [Ke5] „Dein König geht nach e5, nicht hinterher zum a-Bauern, sondern zum
+     anderen Flügel.“
+   - **Frage 2**: „Schwarz holt deinen a-Bauern. Wohin geht dein König?“
+     m: [Ke5 bzw. den belegten Zug]. t: „Zum Bauern auf g6. Was du links
+     verlierst, holst du rechts zurück, und dein König steht dann näher an
+     deinem g-Bauern als der schwarze.“
+   - [Kb5 Kf6] „Schwarz ist schon fast am Ziel, dein König auch.“
+   - [Kxa5 Kxg6] „Der a-Bauer ist weg, der g-Bauer auch. Zähle: Der schwarze
+     König auf a5 braucht [n] Züge bis g8, dein Bauer nur [m] bis zur Dame.“
+3. **Der g-Bauer wird Dame** (1 bis 2 Schritte, je ein Satz Absicht)
+   - [Folge bis Umwandlung] „Dein König geht zur Seite, der Bauer läuft. Der
+     schwarze König kommt nicht mehr heran.“
+4. **Wann der Köder nicht reicht** (art abweichung, fen
+   `8/8/2k5/8/1P1K3p/7P/8/8 w`, remis laut kn)
+   - Einleitung: „Gleiche Idee, anderer Flügel: Dein b-Bauer ist der Köder,
+     rechts stehen sich die h-Bauern gegenüber.“
+   - Zählen auf dem Brett: Pfeile König d4 nach h4 und König c6 über b4 nach h8,
+     Satz mit den Zügen beider Könige [aus Folge].
+   - [belegte Remisfolge] „Dein König schlägt auf h4, aber übrig bleibt ein
+     Randbauer. Der schwarze König erreicht die Ecke h8 rechtzeitig, und aus der
+     Ecke kann ihn niemand vertreiben: remis.“
+   - Zwilling `8/8/2k5/8/1P1K2p1/6P1/8/8 w` (gewonnen, Matt in 37) als ein
+     Schritt oder Satz: „Eine Linie weiter, mit g-Bauern statt h-Bauern, gewinnst
+     du.“ [Begründung erst aus der Zwillingsfolge ableiten.]
+     [Nur wenn kn den Zwilling mit Folge belegt; sonst nur das Urteil nennen.]
+5. **Was du mitnimmst** (2 Sätze, Merkspruch schreibt der Integrator)
+   - „Der entfernte Freibauer ist ein Köder: Holt ihn der König, ist er am
+     anderen Flügel zu spät.“
+   - „Zähle vorher: Bleibt dir nach dem Tausch nur ein Randbauer und kommt der
+     König in die Ecke, ist es remis.“
+6. **Bis zum Matt** (tiefer, stufe 1800, 2 bis 3 Schritte statt neun Züge in
+   einem): Dame kommt, Dame engt ein, König hilft, Matt [Züge aus bisMatt].
+
+`ueben`: fen = Startstellung, Baum aus der Ablage, Ziel [umwandlung oder matt,
+wie kn belegt]. `kurz`: „Der a-Bauer lockt den König weg. Dein König holt
+inzwischen den anderen Flügel.“ quellen: tb-URL der neuen Startstellung und
+der Remisstellung.
+
 ## Nächster Schritt
 
-`ke-fern1` bleibt vorrangig: Für die neue Stellung
-`8/8/3k2p1/8/P3K1P1/8/8/8 w` fehlen lokal die Tablebase-Belege,
-eine geprüfte Vorführfolge samt Übungsbaum und das verlangte Remis-Gegenbeispiel.
-Sowohl die reguläre Rohablage unter `~/.local/share/schachcoach/kurse/tb/roh`
-als auch die Sandbox-Ablage `/tmp/schachcoach-kurse/tb/roh` wurden nur offline
-abgefragt; beide melden für diese Stellung „Fehlender Offline-Beleg“.
-Keine Live-Aufrufe laut aktuellem Spurauftrag. Integrator/kn muss die Belege
-lokal bereitstellen. `n-fern` und der KN-Plan sind unverändert.
+ke-fern1 ist fertig. Nächster Kurs mit Belegen auf main: `n-koenigsdurchbruch` (Plan rang 11, folge 39
+Halbzüge, bisMatt 10, Fehler Kd2 remis; Ablage tb/serie/n-koenigsdurchbruch.json). Zuerst Absicht und
+Hoffnung des Verteidigers notieren, Maßstab n-opposition, n-quadrat, n-bauernrennen, n-fern; Kurs per
+Erzeuger-Skript offline aus Plan und Ablage bauen (wie Runde 29; das Skript lag außerhalb des Repos),
+in tests/kurse-serie-b.test.mjs IDS aufnehmen. Danach `n-philidor` (erst, wenn ka/Integrator den
+Remis-Zweig in serie-a gelöst hat). Live bleibt verboten. `n-springergabel-turm` NICHT beginnen.
 
-`ke-tempo1` wurde als unabhängige Scheibe vorgezogen und ist vollständig.
-Danach gemäß ke-tempo1 keine neue Scheibe: `n-springergabel-turm` NICHT beginnen.
-Serienprozess niemals stoppen oder neu starten.
+## Runde 29 · ke-reserve2, ke-fern1 (30.12.)
 
+- **ke-reserve2** (d031f033, eigener Commit): Satz in n-reserve-tempo genau wie vorgegeben ersetzt
+  („… hast du daraus nur einen einzigen Zug gemacht.“). Gate 1897/1897, check grün, ready gesetzt.
+- **Merge-Notiz 07ea54e417**: einziger Fehler `tests/kg-gegner.test.mjs` (kg, fremd) „langsamster Zug
+  1002 ms“ bei Grenze 1000 ms (Wanduhr unter Last), im Spur-Gate grün. Die 4 Skips in serie-b kamen vom
+  alten n-fern (Teil-fen nicht in der neuen Ablage) und sind jetzt weg.
+- **ke-fern1** (fee49506) n-fern neu auf `8/8/3k2p1/8/P3K1P1/8/8/8 w`, alles offline aus kurse/plan/endspiele.json
+  (folge, bisMatt, fehler, vergleich) und der Ablage tb/serie/n-fern.json; Kurs und Werte erzeugt ein
+  Skript, kein Zug von Hand. Aufbau: Zwei Flügel, ein König (Frage 1 nach dem Plan: a5, alle sechs
+  übrigen Gewinnzüge in ok mit eigenem Grund) · Der Köder läuft · Der g-Bauer wird Dame · Wenn der
+  König zurückkommt (Fehler-Stellung von kn, Frage 2: König f6; g6, König g6, König g4 in ok; König f4
+  mit Widerlegung Ke6 g6 Kf6) · Wann der Köder nicht reicht (h-Bauern, remis, Zählung 4+3 gegen 6) ·
+  Eine Linie weiter (g-Bauern, Frage 3: nur König g6 gewinnt) · Was du mitnimmst · Bis zum Matt
+  (bisMatt in zwei Schritten). Kein muster-Verweis (m-freibauer fehlt), keine Szene (kein Beleg).
+- Test: `tests/kurse-serie-b.test.mjs` hat eine Ausnahme für `fern` in endspiele.js (wie
+  kurs-plan-n.test.mjs) und einen eigenen n-fern-Test (Plan-Frage, ok vollständig, Zählung, Ecke h8).
+
+## Runde 28 · Merge-Notiz 48b28458ee (30.12. 07:50)
+
+Volles Gate auf 48b28458ee rot nur an `tests/kg-warnung.test.mjs` (fremd, kg): Zeitgrenze
+„langsamste Warnung 409 ms“ < 300 bei Last ~60. Einzeln im Worktree grün (5/5). Nach dem Rebase ist
+die Arbeit von 94e13090 jetzt `e83d9375` (n-bauernrennen nachgelesen); `ready` darauf neu gesetzt.
+
+Spur-Gate jetzt: check grün (144 Lektionen, 3 Hinweise); unit 1888/1893, 1 Fehler, 4 Skip, beide
+Ursachen fremd und vorübergehend: kn hat um 07:38 die externe Ablage `tb/serie/n-fern.json` schon auf
+die neue Stellung 8/8/3k2p1/8/P3K1P1/8/8/8 w umgeschrieben, Plan und Commit liegen aber erst
+ungestagt im Worktree kn. Darum (a) `KN.6 n-fern: … gegen externe Belege` (Test von kn) rot,
+(b) vier Paket-B-Prüfungen in tests/kurse-serie-b.test.mjs übersprungen (alter n-fern-Kurs hat
+Teil-fen ohne Beleg in der neuen Ablage). `kurse/plan/endspiele.json` und `kurse/n-fern.json` sind auf
+ke und main gleich, also ist main gleich rot. Nicht von ke behebbar; löst sich mit dem kn-Commit,
+danach ist ke-fern1 sofort dran (der alte n-fern-Kurs passt dann nicht mehr zum Plan).
+Gewartet bis 07:49 auf kn, ohne Ergebnis.
+
+## Runde 27 · n-bauernrennen (ke-weiter4, 30.12. 07:25)
+
+Absicht für den Schüler: Bei zwei Freibauern die Schritte zählen (hier beide drei), wer am Zug ist, ist
+vorn; dann prüfen, was die neue Dame tut (Schach auf der achten Reihe, Wache über die lange Diagonale
+von a8 nach h1). Hoffnung von Schwarz: ein verschenktes Tempo, dann ist seine Dame zuerst da und
+bewacht von h1 aus a8. Die Startstellung zeigt genau das: nur a6 gewinnt, alle drei Königszüge verlieren.
+
+- `kurse/n-bauernrennen.json` (+ `.wert.json`, 31 Tablebase-Werte aus tb/serie/n-bauernrennen.json,
+  auf Weiß umgerechnet). Hauptfilm = KN.6-Folge (a6 Kg7 a7 Kf6 a8=Q), Bis zum Matt = bisMatt in zwei
+  Schritten mit Absicht und Schlusssatz. Zwei Fragen: Start (nur a6; Fehlzug Kb2 mit Widerlegung h3 der
+  Liste; übrige Königszüge verlieren laut Zugliste) und Umwandlung (nur Dame; Turm und Läufer remis,
+  Springer verliert, Königszüge gewinnen noch, `sonst` sagt das). Keine Szene (kein Beleg), kein
+  muster-Verweis (m-freibauer fehlt auf main). Übung ziel `umwandlung` mit dem Baum der Ablage
+  (wie n-quadrat). Bekannter Mangel: `uebungEnde` (kurse-lauf.js) wertet bei `umwandlung` jede
+  Umwandlung als bestanden, auch a8=S (verliert) und a8=T/L (remis) – Wunsch an KU unter wiring.
+- Nachgelesen (Folge-Commit): Patt-Satz in „Bis zum Matt“ richtig herum (ohne h3 wäre es Patt, Test
+  prüft es), Frage 2 fragt nach der Figur, die aufhält und gewinnt (der Läufer bewacht h1 auch),
+  Einstieg verrät nicht mehr, wer vorn ist.
+- Formprüfung läuft automatisch über tests/kurse-serie-a.test.mjs (Liste von ka); neu in
+  tests/kurse-serie-b.test.mjs ein Test der Textaussagen am Brett (Schach und Wache über h1 nach a8=D,
+  schwarze Dame auf h1 bewacht a8 nach Kb2, Zugliste bei der Umwandlung, vor h3 nur der Bauernzug).
+- Gate: volles `node --test tests/*.test.mjs` 1892/1893, 0 Skip; einziger Fehler fremd
+  (tests/kg-warnung.test.mjs, „langsamste Warnung 308 ms“ bei Last 74), einzeln wiederholt grün 5/5.
+  `node tools/check.mjs` grün (144 Lektionen, 3 bekannte Hinweise). `kurs-pruef n-bauernrennen`: gut,
+  18 Schritte, 2 Fragen, nur Hinweis Merkspruch fehlt.
+- Keine Shared Files. Integrator: Merkspruch nach Sachkern unter Sprüche (1 Eintrag), dann
+  kurse/index.json als Entwurf (1 Eintrag). ka: n-bauernrennen ist gebaut, bitte nicht doppelt.
 
 ## Runde 26 · ke-tempo1 (30.12.)
 

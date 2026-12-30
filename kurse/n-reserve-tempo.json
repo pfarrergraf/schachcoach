@@ -140,7 +140,7 @@
   {
    "k": "Was du mitnimmst",
    "z": [
-    "Ein Bauer auf seiner Ausgangsreihe kann zwei einzelne Züge liefern. Ziehst du sofort zwei Felder weit, bleibt nur ein Zug davon übrig.",
+    "Ein Bauer auf seiner Ausgangsreihe kann zwei einzelne Züge liefern. Ziehst du sofort zwei Felder weit, hast du daraus nur einen einzigen Zug gemacht.",
     "Prüfe vor dem Doppelschritt, wer nach den Bauernzügen mit dem König ausweichen muss. Hier gewinnt der aufgesparte Schritt den Bauern auf d5."
    ]
   },
