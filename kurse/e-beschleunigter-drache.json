@@ -188,8 +188,8 @@
     "Schau auf den Bauern auf e5: Dein Läufer auf g7 greift ihn an, und kein weißer Stein deckt ihn.",
     {"q": "Der Bauer auf e5 hat keine Deckung. Was spielst du?", "m": "Bxe5", "t": "Dein Läufer schlägt auf e5. Du hast einen Bauern mehr, und der Läufer steht weiter mitten auf der langen Diagonale.", "h": "Zähl, wer den Bauern auf e5 angreift und wer ihn deckt.", "w": {"d5": ["Der Bauer nach d5 greift zwar den Läufer an, aber der Bauer auf e5 schlägt ihn im Vorbeigehen. Dann ist der Bauer weg, den du holen wolltest, und die Stellung ist ausgeglichen.", "exd6"]}, "sonst": "Schlag mit dem Läufer auf e5. Niemand deckt den Bauern, und dein Läufer bleibt auf der langen Diagonale.", "hk": "E", "karte": true, "a": "g7e5", "f": "e5"},
     "Opfert Weiß jetzt den Läufer auf f7 mit Schach, schlägst du mit dem König. Dann hat Weiß eine Figur weniger, und Stockfish sieht dich klar vorn.",
-    ["O-O d5", "Weiß rochiert. Dein Bauer geht nach d5 und greift den Läufer auf c4 an. So gewinnst du Zeit.", {"h": "EE", "a": "d5c4"}],
-    ["Re1 Bg7", "Der Turm kommt auf die e-Linie und greift deinen Läufer auf e5 an. Er geht zurück nach g7 auf die lange Diagonale.", {"h": "EE", "a": "e1e5"}],
+    ["O-O d5", "Weiß rochiert. Dein Bauer geht nach d5, greift den Läufer auf c4 an und versperrt ihm den Weg nach f7.", {"h": "EE", "a": "d5c4"}],
+    ["Re1 Bg7", "Der Turm kommt auf die e-Linie und greift deinen Läufer auf e5 an. Er geht zurück nach g7 auf die lange Diagonale. Den Läufer auf c4 nimmst du nicht: Dann schlägt der Turm deinen Läufer auf e5, und Weiß steht besser.", {"h": "EE", "a": "e1e5"}],
     ["Bd3 Nf6", "Der weiße Läufer zieht sich nach d3 zurück, und dein Springer kommt endlich nach f6. Als Nächstes rochierst du.", {"h": "EE", "f": "f6"}],
     "Die Bilanz: Du hast einen Bauern mehr, deine Figuren sind draußen, und Stockfish sieht dich vorn.",
     "Richtig spielt Weiß hier die Dame nach e2: Sie deckt den Bauern auf e5. Darum greifst du ihn dann mit der Dame nach c7 ein zweites Mal an."
@@ -228,10 +228,10 @@
    "stufe": 1600,
    "s": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nxc6 bxc6 Nc3 Bg7 Bd2 Nf6 e5 Ng8 Qe2 Qc7 Bf4",
    "z": [
-    ["", "Was, wenn du trotzdem sofort auf e5 schlägst? Dein Läufer und deine Dame greifen den Bauern an. Sieht nach einem freien Bauern aus, oder?", {"f": "e5"}],
+    ["", "Was, wenn du trotzdem sofort auf e5 schlägst? Dein Läufer und deine Dame greifen den Bauern an. Sieht nach einem geschenkten Bauern aus, oder?", {"f": "e5"}],
     ["Bxe5", "Dein Läufer schlägt auf e5. Das ist ein schwerer Fehler.", {"h": "E", "m": "??"}],
     ["Bxe5", "Der weiße Läufer schlägt zurück. Jetzt greift er deine Dame auf c7 und deinen Turm auf h8 zugleich an.", {"h": "E", "a": "e5c7 e5h8", "f": "c7 h8"}],
-    "Zurückschlagen kann deine Dame nicht: Die weiße Dame auf e2 deckt den Läufer. Also muss deine Dame weg, und der Turm bleibt ohne Schutz.",
+    "Zurückschlagen darf deine Dame nicht, sonst schlägt die weiße Dame sie von e2 aus. Also muss deine Dame weg, und der Turm bleibt ohne Schutz.",
     ["Qb6 Bxh8", "Deine Dame weicht nach b6 aus, und der Läufer schlägt deinen Turm auf h8.", {"h": "EE", "f": "h8"}],
     "Die Bilanz: Du hast einen Bauern geholt, Weiß einen Läufer und einen Turm. Stockfish sieht Weiß klar vorn.",
     "Richtig ist der Bauer nach h5. Greifen zwei an und decken zwei, verliert, wer zuerst schlägt. Erst muss ein Verteidiger weg, und dafür sorgen h5 und g5."

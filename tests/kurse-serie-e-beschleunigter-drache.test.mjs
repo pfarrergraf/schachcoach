@@ -231,6 +231,9 @@ test('e-beschleunigter-drache: Abzweigung W1 Bauer auf e5 ohne Schutz: der Läuf
  const fr=B.filter(b=>b.frage);assert.equal(fr.length,1);assert.equal(fr[0].frage.m,'Bxe5');assert.ok(fr[0].frage.karte&&fr[0].frage.seite=='b');
  assert.deepEqual(Object.keys(fr[0].frage.w),['d5']);const e=new Chess(fr[0].fen);e.move('d5');assert.equal(e.move(fr[0].frage.w.d5[1]).flags.includes('e'),true);
  const d5=new Chess(fr[0].fen);d5.move('d5');assert.ok(Math.abs(W.k[Ku.epd(d5.fen())].cp)<60);
+ // nach dem Turm nach e1 hängt der Läufer auf c4 noch, doch nach dem Schlagen nimmt der Turm den Läufer auf e5 (Satz im Schritt; Tiefe 24 +1,49)
+ const re=B.find(b=>b.zug?.san=='Re1'),g=new Chess(re.fen);assert.ok(g.isAttacked('c4','b')&&g.get('c4')?.type=='b');g.move('dxc4');assert.equal(g.move('Rxe5').san,'Rxe5');
+ assert.match(B.find(b=>b.zug?.san=='Bg7').text,/Läufer auf c4 nimmst du nicht: Dann schlägt der Turm deinen Läufer auf e5/);
  // Läuferopfer auf f7: der König schlägt (Satz), Stockfish Tiefe 24 −5,70
  assert.ok(B.some(b=>/Läufer auf f7 mit Schach, schlägst du mit dem König/.test(b.text)));
  // Ende: Schwarz einen Bauern mehr, mindestens einen Bauern vorn
