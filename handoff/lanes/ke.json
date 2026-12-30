@@ -1,6 +1,6 @@
 {
   "lane": "ke",
-  "ready": null,
+  "ready": "c71eb5f364ab3fab586b6a8774fcf69d3858bda5",
   "done": false,
   "waits_on": [
     "Integrator: ke-fern1 braucht lokale Tablebase-Belege samt Vorführfolge und Übungsbaum für 8/8/3k2p1/8/P3K1P1/8/8/8 w sowie ein belegtes Remis-Gegenbeispiel. Aktueller Spurauftrag verbietet Live-Aufrufe; beide lokalen Rohablagen ohne Startstellungs-Beleg."
