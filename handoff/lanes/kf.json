@@ -1,6 +1,6 @@
 {
   "lane": "kf",
-  "ready": "6f6d6d76bd7a2eb49521346b1f57d0f372e1bf48",
+  "ready": "8d322fc6bba5649b5224ad50a56afd43e3d4523b",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -8,10 +8,10 @@
     "KU/Integrator: tools/kurs-pruef.mjs --index soll je Eintrag die optionalen Felder stufe (K.stufe) und merkspruch (Text aus kurse/merksprueche.json über K.merksatz) schreiben. kurse-seite.js liest sie und kommt ohne sie aus. Etwa 2 Zeilen."
   ],
   "questions": [],
-  "next": "Genau nächste Scheibe: n-lucena quer und hoch mit Ton rendern. Vorher git rev-parse HEAD:kurse/n-lucena.json gegen main:kurse/n-lucena.json (a1636e3e). Aufruf: /home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-lucena > /tmp/kf-render-lucena.log 2>&1. Blobs, Dauer, Tonprüfung aus n-lucena.<format>.render.json und zwei angesehene Standbilder in lanes/status/kf.md. n-schluesselfelder ist fertig (quer 3:12, hoch 2:38, Blob 980c15a9) und muss nicht neu. Keine weiteren Kurse beginnen (Annahmeschluss 07:30). Danach die drei Punkte aus kf-film8 (Matt-Anzeige, geschützter Bindestrich WM-Kampf, London-Statistikszene) – Details im Statusbericht unter Nächster Schritt.",
+  "next": "Lucena ist fertig (quer 4:34, hoch 2:29, Blob a1636e3e, Tonprüfung ok). Genau nächste Scheibe: kf-film8 Punkt 1 – Bewertung '+#8' in tools/kurs-film.mjs bzw. der Filmseite als Klartext 'Matt in 8' im Textfeld/an der Leiste, schmale Hochkant-Leiste 'M8' statt nur '#' (sichtbar in standbilder/n-lucena.hoch.einstieg.png), mit Test. Dann Punkt 2 (geschützter Bindestrich U+2011 im Hochkant-Titel 'WM-Kampf'), Punkt 3 (London-Statistikszene quer 75,4–85,7 s, nur 3,6 s Ton bei zwei Sätzen: prüfen, fehlenden Satz unter wiring melden). Danach n-damenmatt, n-sechste, n-opposition mit Ton rendern (Blob vorher gegen main). Details: lanes/status/kf.md, Nächster Schritt.",
   "round": {
-    "turns": 1,
-    "minutes": 12,
+    "turns": 12,
+    "minutes": 14,
     "account": "c3"
   }
 }
