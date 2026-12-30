@@ -460,6 +460,7 @@ Beim erneuten `--rechnen3` werden die Tablebase-Belege aus der vorhandenen JSON 
 | gabel-italienisch | geht | e-italienisch | Nxf7 | 9.31 | 0 | – | – | – |
 | gabel-london | geht | e-london | Nc7+ | 6.72 | 0 | – | – | – |
 | gabel-damengambit | geht | Damengambit | Qa4+ | 4.57 | 0 | – | – | – |
+| gabel-london-koenig-turm | geht | e-london | Nc7+ | 6.19 | 0 | – | – | – |
 | gabel-london-d6 | geht nicht | e-london | Nc7+ | -7.01 | 5.9 | sicherheit | Na3 | Schwarzer d-Bauer d6 statt d5 |
 | gabel-damengambit-d4 | geht nicht | Damengambit | Qa4+ | -0.62 | 7.41 | ziele | Qxd4 | Schwarzer Springer d4 statt b4 |
 

@@ -1,6 +1,6 @@
 {
   "lane": "mu",
-  "ready": "e582810489c6dc5c9859d889a28bc4bfb7e239c1",
+  "ready": null,
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -19,13 +19,14 @@
     "KA/KU: m-f7-f2 geliefert (Vorrang mu-vorrang2): drei geht – f7-laeuferspiel (Schäfermatt Qxf7#, e-laeuferspiel), f7-philidor-legall (Legall Bxf7+ Ke7 Nd5#, e-philidor), f7-zweispringer-h6 (4…h6 Nxf7 Qe7 Nxh8, e-italienisch) – und zwei Einzelstein-Gegenbeispiele: f7-laeuferspiel-nh6 (fehlt deckung, Springer h6 deckt f7, besser Nc3) und f7-zweispringer-bb5 (fehlt angreifer, Läufer b5 statt c4, besser Nf3). Katalogbedingungen von m-f7-f2 jetzt deckung/angreifer (vorher angreifer/flucht); wer bedingungen[].k von m-f7-f2 liest, bitte anpassen. Partiebezug über die Familie Königsangriff (Lasker–Bauer 1889). Keine Shared Files.",
     "SF: m-f7-f2 ergänzt fünf s-Stellungen bei Halbzug 6 (Läuferspiel und Gegenbeispiel), 8 (Zweispringer und Gegenbeispiel) und 10 (Legall) in kurse/plan/muster.json. Beim nächsten ohnehin vorgesehenen Stufen-Neubau berücksichtigen; kein Neubau durch mu.",
     "KA/KU: m-zugzwang vollständig (mu-vorrang2/3): drei geht aus e-slawisch/e-spanisch/e-caro-kann, zwei gehtNicht. IDs zugzwang-slawisch, zugzwang-spanisch, zugzwang-caro-kann; Gegenbeispiele zugzwang-slawisch-wartezug (vollstaendig: Kf7 hält) und zugzwang-caro-kann-reserve (tempo: a5 hält). Beide vergeben Gewinn zu Remis; besser hält Gewinn. Caro-Paar ändert nur den letzten Zug der Zuleitung (a5/a6). rechnung.tablebase={vorher,zug,nullzug?}, Ergebnisklassen aus Sicht am Zug, vollständige Züge und rohe Antwort samt Herkunft/Datum/Hash offline prüfbar. Die Folge kommt aus der Tablebase, nicht aus der Stockfish-PV; Zusatzrechnung T26/MultiPV3 unverändert im bekannten Format. Keine Shared Files. Partiebezug für Verteidigung/Zugzwang bleibt MU.4 offen (kein neuer Zweiquellen-Beleg).",
-    "SF/KN: fünf Zugzwang-Stellungen in kurse/plan/muster.json bei Halbzug 100, 102, 132 (je Paar gleiche Länge). Beim nächsten Stufen-Neubau nur Vorstufen bis 40 aufnehmen. 13 gezielte Tablebase-Abfragen; neue Rohbelege wegen Sandbox unter /tmp/schachcoach-kurse/tb/roh, alle verwendeten Originalantworten zusätzlich dauerhaft in rechnung.tablebase.*.antwort. Keine erneute Abfrage nötig; MU --rechnen3 übernimmt vorhandene Belege aus muster.json."
+    "SF/KN: fünf Zugzwang-Stellungen in kurse/plan/muster.json bei Halbzug 100, 102, 132 (je Paar gleiche Länge). Beim nächsten Stufen-Neubau nur Vorstufen bis 40 aufnehmen. 13 gezielte Tablebase-Abfragen; neue Rohbelege wegen Sandbox unter /tmp/schachcoach-kurse/tb/roh, alle verwendeten Originalantworten zusätzlich dauerhaft in rechnung.tablebase.*.antwort. Keine erneute Abfrage nötig; MU --rechnen3 übernimmt vorhandene Belege aus muster.json.",
+    "KA/KU: mu-gabel1 geliefert: viertes echtes Gabel-geht gabel-london-koenig-turm (e-london), Folge Nc7+ Kd7 Nxa8, T26/MultiPV3 +6,19 aus Weißsicht, Abstand 0. König und Turm haben vor der Gabel legale Züge. Nur angehängt; sämtliche bisherigen Kennungen, Stellungen, Folgen und Rechnungen unverändert (vollständiger JSON-Vergleich bei Übernahme). Keine Shared Files. SF: neue s-Stellung bei Halbzug 10 beim nächsten ohnehin vorgesehenen Stufen-Neubau berücksichtigen."
   ],
   "questions": [],
-  "next": "Nächste Scheibe mu-gabel1: viertes echtes Gabel-geht nur anhängen, keine vorhandenen Kennungen/Stellungen umbauen (KA schreibt bereits darauf). Danach MU.3 m-bauernhebel nach Rang, anschließend mu-patt1 (Patt/Unterverwandlung in Auswahl und Geschenk-Häufigkeit prüfen). m-zugzwang ist geliefert: drei geht, zwei gehtNicht, Tablebase-Nullzugbelege und Zusatzrechnung Tiefe 26. Weiterhin eine Scheibe pro Runde. MU.3/MU.4/MU.5 bleiben insgesamt offen; deshalb kein Häkchen in TASKS.md.",
+  "next": "MU.3 m-bauernhebel als nächstes Muster nach Rang vollständig liefern. Danach mu-patt1: Patt und Unterverwandlung in die Auswahl aufnehmen; Häufigkeit des griechischen Geschenks prüfen. mu-gabel1 ist geliefert: viertes echtes Gabel-geht gabel-london-koenig-turm nur angehängt, keine vorhandenen Kennungen/Stellungen verändert. Eine Scheibe pro Runde. MU.3/MU.4/MU.5 bleiben insgesamt offen; deshalb kein Häkchen in TASKS.md.",
   "round": {
-    "turns": 55,
-    "minutes": 35,
+    "turns": 56,
+    "minutes": 15,
     "account": "x2"
   }
 }

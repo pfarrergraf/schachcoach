@@ -91,6 +91,27 @@ test('MU.3 Gabel: Ziele am Brett und Widerlegung je Bedingung', () => {
   assert.equal(d4.besser, 'Qxd4');
 });
 
+test('MU.3 Gabel-Nachtrag: bewegliche Ziele König und Turm, Turmgewinn gegen beste Verteidigung', () => {
+  const gabel = plan.muster.find(x => x.id === 'm-gabel');
+  assert.ok(gabel.geht.length >= 4);
+  const s = gabel.geht.find(x => x.id === 'gabel-london-koenig-turm');
+  assert.ok(s);
+  // Vor der Gabel sind beide Ziele beweglich: keine schon gefangene Figur.
+  const f = s.fen.split(' '); f[1] = 'b';
+  const vorher = spiele('', f.join(' '));
+  assert.ok(vorher.moves({square:'e8'}).length > 0);
+  assert.ok(vorher.moves({square:'a8'}).includes('Rb8'));
+  const c = spiele(s.s), zug = c.move(s.m);
+  assert.deepEqual(ziele(c, zug).sort(), ['ke8', 'ra8']);
+  assert.ok(c.isCheck());
+  assert.equal(s.folge.length, 3);
+  assert.equal(c.move(s.folge[1]).piece, 'k');
+  const gewinn = c.move(s.folge[2]);
+  assert.equal(gewinn.from, 'c7');
+  assert.equal(gewinn.to, 'a8');
+  assert.equal(gewinn.captured, 'r');
+});
+
 test('MU.3: beschädigte Belege werden abgewiesen', () => {
   const gabel = plan.muster.find(x => x.id === 'm-gabel');
   const bad = change => {
