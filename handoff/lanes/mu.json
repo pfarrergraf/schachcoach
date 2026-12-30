@@ -1,6 +1,6 @@
 {
   "lane": "mu",
-  "ready": "aa069fcb22dc9c71b3aa9aa791bb07f328002cb4",
+  "ready": "a72407de0336ab5d515a906cbb73f1bc688b1a5a",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -8,7 +8,7 @@
     "KU/SF: Pilot liefert geht/gehtNicht im vereinbarten Stelle-Format mit s, fen, aus, m, folge, warum sowie fehlt/besser bei Gegenbeispielen; zusätzliche Felder id, paar, vergleich, rechnung (motor, vorher, opfer, zweige, opferwert, verlustCp). Werte aus Weißsicht, Tiefe 26. Griechisches Geschenk jetzt 6 geht / 8 gehtNicht; fehlt ∈ {g5, f6, flucht, dame}. Mehrere gehtNicht können denselben paar-Partner haben (colle, london)."
   ],
   "questions": [],
-  "next": "MU.3: erste Fünfergruppe nach Rang (m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung) als ein fortsetzbarer Skriptlauf. Je Muster ≥2 geht und ≥2 gehtNicht aus ≥3 Eröffnungen, Gegenbeispiele über Bedingungen gestreut (je Bedingung höchstens zwei), Mechanismus je Bedingung als bester Zug prüfbar (Vorbild zweigeFuer/MECHANISMUS im Pilot). Ausgangspunkt: Gabel-Entwurf /tmp/schachcoach-kurse/muster/gabel-wip.patch (alle drei Paare fehlt:'sicherheit' – streuen; pruefePaare hart auf m-gabel/sicherheit) und Kandidatensuche /tmp/schachcoach-kurse/muster/vielfalt/suche.mjs. Tiefe 26 / MultiPV 3, Stockfish 4 Fäden, nice -n 15, Rechnungen nur unter /tmp/schachcoach-kurse/muster/. Nur eigene Tests + npm run check fahren.",
+  "next": "MU.3: erste Fünfergruppe nach Rang (m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung) als ein fortsetzbarer Skriptlauf. Je Muster ≥2 geht und ≥2 gehtNicht aus ≥3 Eröffnungen, Gegenbeispiele über Bedingungen gestreut (je Bedingung höchstens zwei), Mechanismus je Bedingung als bester Zug prüfbar (Vorbild zweigeFuer/MECHANISMUS im Pilot). Ausgangspunkt: Gabel-Entwurf /tmp/schachcoach-kurse/muster/kurs-muster.wip.mjs (ganze Datei; Patch gabel-wip.patch passt nicht mehr, von Hand auf die aktuelle Struktur portieren) (alle drei Paare fehlt:'sicherheit' – streuen; pruefePaare hart auf m-gabel/sicherheit) und Kandidatensuche /tmp/schachcoach-kurse/muster/vielfalt/suche.mjs. Tiefe 26 / MultiPV 3, Stockfish 4 Fäden, nice -n 15, Rechnungen nur unter /tmp/schachcoach-kurse/muster/. Nur eigene Tests + npm run check fahren.",
   "round": {
     "turns": 35,
     "minutes": 75,
