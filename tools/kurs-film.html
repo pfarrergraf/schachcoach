@@ -50,7 +50,9 @@ const $=s=>document.querySelector(s), B=new Board($('#board'));let F;
 const still=()=>document.getAnimations().forEach(a=>a.finish());
 // Vollständiger Text bleibt sichtbar. Zu große Texte brechen den Renderlauf ab.
 function passe(el,max,min){for(let n=max;n>=min;n--){el.style.fontSize=n+'px';if(el.scrollHeight<=el.clientHeight&&el.scrollWidth<=el.clientWidth)return}throw Error('Text passt nicht ins Bild: '+el.id)}
-window.lade=async f=>{F=f;document.body.className=f.format;$('#titel').textContent=f.titel;$('#schlusstitel').textContent=f.titel;
+// kf-film8: Bindestrich zwischen Buchstaben als geschützter Bindestrich (U+2011), damit „WM-Kampf“ nicht nach „WM-“ bricht; nur Anzeige.
+const schutz=t=>String(t??'').replace(/(\p{L})-(?=\p{L})/gu,'$1\u2011');
+window.lade=async f=>{F=f;document.body.className=f.format;$('#titel').textContent=schutz(f.titel);$('#schlusstitel').textContent=schutz(f.titel);
  await Promise.all(['w','b'].flatMap(c=>[...'KQRBNP'].map(p=>{const i=new Image;i.src=`pieces/${c+p}.svg`;return i.decode()})));
  await document.fonts.ready;return true};
 window.bild=async (b,rest=1)=>{
