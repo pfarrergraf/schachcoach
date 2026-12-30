@@ -559,10 +559,20 @@ Ausgaben /tmp/kbsl/r6a.out, r6b.out, r6c.out; Anzeige der Teile mit Werten: `nod
 - Tests: zwei neue (S1: Daten, Zeichen, Drohung h5, Fluchtweg e4, sechs Läuferzüge, Material, Bilanz, Satz e4; S2: Gabel, Satz Sd5, Material, c4 hängt), Liste `ABZ` für den Vertiefungstest.
 - `kurs-pruef`: gut (117 Schritte, 15 Fragen), nur Merkspruch, Muster, Falle c4 ohne haeufig. Spur-Gate grün (2174 pass, check ok).
 
-**Nächster Schritt**: e-slawisch R7 – Abzweigungen S3 (Hauptweg bis 16.Sg5, 16…Dxd6?? 17.Dxh7#; hinter „Wer deckt h7?“, Start = Stellung der Frage 16…Sf6) und W1 (Hauptweg bis 10…cxb5,
-11.Lg5? statt 11.e5, q 11…Lxc3 aus Sicht von Schwarz; Strafe 11…Lxc3 12.Dxc3 Sxe4 13.Lxd8 Sxc3 14.bxc3 Kxd8 −5,06, besser 12.e5 Lb4 13.exf6 gxf6 −2,58) laut Tabelle „KB.5 Schritt 5“,
-je Tiefe 24 nachrechnen (`node /tmp/kbdr/ln.mjs 24 3 "<Zeile>"`), dann `node tools/kurs-pruef.mjs e-slawisch --wert`, Tests nach Vorlage der S1/S2-Tests (ABZ-Liste ergänzen).
-Danach R8 W2, W3; R9 Übungen/Kurzfassung/Sicht 390×800/ready. e-italienisch, e-caro-kann und e-beschleunigter-drache nicht mehr ändern (außer auf Antwort).
+**e-slawisch R7 fertig (30.12.)**: Abzweigungen S3 und W1 (`tiefer`, `art:'abweichung'`, stufe 1600, Herkunft E, keine Zahl). Werte Tiefe 24 (Sicht Weiß): /tmp/kbdr/r7.out, r7b.out.
+- W1 „Der Läufer nach g5“ (hinter „Der Bauer kommt nach e5“, Start = Hauptweg vor 11.e5, +0,18): 11.Lg5?? (−2,76, wert −258; Zeichen laut kurs-pruef), Satz Warnsignal (e4 gedeckt von Sc3 und Dc2,
+  angegriffen von Sf6 und Lb7, Test), **q 11…Lxc3** (w Sxe4: 12.Lxd8 Lxc3 13.bxc3 Txd8, Dame für Springer und Bauer, +7,38; w 0-0: 12.e5 h6 13.Lh4, Springer gefesselt, +1,30/+1,63;
+  w h6: 12.Lxf6 Sxf6 13.Sxb5, Bauer zurück, −0,11). 12.Dxc3? (−4,80, kurs-pruef verlangt Zeichen, Verlust 14,5) Sxe4 13.Lxd8 Sxc3 14.bxc3 Kxd8: −5,12, wert −490.
+  **Abweichung vom Plan**: Bilanz ist „Damen getauscht, zwei Bauern mehr“ (nicht „Läufer und Bauer mehr“); auch der bessere Weg 12.e5 Lb4 13.exf6 gxf6 (−3,01) lässt Schwarz zwei Bauern mehr
+  (der e-Bauer geht mit), nicht nur den Mehrbauern. Bester Weiß-Zug nach 11…Lxc3 ist 12.e5 (−3,01), 12.bxc3 Lxe4 −3,54.
+- S3 „Die Dame schlägt auf d6“ (hinter „Wer deckt h7?“, Start = Stellung der Frage 16…Sf6): Ratesatz (d6 ohne Schutz), 16…Dxd6?? 17.Dxh7# (wert matt 1), Matt erklärt (h8, f8, f7/g7),
+  Warnsignal-Satz, richtig 16…Sf6 deckt h7 (Test).
+- Tests: zwei neue (S3, W1), ABZ-Liste um beide ergänzt. `kurs-pruef`: gut (132 Schritte, 16 Fragen), nur Merkspruch, Muster, Falle c4 ohne haeufig. Spur-Gate grün (2186 pass, check ok).
+
+**Nächster Schritt**: e-slawisch R8 – Abzweigungen W2 (Hauptweg bis 12…S7b6, 13.Dxc4?? statt 13.b3, q 13…Sxc4, 14.Lxc4 −7,97; c4 ist vom Sb6 gedeckt; Paar zur Falle auf c4) und
+W3 (Hauptweg bis 16…Sf6, 17.Sxh7? statt 17.La3, q 17…Sxh7, 18.Dxc3 Dh4 −4,54; nach Sf6 ist h7 gedeckt; Paar zu S3) laut Tabelle „KB.5 Schritt 5“, je Tiefe 24 nachrechnen
+(`node /tmp/kbdr/ln.mjs 24 3 "<Zeile>"`, Material selbst zählen), dann `node tools/kurs-pruef.mjs e-slawisch --wert`, Tests nach Vorlage S3/W1 (ABZ-Liste ergänzen; Kommentar R7 → R8).
+Danach R9 Übungen/Kurzfassung/Sicht 390×800/ready. e-italienisch, e-caro-kann und e-beschleunigter-drache nicht mehr ändern (außer auf Antwort).
 
 **e-beschleunigter-drache R8 fertig (30.12., Commits `c80adf05` und Nachtrag)**: Abzweigungen W2 und W3 (`tiefer`, `art:'abweichung'`, stufe 1600, Herkunft E, keine Zahl). Damit liegen alle sechs Abzweigungen.
 - W2 „Die Dame greift zweimal an“ (hinter „Die Dame auf e5“, Start nach 12…Dxe5): 13.Df3?? (greift c6 an; d7 deckt c6), **q 13…Dxg5+** (w d5: versperrt nur den Weg nach c6, 14.Lf4 greift die Dame an, ausgeglichen), 14.Kb1.

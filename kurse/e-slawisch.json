@@ -909,6 +909,84 @@
    ]
   },
   {
+   "k": "Der Läufer nach g5",
+   "art": "abweichung",
+   "tiefer": true,
+   "stufe": 1600,
+   "s": "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 e4 b5 Be2 e6 O-O Bb4 Qc2 Nbd7 a4 Bb7 axb5 cxb5",
+   "z": [
+    [
+     "",
+     "Zurück zur Stellung nach dem Tausch auf b5, bevor der weiße Bauer nach e5 geht. Was, wenn Weiß stattdessen den Läufer nach g5 stellt? Er fesselt deinen Springer auf f6 an deine Dame.",
+     {
+      "f": "f6"
+     }
+    ],
+    [
+     "Bg5",
+     "Der Läufer kommt nach g5. Das ist ein schwerer Fehler.",
+     {
+      "h": "E",
+      "m": "??",
+      "a": "g5d8r"
+     }
+    ],
+    "Schau auf den Bauern auf e4. Dein Springer und dein Läufer auf b7 greifen ihn an. Es decken ihn der Springer auf c3 und die Dame auf c2.",
+    {
+     "q": "Zwei weiße Figuren decken den Bauern auf e4, und dein Läufer auf b4 greift eine davon an. Mit welchem Zug nimmst du dem Bauern einen Verteidiger?",
+     "m": "Bxc3",
+     "t": "Dein Läufer schlägt den Springer auf c3. Schlägt die Dame zurück, steht sie nicht mehr auf der Diagonale zum Bauern auf e4, und er hat keinen Schutz mehr.",
+     "h": "Dein Läufer auf b4 kann einen der beiden Verteidiger schlagen.",
+     "w": {
+      "Nxe4": [
+       "Dein Springer schlägt zwar den Bauern, aber jetzt steht er nicht mehr vor deiner Dame. Der Läufer auf g5 schlägt sie, und nach dem Tausch hast du deine Dame für einen Springer und einen Bauern gegeben.",
+       "Bxd8 Bxc3 bxc3 Rxd8"
+      ],
+      "O-O": [
+       "Nach der Rochade schiebt Weiß den Bauern nach e5 und greift deinen Springer an. Er ist an die Dame gefesselt: Zieht er weg, schlägt der Läufer deine Dame. Stockfish sieht Weiß besser.",
+       "e5 h6 Bh4"
+      ],
+      "h6": [
+       "Der Bauer nach h6 greift den Läufer an, doch Weiß tauscht ihn gegen deinen Springer und schlägt dann den Bauern auf b5. Damit hat Weiß seinen Bauern zurück, und die Stellung ist ausgeglichen.",
+       "Bxf6 Nxf6 Nxb5"
+      ]
+     },
+     "sonst": "Schlag hier mit dem Läufer auf c3. Dann fehlt dem Bauern auf e4 ein Verteidiger.",
+     "hk": "E",
+     "karte": true,
+     "a": "b4c3",
+     "f": "e4"
+    },
+    [
+     "Qxc3",
+     "Die Dame schlägt zurück. Das ist der nächste Fehler: Von c3 aus deckt sie den Bauern auf e4 nicht mehr.",
+     {
+      "h": "E",
+      "m": "?",
+      "f": "e4"
+     }
+    ],
+    [
+     "Nxe4",
+     "Dein Springer schlägt auf e4 und greift die Dame auf c3 und den Läufer auf g5 an. Zugleich ist der Weg vom Läufer zu deiner Dame frei.",
+     {
+      "h": "E",
+      "a": "e4c3 e4g5 g5d8r"
+     }
+    ],
+    [
+     "Bxd8 Nxc3 bxc3 Kxd8",
+     "Der Läufer schlägt deine Dame, und dein Springer schlägt die weiße Dame. Weiß nimmt mit dem Bauern zurück, und dein König schlägt den Läufer.",
+     {
+      "h": "EEEE"
+     }
+    ],
+    "Die Bilanz: Die Damen sind getauscht, und du hast zwei Bauern mehr. Stockfish sieht dich klar vorn.",
+    "Besser für Weiß ist nach dem Schlagen auf c3 der Bauer nach e5. Er greift deinen Springer an, dein Läufer geht zurück nach b4, und der Bauer schlägt den Springer. Dein Bauer von g7 schlägt zurück. Dann hat jede Seite einen Springer verloren, du hast auch so zwei Bauern mehr, und Stockfish sieht dich immer noch klar vorn.",
+    "Richtig ist für Weiß der Bauer nach e5 wie im Hauptweg. Er vertreibt deinen Springer, bevor dein Läufer dem Bauern auf e4 den Verteidiger nehmen kann. Merk dir: Deckt nur noch eine Figur einen Bauern, den du angreifst, schau, ob du diese Figur schlagen kannst."
+   ]
+  },
+  {
    "k": "Der Bauer geht nach c3",
    "z": [
     [
@@ -1041,6 +1119,41 @@
      "a": "h6g5",
      "f": "g5"
     }
+   ]
+  },
+  {
+   "k": "Die Dame schlägt auf d6",
+   "art": "abweichung",
+   "tiefer": true,
+   "stufe": 1600,
+   "s": "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 e4 b5 Be2 e6 O-O Bb4 Qc2 Nbd7 a4 Bb7 axb5 cxb5 e5 Nd5 Nxb5 N7b6 b3 c3 Nd6+ Bxd6 exd6 O-O Ng5",
+   "z": [
+    [
+     "",
+     "Zurück zur Frage, wer h7 deckt. Der weiße Bauer auf d6 hat keinen Schutz, und deine Dame könnte ihn schlagen. Ein Bauer mehr, klingt gut, oder?",
+     {
+      "f": "d6",
+      "a": "d8d6"
+     }
+    ],
+    [
+     "Qxd6",
+     "Deine Dame schlägt den Bauern auf d6. Das ist ein schwerer Fehler.",
+     {
+      "h": "E",
+      "m": "??"
+     }
+    ],
+    [
+     "Qxh7#",
+     "Die weiße Dame schlägt auf h7, und der Springer auf g5 deckt sie. Dein König kann nicht fliehen: Das Feld h8 hält die Dame, auf f8 steht dein Turm, und auf f7 und g7 stehen deine eigenen Bauern. Das ist Matt.",
+     {
+      "h": "E",
+      "f": "h7"
+     }
+    ],
+    "Das Warnsignal war da: Dame und Springer zielten beide auf h7, und nur dein König hat das Feld gedeckt. Dann zählt kein Bauer mehr, sondern nur die Deckung von h7.",
+    "Richtig ist der Springer von d5 nach f6. Er deckt h7, und Weiß hat kein Matt mehr. Merk dir: Zielen zwei weiße Figuren auf h7 und deckt nur dein König das Feld, stell zuerst eine Figur davor."
    ]
   },
   {
