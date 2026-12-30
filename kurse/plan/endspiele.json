@@ -5212,7 +5212,78 @@
         "stand": "2026-12-30T01:38:08.258Z",
         "sha256": "aa75cca903b95891f1fce67a4d3b68ac80c86a8ba9ae957f5d50176c1fdacc7c"
       }
-    }
+    },
+    "plan": [
+      "Kc6"
+    ],
+    "folge": [
+      "Kc6",
+      "d5+",
+      "Kb6",
+      "d6",
+      "Kc6",
+      "d7",
+      "Kc7",
+      "d8=Q+",
+      "Kxd8"
+    ],
+    "ende": "materialremis",
+    "fehler": [
+      {
+        "fen": "8/8/3k4/8/2KP4/8/8/8 b - - 0 1",
+        "m": "Ke6",
+        "tb": "loss",
+        "widerlegung": [
+          "Kc5",
+          "Kf5",
+          "d5",
+          "Ke4"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F2KP4%2F4k3%2F8%2F8%2F8%20w%20-%20-%200%201",
+          "stand": "2026-12-30T10:53:41.622Z",
+          "sha256": "ee2681782981e6e6cf8737e56bd5e5c9be71ddfed517c5575ca4e0ff37d693db"
+        }
+      },
+      {
+        "fen": "8/8/1k1P4/8/2K5/8/8/8 b - - 0 3",
+        "m": "Kb7",
+        "tb": "loss",
+        "widerlegung": [
+          "Kd5",
+          "Ka7",
+          "d7",
+          "Ka8"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=k7%2F3P4%2F8%2F3K4%2F8%2F8%2F8%2F8%20w%20-%20-%200%201",
+          "stand": "2026-12-30T10:53:44.127Z",
+          "sha256": "b021a864a424237b03a9f3b7276a534bbdca36292ac708b4fa92de542d94a4fa"
+        }
+      },
+      {
+        "fen": "8/3P4/2k5/8/2K5/8/8/8 b - - 0 4",
+        "m": "Kd6",
+        "tb": "loss",
+        "widerlegung": [
+          "d8=Q+",
+          "Kc6",
+          "Qe7",
+          "Kb6"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F4Q3%2F1k6%2F8%2F2K5%2F8%2F8%2F8%20w%20-%20-%200%201",
+          "stand": "2026-12-30T10:53:46.628Z",
+          "sha256": "74e4c89ea09d859d3220f0bf0dfc4044f5a100f327667ce088a26e5801c6e8b5"
+        }
+      }
+    ]
   },
   {
     "id": "n-ferne-opposition",
