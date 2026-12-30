@@ -837,3 +837,24 @@ Antworten liegen mit 297 Stellungsbelegen in
 in die gemeinsame Ablage. Zwei Offline-Läufe sind bytegleich,
 0 neue Tablebase-Abfragen. Die Plan-Datei hat jetzt 219359 Bytes.
 Rang 49 bleibt mangels desselben Belegs nach `Rd6+ Kc3` zurückgestellt.
+
+## KN.6: Springer gegen Randbauer (Rang 45)
+
+`n-springer-bauer-gabel` hält remis. Die belegte Vorführfolge lautet
+intern `Ka2 h4 Ka1 h3 Nf6+ Kg6 Ng4 h2 Nxh2`. Das Schach gewinnt
+das Tempo für den Springerweg nach g4; dort kontrolliert er h2.
+Nach dem Schlagen bleiben König und Springer gegen König: Materialremis.
+Auf dieser Vorführfolge ist `Nf6+` ein Tempogewinn, keine Gabel gegen
+den bereits auf h3 stehenden Bauern.
+
+Zwei motivbezogene Fehler sind vollständig aufgebaut und widerlegt:
+Nach `Ka2 h4 Ka1 h3` verliert `Kb2` gegen `h2 Ka1 h1=Q+`.
+Nach `Ka2 h4 Ka1 h3 Nf6+ Kg6 Ng4 h2` verliert `Ka2` gegen
+`h1=Q Nf6 Kxf6`. Beide Schlussstellungen sind laut Tablebase verloren;
+die Widerlegungen zeigen eine Umwandlung, kein behauptetes Matt.
+
+Alle haltenden Alternativen und besten Antworten liegen mit 38
+Stellungsbelegen in `serie/n-springer-bauer-gabel.f50ec0d4.json`,
+in dieser Sandbox unter `/tmp/schachcoach-kurse/tb/serie/`.
+Der Integrator übernimmt die Datei in die gemeinsame externe Ablage.
+Zwei Offline-Läufe sind bytegleich, 0 neue Tablebase-Abfragen.
