@@ -75,3 +75,16 @@ test('n-opposition: Wartezug e3 gewinnt, e4 nicht; vor dem Bauern auf e5 gewinnt
  assert.deepEqual(Z[Ku.epd('4k3/8/5K2/4P3/8/8/8/8 w - - 0 1')].filter(x=>x.tb=='loss').map(x=>x.san),['Ke6']);
  // nach e6? Kf8 e7+ Ke8 ist König nach e6 Patt
  const c=new Chess('4k3/8/5K2/4P3/8/8/8/8 w - - 0 1');for(const s of['e6','Kf8','e7+','Ke8','Ke6'])c.move(s);assert.ok(c.isStalemate())});
+
+// n-quadrat: Quadratregel gegen die Tablebase. Am Anfang gewinnt nur der Bauernzug; in jeder Stellung der Ablage mit Schwarz am Zug und Bauer
+// auf dem Brett hält genau der Königszug remis, der ins Quadrat des Bauern führt (vom Bauern bis zur letzten Reihe, genauso breit wie hoch)
+test('n-quadrat: nur a5 gewinnt, und remis hält genau der Schritt ins Quadrat',{skip:!IDS.includes('n-quadrat')||ohneTB},()=>{
+ const {Z,d}=TB['n-quadrat'];
+ assert.deepEqual(Z[Ku.epd('8/8/8/8/P4k2/8/8/K7 w - - 0 1')].filter(x=>x.tb=='loss').map(x=>x.san),['a5']);
+ let n=0;for(const v of Object.values(d.stellungen)){const c=new Chess(v.fen),S=c.board().flat().filter(Boolean),p=S.find(x=>x.type=='p');if(c.turn()!='b'||!p||S.length!=3)continue;
+  const f=p.square.charCodeAt(0),r=+p.square[1],drin=q=>+q[1]>=r&&Math.abs(q.charCodeAt(0)-f)<=8-r;
+  const remis=v.zuege.filter(z=>z.tb=='draw').map(z=>z.san).sort(),quadrat=v.zuege.filter(z=>drin(z.san.slice(1,3))).map(z=>z.san).sort();
+  assert.deepEqual(remis,quadrat,v.fen);n++}
+ assert.ok(n>=10,'zu wenige Stellungen mit Bauer');
+ // nach dem Königszug b1 tritt Schwarz nach e4 oder e5 ins Quadrat a4–e8
+ assert.deepEqual(Z[Ku.epd('8/8/8/8/P4k2/8/8/1K6 b - - 0 1')].filter(x=>x.tb=='draw').map(x=>x.san).sort(),['Ke4','Ke5'])});
