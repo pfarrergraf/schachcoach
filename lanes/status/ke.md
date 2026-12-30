@@ -76,10 +76,26 @@ nicht rebasen, jetzt auf 8e045d47).
 - Kurs-Tests (`tests/kurse*.test.mjs`, `tests/kurs-*.test.mjs`, stimme-kurse, stimme-kurston):
   stimme-export: 287/287 grün. Kein weiterer Test liest kurse/.
 
+## n-halten (30.12. 05:55, d73c4960 + 030b6311)
+
+- `kurse/n-halten.json` (+ `.wert.json`, 24 Werte): Hauptfilm genau die KN.6-Folge (Ke7 Kd4 Kd6 e5+ Kc6 e6 Kd6
+  e7 Kd7 e8=Q+ Kxe8, endet König gegen König). Drei Fragen an den KN.6-Fehlerstellen (Kd7, Kf6, Kc7 als
+  verlockende Fehlzüge mit Widerlegung). Abweichung „Gerade zurück“ (fen 8/4k3/4P3/3K4/8/8/8/8 b): nur Ke8 hält,
+  dann Kd6 Kd8, e7+ Ke8, Ke6 patt. Belege aus der Tablebase in `tb/zusatz/n-halten.json` (6 Abfragen, flock).
+  Kc6 der KN.6-Folge widerspricht dem Merkspruch nicht: Der Text sagt, dass es hier hält, weil der weiße König
+  auf d4 bleibt, und dass gerade zurück nach d7 genauso hält.
+- Keine Szene (ke-szene1): Philidors Verteidigung über die dritte Reihe gehört zum Turmendspiel, nicht zu König
+  und Bauer gegen König. Für diese Stellung gibt es keinen anderen belegten Fall, also keine Szene.
+- `tests/kurse-serie-b.test.mjs`: IDS um n-halten erweitert. Neuer Zweig für Kurse mit ziel remis: Jeder w-Zug
+  verliert, jeder haltende Zug steht als Antwort oder in ok, der Hauptfilm endet remis (Patt oder zu wenig
+  Material), kein Matt und kein „Bis zum Matt“.
+- Prüfung: kurs-pruef gut (19 Schritte, 4 Fragen), Spur-Test 10/10 grün. Durchsicht auf 8995 bei 390×800,
+  412×790 und 1280×800 hell: alles sichtbar, Merkspruch auf der Schlusskarte. Gate ganz: 1835/1835, check in Ordnung.
+
 ## Nächster Schritt
 
-n-halten schreiben (Gate vorher immer ganz): KN.6-Daten in kurse/plan/endspiele.json, Baum in `tb/serie/n-halten.json`,
-Merkspruch „Gerade zurück, dann gegenüber: So rettest du das Remis hinüber.“ Danach
-n-turm-grundreihenmatt und n-fern (Bäume von kn auf main 80f5ee94), nach je zwei Kursen ready.
-Paket 5 der Rechnung wartet weiter nur auf e-caro-vorstoss.json. Serienprozess niemals stoppen
-oder neu starten.
+n-turm-grundreihenmatt, dann n-fern (Bäume von kn in `tb/serie/`, plan in kurse/plan/endspiele.json). Gewinnkurse
+laufen wieder durch den Matt-Zweig des Tests, also mit „Bis zum Matt“ wie bisMatt. Je Kurs höchstens eine Szene,
+nur mit Spielern, Ort und Jahr, legal nachgespielt und mit Quelle, sonst weglassen und hier begründen.
+Annahmeschluss für neue Kurse ist 07:30. Paket 5 der Rechnung wartet weiter nur auf e-caro-vorstoss.json.
+Serienprozess niemals stoppen oder neu starten.
