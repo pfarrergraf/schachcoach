@@ -36,9 +36,12 @@ test('Fragen: gesuchter Zug und ok gewinnen, w gewinnt nicht; jeder andere gewin
     else assert.ok(rest.every(s=>!gew.includes(s)),`${id} ${Q.q}: ${rest.filter(s=>gew.includes(s))} gewinnt, steht aber nicht in ok`)}
    else assert.ok(new Chess(Q.fen).moves().every(s=>[m,...ok,...w].includes(s)),`${id} ${Q.q}: ohne Zugliste müssen alle Züge erklärt sein`)}}});
 
-test('Herkunft T nur, wo die Tablebase-Ablage den Zug aus genau dieser Stellung kennt',{skip:ohneTB},()=>{
+// Ohne Zugliste der Stellung davor reicht auch der Beleg über die Stellung danach: Sie steht mit voller Zugliste in der Ablage, und ihr DTM ist genau
+// um eins kürzer als das der Stellung davor (dann ist der Zug Tablebase-bester), z. B. Turmmatt Kb5 nach Kc5 Kb7.
+const bester=(id,b)=>{const v=TB[id].T[Ku.epd(b.zug.before)],e=Ku.epd(b.zug.after),n=TB[id].T[e];return!!(TB[id].Z[e]?.length&&v?.dtm&&n?.dtm&&Math.abs(n.dtm)==Math.abs(v.dtm)-1&&weiss(e,n)==weiss(Ku.epd(b.zug.before),v))};
+test('Herkunft T nur, wo die Tablebase-Ablage den Zug aus genau dieser Stellung kennt oder als besten belegt',{skip:ohneTB},()=>{
  for(const id of IDS){let n=0;for(const b of Ku.bilder(K[id])){if(!b.zug||b.hk!='T')continue;const zl=TB[id].Z[Ku.epd(b.zug.before)];
-   assert.ok(zl?.some(z=>z.san==b.zug.san),`${id}: ${b.zug.san} trägt T, aber die Ablage hat keine Zugliste dafür`);n++}
+   assert.ok(zl?.some(z=>z.san==b.zug.san)||bester(id,b),`${id}: ${b.zug.san} trägt T, aber die Ablage belegt den Zug nicht`);n++}
   assert.ok(n>=10,id+': zu wenige T-Züge geprüft')}});
 
 test('Endspiele: Stufe, Merkspruch, Titel und Stellung wie in endspiele.js, Übung mit dem Baum der Liste',()=>{
@@ -51,5 +54,23 @@ test('Endspiele: Stufe, Merkspruch, Titel und Stellung wie in endspiele.js, Übu
   assert.ok(k.quellen.some(q=>q.art=='tablebase'&&q.url==p.urteil.quelle.url))}
  // Lucena: Hauptfilm baut die Brücke, die zäheste Verteidigung läuft als zweite Linie
  const L=Ku.bilder(K['n-lucena']),haupt=L.filter(b=>b.haupt&&b.zug).map(b=>b.zug.san);
- assert.deepEqual(haupt.slice(0,13),'Rd1+ Ke7 Rd4 Ke6 Kc7 Rc2+ Kb6 Rb2+ Kc6 Rc2+ Kb5 Rb2+ Rb4'.split(' '));assert.equal(haupt.at(-1),'b8=Q');
- assert.ok(L.some(b=>b.abweichung&&b.zug?.san=='Rf2'))});
+ assert.deepEqual(haupt,P('n-lucena').folge,'Lehrweg wie die Folge der Liste');assert.equal(haupt.at(-1),'b8=Q');
+ assert.ok(L.some(b=>b.abweichung&&b.zug?.san=='Rf2'));
+ // verlockender Fehler von kn: 6.b8=D? Txb8 in der zähesten Verteidigung, als Frage mit Widerlegung
+ const f=P('n-lucena').fehler.find(x=>x.m=='b8=Q'),q=L.find(b=>b.frage&&Ku.epd(b.frage.fen)==Ku.epd(f.fen));
+ assert.ok(q,'Frage an der Stellung von 6.b8=D?');assert.deepEqual(q.frage.w['b8=Q'][1],f.widerlegung[0])});
+
+test('Nacharbeit 30.12.: Bis zum Matt, Haken, Hoffnung des Verteidigers, Fragen ohne Formel, Turmmatt über c5',()=>{
+ const fragen=[];for(const id of IDS){const B=Ku.bilder(K[id]);
+  // jedes Gewinnendspiel endet matt: entweder der Hauptfilm selbst oder ein letzter Teil „Bis zum Matt“ (tiefer, höchstens drei Etappen, kein Lehrstoff)
+  const T=K[id].teile.at(-1),letzt=B.filter(b=>b.zug).at(-1);
+  if(id!='n-turmmatt'){assert.equal(T.k,'Bis zum Matt',id);assert.equal(T.tiefer,true);assert.ok(T.stufe>K[id].stufe);assert.ok(T.z.length<=3&&T.z.every(Array.isArray),id+': höchstens drei Etappen ohne Frage');
+   const tz=B.filter(b=>b.tiefer&&b.zug),m=tz.map(b=>W[id].k[Ku.epd(b.zug.after)]).filter(Boolean).map(v=>v.matt??(v.tb=='win'?Math.ceil(v.dtm/2):null));
+   assert.ok(m.every(x=>x>0),id+': Weiß setzt in jeder Stellung matt');for(let i=1;i<m.length;i++)assert.ok(m[i]<=m[i-1],`${id}: Mattabstand wächst (${m})`)}
+  assert.ok(new Chess(letzt.zug.after).isCheckmate(),id+': letzter Zug ist matt');
+  // Haken mit Quelle und eine Hoffnung des Verteidigers
+  assert.ok(B.some(b=>/hofft/.test(b.text)),id+': worauf hofft der Verteidiger?');
+  for(const b of B)if(b.frage)fragen.push(b.frage.q)}
+ assert.equal(new Set(fragen).size,fragen.length,'jede Frage nur einmal');assert.ok(fragen.every(q=>!/^Was spielst du/.test(q)),'Formel „Was spielst du?“');
+ assert.ok(K['n-lucena'].quellen.some(q=>q.art=='buch'&&/Lucena.*1497/.test(q.text)),'Haken Lucena mit Quelle');
+ const t=Ku.bilder(K['n-turmmatt']).filter(b=>b.zug).map(b=>b.zug.san).join(' ');assert.match(t,/Rc6 Ka7 Kc5 Kb7 Kb5/)});
