@@ -1000,7 +1000,13 @@ nach ihrem üblichen Namen heißen (Lucena, Philidor, Vancura, Réti-Studie …)
   Vermerk `engine` („berechnet“) statt Tablebase. Dasselbe für jede Stellung über sieben Steinen. (b) Je Eintrag `stufe` (1400 bis 2500: ab welcher Spielstärke man das braucht und versteht) und,
   wo es passt, `muster:[Kennungen aus kurse/plan/muster.json]` (zum Beispiel Turm auf der siebten Reihe, Abzug, Patt als Rettung). (c) Die Reihenfolge ist Lerngewinn: Häufigkeit in der Praxis
   mal verlorene halbe und ganze Punkte bei 1200–1800 mal Übertragbarkeit; die Rechnung steht in `docs/meisterkurse/endspiele.md` (Schätzwerte als solche kennzeichnen).
-
+- [ ] KN.6 **Vorrang vor der Liste 161 bis 200 (Integrator 30.12. 03:35): KN.3 für die Serie.** Die Textspuren ka und kb schreiben ab jetzt Endspielkurse und brauchen je Endspiel `folge`
+  (Lehrbuchzug des Lernenden, zäheste Verteidigung), `bisMatt` beziehungsweise das gesicherte Remis, ein bis drei `fehler` (verlockender Fehlzug, Urteil, Widerlegung) im Repo und `auch` und `baum`
+  in der Ablage `$HOME/.local/share/schachcoach/kurse/tb/serie/<id>.json` (dein Vorschlag zur Größe ist angenommen). Reihenfolge, je fünf dann `ready`: (1) `n-opposition`, `n-quadrat`,
+  `n-damenmatt`, `n-sechste`, `n-halten`; (2) `n-turm-grundreihenmatt`, `n-fern`, `n-reserve-tempo`, `n-springergabel-turm`, `n-turm-hinter-freibauer`; (3) `n-bauernrennen`, `n-philidor`,
+  `n-randbauer`, `n-matt-statt-patt`, `n-zwei-tuerme`; (4) `n-turm-spiess`, `n-gedeckter-freibauer`, `n-turm-bauer`, `n-ungleiche-laeufer`, `n-turm-abtausch-freibauer`; danach weiter nach Rang
+  bis 60. Testgrenze `bisMatt.length<=40` lockern, bei `dtm:null` auf DTZ zurückfallen. Abfragen nur über `flock $HOME/.local/share/schachcoach/kurse/tb/netz.lock …` (die Textspuren dürfen im
+  Notfall selbst abfragen, nie zwei zugleich). Einträge ohne Urteil (Rang 11, 16, 17, 19, 22, 25, 29, 31) zuerst mit Urteil versehen oder ersetzen, bevor sie in ein Paket kommen.
 
 ## KA – Meisterkurse: Pilot (London und drei Endspiele) – startet der Integrator, sobald KU.1 und die Pilotdaten auf main liegen
 
@@ -1023,6 +1029,20 @@ Nichts aus dem Netz. Stockfish höchstens 4 Fäden. Maßstab für Texte: Schnitt
   `m-griechisches-geschenk` (Erkennungszeichen, Bedingungen am Brett, je mindestens drei `geht` und `gehtNicht` aus mindestens drei Eröffnungen, Merkspruch, belegte Partie, gemischte Übung).
   Die drei Endspiele verweisen auf Muster, wo es passt, und tragen je einen Merkspruch. Fünf Sprüche in `kurse/merksprueche.json`. Fehlen Daten von sf, mu oder ke noch: mit dem bauen, was auf
   main liegt, die Lücke unter `wiring` nennen, nichts erfinden (keine Zahl, keine Partie ohne Quelle).
+- [ ] KA.5 **Serie Endspiele, Paket A (Integrator 30.12. 03:35; beginnt, sobald KA.3 `ready` ist).** KAI hat die drei Pilotendspiele als Maßstab abgenommen (Lucena 02:12, Turmmatt und
+  Schlüsselfelder 03:12); die Endspieltexte dürfen deshalb in Serie. Reihenfolge nach Rang, je Kurs eine Datei: `n-opposition`, `n-quadrat`, `n-damenmatt`, `n-sechste`, `n-halten`, danach
+  `n-bauernrennen`, `n-philidor`, `n-randbauer`, `n-matt-statt-patt`, `n-zwei-tuerme`. **Grenzen zusätzlich zu oben:** neu nur `kurse/<id>.json` und `kurse/<id>.wert.json` dieser Kennungen und
+  `tests/kurse-serie-a*.mjs`; `kurse/merksprueche.json` und `kurse/index.json` in der Serie **nicht** anfassen (der Integrator trägt ein). **Form und Güte wie `n-lucena` auf main:** Ziel, ein
+  belegter Haken (Herkunft, berühmte Stellung oder verbreiteter Irrtum; ohne Quelle weglassen), Vorführung mit der zähesten Verteidigung, zwei bis vier Fragen, die die Lage nennen (nie wortgleich
+  „Was spielst du?“), ein bis zwei verlockende Fehlzüge mit Widerlegung am Brett, ein Satz „Worauf hofft der Verteidiger?“, bei Gewinnendspielen ein letzter Teil „Bis zum Matt“ (`tiefer:true`,
+  höchstens drei Sätze, kein neuer Stoff), bei Remisendspielen bis zum gesicherten Remis (Patt, blanke Könige); `kurzfassung`; Übung gegen beste Gegenwehr (`ueben` mit `baum`); `muster` und `stufe`
+  aus `kurse/plan/endspiele.json`. Steht das Endspiel schon in `endspiele.js` (`vorhanden`), Titel und Tipps aufnehmen, nicht widersprechen. **Züge und Urteile nie aus dem Kopf:** Vorführfolge,
+  `bisMatt`, Fehlzüge und `baum` kommen aus KN.6 (`kurse/plan/endspiele.json`, Baum in `$HOME/.local/share/schachcoach/kurse/tb/serie/<id>.json`). Fehlt KN.6 für ein Endspiel noch, das nächste
+  der Liste nehmen; ist keines da, die Daten selbst mit `tools/kurs-tb.mjs` holen (nur lesend, nur über `flock $HOME/.local/share/schachcoach/kurse/tb/netz.lock …`, damit nie zwei Abfragen
+  zugleich laufen; Zwischenspeicher nutzen; bei 429 eine Minute Pause). **Sprache:** keine Zugschrift in gesprochenen Sätzen („König nach e3“, nicht „Ke3“), ein Gedanke pro Satz, kein Satzanfang,
+  der in mehr als drei Kursen gleich ist. **Merkspruch:** `merksatz` ist die Kurskennung; den Spruch (genau einer, kurz, bildhaft, richtig) als Zeile `<id>: <Spruch>` unter „Sprüche“ in
+  `lanes/status/<spur>.md` vorschlagen. **Takt:** `node tools/kurs-pruef.mjs <id>` ohne Fehler, eigene Durchsicht am Brett bei 390×800 (jede Frage einmal richtig, einmal mit dem Fehlzug), dann
+  nach **je zwei Kursen `ready`** (`stand:'entwurf'`). Ein anderes Modell liest gegen; die Befunde kommen als Antwort, nach der Berichtigung `stand:'geprueft'`. Lieber fünf sehr gute als zehn mittlere.
 
 ## KB – Meisterkurse: Pilot-Hauptfilm London (aus KA herausgelöst 30.12. 01:15, damit ka und kb gleichzeitig schreiben)
 
@@ -1043,6 +1063,10 @@ Fallen, Fragen von ke), `kurse/plan/muster.json` (Paar london-ja/london-nein von
   `kurzfassung` (ein Gedanke, höchstens drei Minuten); zwei Übungen (ab der Planstellung, ab der Gewinnstellung). Trockener Humor erlaubt, nie albern, nie auf Kosten des Lernenden.
 - [ ] KB.3 Durchsicht am Brett wie KA.3 (Playwright, 390×800, 412×790, 1280×800, hell und dunkel; jede Frage einmal richtig, einmal mit dem verlockenden Fehler), Bilder im Status, Schwächen des
   Werkzeugs unter `wiring`. Dann `ready` und `done`.
+- [ ] KB.4 **Serie Endspiele, Paket B (Integrator 30.12. 03:35; beginnt, sobald KB.3 `ready` ist).** Alles wie KA.5 (dort lesen: Grenzen, Form, Herkunft der Züge, Sprache, Merkspruch, Takt), mit
+  diesen Kennungen in dieser Reihenfolge: `n-turm-grundreihenmatt`, `n-fern`, `n-reserve-tempo`, `n-springergabel-turm`, `n-turm-hinter-freibauer`, danach `n-turm-spiess`,
+  `n-gedeckter-freibauer`, `n-turm-bauer`, `n-ungleiche-laeufer`, `n-turm-abtausch-freibauer`. Tests in `tests/kurse-serie-b*.mjs`. `kurse/merksprueche.json` und `kurse/index.json` nicht anfassen.
+  Die Eröffnungsserie beginnt erst nach `PILOT OK` von KAI für `e-london`; dann geht dieser Punkt vor, was der Integrator dazu schreibt.
 
 ## MU – Meisterkurse: Musterkatalog (Nachtrag des Eigentümers 29.12.)
 
