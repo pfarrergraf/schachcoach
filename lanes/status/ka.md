@@ -2,6 +2,7 @@
 
 ## Sprüche
 
+- m-koenig-im-zentrum (neu, fehlt noch in `kurse/merksprueche.json`): Sachkern: Ein Opfer gegen den König in der Mitte trägt nur, wenn die Linie zu ihm wirklich frei ist (kein Bauer darauf) und auf die Annahme sofort der nächste Schlag mit Schach oder Matt folgt. Vorschlag: „Rochiert er nicht und ist die Linie frei, opfere – mit Nachschlag dabei.“ (12 Wörter). Der Kurs trägt ihn: Einstieg („Dann zählt die Zeit mehr als das Material“), die Paare Turm d1/e2 (kein Nachschlag) und Bauer g5/g6 (Linie zu), Prüfliste Punkt 1 und 2.
 - m-ablenkung (neu, fehlt noch in `kurse/merksprueche.json`): Sachkern: Eine Ablenkung lohnt sich nur, wenn allein der Wächter dein Angebot annehmen kann (am sichersten mit Schach) und danach dein nächster Zug sofort gewinnt. Vorschlag: „Lock den Wächter fort, dann triffst du seinen Ort.“ (9 Wörter). Der Kurs trägt ihn: „Der Wächter auf f8“, „Ein zweiter Verteidiger“ (nur der Wächter darf annehmen), Prüfliste.
 - m-zwischenzug (neu, fehlt noch in `kurse/merksprueche.json`): Sachkern: Vor dem Zurückschlagen lohnt ein Zwischenzug nur, wenn der Gegner sofort antworten muss (am sichersten ein Schach) und der Stein, den du schlagen wolltest, danach noch dasteht. Vorschlag: „Erst das Schach, dann schlag zurück, wenn das Ziel nicht fliehen kann.“ (12 Wörter). Der Kurs trägt ihn: Teil 1 („Die Dame auf b3 läuft dir nicht weg“), die Paare König g8/e7 (kein Schach, Matt auf d1) und Läufer d2/e3 (Ziel danach gedeckt), Prüfliste Punkt 2 und 3, Schlusssatz.
 - m-bauernhebel (neu, fehlt noch in `kurse/merksprueche.json`): Sachkern: Ein Bauernhebel lohnt sich nur, wenn du beide Schläge gerechnet hast (der hebelnde Bauer ist gedeckt) und die Linie, die der Tausch öffnet, deinen Figuren nützt. Vorschlag: „Wer hebelt, fragt zuvor: Wem öffnet sich das Tor?“ (8 Wörter). Der Kurs trägt ihn: Einstieg („Wichtig ist, wem sie danach nützt“), Paare Läufer e3/h6 (keine Linie für dich) und Springer f6/h6 (Bauer ungedeckt), Prüfliste Punkt 2 und 3, Schlusssatz („Wem nützt die Linie, die er öffnet?“).
@@ -13,6 +14,14 @@
 - m-grundreihe: Spruch aus `kurse/merksprueche.json` („Ein Luftloch zur rechten Zeit, und das Matt ist weit.“). Der Kurs trägt ihn: verlockender Fehler h3 in „Dazwischen hilft nicht“ (Luftloch, aber jetzt fehlt die Zeit), „Die zweite Reihe“ (Luftloch hilft nur, wenn der Gegner es nicht beherrscht), Schlusssatz der Prüfliste.
 - n-opposition und n-quadrat: freigegeben in `kurse/merksprueche.json` (KAI), keine eigene Fassung mehr.
 - n-quadrat: Tritt der König ins Quadrat, kommt der Bauer nicht zur Tat. Sachkern: Kann der König am Zug ins Quadrat vom Bauern bis zur letzten Reihe treten, holt er ihn ein, sonst nicht. Der Kurstext sagt genau das („Was du mitnimmst“, Satz 1).
+
+## Stand 30.12. 16:05 (KA.6 m-koenig-im-zentrum gebaut)
+
+- Kurs `kurse/m-koenig-im-zentrum.json` (+ `.wert.json`, 20 Stellungen), Commit c9b5a921. Stellungen nur aus `kurse/plan/muster.json` (mu cea94e2d): geht Caro-Kann (11.Dd8+ Kxd8 12.Lg5+ Ke8/Kc7 13.Td8#/Ld8#), Holländisch Staunton-Gambit (4.Dh5#), Spanisch Abtausch (Schwarz am Zug, 6…Dxe4+); gehtNicht Turm e2 statt d1 (`opfer`, besser Txe4) und Bauer g6 statt g5 (`linien`, besser fxg6). Beide Paare mit genau einem Stein Unterschied, Zeichen nach kurs-pruef `??` (Wert vorher +8,6 bzw. +4,3, danach −10,1 bzw. −9,1).
+- Prüfung eine Stelle vorher (Stockfish Tiefe 22): Caro vor 10…Se4 Schwarz +5,35 (Dd5 bietet den Damentausch an = Verteidigerteil `abweichung`); Holländisch vor 3…Sc6 Schwarz schon −5,16 (Sf6 deckt h5; der Kurs sagt ehrlich, dass Schwarz schon klar schlechter stand und dass es die kürzeste, keine typische Form des Musters ist); Spanisch vor 6.Sxf7 −0,36 (Sf3, auch Sg4 als `ok`).
+- Fragen (3, alle Karte, alle mit w-Fehlzug samt Folge): Caro Dd8+ (Fehlzug Dxe4, Dxe4); Holländisch Dh5# (Lxg5 bleibt klar besser, +5,5, aber das Matt ist vorbei – so gesagt); Spanisch an der Stellung vor 6.Sxf7: Sf3 (Fehlzug Sxf7 mit Dxe4+ De2 Dxe2+ Kxe2 Kxf7, −6,6).
+- `in`: nur Kennungen der Eröffnungsliste (Holländisch aus der Liste von mu weggelassen, steht nur in `aus`). Satzanfänge gegen alle m-/n-Kurse geprüft (keine Dopplung mehr). Kurzfassung Teile 1, 2, 7.
+- Durchsicht 390x800 light voll: alles sichtbar. Spur-Gate grün (2050 pass, check ok).
 
 ## Stand 30.12. 14:55 (ka-ital7 abgeschlossen: S6 und W5 gebaut, zehn Abzweigungen)
 
@@ -423,4 +432,4 @@ Kurs `kurse/m-ablenkung.json`: Der Wächter auf f8 (Frage, Fehlzüge Nf7+ Rxf7 Q
 
 ## Nächster Schritt
 
-m-ablenkung ist gebaut (Kurs 7c5bef74, ready ist der Statuscommit darüber). Weiter mit KA.6: das nächste Muster nach Rang mit Stellungen in kurse/plan/muster.json und ohne Kurs: m-koenig-im-zentrum (Rang 8, 3 geht / 2 gehtNicht, cea94e2d), danach m-freibauer (Rang 9, 4/2, 05763de7). Jede geht-Stellung vorher prüfen (zeigt sie das Muster, hängt vorher nichts, Paar mit einem Stein Unterschied). Offen in e-italienisch (eigene Runde, wenn der Integrator die Frage im Beiblatt bejaht): w-Fehlzüge für die 11 älteren Fragen.
+m-koenig-im-zentrum ist gebaut (c9b5a921). Weiter mit KA.6: m-freibauer (Rang 9, kurse/plan/muster.json 4 geht / 2 gehtNicht, mu 05763de7), danach das nächste Muster nach Rang mit Stellungen und ohne Kurs. Jede geht-Stellung vorher prüfen (zeigt sie das Muster, hängt vorher nichts, Paar mit einem Stein Unterschied, Stellung eine Stelle vorher mit Stockfish). Offen in e-italienisch (eigene Runde, wenn der Integrator die Frage im Beiblatt bejaht): w-Fehlzüge für die 11 älteren Fragen.
