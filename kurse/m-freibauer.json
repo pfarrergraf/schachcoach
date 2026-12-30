@@ -13,7 +13,7 @@
   {
    "k": "sf",
    "art": "engine",
-   "text": "Stockfish (Entwicklungsstand Dezember 2026): Rechnungen der Musterliste (Tiefe 26, drei Varianten) und Werte in m-freibauer.wert.json; Nachprüfung mit Tiefe 22: Caro-Kann einen Zug vor dem Doppelschritt nach h5 Schwarz bei jedem Zug gut fünf Bauern schlechter, nach dem Schlag auf h5 Matt in zwölf; Caro-Kann mit dem König auf g2 Schwarz schon einen Zug vorher matt, mit dem König auf f2 nach dem Vorstoß nach b7 ausgeglichen, nach dem Königszug nach f2 Schwarz klar auf Gewinn; Slawisch einen Zug vorher mit dem König nach f7 remis, nach dem Königszug nach d6 ebenso; Spanisch einen Zug vorher Schwarz bei jedem Zug matt"
+   "text": "Stockfish (Entwicklungsstand Dezember 2026): Rechnungen der Musterliste (Tiefe 26, drei Varianten) und Werte in m-freibauer.wert.json; Nachprüfung mit Tiefe 22: Caro-Kann einen Zug vor dem Doppelschritt nach h5 Schwarz bei jedem Zug gut fünf Bauern schlechter, nach dem Schlag auf h5 Matt in zwölf; Caro-Kann mit dem König auf g2 Schwarz schon einen Zug vorher gegen das Matt machtlos, mit dem König auf f2 nach dem Vorstoß nach b7 ausgeglichen, nach dem Königszug nach f2 Schwarz klar auf Gewinn; Slawisch einen Zug vorher mit dem König nach f7 remis, nach dem Königszug nach d6 ebenso; Spanisch einen Zug vorher Schwarz bei jedem Zug gegen das Matt machtlos"
   }
  ],
  "zeichen": [
@@ -101,7 +101,7 @@
     "h1=Q",
     "b8=Q"
    ],
-   "warum": "Hier steht dein König auf f2 statt auf g2 und deckt h1 nicht. Schwarz wird zuerst zur Dame, und du bekommst deine nur noch zum Ausgleich.",
+   "warum": "Hier steht dein König auf f2 statt auf g2 und deckt h1 nicht. Der schwarze Bauer wird zuerst zur Dame, und du bekommst deine nur noch zum Ausgleich.",
    "fehlt": "rennen",
    "besser": "Kg2"
   }
@@ -150,7 +150,7 @@
       "f": "h1"
      }
     ],
-    "Schon einen Zug vorher stand Schwarz laut Stockfish verloren, denn sein König ist zu weit weg. Den Weg vorbei hat ihm aber erst der Doppelschritt nach h5 geöffnet."
+    "Schon einen Zug vorher stand Schwarz laut Stockfish verloren, denn sein König ist zu weit weg. Den Weg vorbei hat deinem Bauern aber erst der Doppelschritt nach h5 geöffnet."
    ]
   },
   {
@@ -220,7 +220,7 @@
       "f": "b8"
      }
     ],
-    "Laut Stockfish war Schwarz schon einen Zug vorher matt, wohin sein König auch ging. Den Ausschlag gab dein König auf g2."
+    "Gegen das Matt war Schwarz laut Stockfish schon einen Zug vorher machtlos, wohin sein König auch ging. Den Ausschlag gab dein König auf g2."
    ]
   },
   {
