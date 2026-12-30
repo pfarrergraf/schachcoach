@@ -255,8 +255,8 @@ Stand 30.12.2026 (Konto c1).
 
 ## Nächster Schritt
 
-30.12. Nacht: Ein neuer Kurs auf main ohne Merkspruch und Index-Eintrag, in cfac90f8 nachgetragen.
-- n-zwei-gegen-einen (ke, Rang 42). Sachkern aus lanes/status/ke.md: König geht voran und deckt den Bruch; der zweite Bauer bleibt zu Hause, damit sein kleiner Schritt später den Zug abgibt. Vorschlag „Erst der König, dann der Bruch, der kleine Schritt zuletzt.“ nicht übernommen (Anfang zu nah an „Erst kommt der König“ aus n-damenmatt, unklar wessen König). Eingetragen: „Mit deinem König zum Bruch – den kleinen Bauernschritt sparst du auf.“ (11 Wörter, kein anderer Spruch beginnt so).
-- Index neu erzeugt, nur diese Zeile übernommen (entwurf, 24 Schritte, „gut“). e-slawisch bleibt draußen und ohne Spruch (tests/kurse-serie-e-slawisch.test.mjs erwartet „Merkspruch e-slawisch fehlt“ noch in UNFERTIG). Kein Test erwartete den neuen Spruch als fehlend.
-- Gate grün (2180 Tests, 0 fail, 1 skip; check ok).
-Bereit ist cfac90f8. Offen in KU: nichts. Neue Kurse auf main bekommen weiter einen Spruch und einen Index-Eintrag.
+30.12. später: Ein neuer Kurs auf main ohne Merkspruch und Index-Eintrag, in c8db7aea nachgetragen.
+- m-fesselung-e-linie (ka, Rang 16). Sachkern aus lanes/status/ka.md: Gefesselter Stein vor dem König darf nicht weg; ein Bauer als Angreifer gewinnt ihn auch gegen Deckung. Vorschlag „Gefesselt kann er nicht fliehen: Greif ihn an, am besten mit dem Bauern.“ hat 13 Wörter (nicht 12) und wiederholt „nicht fliehen“ aus m-zwischenzug. Eingetragen: „Gefesselt kann er nicht weg – greif ihn mit einem Bauern an.“ (11 Wörter, kein anderer Spruch beginnt so).
+- Index neu erzeugt, nur diese Zeile übernommen (entwurf, 35 Schritte, „gut“). e-slawisch bleibt draußen und ohne Spruch (tests/kurse-serie-e-slawisch.test.mjs erwartet „Merkspruch e-slawisch fehlt“ noch in UNFERTIG). Kein Test erwartete den neuen Spruch als fehlend.
+- Gate grün (2187 Tests, 0 fail, 1 skip; check ok).
+Bereit ist c8db7aea. Offen in KU: nichts. Neue Kurse auf main bekommen weiter einen Spruch und einen Index-Eintrag.
