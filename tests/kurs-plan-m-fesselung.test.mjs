@@ -16,8 +16,9 @@ test('Schlagabtausch: billigster Schläger zuerst, Aufhören erlaubt, Fesselunge
   assert.equal(tausch('4k3/8/3p4/4n3/8/8/8/4RK2 w - - 0 1', 'e5'), 0);
   // Bauer greift den gedeckten Springer an: Springer gegen Bauer.
   assert.equal(tausch('4k3/8/3p4/4n3/3P4/8/8/5K2 w - - 0 1', 'e5'), 2);
-  // Der gefesselte Läufer d7 darf nicht zurückschlagen.
-  assert.equal(tausch('4k3/3b4/8/1B2n3/8/8/8/4RK2 w - - 0 1', 'e5'), 3);
+  // Der Läufer d6 deckt e5, ist aber auf der d-Linie gefesselt und darf nicht zurückschlagen.
+  assert.equal(tausch('3k4/8/3b4/4n3/8/8/8/3RRK2 w - - 0 1', 'e5'), 3);
+  assert.equal(tausch('3k4/8/3b4/4n3/8/8/8/4RK2 w - - 0 1', 'e5'), 0);
 });
 
 test('MU.3 Fesselung auf der e-Linie: vier geht aus drei Eröffnungen, der gefesselte Stein fällt', () => {
