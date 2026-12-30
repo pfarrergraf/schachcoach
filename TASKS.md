@@ -1160,3 +1160,24 @@ läuft das nicht, in Node zählen. Kein Stockfish. Nichts ins Netz. Schnittstell
 - [x] SF.3 `docs/meisterkurse/stufen.md`: Quellen, Lizenzen, Stufen, Partien je Stufe, Grenzen (Monat der Daten, Online gegen Brett, kleine Mengen), drei Beispiele „wo sich das Spiel der Starken
   unterscheidet“ (Stellungen, in denen der häufigste Zug von 1400 und von 2200+ auseinanderfallen, mit Zahlen). Test: jede EPD gültig, Anteile je Stufe höchstens 1, kein Zug unter n = 100, jeder
   Zug in der Stellung legal, jede Kernstellung der Liste vorhanden, Stufen vollständig beschrieben.
+
+## DL – Bedienung im Daumenbereich (Eigentümer 30.12., Coach-Partie am Handy)
+
+**Wunsch des Eigentümers:** Beim Spielen mit dem Coach liegen die entscheidenden Knöpfe unten beim rechten Daumen: Erklärung abbrechen und einfach weiterspielen, Ton an und aus, schneller sprechen.
+Heute liegt die Leiste der Erklärung oben in der Kopfzeile (CO.10), unten stehen „Warum?“, „Andere Variante“, „Was wäre, wenn …“, „Selbst spielen“. Das wird umgedreht.
+**Grenzen:** `app.js` (nur Leiste, `acts`, `zg*`), `coachpartie-lauf.js`, `style.css`, `index.html`, `widerlegung.js` (nur DL.1), eigene Tests, `docs/zeigen.md` (Abschnitt Leiste). Nicht `kurse*.js`, `sw.js`-Nummer, `FASSUNG`,
+`voice.js` (`speak`, `norm`, `hash`), `audio/`. Texte für neue Clips unter `wiring` nennen. Kein Lernstand ändert sich, Kinderzugang und Kurse laufen weiter. Nichts pushen oder veröffentlichen. Auf niemanden warten: Fehlt etwas, im Status notieren und den nächsten Punkt nehmen.
+**Maß:** 412 × 790 und 390 × 700 (Chrome mit Adresszeile), hell und dunkel; Ziel je Knopf mindestens 48 px, der Hauptknopf 60 px hoch und unten rechts; das Brett bleibt so groß wie heute, der Verlauf behält mindestens drei Zeilen.
+
+- [ ] DL.1 Falscher Satz: „Lf4 fesselt den Bauern auf c7 an den Springer“ (nach 1.d4 Sf6 2.Lf4) stimmt nicht, denn der Springer b8 ist vom Turm gedeckt. `fesselungen` in `widerlegung.js` zählt heute jede wertvollere Figur dahinter.
+  Neu: Eine Fesselung gilt nur, wenn dahinter der König steht oder das Schlagen der hinteren Figur wirklich Material gewinnt (Wert höher als der des Angreifers, oder ungedeckt). Bauern als vordere Einheit nur vor König oder Dame. Dazu Tests mit diesem Fall,
+  einer echten Fesselung an Dame und König und einem Spieß; alle festen Sätze und Vorratsdaten zählen, die sich dadurch ändern, zehn davon selbst nachprüfen. Gibt es für Lf4 keinen Baustein mehr, muss trotzdem ein wahrer Grund kommen
+  (der Läufer ist entwickelt, bevor der Bauer nach e3 ihn einsperrt). Als erstes, eigener Commit, `ready`.
+- [ ] DL.2 Leiste nach unten: In allen geführten Abläufen steht unten eine feste Zeile, links kleine Knöpfe (Ton, Tempo), rechts der Hauptknopf. Läuft eine Erklärung, heißt er „Weiterspielen“ (heute „Überspringen“, gleiche Wirkung), sonst trägt er den nächsten Schritt.
+  Kopfzeile: nur Zurück, Titel, Fortschritt. Vor, Zurück, Pause und „Das kann ich schon“ bleiben erreichbar (Blatt von unten oder zweite Reihe beim Halten), Tastatur und Vorlesehilfe wie bisher. Tippt der Lernende während der Erklärung auf eine eigene Figur, bricht sie ab und er kann sofort ziehen, sobald er dran ist.
+- [ ] DL.3 Die vier Fragen als ein Knopf „Coach fragen“ (Sprechblase) neben Ton und Tempo; er öffnet ein Blatt von unten mit ganzen Sätzen: „Warum ist der Zug gut?“, „Was hätte der Gegner noch spielen können?“, „Einen anderen Zug ausprobieren“, „Ab hier allein spielen“. Die Partie läuft ohne „Weiter“ von selbst weiter.
+  Nur wenn sich eine Frage wirklich lohnt (nach einem Fehler, bei einer verpassten Chance), steht sie als einzelner Vorschlag im Verlauf.
+- [ ] DL.4 Wie viel der Coach redet: ausführlich, kurz, nur bei Fehlern; im selben Blatt, wird gemerkt. „Kurz“ sagt nur den ersten Satz, „nur bei Fehlern“ zeigt bei guten Zügen ein Häkchen am Feld und spielt sofort weiter. Fehler werden immer erklärt. Daumen rechts oder links als Wahl.
+- [ ] DL.5 Browserprobe über eine ganze Runde (zwölf Züge) mit und ohne Ton in beiden Maßen: Bilder ansehen, nichts verdeckt, kein Knopf springt zwischen zwei Schritten an eine andere Stelle; Zahl der Tipper für zwölf Züge vorher und nachher nennen.
+
+Welche der drei Bedienungen aus dem Modell der Eigentümer nimmt (Fernbedienung, Ein Knopf, Spielmodus mit Trefferserie und Raten des Gegnerzugs), sagt der Integrator über `handoff/answers/dl.md`; DL.1 bis DL.4 gelten für alle drei.

@@ -325,6 +325,13 @@ section = "SF"
 port = 8999
 budget = { rounds_per_day = 30 }
 
+# 30.12. 10:15 (Eigentümer): Bedienung der Coach-Partie nach unten zum Daumen.
+[lanes.dl]
+role = "kurs"
+section = "DL"
+port = 9002
+budget = { rounds_per_day = 100 }
+
 [schedule]
 safety_net = "3h"
 poll = "5m"
