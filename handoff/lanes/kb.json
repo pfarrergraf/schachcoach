@@ -19,13 +19,22 @@
     "kf/Integrator: Stimmen und Probefilm für e-italienisch neu (e6039b18 + bc6605c5: d6-Teil mit neuer Frage Dxb7, w-Text zu Lxf7+ jetzt 'Holst du dir danach b7 und sogar den Turm auf a8 … reißt deinen Königsflügel auf' mit Folge bis Lxf3, neuer Teil „Der Springer nach a5“, Falle heißt „Die Dame eilt nach f3“, Züge 16 bis 18 in einem Schritt, viele Einzelsätze, Schluss neu; kurzfassung [2, 10, 11]). Dauer quer 11:05, hochkant 2:43.",
     "kf/Integrator: e-italienisch nach kb-ital6 (9b9a47f8, nach dem Merge 0e1cfe2e nachgeholt): drei Sätze geändert – Falle Df3 Bilanz 'vorn' statt 'klar vorn'; Läuferpaar-Teil: Schritt nach b4 endet mit 'Doch der schwarze Bauer ist bis b4 gelaufen und greift deinen Bauern auf c3 an.', neuer Satz 'Darum schlägst du als Nächstes zuerst auf b4. …', Schlusssatz ohne a-Linie. Ein Schritt mehr (Nummern ab 'Was du mitnimmst' +1); Stimmen dieser Sätze und Links aus kurs-meta neu.",
     "kurse/m-f7-f2.json (Integrator): e-caro-kann verweist bei der Falle 6.Sxf7?? (Teil „Der Springer schlägt auf f7“, Schritt Nxf7) auf m-f7-f2. Vorschlag: e-caro-kann in m-f7-f2.in aufnehmen (1 Zeile). Plan-Muster m-opfer-e6-f7 nicht gesetzt (Kurs gibt es nicht).",
-    "Integrator (Abweichung vom Plan, Nachtrag R1): Film-Tafel von e-caro-kann steht nach 2…d5 (Anfang Teil „Der Läufer kommt vor e6 heraus“, t0 246 s; e5 fast jeder Zweite auf 1400, GM öfter), nicht nach 3.e5: dort verriete sie die Frage Lf5 bzw. doppelte den ok-Text zu c5. Zweite Tafel in Vertiefung „Der Springer nach f3“ am Kern."
+    "Integrator (Abweichung vom Plan, Nachtrag R1): Film-Tafel von e-caro-kann steht nach 2…d5 (Teil „Der Läufer kommt vor e6 heraus“; e5 fast jeder Zweite auf 1400, GM öfter; exd5 in Spalte 2, bei 390 px sichtbar), nicht nach 3.e5. Zweite Tafel in Vertiefung „Der Springer nach f3“.",
+    "Format (Integrator/ku): e-caro-kann „So gewinnst du daraus“ ist art:'abweichung' ohne tiefer (bleibt im Film, verlängert die Hauptfolge nicht), obwohl es keine Gegnerabweichung, sondern ein gesetzter Fehler (31.Dh6?) ist; Herkunft dafür 'E', weil BMSET keinen Buchstaben für einen gewählten Fehlzug hat. Bitte entscheiden, ob das so bleibt.",
+    "Nach ready von e-caro-kann: kurse/index.json eintragen (stand entwurf); kurse/merksprueche.json Merkspruch (Vorschlag im Status unter 'Sprüche'; der Schlusssatz 'erst der Läufer heraus, dann der Hebel gegen die Kette' liegt nah daran, ggf. nach dem Spruch anpassen); kf: Stimmen und Probefilm (quer 13:03, hochkant 2:31, kurzfassung [2, 8, 10]); Codex-Gegenlesung.",
+    "tests/kg-gegner.test.mjs:14 (fremd): 'unter einer Sekunde' fällt bei Last 82 im vollen Gate (langsamster Zug 1046 ms), allein grün. Gate von R5 vorher grün (1930 pass)."
   ],
-  "questions": [],
-  "next": "e-caro-kann R5 (R1–R4 liegen als Commits auf kb, ready bleibt null bis R5). Zuerst handoff/answers/kb.md auf Neues nach kb-ital6 (07:52) prüfen. Dann genau nach lanes/status/kb.md ‚Nächster Schritt‘ (R5): ‚So gewinnst du daraus‘ vor ‚Was du mitnimmst‘ (Stockfish, ~20 min, sonst offen führen), zwei Übungen (Planstellung nach 20.a4; nach 6.Sxf7) mit Test, kurzfassung + Test hoch ≤ 180 s, Durchsicht 390x800 auf Port 9000, UNFERTIG entfernen (Merkspruch-Hinweis filtern wie e-italienisch), Werte: nice -n 15 env STOCKFISH=/home/benjamin_graf/.local/bin/stockfish KURS_SEKUNDEN=5 node tools/kurs-pruef.mjs e-caro-kann --wert (Hintergrund, ~5 min), Spur-Gate, ready setzen, wiring (index.json eintragen, Merkspruch-Vorschlag). KB.5 erst abhaken, wenn alle sieben Kurse liegen. Offener Punkt e-italienisch: Schlussteil ‚So gewinnst du daraus‘ (Eigentümer entscheidet).",
+  "questions": [
+    {
+      "id": "kb-q-var1",
+      "text": "kb-varianten8: Zählen die vorhandenen Abzweigungen von e-caro-kann (Vertiefungen Abtausch, Sf3, Lc4 ab Zug 2–3; Fallen Sxf7 und Lh5 ab Zug 6–7; Schluss Dh6 ab Zug 31) zu den sechs bis zehn, oder sollen sechs bis zehn neue ab Zug 8–15 hinein? Ohne Antwort plant kb sechs neue (drei je Seite) ab Zug 8–15.",
+      "since": "2026-12-30 10:30"
+    }
+  ],
+  "next": "e-caro-kann R6 (kb-varianten8): Zuerst handoff/answers/kb.md auf Neues nach 10:12 (kb-varianten8) prüfen, v. a. Antwort auf kb-q-var1. Dann nach lanes/status/kb.md 'Nächste Runde R6': Abzweigungen ab Zug 8–15 planen (Häufigkeit aus human.json je Stellung der Hauptfolge Halbzug 14–30, Kandidaten beider Seiten, Stockfish Tiefe 24 mit /tmp/kbsf/sf.mjs, sechs bis zehn auswählen, halb Weiß halb Schwarz), Plan im Status; ab R7 je Runde zwei Abzweigungen bauen (tiefer:true) mit Test, Werte (kurs-pruef --wert), Durchsicht 390x800 Port 9000 (KURS=e-caro-kann GROESSEN=390x800 node tests/kurse-serie-e-sicht.mjs), Gate, erst dann ready. Kurs sonst fertig (R1–R5 auf kb, Kopf ebc14396). e-italienisch nicht mehr ändern (ka ergänzt). KB.5 erst abhaken, wenn alle sieben Kurse liegen.",
   "round": {
-    "turns": 35,
-    "minutes": 45,
+    "turns": 45,
+    "minutes": 60,
     "account": "c1"
   }
 }
