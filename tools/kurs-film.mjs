@@ -504,7 +504,9 @@ export function serienkennung(a,{kurseDir=path.join(ROOT,'kurse'),quellen=[
 ]}={}){
  const opt=argumente(a.args),K=JSON.parse(fs.readFileSync(path.join(kurseDir,opt.id+'.json'),'utf8'));
  const h=createHash('sha256'),add=x=>h.update(JSON.stringify(x)+'\n');
- add({format:opt.format,stumm:opt.stumm,K,W:JSON.parse(fs.readFileSync(path.join(kurseDir,opt.id+'.wert.json'),'utf8')),...kursdaten(K,kurseDir)});
+ // Nur der eigene Merkspruch zählt: ein neuer Spruch eines anderen Kurses macht keinen fertigen Film veraltet.
+ const d=kursdaten(K,kurseDir);
+ add({format:opt.format,stumm:opt.stumm,K,W:JSON.parse(fs.readFileSync(path.join(kurseDir,opt.id+'.wert.json'),'utf8')),...d,sprueche:eigenerSpruch(K,d.sprueche)});
  for(const f of quellen){add(f);h.update(fs.readFileSync(path.join(ROOT,f)))}
  if(!opt.stumm){const {A,lokal}=stimmeExport(opt.clipsDir);add(A);for(const pack of A.packs){add(pack);h.update(fs.readFileSync(lokal(pack)))}}
  return h.digest('hex');
@@ -512,11 +514,18 @@ export function serienkennung(a,{kurseDir=path.join(ROOT,'kurse'),quellen=[
 // Vor jedem Serienlauf: Kurs, Bewertung und Merksprüche im Worktree müssen dem Stand auf main entsprechen,
 // sonst entstünde ein Film aus einem alten Kurs. Die Blob-Hashes stehen danach in <id>.<f>.render.json.
 const git=args=>{try{return execFileSync('git',args,{cwd:ROOT,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim()||null}catch{return null}};
-export function mainstand(id,{ref='main',blob=git}={}){
+const eigenerSpruch=(K,sprueche)=>({[K.merksatz]:sprueche?.[K.merksatz]??null});
+// Weicht nur merksprueche.json ab, zählt allein der Eintrag dieses Kurses (Merksprüche anderer Kurse ändern den Film nicht).
+export function mainstand(id,{ref='main',blob=git,zeige=f=>git(['show',ref+':'+f]),lies=f=>fs.readFileSync(path.join(ROOT,f),'utf8')}={}){
  argumente([id,'--stumm']);const blobs={},ab=[];
  for(const f of ['kurse/'+id+'.json','kurse/'+id+'.wert.json','kurse/merksprueche.json']){
   const hier=blob(['hash-object','--',f]),dort=blob(['rev-parse','--verify','-q',ref+':'+f]);blobs[f]=hier;
-  if(!hier||hier!==dort)ab.push(`${f} (Worktree ${hier?.slice(0,8)||'fehlt'}, ${ref} ${dort?.slice(0,8)||'fehlt'})`);
+  if(hier&&hier===dort)continue;
+  if(f==='kurse/merksprueche.json'&&hier&&dort&&!ab.length){
+   const K=JSON.parse(lies('kurse/'+id+'.json')),eigen=x=>JSON.stringify(eigenerSpruch(K,JSON.parse(x)));
+   if(eigen(lies(f))===eigen(zeige(f)))continue;
+  }
+  ab.push(`${f} (Worktree ${hier?.slice(0,8)||'fehlt'}, ${ref} ${dort?.slice(0,8)||'fehlt'})`);
  }
  if(ab.length)throw Error(`Kurs ${id} weicht vom Stand auf ${ref} ab: ${ab.join('; ')}. Erst main hereinholen (git merge ${ref}), dann neu starten.`);
  return blobs;
