@@ -6,6 +6,22 @@
 - m-dauerschach (neu, fehlt noch in `kurse/merksprueche.json`): Sachkern: Ein Dauerschach rettet nur, wenn du ohne die Schachs verlierst, kein Stein ein Schach schlagen oder abfangen kann und der König nach jedem Schach wieder in dein nächstes läuft; hängt eine gegnerische Figur, spielst du auf Gewinn. Vorschlag: „Steht's verloren, gib Schach um Schach – auf Feldern, die keiner bewacht.“ (11 Wörter). Der Kurs trägt ihn: Teil 1 („Ohne Schach verlierst du“, Fehlzug De5+ f6), Paar Dame c5/a4 (`notlage`), Paar Dame h6/e3 (`schutz`), Prüfliste Punkt 1 bis 3.
 - Alle übrigen Musterkurse (m-gabel bis m-doppelschach) und n-opposition, n-quadrat haben ihren Spruch in `kurse/merksprueche.json`.
 
+## Stand 30.12. 20:45 (e-italienisch: Fehlzüge mit Widerlegung an vier weiteren Fragen)
+
+mu hat seit 6de1355d keine neuen Stellungen geliefert, deshalb e-italienisch weiter. Vier weitere frühe Fragen ohne `w` haben jetzt den verlockenden Fehler samt Widerlegung, je mit Stockfish Tiefe 24 (Sicht Weiß); Hauptweg unverändert, Werte mit `kurs-pruef --wert` (gut, 4 neu gerechnet). Commit c10aca4d.
+
+| Frage | gesucht | Fehlzug | Widerlegung | Wert nach dem Fehlzug |
+|---|---|---|---|---|
+| f6 (Zug 3, Läufer ins Spiel) | Lc4 | Sxe5 | Sxe5 (c6 deckt) | −4,0 |
+| f9 (Zug 4, nach …Lc5) | c3 | Sg5 | Dxg5 (über e7/f6, g5 ungedeckt) | −6,4 |
+| f46 (Zug 4, Zweispringer) | d3 | Lxf7+ | Kxf7 Sg5+ Kg8 | −5,4 (nach Kg8 −6,5) |
+| f49 (Zug 5, nach d3 Lc5) | c3 | Sxe5 | Sxe5 (c6 deckt, greift c4 an) | −4,5 |
+
+- Auswahl: In human.json sind die häufigen Züge an diesen Stellen alle spielbar (einziger häufiger Fehler Sg5 an f49 mit 17 %, aber nur etwa −0,4 bei Tiefe 24, darum nicht genommen). Die gewählten Fehlzüge sind selten, aber verlockend (Gratisbauer, Angriff auf f7); eine Häufigkeitszahl gibt es dafür nicht.
+- Test: letzter Test in `tests/kurse-serie-e-italienisch.test.mjs`, Tabelle `soll` um die vier Stellungen erweitert (Fehlzug, Folge legal, Text ≥ 15 Wörter, Wert ≤ −1,5).
+- Durchsicht 390x800 light: die vier neuen Fehler-Blasen ganz sichtbar. Die übrigen 12 FEHL-Meldungen sind die bekannten (f22-fehler/-widerlegung, f51/f104/f116/f136/f163/f188-richtig) und f73/f79/f82 ohne Fehlzug.
+- Spur-Gate grün auf c10aca4d (2186 pass, check ok).
+
 ## Stand 30.12. 20:05 (KA.6 m-fesselung-e-linie gebaut)
 
 - **m-fesselung-e-linie gebaut** (`kurse/m-fesselung-e-linie.json` + `.wert.json`, 27 Stellungen), Commit 5e0c92f5. Stellungen nur aus `kurse/plan/muster.json` (mu 6de1355d), jede Aussage mit Stockfish Tiefe 22 nachgerechnet, Werte mit `kurs-pruef --wert`. Teile: (1) Russisch d4 gegen den gefesselten Springer e5 als Frage, Fehlzug Sxe5 dxe5 (knapp +0,8 statt gut +6); (2) Paar Läufer g4/e6 (`bindung`): d4?? Sxf3+, vorher knapp +3,8, danach ausgeglichen, besser Sg5; (3) Vierspringer Te1 als Frage, De2 als gleich stark anerkannt, Fehlzug d3 Sc5 (noch nicht gefesselt, +0,7); (4) Russisch gegen dich: Dame e7, Springer e4 gefesselt, d5 Le3 dxe4 (−4,8; mit Le2 statt Se4 ausgeglichen); (5) Philidor gegen dich: Lf5 Sd2 d5 holt die geopferte Figur zurück (−2,7); (6) Paar Bauer f4/f3 (`druck`): Lf5?? Db1, vorher 0, danach +5,1, besser d5; (7) Verteidiger: Le7 statt Dd7 sperrt die Linie (ausgeglichen); (8) Prüfliste. Kurzfassung 1, 2, 8.
@@ -494,4 +510,4 @@ Kurs `kurse/m-ablenkung.json`: Der Wächter auf f8 (Frage, Fehlzüge Nf7+ Rxf7 Q
 
 ## Nächster Schritt
 
-Zuerst prüfen, ob mu Stellungen für ein weiteres Muster geliefert hat (`git log main -- kurse/plan/muster.json`, zuletzt 6de1355d Fesselung); dann geht der Musterkurs vor (Vorlage kurse/m-fesselung-e-linie.json oder kurse/m-doppelschach.json, kurse/m-dauerschach.json für Rettungsmuster). Sonst e-italienisch: Fehlzüge samt Widerlegung für die übrigen sieben älteren Fragen (f6, f9, f46, f49, f73, f79, f82), je Runde etwa vier, Stockfish Tiefe 24, Texte höchstens etwa 45 Wörter. Danach oder dazwischen: die Blasen-Befunde f22, f51, f104, f116, f136, f163, f188 nachprüfen und kürzen.
+Zuerst prüfen, ob mu Stellungen für ein weiteres Muster geliefert hat (`git log main -- kurse/plan/muster.json`, zuletzt 6de1355d Fesselung; m-hinlenkung wartet auf neue Stellungen, Rang 17 m-turm-siebte und folgende haben noch keine); dann geht der Musterkurs vor. Sonst e-italienisch: Fehlzüge samt Widerlegung für die letzten drei Fragen ohne `w` (f73 Sf5 in „Der Springer auf f5“, f79 b6 und f82 Sxg6 in „Das Läuferpaar wird geteilt“; Liste mit /tmp/ka/fragen7.mjs oder `Ku.bilder(K).filter(b=>b.frage)`), Stockfish Tiefe 24, nur Fehlzüge ab etwa −1,5; Tabelle `soll` im letzten Test erweitern. Danach die Blasen f22-fehler/-widerlegung und f51/f104/f116/f136/f163/f188-richtig auf 390x800 prüfen und kürzen, falls der Text wirklich abgeschnitten ist.
