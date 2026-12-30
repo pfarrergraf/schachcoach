@@ -53,6 +53,11 @@ test('Frage: volle fünf Sekunden vor dem Lösungszug ohne verräterische Pfeile
  // Frage ohne Lösungszug (Antwort im nächsten Bild) in derselben Stellung wie das Textbild davor: ebenso ohne Bewertung.
  const fr={...mattVorher,nr:8,frage:{q:'Was spielt Weiß?',t:'Springer f3.'}},an={...b,nr:8,fen:sf3.after,zug:sf3,last:sf3,frage:null,antwort:true};
  const vf=drehplan([mattVorher,fr,an]).szenen;assert.equal(vf[1].phase,'frage');assert.equal(vf[0].wert,null);assert.deepEqual(vf[2].wert,b.wert);
+ // Mehrere Textbilder in derselben Stellung vor der Frage (Einstieg m-f7-f2: Schritt 1 und 2, Frage in Schritt 3): alle ohne Bewertung.
+ // Eine andere Stellung dazwischen beendet die Reihe; davor bleibt die Bewertung.
+ const zwei=drehplan([anders,{...mattVorher,nr:5},{...mattVorher,nr:6,text:'Läuferspiel, vierter Zug.'},{...b,fen:sf3.after,zug:sf3,last:sf3,a:[['g1','f3']]}]).szenen;
+ assert.deepEqual(zwei.map(x=>x.phase),['text','text','text','frage','antwort']);
+ assert.deepEqual(zwei[0].wert,mattVorher.wert);assert.equal(zwei[1].wert,null);assert.equal(zwei[2].wert,null);
  assert.equal(plan.sekunden,10);
  assert.throws(()=>drehplan([{...b,zug:null}]),/Antwortbild/);
 });
@@ -149,7 +154,8 @@ for(const id of ['probe-e','probe-n']){
    for(const [i,b]of plan.szenen.entries()){
     assert.equal(b.nr,P[i].nr);
     if(b.phase!=='frage'){
-     const vorFrage=b.phase==='text'&&plan.szenen[i+1]?.phase==='frage'&&plan.szenen[i+1].fen===b.fen;
+     let j=i;while(plan.szenen[j]?.phase==='text'&&plan.szenen[j].fen===b.fen)j++;
+     const vorFrage=b.phase==='text'&&plan.szenen[j]?.phase==='frage'&&plan.szenen[j].fen===b.fen;
      if(vorFrage)assert.equal(b.wert,null,'Textbild vor der Frage in gleicher Stellung ohne Bewertung');else assert.ok(Number.isFinite(b.wert.p));continue}
     const antwort=plan.szenen[i+1];
     // Die offene Frage verrät nichts: keine Bewertung, und die Zeile nennt den Zug davor, nicht die Antwort.

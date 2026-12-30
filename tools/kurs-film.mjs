@@ -289,8 +289,8 @@ export function drehplan(P,{format='quer',dauer=()=>0,art=null}={}){
   if(!Number.isFinite(sek)||!Number.isFinite(ton)||ton<0)throw Error('Ungültige Sprechdauer.');
   s.push({...b,phase:b.frage||b.antwort?'antwort':'text',frames:Math.ceil(sek*FPS),ton:text||null,sprechen:ton});
  }
- // Das Textbild direkt vor einer Frage in derselben Stellung verrät nichts: keine Leiste, kein „Matt in 1“.
- for(const [i,b]of s.entries())if(b.phase==='frage'&&s[i-1]?.phase==='text'&&s[i-1].fen===b.fen)s[i-1]={...s[i-1],wert:null};
+ // Textbilder unmittelbar vor einer Frage in derselben Stellung verraten nichts: keine Leiste, kein „Matt in 1“.
+ for(const [i,b]of s.entries())if(b.phase==='frage')for(let j=i-1;s[j]?.phase==='text'&&s[j].fen===b.fen;j--)s[j]={...s[j],wert:null};
  // Kapitel bekommen mindestens zehn Sekunden; kein künstlicher Kapitelwechsel.
  for(let i=0;i<s.length;){let j=i+1;while(j<s.length&&s[j].k===s[i].k)j++;
   // Auffüllen nie auf einer Tafel, damit sie ihre feste Länge behält.
