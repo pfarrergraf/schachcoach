@@ -313,7 +313,13 @@ export function hinweise(K,{sprueche,stufen,kurse,eroeffnungen}={}){const H=[],h
   const sk=stufeK(H.stufe),z=stufen.k?.[epd(fz.fen)]?.[sk]?.[1]?.find(x=>x[0]==fz.san);
   if(z)h(`Falle „${T.k}“: haeufig ohne anteil, kurse/stufen.json führt ${fz.san} bei ${sk} mit ${String(Math.round(z[1]*1000)/10).replace(".",",")} %`)}
  for(const T of K.teile){let n=0;for(const x of T.z||[]){if(Array.isArray(x)&&String(x[0]).trim())break;if(istFrage(x))n++}if(n>1)h(`Kapitel „${T.k}“: ${n} Fragen vor dem ersten Zug`)}
+ // KU.9f: höchstens zwei Tafeln im Hauptfilm; eine Tafel braucht eine (gewählte) Stufe mit 100 Partien; keine Wörter über fehlende oder eigene Daten; Merkspruch kurz
+ const ns=P?P.filter(b=>b.stat&&b.haupt).length:0;if(ns>2)h(`Hauptfilm: ${ns} Statistik-Schritte (höchstens zwei)`);
+ if(P&&stufen)for(const b of P){const R=b.stat&&tafel(stufen,b.stat)?.filter(r=>!b.statStufen||b.statStufen.includes(r.k));if(R?.length&&R.every(r=>r.wenig))h(`Schritt ${b.nr}: Tafel ohne Stufe mit mindestens 100 Partien`)}
+ for(const t of texte(K,{sprueche}))for(const m of t.matchAll(DATENWORT))h(`„${m[0]}“ in ${auszug(t)} (gesprochen)`);
+ const mw=(merkspruch(K,sprueche)||'').split(/\s+/).filter(w=>/[\p{L}\d]/u.test(w)).length;if(mw>12)h(`Merkspruch mit ${mw} Wörtern (höchstens zwölf)`);
  return H}
+const DATENWORT=/nicht\s+erfasst|zu\s+wenig\s+Partien|in\s+deinen\s+Partien/giu;
 
 // Regeln aus der Gegenlesung (Integrator ku-regeln1, 30.12.): nur Hinweise, nie Fehler, ändern den Stand im Index nicht.
 // (a) deutsche Kurznotation in gesprochenen Sätzen ('Lxg5', 'Ke3', 'Dc2+'); (b) Musterkurs: Bedingung, die in keinem gehtNicht fehlt;

@@ -139,7 +139,7 @@ Stand 30.12.2026 04:05 (Konto c1).
 
 ## Nächster Schritt
 
-KU.9 (d) fertig, ready cb171f21: haeufig.anteil ab n = 100 optional, wenn kurse/stufen.json den Fehlzug nicht ausweist (Zählschwelle); hinweise meldet „haeufig ohne anteil“,
-wenn stufen.json ihn doch mit Anteil führt (Kursstufe 2500 liest 2500+). Test mit Gegenbeispiel (probe-e, 1400 führt b6 mit 31 %), format.md nachgezogen.
-Tests kurse-*/lernen/app/kurs-pruef 771 grün, check ok, kurs-pruef alle ohne neue Meldung.
-Weiter mit KU.9 (e)–(f), dazu ku-ton2 und ku-strich1, dann Rest ku-sicht1, KU.5, KU.6, Rest KU.7b. Einzelheiten im Beiblatt (`next`).
+KU.9 (e) fertig, ready 77bf76e1: Statistik-Schritt darf `stufen:[…]` tragen (eine bis drei verschiedene Stufen, 2500 → '2500+'), `bilder()` liefert `statStufen` (sonst null),
+pruefe meldet mehr als drei/doppelt/leer als Fehler, hinweise eine Stufe, die kurse/stufen.json nicht kennt. Test mit Gegenbeispielen, format.md nachgezogen.
+Tests kurse-*/lernen/app/kurs-pruef 780 grün, check ok, kurs-pruef alle ohne neue Meldung.
+Weiter mit KU.9 (f), danach KU.9 abhaken; dazu ku-ton2 und ku-strich1, dann Rest ku-sicht1, KU.5, KU.6, Rest KU.7b. Einzelheiten im Beiblatt (`next`).
