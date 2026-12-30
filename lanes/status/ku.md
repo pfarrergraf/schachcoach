@@ -120,15 +120,17 @@ Stand 30.12.2026 (Konto c1).
   n-bauernrennen, n-koenigsdurchbruch, n-philidor, m-ueberlastung, m-abzug, m-bauernhebel, m-f7-f2, m-zugzwang; die 16 alten unverändert bis auf `schritte`
   (n-fern 27, e-italienisch 90, m-grundreihe 38). Test in tests/kurse-nachtrag.test.mjs. Volles Gate auf dem Commit 1935/1935, 0 Skip; `check` in Ordnung
   (vor dem Commit schlägt nur kurs-film-kern fehl, weil es die Arbeitskopie mit HEAD vergleicht).
-- **ku-ton8 (2)** (Arbeit in `9dc1c4ff`): Kurston auf zweite Adresse **vorbereitet**, nichts angelegt oder veröffentlicht. `voice.js` braucht keine Änderung:
-  `fetch` läuft quer über Adressen ohnehin im CORS-Modus, `holen`/`pack` fangen Fehler ab, Paketpfade sind relativ zum Index. `sw.js` (kleiner Haken, Nummer und
+- **ku-ton8 (2)** (Arbeit in `9dc1c4ff`): Kurston auf zweite Adresse **vorbereitet**, nichts angelegt oder veröffentlicht. Für Laden, Offline-Speicher und
+  Fehlerfall braucht `voice.js` keine Änderung; **Vorladen fehlt** (auf beiden Adressen, nur in voice.js lösbar, als wiring an st/Integrator): `preload('kurs-'+id)`
+  sucht nur im Hauptindex, `tools/pakete.mjs` überspringt `kurs-`, `kursTon` holt nur die Indizes. `fetch` läuft quer über Adressen ohnehin im CORS-Modus, `holen`/`pack` fangen Fehler ab, Paketpfade sind relativ zum Index. `sw.js` (kleiner Haken, Nummer und
   Startliste unverändert): `KT` gleich `KURSTON` (wie FASSUNG/C, der Test prüft die Gleichheit), Anfragen unter `KT` werden auch auf fremder Adresse gespeichert
   (Index im App-Speicher, Pakete in `sc-ton-b`), Aufräumen vergleicht Adresse und Ordner (vorher nur den Pfad), anderes Fremdes bleibt ungefiltert.
   `tests/kurse-ton-adresse.test.mjs`: Gleichheit, sw.js-Attrappe mit fremder Adresse, Chromium mit zwei Testservern auf Wegwerf-Ports (zwei Ursprünge; 8990 wird
   im Gate nicht belegt, damit parallele Gates nicht kollidieren): Kurs- und fester Satz von B geladen und gesprochen, Pakete in `sc-ton-b`, Kurs ohne Ordner nicht
   angefragt, B aus → offline aus dem Speicher, B ohne CORS-Kopf → stumm, kein Seitenfehler. Gegenprobe mit altem sw.js: zwei Tests rot. Gate 1941/1941, check in Ordnung.
-  Umzug später: beide Konstanten setzen (absolute Adresse mit `/` am Ende), Server mit `Access-Control-Allow-Origin`. Grenzen: Die Zeile des Browsers zu einem
-  CORS- oder Netzfehler in der Konsole lässt sich aus JavaScript nicht unterdrücken; Kurspakete liegen offline nur vor, wenn sie schon gesprochen wurden (wiring-Vorschlag).
+  Umzug später: beide Konstanten setzen (absolute Adresse mit `/` am Ende; der Test erlaubt das), Server mit `Access-Control-Allow-Origin`. Grenzen: Die Zeile des
+  Browsers zu einem CORS- oder Netzfehler in der Konsole lässt sich aus JavaScript nicht unterdrücken; bis das Vorladen da ist, liegen Kurspakete offline nur vor,
+  wenn sie schon gesprochen wurden.
 
 ## Annahmen (selbst entschieden)
 
