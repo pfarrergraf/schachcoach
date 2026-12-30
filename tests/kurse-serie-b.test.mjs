@@ -2,13 +2,17 @@
 // Folge, bisMatt und Fehler aus kurse/plan/endspiele.json, Baum und Tablebase-Belege aus der Ablage TB_ABLAGE/serie/<id>.json
 // (node tools/kurs-tb.mjs --serie); fehlt die Ablage, laufen die Tablebase-Tests nicht.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';
-import * as Ku from '../kurse.js';import {Chess} from '../chess.js';import {ENDSPIELE} from '../endspiele.js';import {TB_ABLAGE} from '../tools/kurs-tb.mjs';
+import * as Ku from '../kurse.js';import {Chess} from '../chess.js';import {ENDSPIELE} from '../endspiele.js';import {TB_ABLAGE,serieDatei} from '../tools/kurs-tb.mjs';
 import {uebungEnde} from '../kurse-lauf.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer','n-turm-spiess'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
+const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer','n-turm-spiess','n-gedeckter-freibauer'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
 const P=id=>plan.find(e=>e.id==id),ohne=s=>s.replace(/[!?]+$/,'');
-const ablage=(id,dir='serie')=>{try{return JSON.parse(fs.readFileSync(path.join(TB_ABLAGE,dir,id+'.json'),'utf8'))}catch{return null}};
+const ablage=(id,dir='serie')=>{try{
+ // KN.6 legt neue Belege versionsgebunden ab; alte Serien behalten ihre bisherige Datei.
+ const p=P(id),version=dir=='serie'&&p&&serieDatei(p);
+ return JSON.parse(fs.readFileSync(version&&fs.existsSync(version)?version:path.join(TB_ABLAGE,dir,id+'.json'),'utf8'));
+ }catch{return null}};
 // Stellung -> {tb, dtz, dtm} aus Sicht der Seite am Zug, dazu jedes Kind über die Zugliste. Stellungen außerhalb der KN.6-Folge
 // (etwa eine Abweichung mit eigener fen) liegen als Tablebase-Belege in TB_ABLAGE/zusatz/<id>.json (gleiches Format).
 function tb(id){const A=ablage(id);if(!A?.stellungen)return null;const S={...A.stellungen,...ablage(id,'zusatz')?.stellungen},T={},Z={};
@@ -264,4 +268,37 @@ test('n-turm-spiess: Schach räumt die Linie, jede Königsantwort verliert den T
  assert.ok(ende.isCheckmate());assert.equal(ende.get('c7')?.type,'k');
  for(const f of ['b6','b7','b8'])assert.ok(ende.isAttacked(f,'w'),f+' vom König gesperrt');
  assert.equal(k.ueben[0].ziel,'matt');
+});
+
+// KE.6: Die Deckung erlaubt die Königsreise; vor d6 übernimmt der König den Schutz.
+test('n-gedeckter-freibauer: Randbauer zuerst, Deckung und Königshilfe bis zur Umwandlung',()=>{
+ const k=K['n-gedeckter-freibauer'],B=Ku.bilder(k),Q=B.filter(b=>b.frage).map(b=>b.frage);
+ assert.deepEqual(Q.map(q=>q.m),['Ke3','Kf3','Kd5']);
+ assert.deepEqual(Object.keys(Q[0].ok),['Ke2']);
+ const c=new Chess(k.fen);assert.equal(c.get('e4')?.type,'p');assert.ok(c.isAttacked('d5','w'));
+ const schwarz=new Chess(k.fen.replace(' w ',' b '));assert.ok(!schwarz.moves().includes('Kxd5'));
+ const haupt=B.filter(b=>b.haupt&&b.zug);let n=0;
+ for(const b of haupt){
+  if(b.zug.san=='d6+'){
+   assert.equal(c.get('c5')?.type,'k');
+   assert.ok(c.isAttacked('d6','w'),'erst der König deckt den nächsten Bauernschritt');
+  }
+  const m=c.move(b.zug.san);if(m.color==k.seite)n++;
+  if(b.zug.san=='Kxh2'){
+   assert.equal(c.board().flat().filter(p=>p?.color=='b'&&p.type=='p').length,1);
+   assert.equal(c.get('d5')?.type,'p');assert.equal(c.get('e4')?.type,'p');
+  }
+  if(b.frage?.m=='Kd5'){
+   assert.ok(c.isAttacked('d6','w'));assert.ok(c.isAttacked('e5','w'));
+  }
+  const ende=uebungEnde(k.ueben[0],c,n,m);
+  if(m.promotion){assert.equal(m.promotion,'q');assert.equal(ende.bestanden,true)}
+  else assert.equal(ende,null,'Übung wartet auf die Umwandlung');
+ }
+ assert.equal(c.get('d8')?.type,'q');assert.equal(k.ueben[0].ziel,'umwandlung');
+ // Ohne den neuen Wartezug muss Weiß selbst Platz machen; mit e5 räumt Schwarz d8.
+ const vorWarte=new Chess('3k4/3P4/2K5/8/4P3/8/8/8 w - - 0 1');
+ vorWarte.move('e5');assert.ok(vorWarte.moves({verbose:true}).every(m=>m.from=='d8'&&m.to!='d8'));
+ const falsch=new Chess(k.fen);falsch.move('Kc4');for(const s of Q[0].w.Kc4[1].split(' '))falsch.move(s);
+ assert.equal(falsch.get('h2')?.type,'p');assert.ok(falsch.moves().includes('h1=Q'));
 });

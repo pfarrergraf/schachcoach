@@ -186,6 +186,8 @@ nicht rebasen, jetzt auf 8e045d47).
 
 ## Sprüche
 
+- n-gedeckter-freibauer, Sachkern für den Integrator: Der Bauer e4 deckt den Freibauern d5. Dieser Schutz gibt dem König Zeit, zuerst den entfernten h-Bauern aufzuhalten. Danach übernimmt der König die Deckung vor dem Freibauern und begleitet ihn zur Umwandlung. Bitte genau einen kurzen Spruch schreiben.
+
 - n-turm-spiess, Sachkern für den Integrator: Steht der König vor seinem ungedeckten Turm auf derselben Linie, vertreibt ein Turmschach den König und legt das zweite Ziel frei. Ein Schach auf einer anderen Linie genügt nicht. Bitte genau einen kurzen Spruch schreiben.
 
 - n-turm-hinter-freibauer, Sachkern für den Integrator: Der Turm deckt den Freibauern von hinten; vor dem Schritt auf die siebte Reihe muss hier der eigene König heran. Deckt er den Bauern, kann der Turm die Linie wechseln. Bitte genau einen kurzen Spruch schreiben.
@@ -274,7 +276,7 @@ der Remisstellung.
 
 ## Nächster Schritt
 
-n-turm-spiess zur Lesung übergeben; Integrator schreibt den Merkspruch und ergänzt den Index als Entwurf. Nächste Scheibe: n-gedeckter-freibauer offline aus kurse/plan/endspiele.json und Ablage tb/serie/n-gedeckter-freibauer.json. Zuerst Absicht des Schülers und Hoffnung des Gegners im Status notieren. n-springergabel-turm NICHT beginnen; keine Live-Aufrufe.
+n-gedeckter-freibauer zur Lesung übergeben; Integrator schreibt den Merkspruch und ergänzt den Index als Entwurf. Nächste Scheibe: n-turm-bauer offline aus kurse/plan/endspiele.json und passender versionierter Ablage (serieDatei(planEintrag)). Zuerst Absicht des Schülers und Hoffnung des Gegners im Status notieren. n-springergabel-turm NICHT beginnen; keine Live-Aufrufe.
 
 ## Runde 30 · n-koenigsdurchbruch (ke-weiter4, 30.12.)
 
@@ -571,3 +573,58 @@ Keine Kursdaten und keine Shared Files geändert. Keine neuen Abhängigkeiten.
 Bereitmeldung nach Sandbox-/Fremdbefund-Regel: Der Runner muss das volle Gate
 außerhalb der Sandbox erneut ausführen. Die fremden KG-Zeitgrenzen bleiben unter
 wiring gemeldet; keine Grenzlockerung durch KE.
+
+## Runde 35 · n-gedeckter-freibauer: Absicht vor dem Bau
+
+Der Schüler soll erkennen: e4 deckt den Freibauern auf d5. Dieser Schutz gibt
+dem König Zeit, zuerst den entfernten h-Bauern aufzuhalten. Danach hilft der
+König den verbundenen Bauern von der anderen Seite. Nicht vorschnell d6 ziehen:
+Auf d6 ist der Bauer nicht mehr durch e4 geschützt.
+Schwarz hofft auf Ablenkung: Geht der weiße König sofort am Damenflügel vor,
+läuft h4 über h3 und h2 zur Umwandlung. Die Startstellung zeigt genau diesen
+Wettstreit; Ke3 und Ke2 gewinnen, Kc4 verliert laut lokalem Beleg.
+Quelle ist ausschließlich die zum Planeintrag passende versionierte Offline-
+Ablage n-gedeckter-freibauer.406dd025.json, 314 Stellungen, Baum 282 Stellungen.
+
+### Ergebnis Runde 35
+
+n-gedeckter-freibauer ist zur Lesung fertig: acht Teile, 24 Schritte, drei
+Kartenfragen, 54 Stellungswerte aus der zum Plan passenden Offline-Ablage.
+Vorführfolge, Bis zum Matt und Fehlzug folgen KN.6. Die Übung endet bei der
+Umwandlung und nutzt den vollständigen Baum mit 282 Verteidigungsstellungen.
+Die erste Frage akzeptiert beide Gewinnzüge (Ke3, Ke2); die weiteren Fragen
+haben jeweils genau einen Gewinnzug. Kein Verweis auf das fehlende m-freibauer.
+
+Der eigene Regressionstest prüft die Deckung von d5, das Aufhalten des h-Bauern,
+die rechtzeitige Königshilfe vor d6, den Angriff auf e5, den Wartezug und das
+Übungsende bei der Dame. Der Pakettest liest jetzt bevorzugt die zu KN.6
+passende versionierte Ablage, mit Rückfall auf die bisherigen Serien-Dateien.
+Es wurden keine neuen Belege abgerufen; alles stammt aus der lokalen Ablage.
+
+Prüfungen im Worktree:
+
+- `node tests/kurse-serie-b.test.mjs`: 18/18 grün, keine Skips.
+  Log `/tmp/ke-gedeckt-eigene.log`.
+- `node tools/kurs-pruef.mjs n-gedeckter-freibauer`: gut (24 Schritte, drei Fragen),
+  nur erwarteter Hinweis auf den fehlenden Merkspruch. Log `/tmp/ke-gedeckt-pruef.log`.
+- `node --test tests/*.test.mjs`: 174/188 Testdateien grün, 14 rot, keine Skips,
+  177,9 Sekunden. Eigene Serie B auch im vollen Gate grün.
+  Log `/tmp/ke-gedeckt-gate-tests.log`.
+- `node tools/check.mjs` mit STOCKFISH=/home/benjamin_graf/.local/bin/stockfish:
+  grün, 144 Lektionen, drei vorhandene Hinweise. Log `/tmp/ke-gedeckt-gate-check.log`.
+- Die 14 roten Dateien sind derselbe Dateisatz wie in Runde 34: be-messung,
+  kurs-film-bild, kurs-film-kern, kurs-film-meta, kurs-film, kurs-seite-browser,
+  kurse-london, kurse-nachtrag, kurse-pilot-muster, kurse-serie-e-italienisch,
+  kurse-serie-m, profil, syntax und varianten. Keine davon in dieser Runde geändert.
+  13 sind gegenüber main unverändert; kurse-serie-e-italienisch ist auf main
+  inzwischen weiterentwickelt. Aktuelle separate spawnSync-Node-Probe: EPERM.
+  Fremde Tests gemäß Anweisung nicht erneut bearbeitet. Beide KG-Testdateien grün.
+- Browserdurchsicht 390×800 offen: lokales Binden auf 127.0.0.1:8995 zweimal
+  mit listen EPERM blockiert. Log `/tmp/ke-gedeckt-browser.log`.
+- `git diff --check` grün. Keine neuen Abhängigkeiten, keine GPU, keine Live-Aufrufe.
+
+Bereitmeldung nach ausdrücklicher Sandbox-Ausnahme. Runner muss das volle Gate
+außerhalb der Sandbox ausführen. Integrator: genau einen Merkspruch nach dem
+Sachkern unter „Sprüche“ schreiben und den Indexeintrag als Entwurf ergänzen
+(je ein Eintrag). KE.6 bleibt offen; weitere Kurse fehlen. Nächste Scheibe:
+n-turm-bauer mit der passenden versionierten Offline-Ablage.
