@@ -938,3 +938,36 @@ Für Netztest, Erkundung und Fehlerprüfung waren 347 neue
 Tablebase-Abfragen nötig (einzeln unter `flock`, je eine halbe Sekunde
 Abstand über das Werkzeug). `kurse/plan/endspiele.json` hat jetzt
 240667 Bytes.
+
+## KN.6: Verbundene Freibauern ohne Königshilfe (Rang 33)
+
+`n-verbundene-freibauern` gewinnt, Weiß am Zug. Der schwarze König auf
+h7 steht zu weit weg; laut Tablebase gewinnt in der Ausgangsstellung
+jeder Zug, am schnellsten `d7` und `e7` (Matt in 12). Die Vorführfolge
+nimmt `e7`, weil der Bauer dort sofort von d6 gedeckt ist:
+`e7 Kg6 d7 Kf5 d8=Q`, danach `bisMatt` mit acht Halbzügen bis `Qdg2#`.
+
+Die Fehlerfragen liegen auf einem belegten Nebenweg, in dem Weiß zuerst
+den König holt und Schwarz herankommt (`Kb2 Kg6 Kc3 Kf6`):
+
+- Greift der König e6 an, decken sich die nebeneinander stehenden Bauern
+  nicht. Nur `e7` und `d7` gewinnen; jeder Königszug hält nur remis.
+  Fehler `Kd4`, Widerlegung `Kxe6` (Tablebase-Remis).
+- Nach `e7 Kf7` deckt d6 den Bauern e7; jetzt gewinnen nur Königszüge.
+  Die verlockende Umwandlung mit Schach `e8=Q+` gibt die Deckung auf:
+  `Kxe8` (Tablebase-Remis). Ebenso hält `d7` nur remis.
+
+Beide Widerlegungen sind auf einen Halbzug gekürzt (`n: 1`): Danach hält
+jeder weiße Zug remis, das Werkzeug wählte sonst alphabetisch `d7` und
+gäbe ohne Not auch den zweiten Bauern her (`Kc5` behält ihn).
+
+Die allgemeine Prüfung verbot bisher jedes `=` im Fehlzug; gemeint ist
+die themenfremde Unterverwandlung. Sie verbietet jetzt nur `=R`, `=B`
+und `=N`, die Damenumwandlung mit Schach ist hier das Thema.
+
+Alle Alternativen und besten Antworten liegen mit 196 Stellungsbelegen
+in `serie/n-verbundene-freibauern.684d3231.json` in der gemeinsamen
+Ablage. Serienlauf ohne neue Abfrage, zwei Offline-Läufe bytegleich.
+Für Netztest, Erkundung und Trockenläufe waren 37 neue
+Tablebase-Abfragen nötig (einzeln unter `flock`). `kurse/plan/endspiele.json`
+hat jetzt 242196 Bytes.

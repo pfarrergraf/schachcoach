@@ -5785,7 +5785,74 @@
         "stand": "2026-12-30T01:42:14.046Z",
         "sha256": "2b2c8e4565fc6c8621103e23f764751aeab1633b32c92ec4fdd6b600392bdf7c"
       }
-    }
+    },
+    "plan": [
+      "e7"
+    ],
+    "folge": [
+      "e7",
+      "Kg6",
+      "d7",
+      "Kf5",
+      "d8=Q"
+    ],
+    "ende": "umwandlung",
+    "bisMatt": [
+      "Ke4",
+      "e8=Q+",
+      "Kf3",
+      "Qd2",
+      "Kg3",
+      "Qe4",
+      "Kh3",
+      "Qdg2#"
+    ],
+    "fehler": [
+      {
+        "fen": "8/8/3PPk2/8/8/2K5/8/8 w - - 4 3",
+        "vor": [
+          "Kb2",
+          "Kg6",
+          "Kc3",
+          "Kf6"
+        ],
+        "m": "Kd4",
+        "tb": "draw",
+        "widerlegung": [
+          "Kxe6"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F3Pk3%2F8%2F3K4%2F8%2F8%2F8%20w%20-%20-%200%201",
+          "stand": "2026-12-30T19:13:18.257Z",
+          "sha256": "bcc3c4bcedf820f60039cc125c155772de41c3b60120caba46abaf1c37dae303"
+        }
+      },
+      {
+        "fen": "8/4Pk2/3P4/8/8/2K5/8/8 w - - 1 4",
+        "vor": [
+          "Kb2",
+          "Kg6",
+          "Kc3",
+          "Kf6",
+          "e7",
+          "Kf7"
+        ],
+        "m": "e8=Q+",
+        "tb": "draw",
+        "widerlegung": [
+          "Kxe8"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=4k3%2F8%2F3P4%2F8%2F8%2F2K5%2F8%2F8%20w%20-%20-%200%201",
+          "stand": "2026-12-30T19:13:20.258Z",
+          "sha256": "3bac11400ae0029fcceb98102bff0a8d21c965282a931cb1d3745d5360de8f03"
+        }
+      }
+    ]
   },
   {
     "id": "n-getrennte-freibauern",
