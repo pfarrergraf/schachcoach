@@ -37,6 +37,12 @@ export function schluessel(p, werte = []) {
   const mark = (i, grund) => { if (!gr[i].includes(grund)) gr[i].push(grund); };
   const ab = p.kandidaten.find(k => k.id === p.quelle).buchAbweichung.at;
   mark(ab - 1, 'buchabweichung'); mark(ab, 'nach-buchabweichung');
+  zugGruende(z, fen, werte, mark);
+  return gr;
+}
+
+// Opfer, Materialübergang, Verlust ab 5 und Mattabschluss; gemeinsam für London und Serie.
+function zugGruende(z, fen, werte, mark) {
   z.forEach((san, i) => {
     const c = new Chess(fen[i]), m = c.move(san);
     const angebot = m.piece !== 'p' && c.moves({verbose: true}).some(a => a.to === m.to && a.captured);
@@ -52,7 +58,6 @@ export function schluessel(p, werte = []) {
     }
   });
   if (Math.abs(werte.at(-1)?.cp) > 9000) mark(z.length, 'mattabschluss');
-  return gr;
 }
 
 export function londonSchluss(p, r) {
@@ -754,7 +759,7 @@ function vorhandeneRechnung() {
   return existsSync(datei) ? JSON.parse(readFileSync(datei, 'utf8')).kurse[0].rechnung : undefined;
 }
 
-export function erstelle(humanText = read('human.json'), namenText = read('openings.json'), rechnung = vorhandeneRechnung(), zusatz = vorhandenerZusatz(), abw = vorhandeneAbweichung()) {
+export function erstelle(humanText = read('human.json'), namenText = read('openings.json'), rechnung = vorhandeneRechnung(), zusatz = vorhandenerZusatz(), abw = vorhandeneAbweichung(), serie = vorhandeneSerie()) {
   const human = JSON.parse(humanText), namen = JSON.parse(namenText);
   const start = epd(new Chess()), gesamt = human[start][0];
   function eintrag([id, name, seite, z, grund]) {
@@ -778,6 +783,13 @@ export function erstelle(humanText = read('human.json'), namenText = read('openi
   if (rechnung) kurse[0].rechnung = pruefeRechnung(kurse[0].hauptfilm, rechnung);
   if (zusatz) Object.assign(kurse[0], londonZusatz(zusatz, human, kurse[0].hauptfilm));
   if (zusatz && rechnung && abw) Object.assign(kurse[0], londonAbweichungen(abw, human, kurse[0], humanText));
+  for (const k of kurse) {
+    const f = serie[k.id];
+    if (!f) continue;
+    if (f.hauptfolge && !f.hauptfolge.z.startsWith(k.z + ' ')) throw Error(`Serie ${k.id}: Hauptfolge beginnt nicht mit dem Kern`);
+    if (Boolean(k.hauptfilm) !== Boolean(f.fallenSerie)) throw Error(`Serie ${k.id}: Felder passen nicht zur Kursart`);
+    Object.assign(k, f);
+  }
   return {v: 1, stand: 'auswahl', quelle: {datei: 'human.json', sha256: sha(humanText),
     ecoDatei: 'openings.json', ecoSha256: sha(namenText), start, gesamt,
     wertung: [1200, 1499], bezug: 'Stellungsbesuche in den ersten 16 Halbzügen geteilt durch Ausgangspartien',
@@ -866,7 +878,42 @@ ECO, Rangfolge und die vollständige Reproduzierbarkeit.
 ${pilotDokument(plan.kurse[0].hauptfilm, Boolean(plan.kurse[0].rechnung)).trimEnd()}
 ${rechenDokument(plan.kurse[0].rechnung)}
 ${zusatzDokument(plan.kurse[0])}
+${serieDokument(plan)}
 `.trimEnd() + '\n';
+}
+
+function serieDokument(plan) {
+  const ks = plan.kurse.filter(k => k.serieQuelle), london = ks.find(k => k.hauptfilm);
+  const herkunft = h => ['B', 'S', 'E'].map(x => `${x} ${[...h].filter(c => c === x).length}`).join(', ');
+  const fehlend = [...ks.flatMap(k => (k.stat || k.statSerie).map(s => ({id: k.id, ...s})))].filter(s => s.status === 'stellung-nicht-erfasst');
+  const zeilen = ks.filter(k => !k.hauptfilm).map(k => `| ${k.id} | ${k.hauptfolge.z.split(' ').length} (${k.hauptfolge.ende.art}) | ${herkunft(k.hauptfolge.h)} | ${k.abweichungen.length} | ${k.fallenSuche.map(s => `${s.art} ${s.gefunden ? 'ja' : 'nein'}`).join(', ')} | ${k.fragen.length} | ${k.stat.filter(s => s.status === 'gezaehlt').length}/${k.stat.length} | ${[...new Set(k.muster.map(m => m.id))].join(', ') || '–'} |`);
+  return `
+## Serie: die übrigen Eröffnungen (KE.2–KE.5)
+
+\`STOCKFISH=… nice -n 15 node tools/kurs-linien.mjs --serie <externer Ordner>\` rechnet alle Kurse nacheinander
+(fortsetzbar, je Kurs \`<id>.json\` und \`<id>.cache.json\` außerhalb des Repos, höchstens 8 Fäden).
+\`node tools/kurs-linien.mjs --einsammeln <externer Ordner>\` übernimmt fertige Ergebnisse einmalig in den Plan,
+ohne Engine. Danach liest \`erstelle()\` diese Felder nur noch aus der Datei; \`--check\` leitet sie nie neu ab.
+Beim Einsammeln wird jedes Ergebnis gegen \`SERIE\`, Kern, Seite und die SHA-256 von \`human.json\` und \`linien.json\` geprüft.
+
+- Hauptfolge: Kern, dann Buchzüge (\`linien.json\`, B), sonst der häufigste Zug ab n ≥ ${SERIE.nMin}, wenn er weniger als
+  ${SERIE.sVerlust} Punkte verliert (S), sonst Stockfish (E); bis Halbzug ${SERIE.laenge}, bei Mattwert weiter bis Matt (höchstens ${SERIE.mattLaenge}). Herkunft je Halbzug.
+- Rechnung: jede Stellung Tiefe ${SERIE.tiefe}, Schlüsselstellungen Tiefe ${SERIE.schluesseltiefe} mit ${SERIE.multi} Varianten.
+- Abweichungen: höchstens ${SERIE.abwAnzahl} belegte Gegnerzüge (n ≥ ${SERIE.nMin}, Anteil ≥ ${SERIE.anteilMin * 100} %) mit Antwort oder Strafe.
+- Fallen: je Seite der häufigste Zug ab dem Kern auf Hauptfolge und Abweichungen mit Verlust ab ${SERIE.fallenVerlust} Punkten;
+  fehlt er, der human.json-Teilbaum ab dem Kern (Knoten n ≥ ${SERIE.nMin}, Züge ≥ ${SERIE.anteilMin * 100} %) nach Besuchen,
+  gedeckelt bei ${SERIE.fallenScanMax} Paaren je Seite. \`gesund\`: Abstand zum besten anderen Zug höchstens ${SERIE.gesund} Punkte.
+- \`muster\`: nur SAN-Treffer der Regeln aus \`kurse/plan/muster.json\` (\`zaehlung\` mit \`san\`), mit Halbzug; kein Urteil, ob das Motiv trägt.
+- \`abschnitte\`: Vorschlag – Kern und Buch 1400, bis Halbzug 30 1400, 30–60 1800, danach 2200.
+- \`stat\`: Status gegen \`kurse/stufen.json\` (gezaehlt, erfasst-ohne-besuche, stellung-nicht-erfasst, jenseits-ply); keine Zahl geschätzt.
+- \`partie\`: null, bis der Abgleich mit dem lokalen Elite-Auszug (ke-q1) als eigene Scheibe folgt.
+
+${zeilen.length ? `| Kurs | Halbzüge (Ende) | Herkunft | Abw. | Fallen | Fragen | stat gezählt | Muster |
+| --- | --- | --- | ---: | --- | ---: | ---: | --- |
+${zeilen.join('\n')}` : 'Noch kein Serienkurs eingesammelt.'}
+${london ? `\nLondon: ${london.fallenSerie.length} häufigkeitsbelegte Fallen ergänzt (\`fallenSerie\`, \`fallenSuche\`, \`statSerie\`); Hauptfilm unverändert.` : ''}
+${fehlend.length ? `\nFür sf noch nicht gezählt: ${fehlend.map(s => `${s.id} ${s.art} (Halbzug ${s.at})`).join('; ')}.` : ''}
+`;
 }
 
 function zusatzDokument(k) {
@@ -959,13 +1006,506 @@ function rechenDokument(r) {
     `Der Generator übernimmt nur zur Partie und zum Buch passende, vollständig geprüfte Rechnungen. Kein Netz, keine GPU.\n`;
 }
 
+// ===== KE-Serie (ke-serie1): Ränge 2–20 und häufigkeitsbelegte Fallen, auch für London =====
+// Meisterpartien bleiben draußen, solange keine zweite unabhängige Quelle erlaubt ist.
+// Hauptfolge: Buch (B, linien.json, Seite des Lernenden), dann human.json (S, n ≥ 100,
+// nur ohne Verlust ab 5 Punkten bei Tiefe 22), dann Stockfish Zug für Zug (E) bis
+// Halbzug 60, bei Mattwert weiter bis Matt (höchstens 120). Keine Netzabfrage.
+export const SERIE = {v: 1, tiefe: 22, schluesseltiefe: 26, multi: 3, laenge: 60, mattLaenge: 120,
+  nMin: 100, anteilMin: .05, sVerlust: 5, fallenVerlust: 10, frageVerlust: 5, abwAnzahl: 3, abwLaenge: 12,
+  gesund: 5, fragenMax: 4, fragenMin: 2, ersatzFragenScan: 20, fallenScanMax: 400};
+
+export function serieBuch(linienText, seite) {
+  return JSON.parse(linienText).systeme.filter(s => s.seite === seite).flatMap(s => s.linien.map(l => {
+    const c = new Chess(), z = l.z.split(' '), pos = [epd(c)];
+    z.forEach(m => { c.move(m); pos.push(epd(c)); });
+    return {id: l.id, z, pos};
+  }));
+}
+
+// Zug -> erste Fundstelle in Dateireihenfolge (System, dann -h vor -v1 …).
+function buchZuege(buch, key) {
+  const m = new Map();
+  for (const l of buch) l.pos.forEach((p, j) => { if (p === key && j < l.z.length && !m.has(l.z[j])) m.set(l.z[j], {id: l.id, at: j}); });
+  return m;
+}
+
+const nachHaeufigkeit = (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]);
+
+// Endstellungen werden nie gesucht: Matt ±10000, sonst 0.
+async function wertVon(ctx, fen, depth = SERIE.tiefe, multi = 1) {
+  const c = new Chess(fen);
+  if (c.isCheckmate()) return {cp: c.turn() === 'w' ? -10000 : 10000, t: depth, varianten: [], ende: 'matt'};
+  if (c.isGameOver()) return {cp: 0, t: depth, varianten: [], ende: 'remis'};
+  return ctx.suche(fen, depth, multi);
+}
+
+async function waehleZug(c, kurs, ctx) {
+  const key = epd(c), turn = c.turn(), lerner = turn === kurs.seite, d = ctx.human[key];
+  const buch = buchZuege(ctx.buch, key);
+  if (buch.size) {
+    let zug = [...buch.keys()][0];
+    if (!lerner && d) zug = d[1].filter(m => buch.has(m[0])).sort(nachHaeufigkeit)[0]?.[0] || zug;
+    return {zug, h: 'B', quelle: {datei: 'linien.json', ...buch.get(zug)}};
+  }
+  const w = await wertVon(ctx, c.fen());
+  if (d && d[0] >= SERIE.nMin) {
+    const [zug, anteil] = [...d[1]].sort(nachHaeufigkeit)[0];
+    const b = new Chess(c.fen()); b.move(zug);
+    const nach = await wertVon(ctx, b.fen());
+    if (verlust(w.cp, nach.cp, turn) < SERIE.sVerlust) return {zug, h: 'S', quelle: {datei: 'human.json', n: d[0], anteil}};
+  }
+  const wdh = zug => { c.move(zug); const r = c.isThreefoldRepetition(); c.undo(); return r; };
+  if (wdh(w.varianten[0].z[0])) {
+    const alle = await wertVon(ctx, c.fen(), SERIE.tiefe, SERIE.multi), v = alle.varianten.find(v => !wdh(v.z[0]));
+    if (v) return {zug: v.z[0], h: 'E', quelle: {t: alle.t, ohneWiederholung: true}};
+  }
+  return {zug: w.varianten[0].z[0], h: 'E', quelle: {t: w.t}};
+}
+
+// Zug für Zug ab fen; bis = Zahl der Halbzüge; matt: bei Mattwert weiter bis Matt.
+export async function baueFolge(fen, bis, kurs, ctx, matt = true) {
+  const c = new Chess(fen), z = [], h = [], quellen = [];
+  while (!c.isGameOver()) {
+    if (z.length >= bis) {
+      if (!matt || z.length >= SERIE.mattLaenge - (kurs.z.split(' ').length)) break;
+      if (Math.abs((await wertVon(ctx, c.fen())).cp) <= 9000) break;
+    }
+    const m = await waehleZug(c, kurs, ctx);
+    c.move(m.zug); z.push(m.zug); h.push(m.h); quellen.push(m.quelle);
+  }
+  return {z, h, quellen};
+}
+
+const fenFolge = (fen, z) => { const c = new Chess(fen); return [fen, ...z.map(m => { c.move(m); return c.fen(); })]; };
+
+export async function serieHauptfolge(kurs, ctx) {
+  const kern = kurs.z.split(' '), c = new Chess(), h = [], quellen = [];
+  for (const m of kern) {
+    const b = buchZuege(ctx.buch, epd(c)).get(m), d = ctx.human[epd(c)], a = d?.[1].find(x => x[0] === m);
+    h.push(b ? 'B' : 'S'); quellen.push(b ? {datei: 'linien.json', ...b} : {datei: 'human.json', n: d?.[0] || 0, anteil: a?.[1] ?? null, kern: true});
+    c.move(m);
+  }
+  const rest = await baueFolge(c.fen(), SERIE.laenge - kern.length, kurs, ctx);
+  const z = [...kern, ...rest.z], fens = fenFolge(new Chess().fen(), z), ende = new Chess(fens.at(-1));
+  return {stand: 'serie-ohne-meisterpartie', z: z.join(' '), h: [...h, ...rest.h].join(''),
+    quellen: [...quellen, ...rest.quellen], kern: kern.length,
+    stellungen: z.map((m, i) => ({at: i + 1, fen: fens[i + 1], epd: epd(new Chess(fens[i + 1]))})),
+    ende: {art: ende.isCheckmate() ? 'matt' : ende.isGameOver() ? 'remis' : 'laenge', halbzuege: z.length}};
+}
+
+export async function serieRechnung(p, ctx) {
+  const z = p.z.split(' '), fen = fenFolge(new Chess().fen(), z), werte = [];
+  for (const f of fen) werte.push(await wertVon(ctx, f));
+  const gruende = fen.map(() => []);
+  for (;;) {
+    const gr = fen.map(() => []), mark = (i, g) => { if (!gr[i].includes(g)) gr[i].push(g); };
+    // Erster Nicht-Buchzug nach dem ersten Buchzug; Stellung davor und danach vertiefen.
+    const fb = p.h.indexOf('B'), rest = fb < 0 ? -1 : p.h.slice(fb).search(/[^B]/);
+    if (rest > 0) { mark(fb + rest, 'buchabweichung'); mark(fb + rest + 1, 'nach-buchabweichung'); }
+    zugGruende(z, fen, werte, mark);
+    let geaendert = false;
+    for (let i = 0; i < fen.length; i++) {
+      for (const g of gr[i]) if (!gruende[i].includes(g)) gruende[i].push(g);
+      if (gruende[i].length && werte[i].t < SERIE.schluesseltiefe && !werte[i].ende) {
+        werte[i] = await wertVon(ctx, fen[i], SERIE.schluesseltiefe, SERIE.multi); geaendert = true;
+      }
+    }
+    if (!geaendert) break;
+  }
+  return {tiefe: SERIE.tiefe, schluesseltiefe: SERIE.schluesseltiefe, multi: SERIE.multi, stellungen: werte.map((w, i) => {
+    const s = {at: i, fen: fen[i], cp: w.cp, t: w.t, varianten: w.varianten, bester: w.varianten[0]?.z[0] ?? null, gruende: gruende[i]};
+    if (w.ende) s.ende = w.ende;
+    if (i < z.length) {
+      s.gespielt = z[i]; s.h = p.h[i]; s.nach = werte[i + 1].cp; s.seite = new Chess(fen[i]).turn();
+      s.verlust = verlust(w.cp, s.nach, s.seite); s.zeichen = zugzeichen(s.verlust);
+      if (s.h === 'B') s.buchGleichEngine = s.gespielt === s.bester;
+      if (s.verlust >= 5) { s.besteVerteidigung = w.varianten[0].z; s.widerlegung = werte[i + 1].varianten[0]?.z || []; }
+    }
+    return s;
+  })};
+}
+
+const pvFolge = s => ({fen: s.fen, cp: s.cp, t: s.t, z: s.varianten[0]?.z || [], h: 'E'.repeat(s.varianten[0]?.z.length || 0)});
+
+export async function serieAbweichungen(kurs, p, ctx) {
+  const z = p.z.split(' '), fens = fenFolge(new Chess().fen(), z), haupt = new Set(fens.map(f => epd(new Chess(f))));
+  const kandidaten = [];
+  for (let i = p.kern; i < fens.length; i++) {
+    const c = new Chess(fens[i]), d = ctx.human[epd(c)];
+    if (c.turn() === kurs.seite || !d || d[0] < SERIE.nMin) continue;
+    for (const [zug, anteil] of d[1]) {
+      const b = new Chess(fens[i]); b.move(zug);
+      if (!haupt.has(epd(b))) kandidaten.push({at: i, fen: fens[i], n: d[0], zug, anteil, besuche: Math.round(d[0] * anteil), fenNach: b.fen()});
+    }
+  }
+  kandidaten.sort((a, b) => b.besuche - a.besuche || a.at - b.at || a.zug.localeCompare(b.zug));
+  const gesehen = new Set(), gewaehlt = kandidaten.filter(a => {
+    const k = epd(new Chess(a.fenNach)); return !gesehen.has(k) && gesehen.add(k);
+  }).slice(0, SERIE.abwAnzahl);
+  const out = [];
+  for (const [r, a] of gewaehlt.entries()) {
+    const vor = await wertVon(ctx, a.fen, SERIE.schluesseltiefe, SERIE.multi);
+    const nach = await wertVon(ctx, a.fenNach, SERIE.schluesseltiefe, SERIE.multi);
+    const v = verlust(vor.cp, nach.cp, new Chess(a.fen).turn()), fehler = v >= 5;
+    const f = await baueFolge(a.fenNach, SERIE.abwLaenge, kurs, ctx, false);
+    const ff = fenFolge(a.fenNach, f.z), werte = [nach];
+    for (const fen of ff.slice(1)) werte.push(await wertVon(ctx, fen));
+    const stellungen = f.z.map((zug, i) => {
+      const s = werte[i], seite = new Chess(ff[i]).turn(), l = verlust(s.cp, werte[i + 1].cp, seite);
+      return {at: i, fen: ff[i], cp: s.cp, t: s.t, bester: s.varianten[0]?.z[0] ?? null, gespielt: zug, h: f.h[i],
+        seite, nach: werte[i + 1].cp, verlust: l, zeichen: zugzeichen(l)};
+    });
+    const last = werte.at(-1);
+    stellungen.push({at: f.z.length, fen: ff.at(-1), cp: last.cp, t: last.t, bester: last.varianten[0]?.z[0] ?? null,
+      ende: true, weiter: last.varianten[0]?.z || []});
+    const antwort = stellungen[0];
+    out.push({rang: r + 1, weg: 'hauptfolge', knoten: {at: a.at, z: z.slice(0, a.at), fen: a.fen, epd: epd(new Chess(a.fen)), n: a.n,
+      cp: vor.cp, t: vor.t, bester: vor.varianten[0].z[0], varianten: vor.varianten},
+    zug: a.zug, besuche: a.besuche, haeufigkeit: fehlzugStatistik(a.fen, a.zug, ctx.human),
+    z: [...z.slice(0, a.at), a.zug], fen: a.fenNach, epd: epd(new Chess(a.fenNach)), cp: nach.cp, t: nach.t,
+    verlust: v, zeichen: zugzeichen(v), art: fehler ? 'strafe' : 'antwort', ...(fehler ? {strafe: pvFolge({...nach, fen: a.fenNach})} : {}),
+    antwort: antwort ? {zug: antwort.gespielt, h: antwort.h, quelle: f.quellen[0], engineBester: antwort.bester,
+      varianten: nach.varianten, abstand: antwort.verlust, buchGleichEngine: antwort.gespielt === antwort.bester} : null,
+    folge: {z: f.z, h: f.h.join(''), quellen: f.quellen, stellungen}});
+  }
+  return out;
+}
+
+// Fallen und Fragen aus human.json: Knoten mit n ≥ 100 auf den Linien, Züge mit Anteil
+// ≥ 5 %, Verlust bei Tiefe 22 ab 10 (Falle) bzw. ab 5 Punkten (Frage, nur Lernender).
+// linien: [{ort, z, fens, ab}] mit fens[0] als Ausgangsstellung von z; Knoten erst ab Index ab
+// (Kern bzw. nach der Abweichung), damit der gemeinsame Stamm mehrerer Kurse nicht zählt.
+export async function serieKandidaten(kurs, linien, ctx) {
+  const knoten = new Set(), kand = [];
+  for (const l of linien) for (let i = Math.max(1, l.ab); i < l.fens.length; i++) {
+    const c = new Chess(l.fens[i]), key = epd(c), d = ctx.human[key];
+    if (!d || d[0] < SERIE.nMin || knoten.has(key) || c.isGameOver()) continue;
+    knoten.add(key);
+    const w = await wertVon(ctx, l.fens[i]);
+    for (const [zug, anteil] of d[1]) {
+      if (anteil < SERIE.anteilMin) continue;
+      const b = new Chess(l.fens[i]); b.move(zug);
+      if (b.isGameOver()) continue;
+      const nach = await wertVon(ctx, b.fen()), v = verlust(w.cp, nach.cp, c.turn());
+      if (v >= SERIE.frageVerlust) kand.push({ort: {...l.ort, at: i}, fen: l.fens[i], epd: key, vorFen: l.fens[i - 1],
+        stellen: l.z[i - 1], vorZ: l.z.slice(0, i), zug, anteil, n: d[0], besuche: Math.round(d[0] * anteil),
+        fehlerFen: b.fen(), seite: c.turn(), verlust22: v});
+    }
+  }
+  return kand.sort((a, b) => b.besuche - a.besuche || a.zug.localeCompare(b.zug));
+}
+
+// Ersatz, wenn die Linien für eine Seite keine Falle liefern: der ganze human.json-Teilbaum
+// ab dem Kern (Knoten n ≥ 100, erreichbar über Züge mit Anteil ≥ 5 %). Paare (Knoten, Zug)
+// nach Besuchen absteigend; je Seite endet die Suche beim ersten Paar mit Verlust ab 10 –
+// dasselbe Ergebnis wie alles rechnen und sortieren, nur billiger. Höchstens fallenScanMax Paare.
+export function serieBaum(kurs, ctx) {
+  const c = new Chess(), kern = kurs.z.split(' ');
+  kern.forEach(m => c.move(m));
+  const besucht = new Set(), paare = [], q = [{fen: c.fen(), z: kern}];
+  while (q.length) {
+    const {fen, z} = q.shift(), b = new Chess(fen), key = epd(b), d = ctx.human[key];
+    if (besucht.has(key) || !d || d[0] < SERIE.nMin || b.isGameOver()) continue;
+    besucht.add(key);
+    for (const [zug, anteil] of [...d[1]].sort(nachHaeufigkeit)) {
+      if (anteil < SERIE.anteilMin) continue;
+      const x = new Chess(fen); x.move(zug);
+      paare.push({fen, epd: key, z, zug, anteil, n: d[0], besuche: Math.round(d[0] * anteil), seite: b.turn()});
+      q.push({fen: x.fen(), z: [...z, zug]});
+    }
+  }
+  return paare.sort((a, b) => b.besuche - a.besuche || a.zug.localeCompare(b.zug) || a.epd.localeCompare(b.epd));
+}
+
+async function baumKandidat(kurs, fehlerSeite, ctx) {
+  const paare = serieBaum(kurs, ctx), alle = paare.filter(p => p.seite === fehlerSeite);
+  let gescannt = 0;
+  for (const p of alle) {
+    if (gescannt >= SERIE.fallenScanMax) break;
+    gescannt++;
+    const x = new Chess(p.fen); x.move(p.zug);
+    if (x.isGameOver()) continue;
+    const v = verlust((await wertVon(ctx, p.fen)).cp, (await wertVon(ctx, x.fen())).cp, fehlerSeite);
+    if (v < SERIE.fallenVerlust) continue;
+    const vor = new Chess(); p.z.slice(0, -1).forEach(m => vor.move(m));
+    // Weg ab dem Kern: B = Buchzug der Seite des Lernenden an dieser Stellung, S = nur Häufigkeit.
+    const w = new Chess(), kern = kurs.z.split(' ').length;
+    const weg = p.z.map(m => { const h = buchZuege(ctx.buch, epd(w)).has(m) ? 'B' : 'S'; w.move(m); return h; }).slice(kern).join('');
+    return {kand: {ort: {art: 'baum', at: p.z.length}, fen: p.fen, epd: p.epd, vorFen: vor.fen(), stellen: p.z.at(-1),
+      vorZ: p.z, zug: p.zug, anteil: p.anteil, n: p.n, besuche: p.besuche, fehlerFen: x.fen(), seite: fehlerSeite,
+      verlust22: v, weg}, gescannt, gesamt: alle.length};
+  }
+  return {kand: null, gescannt, gesamt: alle.length};
+}
+
+export async function serieFallen(kurs, kand, ctx) {
+  const fallen = [], suche = [];
+  for (const art of ['stellen', 'meiden']) {
+    const fehlerSeite = art === 'stellen' ? (kurs.seite === 'w' ? 'b' : 'w') : kurs.seite;
+    let f = kand.find(k => k.seite === fehlerSeite && k.verlust22 >= SERIE.fallenVerlust);
+    const eintrag = {art, fehlerSeite, gefunden: Boolean(f), kandidaten: kand.filter(k => k.seite === fehlerSeite && k.verlust22 >= SERIE.fallenVerlust).length};
+    if (!f) {
+      const b = await baumKandidat(kurs, fehlerSeite, ctx);
+      f = b.kand;
+      Object.assign(eintrag, {gefunden: Boolean(f), baum: {gescannt: b.gescannt, gesamt: b.gesamt, max: SERIE.fallenScanMax}});
+    }
+    suche.push(eintrag);
+    if (!f) continue;
+    const setzer = fehlerSeite === 'w' ? 'b' : 'w';
+    const vor = await wertVon(ctx, f.vorFen, SERIE.schluesseltiefe, SERIE.multi);
+    const gestellt = await wertVon(ctx, f.fen, SERIE.schluesseltiefe, SERIE.multi);
+    const fehler = await wertVon(ctx, f.fehlerFen, SERIE.schluesseltiefe, SERIE.multi);
+    const anderer = vor.varianten.find(v => v.z[0] !== f.stellen);
+    const abstand = anderer ? verlust(anderer.cp, gestellt.cp, setzer) : 0;
+    fallen.push({id: `${kurs.id}-falle-${art}`, art, seite: setzer, fehlerSeite,
+      quelle: {datei: 'human.json', art: 'suche', ort: f.ort, ...(f.weg !== undefined ? {weg: f.weg} : {}),
+        regel: `${f.ort.art === 'baum' ? `Teilbaum ab dem Kern nach Besuchen (höchstens ${SERIE.fallenScanMax} Paare), ` : ''}n ≥ ${SERIE.nMin}, Anteil ≥ ${SERIE.anteilMin * 100} %, Verlust ab ${SERIE.fallenVerlust} Punkten bei Tiefe ${SERIE.tiefe}`},
+      z: f.vorZ.slice(0, -1), fen: f.vorFen, epd: epd(new Chess(f.vorFen)), stellen: f.stellen,
+      gestellt: {fen: f.fen, epd: f.epd, at: f.vorZ.length},
+      fehler: f.zug, haeufigkeit: fehlzugStatistik(f.fen, f.zug, ctx.human), besuche: f.besuche, verlust22: f.verlust22,
+      verlust: verlust(gestellt.cp, fehler.cp, fehlerSeite),
+      strafe: pvFolge({...fehler, fen: f.fehlerFen}), verteidigung: pvFolge({...gestellt, fen: f.fen}),
+      gesund: {cp: gestellt.cp, t: gestellt.t, besterAnderer: anderer?.z[0] ?? null, andererCp: anderer?.cp ?? null,
+        andererT: anderer?.t ?? null, andererFolge: anderer?.z ?? [], abstand, schwelle: SERIE.gesund,
+        einheit: 'Prozentpunkte Gewinnaussicht', erfuellt: abstand <= SERIE.gesund}});
+  }
+  return {fallen, fallenSuche: suche};
+}
+
+function frageAus(nr, s, w, falsch, seite, extra) {
+  const best = s.varianten[0], vl = verlust(best.cp, falsch.cp, seite);
+  return {nr, fen: s.fen, epd: epd(new Chess(s.fen)), seite, m: best.z[0], mCp: best.cp, mFolge: best.z, t: s.t,
+    w, wCp: falsch.cp, verlust: vl, zeichen: zugzeichen(vl), ...extra,
+    widerlegung: {z: falsch.z, h: 'E'.repeat(falsch.z.length), t: falsch.t},
+    ok: s.varianten.slice(1).filter(v => v.z[0] !== w && verlust(best.cp, v.cp, seite) < 5)
+      .map(v => ({zug: v.z[0], cp: v.cp, verlust: verlust(best.cp, v.cp, seite)}))};
+}
+
+export async function serieFragen(kurs, kand, p, ctx) {
+  const fragen = [], benutzt = new Set();
+  for (const k of kand.filter(k => k.seite === kurs.seite)) {
+    if (fragen.length >= SERIE.fragenMax || benutzt.has(k.epd)) continue;
+    const s = {...await wertVon(ctx, k.fen, SERIE.schluesseltiefe, SERIE.multi), fen: k.fen};
+    const nach = await wertVon(ctx, k.fehlerFen, SERIE.schluesseltiefe, SERIE.multi);
+    if (s.varianten[0].z[0] === k.zug || verlust(s.cp, nach.cp, kurs.seite) < SERIE.frageVerlust) continue;
+    benutzt.add(k.epd);
+    fragen.push(frageAus(fragen.length + 1, s, k.zug, {cp: nach.cp, t: nach.t, z: nach.varianten[0]?.z || []}, kurs.seite,
+      {ort: k.ort, verlockend: 'haeufiger-fehler', haeufigkeit: fehlzugStatistik(k.fen, k.zug, ctx.human)}));
+  }
+  // Ersatz: Stellungen der Hauptfolge mit dem Lernenden am Zug, deren zweitbester Zug ab 10 Punkten verliert.
+  const fens = fenFolge(new Chess().fen(), p.z.split(' '));
+  for (let i = p.kern, n = 0; i < fens.length && fragen.length < SERIE.fragenMin && n < SERIE.ersatzFragenScan; i++) {
+    const c = new Chess(fens[i]);
+    if (c.turn() !== kurs.seite || c.isGameOver() || benutzt.has(epd(c))) continue;
+    n++;
+    const s = {...await wertVon(ctx, fens[i], SERIE.schluesseltiefe, SERIE.multi), fen: fens[i]}, v2 = s.varianten[1];
+    if (!v2 || verlust(s.cp, v2.cp, kurs.seite) < SERIE.fallenVerlust) continue;
+    benutzt.add(epd(c));
+    fragen.push(frageAus(fragen.length + 1, s, v2.z[0], {cp: v2.cp, t: v2.t, z: v2.z.slice(1)}, kurs.seite,
+      {ort: {art: 'hauptfilm', at: i}, verlockend: 'zweitbester-zug'}));
+  }
+  return fragen;
+}
+
+export function serieKopf(kurs, texte, engine, threads) {
+  return {v: SERIE.v, id: kurs.id, kern: kurs.z, seite: kurs.seite, engine, threads, serie: SERIE,
+    humanSha256: sha(texte.human), linienSha256: sha(texte.linien)};
+}
+
+// Ein Kurs vollständig. London (hauptfilm vorhanden): nur die häufigkeitsbelegten Fallen.
+export async function rechneSerienKurs(kurs, ctx) {
+  if (kurs.hauptfilm) {
+    const fens = fenFolge(new Chess().fen(), kurs.hauptfilm.z.split(' '));
+    const linien = [{ort: {art: 'hauptfilm'}, z: kurs.hauptfilm.z.split(' '), fens, ab: kurs.z.split(' ').length},
+      ...(kurs.abweichungen || []).map(a => ({ort: {art: 'abweichung', rang: a.rang}, z: [...a.z, ...a.folge.z],
+        fens: fenFolge(new Chess().fen(), [...a.z, ...a.folge.z]), ab: a.z.length}))];
+    const kand = await serieKandidaten(kurs, linien, ctx);
+    return {nurFallen: true, ...await serieFallen(kurs, kand, ctx)};
+  }
+  const hauptfolge = await serieHauptfolge(kurs, ctx);
+  const rechnung = await serieRechnung(hauptfolge, ctx);
+  const abweichungen = await serieAbweichungen(kurs, hauptfolge, ctx);
+  const linien = [{ort: {art: 'hauptfilm'}, z: hauptfolge.z.split(' '), fens: fenFolge(new Chess().fen(), hauptfolge.z.split(' ')), ab: hauptfolge.kern},
+    ...abweichungen.map(a => ({ort: {art: 'abweichung', rang: a.rang}, z: [...a.z, ...a.folge.z],
+      fens: fenFolge(new Chess().fen(), [...a.z, ...a.folge.z]), ab: a.z.length}))];
+  const kand = await serieKandidaten(kurs, linien, ctx);
+  const {fallen, fallenSuche} = await serieFallen(kurs, kand, ctx);
+  const fragen = await serieFragen(kurs, kand, hauptfolge, ctx);
+  const stat = [{art: 'kern', epd: kurs.kern, ort: {art: 'hauptfilm', at: hauptfolge.kern}},
+    ...(abweichungen[0] ? [{art: 'weggabelung', epd: abweichungen[0].knoten.epd, ort: {art: 'hauptfilm', at: abweichungen[0].knoten.at}}] : []),
+    ...fallen.map(f => ({art: 'falle', epd: f.gestellt.epd, ort: {art: 'falle', id: f.id}}))];
+  return {hauptfolge, rechnung, abweichungen, fallen, fallenSuche, fragen, stat,
+    partie: null, partieGrund: 'Keine zweite unabhängige Quelle für Meisterpartien erlaubt (ke-serie1); Hauptfolge aus B/S/E.'};
+}
+
+// Alle Kurse nacheinander; je Kurs ein externer Cache und eine Ergebnisdatei. Ein Fehler
+// stoppt nur diesen Kurs. Liest alle Eingaben vorher (texte), damit ein Rebase nicht stört.
+export async function rechneSerie(dir, {analyse, engine, threads = 8, texte, nur, log = console.log}) {
+  const rootPath = resolve(fileURLToPath(root));
+  if (!isAbsolute(dir) || resolve(dir).startsWith(rootPath + '/') || !Number.isInteger(threads) || threads < 1 || threads > 8) {
+    throw Error('Externer Ordner und höchstens acht Threads erforderlich');
+  }
+  mkdirSync(dir, {recursive: true});
+  const plan = JSON.parse(texte.plan), human = JSON.parse(texte.human), fertig = [];
+  for (const kurs of plan.kurse.filter(k => !nur || nur.includes(k.id))) {
+    const ziel = `${dir}/${kurs.id}.json`;
+    if (existsSync(ziel)) { fertig.push(kurs.id); continue; }
+    try {
+      const kopf = serieKopf(kurs, texte, engine, threads), cacheDatei = `${dir}/${kurs.id}.cache.json`;
+      const cache = existsSync(cacheDatei) ? JSON.parse(readFileSync(cacheDatei, 'utf8')) : {...kopf, k: {}};
+      // Suchen hängen nur an fen, Tiefe, MultiPV und Engine; Eingaben dürfen sich ändern.
+      for (const k of ['v', 'engine', 'threads']) if (JSON.stringify(cache[k]) !== JSON.stringify(kopf[k])) throw Error(`Cache passt nicht: ${k}`);
+      let neu = 0;
+      const suche = async (fen, depth, multi) => {
+        const key = `${depth}|${multi}|${fen}`;
+        if (!cache.k[key]) {
+          cache.k[key] = bewerteZeilen(fen, await analyse(fen, {depth, multi}), depth, multi);
+          writeFileSync(cacheDatei + '.tmp', JSON.stringify(cache));
+          renameSync(cacheDatei + '.tmp', cacheDatei);
+          if (++neu % 25 === 0) log(`${kurs.id}: ${Object.keys(cache.k).length} Suchen`);
+        }
+        return cache.k[key];
+      };
+      const ctx = {human, buch: serieBuch(texte.linien, kurs.seite), suche};
+      log(`${kurs.id}: Start`);
+      const ergebnis = {...kopf, ...await rechneSerienKurs(kurs, ctx), suchen: Object.keys(cache.k).length};
+      writeFileSync(ziel + '.tmp', JSON.stringify(ergebnis, null, 1) + '\n');
+      renameSync(ziel + '.tmp', ziel);
+      fertig.push(kurs.id);
+      log(`${kurs.id}: fertig (${ergebnis.suchen} Suchen)`);
+    } catch (e) { log(`${kurs.id}: FEHLER ${e.stack}`); }
+  }
+  return fertig;
+}
+
+// Einsammeln: fertige <id>.json einmalig in den Plan übernehmen. erstelle() liest die Felder
+// danach aus der Datei (vorhandeneSerie), nie neu abgeleitet; muster.json und stufen.json
+// werden nur beim Einsammeln gelesen, damit Änderungen anderer Spuren --check nicht röten.
+const SERIE_FELDER = ['hauptfolge', 'rechnung', 'abweichungen', 'fallen', 'fallenSuche', 'fragen', 'stat',
+  'muster', 'abschnitte', 'partie', 'partieGrund', 'serieQuelle'];
+const LONDON_SERIE_FELDER = ['fallenSerie', 'fallenSuche', 'statSerie', 'musterSerie', 'serieQuelle'];
+const PARTIE_OFFEN = 'Meisterpartie noch nicht geprüft: Abgleich mit dem lokalen Elite-Auszug, sonst eine Wikipedia-Abfrage (ke-q1), folgt als eigene Scheibe; bis dahin Hauptfolge aus B/S/E.';
+
+export function vorhandeneSerie(planText = existsSync(new URL('kurse/plan/eroeffnungen.json', root)) ? read('kurse/plan/eroeffnungen.json') : null) {
+  const serie = {};
+  for (const k of planText ? JSON.parse(planText).kurse : []) {
+    if (!k.serieQuelle) continue;
+    serie[k.id] = Object.fromEntries((k.hauptfilm ? LONDON_SERIE_FELDER : SERIE_FELDER).map(f => [f, k[f]]));
+  }
+  return serie;
+}
+
+// SAN-Regeln aus muster.json (zaehlung, nur Einträge mit san): Treffer ohne Urteil, ob das Motiv trägt.
+export function serieMuster(linien, musterText) {
+  const regeln = JSON.parse(musterText).zaehlung.filter(r => r.san).map(r => ({id: r.id, san: r.san, re: new RegExp(r.san)}));
+  const treffer = [], gesehen = new Set();
+  for (const l of linien) {
+    const c = new Chess(l.fen);
+    l.z.forEach((m, i) => {
+      for (const r of regeln) {
+        const key = `${r.id}|${epd(c)}|${m}`;
+        if (r.re.test(m) && !gesehen.has(key)) {
+          gesehen.add(key);
+          treffer.push({id: r.id, art: 'san-treffer', regel: r.san, ort: {...l.ort, at: l.ab + i + 1}, zug: m, fen: c.fen(), epd: epd(c)});
+        }
+      }
+      c.move(m);
+    });
+  }
+  return treffer;
+}
+
+function fallenLinien(fallen) {
+  return fallen.flatMap(f => [
+    {ort: {art: 'falle', id: f.id, folge: 'strafe'}, fen: new Chess().fen(), ab: 0, z: [...f.z, f.stellen, f.fehler, ...f.strafe.z]},
+    {ort: {art: 'falle', id: f.id, folge: 'verteidigung'}, fen: new Chess().fen(), ab: 0, z: [...f.z, f.stellen, ...f.verteidigung.z]}]);
+}
+
+// Stufen je Abschnitt (Vorschlag): Kern und anschließende Buchzüge 1400, bis Halbzug 30 1400,
+// 30–60 1800, danach 2200.
+export function serieAbschnitte(p) {
+  const n = p.z.split(' ').length, aus = [];
+  let buch = p.kern, von = 0;
+  while (buch < n && p.h[buch] === 'B') buch++;
+  for (const [id, bis, stufe] of [['buch', buch, 1400], ['entwicklung', 30, 1400], ['mittelspiel', 60, 1800], ['verwertung', n, 2200]]) {
+    const b = Math.min(Math.max(bis, von), n);
+    if (b > von) aus.push({id, von, bis: b, stufe, vertiefung: stufe > 1400, vorschlag: true});
+    von = b;
+  }
+  return aus;
+}
+
+function statMitStatus(stat, fallen, stufen) {
+  return stat.map(s => {
+    const at = s.ort.art === 'falle' ? fallen.find(f => f.id === s.ort.id).gestellt.at : s.ort.at, d = stufen.k[s.epd];
+    return {...s, at, status: d && Object.keys(d).length ? 'gezaehlt' : d ? 'erfasst-ohne-besuche' :
+      at > stufen.ply ? 'jenseits-ply' : 'stellung-nicht-erfasst'};
+  });
+}
+
+export function einsammeln(planText, ergebnisse, texte) {
+  const plan = JSON.parse(planText), serie = vorhandeneSerie(planText), stufen = JSON.parse(texte.stufen);
+  const uebernommen = [], uebersprungen = [];
+  for (const r of ergebnisse) {
+    const k = plan.kurse.find(k => k.id === r.id);
+    if (!k) throw Error(`Einsammeln: unbekannter Kurs ${r.id}`);
+    const soll = {v: SERIE.v, serie: SERIE, kern: k.z, seite: k.seite, humanSha256: sha(texte.human), linienSha256: sha(texte.linien)};
+    for (const [f, w] of Object.entries(soll)) if (JSON.stringify(r[f]) !== JSON.stringify(w)) throw Error(`Einsammeln ${r.id}: ${f} passt nicht zum aktuellen Stand; neu rechnen`);
+    if (serie[r.id]) { uebersprungen.push({id: r.id, grund: 'schon eingesammelt'}); continue; }
+    const quelle = {datei: `${r.id}.json`, engine: r.engine, threads: r.threads, suchen: r.suchen,
+      humanSha256: r.humanSha256, linienSha256: r.linienSha256, musterSha256: sha(texte.muster), stufenSha256: sha(texte.stufen)};
+    if (k.hauptfilm) {
+      if (!r.nurFallen) throw Error(`Einsammeln ${r.id}: London erwartet nurFallen`);
+      const alt = new Set(k.fallen.map(f => `${f.gestellt.epd}|${f.fehler}`));
+      const fallenSerie = r.fallen.filter(f => !alt.has(`${f.gestellt.epd}|${f.fehler}`));
+      const doppelt = r.fallen.filter(f => alt.has(`${f.gestellt.epd}|${f.fehler}`)).map(f => f.id);
+      const stat = fallenSerie.map(f => ({art: 'falle', epd: f.gestellt.epd, ort: {art: 'falle', id: f.id}}));
+      serie[r.id] = {fallenSerie, fallenSuche: r.fallenSuche, statSerie: statMitStatus(stat, fallenSerie, stufen),
+        musterSerie: serieMuster(fallenLinien(fallenSerie), texte.muster), serieQuelle: {...quelle, doppelt}};
+    } else {
+      const p = r.hauptfolge, start = new Chess().fen();
+      const linien = [{ort: {art: 'hauptfolge'}, fen: start, ab: 0, z: p.z.split(' ')},
+        ...r.abweichungen.map(a => ({ort: {art: 'abweichung', rang: a.rang}, fen: start, ab: 0, z: [...a.z, ...a.folge.z]})),
+        ...fallenLinien(r.fallen)];
+      serie[r.id] = {hauptfolge: p, rechnung: r.rechnung, abweichungen: r.abweichungen, fallen: r.fallen,
+        fallenSuche: r.fallenSuche, fragen: r.fragen, stat: statMitStatus(r.stat, r.fallen, stufen),
+        muster: serieMuster(linien, texte.muster), abschnitte: serieAbschnitte(p), partie: null, partieGrund: PARTIE_OFFEN,
+        serieQuelle: quelle};
+    }
+    uebernommen.push(r.id);
+  }
+  return {serie, uebernommen, uebersprungen};
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
-  if (!(args.length === 0 || args.length === 1 && args[0] === '--check' || args.length === 2 && ['--rechnen', '--zusatz', '--abweichungen'].includes(args[0]))) {
-    throw Error('Aufruf: node tools/kurs-linien.mjs [--check | --rechnen|--zusatz|--abweichungen /externer/cache.json]');
+  if (!(args.length === 0 || args.length === 1 && args[0] === '--check' || args.length === 2 && ['--rechnen', '--zusatz', '--abweichungen', '--serie', '--einsammeln'].includes(args[0]))) {
+    throw Error('Aufruf: node tools/kurs-linien.mjs [--check | --rechnen|--zusatz|--abweichungen /externer/cache.json | --serie|--einsammeln /externer/ordner]');
   }
-  let rechnung, zusatz, abw;
-  if (['--rechnen', '--zusatz', '--abweichungen'].includes(args[0])) {
+  let rechnung, zusatz, abw, serie;
+  if (args[0] === '--einsammeln') {
+    const {readdirSync} = await import('node:fs');
+    const dateien = readdirSync(args[1]).filter(f => /^e-[a-z-]+\.json$/.test(f)).sort();
+    const r = einsammeln(read('kurse/plan/eroeffnungen.json'), dateien.map(f => JSON.parse(readFileSync(`${args[1]}/${f}`, 'utf8'))),
+      {human: read('human.json'), linien: read('linien.json'), muster: read('kurse/plan/muster.json'), stufen: read('kurse/stufen.json')});
+    serie = r.serie;
+    console.log(`Eingesammelt: ${r.uebernommen.join(' ') || '–'}; übersprungen: ${r.uebersprungen.map(u => `${u.id} (${u.grund})`).join(' ') || '–'}`);
+  }
+  // Serie zuerst alles lesen, dann erst die Engine: der Runner darf währenddessen rebasen.
+  const texte = args[0] === '--serie' ? {plan: read('kurse/plan/eroeffnungen.json'), human: read('human.json'), linien: read('linien.json')} : null;
+  if (texte) {
+    const {unlinkSync} = await import('node:fs');
+    mkdirSync(args[1], {recursive: true});
+    const pidDatei = `${args[1]}/serie.pid`;
+    if (existsSync(pidDatei)) {
+      const alt = Number(readFileSync(pidDatei, 'utf8'));
+      try { process.kill(alt, 0); throw Error(`Serie läuft schon (pid ${alt})`); } catch (e) { if (e.code !== 'ESRCH') throw e; }
+    }
+    writeFileSync(pidDatei, String(process.pid));
+    process.on('exit', () => { try { unlinkSync(pidDatei); } catch {} });
+  }
+  if (['--rechnen', '--zusatz', '--abweichungen', '--serie'].includes(args[0])) {
     const exe = process.env.STOCKFISH;
     if (!exe || !isAbsolute(exe)) throw Error('STOCKFISH muss ausdrücklich auf ein natives Programm zeigen');
     const {open} = await import('./engine.mjs');
@@ -976,11 +1516,18 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     try {
       if (args[0] === '--rechnen') rechnung = await rechnePilot(londonPilot(), args[1], {analyse: e.analyse, engine});
       else if (args[0] === '--zusatz') zusatz = await rechneLondonZusatz(args[1], {analyse: e.analyse, engine});
-      else abw = await rechneLondonAbweichungen(args[1], {analyse: e.analyse, engine});
+      else if (args[0] === '--abweichungen') abw = await rechneLondonAbweichungen(args[1], {analyse: e.analyse, engine});
+      else {
+        const log = m => console.log(`${new Date().toISOString()} ${m}`);
+        const fertig = await rechneSerie(args[1], {analyse: e.analyse, engine, threads: 8, texte, log,
+          nur: process.env.KE_SERIE_NUR?.split(',')});
+        log(`Serie beendet: ${fertig.length} Kurse fertig: ${fertig.join(' ')}`);
+      }
     }
     finally { e.close(); }
+    if (texte) process.exit(0);
   }
-  const plan = erstelle(undefined, undefined, rechnung, zusatz, abw);
+  const plan = erstelle(undefined, undefined, rechnung, zusatz, abw, serie);
   const dateien = {'kurse/plan/eroeffnungen.json': JSON.stringify(plan, null, 2) + '\n',
     'docs/meisterkurse/eroeffnungen.md': dokument(plan)};
   for (const [name, text] of Object.entries(dateien)) {
