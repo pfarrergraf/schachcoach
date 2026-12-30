@@ -1,35 +1,36 @@
 // Kursfilme ohne Engine und ohne öffentliche Tondateien. Ein Renderlauf, CPU/libx264.
-// node tools/kurs-film.mjs <Folgen-ID> --format quer|hoch --stumm
+// node tools/kurs-film.mjs <Kurs-ID> --format quer|hoch --stumm
 // Alternativ: --clips-dir <externer Stimme-B-Export>, siehe docs/meisterkurse/film.md.
 import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import {spawn, execFileSync} from 'node:child_process';
 import {fileURLToPath, pathToFileURL} from 'node:url';
-import {FOLGEN, bilder, leiste} from '../folgen.js';
+import {bilder, leiste} from '../folgen.js';
 import {de} from '../explain.js';
+import {bilder as kuBilder, kurz, kern, wertVon, merkspruch} from '../kurse.js';
 import {segments, hash} from '../voice.js';
 import {filmordner, pruefeFilmordner} from './kurs-meta.mjs';
 
 const ROOT=fileURLToPath(new URL('../',import.meta.url));
 export const FORMATE={quer:{width:1920,height:1080},hoch:{width:1080,height:1920}};
-const FPS=30,HZ=24000;
+const FPS=30,HZ=24000,TAFEL={vertiefung:2,merkspruch:3};
 const ff=(args,opt={})=>execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y',...args],{maxBuffer:1<<28,...opt});
 const lauf=args=>new Promise((resolve,reject)=>{
  const p=spawn('ffmpeg',['-hide_banner','-loglevel','error','-y',...args],{stdio:['ignore','ignore','pipe']});let fehler='';
  p.stderr.on('data',d=>{fehler=(fehler+d).slice(-6000)});p.on('error',reject);p.on('exit',c=>c?reject(Error('ffmpeg: '+fehler)):resolve());
 });
 export function argumente(args){
- const [id,...rest]=args;if(!id||!/^[-a-z0-9]+$/.test(id))throw Error('Aufruf: kurs-film.mjs <id> --format quer|hoch --stumm oder --clips-dir <Export>');
+ const [id,...rest]=args;if(!id||!/^[-a-z0-9]+$/.test(id))throw Error('Aufruf: kurs-film.mjs <id> --format quer|hoch --stumm oder --clips-dir <Export> (--plan: nur Dauer und Kapitel, ohne Rendern)');
  const opt={id,format:'quer',stumm:false};
  for(let i=0;i<rest.length;i++){
-  const a=rest[i];if(a==='--stumm'){opt.stumm=true;continue}
+  const a=rest[i];if(a==='--stumm'){opt.stumm=true;continue}if(a==='--plan'){opt.plan=true;continue}
   if(!['--format','--film-dir','--clips-dir'].includes(a)||!rest[i+1]||rest[i+1].startsWith('--'))throw Error('Unbekannter oder unvollständiger Parameter: '+a);
   opt[{'--format':'format','--film-dir':'filmDir','--clips-dir':'clipsDir'}[a]]=rest[++i];
  }
  if(!FORMATE[opt.format])throw Error('Format muss quer oder hoch sein.');
  if(opt.stumm&&opt.clipsDir)throw Error('--stumm und --clips-dir schließen einander aus.');
- if(!opt.stumm&&!opt.clipsDir)throw Error('Stimme-B-Export fehlt: --clips-dir <Export> oder --stumm verwenden.');
+ if(!opt.plan&&!opt.stumm&&!opt.clipsDir)throw Error('Stimme-B-Export fehlt: --clips-dir <Export> oder --stumm verwenden.');
  if(opt.filmDir)pruefeFilmordner(opt.filmDir);
  return opt;
 }
@@ -46,6 +47,54 @@ export function folgenbilder(F,werte){
   return {...b,nr,zeile:zugzeile(b.h),wert:leiste(cp),weiss:cp>=0,vorwert:Number.isFinite(werte[b.zug?.before]?.[0])?leiste(werte[b.zug.before][0]):null,vorweiss:(werte[b.zug?.before]?.[0]??0)>=0,felder:[]};
  });
 }
+// KU liefert Fragen und Antworten bereits getrennt. Das Video zeigt den Kern (kern(K), ohne tiefer-Teile); hochkant davon die Kurzfassung.
+// nr bleibt die Nummer im vollständigen Kurs, auch wenn kern()/kurz() Teile entfernen und ihre Bilder neu zählen.
+// opt: stufen (kurse/stufen.json), sprueche (kurse/merksprueche.json), musterTitel {<id>: Titel}, meldungen (Liste, wird ergänzt).
+const STUFE_NAME={GM:'Großmeister'},SEITE={w:'Weiß',b:'Schwarz'};
+const anteil=x=>`${Math.round(x*100)} %`;
+// Tafel „So wird hier gespielt“: je Stufe Zahl der Partien und die häufigsten Züge; unter 100 Partien keine Anteile.
+export function stattafel(stufen,ep){
+ const e=stufen?.k?.[ep];if(!e||typeof e!=='object')return null;
+ const folge=[...new Set([...(stufen.stufen||[]).map(s=>s.k),...Object.keys(e)])].filter(k=>Array.isArray(e[k])&&Number.isInteger(e[k][0]));
+ return folge.map(k=>{const [n,z=[]]=e[k];
+  return {stufe:STUFE_NAME[k]||k,partien:n+(n===1?' Partie':' Partien'),zuege:n<100?'zu wenige für Anteile':z.slice(0,3).map(([san,a])=>`${de(san)} ${anteil(a)}`).join(' · ')}});
+}
+const musterName=(id,titel)=>titel?.[id]||id.replace(/^(m|probe)-/,'').replace(/-/g,' ');
+export function kursbilder(K,W,{format='quer',stufen=null,sprueche=null,musterTitel={},meldungen=[]}={}){
+ if(!FORMATE[format])throw Error('Format muss quer oder hoch sein.');
+ const kurzfilm=format==='hoch',kf=(K.kurzfassung||[]).filter(n=>K.teile[n-1]&&K.teile[n-1].tiefer!==true);
+ const imFilm=i=>!kurzfilm||!kf.length||kf.includes(i+1),V=kurzfilm?kurz(kern(K)):kern(K);
+ const teile=K.teile.map((_,i)=>i).filter(i=>K.teile[i].tiefer!==true&&imFilm(i));
+ if(V.teile.length!==teile.length)throw Error('Kern und Kurzfassung passen nicht zu den Teilen des Kurses.');
+ const start=(T,i)=>T.slice(0,i).reduce((n,t)=>n+t.z.length,0),je=new Map;
+ for(const b of kuBilder(V)){
+  const teil=teile[b.teil],nr=b.nr-start(V.teile,b.teil)+start(K.teile,teil);
+  const cp=wertVon(W,b.fen);if(!Number.isFinite(cp))throw Error('Bewertung fehlt für Schritt '+nr);
+  let tafel=null;if(b.stat){tafel=stattafel(stufen,b.stat);if(!tafel)meldungen.push(`Schritt ${nr}: keine Statistik für ${b.stat} in kurse/stufen.json, Tafel fehlt`)}
+  const ref=[...new Set([...(b.muster||[]),...(K.teile[teil].muster||[])])],mz=ref.length?ref:K.muster||[];
+  if(!je.has(teil))je.set(teil,[]);
+  je.get(teil).push({...b,nr,teil,frage:b.frage?{...b.frage,nr}:null,zeile:zugzeile(b.h),wert:leiste(cp),weiss:cp>=0,
+   statTafel:tafel,marke:b.falle?`Falle · ${SEITE[b.falle.fuer]} stellt sie`:'',
+   musterZeile:mz.length?'Muster: '+mz.map(id=>musterName(id,musterTitel)).join(', '):''});
+ }
+ // An die Stelle eines tiefer-Teils treten zwei Sekunden Hinweis, im Kapitel davor und auf dessen letztem Brett.
+ const o=[],karte=(b,x)=>({...b,a:[],felder:[],m:'',frage:null,antwort:false,statTafel:null,marke:'',falle:null,...x});
+ for(const [i,T]of K.teile.entries()){
+  if(je.has(i)){o.push(...je.get(i));continue}
+  if(T.tiefer!==true||!imFilm(i))continue;
+  if(!o.length){meldungen.push(`Vertiefung „${T.k}“ steht vor jedem Kernteil: kein Hinweis im Film`);continue}
+  o.push(karte(o.at(-1),{tafel:'vertiefung',text:`Vertiefung für Stufe ${T.stufe}: Link in der Beschreibung`,vertiefung:{k:T.k,stufe:T.stufe,nr:start(K.teile,i)+1}}));
+ }
+ const spruch=merkspruch(K,sprueche);
+ if(spruch&&o.length)o.push(karte(o.at(-1),{tafel:'merkspruch',text:spruch,musterZeile:''}));
+ else meldungen.push('Merkspruch fehlt: keine Schlusstafel');
+ return o;
+}
+// Ziel für den Kern quer: 8 bis 15 Minuten. Liefert die Meldung oder null.
+export function dauerHinweis(sekunden,format='quer'){
+ if(format!=='quer')return null;const m=x=>{const t=Math.floor(x);return `${Math.floor(t/60)}:${String(t%60).padStart(2,'0')}`};
+ return sekunden<480?`Kern dauert ${m(sekunden)} min, kürzer als 8 Minuten`:sekunden>900?`Kern dauert ${m(sekunden)} min, länger als 15 Minuten`:null;
+}
 const lesezeit=text=>Math.max(2,Math.ceil(((text||'').trim().split(/\s+/u).filter(Boolean).length/2.5+1)*FPS)/FPS);
 // Alle Zeiten entstehen in ganzen Videobildern. Die Pause verrät weder Zug noch Pfeile der Antwort.
 export function drehplan(P,{format='quer',dauer=()=>0}={}){
@@ -54,23 +103,34 @@ export function drehplan(P,{format='quer',dauer=()=>0}={}){
  const s=[];
  for(const [i,b]of P.entries()){
   if(!b.k?.trim()||!b.fen)throw Error('Kapitel oder Stellung fehlt in Bild '+i);
+  if(b.frage&&!b.zug){
+   const antwort=P[i+1];
+   if(!antwort?.antwort||antwort.nr!==b.nr||antwort.zug?.before!==b.fen)throw Error('Frage braucht ihr Antwortbild mit gleicher Nummer.');
+   s.push({...b,last:null,a:[],felder:[],m:'',text:b.frage.q||b.text||'Was spielst du?',phase:'frage',frames:5*FPS,ton:null});
+   continue;
+  }
   if(b.frage){
    if(!b.zug?.before)throw Error('Frage braucht eine Stellung vor dem Lösungszug.');
    const frage=typeof b.frage==='object'?b.frage.q:'Was spielst du?';
    s.push({...b,fen:b.zug.before,last:null,a:[],felder:[],m:'',zeile:zugzeile((b.h||[]).slice(0,-1)),
     wert:b.vorwert||{t:'',p:50},weiss:b.vorweiss??true,text:frage||'Was spielst du?',phase:'frage',frames:5*FPS,ton:null});
   }
-  const text=b.text||'',ton=dauer(text),sek=Math.max(lesezeit(text),ton?ton+1:0);
+  // Tafeln haben feste Längen und keinen Ton: Der Stimme-B-Export enthält den Vertiefungssatz nicht.
+  if(b.tafel){s.push({...b,phase:b.tafel,frames:TAFEL[b.tafel]*FPS,ton:null});continue}
+  const text=b.text||'',ton=dauer(text),sek=Math.max(lesezeit(text)+1.5*(b.statTafel?.length||0),ton?ton+1:0);
   if(!Number.isFinite(sek)||!Number.isFinite(ton)||ton<0)throw Error('Ungültige Sprechdauer.');
-  s.push({...b,phase:b.frage?'antwort':'text',frames:Math.ceil(sek*FPS),ton:text||null});
+  s.push({...b,phase:b.frage||b.antwort?'antwort':'text',frames:Math.ceil(sek*FPS),ton:text||null});
  }
  // Kapitel bekommen mindestens zehn Sekunden; kein künstlicher Kapitelwechsel.
  for(let i=0;i<s.length;){let j=i+1;while(j<s.length&&s[j].k===s[i].k)j++;
-  const frames=s.slice(i,j).reduce((a,b)=>a+b.frames,0);if(frames<10*FPS)s[j-1].frames+=10*FPS-frames;i=j;
+  // Auffüllen nie auf einer Tafel, damit sie ihre feste Länge behält.
+  const frames=s.slice(i,j).reduce((a,b)=>a+b.frames,0);let z=j-1;while(z>i&&s[z].tafel)z--;
+  if(frames<10*FPS)s[z].frames+=10*FPS-frames;i=j;
  }
- let t=0;const zeitleiste=s.map(b=>{const t0=t/FPS;t+=b.frames;return {nr:b.nr,k:b.k,t0,t1:t/FPS}});
+ let t=0;const zeitleiste=s.map(b=>{const t0=t/FPS;t+=b.frames;return {nr:b.nr,k:b.k,t0,t1:t/FPS,...b.falle?{falle:b.falle.fuer}:{},...b.tafel?{tafel:b.tafel}:{}}});
  if(format==='hoch'&&t>180*FPS)throw Error('Hochkant länger als drei Minuten. Eine echte Kurzfassung wählen; keine Lesezeit kürzen.');
- return {szenen:s,zeitleiste,frames:t,sekunden:t/FPS};
+ const hinweis=dauerHinweis(t/FPS,format);
+ return {szenen:s,zeitleiste,frames:t,sekunden:t/FPS,meldungen:hinweis?[hinweis]:[]};
 }
 // Nur feste lokale Assets. Dieser Server kann weder Profil/Plan noch Tonarchive ausliefern.
 export function dateiFuerURL(url){
@@ -78,18 +138,16 @@ export function dateiFuerURL(url){
  if(!['/tools/kurs-film.html','/board.js','/chess.js','/explain.js','/style.css'].includes(name)&&!/^\/pieces\/[wb][KQRBNP]\.svg$/.test(name))return null;
  const p=path.join(ROOT,name);return fs.realpathSync(p)===p?p:null;
 }
-export async function filmserver(){
+export async function filmserver(port=8992){
  const srv=http.createServer((q,r)=>{try{const p=dateiFuerURL(q.url);if(!p){r.writeHead(404);return r.end()}
   const type={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml'};
   r.writeHead(200,{'content-type':type[path.extname(p)]});r.end(fs.readFileSync(p));
  }catch{r.writeHead(404);r.end()}});
- // Die beiden KF-Browserabnahmen laufen im vollen Gate parallel, nutzen aber denselben festen Port.
- for(let i=0;;i++){
-  try{await new Promise((ok,no)=>{
-   const fehler=e=>{srv.off('listening',bereit);no(e)},bereit=()=>{srv.off('error',fehler);ok()};
-   srv.once('error',fehler);srv.once('listening',bereit);srv.listen(8992,'127.0.0.1');
-  });return srv}catch(e){if(e.code!=='EADDRINUSE'||i>=20)throw e;await new Promise(r=>setTimeout(r,1000))}
- }
+ await new Promise((ok,no)=>{
+  const fehler=e=>{srv.off('listening',bereit);no(e)},bereit=()=>{srv.off('error',fehler);ok()};
+  srv.once('error',fehler);srv.once('listening',bereit);srv.listen(port,'127.0.0.1');
+ });
+ return srv;
 }
 export function filmbrowser(profil){
  const chrome=process.env.CHROME||['/usr/bin/chromium','/usr/bin/google-chrome','/home/benjamin_graf/.local/bin/chromium'].find(p=>fs.existsSync(p));
@@ -153,9 +211,9 @@ export async function render(F,P,opt){
   const c=(m,p)=>ch.cdp(m,p,sessionId),js=async expression=>{const r=await c('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||'Browser-JavaScript fehlgeschlagen');return r.result.value};
   await c('Emulation.setDeviceMetricsOverride',{...FORMATE[opt.format],deviceScaleFactor:1,mobile:false});
   await c('Emulation.setEmulatedMedia',{features:[{name:'prefers-color-scheme',value:'dark'}]});
-  await c('Page.navigate',{url:'http://127.0.0.1:8992/tools/kurs-film.html'});
+  await c('Page.navigate',{url:`http://127.0.0.1:${srv.address().port}/tools/kurs-film.html`});
   for(let i=0;!await js('window.bereit||false');i++){if(i>100)throw Error('Filmseite lädt nicht');await new Promise(r=>setTimeout(r,100))}
-  await js(`lade(${JSON.stringify({titel:F.titel,side:F.side,format:opt.format})})`);
+  await js(`lade(${JSON.stringify({titel:F.titel,side:F.seite||F.side,format:opt.format})})`);
   const liste=[],spur=opt.stumm?null:Buffer.alloc(Math.ceil(plan.sekunden*HZ)*2);let nr=0,frame=0;
   const foto=async (b,frames,rest=1)=>{await js(`bild(${JSON.stringify(b)},${rest})`);const name=String(nr++).padStart(6,'0')+'.jpg';
    const {data}=await c('Page.captureScreenshot',{format:'jpeg',quality:94});fs.writeFileSync(path.join(tmp,name),Buffer.from(data,'base64'));
@@ -174,13 +232,29 @@ export async function render(F,P,opt){
   pruefeVideo(probe,opt.format,plan.sekunden);
   fs.writeFileSync(path.join(tmp,'zeit.json'),JSON.stringify(plan.zeitleiste,null,2)+'\n');
   fs.renameSync(video,path.join(out,name+'.mp4'));fs.renameSync(path.join(tmp,'zeit.json'),path.join(out,name+'.json'));
-  return {video:path.join(out,name+'.mp4'),zeitleiste:path.join(out,name+'.json'),sekunden:plan.sekunden};
+  return {video:path.join(out,name+'.mp4'),zeitleiste:path.join(out,name+'.json'),sekunden:plan.sekunden,meldungen:plan.meldungen};
  }finally{if(ch)await ch.close();if(srv)await new Promise(r=>srv.close(r));fs.rmSync(tmp,{recursive:true,force:true,maxRetries:3,retryDelay:100})}
 }
+// Probekurse lesen dazu probe-merksprueche.json und probe-stufen.json (wie tools/kurs-pruef.mjs). Fehlende Dateien: leer.
+export function kursdaten(K,dir=path.join(ROOT,'kurse')){
+ const kann=n=>{try{return JSON.parse(fs.readFileSync(path.join(dir,n),'utf8'))}catch(e){if(e.code==='ENOENT')return null;throw e}};
+ let sprueche=kann('merksprueche.json')||{},stufen=kann('stufen.json')||{stufen:[],k:{}};
+ if(K.probe){const ps=kann('probe-stufen.json')||{k:{}};sprueche={...sprueche,...kann('probe-merksprueche.json')};
+  stufen={...stufen,stufen:[...(stufen.stufen||[]),...(ps.stufen||[]).filter(s=>!(stufen.stufen||[]).some(t=>t.k===s.k))],k:{...stufen.k,...ps.k}}}
+ const refs=new Set([...(K.muster||[]),...(K.teile||[]).flatMap(T=>[...(T.muster||[]),...(T.z||[]).flatMap(x=>Array.isArray(x)?x[2]?.muster||[]:x&&typeof x==='object'?x.muster||[]:[])])]);
+ const musterTitel={};for(const id of refs)if(/^[a-z0-9-]+$/.test(id)){const M=kann(id+'.json');if(typeof M?.titel==='string')musterTitel[id]=M.titel}
+ return {sprueche,stufen,musterTitel};
+}
 export async function main(args=process.argv.slice(2)){
- const opt=argumente(args),F=FOLGEN.find(f=>f.id===opt.id);if(!F)throw Error('Folge nicht gefunden: '+opt.id);
- const werte=JSON.parse(fs.readFileSync(path.join(ROOT,'folgen-wert.json'),'utf8'));
- return render(F,folgenbilder(F,werte),opt);
+ const opt=argumente(args),file=path.join(ROOT,'kurse',opt.id+'.json');
+ if(!fs.existsSync(file))throw Error('Kurs nicht gefunden: '+opt.id);
+ const K=JSON.parse(fs.readFileSync(file,'utf8'));
+ if(K.id!==opt.id)throw Error('Kurskennung passt nicht zur Datei.');
+ const W=JSON.parse(fs.readFileSync(path.join(ROOT,'kurse',opt.id+'.wert.json'),'utf8'));
+ const meldungen=[],P=kursbilder(K,W,{...opt,...kursdaten(K),meldungen});
+ const r=opt.plan?(({sekunden,zeitleiste,meldungen})=>({sekunden,zeitleiste,meldungen}))(drehplan(P,{format:opt.format})):await render(K,P,opt);
+ r.meldungen=[...meldungen,...r.meldungen];for(const m of r.meldungen)console.error('Hinweis: '+m);
+ return r;
 }
 if(process.argv[1]&&pathToFileURL(path.resolve(process.argv[1])).href===import.meta.url){
  main().then(r=>console.log(JSON.stringify(r))).catch(e=>{console.error(e.message);process.exitCode=1});

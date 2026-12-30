@@ -1,0 +1,72 @@
+// Abspieler der Meisterkurse (KU.2). Der Kurs läuft als Film wie „Zeig mir“ (folgen.js: Pfeile, Felder, Zeichen, Leiste, Zurück/Pause/Vor)
+// über Ku.bilder(K); an einer Frage hält er an und wartet auf den Zug des Lernenden (ctx.input(seite) → {m} wie in app.js).
+// Antwort m: weiter mit dem Antwortbild. ok: Text, dann das Antwortbild. w: Grund, die Widerlegung wird vorgespielt, dann zurück zur Frage.
+// Jeder andere Zug: sonst. Nach zwei Fehlversuchen der Tipp h, nach dem dritten die Auflösung (das Antwortbild). Nebenteile laufen mit.
+// Jederzeit „Selbst spielen“: ab der Stellung des aktuellen Bilds zieht der Lernende (ctx.input(K.seite)); der Gegner antwortet aus
+// K.ueben[].baum[epd], sonst mit ctx.engine(fen) (UCI oder SAN), ohne beides kommt ein Hinweis. „Zurück zum Film“ führt an dieselbe Stelle.
+// Während einer offenen Frage bleibt die Bewertungsleiste aus (ctx.wert(null)) und die Notationszeile leer; die Lösung steht erst nach der Antwort.
+// ctx = {B, say, acts, bar, line, tick, alive, talk, hush, quiet, input, wert?(fen|null), engine?(fen), stelle?(nr), frage?(ergebnis)}.
+// Liefert {fertig:true, fragen:[{nr, versuche, fehl, tipp, erst, geloest}]} (erst = richtig beim ersten Versuch ohne Tipp; für KU.4).
+import {Chess} from './chess.js';import {de} from './explain.js';import * as Ku from './kurse.js';
+
+const FARBE={'!!':'good','!':'good','?!':'trap','?':'trap','??':'trap'};
+const san=s=>String(s).replace(/[!?]+$/,'').replace(/[+#]$/,'');
+const finde=(o,s)=>Object.entries(o||{}).find(([k])=>san(k)==san(s))?.[1];
+export const SAETZE={richtig:'Richtig.',loesung:'Ich zeige dir die Lösung.',sonst:'Das ist nicht der Zug, den ich suche. Schau noch einmal.',tipp:'Tipp',
+ selbst:'Ab hier spielst du selbst. Mit „Zurück zum Film“ geht es an derselben Stelle weiter.',
+ ohneGegner:'Für diese Stellung kenne ich keinen Gegenzug. Geh zurück zum Film.',
+ gewonnen:'Matt. Du hast gewonnen.',verloren:'Matt. Diesmal gewinnt der Gegner.',patt:'Patt. Die Partie endet remis.',remis:'Remis. Die Partie ist zu Ende.'};
+const UCI=/^[a-h][1-8][a-h][1-8][qrbn]?$/;
+const mache=(c,s)=>{try{return typeof s!='string'?null:UCI.test(s)?c.move({from:s.slice(0,2),to:s.slice(2,4),promotion:s[4]}):c.move(s.replace(/[!?]+$/,''))}catch{return null}};
+
+export async function spiele(ctx,K,{ab=1,warte=ms=>new Promise(r=>setTimeout(r,ms))}={}){const{B,say,acts,bar,line,tick,alive,talk,hush,quiet}=ctx,P=Ku.bilder(K),E=new Map;
+ // Einheit = Bilder eines Schritts; Frage und Antwort sind je eine eigene Einheit
+ const id=n=>P[n].nr+(P[n].antwort?'a':''),anf=n=>{while(n>0&&id(n-1)==id(n))n--;return n},ende=n=>{while(n<P.length-1&&id(n+1)==id(n))n++;return n};
+ let i=P.findIndex(b=>b.nr>=ab),aus=false,weck=()=>{},behalte=false,wunsch=false;i=i<0?anf(P.length-1):anf(i);
+ const geh=n=>{hush();B.can=null;i=n;weck('sprung')},schlaf=ms=>Promise.race([warte(ms),new Promise(r=>weck=r)]);
+ const zurueck=()=>geh(anf(Math.max(0,anf(i)-1))),vor=()=>{if(!P[i])return;let n=i<ende(i)?ende(i):i+1;if(aus&&n<P.length)n=ende(n);geh(n)};
+ const selbstKnopf=['Selbst spielen',()=>{if(!P[i])return;wunsch=true;geh(i)}];
+ const knoepfe=()=>acts([['Zurück',zurueck],aus?['Weiter',()=>{aus=false;knoepfe();weck('sprung')},1]:['Pause',()=>{aus=true;hush();knoepfe();weck('halt')}],['Vor',vor],selbstKnopf]);
+ // Stumm oder ohne Clip: Zeit zum Lesen statt Zeit zum Hören
+ const lese=(t,nach=1000)=>{const t0=Date.now();return Promise.race([new Promise(r=>weck=r),(async()=>{await quiet();const d=Date.now()-t0;if(d<t.length*25)await warte(Math.max(1800,t.length*62)-d);await warte(nach)})()])};
+ const zeig=b=>{B.set(b.fen,{side:K.seite,last:b.last});if(b.a.length)B.arrows(b.a);if(b.m&&b.zug)B.badge(b.last.to,b.m,FARBE[b.m]);if(b.felder.length)B.hint(b.felder);ctx.wert?.(b.frage?null:b.fen)};
+
+ // Selbst spielen ab fen: der Lernende zieht K.seite, der Gegner aus baum oder Engine; endet mit „Zurück zum Film“ (auch nach Matt und Patt)
+ async function selbst(fen){const c=new Chess(fen);let weg=false;const warten=()=>new Promise(r=>weck=r);
+  hush();talk.replaceChildren();acts([['Zurück zum Film',()=>{weg=true;hush();B.can=null;weck('film')}]]);line('Selbst gespielt');ctx.wert?.(null);
+  B.set(c.fen(),{side:K.seite});say(SAETZE.selbst,'stat',null);
+  const gegner=async()=>{const L=(K.ueben||[]).map(u=>u.baum?.[Ku.epd(c.fen())]).find(l=>l?.length);if(L)return L[0];
+   if(!ctx.engine)return null;try{return await Promise.race([warten(),ctx.engine(c.fen())])}catch{return null}};
+  for(;;){alive();if(weg)return;
+   if(c.isGameOver()){say(c.isCheckmate()?(c.turn()==K.seite?SAETZE.verloren:SAETZE.gewonnen):c.isStalemate()?SAETZE.patt:SAETZE.remis,c.isCheckmate()&&c.turn()!=K.seite?'good':'stat',null);await warten();alive();return}
+   let m;if(c.turn()==K.seite){const r=await Promise.race([warten(),Promise.resolve(ctx.input(K.seite)).then(x=>({m:x?.m??null}))]);alive();B.can=null;if(weg||!r?.m)return;m=mache(c,r.m.san)}
+   else{const s=await gegner();alive();if(weg)return;m=mache(c,s);if(!m){say(SAETZE.ohneGegner,'stat',null);await warten();alive();return}}
+   if(!m)continue;B.set(c.fen(),{side:K.seite,last:m});tick()}}
+
+ // Frage: 'weiter' (zum Antwortbild) oder 'sprung' (Zurück/Vor/Lösung)
+ async function frage(b,n){const F=b.frage,e=E.get(F.nr)||{nr:F.nr,versuche:0,fehl:0,tipp:false,erst:null,geloest:null},neu=e.erst==null;E.set(F.nr,e);let fehl=0;
+  const tipp=()=>{if(!F.h)return;e.tipp=true;say(`${SAETZE.tipp}: ${F.h}`,'stat',F.h)};
+  const schluss=ok=>{if(neu){e.erst=ok&&!fehl&&!e.tipp;e.geloest=ok;ctx.frage?.({...e})}behalte=true;return'weiter'};
+  for(;;){alive();zeig(b);acts([['Zurück',zurueck],F.h&&['Tipp',tipp],selbstKnopf,['Lösung',()=>{if(neu&&e.erst==null){e.erst=false;e.geloest=false;ctx.frage?.({...e})}behalte=true;geh(n+1)}]]);
+   const r=await Promise.race([new Promise(r=>weck=r),Promise.resolve(ctx.input(F.seite)).then(x=>({m:x?.m??null}))]);alive();B.can=null;
+   if(i!=n||!r?.m)return'sprung';
+   if(neu)e.versuche++;const s=r.m.san,ok=finde(F.ok,s),w=finde(F.w,s);
+   if(san(s)==san(F.m)){say(SAETZE.richtig,'good',null);return schluss(true)}
+   if(ok){say(ok,'good');if(await lese(ok)=='sprung')return'sprung';return schluss(true)}
+   fehl++;if(neu)e.fehl++;
+   if(w){const[grund,folge]=[].concat(w);say(grund,'trap');if(await lese(grund,400)=='sprung')return'sprung';
+    if(folge){const c=new Chess(r.m.after);for(const z of folge.trim().split(/\s+/)){const m=c.move(z.replace(/[!?]+$/,''));B.set(c.fen(),{side:K.seite,last:m});B.arrows([[m.from,m.to,'#d62b1f']]);tick();if(await schlaf(1100)=='sprung'||i!=n)return'sprung'}
+     if(await schlaf(1400)=='sprung'||i!=n)return'sprung'}}
+   else{const t=F.sonst||SAETZE.sonst;say(t,'trap',F.sonst?t:null);if(await lese(t,400)=='sprung')return'sprung'}
+   if(fehl>=3){say(SAETZE.loesung,'stat',null);return schluss(false)}
+   if(fehl==2)tipp()}}
+
+ knoepfe();
+ while(i<P.length){alive();if(wunsch){wunsch=false;await selbst(P[i].fen);alive();i=anf(i);knoepfe();continue}
+  const b=P[i],n=i;zeig(b);if(b.zug)tick();bar((i+1)/P.length);line(b.k,b.frage?null:{history:()=>b.h});ctx.stelle?.(b.nr);
+  if(b.text){if(!behalte)talk.replaceChildren();if(b.m&&b.zug)say(`${de(b.zug.san)}${b.m}`,FARBE[b.m],null);say(b.text)}behalte=false;
+  if(b.frage){const w=await frage(b,n);if(w=='weiter'&&i==n)i++;knoepfe();continue}
+  let w=await(b.text?lese(b.text,b.antwort?2500:1000):Promise.race([new Promise(r=>weck=r),warte(1300)]));alive();
+  while(w!='sprung'&&aus){w=await new Promise(r=>weck=r);alive()}
+  if(w!='sprung'&&i==n)i++}
+ hush();return{fertig:true,fragen:[...E.values()]}}

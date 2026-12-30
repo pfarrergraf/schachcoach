@@ -1,18 +1,16 @@
 {
   "lane": "kn",
-  "ready": null,
+  "ready": "d6213e89ba906dc92696264dd87c0487d5a76803",
   "done": false,
   "waits_on": [],
   "wiring": [
-    "Runner-Gate: 154/158 Testdateien grün; beide KN-Dateien grün (21 interne Tests), check grün mit drei vorhandenen Hinweisen. Vier fremde, gegen main unveränderte Dateien scheitern: be-messung (uv-Cache schreibgeschützt), syntax (spawnSync node EPERM), profil und varianten (erwartete Kindprozess-Ausgabe leer; Ursache nicht abschließend belegt). Einzeln wiederholt. Details lanes/status/kn.md; volles Runner-Gate erforderlich.",
-    "KU/KA: Drei Piloten n-turmmatt, n-schluesselfelder und n-lucena in kurse/plan/endspiele.json vollständig als Pilotscheibe mit Tablebase-Urteil, stufe, plan, folge, ende, auch, baum, fehler und stellungen samt Quelle. Turmmatt 29 Halbzüge bis Matt; Schlüsselfelder 29 und Lucena 19 Halbzüge bis gewonnene Umwandlung. baum enthält beste Gegenwehr entlang der Vorführung und direkt nach jeder akzeptierten Alternative, keinen unendlichen Abweichungsbaum; danach Browser-Engine gemäß Kursformat. Keine Änderung an index.json nötig.",
-    "MU/KA: kurse/plan/muster.json liegt in diesem Stand noch nicht vor. muster bleibt in allen drei Piloten ausdrücklich []; nach Integration passende vorhandene Kennungen zuordnen. Kein erfundener Verweis, kein Blocker für den Pilot."
+    "Keine Shared-File-Änderungen nötig. Hinweis: volle Tablebase-Tabellen der Piloten liegen jetzt außerhalb des Repos (~/.local/share/schachcoach/kurse/tb/), endspiele.json 860 KB -> 85 KB. Lucena-Fehlervorschlag aus kn-groesse ist laut Tablebase kein Gewinnverlust (2.Kc7 DTM 42, 4.Ka6 DTM 46 gewinnen noch); stattdessen 4.Kc5 und 5.Tb4 (Brücke zu früh), Begründung in docs/meisterkurse/endspiele.md."
   ],
   "questions": [],
-  "next": "Nach Übergabe dieser drei Piloten zuerst KN.5: n-durchbruch (aktuell Rang 24, acht Steine) mit Stockfish Tiefe 30 und maximal acht Fäden prüfen, 1.b6 mit beiden Schlagantworten untersuchen, engine als Quelle verwenden. Danach KN.1 um 30–40 eigenständige Stellungen erweitern; alle bisherigen 90 IDs, 25 vorhanden-Zuordnungen und drei belegten Pilotdaten erhalten. KN.5 fordert zusätzlich stufe und geschätzten Lerngewinn nach Häufigkeit × Punktverlust × Übertragbarkeit. KN.1 erst bei 200, KN.2/3 erst nach allen Stellungen abhaken.",
+  "next": "KN.5b/c: allen 90 Einträgen stufe und passende muster (nur Kennungen aus kurse/plan/muster.json, 32 vorhanden) zuordnen; Lerngewinn = Häufigkeit × Punktverlust 1200–1800 × Übertragbarkeit als Schätzwerte je Eintrag (Form wie lerngewinn in muster.json), Ränge danach neu ordnen, Rechnung in docs/meisterkurse/endspiele.md; Test in tests/kurs-plan-n.test.mjs anpassen (Rangreihenfolge). Alle IDs, 25 vorhanden-Zuordnungen, Pilotdaten (folge/zaeh/fehler) und Durchbruch-Beleg erhalten; Piloten danach mit node tools/kurs-tb.mjs --pilot --offline neu erzeugen, falls Rang/stufe sich ändern. Danach KN.1 in Paketen zu 30–40 auf 200.",
   "round": {
-    "turns": 1,
-    "minutes": 15,
-    "account": "x1"
+    "turns": 30,
+    "minutes": 35,
+    "account": "c3"
   }
 }

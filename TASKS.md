@@ -791,7 +791,7 @@ gedachtem Index testen.
 - [x] ST.3 Eröffnungsnamen: richtiges Deutsch in Schrift und Ton („Beschleunigtes London-System“ statt „beschleunigt
   London-System“); Regel in `vertiefung.js` für Beugung vor dem Nomen, über alle Namen des Repertoires und des Vorrats geprüft. Liste der
   Namen, die in den Übungen vorkommen können, für die Vertonung.
-- [ ] ST.4 `stimme.mjs`: alle neuen Bausteine sammeln (Zahl nennen, Satzteile so geschnitten, dass sie natürlich klingen; Satzmelodie: offene
+- [x] ST.4 `stimme.mjs`: alle neuen Bausteine sammeln (Zahl nennen, Satzteile so geschnitten, dass sie natürlich klingen; Satzmelodie: offene
   Teile vor einem Zug als solche kennzeichnen). `ton-luecken.mjs` kennt die Bausteine; ein Test spielt zehn Coach-Runden, fünf Sparrings
   und fünf Vertiefungen durch und verlangt, dass jede Meldung (außer Statistik) zusammensetzbar ist. Zahl der neuen Clips und
   Aufruf unter `wiring`, dann `ready`.
@@ -878,13 +878,13 @@ Nicht: Dateien von st, `folgen.js`, `zeigen.js`, `board.js` (nur lesen und benut
   Herkunft je Zug, Zugzeichen gegen `<id>.wert.json`, Aussagen „greift an/deckt/fesselt/Matt/Schach“ über `zeigen.js` gegen die Stellung, wo es geht; Eröffnung: Hauptfilm
   erreicht Matt oder Zug 30; Endspiel: Vorführung endet in Matt, Umwandlung oder Tablebase-Remis) und zwei Probekurse `kurse/probe-e.json`, `kurse/probe-n.json`
   (kurz, mit je zwei Fragen; als Probe gekennzeichnet). `docs/meisterkurse/format.md`. Tests. **Danach sofort `ready`** (KF, KA warten auf `kurse.js`).
-- [ ] KU.2 Abspieler `kurse-lauf.js`: Film läuft wie „Zeig mir“ (Pfeile, Felder, Zeichen, Leiste, Zurück/Pause/Vor); an einer Frage hält er an, der Lernende zieht auf dem
+- [x] KU.2 Abspieler `kurse-lauf.js`: Film läuft wie „Zeig mir“ (Pfeile, Felder, Zeichen, Leiste, Zurück/Pause/Vor); an einer Frage hält er an, der Lernende zieht auf dem
   Brett; richtige Antwort, gleich gute (`ok`), bekannte falsche (`w`: Grund, Widerlegung wird vorgespielt, dann zurück zur Frage) und jeder andere Zug (`sonst`) werden erklärt;
   nach zwei Fehlversuchen Tipp, dann Auflösung. Jederzeit „Ab hier selbst spielen“: gegen `baum`, sonst Stockfish, mit Rückweg in den Film an dieselbe Stelle. Tests mit gedachtem `ctx`.
 - [ ] KU.3 Einbau: Eintrag „Meisterkurse“ (Liste aus `kurse/index.json`, Eröffnungen und Endspiele getrennt, Stand je Kurs), Start eines Kurses, fester Link
   `#kurs=<id>&zug=<nr>` (öffnet die App genau an der Stelle, auch beim ersten Besuch und bei schon offener App), Knopf „Link zu dieser Stelle“ (kopiert). Vorhandene
   Endspiele aus `endspiele.js` erscheinen in derselben Liste und werden nicht doppelt gebaut.
-- [ ] KU.4 Wiederholung: Fragen mit `karte:true` werden Karten in `lernen.js` (Kennung stabil, gleiche Stellung nie doppelt mit vorhandenen Zugkarten); falsche Antworten kommen früher wieder.
+- [x] KU.4 Wiederholung: Fragen mit `karte:true` werden Karten in `lernen.js` (Kennung stabil, gleiche Stellung nie doppelt mit vorhandenen Zugkarten); falsche Antworten kommen früher wieder.
   Fortschritt je Kurs (gesehen bis, Fragen richtig beim ersten Versuch) im Stand der App.
 - [ ] KU.5 Browserprüfung `tests/kurse-sicht.mjs` (Playwright wie `tests/*-sicht.mjs`): beide Probekurse bei 390×800, 412×790 und 1280×800, hell und dunkel, je ein Bild von Film, Frage,
   falscher Antwort mit Widerlegung, Selberspielen und Link-Einstieg; Bilder ansehen (nichts überlappt, Text ohne Scrollen lesbar, Brett nicht verdeckt). Pfade der Bilder im Status.
@@ -923,9 +923,9 @@ Fragen hat dieselbe Form), danach auf `kurse.bilder` umstellen. Stockfish nicht 
 - [x] KF.4 Kursübersicht `kurse.html` mit `kurse-seite.js` (statisch, ohne Framework, lädt nur `kurse/index.json`; hell und dunkel, Handy zuerst): Eröffnungen und Endspiele, je Kurs Titel, ein Satz,
   Stand, Knopf „Mitspielen“ (`index.html#kurs=<id>`), Platz für das eingebettete Video (erst, wenn eine Adresse in den Daten steht; nichts von fremden Servern laden). Aus dieser Seite soll eine
   Website werden können: je Kurs eine eigene Adresse (`kurse.html?k=<id>`), Titel und Beschreibung im Kopf. Browserprüfung bei 390×800 und 1280×800, Bilder im Status.
-- [ ] KF.5 Umstellen auf `kurse.bilder`/`kurz` und die Probekurse von KU, sobald sie auf main liegen; `docs/meisterkurse/film.md` (Aufruf, Formate, Dauer je Film, Größe, Reihenfolge der Schritte bis
+- [x] KF.5 Umstellen auf `kurse.bilder`/`kurz` und die Probekurse von KU, sobald sie auf main liegen; `docs/meisterkurse/film.md` (Aufruf, Formate, Dauer je Film, Größe, Reihenfolge der Schritte bis
   zum fertigen Video samt Ton vom Integrator).
-- [ ] KF.6 **Nachtrag (Schnittstelle, letzter Punkt):** Das Video zeigt den Kern (`kurse.kern(K)`, ohne `tiefer`-Teile; an deren Stelle zwei Sekunden „Vertiefung für Stufe <n>: Link in der
+- [x] KF.6 **Nachtrag (Schnittstelle, letzter Punkt):** Das Video zeigt den Kern (`kurse.kern(K)`, ohne `tiefer`-Teile; an deren Stelle zwei Sekunden „Vertiefung für Stufe <n>: Link in der
   Beschreibung“). Tafel für `{stat}` im Bild (quer rechts unter dem Satz, hochkant unter dem Brett; groß genug für das Handy), Kennzeichen „Falle“ mit Seite, Merkspruch als Schlusstafel
   (drei Sekunden, quer und hochkant), Musterverweis als kleine Zeile („Muster: griechisches Geschenk“). Metadaten: Stufe im Titel oder in der ersten Zeile, Muster als Stichwörter,
   Partiebezug mit Quelle in der Beschreibung, Kapitelmarken auch für Fallen. Kursübersicht: dritte Gruppe „Muster“, Filter nach Stufe, je Kurs der Merkspruch. Dauer des Kerns im Status
@@ -1003,7 +1003,7 @@ nach ihrem üblichen Namen heißen (Lucena, Philidor, Vancura, Réti-Studie …)
 je `<id>.wert.json` (erzeugt), `tests/kurse-pilot*.mjs`. Nur lesen: alles andere, vor allem `kurse/plan/*.json`, `folgen.js` (Ton der vorhandenen Folgen), `lessons/`, `endspiele.js`.
 Nichts aus dem Netz. Stockfish höchstens 4 Fäden. Maßstab für Texte: Schnittstelle oben, samt Nachtrag (letzter Punkt).
 
-- [ ] KA.1 `e-london`: Hauptfilm aus der Folge von KE bis Matt oder Zug 30+: Absicht der Eröffnung, Plan beider Seiten, Mittelspiel, Übergang, Verwertung bis zum Ende; Kapitel so, dass jedes für sich
+- [ ] KA.1 **(seit 30.12. 01:15 bei der Spur kb, Abschnitt KB; ka baut `e-london` nicht)** `e-london`: Hauptfilm aus der Folge von KE bis Matt oder Zug 30+: Absicht der Eröffnung, Plan beider Seiten, Mittelspiel, Übergang, Verwertung bis zum Ende; Kapitel so, dass jedes für sich
   verständlich ist; mindestens sechs Fragen an Entscheidungen (davon vier mit `karte`), zwei bis drei Abweichungen (`art:'abweichung'`) mit Strafe oder Antwort; `kurzfassung` (ein Gedanke, höchstens drei
   Minuten); zwei Übungen (Selberspielen ab der Planstellung und ab der Gewinnstellung). `node tools/kurs-pruef.mjs e-london` ohne Fehler.
 - [ ] KA.2 Drei Endspiele: je Ziel, Merksatz, Vorführung bis Matt, Umwandlung oder Remis mit der zähesten Verteidigung, zwei bis vier Fragen, ein bis zwei verlockende Fehlzüge mit Widerlegung,
@@ -1017,6 +1017,26 @@ Nichts aus dem Netz. Stockfish höchstens 4 Fäden. Maßstab für Texte: Schnitt
   `m-griechisches-geschenk` (Erkennungszeichen, Bedingungen am Brett, je mindestens drei `geht` und `gehtNicht` aus mindestens drei Eröffnungen, Merkspruch, belegte Partie, gemischte Übung).
   Die drei Endspiele verweisen auf Muster, wo es passt, und tragen je einen Merkspruch. Fünf Sprüche in `kurse/merksprueche.json`. Fehlen Daten von sf, mu oder ke noch: mit dem bauen, was auf
   main liegt, die Lücke unter `wiring` nennen, nichts erfinden (keine Zahl, keine Partie ohne Quelle).
+
+## KB – Meisterkurse: Pilot-Hauptfilm London (aus KA herausgelöst 30.12. 01:15, damit ka und kb gleichzeitig schreiben)
+
+**Ziel:** `e-london` als Maßstab für die 20 Eröffnungsfilme. KB übernimmt KA.1 und den London-Teil von KA.4; ka behält die drei Endspiele, den Musterkurs und KA.3.
+**Grenzen:** neu `kurse/e-london.json`, `kurse/e-london.wert.json` (erzeugt), `tests/kurse-london*.mjs`; in `kurse/merksprueche.json` genau **einen** Eintrag `e-london` ergänzen (sonst
+nichts in dieser Datei, sie gehört ka; Konflikt beim Rebase: beide Einträge behalten). Nur lesen: alles andere, vor allem `kurse/plan/eroeffnungen.json` (Hauptfolge, Rechnung, Abweichungen,
+Fallen, Fragen von ke), `kurse/plan/muster.json` (Paar london-ja/london-nein von mu), `kurse/stufen.json`, `kurse/n-*.json` (Ton und Form der abgenommenen Endspiele), `docs/meisterkurse/format.md`,
+`folgen.js`. Nichts aus dem Netz. Stockfish höchstens 4 Fäden. Maßstab für Texte: Schnittstelle oben samt Nachtrag. Tests lauschen auf Port 0 und prüfen Eigenschaften, keine Hashes fremder Dateien.
+
+- [ ] KB.1 Gerüst und Kern: Einstieg mit Frage oder Schockmoment (erste 15 Sekunden), Absicht der Eröffnung, Plan beider Seiten, Mittelspiel, Übergang, Verwertung bis zum Ende (Partie von ke bis
+  44.Df7, danach Drohung und beste Verteidigung bis Matt mit Herkunft S; Fehler heißen Fehler, die Wendepunkte von ke nennen). **Kern für 1400: höchstens 8 bis 12 Haltepunkte**, der Rest läuft zügig
+  mit je einem Satz zum Plan; der Lernende nimmt den Plan mit, nicht 44 Züge. Nach dem Buch jeweils sagen, was Spieler auf 1400 bis 2000 hier häufig anders machen und was dann gut ist (nur Zahlen
+  aus `kurse/stufen.json`, mit n). Kapitel von ein bis zwei Minuten, ein Hauptgedanke je Kapitel, Kern 8 bis 15 Minuten. Mindestens sechs Fragen (vier mit `karte`); jede Frage nennt die Lage, nie
+  nur „Was spielst du?“; jeder verlockende Fehlzug bekommt Grund und Widerlegung am Brett (Felder, Pfeile). `node tools/kurs-pruef.mjs e-london` ohne Fehler, dann `ready` (Zwischenstand genügt).
+- [ ] KB.2 Nachtrag vollständig: Muster „griechisches Geschenk“ einmal, wo es geht, einmal, wo es nicht geht (im Gegenbeispiel zuerst der gedachte Zug Sg5+ und warum er scheitert, dann die
+  Bilanz), Verweis `muster:['m-griechisches-geschenk']`; zwei bis drei Abweichungen (`art:'abweichung'`); je eine Falle für jede Seite (`art:'falle'`, Häufigkeit nur aus Daten, sonst ehrlich
+  „nicht erfasst“, richtige Verteidigung, `gesund`); mindestens zwei `{stat}`-Schritte; der belegte Partiebezug mit Quelle; genau ein Merkspruch; ein bis zwei Vertiefungen (`tiefer:true`, ab 1800);
+  `kurzfassung` (ein Gedanke, höchstens drei Minuten); zwei Übungen (ab der Planstellung, ab der Gewinnstellung). Trockener Humor erlaubt, nie albern, nie auf Kosten des Lernenden.
+- [ ] KB.3 Durchsicht am Brett wie KA.3 (Playwright, 390×800, 412×790, 1280×800, hell und dunkel; jede Frage einmal richtig, einmal mit dem verlockenden Fehler), Bilder im Status, Schwächen des
+  Werkzeugs unter `wiring`. Dann `ready` und `done`.
 
 ## MU – Meisterkurse: Musterkatalog (Nachtrag des Eigentümers 29.12.)
 
@@ -1064,11 +1084,11 @@ läuft das nicht, in Node zählen. Kein Stockfish. Nichts ins Netz. Schnittstell
   „online“; „3000“ gibt es fast nur dort) und `GM` (Großmeister am Brett, FIDE, aus den Broadcasts). Lichess-Wertung und FIDE-Wertung nie in einer Stufe mischen; in `stufen.md` nennen, dass Lichess-Zahlen
   höher liegen als FIDE-Zahlen. Gezählt wird der Zug des Spielers der Stufe (wie `elite.py`), Bullet ausgelassen, Bedenkzeit nennen. Ein Durchlauf baut je Stufe einen Zugbaum bis Halbzug 40
   (Stellungen ab n = 20 behalten) als fortsetzbaren Zwischenstand außerhalb des Repos; `tools/stufen.py baum`. Zahl der Partien je Stufe in `stufen.md`.
-- [ ] SF.2 `tools/stufen.py bauen` schreibt `kurse/stufen.json` `{v:1, stufen:[{k, von, bis, art:'online'|'brett', quelle, partien}], k:{<EPD>:{<stufe>:[n, [[san, anteil, punkte], …]]}}}`
+- [x] SF.2 `tools/stufen.py bauen` schreibt `kurse/stufen.json` `{v:1, stufen:[{k, von, bis, art:'online'|'brett', quelle, partien}], k:{<EPD>:{<stufe>:[n, [[san, anteil, punkte], …]]}}}`
   (EPD = erste vier FEN-Felder wie in `human.json`; höchstens vier Züge je Stufe, Anteil ab 3 %; `punkte` = Ergebnis des Ziehenden mit diesem Zug, 0 bis 1; **unter n = 100 nur `[n]` ohne Züge**).
   Stellungen: die Kernstellungen und jede Stellung der Hauptfolgen, Abweichungen, Fallen und `stat`-Stellen aus `kurse/plan/eroeffnungen.json`, die `s`-Stellungen aus `kurse/plan/muster.json`, alle
   `{stat:'<EPD>'}` in `kurse/*.json`, dazu je Kernstellung die Stellungen nach den drei häufigsten Antworten. Der Lauf ist wiederholbar (neue Stellungen kommen dazu, sobald ke und mu liefern; der
   Integrator ruft ihn später selbst auf). Datei höchstens 600 kB. **Erste Fassung mit den 20 Kernstellungen und allem, was für London auf main liegt, dann sofort `ready`.**
-- [ ] SF.3 `docs/meisterkurse/stufen.md`: Quellen, Lizenzen, Stufen, Partien je Stufe, Grenzen (Monat der Daten, Online gegen Brett, kleine Mengen), drei Beispiele „wo sich das Spiel der Starken
+- [x] SF.3 `docs/meisterkurse/stufen.md`: Quellen, Lizenzen, Stufen, Partien je Stufe, Grenzen (Monat der Daten, Online gegen Brett, kleine Mengen), drei Beispiele „wo sich das Spiel der Starken
   unterscheidet“ (Stellungen, in denen der häufigste Zug von 1400 und von 2200+ auseinanderfallen, mit Zahlen). Test: jede EPD gültig, Anteile je Stufe höchstens 1, kein Zug unter n = 100, jeder
   Zug in der Stellung legal, jede Kernstellung der Liste vorhanden, Stufen vollständig beschrieben.

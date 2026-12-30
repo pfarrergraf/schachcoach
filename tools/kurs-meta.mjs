@@ -6,10 +6,12 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import {fileURLToPath, pathToFileURL} from 'node:url';
+import {merkspruch, kapitel as kursKapitel} from '../kurse.js';
 
 export const BASIS = 'https://pfarrergraf.github.io/schachcoach/';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
-const ID = /^[en]-[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const ID = /^[enm]-[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const SEITE = {w:'Weiß', b:'Schwarz'};
 const FORMATE = ['quer', 'hoch'];
 const AUSGABEN = [path.join(os.homedir(), '.local/share/schachcoach/kurse/film'), '/tmp/schachcoach-kurse/film'];
 const text = (s, name) => {
@@ -64,7 +66,7 @@ export function kapitelmarken(zeitleiste) {
       throw Error(`Ungültige Zeitleiste bei Eintrag ${i + 1}: fortlaufende Zeiten ab 0 und eine Schrittnummer nötig.`);
     }
     const k = text(z.k, `Kapitel in Eintrag ${i + 1}`);
-    if (k !== letztesK) kapitel.push({nr:z.nr, k, t0:z.t0});
+    if (k !== letztesK) kapitel.push({nr:z.nr, k, t0:z.t0, ...(['w', 'b'].includes(z.falle) ? {falle:z.falle} : {})});
     letztesK = k;
     ende = z.t1;
   }
@@ -78,27 +80,40 @@ export function kapitelmarken(zeitleiste) {
   return kapitel.map(k => ({...k, zeit:zeitmarke(k.t0)}));
 }
 
-export function metadaten(K, zeitleiste, {basis = BASIS, format = 'quer'} = {}) {
+// opt.sprueche: kurse/merksprueche.json (merksatz ist dort die Kennung); opt.musterTitel: {<m-id>: Titel} für die Stichwörter.
+export function metadaten(K, zeitleiste, {basis = BASIS, format = 'quer', sprueche = {}, musterTitel = {}} = {}) {
   const id = kennung(K?.id);
   formatwahl(format);
   const titel = kurzerTitel(text(K.titel, 'Titel'));
-  if (!['eroeffnung', 'endspiel'].includes(K.art)) throw Error('Kursart muss eroeffnung oder endspiel sein.');
-  if (!['w', 'b'].includes(K.seite)) throw Error('Kursseite muss w oder b sein.');
-  const inhalt = [satz(text(K.kurz, 'Kurzbeschreibung')), satz(text(K.merksatz, 'Merksatz'))].join(' ');
+  if (!['eroeffnung', 'endspiel', 'muster'].includes(K.art)) throw Error('Kursart muss eroeffnung, endspiel oder muster sein.');
+  if ((K.art !== 'muster' || K.seite != null) && !['w', 'b'].includes(K.seite)) throw Error('Kursseite muss w oder b sein.');
+  const spruch = merkspruch(K, sprueche);
+  if (!spruch && typeof K.merksatz === 'string' && K.merksatz.trim()) throw Error(`Merksatz ${K.merksatz}: Merkspruch fehlt in kurse/merksprueche.json.`);
+  const inhalt = [satz(text(K.kurz, 'Kurzbeschreibung')), satz(text(spruch, 'Merksatz'))].join(' ');
   const base = basisadresse(basis), link = base + '#kurs=' + id;
   const kapitel = kapitelmarken(zeitleiste).map(k => ({...k, link:link + '&zug=' + k.nr}));
   if (format === 'hoch' && zeitleiste.at(-1).t1 > 180) throw Error('Hochkantfilm ist länger als drei Minuten.');
   if (!Array.isArray(K.quellen) || !K.quellen.length) throw Error('Quellen fehlen.');
-  const quellen = K.quellen.map(q => {
-    const t = text(q?.text, 'Quellentext');
-    return q.url == null ? t : `${t} (${webadresse(q.url).href})`;
-  });
-  const beschreibung = [inhalt, `Hier mitspielen: ${link}`,
-    'Kapitel:\n' + kapitel.map(k => `${k.zeit} ${k.k} — ${k.link}`).join('\n'),
-    'Quellen:\n' + quellen.map(q => '- ' + q).join('\n'),
+  const url = q => q.url == null ? '' : ` (${webadresse(q.url).href})`;
+  // Partiebezug mit Quelle; nur Überliefertes heißt so.
+  const partien = K.quellen.filter(q => q?.art === 'partie' && q.weiss && q.schwarz).map(q =>
+    `${text(q.weiss, 'Weiß')} – ${text(q.schwarz, 'Schwarz')}, ${[q.ort, q.jahr].filter(x => x != null && String(x).trim()).join(' ')}`
+    + `${q.ergebnis ? ', ' + text(q.ergebnis, 'Ergebnis') : ''}${q.legende === true ? ', der Überlieferung nach' : ''}${url(q)}`);
+  const quellen = K.quellen.filter(q => !(q?.art === 'partie' && q.weiss && q.schwarz)).map(q => text(q?.text, 'Quellentext') + url(q));
+  // Das Video nennt bei jeder Vertiefung „Link in der Beschreibung“: hier steht er, mit der Schrittnummer des ganzen Kurses.
+  const teile = Array.isArray(K.teile) ? K.teile : [];
+  const tiefer = teile.length ? kursKapitel(K).map((c, i) => ({...c, stufe:teile[i].stufe})).filter(c => c.tiefer) : [];
+  const stufen = [...new Set(tiefer.map(c => c.stufe))].sort((a, b) => a - b);
+  const stufe = Number.isInteger(K.stufe) ? `Stufe ${K.stufe}: verständlich ab ${K.stufe} Elo${stufen.length ? `, Vertiefungen für ${stufen.join(' und ')}` : ''}.` : '';
+  const beschreibung = [[stufe, inhalt].filter(Boolean).join('\n'), `Hier mitspielen: ${link}`,
+    'Kapitel:\n' + kapitel.map(k => `${k.zeit} ${k.falle ? `Falle (${SEITE[k.falle]} stellt sie): ` : ''}${k.k} — ${k.link}`).join('\n'),
+    ...(tiefer.length ? ['Vertiefungen:\n' + tiefer.map(c => `Stufe ${c.stufe}: ${c.k} — ${link}&zug=${c.nr}`).join('\n')] : []),
+    ...(partien.length ? ['Partien:\n' + partien.map(q => '- ' + q).join('\n')] : []),
+    ...(quellen.length ? ['Quellen:\n' + quellen.map(q => '- ' + q).join('\n')] : []),
     'Die Stimme kommt aus dem Rechner (Qwen3-TTS, Stimme B).'].join('\n\n');
-  const stichwoerter = [...new Set(['Schach', 'Schachkurs', K.art === 'eroeffnung' ? 'Schacheröffnung' : 'Schachendspiel',
-    text(K.gruppe, 'Gruppe'), K.seite === 'w' ? 'Weiß' : 'Schwarz'])];
+  const muster = [...new Set(Object.values(musterTitel).filter(t => typeof t === 'string' && t.trim()).map(t => t.trim()))];
+  const stichwoerter = [...new Set(['Schach', 'Schachkurs', {eroeffnung:'Schacheröffnung', endspiel:'Schachendspiel', muster:'Schachmuster'}[K.art],
+    text(K.gruppe, 'Gruppe'), ...(K.seite ? [SEITE[K.seite]] : []), ...muster])];
   return {id, format, titel, beschreibung, stichwoerter, dateiname:`${id}.${format}.mp4`, kapitel};
 }
 
@@ -139,7 +154,9 @@ function argumente(args) {
   return {id, ...opt};
 }
 const lies = file => JSON.parse(fs.readFileSync(file, 'utf8'));
-export function main(args = process.argv.slice(2)) {
+export async function main(args = process.argv.slice(2)) {
+  // Erst hier laden: kurs-film.mjs importiert selbst aus dieser Datei.
+  const {kursdaten} = await import('./kurs-film.mjs');
   if (!args.length || args[0] === '--help') {
     console.log('node tools/kurs-meta.mjs <id|alle> [--format quer|hoch] [--basis URL] [--kurse-dir Pfad] [--film-dir Pfad]\nZeitleiste: <Filmordner>/<id>.<format>.json. Ausgabe: <Filmordner>/meta/.');
     return [];
@@ -151,7 +168,7 @@ export function main(args = process.argv.slice(2)) {
   const liste = ids.map(id => {
     const K = lies(path.join(opt.kurseDir, id + '.json'));
     if (K.id !== id) throw Error('Kurskennung passt nicht zur Datei: ' + id);
-    return metadaten(K, lies(path.join(dir, `${id}.${opt.format}.json`)), opt);
+    return metadaten(K, lies(path.join(dir, `${id}.${opt.format}.json`)), {...opt, ...kursdaten(K, opt.kurseDir)});
   });
   const ziel = pruefeFilmordner(path.join(dir, 'meta'));
   fs.mkdirSync(ziel, {recursive:true});
@@ -164,5 +181,5 @@ export function main(args = process.argv.slice(2)) {
   return liste;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  try { main(); } catch (e) { console.error('Kurs-Metadaten: ' + e.message); process.exitCode = 1; }
+  main().catch(e => { console.error('Kurs-Metadaten: ' + e.message); process.exitCode = 1; });
 }

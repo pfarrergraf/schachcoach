@@ -356,6 +356,7 @@ Object.assign(FEST,{
  endeOffen:'Hier kennt der Coach keinen Zug mehr. Die Runde endet.',
  treu:'Du bist die ganze Partie im Repertoire geblieben.',
  treuAussen:'Du hast keinen schwächeren Zug gespielt, auch außerhalb deines Repertoires.', // Urteile auch aus Vorrat oder Rechnung
+ treuOffen:'Nicht jeder Zug ließ sich beurteilen; bei den anderen hast du keinen schwächeren Zug gespielt.', // ST.4: ein Urteil fehlt (Rechnung offen)
  karten:'Diese Stellungen kommen als Karten wieder.',
  nochEine:'Noch eine Runde mit anderer Variante?',
 });
@@ -551,7 +552,7 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
  // mit Zug, was geschah, was richtig war), was merken (Gründe der ungenauen Züge und Fehler), welche Stellen als Karten wiederkommen
  // (Schlüssel wie baum.js: z|<epd>|<SAN>)
  s.abschluss=()=>{const ab=[],merk=[],karten=[];
-  for(const x of s.zuege){const r=x.urteil;if(!r)continue;const soll=r.haupt??r.bester;
+  for(const x of s.zuege){const r=x.urteil;if(!r?.stufe)continue;const soll=r.haupt??r.bester;   // ST.4: ohne Urteil (Rechnung offen) keine Abweichung, kein Satz „… so gut wie {best}“
    if(r.stufe!='bester'&&!(r.stufe=='gleich'&&!r.haupt))ab.push({nr:x.nr,ply:x.ply,fen:x.fen,zug:r.zug,stufe:r.stufe,bester:r.bester,haupt:r.haupt,wahl:x.wahl,gezeigt:x.gezeigt,
     was:r.gruende.find(g=>!['abstand','zug'].includes(g.art))?.text??null});
    if(r.stufe=='ungenau'||r.stufe=='fehler'){if(soll)karten.push({id:'z|'+epd(x.fen)+'|'+soll,fen:x.fen,san:soll,zug:r.zug,nr:x.nr});
@@ -559,7 +560,7 @@ export function runde(start={},quellen={},{rng=Math.random,gesehen=new Set,ende=
   // „im Repertoire geblieben“ nur, wenn jedes Urteil aus Baum oder Linie kam (CO.8: der Gegner kann den Baum verlassen haben);
   // nach einer Abwägung zählt der gewählte Zug (CO.11: mit dem stärkeren weiter heißt außerhalb des Repertoires)
   const imRep=x=>!x.urteil||(x.abw?x.wahl=='plan':['baum','linie'].includes(x.urteil.quelle));
-  const t=ab.length?ab.map(abwSatz):[s.zuege.every(imRep)?FEST.treu:FEST.treuAussen];
+  const t=ab.length?ab.map(abwSatz):[s.zuege.some(x=>x.urteil&&!x.urteil.stufe)?FEST.treuOffen:s.zuege.every(imRep)?FEST.treu:FEST.treuAussen];
   if(karten.length)t.push(FEST.karten);
   // Fallen-Runde: bestanden, wenn die Linie zu Ende gespielt ist und der Coach keinen Zug zeigen musste; null = per Wahl verlassen
   // (endet die Linie mit Matt oder Remis, steht dieses Ende da, die Linie ist trotzdem gespielt)

@@ -88,7 +88,57 @@
   talk nach dem Zug) kam im Lauf nicht vor; die Wartezeit hängt nicht an der Stimme. Keine Konsolenfehler. Gate grün: 1507/1507, check ohne Fehler.
 - Beobachtet (nicht ST, für CO): die ersten Züge warten 16–17 s (Schrift mit rund 260 Zeichen × 62 ms); ohne Tipp aufs Brett wirkt das lang.
 
+- ST.3 erledigt (bereit 9839344, abgehakt): `vertiefung.js` `nameDe` macht aus dem rohen Namen (repertoire.json `nm`, openings.json, mit
+  oder ohne ECO) die Namenszeile wie `nameText`: „Damenbauernspiel, beschleunigtes London-System“, „Königsspringerspiel, Normalvariante“,
+  „Caro-Kann, beschleunigter Panow-Angriff“. Eingebaut: Coach-Runde und „Selbst üben“ (`coachpartie.js` lage, Schrift = Ton), Kartentitel
+  und Überschrift von „Baum ansehen“ (`baum(daten,farbe,{nameDe})`, app.js `baumHol` gibt `Vt.nameDe` mit; baum.js kann vertiefung.js
+  nicht laden, Zyklus vertiefung -> begleiter -> baum mit `Bg.epd` auf oberster Ebene), Spieltitel (`app.js` game, zeigt jetzt Eröffnung
+  und eine Variante statt des vollen rohen Namens).
+  Neu im Verhalten: wechselt roh nur eine Untervariante hinter dem zweiten Teil (Steinitz-Gegengambit), kommt keine zweite gleiche Zeile
+  „Eröffnung: …“; der Satz zum Aufbau des Gegners folgt weiter dem rohen Namen. Dafür eine Prüfung in `tests/coachpartie-absicht.test.mjs`
+  (außerhalb tests/st*) angepasst: statt „der Name wechselt“ jetzt „derselbe Name nicht zweimal“; die Prüfung „Gegnerplan nur einmal“ bleibt.
+  Vertonung: `tools/stimme.mjs` sammelt alle 171 Namen als Bausteine („Eröffnung:“ + „Name.“) im Paket co, **165 neue Clips**
+  (`node tools/stimme.mjs <aus.json>`). Die Zahl gehört zu ST.4 (wiring dort).
+  Test `tests/st3.test.mjs`: alle 229 rohen Namen des Repertoires und die Namen der Vorrat-Folgentitel durch `nameDe` ohne ungebeugtes
+  Adjektiv, englische Reste, Name ohne Bindestrich oder Doppelpunkt; Coach-Runde London/Italienisch/Caro-Kann sagt deutsch an, je Name
+  einmal; jeder Name ist aus der Liste zusammensetzbar. **Vorrat: geprüft ist die Regel, nicht die Anzeige.** Die Folgentitel stehen fertig in
+  `vorrat/*-folgen.json` und werden roh gezeigt und gesprochen; einer ist falsch: vr-ital-2 „Italienische Partie, Anti-Fried Liver
+  Verteidigung: …“ (deutsch: „Italienische Partie, Verteidigung gegen die Gebratene Leber“). Ursache `tools/vorrat.mjs` `nameVon` (nicht ST),
+  siehe wiring. Gate grün: 1513/1513, check ohne Fehler.
+
+- ST.4 abgehakt (bereit 09540e0): `tools/stimme.mjs` zerlegt die Vorlagen von `coachpartie.js`, `vertiefung.js`, `widerlegung.js`, `warum.js`
+  an den Platzhaltern; Figur, Seite, Linie und Anteil stehen ausgeschrieben im Baustein („deckt den Läufer auf“), Zug, Feld, Zahl, Material,
+  Name und Titel sind eigene Bausteine, Teilsätze auch mit „und“ davor. Dazu Felder a1–h8, Zahlen 41–100, Bauernwerte 0,1–9,9, Material
+  („einen Turm“, „zwei Bauern“, „und“), Rest von kFalle mit den 14 Fallennamen des Vorrats, die 144 Notizen des Repertoires samt Fehlern an
+  den Kanten und Baumenden (als ganze Sätze, wie gesprochen: deText, sprechfassung), die Faustregel allein, „ist auch ein guter Zug“.
+  **935 neue Clips** gegenüber 9839344 (co 911, wl 12, vertiefung 12); dazu die 165 Namen aus ST.3, die nach f3b9c51 kamen. Satzmelodie:
+  279 offene Teile enden im gesprochenen Text auf „ …“ (`OFFEN`, norm lässt es weg, Schlüssel gleich); 49 davon sind schon gesammelt
+  (Stücke der CO-Vorlagen aus f3b9c51, etwa „Der Gegner spielt“, „Stockfish zieht“, „ist so gut wie“): neu einsprechen, wenn sie
+  geschlossen klingen. Ein Schlüssel, der schon als ganzer Satz da ist („Dein Zug?“), bekommt kein „…“.
+  Gefunden und behoben: im Abschluss der Coach-Runde stand „Zug 3: e4 ist so gut wie {best}.“, wenn die Rechnung offen blieb (Zug ohne
+  Urteil zählte als Abweichung, `abwSatz` fiel auf abwGleich ohne best); jetzt keine Abweichung ohne Urteil. `voice.js` teile: ein Feld als
+  letztes Wort nach einem Komma ist ein Bauernzug, wenn davor weder Zug noch Feld steht („… der Zug deines Repertoires, c6.“).
+  Lektion: „Sf3 ist auch ein guter Zug.“ spricht ganz (vorher nur „Sf3.“).
+  Test `tests/st4.test.mjs` mit `tests/st4-lauf.mjs` (fester Zufall): zehn Coach-Runden (fünf Systeme, je zwei, Vorrat geladen, ein Viertel der
+  Züge abweichend, Angebote zufällig), fünf Sparrings, fünf Vertiefungen (vier „Was der Gegner versuchen kann“, ein „Vorteil auskosten“): alle
+  gesprochenen Meldungen zusammensetzbar, stumm nur Statistik und Wiederholung. Vorlagen mit echten Werten: 169 Namen (lageName), Pläne der
+  Tafel, Fallennamen (kFalle), {gegen} und {was} an Beispielen – alle zusammensetzbar. `docs/ton-luecken.md` neu geschrieben (Abschnitt
+  „Bausteine (ST.4)“, BE.3- und Zahlen-Grund aktualisiert). Gate grün: 1566/1566, check ohne Fehler.
+  Beobachtet (nicht ST): ein Fallenname im Vorrat ist halb englisch: „Vierspringerspiel: Italian Variante – Falle nach 0-0.“ (traps.json bzw.
+  `tools/vorrat.mjs`, wie vr-ital-2).
+
+- Nacharbeit ST.4 (bereit 2e2a4b4), ersetzt die Zahl oben: **727 neue Clips** gegenüber 9839344 (co 703, wl 12, vertiefung 12), dazu 165 Namen
+  aus ST.3 (nach f3b9c51), zusammen 892; 49 schon gesammelte Teile neu einsprechen (jetzt offen, „ …“). Geändert: `segments` zerlegt, wenn
+  es satzweise nicht geht, auch am Semikolon – „Zug 7, Sxe5: {was}; richtig war Sc3.“ setzt sich mit allen 140 Gründen aus warum.json
+  zusammen (vorher 134 nicht). „6…Sxe5“ (Zugnummer ohne Punkt) gilt als Zugnummer. `sprechfassung` lässt „Mögliche Fortsetzung:“ mit mehr
+  als vier Halbzügen weg; die Fehler an den Kanten setzen sich aus „Hier kannst du ihn bestrafen:“ + Zug bzw. „Das ist ein Fehler:“ +
+  „er verliert etwa“ + Zahl + „Bauerneinheiten.“ zusammen (statt rund 150 langer Einzelclips). Figurwerte je Vorlage aus den
+  Aufrufstellen (Umwandlung: EIN, ergUmwandlung: Nomen, Entwicklung: ART), kein König als Angriffsziel, Material bis zwei Figuren bzw.
+  acht Bauern. Test zusätzlich: kein gesprochener Satz endet mit einem offenen Teil; {was} mit echten Werten. Gate grün: 1567/1567.
+  Bekannt, nicht geändert: „sperrt die 4. Reihe“ wird an der Ordnungszahl geteilt (sentences), also Clip „sperrt die 4.“ + „Reihe“.
+  Nicht in ST: coachpartie.js abschluss – ein Zug ohne Urteil ist keine Abweichung mehr; endet so eine Runde sonst gut, sagt sie
+  `treuAussen` („Du hast keinen schwächeren Zug gespielt …“), was ohne Urteil nicht belegt ist (wiring an CO).
+
 ## Nächster Schritt
 
-1. ST.3 (Eröffnungsnamen beugen: „Beschleunigtes London-System“, „Königsspringerspiel, Normalvariante“).
-2. Dann ST.4.
+1. Warten auf Einsprechen (Integrator) und Antwort auf st-q4 (Browserprüfung mit echten Clips: Spur selbst oder Integrator).

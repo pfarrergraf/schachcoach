@@ -1,6 +1,6 @@
 # Spur ku – Meisterkurse: Format, Prüfung, Abspieler (Abschnitt KU)
 
-Stand 29.12.2026, Runde 2 (Konto c1).
+Stand 30.12.2026, Runde 6 (Konto c1).
 
 ## Erledigt
 
@@ -9,11 +9,40 @@ Stand 29.12.2026, Runde 2 (Konto c1).
   `kurse/probe-n.json` (zwei Türme setzen matt, zwei Fragen, Übung mit `baum`), erzeugte Werte `kurse/probe-*.wert.json`,
   `docs/meisterkurse/format.md`, `tests/kurse.test.mjs` (13 Tests, darunter je Prüfregel ein Gegenbeispiel).
 - Gate: `node --test tests/*.test.mjs` 1520/1520 grün, `node tools/check.mjs` in Ordnung (3 Hinweise, schon auf main).
-- **KU.7a** (bereit `4f1f150`): Nachtrag in `kurse.js`: `stufe`, `tiefer`, `muster`-Verweise, Musterkurs `art:'muster'`, Falle `art:'falle'`,
+- **KU.7a** (bereit `462d254`, Arbeit in `4f1f150` und `462d254`): Nachtrag in `kurse.js`: `stufe`, `tiefer`, `muster`-Verweise, Musterkurs `art:'muster'`, Falle `art:'falle'`,
   Schritt `{stat}`, Quelle `art:'partie'` (Züge nachgespielt), Merkspruch als Kennung; neu `hinweise()`, `quer()`, `mischung()`, `kern()`, `merkspruch()`.
   `kurs-pruef` zeigt Hinweise (kursübergreifend bei `alle`). Probekurs `kurse/probe-m.json`, `probe-e.json` mit Falle, `stat`-Schritt und `tiefer`-Teil,
-  Probedaten `kurse/probe-stufen.json`, `kurse/probe-merksprueche.json`. `format.md` nachgetragen. Tests `tests/kurse-nachtrag.test.mjs` (12).
+  Probedaten `kurse/probe-stufen.json`, `kurse/probe-merksprueche.json`. `format.md` nachgetragen. Tests `tests/kurse-nachtrag.test.mjs` (12; der Werkzeug-Test läuft je Probekurs, damit Entwürfe anderer Spuren ihn nicht berühren).
   KU.7 bleibt offen, bis (b) im Abspieler fertig ist. Gate: 1553/1553 grün, check in Ordnung.
+- **KU.2, Scheibe 1** (bereit `046c337`): `kurse-lauf.js` mit `spiele(ctx, K, {ab, warte})` auf `Ku.bilder(K)`: Film wie „Zeig mir“ (Pfeile, Felder über `B.hint`,
+  Zeichen, Leiste über `ctx.wert(fen)`, Zugzeile, Zurück/Pause/Vor; Frage und Antwort sind je eine Einheit für Zurück/Vor), Halt an jeder Frage mit Knöpfen
+  Zurück/Tipp/Lösung, Zug über `ctx.input(seite)` (wie in app.js). `m` → „Richtig.“ und Antwortbild; `ok` → Text, dann Antwortbild; `w` → Grund, Widerlegung ab der
+  Stellung nach dem falschen Zug vorgespielt, zurück zur Frage; sonst → `sonst`. Nach zwei Fehlversuchen Tipp `h`, nach dem dritten die Lösung. Nebenteile und
+  `stat`-Schritte laufen als Text mit. Ergebnis `{fertig, fragen:[{nr, versuche, fehl, tipp, erst, geloest}]}`, dazu `ctx.frage(e)` und `ctx.stelle(nr)` (für KU.4).
+  `app.js` (nur angefügt): fester Link `#kurs=<id>&zug=<nr>` beim ersten Besuch und bei offener App (`hashchange`); Abspieler und Kurs werden erst dann
+  nachgeladen (`import()`, nicht in der Startliste, `sw.js` unberührt), Kurs direkt aus `kurse/<id>.json` (Index ist leer). Tests `tests/kurse-lauf.test.mjs` (8).
+  Browser: `tests/kurse-sicht.mjs` (Port 8990), probe-n und probe-e bei 390×800 und 1280×800, hell und dunkel, alles sichtbar (Brett, letzte Blase, Knöpfe,
+  kein waagrechtes Scrollen). Bilder angesehen: `/tmp/kurse-sicht/<kurs>-<B>x<H>-<schema>-{film,frage}.png`, bei probe-n dazu `-fehler` und `-widerlegung`.
+  Dabei gefunden und behoben: ein neuer Link bei offener App ließ den alten Film weiterlaufen (`alive` des Laufs wird jetzt festgehalten).
+  Gate: eigene Tests 33/33 und `check` in Ordnung (Anweisung des Integrators 30.12. 00:14); dazu das Spur-Gate aus dem Prompt bei Last 22: 1595/1595 grün.
+- **KU.2, Scheibe 2a** (bereit `9611f7c`, KU.2 abgehakt): Knopf „Selbst spielen“ im Film und an der Frage. Ab der Stellung des aktuellen Bilds zieht der Lernende
+  (`ctx.input(K.seite)`); der Gegner antwortet aus `K.ueben[].baum[epd]` (erster Eintrag), sonst über `ctx.engine(fen)` (UCI oder SAN; `app.js` reicht `engine.js`
+  mit 400 ms herein), ohne beides ein Hinweis. Ist der Gegner am Zug, zieht er zuerst. Matt/Patt/Remis enden mit einem Satz; „Zurück zum Film“ führt an den
+  Anfang desselben Schritts, eine offene Frage bleibt unberührt (`erst` zählt nur Züge an der Frage). Mängel des Integrators (00:32): während einer Frage keine
+  Bewertungsleiste (`ctx.wert(null)`, auch nicht nach Fehlversuchen) und keine Notationszeile; Widerlegungszüge mit rotem Pfeil. Tests: `kurse-lauf` 12/12.
+  Browser: `tests/kurse-sicht.mjs` um `-selbst` und `-zurueck` erweitert, 2 Kurse × 2 Breiten × hell/dunkel alles sichtbar; Bilder angesehen
+  (`/tmp/kurse-sicht/probe-e-390x800-dark-selbst.png`: Gegenzug der Engine auf dem Brett; `probe-n-390x800-light-frage.png`: ohne Leiste und Zugzeile).
+  Gate: `node --test tests/*.test.mjs` 1622/1622 grün, `node tools/check.mjs` in Ordnung.
+- **KU.4** (bereit `23c1966`, abgehakt): `lernen.js` neu `kursFrage(stand, kat, id, e, karte)`, `kursGesehen(stand, id, nr)`, `kursStand(stand, id, {anzahl})`.
+  Karten vom Typ `kurs` aus `Ku.karten(K)` (Kennung `kurs|<id>|<EPD>|<SAN>` stabil), selbsttragend im Stand (fen, san, Frage, Erklärung, Tipp, `ok`, `w`, Kursart),
+  weil der Kurs erst beim Abspielen geladen wird; `karteAus` baut sie daraus, Planer und Sitzung nehmen sie wie Fehlerkarten. Gleiche Stellung nie doppelt: steht dort
+  eine Zugkarte (`kat.nach.zug`, auch Vertiefung und Linien) oder die Karte eines anderen Kurses, zählt bzw. rückt diese. Note aus dem Film: auf Anhieb 3, nach
+  Fehlversuch gelöst 2, Lösung gezeigt 1 (morgen wieder). Film zweimal am Tag: keine zweite Buchung, nur ein Fehler holt die Karte vor. Fortschritt `stand.ku[id] =
+  {bis, r:{nr:1|0}}` (letzter Durchgang je Frage). `app.js`: `kursKarte` im Tagesplan (Frage, Zug, `ok`/`w`, Tipp nach zwei, Lösung nach drei Fehlversuchen),
+  Film meldet `stelle` (nur `Ln.speichern`, kein voller `save()` je Schritt) und `frage`; `lernen()` lädt nebenher. `kursLink` über `Ku.ausLink` (eine Quelle).
+  Außerhalb der Liste: `kompetenz.js` eine Zeile (`kurs:'eroeffnung'`, Endspielkurs → `endspiel`), sonst fällt `tests/kompetenz.test.mjs` (jede Kartenart braucht eine Kompetenz).
+  Tests `tests/kurse-karten.test.mjs` (8). Gate: alle Tests, die `app.js`/`lernen.js`/`kompetenz.js`/`kurse.js` lesen (666/666), `check` in Ordnung. Kein Browserlauf in dieser Scheibe
+  (die Kurskarte erscheint erst am Folgetag im Plan; Sichtprüfung mit KU.5).
 
 ## Annahmen (selbst entschieden)
 
@@ -30,15 +59,18 @@ Stand 29.12.2026, Runde 2 (Konto c1).
 - KU.7a: `pruefe` bleibt bei harten Fehlern (`[]` = gut), die Meldungen des Nachtrags liefern `hinweise()`/`quer()`. „Fehler bei `stand:'geprueft'`“
   heißt: Führt `kurse/index.json` einen Kurs als geprüft, zählen seine Hinweise als Fehler; `geprueft` schreibt das Werkzeug nur ohne Hinweise.
 - Falle und Vertiefung sind Nebenteile wie Abweichungen (nicht im Hauptfilm, kein Weiterlaufen von dort); so landet „Nein, weiter“ dort, wo der Kern weitergeht.
-- „Richtige Verteidigung als Folge“ als Feld `verteidigung:{s, t}` der Falle; der Teil beginnt mit dem Fehlzug des Opfers, `s` startet in derselben Stellung.
+- „Richtige Verteidigung als Folge“ als Feld `verteidigung:{s, t}` der Falle. Fehlzug = erster Zug im Teil von der Seite, die hineintappt (davor darf der Köder
+  der stellenden Seite stehen); `s` beginnt in der Stellung vor dem Fehlzug. `haeufig.stufe` auch als Schlüssel aus `stufen.json` (`'2500+'`, `'GM'`).
 - `haeufig` an der Falle optional (Hinweis, bis `kurse/stufen.json` da ist); Partie-Quelle: `weiss, schwarz, ort, jahr, ergebnis, url` Pflicht.
 - `kurse/merksprueche.json` und `kurse/stufen.json` nicht angelegt (KA bzw. SF); Probekurse lesen `probe-merksprueche.json`/`probe-stufen.json`.
   Alter Satz in `merksatz` gilt weiter (Hinweis). Probedaten (Häufigkeiten, Stufenzahlen) sind erfunden und als Probe gekennzeichnet.
+- KU.2: Der Zug kommt über `ctx.input(seite)` (gibt `{m}` wie app.js), nicht über ein neues `ctx.zug()`. `ok` zählt als richtig beim ersten Versuch;
+  `erst` ist falsch, sobald Tipp oder Lösung genutzt wurden. Wiederholt der Lernende eine Frage (Zurück), zählt nur der erste Durchgang.
+  Eigene Sätze des Abspielers (`SAETZE`: „Richtig.“, „Ich zeige dir die Lösung.“) laufen ohne Stimme (KU.6). Der Link verschwindet nach dem Öffnen aus der Adresse, damit Zurück nicht wieder in den Kurs führt.
+- Selbst spielen: `engine.js` setzt keine Fäden, Stockfish bleibt bei seiner Voreinstellung (1 Faden), die Grenze „höchstens 4“ hält ohne Änderung an der Shared File.
+  Beim Selbstspielen kein `ctx.stelle` (der Fortschritt „gesehen bis“ zählt nur den Film). Aus `baum` immer der erste Zug (vorhersagbar, testbar).
 
 ## Nächster Schritt
 
-KU.2: `kurse-lauf.js` mit `spiele(ctx, K, {ab, wert})` auf `Ku.bilder(K)`; Film wie `Fo.zeige`, Halt an Fragen, Antwort über `ctx.zug()`,
-`m`/`ok`/`w` (Widerlegung vorspielen, zurück zur Frage)/`sonst`, nach zwei Fehlversuchen Tipp, dann Auflösung; „Ab hier selbst spielen“
-gegen `baum`, sonst eine hereingereichte Engine, Rückweg an dieselbe `nr`. Tests `tests/kurse-lauf.test.mjs` mit gedachtem `ctx`.
-Statistik-Schritte (`b.stat`) im Film vorerst nur mit Text durchlaufen; Tafel, Vertiefungsfrage, Fallen-Kennzeichen, Verweise und Mischung folgen in KU.7b
-(nach KU.6). Einzelheiten im Beiblatt (`next`).
+KU.7b im Abspieler, Reihenfolge des Integrators (30.12. 00:07): Tafel für `{stat}`, Frage vor `tiefer`-Teilen, gemischte Übung „Geht das hier?“, dann `ready`.
+Danach KU.3 (Liste mit `Ln.kursStand`), KU.5, KU.6 und der Rest von KU.7b. Einzelheiten im Beiblatt (`next`).

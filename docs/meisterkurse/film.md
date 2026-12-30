@@ -16,13 +16,13 @@ mit Bedienelementen und `preload="none"`. Nur HTTP(S)-Mediendateien derselben He
 Ohne Adresse bleibt die Karte ohne Player. Der Indexgenerator muss das optionale Feld bei Bedarf ergänzen;
 die Übersicht sucht keine Videos und lädt vor dem Abspielen keine Videodatei.
 
-Prüfung: `node --test tests/kurs-seite*.test.mjs`. Der Browser prüft auf Port 8992 bei 390×800 und
+Prüfung: `node --test tests/kurs-seite*.test.mjs`. Der Browser prüft auf einem eigenen freien Loopback-Port bei 390×800 und
 1280×800 jeweils hell/dunkel, Kursadresse, Kopfmetadaten, Links, Videoregeln, HTML als Text,
-leere Liste, fehlenden/ungültigen Index und unbekannte Kennung. Testdaten kommen ausschließlich
-vom begrenzten Testserver; sie werden nie als Produktionsindex geschrieben. Acht Screenshots unter
-`/tmp/schachcoach-kurse/film/kf-seitentest/{handy,desktop}.{light,dark}[.kurs].png`.
-Beide KF-Browserabnahmen warten bei belegtem Port höchstens 20 Sekunden aufeinander; sie weichen
-nicht auf einen anderen Port aus. Kein zusätzliches Paket nötig.
+leere Liste, fehlenden/ungültigen Index, unbekannte Kennung, Gruppe Muster, Merkspruch und Stufenfilter. Testdaten kommen ausschließlich
+vom begrenzten Testserver; sie werden nie als Produktionsindex geschrieben. Zwölf Screenshots unter
+`/tmp/schachcoach-kurse/film/kf-seitentest/{handy,desktop}.{light,dark}[.kurs|.stufe].png`.
+Beide KF-Browserabnahmen lauschen auf einem freien Loopback-Port (`listen(0)`), parallele Gates stören
+sich nicht. Kein zusätzliches Paket nötig.
 
 ## Metadaten (KF.3)
 
@@ -67,19 +67,77 @@ Bei `alle` werden alle Eingaben geprüft, bevor die erste Metadatendatei geschri
 Es wird nichts hochgeladen.
 
 Prüfung mit synthetischen Kursen und Zeitleisten: `node --test tests/kurs-film-meta.test.mjs`.
-Der Renderablauf und die Bildabnahme stehen unten. Die Umstellung auf KU folgt mit KF.5.
+Der Renderablauf und die Bildabnahme stehen unten. Seit KF.5 verwendet der Renderer die KU-Kurse.
 
-## Rendern (KF.1)
+## Kern, Tafeln und Dauer (KF.6)
 
-Bis die Kursmodule von KU verfügbar sind, nimmt der Renderer die Kennungen vorhandener Folgen aus `folgen.js`:
+Das Video zeigt den **Kern**: quer `kurse.kern(K)`, hochkant `kurse.kurz(kurse.kern(K))`. Teile mit `tiefer:true`
+fehlen; an ihrer Stelle stehen genau **zwei Sekunden** „Vertiefung für Stufe <n>: Link in der Beschreibung“ auf dem
+letzten Brett davor. Hochkant nur, wenn der Kurs keine `kurzfassung` hat (eine Kurzfassung enthält nie
+Vertiefungsteile, `kern` entfernt sie daraus). Schrittnummern bleiben die des
+ganzen Kurses (Links und App spielen den ganzen Kurs).
+
+- **Merkspruch** als Schlusstafel, genau **drei Sekunden**, quer und hochkant: Text aus `kurse/merksprueche.json`
+  über `merksatz` (Kennung). Fehlt er, gibt es keine Tafel und einen Hinweis.
+- Beide Tafeln sind stumm (der Stimme-B-Export enthält den Vertiefungssatz nicht), bilden kein eigenes Kapitel und
+  werden nie auf zehn Sekunden aufgefüllt.
+- **Statistiktafel** für `{stat}`: „So wird hier gespielt“, je Stufe aus `kurse/stufen.json` (Reihenfolge wie
+  `stufen[]`, `GM` heißt Großmeister) Zahl der Partien und die drei häufigsten Züge in deutscher Notation; unter
+  100 Partien „zu wenige für Anteile“. Quer rechts unter dem Satz, hochkant direkt unter dem Brett; Schrift
+  mindestens 27 px auch bei sieben Stufen. Je Zeile 1,5 s mehr Lesezeit. Fehlt die Stellung in der Datei: keine
+  Tafel, Hinweis. Probekurse (`probe:true`) lesen zusätzlich `probe-stufen.json` und `probe-merksprueche.json`
+  (wie `tools/kurs-pruef.mjs`).
+- **Falle**: gelbes Kennzeichen „Falle · Weiß stellt sie“ (`fuer`) über dem Kapitel, auf allen Bildern des Fallenteils.
+- **Muster**: kleine Zeile „Muster: <Titel>“ aus `kurse/<m-id>.json` (Verweise am Schritt und Teil, sonst am Kurs);
+  ohne Datei die Kennung ohne Vorsilbe.
+- **Dauer**: `node tools/kurs-film.mjs <id> --plan [--format quer|hoch]` rechnet Zeitleiste und Dauer ohne Rendern.
+  Liegt der Kern quer unter 8 oder über 15 Minuten, meldet die CLI es auf stderr und im Ergebnis (`meldungen`).
+
+Metadaten (`tools/kurs-meta.mjs`): erste Zeile „Stufe <n>: verständlich ab <n> Elo, Vertiefungen für …“, danach
+Kurzbeschreibung und Merkspruch; Kapitelmarken mit „Falle (Weiß stellt sie): …“; Abschnitt „Vertiefungen“ mit
+Link `#kurs=<id>&zug=<nr>` je `tiefer`-Teil; belegte Partien (`quellen` mit `art:'partie'`) unter „Partien“ als
+„Weiß – Schwarz, Ort Jahr, Ergebnis (url)“, überlieferte mit „der Überlieferung nach“; Muster-Titel als Stichwörter.
+Musterkurse (`m-…`, Stichwort „Schachmuster“) sind erlaubt.
+
+Kursübersicht: dritte Gruppe „Muster“, Filter „Deine Stufe“ als Links (`kurse.html?stufe=1600` zeigt Kurse, deren
+Kern bis 1600 verständlich ist; ohne `stufe` im Index: für alle), je Kurs „ab Stufe <n>“ und der Merkspruch. Dafür
+braucht `kurse/index.json` die optionalen Felder `stufe` und `merkspruch` (Text) – Wunsch an KU/Integrator.
+
+## Rendern (KF.1, KU-Anbindung KF.5)
+
+Der Renderer liest `kurse/<id>.json` und `kurse/<id>.wert.json`. Quer verwendet er die
+Bilder aus `kurse.bilder(kurse.kern(K))`, hochkant `kurse.kurz(kurse.kern(K))` (siehe KF.6).
+Die Kurzfassung beginnt nötigenfalls in der von KU berechneten Startstellung. Schrittnummern
+in der Zeitleiste bleiben die des vollständigen Kurses, damit Mitspiellinks passen.
+Die alten Folgen-Kennungen werden von der CLI nicht mehr angenommen; `folgenbilder` bleibt
+nur als Adapter für die bisherigen Regressionstests erhalten.
+
+Reale Probeaufrufe (nacheinander, unter WSL immer über die Ressourcenverwaltung):
 
 ```sh
-node tools/kurs-film.mjs zeig-london-plan --format quer --stumm
-node tools/kurs-film.mjs zeig-london-plan --format hoch --stumm
+/home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs probe-e --format quer --stumm --film-dir /tmp/schachcoach-kurse/film/kf5-probe
+/home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs probe-e --format hoch --stumm --film-dir /tmp/schachcoach-kurse/film/kf5-probe
+/home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs probe-n --format quer --stumm --film-dir /tmp/schachcoach-kurse/film/kf5-probe
+/home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs probe-n --format hoch --stumm --film-dir /tmp/schachcoach-kurse/film/kf5-probe
 ```
 
+Abgenommene stumme Proben (30.12.2026), jeweils MP4 und gleichnamige JSON-Zeitleiste unter
+`/tmp/schachcoach-kurse/film/kf5-probe/`:
+
+| Datei | Dauer | Größe (Bytes) |
+| --- | ---: | ---: |
+| `probe-e.quer.mp4` | 140,6 s | 2.238.872 |
+| `probe-e.hoch.mp4` | 30,4 s | 491.144 |
+| `probe-n.quer.mp4` | 37,2 s | 433.178 |
+| `probe-n.hoch.mp4` | 37,2 s | 435.538 |
+
+Die Zeiten stammen aus dem Renderplan und wurden beim Encodieren mit ffprobe kontrolliert.
+Die London-Kurzfassung enthält nur „Der Überraschungszug“ und beginnt bei Originalschritt 10.
+Die Endspielprobe hat keine eigene Kurzfassung; beide Formate zeigen deshalb dieselben Schritte.
+Die zwölf zugehörigen Standbilder wurden zusätzlich zur automatischen Prüfung angesehen.
+
 Quer: 1920×1080, Brett links und Text rechts. Hoch: 1080×1920, Brett oben und Text unten.
-Beide zeigen die gespeicherte Bewertung aus `folgen-wert.json`, deutsche Zugpaare, Pfeile,
+Beide zeigen die gespeicherte Bewertung aus `kurse/<id>.wert.json` (Matt und Patt erkennt KU selbst), deutsche Zugpaare, Pfeile,
 Feldmarkierungen und Zugzeichen. Es wird keine Engine gestartet. Der Renderer läuft einzeln;
 Port 8992 verhindert gleichzeitige lokale Renderläufe. Chromium rendert per Software,
 ffmpeg encodiert mit libx264 und vier CPU-Fäden. Es gibt keine GPU-Nutzung und keine Effekte.
@@ -95,9 +153,9 @@ Maße, 30 Bilder pro Sekunde und die Übereinstimmung der Filmdauer mit der Zeit
 Stumme Filme bekommen mindestens zwei Sekunden je Bild und Lesezeit mit 2,5 Wörtern pro Sekunde,
 plus einer Sekunde. Kapitel dauern mindestens zehn Sekunden. Fragen stehen fünf Sekunden vor dem
 Lösungszug, mit sichtbarem Balken; Lösungspfeile und Zugzeichen erscheinen erst bei der Auflösung.
-Das Fragefeld verwendet dieselbe Schrittnummer wie die Auflösung in der Zeitleiste. Die spätere
-KU-Anbindung liefert das Fragebild in der gemeinsamen Form. Die bestehende Fo-Probe verwendet
-`frage:true` an einem Lösungszug. Hochkant über 180 Sekunden wird mit einem Hinweis auf eine echte
+KU liefert getrennte Frage- und Antwortbilder. Der Renderer fügt keine zweite Frage hinzu.
+Beide Bilder verwenden dieselbe ursprüngliche Schrittnummer in der Zeitleiste; das Fragebild bleibt
+stumm und zeigt weder den letzten Zug noch Antwortpfeile, Felder oder Zugzeichen. Hochkant über 180 Sekunden wird mit einem Hinweis auf eine echte
 Kurzfassung abgelehnt; das Werkzeug beschleunigt keine Texte und schneidet keine Schritte weg.
 
 Die Filmseite prüft bei jedem Bild die Bildgrenzen und den Textüberlauf. Lange Texte werden bis
@@ -110,7 +168,7 @@ Fehlermeldung. Titel und Kapitel werden ebenfalls auf Überlauf geprüft. Die au
 Export außerhalb des Repositorys und dieser Verzeichnisse bereitstellen. Aufruf:
 
 ```sh
-node tools/kurs-film.mjs zeig-london-plan --format quer --clips-dir /tmp/stimme-b-export
+/home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs probe-e --format quer --clips-dir /tmp/stimme-b-export
 ```
 
 Der Ordner enthält ein `index.json` im Packformat von `voice.js`, ergänzt um `"stimme":"B"`:
@@ -134,18 +192,40 @@ node --test tests/kurs-film-bild.test.mjs
 ```
 
 Der Test nutzt denselben begrenzten Assetserver und denselben Software-Browser wie der Renderer,
-ausschließlich Port 8992. Aus der ersten vorhandenen Folge entstehen je drei PNG-Bilder: erstes
-Pfeilbild, längster Lehrtext, Merksatz. Ausgabe:
-`/tmp/schachcoach-kurse/film/kf-bildtest/<id>.<quer|hoch>.<1|2|3>.png`.
+mit einem eigenen freien Loopback-Port. Aus jedem KU-Probekurs (`probe-e`, `probe-n`) entstehen je Format drei PNG-Bilder:
+erstes Pfeilbild, längster Lehrtext, Schlussbild. Zusätzlich prüft der Browser jede Szene des
+vollständigen Kurses und der Kurzfassung auf Überlauf. Ausgabe:
+`/tmp/schachcoach-kurse/film/kf-bildtest/<probe-e|probe-n>.<quer|hoch>.<1|2|3>.png`.
 Er prüft die tatsächlichen PNG-Maße, Bildgrenzen und Überlauf aller Textkästen, das quadratische
 vollständige Brett einschließlich Figuren und Koordinaten sowie Anzahl und gültige Geometrie
-der Folgenpfeile. Ein absichtlich überlanger Text muss den Überlaufwächter auslösen.
-Eine zusätzliche Frage aus einem echten Folgenzug prüft die Seite am Zug, den Pausenbalken und
+der Kurspfeile. Ein absichtlich überlanger Text muss den Überlaufwächter auslösen.
+Eine echte KU-Frage samt Antwort prüft die Seite am Zug, den Pausenbalken und
 das Verbergen der Lösungspfeile bis zur Auflösung, jeweils in beiden Formaten.
 Fehlen ffmpeg oder Chromium, wird die Bildabnahme ausdrücklich mit Grund übersprungen.
 Sandboxfehler beim lokalen Listener sind Fehler und werden im Spurstatus dokumentiert;
 der Runner muss die Prüfung dann außerhalb dieser Einschränkung fahren.
 
 Hochkant steht das Brett näher am Titel; der Lehrtext beginnt mit 49 Pixeln und passt sich
-bei Bedarf bis 30 Pixel an. Die sechs Standbilder müssen zusätzlich tatsächlich angesehen werden.
+bei Bedarf bis 30 Pixel an. Die zwölf Standbilder müssen zusätzlich tatsächlich angesehen werden.
 Probevideos und Bildabnahme mit Pfaden stehen in `lanes/status/kf.md`.
+
+## Vom Probekurs zum Film mit Ton
+
+1. Der Integrator stellt den geprüften Kurs samt `.wert.json` bereit. Zuerst beide Formate mit
+   `--stumm` rendern, Bilder ansehen und Dauer/Zeitleiste prüfen. Die KU-Proben sind technische
+   Tests, keine fertigen Lehrkurse. `kurse.kern` und die Zusatztafeln folgen separat in KF.6.
+2. Für den Ton liefert der Integrator den separaten Stimme-B-Packexport (Format oben). Er muss
+   alle gesprochenen Szenentexte der gewählten Fassung abdecken. Keine Dateien aus `audio/`,
+   `.cache/` oder `_scratch/` als Export verwenden.
+3. Dieselben Aufrufe mit `--clips-dir /tmp/stimme-b-export` anstelle von `--stumm` wiederholen.
+   Die neue Zeitleiste berücksichtigt die echten Sprechzeiten. Das überschreibt die stummen
+   Dateien im gleichen Ausgabeordner; zur Aufbewahrung einen anderen erlaubten Unterordner wählen.
+4. Erst danach Metadaten erzeugen: `node tools/kurs-meta.mjs e-<kurs> --format quer --film-dir <Filmordner>`
+   und entsprechend hochkant. Das braucht reguläre Kurskennungen und mindestens drei Kapitel von
+   je zehn Sekunden. Die technischen Proben (und eine einteilige Kurzfassung) erfüllen diesen
+   Veröffentlichungsvertrag bewusst nicht; dafür keine künstlichen Kapitel erfinden.
+5. Film, Ton, Zeitleiste, Quellen und Mitspiellinks abnehmen lassen. Kopieren, Indexeintrag und
+   Veröffentlichen bleiben beim Integrator bzw. Eigentümer; der Renderer lädt nichts hoch.
+
+Zusätzliche Ressourcen: keine neuen Pakete. Bestehend benötigt: Node, Chromium/Chrome,
+ffmpeg/ffprobe mit libx264. Echter Ton benötigt den externen Stimme-B-Export vom Integrator.

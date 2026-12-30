@@ -305,6 +305,13 @@ section = "KA"
 port = 8997
 budget = { rounds_per_day = 100 }
 
+# 30.12. 01:15: London-Hauptfilm aus KA herausgelöst, damit zwei Textspuren zugleich schreiben.
+[lanes.kb]
+role = "kurs"
+section = "KB"
+port = 9000
+budget = { rounds_per_day = 100 }
+
 # Nachtrag des Eigentümers (29.12.): Musterkatalog und Statistik nach Stufen, nur neue Dateien.
 [lanes.mu]
 role = "kurscodex"

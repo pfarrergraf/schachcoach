@@ -1,66 +1,43 @@
-# Spur KN – drei geprüfte Endspielpiloten
+# Spur KN – Größenkorrektur, Lehrweg Lucena, echte Fehlzüge (30.12.)
 
 ## Ergebnis
 
-Scheibe KN.2/KN.3 für die drei Piloten gemäß Antwort kn-pilot vom 29.12.,
-23:36 abgeschlossen. Die Liste bleibt bei 90; 87 übrige Einträge vollständig
-unverändert, alle IDs und 25 vorhanden-Zuordnungen erhalten.
+Eine Scheibe: die drei Änderungen aus der Antwort „kn-groesse“ (29.12. 23:58),
+die die vorige Runde übersprungen hatte. Commit d6213e8.
 
-| Pilot | Urteil | Folge | Belege | Alternative Lernzüge |
-| --- | --- | --- | ---: | ---: |
-| n-turmmatt | win, DTZ 27 / DTM 27 | 29 Halbzüge, Matt | 252 | 227 |
-| n-schluesselfelder | win, DTZ 13 / DTM 45 | 29 Halbzüge, gewonnene Umwandlung | 77 | 46 |
-| n-lucena | win, DTZ 15 / DTM 41 | 19 Halbzüge, gewonnene Umwandlung | 150 | 128 |
+- Größe: Die vollen Tablebase-Tabellen (`stellungen`) liegen jetzt außerhalb
+  des Repos unter `~/.local/share/schachcoach/kurse/tb/<id>.json`, der Rohcache
+  unter `.../tb/roh/` (534 Antworten, aus /tmp übernommen). `endspiele.json`
+  860 KB → 85 KB; Piloten 12,9 / 4,8 / 10,4 KB. Test: kein Eintrag über 20 KB,
+  kein `stellungen` im Repo. `--pilot --offline` erzeugt alles byteweise gleich neu.
+- Lehrweg vor DTM: Lucena-`folge` = 1.Td1+ Ke7 2.Td4 Ta1 3.Kc7 Tc1+ 4.Kb6 Tb1+
+  5.Kc6 Tc1+ 6.Kb5 Tb1+ 7.Tb4, danach zäheste Verteidigung bis b8=D; jeder weiße
+  Zug hält laut Tablebase den Gewinn. Die bisherige DTM-Linie steht als `zaeh`
+  daneben; `baum` und `auch` decken beide Linien ab.
+- Verlockende Fehler, je zwei, alle laut Tablebase remis: Turmmatt Ka6 und Tb7
+  (Patt); Schlüsselfelder 1.e4 und 1.Ke1; Lucena 4.Kc5 (König verlässt den
+  Bauern, 4…Txb7) und 5.Tb4 bei Kb6 (Brücke zu früh, 5…Txb4+).
+- Abweichung vom Vorschlag, in endspiele.md begründet: 2.Kc7 ohne Brücke und
+  4.Ka6 gewinnen laut Tablebase noch (DTM 42 bzw. 46), ebenso ein Schach, das
+  beim Turmmatt den König aus dem Kasten lässt (Umweg, kein Gewinnverlust).
+  Deshalb stehen dort die echten Gewinnverluste.
+- Test zweistufig: ständig Form, Legalität, Enden, Baum, Fehler, Größe (ohne
+  Netz/Ablage); tief gegen die Ablage, übersprungen, wenn sie fehlt.
+- Neue Tablebase-Abfragen in dieser Runde: 55 (Vorprüfung und Lauf).
 
-Jeder Pilot hat stufe, muster:[], plan, folge, auch, baum, fehler,
-stellungen mit Quellen-URL, Abrufzeit und SHA-256 der Rohantwort.
-Baum: zäheste Gegenwehr entlang der Vorführung und direkt nach jeder
-akzeptierten Alternative; danach Browser-Engine gemäß Kursformat.
-Lucena: Td1+/Td4, dann gegen die längste Verteidigung zur Umwandlung;
-keine erzwungene Seitenschachserie behauptet (Einzelheiten in der Doku).
-Musterkatalog fehlt im Worktree; keine Kennungen erfunden.
+## Spur-Gate (gemäß Antwort kn-gate nur eigene Tests)
 
-## Reproduzierbarkeit
-
-Werkzeug: `node tools/kurs-tb.mjs --pilot`.
-479 unterschiedliche belegte Stellungen, davon in dieser Runde 321 neue
-HTTP-Abfragen; vorhandene Cache-Antworten wiederverwendet.
-Rohcache außerhalb des Repositories:
-`/tmp/schachcoach-kurse/kn-tablebase/` (mit --cache änderbar).
-Serielle Requests, mindestens 500 ms Abstand, bei 429 mindestens 60 Sekunden
-Pause, vier Versuche, fortsetzbar; atomare Ausgabe je abgeschlossenem Pilot.
-`node tools/kurs-tb.mjs --pilot --offline`: null Netzabfragen,
-Datei gegenüber dem Online-Ergebnis per SHA-256 identisch.
-Keine neuen Abhängigkeiten, keine GPU, kein Server, kein Push oder Upload.
-
-## Spur-Gate
-
-- `node --test tests/*.test.mjs`: 154/158 Testdateien grün,
-  vier fremde gegen main unveränderte Dateien scheitern wie im vorigen Stand.
-  Beide KN-Testdateien grün, separat insgesamt 21 interne Tests grün.
-- `node tools/check.mjs`: grün, 144 Lektionen, drei vorhandene Hinweise
-  (damiano, fishing-pole, kg-trap).
-- `git diff --check`: grün. Unveränderte 87 Nicht-Piloten separat verglichen.
-
-Fremde Fehler einzeln erneut festgestellt:
-be-messung: uv-Cache ist schreibgeschützt; syntax: spawnSync node EPERM.
-profil und varianten: erwartete Kindprozess-Fehlerausgabe ist leer;
-Ursache dort nicht abschließend belegt. Keine fremden Dateien geändert.
-Befunde unter wiring; gemäß Spurregel bereit für das volle Runner-Gate.
-Logs außerhalb des Repos: /tmp/kn-final-tests.log, /tmp/kn-final-check.log,
-/tmp/kn-own-plan.log, /tmp/kn-own-tb.log, /tmp/kn-offline.log sowie
-/tmp/kn-foreign-{be-messung,profil,syntax,varianten}.log.
-
-## Übergabe
-
-Commit-Auftrag: `handoff/lanes/kn.commit.json`, ready:true.
-Kein eigener Commit; ready-SHA trägt ausschließlich der Runner ein.
-KN.1 bis KN.5 bleiben offen, weil die Gesamtabnahmen noch nicht erfüllt sind.
+- node --test tests/kurs-plan-n-tb.test.mjs tests/kurs-plan-n.test.mjs: 29/29
+  (ohne Ablage: 26 bestanden, 3 tiefe übersprungen).
+- node tools/check.mjs: alles in Ordnung, 144 Lektionen, 3 bekannte Hinweise.
 
 ## Nächster Schritt
 
-Zuerst KN.5: n-durchbruch (aktuell Rang 24, acht Steine) mit Stockfish Tiefe 30,
-maximal acht Fäden, 1.b6 mit beiden Schlagantworten untersuchen, Quelle engine.
-Danach KN.1 um 30–40 eigenständige Stellungen erweitern; alle bisherigen IDs,
-vorhanden-Zuordnungen und drei belegten Pilotdaten erhalten. stufe und neue
-Lerngewinngewichtung gemäß KN.5 berücksichtigen. KN.1 erst bei 200 abhaken.
+KN.5b/c: allen Einträgen `stufe` und, wo es passt, `muster` zuordnen. Der
+Musterkatalog `kurse/plan/muster.json` liegt jetzt auf main (32 Kennungen, z. B.
+m-zugzwang, m-festung, m-turm-siebte, m-freibauer, m-dauerschach, m-spiess,
+m-gabel); nur dort vorhandene Kennungen verwenden. Lerngewinn = Häufigkeit ×
+Punktverlust 1200–1800 × Übertragbarkeit (Schätzwerte, Form wie
+`lerngewinn` in muster.json) je Eintrag, Ränge danach ordnen, Rechnung in
+endspiele.md. Alle 90 IDs, 25 vorhanden-Zuordnungen, Pilotdaten und
+Durchbruch-Beleg erhalten. Danach KN.1 in Paketen zu 30–40 auf 200.

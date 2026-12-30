@@ -1,19 +1,19 @@
 {
   "lane": "ke",
-  "ready": null,
+  "ready": "0ed7448ba7b77c3e94715eb0ec16513d932ac903",
   "done": false,
   "waits_on": [],
   "questions": [],
   "wiring": [
-    "Keine Shared Files geändert. TASKS.md KE.2 bleibt offen, weil diese Scheibe nur den ausdrücklich vorgezogenen London-Piloten umfasst.",
-    "Datenvertrag London: kurse/plan/eroeffnungen.json -> kurse[0].hauptfilm; stand=meisterfolge-ungeprueft, quelle, kandidaten (3 mit vollständigen SAN-Folgen/Metadaten/Auswahlgrund/Buchvergleich), explorer (2 Abfragen), buch, z, h, start, stellungen (87: at,fen,epd,h,quelle), ende, offen. Alle Züge M; keine Lehrtexte, Werte oder Zeichen.",
-    "KA: gewählte Partie Ding Liren–Nepomniachtchi, WM Astana 2023, yh8eWsbQ, 87 Halbzüge bis 44.Df7, 1–0 ohne Brettmatt. Buchstellung bis 7…e6 via Zugumstellung, dann 8.Lb5 statt 8.Lg3. Erst nach KE.3/KE.4 zur Kursausarbeitung freigeben.",
-    "Spur-Gate: check Exit 0 mit drei bekannten Gambit-Hinweisen; 151/155 Testdateien grün. Nur bestehende Sandbox-Fehler be-messung (uv-Cache schreibgeschützt), syntax (spawnSync EPERM), profil/varianten (leeres stderr). Alle 9 eigenen Prüfungen grün. Runner muss volles Gate außerhalb der Worker-Sandbox fahren."
+    "Keine Shared Files geändert. TASKS.md KE.2–KE.5 bleiben offen (übrige 19 Eröffnungen); London ist mit KE.2–KE.5 vollständig.",
+    "KA: kurse[0].abweichungen enthält 2…Sc6/2…e6/2…Lf5 (Häufigkeit aus human.json, Antwort aus linien.json als B, 14 Buchhalbzüge mit Wert und Tiefe, keine Strafe nötig). kurse[0].fragen enthält vier Fragen für Weiß (m, w, Widerlegung als E, ok). Keine Lehrtexte.",
+    "mu/KA: kurse[0].muster trägt jetzt id m-griechisches-geschenk; muStelle markiert die mit mu identische FEN (geht). Das mu-Gegenstück gehtNicht (h3 statt h4) ist als dritte Stelle gerechnet (Lxh7+ -511 cp, Tiefe 26). kennungVorschlag entfällt.",
+    "sf: stat[0] art=kern trägt die EPD nach 1.d4 Sf6 2.Lf4, nicht k.kern (1.d4 d5 2.Lf4). Unverändert gelassen, weil sf darauf baut; bei Bedarf als Wunsch melden."
   ],
-  "next": "London-Pilot KE.3 rechnen: Start plus 87 Stellungen aus hauptfilm, Tiefe 22 und Schlüsselstellungen Tiefe 26/MultiPV 3, maximal 10 Threads, nice -n 15, STOCKFISH=/home/benjamin_graf/.local/bin/stockfish; fortsetzbare Zwischenstände extern, nie .cache/. Danach KE.4 London, anschließend KE.2 Italienisch in Listenfolge. Keine Lehrtexte.",
+  "next": "Übrige 19 Eröffnungen in einem fortsetzbaren Sammelskript (ein Lauf für alle Hauptfolgen): Kandidaten aus linien.json und gecachtem Meister-Explorer, Herkunft je Halbzug, Rechnung nach KE.3, Abweichungen und Fragen nach KE.4 mit den London-Regeln (Besuche × Zuganteil, Rückführung per EPD ausgeschlossen). Zwischenstand unter ~/.local/share/schachcoach/kurse/. Native Engine höchstens 8 Fäden, nice 15. Eigene Tests tests/kurs-plan-e*.mjs und node tools/check.mjs; kein Gesamttest in der Spur.",
   "round": {
-    "turns": 1,
-    "minutes": 12,
-    "account": "x2"
+    "turns": 30,
+    "minutes": 35,
+    "account": "c3"
   }
 }

@@ -1,15 +1,16 @@
 // ST.2 Nachprüfung im Browser (kein Gate-Test): Chromium headless auf Port 8988, gedachter Index statt audio/.
 //   node tests/st-browser.mjs [lektion|fallen|abbruch] [lektions-id]
 // audio/ wird nie gelesen: /audio/index.json ist ein leerer Index, jeder Baustein „vorhanden“ und spielt /tmp/st-still.m4a (2 s Stille).
+// AUDIO=<Ordner> (Lauf mit echten Clips, nur KAI/Integrator): /audio/ kommt aus diesem Ordner, Index und segments bleiben echt.
 // voice.js talk/hush/Clip-Start/-Ende landen in globalThis.__log; app.js bekommt window.__T für die Steuerung.
 import fs from 'fs';import http from 'http';import path from 'path';import {spawn,execFileSync} from 'child_process';import {fileURLToPath} from 'url';
-const R=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),ART=process.argv[2]||'lektion',LID=process.argv[3]||'ital-main',STILL='/tmp/st-still.m4a';
+const R=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),ART=process.argv[2]||'lektion',LID=process.argv[3]||'ital-main',STILL='/tmp/st-still.m4a',AUDIO=process.env.AUDIO?path.resolve(process.env.AUDIO):null;
 if(!fs.existsSync(STILL))execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','lavfi','-i','anullsrc=r=24000:cl=mono','-t','2','-c:a','aac','-b:a','32k',STILL]);
 const TYP={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.json':'application/json','.png':'image/png','.webmanifest':'application/manifest+json'};
 const ers=(s,a,b)=>{if(!s.includes(a))throw Error('Stelle fehlt: '+a.slice(0,60));return s.replace(a,()=>b)};
 const L='globalThis.__log?.push';
 const patch={
- 'voice.js':s=>{s=ers(s,'segments(t,k=>hash(k)in x.clips,at)','segments(t,k=>(x.clips[hash(k)]??=[0,0,1e9],true),at)');
+ 'voice.js':s=>{if(!AUDIO)s=ers(s,'segments(t,k=>hash(k)in x.clips,at)','segments(t,k=>(x.clips[hash(k)]??=[0,0,1e9],true),at)');
   s=ers(s,'opt.onseg?.(t,at[i]);await play(u,g)',`opt.onseg?.(t,at[i]);${L}(['seg',seg[i],performance.now()|0]);await play(u,g)`);
   s=ers(s,'const end=()=>{',`const end=()=>{${L}(['end',performance.now()|0,+el.currentTime.toFixed(2)]);`);
   s=ers(s,'export function talk(t){',`export function talk(t){${L}(['talk',t,performance.now()|0,opt.on]);`);
@@ -18,6 +19,8 @@ const patch={
   return ers(s,"}finally{weck=null;el?.removeEventListener('pointerdown',tipp)}",`}finally{weck=null;el?.removeEventListener('pointerdown',tipp);${L}(['weiter',performance.now()|0])}`)},
  'app.js':s=>s+'\nwindow.__T={B,get S(){return S},vo,tab,lernen,get LZ(){return LZ},start,lesson,fallen,LESSONS,Chess,V};globalThis.__log=[];window.bereit=1;\n'};
 const srv=http.createServer((q,r)=>{const u=decodeURIComponent(q.url.split('?')[0]);
+ if(AUDIO&&u.startsWith('/audio/')){const f=path.join(AUDIO,u.slice(7));if(!f.startsWith(AUDIO+path.sep)||!fs.existsSync(f)||!fs.statSync(f).isFile()){r.writeHead(404);return r.end()}
+  r.writeHead(200,{'content-type':f.endsWith('.json')?'application/json':'audio/mp4','cache-control':'no-store'});return r.end(fs.readFileSync(f))}
  if(u=='/audio/index.json'){r.writeHead(200,{'content-type':'application/json'});return r.end(JSON.stringify({type:'audio/mp4',packs:['still.m4a'],clips:{}}))}
  if(u=='/audio/still.m4a'){r.writeHead(200,{'content-type':'audio/mp4'});return r.end(fs.readFileSync(STILL))}
  const f=path.join(R,u=='/'?'index.html':u);if(u.startsWith('/audio/')||u=='/sw.js'||/\/(\.env|\.cache|_scratch|plan\.bin)/.test(u)||!f.startsWith(R)||!fs.existsSync(f)||!fs.statSync(f).isFile()){r.writeHead(404);return r.end()}
