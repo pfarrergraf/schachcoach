@@ -401,6 +401,16 @@ R8 W2, W3; R9 Übungen, Kurzfassung, wert.json, Durchsicht 390×800, `ready`.
 
 ## Nächster Schritt
 
+**e-beschleunigter-drache R7 fertig (30.12., Commits `1ba2b146`, `d99182d9`)**: Abzweigungen S3 und W1 (`tiefer`, `art:'abweichung'`, stufe 1600, Herkunft E, keine Zahl).
+- S3 „Erst zählen, dann schlagen“ (hinter „Wer deckt e5?“, Start = Stellung der Frage 10…h5): 10…Lxe5?? 11.Lxe5 (greift Dc7 und Th8 an; Dxe5?? Dxe5) Db6 12.Lxh8.
+  Tiefe 24: nach 10…Lxe5 +8,43 (11.Dxe5 nur +6,85), nach 11.Lxe5 +8,35 (Db6/Db7/d6 alle ≈ +8,4), Ende +8,30; Material +7 (Läufer und Turm gegen Bauer).
+- W1 „Der Bauer auf e5 ohne Schutz“ (hinter S2, Start nach 8…Sg8): 9.Lc4? (−1,59; e5 angegriffen, ungedeckt), **q 9…Lxe5** (w d5: 10.exd6 e.p. +0,14),
+  Satz 10.Lxf7+ Kxf7 (−5,70; 10…Kf8? +1,39), 10.0-0 d5 11.Te1 (11…dxc4? 12.Txe5 +1,49 → Satz) Lg7 12.Ld3 (bester, −1,61) Sf6: Ende −1,68 (Tiefe 24), Mehrbauer.
+- Werte (wert.json, 3 s): S3 Ende +819, W1 Ende −156. Tests: zwei neue (Warnsignal Angreifer/Verteidiger, Zeichen, Frage, en passant, Txe5, Material, Bilanz). Spur-Gate grün (2071 pass, check ok).
+**Nächster Schritt Drache R8**: W2 (Hauptweg bis 12…Dxe5, 13.Df3?? Dxg5+ −7,59; q 13…Dxg5+, w-Kandidat Dd3?? −7,43 als Satz) und W3 (Hauptweg bis 13…Sf6, 14.Dd3? Sg4 15.Ld4 Df4+
+16.Td2 Dxd4 17.Dxd4 Lxd4 18.Txd4 Sxf2 −2,01; q 14…Sg4; auf ≥ 300 oder Mehrmaterial verlängern) laut Tabelle „KB.5 Schritt 4“, je Tiefe 24 nachrechnen; Muster S3/W1 samt Tests.
+Danach R9 Übungen, Kurzfassung, Durchsicht 390×800, `ready`.
+
 **e-beschleunigter-drache R6 fertig (30.12., Commit `539619cf`)**: Abzweigungen S1 und S2 (`tiefer`, `art:'abweichung'`, stufe 1600).
 - S1 „Der Tausch auf d4“ (hinter „Das Loch auf d6“): 5.Lc4 (5 % von n 1732, „etwa jeder zwanzigste“) Sxd4?? (5 % von n 295, „ebenso selten“; `??` laut kurs-pruef)
   6.Dxd4 (greift h8 an) Sf6 7.Sc3 Lg7 8.e5 Sg8 9.Lf4 e6 10.Sb5 (Loch d6) d5 11.Dc5, **q 11…De7** (einziger Zug; w dxc4/Ld7/Se7 je Sc7+, Tiefe 24 +6,6 bis +8,0)
