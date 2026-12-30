@@ -791,3 +791,15 @@ und die Spurübergabe. Kein eigener Commit, Merge, Push oder Veröffentlichung.
 - Alle bislang freigegebenen Paket-B-Kurse sind übergeben; n-springergabel-turm bleibt ausdrücklich gesperrt. KE.6 bleibt offen. Keine weitere freigegebene Kursscheibe aus dem aktuellen Auftrag vorhanden.
 - waits_on benennt nun die fehlenden Lesebefunde beziehungsweise Freigabe. Vorhandene ready-SHA unverändert, done bleibt false. Keine Kursdateien, Tests oder Shared Files geändert.
 - Nur Übergabemetadaten geändert; keine erneuten Gates und keine neue Bereitmeldung. Der Gate-Befund der vorigen Kursscheibe steht in Runde 38. Keine Live-Aufrufe, kein Commit durch die Spur.
+
+## Runde 40 · Übergabestand geprüft (30.12., x3)
+
+- Eigene Antwortdatei vollständig geprüft: letzter Eintrag weiterhin ke-philidor8, keine neuen Lesebefunde oder ausdrückliche Freigabe für n-springergabel-turm. Abschnitt KE und bisheriger nächster Schritt bestätigen den Übergabestand. Arbeitsbaum zu Rundenbeginn sauber.
+- Keine weitere freigegebene Kursscheibe offen; KE.6 bleibt offen. waits_on, next und vorhandene ready-SHA unverändert. Keine Kursdateien oder Shared Files geändert.
+- Nur Übergabemetadaten aktualisiert; keine wiederholten Gates, keine neue Bereitmeldung, kein Commit-Auftrag. Keine Live-Aufrufe. Nächster Schritt bleibt die Prüfung neuer Antworten bei der nächsten Runde.
+
+## Runde 41 · Übergabestand geprüft (30.12. 13:07, x3)
+
+- Antwortdatei weiterhin ohne neuen Eintrag seit ke-philidor8. Die dort verlangte Philidor-Prüfung ist enthalten; n-halten und die freigegebenen weiteren Kurse sind laut Übergabestand erledigt.
+- Keine offene freigegebene Scheibe: n-springergabel-turm bleibt gesperrt, KE.6 bleibt offen. Vorhandene Änderungen an Beiblatt und Status aus Runde 40 erhalten.
+- Keine Kursänderung, keine erneuten Gates, keine Live-Aufrufe. Bestehende ready-SHA unverändert; wartet auf Lesebefund oder ausdrückliche Freigabe.
