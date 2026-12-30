@@ -1,18 +1,20 @@
 {
   "lane": "kn",
-  "ready": "b80bf1dc6ea054c95208619026472c615a66b919",
+  "ready": "b9249ff9f78ba39c4e523e2c25fa668735c22ba6",
   "done": false,
-  "waits_on": [],
+  "waits_on": [
+    "Integrator: x1 sparen"
+  ],
   "wiring": [
     "kurse/index.json: rang n-turmmatt 5, n-schluesselfelder 2, n-lucena 12 (unverändert; --liste bricht ab, falls sich ein Pilotrang verschieben würde).",
     "Vorschlag für ka/ku: die Gleichheitsprüfung k.rang===p.rang in tests/kurse-pilot.test.mjs:49 streichen und den Rang im Index aus kurse/plan/endspiele.json nehmen. Bis dahin hält kn alle neuen Gewichte unter dem von Lucena (0,036).",
     "mu: Patt als Rettung und Unterverwandlung haben in kurse/plan/muster.json keine Kennung (betrifft u. a. n-saavedra, n-rasender-turm, n-matt-statt-patt)."
   ],
   "questions": [],
-  "next": "KN.6 zehntes Endspiel: n-bauernrennen (Rang 8, 7k/8/8/P6p/8/8/8/K7 w, Gewinn; n-dame-gegen-bauer-siebte fehlt in endspiele.json). Vorgehen: Erkundungsskript außerhalb des Repos (/tmp, Tablebase-Klasse aus tools/kurs-tb.mjs, unter flock $HOME/.local/share/schachcoach/kurse/tb/netz.lock) prüfen, ob Weiß einen nicht gewinnenden Zug hat (sonst Stellung ersetzen, Kennung/Rang/Titel/Lerngewinn behalten, Zeile in der Berichtigungstabelle von docs/meisterkurse/endspiele.md). Dann SERIE/SERIENPLAN/SERIENFEHLER in tools/kurs-tb.mjs ergänzen (je EPD nur ein Fehler, Fehlzüge eindeutig; weitere über vor-Nebenweg), Lauf --serie unter flock, --serie --offline zweimal bytegleich mit 0 Abfragen, Tabelle/Stellungszahl in endspiele.md, Test in tests/kurs-plan-n-tb.test.mjs, eigene Tests (kurs-plan-n-tb, kurs-plan-n, kurse-pilot, kurse) + node tools/check.mjs, commit, ready. Danach anhalten: waits_on ['Integrator: x1 sparen'], keine weitere Runde. KN.6 ohne TASKS-Haken; KN.1 (121–200) wartet.",
+  "next": "Angehalten nach zehn KN.6-Endspielen (Vorgabe 30.12. 04:10). Erst weiter, wenn handoff/answers/kn.md freigibt: dann KN.1 (Liste 121 bis 200, fortsetzbarer Skriptlauf, je Eintrag stufe, muster, Lerngewinn) oder weitere Serien-Endspiele nach Vorgabe des Integrators (Muster: SERIE/SERIENPLAN/SERIENFEHLER in tools/kurs-tb.mjs, --serie unter flock, --offline zweimal bytegleich).",
   "round": {
-    "turns": 30,
-    "minutes": 35,
+    "turns": 25,
+    "minutes": 25,
     "account": "c3"
   }
 }

@@ -1,32 +1,32 @@
-# Spur kn – KN.6, drittes Serienpaket
+# Spur kn – KN.6, zehntes Endspiel (Bauernrennen)
 
 ## Ergebnis
 
-Bereit: b80bf1dc. Neu: `n-philidor`, `n-vancura`, `n-kurze-seite`,
-`n-falscher-laeufer` (Remis, Lernseite Schwarz). Damit 9 der 10 Endspiele
-aus der Vorgabe des Integrators vom 30.12. 04:10; insgesamt 14 Serien-Endspiele.
-`n-dame-gegen-bauer-siebte` gibt es in `endspiele.json` nicht; nach Rang
-nächste offene Kennung ist `n-bauernrennen` (Rang 8).
+Bereit: b9249ff9. Neu: `n-bauernrennen` (Rang 8, Gewinn). Damit sind die zehn
+Endspiele aus der Vorgabe des Integrators vom 30.12. 04:10 fertig
+(`n-dame-gegen-bauer-siebte` fehlt in `endspiele.json`, dafür die nach Rang
+nächste Kennung `n-bauernrennen`); insgesamt 15 Serien-Endspiele.
 
-Startstellungen unverändert (alle vier haben verlorene Züge für Schwarz).
-Neu im Werkzeug: `SERIENGEGNER` gibt die Lehrbuchversuche des Angreifers vor,
-je Stellung fest, so dass die Folge in eine echte Zugwiederholung mündet
-(beim falschen Läufer ins Patt nach Kh6) statt den Bauern herzugeben.
-- Philidor: Ta6 e6 Ta1 Kd6 Td1+ Ke5 Te1+ …; Fehler Th3 (Tausch), Ta8 nach e6, Kf8 statt Td1+.
-- Vancura: Kh7 Kc5 Tf5+ Kb6 Tf6+ Kb7 Tf7+ Kb8 Tf8+ Kc7 …; Fehler Kf7, Tf1, Kg7 (wartet statt Schach).
-- Kurze Seite: Kf8 Ta8+ Kg7 Ke7 Tb7+ Kd6 Tb6+ Kd7 …; Fehler Kd8 (lange Seite), Te1.
-- Falscher Läufer: Ke7 h5 Kf7 h6 Kg8 Kg5 Kh8 Kg6 Kg8 h7+ Kh8 Kh6 patt; Fehler Kf6, Kf7.
+Stellung berichtigt: Mit dem Bauern auf h5 (`7k/8/8/P6p/8/8/8/K7 w`) gewann
+jeder weiße Zug, ein Fehlzug war nicht möglich. Jetzt `7k/8/8/P7/7p/8/8/K7 w`:
+nur a6 gewinnt. Kennung, Rang, Titel, Lerngewinn, Stufe und Muster bleiben;
+Zeile in der Berichtigungstabelle von `docs/meisterkurse/endspiele.md`.
+Ein Kurs `kurse/n-bauernrennen.json` existiert noch nicht (auch nicht auf main).
+- Folge: a6 Kg7 a7 Kf6 a8=D, danach 22 Halbzüge bis Matt (Dg6#).
+- Fehler: Kb2 (König zum Bauern), Widerlegung h3 a6 h2 a7 h1=D, die schwarze Dame deckt a8 (Verlust).
 
 ## Prüfung
 
-- Eigene Tests (`kurs-plan-n-tb`, `kurs-plan-n`, `kurse-pilot`, `kurse`): 92 bestanden, 0 Fehler,
-  0 übersprungen (mit externer Ablage). Volle Suite nicht gefahren (Integrator 30.12. 00:12).
+- Eigene Tests (`kurs-plan-n-tb`, `kurs-plan-n`, `kurse-pilot`, `kurse`, dazu `kurse-serie-a`,
+  das den Eintrag liest): 103 bestanden, 0 Fehler, 0 übersprungen (mit externer Ablage).
+  Volle Suite nicht gefahren (Integrator 30.12. 00:12).
 - `node tools/check.mjs`: alles in Ordnung (3 vorhandene Hinweise), 144 Lektionen.
-- `--serie` unter der Netzsperre: 34 neue Abfragen (Erkundung vorher 484 außerhalb des Repos);
-  `--serie --offline` zweimal: 0 Abfragen, bytegleich; die zehn älteren Einträge unverändert.
-- 2308 eindeutige belegte Stellungen; `endspiele.json` 179567 Bytes.
+- `--serie` unter der Netzsperre: 282 neue Abfragen (Erkundung vorher 5 außerhalb des Repos);
+  `--serie --offline` zweimal: 0 Abfragen, bytegleich; die übrigen Einträge unverändert.
+- 2590 eindeutige belegte Stellungen; `endspiele.json` 180654 Bytes.
 
 ## Nächster Schritt
 
-KN.6: als zehntes `n-bauernrennen` (Rang 8, `7k/8/8/P6p/8/8/8/K7 w`, Gewinn).
-Danach ready und anhalten mit waits_on „Integrator: x1 sparen“.
+Angehalten (Vorgabe 30.12. 04:10): wartet auf „Integrator: x1 sparen“. Danach
+KN.1 (Liste 121 bis 200) bzw. was der Integrator in `handoff/answers/kn.md` vorgibt.
+KN.6 ohne TASKS-Haken (die Serie geht weiter, sobald freigegeben).
