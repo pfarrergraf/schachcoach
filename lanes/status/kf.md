@@ -1,6 +1,32 @@
-# Spur KF – Stand 30.12.2026 (KF.7, erste Scheibe)
+# Spur KF – Stand 30.12.2026 (KF.7, zweite Scheibe: e-london quer)
 
-## Diese Runde: KF.7 Pilotfilme der drei Endspiele
+## Diese Runde: e-london quer als Probefilm, zwei Tafelwünsche (kf-index1)
+
+Commit `864ccf5` (Werkzeug, Tests), danach Doku/Status. main hereingeholt (Merge mit `374eb25`, e-london im Index). KF.7 **nicht** abgehakt: n-turmmatt.hoch und n-lucena.hoch fehlen weiter (keine `kurzfassung`), m-griechisches-geschenk steht nicht im Index.
+
+- **Frage mit Gegnerzug:** Während der Denkpause steht der letzte Zug des Gegners als blauer Pfeil samt Feldmarke auf dem Brett (beide Fragepfade); nie der Lösungszug (Tests: Plan, alle KU-Kurse, Browser).
+- **Merkspruch-Tafel mit Schlussbrett:** Das Brett der Schlussstellung bleibt stehen; die Tafel steht quer rechts daneben, hochkant darunter und deckt keine Figur ab (Browsertest, Bilder `/tmp/schachcoach-kurse/film/kf-bildtest/probe-e.<quer|hoch>.kf6-merkspruch.png` angesehen).
+- **Standbilder** der Serie jetzt zusätzlich `einstieg` und `statistik` (erste Tafel); die Zeitleiste trägt `stat:true` an Szenen mit Tafel.
+
+### e-london quer (stumm, `kai gpu run`, libx264)
+
+| Film | Dauer | Bytes | Fragen |
+| --- | ---: | ---: | ---: |
+| `~/.local/share/schachcoach/kurse/film/e-london.quer.mp4` (+ `.json`) | 741,2 s (12:21) | 12.522.820 | 8 |
+
+Kern 12:21 liegt im Ziel 8 bis 15 Minuten. Kapitel 19 s („Was du mitnimmst“) bis 100 s („Die Mitte bricht auf“), alle unter zwei Minuten.
+
+**Standbilder (angesehen):** `~/.local/share/schachcoach/kurse/film/standbilder/e-london.quer.<einstieg|frage|antwort|statistik>.png`. Einstieg: Schlussstellung der WM-Partie mit Satz, Brett und Leiste vollständig. Frage („Welcher Läufer kommt … heraus?“): ohne Leiste, „Weiß am Zug“, blauer Pfeil g8–f6, Zeile „Schwarz: Springer nach f6“. Auflösung: grüner Pfeil c1–f4, Leiste 0,0. Statistik: sieben Zeilen 1400 … Großmeister mit Herkunft (Lichess online / am Brett), Partien, drei Zügen, Punktquote ab 100 Partien je Zug; Tafel direkt unter dem Satz.
+
+**Fehlt am Kurs, nicht am Werkzeug:**
+- **KA:** `e-london` fehlt in `kurse/merksprueche.json` – keine Schlusstafel im Film, und `tools/kurs-meta.mjs e-london` bricht ab („Merkspruch fehlt“). Metadaten für e-london daher noch nicht geschrieben.
+- **An kb (über Integrator):** lange Zugfolgen mit nur einem Satz am Ende laufen im Film als stumme Zwei-Sekunden-Bilder: Teil 11 „Die beste Verteidigung“ `Bf5 Ng6 Rd8 Ra7 Bd7 Rxd7 Rxd7 Qxd7` (7 stumme Züge, 14 s) und `f5 Qc8 f4 Qh8#` (3), Teil 7 „Die Mitte bricht auf“ `Qf6 Ra3 Nc4 Bxc4 dxc4` (4), Teil 9 „Die Verwertung“ `Nd5 Kh8 Ra7 a3` (3). Vorschlag: in zwei bis drei Schritte mit je einem Satz teilen. Insgesamt 56 von 135 Szenen ohne Satz (meist Einzelzüge des Gegners, unauffällig).
+- **kb/KA:** `e-london` hat keine `kurzfassung`; hochkant wäre der ganze Kern (über drei Minuten, Render bricht ab). Gerechnet ohne Änderung der Kursdatei: `[1,2,3]` = 167 s (Aufgegeben, Läufer zuerst, Pyramide) oder `[1,2,8]` = 138 s (mit „Der Wendepunkt“).
+- Einstieg: Leerraum zwischen Kapitel und Satz, weil Zugzeile und Phase am Kursbeginn leer sind (Layout bleibt absichtlich ruhig).
+
+**Prüfung:** `node --test tests/kurs-film*.test.mjs tests/kurs-seite*.test.mjs` **30/30 grün**; `node tools/check.mjs` grün (144 Lektionen, drei bestehende Gambit-Hinweise). Volle Suite laut kf-gate nicht gefahren.
+
+## Vorrunde: KF.7 Pilotfilme der drei Endspiele
 
 Commit `e427907` (Werkzeug, Tests, Doku). main hereingeholt (fast-forward auf `c0fbec5`). KF.7 **nicht** abgehakt: zwei Hochkantfilme fehlen (siehe unten), e-london und m-griechisches-geschenk folgen.
 
@@ -72,4 +98,4 @@ Zwölf tatsächlich angesehene Standbilder unter `/tmp/schachcoach-kurse/film/kf
 
 ## Nächster Schritt
 
-Wartet auf KA/KU: `kurzfassung` für n-turmmatt und n-lucena (Vorschläge oben). Danach, und sobald e-london und m-griechisches-geschenk in `kurse/index.json` stehen oder die Endspieltexte überarbeitet sind: `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie --stumm`, Standbilder ansehen, Tabelle hier ergänzen, KF.7 abhaken.
+Wartet auf KA/kb: Merkspruch `e-london` in `kurse/merksprueche.json`, `kurzfassung` für n-turmmatt, n-lucena und e-london; auf den Integrator: m-griechisches-geschenk im Index. Danach `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie --stumm` (alle Kurse quer und hochkant samt Metadaten und Standbildern), Standbilder ansehen, Tabelle hier ergänzen, KF.7 abhaken, wenn alle Filme da sind.
