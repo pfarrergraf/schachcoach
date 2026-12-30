@@ -32,7 +32,7 @@ Test: `tests/kurse.test.mjs`.
    `m` gesuchter Zug (Zeichen darf anhängen: `'Bxh7+!!'`), `t` Erklärung danach, `h` Tipp, `ok:{SAN:'warum auch gut'}`,
    `w:{SAN:'warum nicht' | ['warum nicht','Widerlegung als SAN-Folge']}`, `sonst` Antwort auf jeden anderen Zug, `a`/`f` Pfeile und Felder
    **nach** der Antwort, `hk` Herkunft von `m`, `karte:true` trägt Stellung und Zug in die Wiederholung ein. Danach läuft der Film mit `m` weiter.
-4. **Statistik** `{stat:true|'<EPD>', text?, muster?}` – Tafel der Stufen zur Stellung, kein Zug (Abschnitt Nachtrag).
+4. **Statistik** `{stat:true|'<EPD>', text?, muster?, stufen?}` – Tafel der Stufen zur Stellung, kein Zug (Abschnitt Nachtrag).
 
 Schritt (im Objekt `{…}`) und Frage dürfen `muster:['m-…']` tragen. Ein Objekt mit `stat` ist ein Statistik-Schritt, jedes andere Objekt eine Frage.
 
@@ -118,7 +118,7 @@ Gegenlesen und der Zeigen-Schicht im Abspieler. Fragen werden in der Stellung vo
 | `tafel(S, epd, {zuege=3})` | Zeilen der Statistik-Tafel aus `kurse/stufen.json` `S`: in der Reihenfolge von `S.stufen` je Stufe `{k, art:'online'\|'brett', n, wenig, zuege:[{san, anteil, punkte, anzahl}]}`; Zug alt `[san, anteil, punkte]` oder neu `[san, anteil, punkte\|null, anzahl]` (`punkte:null` = unter 100 Partien des Zugs, die App nennt dann `n` des Zugs); `wenig` unter `n` = 100; fehlt die Stellung: `null`. Der Abspieler zeigt sie nach dem Satz des Statistik-Schritts (je Stufe 1,5 s mehr Lesezeit), online und am Brett getrennt, am Handy zwei Züge je Stufe |
 | `stufenFuer(K, echt, probe)` | Probekurse sehen zusätzlich `kurse/probe-stufen.json` (wie `tools/kurs-pruef.mjs`), echte Kurse nur `kurse/stufen.json` |
 | `kern(K)` | Kurs ohne `tiefer`-Teile (für das Video); weiterlaufende Teile bekommen ihre Startstellung als `fen`, `kurzfassung` zeigt auf die neuen Teilnummern |
-| `bilder(K)` | je Zug ein Bild wie `Fo.bilder` (`k, anfang, fen, last, zug, text, m, neben, h, a`), dazu `nr`, `teil`, `abweichung`, `felder`, `hk`, `vor` (Stellung vor dem Schritt), `roh`; seit dem Nachtrag `haupt` (gehört zum Hauptfilm), `stufe` (des Teils, sonst des Kurses), `tiefer`, `falle:{fuer, haeufig, gesund, verteidigung, fehlzug}` oder `null`, `stat` (EPD der Tafel) oder `null`, `muster` (Verweise des Schritts, beim Bild mit dem Text; bei einer Frage beim Antwortbild). Eine Frage gibt zwei Bilder: `frage:{…Frage, fen, seite, nr}` ohne Zug und ohne Pfeile (nichts verrät die Antwort), dann die Antwort mit `zug`, `text:t`, `a`, `felder`, `antwort:true`. |
+| `bilder(K)` | je Zug ein Bild wie `Fo.bilder` (`k, anfang, fen, last, zug, text, m, neben, h, a`), dazu `nr`, `teil`, `abweichung`, `felder`, `hk`, `vor` (Stellung vor dem Schritt), `roh`; seit dem Nachtrag `haupt` (gehört zum Hauptfilm), `stufe` (des Teils, sonst des Kurses), `tiefer`, `falle:{fuer, haeufig, gesund, verteidigung, fehlzug}` oder `null`, `stat` (EPD der Tafel) oder `null`, `statStufen` (Stufen des Statistik-Schritts als Schlüssel aus `kurse/stufen.json`, Kursstufe 2500 als `'2500+'`) oder `null`, `muster` (Verweise des Schritts, beim Bild mit dem Text; bei einer Frage beim Antwortbild). Eine Frage gibt zwei Bilder: `frage:{…Frage, fen, seite, nr}` ohne Zug und ohne Pfeile (nichts verrät die Antwort), dann die Antwort mit `zug`, `text:t`, `a`, `felder`, `antwort:true`. |
 | `schritte(K)` | `[{nr, teil, k, abweichung, x, fen}]`, `x` = Schritt wie im Kurs, `fen` = Stellung davor |
 | `kapitel(K)` | `[{k, nr}]` – erste Schrittnummer je Teil, dazu `tiefer:true` bzw. `falle:true` |
 | `texte(K, {sprueche})` | alle Sätze für die Stimme ohne Doppelte (Schritte, Fragen mit `q h t ok w sonst`, Text der Statistik-Schritte, Verteidigung der Fallen, Merkspruch, Übungen; beim Musterkurs `zeichen`, Bedingungen und `warum` der Stellen) |
@@ -148,7 +148,9 @@ Verweise auf `probe-m`), `probe-m.json` (Musterkurs), `probe-merksprueche.json` 
   also auch `'2500+'`, `'GM'`, Kursstufe `2500` liest `'2500+'`; fehlt `haeufig`, ist das ein Hinweis) und **`verteidigung:{s:'SAN-Folge', t:'warum'}`**. **Fehlzug** ist der erste Zug im Teil von der Seite, die hineintappt
   (davor darf der Köder der stellenden Seite stehen); `verteidigung.s` ist die richtige Folge ab der Stellung vor dem Fehlzug, mit einem anderen
   ersten Zug. `bilder()` liefert dazu `falle.fehlzug:{nr, san, fen}` (`fen` = Stellung davor).
-- **Statistik-Schritt** `{stat:true|'<EPD>', text?, muster?}`: Tafel „So spielen es die Stufen“ für die Stellung auf dem Brett (`true`) oder die genannte;
+- **Statistik-Schritt** `{stat:true|'<EPD>', text?, muster?, stufen?}`: Tafel „So spielen es die Stufen“ für die Stellung auf dem Brett (`true`) oder die genannte;
+  `stufen:[…]` (eine bis drei verschiedene Stufen, Schlüssel aus `kurse/stufen.json` oder Kursstufe als Zahl) wählt die Zeilen der Tafel im Film (`bilder()` → `statStufen`);
+  sonst wählt der Film selbst. Mehr als drei oder doppelt = Fehler; eine Stufe, die `kurse/stufen.json` nicht kennt = Hinweis;
   kein Zug, die Nummer zählt wie jeder Schritt. Daten aus `kurse/stufen.json` (Spur sf).
 - **Verweis** `muster:['m-<name>', …]` an Kurs, Teil, Schritt (im Objekt `{…}` des Schritts), Frage und Statistik-Schritt.
 - **Musterkurs** `art:'muster'`, Kennung `m-<name>`, alle Kursfelder (Film in `teile`, `ueben` darf leer sein, kein Ende des Films verlangt) und
@@ -173,7 +175,7 @@ ohne belegte Partie; Falle ohne `haeufig`; Falle mit `haeufig.n` ab 100 ohne `an
 weniger als drei Eröffnungen in `in` oder einer Kennung in `in`, die es weder als Kurs noch in `kurse/plan/eroeffnungen.json` (Kurse und Kandidaten)
 oder `linien.json` (System `<id>` als `e-<id>`) gibt; eine geplante Eröffnung ohne Kurs ist erlaubt (Info des Werkzeugs, kein Hinweis; der Abspieler
 zeigt sie als Text statt als Link, `inKurse(M, kurse)`); `muster`-Verweis auf eine Kennung ohne Musterkurs; `stat` ohne Eintrag
-in `kurse/stufen.json`; Kapitel mit mehr als einer Frage vor dem ersten Zug.
+in `kurse/stufen.json`; `stat`-Stufe, die `kurse/stufen.json` nicht kennt; Kapitel mit mehr als einer Frage vor dem ersten Zug.
 
 **Hinweise der Gegenlesung** (`regeln(K, {plan, linien})`, Integrator 30.12.; nie Fehler, auch nicht bei `geprueft`, ändern den Stand im Index nicht;
 das Werkzeug zeigt sie als `Hinweis (Lesung)`): (a) deutsche Kurznotation in einem Satz aus `texte(K)` (`Lxg5`, `Ke3`, `Dc2+`, `e8=D`; `deutsch(t)`;
