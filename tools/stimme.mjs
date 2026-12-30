@@ -122,6 +122,10 @@ for(const a of th){kind('kinder',erg([ok(a)]));for(const b of th)if(a!=b)kind('k
 const sprueche=json('kurse/merksprueche.json'),kurs=(p,t)=>{for(const{text:x}of zSaetze(String(t??''))){neu(p,x);const k=hash(norm(x)),q=seen[k];if(q&&q!=p&&q.startsWith('kurs-'))(P[p]??={})[k]=P[q][k]}}; // jeder Kursordner steht für sich
 for(const f of fs.readdirSync(new URL('../kurse/',import.meta.url)).filter(f=>/^[enm]-[a-z0-9-]+\.json$/.test(f)&&!f.endsWith('.wert.json')).sort()){const C=json('kurse/'+f);
  for(const t of [...kursTexte(C,{sprueche}),...(C.bedingungen||[]).map(b=>KURS.fehlt.replace('{t}',b.text))])kurs('kurs-'+C.id,t)}
+// Übung nach dem Film (kurse-lauf.js uebung): feste Ansagen nach kurs-fest, die Zahl der Züge zum Kurs
+for(const[k,t]of Object.entries(KURS))if(/^(bewerten|ohneGegner|ohneWert)$|^ue(?!ben$|bZeile)/.test(k))kurs('kurs-fest',t);
+for(const f of fs.readdirSync(new URL('../kurse/',import.meta.url)).filter(f=>/^[enm]-[a-z0-9-]+\.json$/.test(f)).sort()){const C=json('kurse/'+f);
+ for(const u of C.ueben||[]){const mx=u.zuege??(u.ziel=='remis'?12:null);if(mx!=null&&u.ziel!='halten')kurs('kurs-'+C.id,(u.ziel=='remis'?KURS.remisZuege:KURS.hoechstens).replace('{n}',mx))}}
 for(const e of Object.values(sprueche))kurs('kurs-'+e.fuer,e.text);
 // Wiederholungskarten (app.js kursKarte): „Tipp: …“, „Richtig.“, „Sf3 ist es nicht.“
 for(const t of ['Tipp','Richtig.','Dein Zug.','ist es nicht.'])neu('kurs-fest',t);

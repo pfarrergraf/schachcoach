@@ -1,6 +1,6 @@
 // Stimme B für die Meisterkurse (tools/stimme.mjs): Was ein Kurs spricht, setzt sich lückenlos aus gesammelten Clips zusammen.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {Chess} from '../chess.js';import * as Ku from '../kurse.js';import {spiele,uebe} from '../kurse-lauf.js';
+import {Chess} from '../chess.js';import * as Ku from '../kurse.js';import {spiele,uebe,uebung} from '../kurse-lauf.js';
 import {hash,norm,segments} from '../voice.js';import {erster} from '../zeigen.js';import {de} from '../explain.js';import {TEXTE} from '../tools/stimme.mjs';
 
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../kurse/'+f,import.meta.url))),sprueche=lies('merksprueche.json');
@@ -30,4 +30,6 @@ test('Stimme: auch alles, was der Abspieler tatsächlich mit Stimme sagt',async(
   assert.equal((await spiele(ctx,K,{warte:w})).fertig,true);
   if(K.art=='muster'){ctx.acts=l=>{const k=l.filter(Boolean),ja=k.find(x=>x[0]=='Ja');if(ja)setImmediate(ja[1])};
    await uebe(ctx,K,Ku.mischung(K,undefined,()=>0),{warte:w})}
+  // Übungen nach dem Film: beliebige Züge, ohne und mit Gegner
+  for(const u of K.ueben||[])for(const engine of[null,async f=>new Chess(f).moves()[0]]){ctx.acts=()=>{};await uebung({...ctx,engine,bewerte:async()=>0},u)}
   assert.ok(gesagt.length,K.id);for(const t of gesagt)pruefe(t,K.id)}});
