@@ -35,7 +35,7 @@
       "Rb3": "Von b3 kannst du die sechste Reihe später noch sperren; dein König bleibt vor dem Bauern.",
       "Rc3": "Von c3 sperrt dein Turm die c-Linie, dort kommt der weiße König nicht hin. Dein König bleibt vor dem Bauern, das hält remis.",
       "Re3": "Der Turm greift den Bauern auf e5 an und hält hier ebenfalls remis.",
-      "Rf3": "Von f3 sperrt dein Turm die f-Linie. Der weiße König kommt nicht über f6 neben seinen Bauern, das hält remis.",
+      "Rf3": "Von f3 sperrt dein Turm die f-Linie, und dein König bleibt vor dem Bauern. Das hält remis.",
       "Rg3": "Nach g3 bleibt es remis, doch dein Turm hält den weißen König noch nicht fern.",
       "Ra4": "Die vierte Reihe reicht hier noch zum Remis; auf der sechsten sperrst du den König sofort aus.",
       "Ra5+": "Das Schach hält ebenfalls remis, aber die Sperre auf der sechsten Reihe gelingt ohne Schach.",
@@ -101,7 +101,7 @@
    "k": "Schachs von hinten",
    "z": [
     {
-     "q": "Wie kommst du dem Matt zuvor?",
+     "q": "Weiß droht Matt auf h8. Wie kommst du ihm zuvor?",
      "m": "Rd1+",
      "t": "Schach von hinten. Der König muss erst ausweichen, für das Matt bleibt keine Zeit. Das hält remis.",
      "h": "Greif den König entlang seiner Linie an.",
