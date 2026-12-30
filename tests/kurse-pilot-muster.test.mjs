@@ -70,6 +70,6 @@ test('Nacharbeit ka-muster2: Einstieg mit Vergil, Bauer nur als Name mit Vorname
  // (3) Prüfliste: letzter Teil (die App bietet danach „Geht das hier?“), Hauptteil, höchstens vier Punkte mit Feldern oder Pfeilen
  const P=K.teile.at(-1);assert.equal(P.k,'Die Prüfliste');assert.ok(!P.tiefer&&!P.art);assert.equal(P.fen,ja);
  const pk=P.z.filter(Array.isArray);assert.ok(pk.length<=4&&pk.length>=4);assert.ok(pk.every(x=>x[0]===''&&(x[2].a||x[2].f)));
- for(const[i,s]of[[0,'d3h7'],[1,'f3g5'],[2,'d1h5']])assert.match(pk[i][2].a,new RegExp(s));assert.match(pk[3][2].f,/g5/);assert.match(pk[3][2].f,/f6/);
+ for(const[i,s]of[[0,'d3h7'],[1,'f3g5'],[2,'d1h5']])assert.match(pk[i][2].a,new RegExp(s));assert.match(pk[3][2].f,/g5/);assert.match(pk[3][2].f,/f6/);assert.match(pk[3][2].f,/e5/);assert.match(pk[3][1],/e5 hält das Feld f6/);
  // Merkspruch trägt genau diese Prüfung
  const sp=sprueche[K.merksatz].text;for(const f of['h7','g5','h5','f6'])assert.ok(sp.includes(f),sp)});

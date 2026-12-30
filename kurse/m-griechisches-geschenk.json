@@ -505,6 +505,22 @@
    ]
   },
   {
+   "k": "Was Schwarz dagegen tut",
+   "art": "abweichung",
+   "fen": "r1bq1rk1/p2nbppp/1pn1p3/2ppP3/3P3P/2PB1NB1/PP1N1PP1/R2QK2R b KQ - 0 11",
+   "z": [
+    [
+     "h6",
+     "Schwarz nimmt dir das Geschenk vorher weg: Statt Lb7 spielt er rechtzeitig h6. Dann steht auf h7 kein Bauer mehr, und der Bauer h6 deckt g5.",
+     {
+      "h": "E",
+      "f": "h7 g5",
+      "a": "h6g5"
+     }
+    ]
+   ]
+  },
+  {
    "k": "Ein Bauer Unterschied",
    "fen": "r2q1rk1/pb1nbppp/1pn1p3/2ppP3/3P4/2PB1NBP/PP1N1PP1/R2QK2R w KQ - 1 12",
    "z": [
@@ -551,22 +567,6 @@
      "karte": true,
      "f": "h4 g5"
     }
-   ]
-  },
-  {
-   "k": "Was Schwarz dagegen tut",
-   "art": "abweichung",
-   "fen": "r1bq1rk1/p2nbppp/1pn1p3/2ppP3/3P3P/2PB1NB1/PP1N1PP1/R2QK2R b KQ - 0 11",
-   "z": [
-    [
-     "h6",
-     "Schwarz nimmt dir das Geschenk vorher weg: Statt Lb7 spielt er rechtzeitig h6. Dann steht auf h7 kein Bauer mehr, und der Bauer h6 deckt g5.",
-     {
-      "h": "E",
-      "f": "h7 g5",
-      "a": "h6g5"
-     }
-    ]
    ]
   },
   {
@@ -645,10 +645,10 @@
     ],
     [
      "",
-     "Viertens: g5 und f6 sind geklärt. Schlägt ein Läufer auf g5, nimmt dein Bauer h4 zurück, und kein Springer kommt nach f6.",
+     "Viertens: g5 und f6 sind geklärt. Schlägt ein Läufer auf g5, nimmt dein Bauer h4 zurück. Und dein Bauer e5 hält das Feld f6, von dem aus ein Springer h7 decken würde.",
      {
-      "a": "e7g5r h4g5",
-      "f": "g5 f6"
+      "a": "e7g5r h4g5 e5f6",
+      "f": "g5 f6 e5"
      }
     ],
     "Fehlt ein Punkt, bleibt der Läufer stehen."
