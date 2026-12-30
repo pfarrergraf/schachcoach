@@ -42,7 +42,7 @@
     },
     [
      "Kf8",
-     "Der König geht nach f8, sonst setzt dein Turm von b8 aus matt. Schwarz hofft jetzt auf seinen Turm, der deinen Bauern a2 angreift.",
+     "Der König weicht nach f8 aus, denn dein Turm droht Matt von b8. Schwarz hofft jetzt auf seinen Turm, der deinen Bauern a2 angreift.",
      {
       "h": "T"
      }
@@ -107,7 +107,7 @@
       "Rg7": "Der Turm deckt den Bauern von g7 aus und bleibt auf der siebten Reihe. Das gewinnt auch, dauert aber viel länger, weil der a-Bauer jetzt ungedeckt ist."
      },
      "w": {
-      "a5": "Der a-Bauer läuft, aber der Bauer g5 bleibt ungedeckt. Schwarz schlägt ihn, und es bleibt remis.",
+      "a5": "Der a-Bauer läuft, aber der Bauer g5 bleibt ungedeckt, und Schwarz kann ihn schlagen. Damit gewinnst du nicht mehr.",
       "g6": [
        "Der Bauer zieht, und dein König sitzt am Rand fest. Der schwarze Turm setzt von h5 aus matt.",
        "Rh5"
@@ -239,7 +239,7 @@
     ],
     [
      "g8=Q+",
-     "Der Bauer wird zur Dame, mit Schach. Schwarz muss sie schlagen.",
+     "Der Bauer wird zur Dame, mit Schach. Schwarz muss sie schlagen, doch dann gibt dein Turm von a8 aus Schach und holt sich den schwarzen Turm.",
      {
       "h": "T",
       "f": "g8"
@@ -251,7 +251,8 @@
    "k": "Was du mitnimmst",
    "z": [
     "Ein Turm auf der siebten Reihe sperrt den König auf der Grundreihe ein. Auf der a-Linie kann er dabei sogar noch deinen a-Bauern decken.",
-    "Zwei Freibauern weit auseinander sind für einen König zu viel. Läuft er zum einen, rückt der andere vor."
+    "Zwei Freibauern weit auseinander sind für einen König zu viel. Läuft er zum einen, rückt der andere vor.",
+    "Opfert sich die neue Dame, achte auf Schachs mit dem Turm: Ein Spieß auf der Grundreihe holt den Turm zurück."
    ]
   },
   {
@@ -261,7 +262,7 @@
    "z": [
     [
      "Rxg8 Ra8+ Kc7 Rxg8",
-     "Der schwarze Turm schlägt die Dame. Doch dein Turm gibt auf a8 Schach, der König muss ausweichen, und dein Turm holt sich den schwarzen Turm auf g8.",
+     "Nach dem Schlagen auf g8 weicht der König dem Schach aus. Danach hat Schwarz nur noch seinen König.",
      {
       "h": "TTTT"
      }
