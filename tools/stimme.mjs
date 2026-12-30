@@ -2,7 +2,7 @@
 import fs from 'fs';import {PATH as LESSONS} from '../lessons.js';import {THEME,speak,de} from '../explain.js';import {hash,norm,sentences,segments,KURZ_UMSTELLUNG} from '../voice.js';
 import * as KI from '../kinder/lauf.js';import * as KA from '../kinder/ansicht.js';import * as KP from '../kinder/pruefung.js';import * as KS from '../kinder/stufen.js';
 import * as F from '../saetze.js';import {vVon} from '../varianten.js';import {FOLGEN,texte as folgenTexte,bilder} from '../folgen.js';
-import {texte as kursTexte} from '../kurse.js';import {SAETZE as KURS} from '../kurse-lauf.js';import {saetze as zSaetze} from '../zeigen.js';
+import {Chess} from '../chess.js';import {texte as kursTexte} from '../kurse.js';import {SAETZE as KURS} from '../kurse-lauf.js';import {saetze as zSaetze} from '../zeigen.js';
 import {texte as vtTexte,namenTexte,namenDe,lektionFens,anteilText,FEST as VT} from '../vertiefung.js';import {sprechfassung} from '../voice.js';import {deText} from '../coachpartie-lauf.js';import {FEST as CO} from '../coachpartie.js';import * as Ur from '../unterschied.js';import {baum,hinweise} from '../baum.js';import {RU9_SAETZE,RU11_NAMEN} from '../kette.js';
 import {FOLGEN as BS_FOLGEN,folge as bsFolge} from '../blickschule.js';import {FEST as WL} from '../widerlegung.js';import {FEST as WA} from '../warum.js';import {KATALOG,kontrolle,FEST as FA} from '../faustregeln.js';import {texte as kapitelTexte} from '../kapitel.js';
 const json=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url)));
@@ -122,10 +122,15 @@ for(const a of th){kind('kinder',erg([ok(a)]));for(const b of th)if(a!=b)kind('k
 const sprueche=json('kurse/merksprueche.json'),kurs=(p,t)=>{for(const{text:x}of zSaetze(String(t??''))){neu(p,x);const k=hash(norm(x)),q=seen[k];if(q&&q!=p&&q.startsWith('kurs-'))(P[p]??={})[k]=P[q][k]}}; // jeder Kursordner steht für sich
 for(const f of fs.readdirSync(new URL('../kurse/',import.meta.url)).filter(f=>/^[enm]-[a-z0-9-]+\.json$/.test(f)&&!f.endsWith('.wert.json')).sort()){const C=json('kurse/'+f);
  for(const t of [...kursTexte(C,{sprueche}),...(C.bedingungen||[]).map(b=>KURS.fehlt.replace('{t}',b.text))])kurs('kurs-'+C.id,t)}
-// Übung nach dem Film (kurse-lauf.js uebung): feste Ansagen nach kurs-fest, die Zahl der Züge zum Kurs
-for(const[k,t]of Object.entries(KURS))if(/^(bewerten|ohneGegner|ohneWert)$|^ue(?!ben$|bZeile)/.test(k))kurs('kurs-fest',t);
-for(const f of fs.readdirSync(new URL('../kurse/',import.meta.url)).filter(f=>/^[enm]-[a-z0-9-]+\.json$/.test(f)).sort()){const C=json('kurse/'+f);
- for(const u of C.ueben||[]){const mx=u.zuege??(u.ziel=='remis'?12:null);if(mx!=null&&u.ziel!='halten')kurs('kurs-'+C.id,(u.ziel=='remis'?KURS.remisZuege:KURS.hoechstens).replace('{n}',mx))}}
+// Feste Sätze des Abspielers (kurse-lauf.js SAETZE, seit KU mit Stimme) nach kurs-fest; ausgenommen Knöpfe, Zeilen und Vorlagen mit Platzhalter.
+// Die Vorlagen füllt der Kurs: Zahl der Züge (Übung), Stufe und Titel (Vertiefung), Name (Musterfrage), Startfeld (Tipp in der Musterübung).
+const STUMM=new Set('tipp tiefer ja nein geht gehtZeile ja1 nein1 beenden fehlt zugTipp ueben uebZeile neu hoechstens remisZuege'.split(' '));
+for(const[k,t]of Object.entries(KURS))if(!STUMM.has(k))kurs('kurs-fest',t);
+for(const f of fs.readdirSync(new URL('../kurse/',import.meta.url)).filter(f=>/^[enm]-[a-z0-9-]+\.json$/.test(f)).sort()){const C=json('kurse/'+f),p='kurs-'+C.id;
+ for(const u of C.ueben||[]){const mx=u.zuege??(u.ziel=='remis'?12:null);if(mx!=null&&u.ziel!='halten')kurs(p,(u.ziel=='remis'?KURS.remisZuege:KURS.hoechstens).replace('{n}',mx))}
+ for(const T of C.teile)if(T.tiefer)kurs(p,KURS.tiefer.replace('{stufe}',T.stufe??C.stufe??'').replace('{k}',T.k));
+ if(C.art=='muster'){kurs(p,KURS.geht.replace('{name}',String(C.titel||'').replace(/^Probe:\s*/,'')));
+  for(const S of[...C.geht||[],...C.gehtNicht||[]]){const z=S.geht===false||S.fehlt?S.besser:S.m;if(!z)continue;const m=new Chess(S.fen).move(z.replace(/[!?]+$/,''));kurs(p,KURS.zugTipp.replace('{f}',m.from))}}}
 for(const e of Object.values(sprueche))kurs('kurs-'+e.fuer,e.text);
 // Wiederholungskarten (app.js kursKarte): „Tipp: …“, „Richtig.“, „Sf3 ist es nicht.“
 for(const t of ['Tipp','Richtig.','Dein Zug.','ist es nicht.'])neu('kurs-fest',t);
