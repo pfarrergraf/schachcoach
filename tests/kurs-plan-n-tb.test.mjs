@@ -931,6 +931,25 @@ test('KN.6 Springer gegen Randbauer: Schachtempo rettet, Königszüge erlauben d
  }
 });
 
+test('KN.6 Randbauer abschneiden: König hält b7, der Bauer läuft durch',()=>{
+ const e=liste.find(e=>e.id==='n-randbauer-abschneiden'),c=new Chess(e.fen);
+ assert.equal(e.ziel,'gewinn');assert.equal(e.urteil.tb,'win');
+ assert.deepEqual(e.folge.filter((_,i)=>i%2===0),['a6','a7','a8=Q']);
+ for(const san of e.folge){c.move(san);assert.equal(c.get('b6')?.type,'k','der König bleibt auf b6');}
+ assert.equal(e.ende,'umwandlung');
+ for(const san of e.bisMatt)c.move(san);
+ assert.ok(c.isCheckmate());
+ assert.equal(e.fehler.length,1);
+ const [f]=e.fehler,a=new Chess(e.fen);for(const san of f.vor)a.move(san);
+ assert.equal(epd(a.fen()),epd(f.fen));
+ assert.ok(a.moves().includes('a8=Q'),'statt des Fehlers wandelt der Bauer sofort um');
+ a.move(f.m);assert.deepEqual(f.widerlegung,['Kb7']);a.move('Kb7');
+ assert.deepEqual(a.get('b7'),{type:'k',color:'b'});
+ for(const san of a.moves()){const b=new Chess(a.fen());b.move(san);
+  assert.ok(b.isInsufficientMaterial()||b.moves().some(z=>/^Kx?a[78]/.test(z)),`nach ${san} holt Schwarz den Bauern`);}
+ assert.equal(f.tb,'draw');assert.equal(f.ende,'tablebase');
+});
+
 test('KN.1 --liste: Rang nach Lerngewinn, Gleichstand nach Kennung, Pilotrang als Schranke',()=>{
  const e=(id,h)=>({id,lerngewinn:{haeufig:h,verlust:0.5,uebertragbar:1,geschaetzt:true}});
  const l=ordne([e('n-b',0.1),e('n-c',0.2),e('n-a',0.1)]);

@@ -8486,7 +8486,61 @@
         "stand": "2026-12-30T01:36:19.845Z",
         "sha256": "7da6b61476897f1febe56927e72ffc35a94921cda1976419202ff788a3e3cd2c"
       }
-    }
+    },
+    "plan": [
+      "a6",
+      "a7",
+      "a8=Q"
+    ],
+    "folge": [
+      "a6",
+      "Ke7",
+      "a7",
+      "Kd6",
+      "a8=Q"
+    ],
+    "ende": "umwandlung",
+    "bisMatt": [
+      "Ke5",
+      "Qf3",
+      "Kd4",
+      "Kc6",
+      "Ke5",
+      "Qg4",
+      "Kf6",
+      "Kd6",
+      "Kf7",
+      "Qg5",
+      "Kf8",
+      "Ke6",
+      "Ke8",
+      "Qe7#"
+    ],
+    "fehler": [
+      {
+        "fen": "8/P1k5/K7/8/8/8/8/8 w - - 3 4",
+        "vor": [
+          "a6",
+          "Ke7",
+          "a7",
+          "Kd6",
+          "Ka6",
+          "Kc7"
+        ],
+        "m": "Kb5",
+        "tb": "draw",
+        "widerlegung": [
+          "Kb7"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2FPk6%2F8%2F1K6%2F8%2F8%2F8%2F8%20w%20-%20-%200%201",
+          "stand": "2026-12-30T18:14:55.553Z",
+          "sha256": "e9aadcd02a814adba59cd6c8fc75226c65918bc77abb037faf1ded03262a9f85"
+        }
+      }
+    ]
   },
   {
     "id": "n-randbauer-koenig-c8",
