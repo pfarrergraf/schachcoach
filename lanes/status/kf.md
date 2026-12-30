@@ -335,7 +335,15 @@ Zwölf tatsächlich angesehene Standbilder unter `/tmp/schachcoach-kurse/film/kf
 
 ## Nächster Schritt
 
-kf-film8 Punkt 1 ist erledigt (Runde 30.12., siehe unten). Jetzt Punkt 2: geschützter Bindestrich (U+2011) im Hochkant-Titel „WM-Kampf“ (Titel in `tools/kurs-film.mjs`/Filmseite, nicht im Kurs ändern; Test: Hochkant-Titel bricht nicht nach „WM-“). Dann Punkt 3: London-Statistikszene (quer 75,4–85,7 s, 3,6 s Ton bei zwei Sätzen) prüfen, fehlenden Satz unter wiring melden. Erst danach rendern, weil jede Änderung an `tools/kurs-film.mjs`/`.html` die Inhaltskennung aller Filme ändert: n-damenmatt, n-sechste, n-opposition (Ton auf main), dann m-gabel, n-quadrat, n-turm-grundreihenmatt, n-halten (quer; hochkant zu lang, Vorschlag kurzfassung an ke über wiring), danach die schon gerenderten Filme mit Mattangaben neu (Liste unten).
+kf-film8 ist fertig (Punkt 1 und 2 umgesetzt, Punkt 3 geprüft: kein Satz fehlt, siehe unten). Jetzt rendern, weil `tools/kurs-film.html` sich geändert hat (Inhaltskennung aller Filme neu): zuerst Blob jedes Kurses gegen main (`--serie` prüft das selbst), dann quer und hoch mit Ton, höchstens zwei zugleich, GPU nur über `kai gpu run`: n-damenmatt, n-sechste, n-opposition; danach m-gabel, n-quadrat, n-turm-grundreihenmatt, n-halten (nur quer; hochkant zu lang, Kürzungsvorschlag für `kurzfassung` an ke über wiring), danach die schon gerenderten Filme mit Mattangaben und Titel neu (Liste unter „kf-film8 Punkt 1“).
+
+## Runde c3, 30.12.2026: kf-film8 Punkt 2 und 3
+
+Punkt 2: `tools/kurs-film.html` setzt im Filmtitel und im Schlusstitel jeden Bindestrich zwischen zwei Buchstaben als U+2011 (nur Anzeige; `kurse/e-london.json` unverändert, Titel dort weiter „WM-Kampf“). Browser-Test in `tests/kurs-film-bild.test.mjs`: London hochkant, Titel bricht um (128,5 px hoch bei 61,25 px Zeilenhöhe), „WM‑Kampf“ steht auf einer Zeile, Schlusstitel gleich; Glyphe vorhanden (U+2011 15,6 px wie „-“ 15,6 px, Ersatzkasten wäre 29,2 px); `pruefe()` ohne Befund; Gegenprobe mit normalem Bindestrich bricht nach „WM-“ (zwei Zeilen). Commit d67687d8.
+
+Punkt 3: geprüft, **kein fehlender Satz, nichts für wiring.** Die Statistikszene quer 75,4–85,7 s (Zeitleiste `e-london.quer.json` Nr. 16, `stat:true`) trägt nur den einen Satz „Je stärker die Spieler, desto öfter kommt jetzt der Bauer nach c5.“ (Kursschritt `{"stat":true,…}` in „Die Pyramide“); gesprochen 3,584 s, ganz. Die übrigen ~6,7 s sind Lesezeit für die Tafel. Die zwei Sätze „Auf Stufe 1400 kam diese Stellung 737 Mal vor. Nur 8 Prozent spielten den Bauern nach c5, so wie die Meister.“ sind der nächste Schritt (Nr. 17, 85,7–96,2 s, 9,472 s Ton; `ladeStimme` bricht ab, wenn ein Teilsatz keinen Clip hat). Belegt mit `drehplan` über den Kurs (Blob 0356f24a = main) und zwei Standbildern aus dem Film bei 80 s und 90 s.
+
+Gate: `node --test tests/*.test.mjs` 1897 bestanden, 0 fehlgeschlagen; `node tools/check.mjs` Exit 0 (144 Lektionen, drei bestehende Hinweise). Nichts gerendert.
 
 ## Runde 30.12.: kf-film8 Punkt 1, Mattangaben ohne Schachzeichen
 
