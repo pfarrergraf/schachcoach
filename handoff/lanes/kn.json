@@ -1,6 +1,6 @@
 {
   "lane": "kn",
-  "ready": "f8f6b20a8cc7a5b2b50dc9d2de14cacbb48d0cfc",
+  "ready": "6f60a54ce182478c3234de7ac63d61f4af8c6e69",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -33,13 +33,14 @@
     "ka/kb: Rang 42 n-zwei-gegen-einen vollständig: Lehrweg Kf2 Ke5 Ke3 Kd5 f4, g-Bauer als Reservetempo; 35 Halbzüge bis g8=Q und weitere 18 bis Qd1#. Drei Fehlzüge f4/f4+/g4 halten nur remis. 323 Belege samt auch/baum unter /tmp/schachcoach-kurse/tb/serie/n-zwei-gegen-einen.a2164431.json. Zwei Offline-Läufe bytegleich, 0 Netzabfragen. Plan-Datei 206970 Bytes; Größenentscheidung weiter beim Integrator.",
     "Gate Rang 42: beide KN-Testdateien unter node --test grün; direkt 101 Tablebase-Tests + 13 Plan-Tests bestanden, 3 bestehende Skips. node tools/check.mjs grün (144 Lektionen, 3 vorhandene Hinweise). Volle Suite 176/192 Testdateien grün, exakt dieselben 16 fremden roten Testdateien wie im Rang-41-Lauf; keine neuen Fehler, kein KN-Fehler. Keine fremden Tests geändert. Logs /tmp/kn-42-own-tests.log, /tmp/kn-42-own-direct.log, /tmp/kn-42-plan-direct.log, /tmp/kn-42-gate-tests.log, /tmp/kn-42-gate-check.log. Runner fährt volles Gate außerhalb der Sandbox vor dem Merge.",
     "ka/kb: Rang 43 n-dame-dauerschach vollständig (Remis): Folge ab Qe6+, König flieht bis a3, jede weiße Zeit Schach, nach 27 Halbzügen dreimalige Wiederholung. Nur Qe6+ und Qe8+ halten. Fehlzug Kf1 (loss, a1=Q). 35 Belege in ~/.local/share/schachcoach/kurse/tb/serie/n-dame-dauerschach.577794fe.json. Ablage für Rang 27 bis 42 liegt jetzt ebenfalls in der echten Ablage (vorher nur /tmp). Plan-Datei 207968 Bytes; Größenentscheidung beim Integrator. Gate: 2033/2033 Tests, check grün.",
-    "KAI: Für Rang 43 fehlen im Rohcache die Kh7-Nebenwege und die Widerlegungen der verlockenden Damenzüge Qd1/Qf1/Qa5 (Bauern aufhalten statt Schach); 6 FENs an /tmp/kn-fehlt-2.txt angehängt. Rang 43 ist trotzdem fertig; Anreicherung optional."
+    "KAI: Für Rang 43 fehlen im Rohcache die Kh7-Nebenwege und die Widerlegungen der verlockenden Damenzüge Qd1/Qf1/Qa5 (Bauern aufhalten statt Schach); 6 FENs an /tmp/kn-fehlt-2.txt angehängt. Rang 43 ist trotzdem fertig; Anreicherung optional.",
+    "ka/kb: Rang 44 n-damentausch-freibauer vollständig: Weiß steht zu Beginn im Schach (Qd8 gegen Kf6); nur Qxd8+ gewinnt. Folge Qxd8+ Kxd8 Kf7 Kc7 e7 Kb6 e8=Q, dann 14 Halbzüge bis Qa8#. Fehlzüge: e7 (Schach mit dem Bauern abdecken) verliert nach Qxd1; nach dem Tausch hält das voreilige e7+ nur remis (Ke8 Ke5 Kxe7, Materialremis). 202 Belege unter ~/.local/share/schachcoach/kurse/tb/serie/n-damentausch-freibauer.a54a6181.json. Zwei Offline-Läufe bytegleich, 0 Netzabfragen. Plan-Datei 209514 Bytes; Größenentscheidung beim Integrator. Gate: 2036/2036 Tests, check grün."
   ],
   "questions": [],
-  "next": "KN.6 Rang 44 (n-damentausch-freibauer) als nächste einzelne Scheibe offline erzeugen; danach weiter nach Rang. Lauf: node tools/kurs-tb.mjs --serie --offline --cache /home/benjamin_graf/.local/share/schachcoach/kurse/tb/roh (zweimal, bytegleich, nur neuer Abschnitt in endspiele.json). Rang 30/31, 33/34, 37 und 39 bleiben bis zu ergänzten Belegen zurückgestellt (FENs in /tmp/kn-fehlt-2.txt). Fehlende FENs anhängen und sofort nächsten belegten Rang nehmen. Paket 5 und Größenentscheidung zu Rang 25 bleiben zurückgestellt.",
+  "next": "KN.6 Rang 45 (n-springer-bauer-gabel, Remis, 8/7k/8/3N3p/8/8/8/K1 w) als nächste einzelne Scheibe offline erzeugen; danach weiter nach Rang (46 n-turm-bauern-viertere, 47 n-dame-bauer, 48 n-laeufer-diagonale). Lauf: node tools/kurs-tb.mjs --serie --offline --cache /home/benjamin_graf/.local/share/schachcoach/kurse/tb/roh (zweimal, bytegleich, nur neuer Abschnitt in endspiele.json). Vorher Startstellung im Rohcache prüfen (auf Schach achten: Rang 44 begann im Schach). Rang 30/31, 33/34, 37 und 39 bleiben bis zu ergänzten Belegen zurückgestellt (FENs in /tmp/kn-fehlt-2.txt). Fehlende FENs anhängen und sofort nächsten belegten Rang nehmen. Paket 5 und Größenentscheidung zu Rang 25 bleiben zurückgestellt.",
   "round": {
     "turns": 1,
-    "minutes": 20,
+    "minutes": 15,
     "account": "c1 (claude)"
   }
 }
