@@ -12,7 +12,7 @@ export const ZEICHEN=['!!','!','!?','?!','?','??'];
 export const STUFEN=[1400,1600,1800,2000,2200,2500];
 // Schlüssel der Stufen in kurse/stufen.json (Spur sf); haeufig.stufe darf auch so heißen
 const STUFEN_DATEN=['1400','1600','1800','2000','2200','2500+','GM'];
-const ARTEN={eroeffnung:'e',endspiel:'n',muster:'m'},QUELLEN=['buch','partie','statistik','engine','tablebase'],ZIELE=['matt','gewinn','remis','umwandlung'];
+const ARTEN={eroeffnung:'e',endspiel:'n',muster:'m'},QUELLEN=['buch','partie','statistik','engine','tablebase'],ZIELE=['matt','gewinn','remis','umwandlung','halten'];
 export const epd=f=>f.split(' ').slice(0,4).join(' ');
 const ohne=s=>s.replace(/[!?]+$/,''),zeichen=s=>s.match(/[!?]+$/)?.[0]||'';
 const obj=x=>!!x&&typeof x=='object'&&!Array.isArray(x);
@@ -66,7 +66,7 @@ export const anzahl=K=>K.teile.reduce((n,T)=>n+T.z.length,0);
 export function texte(K,{sprueche}={}){const o=[];for(const T of K.teile){for(const x of T.z){if(typeof x=='string')o.push(x);else if(Array.isArray(x))o.push(x[1]);
   else if(istStat(x))o.push(x.text);else o.push(x.q,x.h,x.t,...Object.values(x.ok||{}),...Object.values(x.w||{}).map(w=>[].concat(w)[0]),x.sonst)}
   o.push(T.verteidigung?.t)}
- o.push(merkspruch(K,sprueche),...(K.ueben||[]).map(u=>u.text));
+ o.push(merkspruch(K,sprueche),...(K.ueben||[]).flatMap(u=>[u.text,zielText(u)]));
  if(K.art=='muster')o.push(...(K.zeichen||[]),...(K.bedingungen||[]).map(b=>b.text),...[...(K.geht||[]),...(K.gehtNicht||[])].map(S=>S.warum));
  return[...new Set(o.filter(t=>typeof t=='string'&&t.trim()))]}
 
@@ -120,10 +120,23 @@ export function wertVon(W,fen){const c=new Chess(fen);if(c.isCheckmate())return 
 const gew=c=>100/(1+Math.exp(-.00368208*c));
 // Verlust an Gewinnaussicht (Prozentpunkte) für die Seite, die zieht; null ohne Werte
 export function verlust(W,vor,nach){const a=wertVon(W,vor),b=wertVon(W,nach);if(a==null||b==null)return null;return(vor.split(' ')[1]=='w'?1:-1)*(gew(a)-gew(b))}
-// Stellungen, die einen Wert brauchen: jede Stellung des Films (vor und nach jedem Zug) und nach jedem ok- und w-Zug einer Frage
-export function stellungen(K){const s=new Set;for(const b of bilder(K)){s.add(b.fen);if(b.zug)s.add(b.zug.before);
+// Stellungen, die einen Wert brauchen: jede Stellung des Films (vor und nach jedem Zug), nach jedem ok- und w-Zug einer Frage und der Start einer Übung mit ziel halten
+export function stellungen(K){const s=new Set((K.ueben||[]).filter(u=>u.ziel=='halten'&&typeof u.fen=='string').map(u=>{try{return new Chess(u.fen).fen()}catch{return null}}).filter(Boolean));for(const b of bilder(K)){s.add(b.fen);if(b.zug)s.add(b.zug.before);
   if(b.frage)for(const k of[...Object.keys(b.frage.ok||{}),...Object.keys(b.frage.w||{})]){const m=zug(b.fen,ohne(k));if(m)s.add(m.after)}}
  return[...s].filter(f=>{const c=new Chess(f);return!c.isCheckmate()&&!c.isStalemate()&&!c.isInsufficientMaterial()})}
+
+// Übung mit ziel:'halten' (Übung ab einer Planstellung): bestanden, wenn die Bewertung nach zuege eigenen Zügen aus Sicht der Übungsseite
+// nicht unter schwelle (Bauern) liegt. Sätze in Klartext, ohne Notation und ohne das Wort Remis.
+const zahl=x=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(1).replace('.',',');
+const bauern=x=>{const a=Math.round(Math.abs(x)*10)/10;return a==.5?'einen halben Bauern':a==1?'einen Bauern':a==1.5?'anderthalb Bauern':a.toFixed(1).replace('.',',').replace(/,0$/,'')+' Bauern'};
+const lage=v=>v>=90?'auf Gewinn':v<=-90?'auf Verlust':Math.abs(v)<.3?'ausgeglichen':`etwa ${bauern(v)} ${v>0?'besser':'schlechter'}`;
+export function zielText(u){if(u?.ziel!='halten'||typeof u.schwelle!='number')return null;const s=u.schwelle,n=u.zuege;
+ return`Halte die Stellung ${n} Züge lang. `+(s<0?`Danach darfst du höchstens ${bauern(s)} schlechter stehen.`:s>0?`Danach sollst du noch mindestens ${bauern(s)} besser stehen.`:'Danach soll die Stellung mindestens ausgeglichen sein.')}
+// cp: Bewertung aus Sicht von Weiß (wie wertVon) nach dem n-ten eigenen Zug; vorbei: Partie zu Ende (Matt, Patt, Wiederholung).
+// null, solange die Übung läuft; sonst {bestanden, v (Bauern, Sicht der Übungsseite), satz}.
+export function haltenErgebnis(u,cp,n,vorbei=false){if(u?.ziel!='halten'||(n<u.zuege&&!vorbei)||cp==null)return null;const v=(u.seite=='w'?cp:-cp)/100,ok=v>=u.schwelle;
+ const wo=vorbei&&n<u.zuege?`Nach ${n} ${n==1?'Zug':'Zügen'} ist die Partie zu Ende und du stehst ${lage(v)}.`:`Nach ${n} Zügen stehst du ${lage(v)}.`;
+ return{bestanden:ok,v,satz:ok?`Geschafft. ${wo}`:`Noch nicht. ${wo} `+(u.schwelle<0?`Du durftest höchstens ${bauern(u.schwelle)} schlechter stehen.`:u.schwelle>0?`Du solltest mindestens ${bauern(u.schwelle)} besser stehen.`:'Die Stellung sollte mindestens ausgeglichen sein.')}}
 
 // Toleranzen wie tests/folgen.test.mjs: Zeichen ?! 3–12, ? 8–18, ?? ab 14 Punkte Verlust; ohne Zeichen höchstens 6,5, mit ! oder !! höchstens 4
 const MIN={'?!':3,'?':8,'??':14},MAX={'?!':12,'?':18};
@@ -241,6 +254,8 @@ export function pruefe(K,{wert,buch}={}){const F=[],f=t=>F.push(t);
  for(const[i,u]of(K.ueben||[]).entries()){const wo=`Übung ${i+1}`;let c;try{c=new Chess(u.fen)}catch{f(wo+': fen ungültig');continue}
   if(u.seite!=c.turn())f(wo+': seite muss am Zug sein');if(!ZIELE.includes(u.ziel))f(wo+': ziel '+u.ziel);if(!str(u.text))f(wo+': text fehlt');
   if(u.zuege!=null&&!(Number.isInteger(u.zuege)&&u.zuege>0))f(wo+': zuege');
+  if(u.ziel=='halten'){if(u.zuege==null)f(wo+': ziel halten braucht zuege');if(!(typeof u.schwelle=='number'&&Math.abs(u.schwelle)<=10))f(wo+': ziel halten braucht schwelle in Bauern (−10 bis 10)');
+   else if(wert){const v=wertVon(wert,u.fen);if(v!=null&&(u.seite=='w'?v:-v)<u.schwelle*100)f(`${wo}: startet schon unter der Schwelle (${zahl((u.seite=='w'?v:-v)/100)} < ${zahl(u.schwelle)})`)}}
   for(const[k,L]of Object.entries(u.baum||{})){let p;try{p=new Chess(k+' 0 1')}catch{f(`${wo}: baum-Stellung ungültig ${k}`);continue}
    if(epd(p.fen())!=k&&k.split(' ').length!=4)f(`${wo}: baum-Schlüssel ist keine EPD`);if(p.turn()==u.seite)f(`${wo}: baum ${k}: dort zieht der Gegner`);
    if(!Array.isArray(L)||!L.length||L.some(s=>!zug(p.fen(),s)))f(`${wo}: baum ${k}: Züge nicht regelgerecht`)}}
@@ -266,8 +281,9 @@ function muster(K,f){
    else if(S.fehlt!=null||S.besser!=null)f(`${wo}: fehlt und besser nur bei gehtNicht`)}}}
 
 // Zusätzliche Meldungen des Nachtrags für einen Kurs (Fehler nur bei stand:'geprueft', sonst Hinweise).
-// opt: {sprueche: kurse/merksprueche.json, stufen: kurse/stufen.json, kurse: {<id>: Kurs} aller bekannten Kurse}. Fehlt sprueche oder stufen, fehlt der Eintrag.
-export function hinweise(K,{sprueche,stufen,kurse}={}){const H=[],h=t=>H.push(t);if(!obj(K)||!Array.isArray(K.teile))return H;
+// opt: {sprueche: kurse/merksprueche.json, stufen: kurse/stufen.json, kurse: {<id>: Kurs} aller bekannten Kurse,
+// eroeffnungen: Kennungen der geplanten Eröffnungen (eroeffnungen(plan, linien))}. Fehlt sprueche oder stufen, fehlt der Eintrag.
+export function hinweise(K,{sprueche,stufen,kurse,eroeffnungen}={}){const H=[],h=t=>H.push(t);if(!obj(K)||!Array.isArray(K.teile))return H;
  if(K.stufe==null)h('stufe fehlt');
  if(!istKennung(K.merksatz))h('merksatz ist keine Kennung in kurse/merksprueche.json');
  else{const e=sprueche?.[K.merksatz];if(!str(e?.text))h(`Merkspruch ${K.merksatz} fehlt in kurse/merksprueche.json`);else if(e.fuer!=K.id)h(`Merkspruch ${K.merksatz} gehört zu ${e.fuer}`)}
@@ -280,11 +296,20 @@ export function hinweise(K,{sprueche,stufen,kurse}={}){const H=[],h=t=>H.push(t)
  for(const T of K.teile)if(T.art=='falle'&&T.haeufig==null)h(`Falle „${T.k}“ ohne haeufig`);
  if(K.art=='muster'){const S=[...(K.geht||[]),...(K.gehtNicht||[])];if((K.geht||[]).length<2)h('weniger als zwei geht');if((K.gehtNicht||[]).length<2)h('weniger als zwei gehtNicht');
   if(new Set(S.map(x=>x.aus)).size<3)h('Stellen aus weniger als drei Eröffnungen');if((K.in||[]).length<3)h('in: weniger als drei Kurse');
-  if(kurse)for(const r of K.in||[])if(!kurse[r])h(`in: Kurs ${r} gibt es nicht`)}
+  if(kurse)for(const r of K.in||[])if(!kurse[r]&&!eroeffnungen?.has(r))h(eroeffnungen?`in: ${r} gibt es weder als Kurs noch in kurse/plan/eroeffnungen.json oder linien.json`:`in: Kurs ${r} gibt es nicht`)}
  let P=null;try{P=bilder(K)}catch{}
  if(P)for(const b of P)if(b.stat&&!stufen?.k?.[b.stat])h(`Schritt ${b.nr}: stat ${b.stat} ohne Eintrag in kurse/stufen.json`);
  for(const T of K.teile){let n=0;for(const x of T.z||[]){if(Array.isArray(x)&&String(x[0]).trim())break;if(istFrage(x))n++}if(n>1)h(`Kapitel „${T.k}“: ${n} Fragen vor dem ersten Zug`)}
  return H}
+
+// Kennungen der Eröffnungen, die ein Musterkurs in `in` nennen darf, auch ohne Kurs: Kurse und Kandidaten aus kurse/plan/eroeffnungen.json,
+// Systeme aus linien.json als e-<id>.
+export const eroeffnungen=(plan,linien)=>new Set([...plan?.kurse||[],...plan?.auswahl?.kandidaten||[]].map(k=>k.id).concat((linien?.systeme||[]).map(s=>'e-'+s.id)));
+// Eröffnungen in `in` eines Musterkurses: {id, kurs:true} mit Kurs (Verweis als Link), {id, kurs:false} nur geplant (Verweis als Text).
+export const inKurse=(M,kurse)=>(M.in||[]).map(id=>({id,kurs:!!kurse?.[id]}));
+// Eintrag in kurse/index.json; merkspruch = Text aus kurse/merksprueche.json, fehlt ohne Text
+export function eintrag(K,stand,sprueche){const t=merkspruch(K,sprueche);
+ return{id:K.id,art:K.art,rang:K.rang,titel:K.titel,kurz:K.kurz,seite:K.seite,gruppe:K.gruppe,...K.stufe!=null?{stufe:K.stufe}:{},...t?{merkspruch:t}:{},stand}}
 
 // Kursübergreifende Meldungen (bei „alle“): derselbe Merkspruch für mehrere Kurse, derselbe Spruchtext unter zwei Kennungen,
 // derselbe Satzanfang (erste vier Wörter) in mehr als drei Kursen. Liefert {<id>: [Meldung]}.
