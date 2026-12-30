@@ -234,6 +234,10 @@ body.kind #acts{padding:8px max(14px,env(safe-area-inset-right)) calc(10px + env
 body:not(.kind) #zgl #acts[data-voll] button.hk{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:calc(3px + env(safe-area-inset-bottom));max-width:calc(100% - 180px);box-shadow:none}
 #zgm{position:absolute;z-index:2;left:max(8px,env(safe-area-inset-left));bottom:calc(100% + 4px);display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100% - 16px);padding:6px;border-radius:14px;background:var(--card);box-shadow:0 0 0 .5px var(--sep),0 6px 20px #00000029}
 #zgm button{min-width:48px;min-height:48px;padding:0 12px;background:none;color:var(--tint);font-weight:500;font-size:16px}#zgm [data-zg=k]{background:var(--tint-bg)}
+/* DL.3 „Coach fragen“: Sprechblase neben Ton und Tempo (gesperrt, solange es nichts zu fragen gibt; Platz bleibt), Vorschlag im Verlauf als Knopf */
+#zgl [data-zg=f] i{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 4.5h15A2 2 0 0 1 21.5 6.5v9a2 2 0 0 1-2 2H11l-4.5 3.5v-3.5h-2a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z' fill='none' stroke='%23000' stroke-width='1.9' stroke-linejoin='round'/%3E%3Cpath d='M7.5 9.5h9M7.5 13h6' stroke='%23000' stroke-width='1.9' stroke-linecap='round'/%3E%3C/svg%3E")}
+#zgl [data-zg=f][aria-disabled=true]{opacity:.38;cursor:default}
+#talk p.vs{padding:0;background:none;animation:in .25s ease-out}#talk p.vs button{min-height:48px;padding:0 16px;border-radius:24px;background:var(--tint-bg);color:var(--tint);font-size:15px;font-weight:600;text-align:left}
 @media(min-width:860px){#zgl{padding:8px 0 0;min-height:68px}#zgm{left:0}body:not(.kind) #zgl #acts[data-voll] button.hk{right:0;bottom:0}}
 @media(orientation:landscape) and (max-height:600px){#zgl{padding:6px 0 0;min-height:66px}#zgm{left:0}body:not(.kind) #zgl #acts[data-voll] button.hk{right:0;bottom:0}}
 /* CO.10: Angebote in einer rollbaren Zeile (Hauptknopf rechts fest), zwei Wahlknöpfe nebeneinander; „Zeig es mir“ als Zeichen, Tippfläche 44 px */

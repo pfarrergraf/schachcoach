@@ -103,7 +103,7 @@ const lade=f=>JSON.parse(lies(f)),D=lade('repertoire.json'),baum={weiss:Bm.baum(
 const epd=f=>f.split(' ').slice(0,4).join(' '),rechne=(f,{alle=false}={})=>{const r=WERTE[epd(f)+'|'+(alle?'a':'')];if(!r)throw new Error('Wert fehlt: '+f);return r};
 
 test('MA.3 Coach-Partie: eine Aufnahme je Runde mit Seite und Stellung; die Folge auf dem Brett zählt nicht als Zug',async()=>{
- const md=scheinMd(),ctx=schein(['Bf4','Bf4'],[KNOPF.zurueck,KNOPF.weiter,KNOPF.nochEine,KNOPF.fertig],md);ctx.input0=ctx.input;
+ const md=scheinMd(),ctx=schein(['Bf4','Bf4'],[KNOPF.zurueck,KNOPF.nochEine,KNOPF.fertig],md);ctx.input0=ctx.input;
  // zweite Runde: sofort „Runde beenden“
  ctx.input=s=>md.r.length>1?(setTimeout(()=>ctx.acts0?.find(x=>x[0]==KNOPF.beenden)?.[1](),0),new Promise(()=>{})):ctx.input0(s);
  const acts=ctx.acts;ctx.acts=l=>{ctx.acts0=l;acts(l)};
@@ -180,19 +180,19 @@ test('MA.3 Stimme meldet Beginn und Ende jedes Clips, auch beim Abbruch; sw.js l
   assert.ok(lies(d).match(re)?.length>=1,d)});
 
 // „Selbst spielen“ in der Vertiefung ist eine Nebenpartie: ihre Züge dürfen die Zeitmarken der Partie nicht ersetzen.
-// Schein wie in coachpartie-co5.test.mjs (Knöpfe in der Zeile werden angetippt, sobald sie dran sind).
+// Schein wie in coachpartie-co5.test.mjs (Fragen im Blatt „Coach fragen“, DL.3, werden angetippt, sobald sie dran sind).
 import * as Co from '../coachpartie.js';import * as Vo from '../vorrat.js';
 function scheinZeile(zuege,knoepfe,md){const log=[],Q=[...zuege],K=[...knoepfe];let jetzt=[],brett=null;
  const ctx={log,md,talk:{innerHTML:''},B:{can:null,set(f,o={}){brett=f;log.push({art:'set',fen:f,last:o.last?.san??null})},hint(){}},
   say:(t)=>log.push({art:'say',t}),ask:()=>{},bar:()=>{},pause:async()=>{},alive:()=>true,de,
-  acts:l=>{jetzt=l;const b=l.map(y=>y[0]);if(!b.includes(KNOPF.wenn)||b.includes(KNOPF.weiter)||b.includes(KNOPF.beenden))return;const x=l.find(y=>y[0]==K[0]);if(x){K.shift();x[1]()}},
+  acts:l=>{jetzt=l},fragen:l=>{const x=l.find(y=>y[0]==K[0]);if(x){K.shift();x[1]()}},
   input:()=>{let z=Q.shift();if(z===undefined)throw new Error('kein Zug mehr');if(typeof z=='function')z=z(brett);if(z===null){setTimeout(()=>jetzt.at(-1)[1](),0);return new Promise(()=>{})}return Promise.resolve({m:{san:z}})},
   choose:async l=>{if(l.some(y=>y[0]==KNOPF.wenn)&&!l.some(y=>y[0]==K[0]))return'weiter';const k=K.shift();const x=l.find(y=>y[0]==k);if(!x)throw new Error(`Knopf „${k}“ fehlt: `+l.map(y=>y[0]).join(', '));return x[1]}};
  return ctx}
 
 test('MA.3 Coach-Partie: Züge aus „Selbst spielen“ zählen nicht, der Zug der Partie bleibt an seinem Halbzug',async()=>{
  const L=lade('vorrat/london.json'),q={baum,mensch:lade('human.json'),...Co.vorratQuellen([L]),rechne:()=>{throw new Error('keine Rechnung')}},rep=f=>Vo.folgezug(L,f).m;
- const md=scheinMd(),ctx=scheinZeile(['dxe5','dxe5',rep,rep],[KNOPF.selbst,KNOPF.weiter,KNOPF.fertig],md);
+ const md=scheinMd(),ctx=scheinZeile(['dxe5','dxe5',rep,rep],[KNOPF.selbst,KNOPF.fertig],md);
  await coachLauf(ctx,{system:'london',pfad:['d4','e5']},q,{rng:()=>0,ende:2});
  assert.ok(ctx.log.some(x=>x.art=='say'&&x.t==Co.FEST.selbstEnde),'„Selbst spielen“ lief');
  assert.equal(md.r.length,1);const z=md.r[0].zuege;assert.deepEqual(z[0],{san:'dxe5',vor:fen('d4 e5')});
