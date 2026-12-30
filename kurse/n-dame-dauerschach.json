@@ -1,0 +1,313 @@
+{
+ "v": 1,
+ "id": "n-dame-dauerschach",
+ "art": "endspiel",
+ "rang": 43,
+ "stufe": 1600,
+ "titel": "Dauerschach mit der Dame",
+ "kurz": "Mit Schach um Schach die Umwandlung verhindern und das Remis durch Wiederholung sichern",
+ "seite": "w",
+ "gruppe": "Damenendspiele",
+ "fen": "6k1/6p1/8/8/8/8/pq6/4Q1K1 w - - 0 1",
+ "ziel": "remis",
+ "merksatz": "n-dame-dauerschach",
+ "muster": [
+  "m-dauerschach"
+ ],
+ "quellen": [
+  {
+   "k": "tb",
+   "art": "tablebase",
+   "text": "Lichess-Tablebase: Remisurteil, haltende Schachs und beste Gegenwehr aus der KN.6-Ablage",
+   "url": "https://tablebase.lichess.ovh/standard?fen=6k1%2F6p1%2F8%2F8%2F8%2F8%2Fpq6%2F4Q1K1%20w%20-%20-%200%201"
+  }
+ ],
+ "teile": [
+  {
+   "k": "Der Bauer vor der Umwandlung",
+   "z": [
+    "Schwarz hat zwei Bauern mehr, und sein a-Bauer steht auf a2 nur noch einen Schritt vor der Umwandlung. Du hast mit Weiß nur deine Dame und bist am Zug.",
+    "Schwarz hofft auf einen einzigen ruhigen Zug von dir. Dann wird der Bauer zur Dame, und gegen zwei Damen ist nichts mehr zu retten.",
+    {
+     "q": "Der a-Bauer steht vor der Umwandlung, und dir bleibt nur die Dame. Womit hältst du die Partie?",
+     "m": "Qe6+",
+     "t": "Deine Dame gibt von e6 aus Schach. Solange du Schach bietest, hat Schwarz keine Zeit für den Bauern. Gewinnen kannst du hier nicht, aber mit Schach um Schach hältst du remis.",
+     "h": "Nur ein Schach lässt Schwarz keine Zeit für die Umwandlung.",
+     "ok": {
+      "Qe8+": "Auch das Schach von e8 hält das Remis. Der schwarze König muss nach h7 und steht dort genauso ungeschützt vor deinen nächsten Schachs."
+     },
+     "w": {
+      "Kf1": [
+       "Der Königszug nach f1 sieht vorsichtig aus, gibt aber kein Schach. Der Bauer wird sofort auf a1 zur Dame, und gegen zwei Damen ist die Partie verloren.",
+       "a1=Q"
+      ]
+     },
+     "sonst": "Damit verlierst du. Jeder Zug ohne Schach gibt Schwarz die Zeit, die er für den a-Bauern oder für einen Gewinn deiner Dame braucht.",
+     "hk": "T",
+     "karte": true,
+     "muster": [
+      "m-dauerschach"
+     ]
+    },
+    [
+     "Kf8",
+     "Der schwarze König weicht nach f8 aus. Er will hinüber zu seiner Dame, um sich dort vor den Schachs zu verstecken.",
+     {
+      "h": "T"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Schach um Schach",
+   "z": [
+    [
+     "Qd6+ Ke8 Qc6+ Kd8",
+     "Deine Dame folgt ihm über d6 und c6. Der König geht über e8 nach d8 und kommt der eigenen Dame näher.",
+     {
+      "h": "TTTT"
+     }
+    ],
+    [
+     "Qd5+ Kc7 Qc4+ Kb6",
+     "Auch von d5 und von c4 aus gibst du Schach. Der König läuft über c7 nach b6.",
+     {
+      "h": "TTTT"
+     }
+    ],
+    "Wähle jedes Schach so, dass weder der König noch die schwarze Dame deine Dame schlagen kann. Ein Schach auf einem Feld, das Schwarz erreicht, kostet deine Dame."
+   ]
+  },
+  {
+   "k": "Schach mit Abstand",
+   "z": [
+    {
+     "q": "Der König steht auf b6 und will sich bei seiner Dame verstecken. Von welchem Feld aus bietest du jetzt Schach?",
+     "m": "Qe6+",
+     "t": "Von e6 aus gibst du über die sechste Reihe Schach, weit weg vom König und außer Reichweite der schwarzen Dame. Nur dieses Schach hält jetzt das Remis.",
+     "h": "Such ein Schach mit Abstand, das niemand schlagen kann.",
+     "w": {
+      "Qb4+": [
+       "Das Schach von b4 steht auf der Linie der schwarzen Dame. Sie schlägt deine Dame, und die Partie ist verloren.",
+       "Qxb4"
+      ]
+     },
+     "sonst": "Damit verlierst du. Jedes andere Schach kann der König oder die schwarze Dame schlagen, und ohne Schach wird der Bauer zur Dame.",
+     "hk": "T",
+     "karte": true
+    },
+    [
+     "Ka5",
+     "Der König weicht an den Rand nach a5 aus.",
+     {
+      "h": "T"
+     }
+    ],
+    [
+     "Qd5+ Ka4",
+     "Von d5 aus gibst du wieder Schach, und der König geht nach a4.",
+     {
+      "h": "TT"
+     }
+    ],
+    [
+     "Qa8+ Kb3",
+     "Jetzt kommt das Schach über die a-Linie von a8 aus. Der König tritt nach b3, direkt neben seine Dame.",
+     {
+      "h": "TT"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Kein Versteck neben der Dame",
+   "z": [
+    {
+     "q": "Der schwarze König steht jetzt auf b3 dicht bei seiner Dame. Wie geht dein Dauerschach weiter?",
+     "m": "Qd5+",
+     "t": "Von d5 aus gibst du über die Diagonale Schach. Die schwarze Dame kann sich nicht dazwischenstellen, und der König muss wieder weichen. Nur so bleibt es remis.",
+     "h": "Bring deine Dame mit Schach zurück in die Mitte, nah genug an den König.",
+     "w": {
+      "Qxa2+": [
+       "Den Bauern mit Schach zu schlagen sieht wie die Rettung aus. Doch er war gedeckt: Der König schlägt deine Dame, und gegen die schwarze Dame bist du verloren.",
+       "Kxa2"
+      ]
+     },
+     "sonst": "Damit verlierst du. Nach jedem anderen Zug entkommt der König deinen Schachs oder deine Dame wird geschlagen, und dann wird der Bauer zur Dame.",
+     "hk": "T",
+     "karte": true
+    },
+    [
+     "Ka3",
+     "Der König weicht nach a3 aus.",
+     {
+      "h": "T"
+     }
+    ],
+    [
+     "Qa5+ Kb3",
+     "Von a5 aus gibst du über die a-Linie Schach, und der König geht zurück nach b3.",
+     {
+      "h": "TT"
+     }
+    ],
+    [
+     "Qb5+ Ka3",
+     "Jetzt folgt das Schach von b5 über die b-Linie, und der König muss wieder nach a3.",
+     {
+      "h": "TT"
+     }
+    ],
+    [
+     "Qa5+ Kb3 Qb5+ Ka3",
+     "Dieselben zwei Schachs kommen noch einmal. Der König pendelt zwischen a3 und b3 hin und her.",
+     {
+      "h": "TTTT"
+     }
+    ],
+    [
+     "Qa5+",
+     "Mit dem Schach von a5 steht dieselbe Stellung zum dritten Mal auf dem Brett. Damit ist die Partie remis.",
+     {
+      "h": "T"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Was du mitnimmst",
+   "z": [
+    "Bist du weit im Nachteil und steht der gegnerische König ohne Schutz, kann dich ein Dauerschach retten. Gib Schach um Schach und lass dem Gegner nie Zeit für einen ruhigen Zug.",
+    "Gib jedes Schach mit Abstand und nur von Feldern, die weder der König noch die gegnerische Dame erreicht. Kommt dieselbe Stellung dreimal vor, ist die Partie remis."
+   ]
+  }
+ ],
+ "kurzfassung": [
+  1,
+  3,
+  5
+ ],
+ "ueben": [
+  {
+   "fen": "6k1/6p1/8/8/8/8/pq6/4Q1K1 w - - 0 1",
+   "seite": "w",
+   "ziel": "remis",
+   "text": "Jetzt mit Weiß: Gib Schach um Schach, lass dem schwarzen König kein Versteck und halte das Remis.",
+   "baum": {
+    "4Q1k1/6p1/8/8/8/8/pq6/6K1 b - -": [
+     "Kh7"
+    ],
+    "6k1/6p1/4Q3/8/8/8/pq6/6K1 b - -": [
+     "Kh7",
+     "Kf8",
+     "Kh8"
+    ],
+    "5k2/6p1/8/5Q2/8/8/pq6/6K1 b - -": [
+     "Ke7",
+     "Ke8",
+     "Kg8",
+     "Qf6"
+    ],
+    "5k2/6p1/3Q4/8/8/8/pq6/6K1 b - -": [
+     "Kf7",
+     "Ke8",
+     "Kg8"
+    ],
+    "4k3/6p1/4Q3/8/8/8/pq6/6K1 b - -": [
+     "Kd8",
+     "Kf8"
+    ],
+    "4k3/6p1/6Q1/8/8/8/pq6/6K1 b - -": [
+     "Kd7",
+     "Ke7",
+     "Kd8",
+     "Kf8"
+    ],
+    "4k3/6p1/2Q5/8/8/8/pq6/6K1 b - -": [
+     "Ke7",
+     "Kf7",
+     "Kd8",
+     "Kf8"
+    ],
+    "3k4/6p1/3Q4/8/8/8/pq6/6K1 b - -": [
+     "Kc8",
+     "Ke8"
+    ],
+    "3k4/6p1/8/3Q4/8/8/pq6/6K1 b - -": [
+     "Kc7",
+     "Ke7",
+     "Kc8",
+     "Ke8"
+    ],
+    "8/2k3p1/8/2Q5/8/8/pq6/6K1 b - -": [
+     "Kb7",
+     "Kd7",
+     "Kb8",
+     "Kd8"
+    ],
+    "8/2k2Qp1/8/8/8/8/pq6/6K1 b - -": [
+     "Kb6",
+     "Kc6",
+     "Kd6",
+     "Kb8",
+     "Kc8",
+     "Kd8"
+    ],
+    "8/2k3p1/8/8/2Q5/8/pq6/6K1 b - -": [
+     "Kb6",
+     "Kd6",
+     "Kb7",
+     "Kd7",
+     "Kb8",
+     "Kd8"
+    ],
+    "8/6p1/1k2Q3/8/8/8/pq6/6K1 b - -": [
+     "Ka5",
+     "Kb5",
+     "Kc5",
+     "Ka7",
+     "Kb7",
+     "Kc7"
+    ],
+    "8/6p1/8/k2Q4/8/8/pq6/6K1 b - -": [
+     "Ka4",
+     "Kb4",
+     "Kb6",
+     "Qb5"
+    ],
+    "8/6p1/8/8/k1Q5/8/pq6/6K1 b - -": [
+     "Ka3",
+     "Ka5",
+     "Qb4"
+    ],
+    "Q7/6p1/8/8/k7/8/pq6/6K1 b - -": [
+     "Kb3",
+     "Kb4"
+    ],
+    "8/6p1/8/3Q4/8/1k6/pq6/6K1 b - -": [
+     "Kc2",
+     "Ka3",
+     "Kc3",
+     "Ka4",
+     "Kb4"
+    ],
+    "Q7/6p1/8/8/8/k7/pq6/6K1 b - -": [
+     "Kb3",
+     "Kb4"
+    ],
+    "8/6p1/8/Q7/8/k7/pq6/6K1 b - -": [
+     "Kb3"
+    ],
+    "8/6p1/8/1Q6/8/1k6/pq6/6K1 b - -": [
+     "Kc2",
+     "Ka3",
+     "Kc3"
+    ],
+    "8/6p1/Q7/8/8/k7/pq6/6K1 b - -": [
+     "Kb3",
+     "Kb4"
+    ]
+   }
+  }
+ ]
+}

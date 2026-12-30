@@ -5,7 +5,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';import {ENDSPIELE} from '../endspiele.js';import {TB_ABLAGE,serieDatei} from '../tools/kurs-tb.mjs';
 import {uebungEnde} from '../kurse-lauf.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer','n-turm-spiess','n-gedeckter-freibauer','n-turm-bauer','n-ungleiche-laeufer','n-turm-abtausch-freibauer','n-springergabel-turm','n-turm-aktiver-koenig','n-turm-abschneiden','n-turm-siebte-reihe','n-laeuferspiess-turm','n-vierte-reihe-opposition','n-ferne-opposition','n-dame-spiess','n-kurze-seite','n-dame-schlaegt-turm','n-bauernrennen-schach','n-zwei-gegen-einen'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
+const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer','n-turm-spiess','n-gedeckter-freibauer','n-turm-bauer','n-ungleiche-laeufer','n-turm-abtausch-freibauer','n-springergabel-turm','n-turm-aktiver-koenig','n-turm-abschneiden','n-turm-siebte-reihe','n-laeuferspiess-turm','n-vierte-reihe-opposition','n-ferne-opposition','n-dame-spiess','n-kurze-seite','n-dame-schlaegt-turm','n-bauernrennen-schach','n-zwei-gegen-einen','n-dame-dauerschach'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
 const P=id=>plan.find(e=>e.id==id),ohne=s=>s.replace(/[!?]+$/,'');
 const ablage=(id,dir='serie')=>{try{
@@ -820,4 +820,30 @@ test('n-zwei-gegen-einen: alle Gewinnantworten, Remisfehler, Werte, Herkunft, Wi
  const z3=Z[Ku.epd(Q[3].fen)];assert.equal(z3.find(z=>z.san=='g4').tb,'draw');
  assert.deepEqual(z3.filter(z=>z.san[0]=='K'&&z.tb=='draw').map(z=>z.san).sort(),['Ke3','Ke4','Kf3','Kg3']);
  for(const b of B.filter(b=>b.zug)){assert.equal(b.hk,'T');assert.ok(Z[Ku.epd(b.zug.before)]?.some(z=>z.san==b.zug.san),b.zug.san)}
+});
+
+// Rang 43: Dauerschach gegen den a-Bauern. Nur Schachs halten; an b6 ist jedes andere Schach schlagbar, an b3 hält nur das Schach von d5;
+// der Hauptfilm endet mit der dritten Wiederholung nach dem Schach von a5, vorher nie.
+test('n-dame-dauerschach: Schach um Schach, schlagbare Schachs, einziges Schach neben der Dame und dreifache Wiederholung',()=>{
+ const k=K['n-dame-dauerschach'],B=Ku.bilder(k),Q=B.filter(b=>b.frage).map(b=>b.frage),nach=(fen,...zz)=>{const c=new Chess(fen);for(const x of zz)c.move(x);return c};
+ assert.equal(k.ziel,'remis');assert.equal(k.seite,'w');assert.deepEqual(Q.map(q=>q.m),['Qe6+','Qe6+','Qd5+']);
+ const schach=fen=>new Chess(fen).moves().filter(s=>nach(fen,s).isCheck());
+ // Start: nur zwei Schachs, beide stehen als Antwort; nach Kf1 wird der Bauer zur Dame und greift die Dame auf e1 an
+ assert.deepEqual(schach(Q[0].fen).sort(),['Qe6+','Qe8+']);assert.deepEqual(nach(Q[0].fen,'Qe8+').moves(),['Kh7']);
+ const kf1=nach(Q[0].fen,'Kf1',Q[0].w.Kf1[1]);assert.equal(kf1.get('a1')?.type,'q');assert.ok(kf1.isAttacked('e1','b'));
+ // König auf b6: jedes andere Schach schlägt der König oder die Dame, das Schach von e6 niemand
+ for(const s of schach(Q[1].fen)){const c=nach(Q[1].fen,s),to=c.history({verbose:true})[0].to,cap=c.moves({verbose:true}).some(m=>m.to==to);assert.equal(cap,s!='Qe6+',s)}
+ assert.equal(nach(Q[1].fen,'Qb4+',Q[1].w['Qb4+'][1]).get('b4')?.color,'b');
+ // König auf b3 neben seiner Dame: d5 über c4 frei, die Dame kann nicht dazwischen; der Bauer auf a2 ist gedeckt
+ const d5=nach(Q[2].fen,'Qd5+');assert.ok(d5.isCheck());assert.ok(!d5.moves({verbose:true}).some(m=>m.piece=='q'));
+ const a2=nach(Q[2].fen,'Qxa2+',Q[2].w['Qxa2+'][1]);assert.equal(a2.get('a2')?.type,'k');assert.ok(!a2.board().flat().some(x=>x&&x.type=='q'&&x.color=='w'));
+ // Hauptfilm: jeder weiße Zug ist Schach, die Wiederholung erst beim letzten Zug
+ const c=new Chess(k.fen),Z=B.filter(b=>b.haupt&&b.zug);Z.forEach((b,i)=>{const m=c.move(b.zug.san);if(m.color=='w')assert.ok(c.isCheck(),m.san);
+  assert.equal(c.isThreefoldRepetition(),i==Z.length-1,'Wiederholung erst am Ende');assert.ok(!c.get('a1')&&c.get('a2')?.type=='p','Bauer bleibt auf a2')});
+ assert.equal(k.teile.at(-1).k,'Was du mitnimmst');assert.equal(k.ueben[0].ziel,'remis');
+ if(!TB['n-dame-dauerschach'])return;
+ // Gegen die Ablage: jeder haltende Zug steht als Antwort oder ok, jeder Fehlzug verliert
+ const {Z:L}=TB['n-dame-dauerschach'];
+ for(const q of Q){const zl=L[Ku.epd(q.fen)];assert.deepEqual([q.m,...Object.keys(q.ok||{})].sort(),zl.filter(z=>z.tb=='draw').map(z=>z.san).sort(),q.q);
+  for(const w of Object.keys(q.w))assert.equal(zl.find(z=>z.san==w)?.tb,'win',w)}
 });
