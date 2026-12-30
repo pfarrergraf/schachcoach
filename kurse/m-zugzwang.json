@@ -1,0 +1,433 @@
+{
+ "v": 1,
+ "id": "m-zugzwang",
+ "art": "muster",
+ "rang": 31,
+ "stufe": 2000,
+ "titel": "Zugzwang",
+ "kurz": "Wenn jeder Zug schadet: wie du dem Gegner den Zug zuschiebst und wann ein Wartezug ihn rettet",
+ "seite": "w",
+ "gruppe": "Verteidigung",
+ "merksatz": "m-zugzwang",
+ "quellen": [
+  {
+   "k": "sf",
+   "art": "engine",
+   "text": "Stockfish (Entwicklungsstand Dezember 2026): Rechnungen der Musterliste (Tiefe 26) und Werte in m-zugzwang.wert.json"
+  },
+  {
+   "k": "tb",
+   "art": "tablebase",
+   "text": "Lichess-Tablebase: Urteile aller Züge in den gezeigten Stellungen, auch mit gedachtem Aussetzen",
+   "url": "https://tablebase.lichess.ovh/standard?fen=8%2F5k2%2F8%2F5K2%2F6P1%2F8%2F8%2F8%20w%20-%20-%200%201"
+  }
+ ],
+ "zeichen": [
+  "Dürfte der Gegner aussetzen, hielte er seine Stellung.",
+  "Jeder seiner Züge gibt ein Feld oder eine Deckung her.",
+  "Er hat keinen Bauernzug mehr, mit dem er Zeit gewinnt."
+ ],
+ "bedingungen": [
+  {
+   "k": "vollstaendig",
+   "text": "Jeder Zug des Gegners verdirbt etwas: Bleibt ihm ein Zug, der seine Stellung hält, ist es kein Zugzwang.",
+   "f": "f7"
+  },
+  {
+   "k": "tempo",
+   "text": "Der Gegner hat keinen Wartezug mehr: Kein Bauer kann ziehen, ohne etwas herzugeben.",
+   "f": "a5 a6"
+  }
+ ],
+ "in": [
+  "e-caro-kann",
+  "e-slawisch",
+  "e-spanisch"
+ ],
+ "geht": [
+  {
+   "fen": "8/5k2/8/4K3/6P1/8/8/8 w - - 4 51",
+   "s": "d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6 Nf3 e6 Bf4 Bb4 Rc1 O-O e3 Bxc3+ bxc3 Bd7 Ne5 a6 Be2 Bb5 c4 dxc4 Nxc4 Nbd7 O-O Rc8 Qd2 Ne4 Qb2 Bxc4 Rxc4 Rxc4 Bxc4 Qb6 Bb3 Rc8 Rc1 Rxc1+ Qxc1 g5 Bg3 Qb4 h3 h5 Bc7 g4 d5 Qc5 Qc4 b5 Qxc5 Ndxc5 hxg4 Nxb3 axb3 hxg4 f3 Nf6 dxe6 Nd5 Ba5 fxe6 e4 Nf6 Kf2 gxf3 g3 Nxe4+ Kxf3 Nd6 Kf4 Nb7 Bc3 a5 Bd2 a4 bxa4 bxa4 Bb4 e5+ Ke4 a3 g4 a2 Bc3 a1=B Bxa1 Kh7 Kxe5 Nd6 Kxd6 Kg6 Bf6 Kxf6 Kd5 Ke7 Ke5 Kf7",
+   "aus": "e-slawisch",
+   "m": "Kf5",
+   "folge": [
+    "Kg7"
+   ],
+   "warum": "Die Könige stehen sich gegenüber, und Schwarz muss ziehen. Jeder Königszug lässt deinen König weiter nach vorn."
+  },
+  {
+   "fen": "2K5/8/3k4/p7/P7/1P6/8/8 w - - 0 67",
+   "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 f3 Nd7 Bd3 Bg6 Qe2 e6 Nh3 Ngf6 Be3 Qa5+ c3 Nxe4 fxe4 e5 O-O Bd6 Ng5 O-O Nf3 Rfe8 Bf2 exd4 cxd4 Bxe4 Bxe4 Nf6 Nd2 Nxe4 Nxe4 Qd5 Rae1 f5 Nc3 Rxe2 Nxd5 Rxe1 Bxe1 cxd5 Rxf5 Rd8 h3 g6 Bh4 gxf5 Bxd8 Bf8 Bf6 Bd6 Kf1 Bf4 Bh4 Bc1 b3 Kg7 Kf2 Bb2 Ke3 Kg6 Bd8 Bc1+ Ke2 Bb2 Ke3 Kf7 Kf4 Ke6 Ke3 Ba3 Kf4 Bb2 Ke3 Kd7 Be7 Kxe7 Kd3 Bxd4 Kxd4 Kd7 a4 Kc8 Kxd5 Kd8 Kd6 Ke8 Ke6 Kf8 Kxf5 Kg8 Ke6 Kg7 Kd7 Kh6 Kc8 Kh5 Kd8 Kh4 Ke8 Kg3 Kf8 Kxg2 Kg8 Kf3 Kh8 Kg3 Kxh7 Kxh3 Kg8 Kg4 Kf7 Kf5 Ke8 Ke6 Kd8 Kf7 Kc7 Ke8 Kxb7 Kf8 Ka8 Ke7 Kb8 Kd6 Kc8 a5",
+   "aus": "e-caro-kann",
+   "m": "Kd8",
+   "folge": [
+    "Kc6"
+   ],
+   "warum": "Die Bauern auf a4 und a5 stehen fest, Schwarz hat keinen Wartezug. Sein König muss weichen und gibt den Weg frei."
+  },
+  {
+   "fen": "8/8/2k5/8/3K4/3P4/8/8 w - - 7 52",
+   "s": "e4 e5 Nf3 Nc6 Bb5 d6 Bxc6+ bxc6 d4 exd4 Nxd4 c5 Ne2 g6 Nbc3 Bg7 Be3 Bb7 Qd2 Qd7 O-O-O O-O-O Rhe1 h6 f3 Ne7 Nf4 a6 h4 f5 e5 Bxe5 Bxc5 g5 Rxe5 dxe5 Qe2 Qe8 Rxd8+ Qxd8 Bxe7 Qxe7 Ng6 Qh7 Nxh8 Qxh8 hxg5 hxg5 Qd3 e4 fxe4 Qh1+ Nd1 Bxe4 Qxa6+ Kd7 Qb5+ Kd8 g3 Bf3 Qd3+ Kc8 g4 Kb8 Qd2 Qf1 Qd3 Qxd3 cxd3 Bxd1 Kxd1 fxg4 Ke2 Kb7 Kf2 Kc6 b3 Kd7 Kg2 Ke6 Kf2 g3+ Kxg3 Kd5 Kg4 Kc5 Kxg5 Kb4 Kf6 Ka3 Ke6 Kxa2 Kd7 Kxb3 Kxc7 Ka4 Kd6 Ka5 Ke5 Kb6 Kd4 Kc6",
+   "aus": "e-spanisch",
+   "m": "Kc4",
+   "folge": [
+    "Kd6"
+   ],
+   "warum": "Dein König stellt sich dem schwarzen gegenüber. Schwarz muss ziehen und gibt eines der Felder vor deinem Bauern her."
+  }
+ ],
+ "gehtNicht": [
+  {
+   "fen": "4k3/8/8/4K3/6P1/8/8/8 w - - 4 51",
+   "s": "d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6 Nf3 e6 Bf4 Bb4 Rc1 O-O e3 Bxc3+ bxc3 Bd7 Ne5 a6 Be2 Bb5 c4 dxc4 Nxc4 Nbd7 O-O Rc8 Qd2 Ne4 Qb2 Bxc4 Rxc4 Rxc4 Bxc4 Qb6 Bb3 Rc8 Rc1 Rxc1+ Qxc1 g5 Bg3 Qb4 h3 h5 Bc7 g4 d5 Qc5 Qc4 b5 Qxc5 Ndxc5 hxg4 Nxb3 axb3 hxg4 f3 Nf6 dxe6 Nd5 Ba5 fxe6 e4 Nf6 Kf2 gxf3 g3 Nxe4+ Kxf3 Nd6 Kf4 Nb7 Bc3 a5 Bd2 a4 bxa4 bxa4 Bb4 e5+ Ke4 a3 g4 a2 Bc3 a1=B Bxa1 Kh7 Kxe5 Nd6 Kxd6 Kg6 Bf6 Kxf6 Kd5 Ke7 Ke5 Ke8",
+   "aus": "e-slawisch",
+   "m": "Kf5",
+   "folge": [
+    "Kf7"
+   ],
+   "warum": "Der schwarze König steht auf e8 und hat noch einen guten Zug: Er geht nach f7 und steht dir gegenüber. Dann musst du ziehen, und es ist remis.",
+   "fehlt": "vollstaendig",
+   "besser": "Kf6"
+  },
+  {
+   "fen": "2K5/8/p2k4/8/P7/1P6/8/8 w - - 0 67",
+   "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 f3 Nd7 Bd3 Bg6 Qe2 e6 Nh3 Ngf6 Be3 Qa5+ c3 Nxe4 fxe4 e5 O-O Bd6 Ng5 O-O Nf3 Rfe8 Bf2 exd4 cxd4 Bxe4 Bxe4 Nf6 Nd2 Nxe4 Nxe4 Qd5 Rae1 f5 Nc3 Rxe2 Nxd5 Rxe1 Bxe1 cxd5 Rxf5 Rd8 h3 g6 Bh4 gxf5 Bxd8 Bf8 Bf6 Bd6 Kf1 Bf4 Bh4 Bc1 b3 Kg7 Kf2 Bb2 Ke3 Kg6 Bd8 Bc1+ Ke2 Bb2 Ke3 Kf7 Kf4 Ke6 Ke3 Ba3 Kf4 Bb2 Ke3 Kd7 Be7 Kxe7 Kd3 Bxd4 Kxd4 Kd7 a4 Kc8 Kxd5 Kd8 Kd6 Ke8 Ke6 Kf8 Kxf5 Kg8 Ke6 Kg7 Kd7 Kh6 Kc8 Kh5 Kd8 Kh4 Ke8 Kg3 Kf8 Kxg2 Kg8 Kf3 Kh8 Kg3 Kxh7 Kxh3 Kg8 Kg4 Kf7 Kf5 Ke8 Ke6 Kd8 Kf7 Kc7 Ke8 Kxb7 Kf8 Ka8 Ke7 Kb8 Kd6 Kc8 a6",
+   "aus": "e-caro-kann",
+   "m": "Kd8",
+   "folge": [
+    "a5"
+   ],
+   "warum": "Der schwarze Bauer steht auf a6 und darf noch nach a5 ziehen. Mit diesem Wartezug gibt Schwarz dir den Zug zurück, und es ist remis.",
+   "fehlt": "tempo",
+   "besser": "b4"
+  }
+ ],
+ "teile": [
+  {
+   "k": "Aussetzen verboten",
+   "fen": "8/5k2/8/4K3/6P1/8/8/8 w - - 4 51",
+   "z": [
+    "Im Schach darf niemand aussetzen. Genau das macht manche Stellung verloren, die sonst sicher wäre.",
+    "Slawisch, einundfünfzigster Zug. Auf dem Brett stehen nur noch die Könige und dein Bauer auf g4.",
+    {
+     "q": "Dein König steht auf e5, der schwarze auf f7. Nur ein Zug gewinnt. Welcher?",
+     "m": "Kf5",
+     "t": "Dein König geht nach f5 und steht dem schwarzen König gegenüber. Jetzt muss Schwarz ziehen.",
+     "h": "Zwischen den beiden Königen soll genau ein Feld frei bleiben.",
+     "w": {
+      "g5": [
+       "Der Bauer zieht zu früh. Der schwarze König geht nach g6 und steht vor ihm, das hält remis.",
+       "Kg6"
+      ]
+     },
+     "sonst": "Damit hat Schwarz Zeit, seinen König vor deinen Bauern zu stellen. Auf f5 stehst du ihm gegenüber, und er muss weichen.",
+     "hk": "T",
+     "karte": true,
+     "a": "e5f5",
+     "f": "f7"
+    },
+    [
+     "",
+     "Dürfte Schwarz jetzt aussetzen, wäre es remis. Er muss aber ziehen, und jeder Königszug gibt ein Feld her.",
+     {
+      "f": "e6 g6"
+     }
+    ],
+    [
+     "Kg7",
+     "Schwarz geht nach g7.",
+     {
+      "h": "T"
+     }
+    ],
+    [
+     "Kg5",
+     "Dein König folgt nach g5 und steht ihm wieder gegenüber. Schwarz muss erneut ziehen.",
+     {
+      "h": "T",
+      "a": "f5g5"
+     }
+    ],
+    [
+     "Kf7 Kh6",
+     "Schwarz weicht nach f7, und dein König erreicht h6. Von dort führt er den Bauern zur Dame.",
+     {
+      "h": "TT",
+      "f": "h6"
+     }
+    ],
+    "Zweimal musste Schwarz ziehen, zweimal hat er ein Feld hergegeben. Das ist Zugzwang."
+   ]
+  },
+  {
+   "k": "Ein Stein Unterschied",
+   "fen": "4k3/8/8/4K3/6P1/8/8/8 w - - 4 51",
+   "z": [
+    "Fast dieselbe Stellung, nur steht der schwarze König auf e8 statt auf f7. Geht der König nach f5 auch hier?",
+    [
+     "Kf5??",
+     "Dein König geht wie eben nach f5.",
+     {
+      "h": "T",
+      "a": "e5f5"
+     }
+    ],
+    [
+     "Kf7",
+     "Doch Schwarz geht nach f7 und steht dir gegenüber. Jetzt musst du ziehen.",
+     {
+      "h": "T",
+      "a": "e8f7r",
+      "f": "f7"
+     }
+    ],
+    "Vor dem Königszug stand Weiß laut Stockfish auf Gewinn, jetzt ist es remis. Schwarz hatte noch einen guten Zug, also war es kein Zugzwang. Besser geht dein König nach f6."
+   ]
+  },
+  {
+   "k": "Den Weg versperren",
+   "fen": "4k3/8/8/4K3/6P1/8/8/8 w - - 4 51",
+   "z": [
+    {
+     "q": "Der schwarze König steht auf e8. Welcher Königszug lässt ihn nicht nach f7?",
+     "m": "Kf6",
+     "t": "Mit dem König nach f6 sperrst du ab: Jetzt erreicht der schwarze König weder e7 noch f7 noch g7.",
+     "h": "Stell deinen König neben das Feld f7.",
+     "ok": {
+      "Ke6": "Ebenso stark: Von e6 aus hältst du den schwarzen König auch von f7 fern."
+     },
+     "w": {
+      "Kf5": [
+       "Der schwarze König geht nach f7 und steht dir gegenüber. Jetzt musst du ziehen.",
+       "Kf7"
+      ]
+     },
+     "sonst": "Damit lässt du den schwarzen König nach f7, vor deinen Bauern. Von f6 aus versperrst du ihm e7, f7 und g7.",
+     "hk": "T",
+     "karte": true,
+     "a": "e5f6",
+     "f": "e7 f7 g7"
+    },
+    "Diesmal kommt Schwarz nicht vor deinen Bauern, und Weiß gewinnt."
+   ]
+  },
+  {
+   "k": "Kein Bauernzug mehr",
+   "fen": "2K5/8/3k4/p7/P7/1P6/8/8 w - - 0 67",
+   "z": [
+    "Caro-Kann, siebenundsechzigster Zug. Die Bauern auf a4 und a5 blockieren sich gegenseitig.",
+    {
+     "q": "Die Bauern auf a4 und a5 stehen fest. Wohin gehst du mit dem König, damit Schwarz ziehen muss?",
+     "m": "Kd8",
+     "t": "Dein König geht nach d8, gegenüber vom schwarzen König. Schwarz hat keinen Bauernzug und muss mit dem König weichen.",
+     "h": "Die Könige sollen sich auf einer Linie gegenüberstehen.",
+     "ok": {
+      "Kb7": "Auch so gewinnt Weiß: Dein König läuft gleich zum Bauern a5.",
+      "Kb8": "Ebenfalls ein Gewinnzug, dein König nimmt Kurs auf den Bauern a5."
+     },
+     "w": {
+      "b4": [
+       "Der Bauer geht verloren: Schwarz schlägt auf b4 und hat danach selbst einen Freibauern.",
+       "axb4"
+      ]
+     },
+     "sonst": "Damit lässt du Schwarz Zeit. Auf d8 stehst du seinem König gegenüber.",
+     "hk": "T",
+     "karte": true,
+     "a": "c8d8",
+     "f": "a4 a5"
+    },
+    [
+     "",
+     "Dürfte Schwarz jetzt aussetzen, wäre es remis. So aber muss sein König weichen.",
+     {
+      "f": "d6"
+     }
+    ],
+    [
+     "Kc6",
+     "Schwarz weicht nach c6.",
+     {
+      "h": "T"
+     }
+    ],
+    {
+     "q": "Der schwarze König ist nach c6 gewichen. Wie bringst du ihn wieder in Zugzwang?",
+     "m": "Kc8",
+     "t": "Zurück nach c8, und die Könige stehen sich wieder gegenüber. Schwarz muss erneut ziehen.",
+     "h": "Such wieder das Feld gegenüber.",
+     "ok": {
+      "Ke8": "Auch dieser Zug gewinnt, doch auf c8 stehst du dem schwarzen König direkt gegenüber."
+     },
+     "w": {
+      "Ke7": [
+       "Schwarz geht nach c7, und dein König findet keinen Weg mehr zum Bauern a5.",
+       "Kc7"
+      ],
+      "b4": [
+       "Auch jetzt geht der Bauer verloren: Schwarz schlägt auf b4.",
+       "axb4"
+      ]
+     },
+     "sonst": "Damit entkommt Schwarz dem Zugzwang. Auf c8 stehst du ihm wieder gegenüber.",
+     "hk": "T",
+     "karte": true,
+     "a": "d8c8"
+    },
+    [
+     "Kd6 Kb7",
+     "Schwarz weicht nach d6, und dein König geht nach b7, zum Bauern a5.",
+     {
+      "h": "TT",
+      "a": "c8b7"
+     }
+    ],
+    "Weiß gewinnt. Den Ausschlag gab, dass Schwarz keinen Bauernzug mehr hatte."
+   ]
+  },
+  {
+   "k": "Ein Bauer Unterschied",
+   "fen": "2K5/8/p2k4/8/P7/1P6/8/8 w - - 0 67",
+   "z": [
+    "Fast dieselbe Stellung, nur steht der schwarze Bauer auf a6 statt auf a5. Bringt der König nach d8 Schwarz auch hier in Zugzwang?",
+    [
+     "Kd8??",
+     "Dein König geht wie eben nach d8.",
+     {
+      "h": "T",
+      "a": "c8d8"
+     }
+    ],
+    [
+     "a5",
+     "Doch Schwarz hat noch einen Wartezug: Der Bauer zieht nach a5. Jetzt musst du ziehen.",
+     {
+      "h": "T",
+      "a": "a6a5r",
+      "f": "a5"
+     }
+    ],
+    "Laut Stockfish stand Weiß vorher auf Gewinn, jetzt ist es remis. Besser zieht dein Bauer nach b4: Dann kostet der Zug nach a5 Schwarz einen Bauern."
+   ]
+  },
+  {
+   "k": "Zurück ist auch ein Zug",
+   "fen": "8/8/2k5/8/3K4/3P4/8/8 w - - 7 52",
+   "z": [
+    "Spanisch, zweiundfünfzigster Zug. Dein Bauer steht auf d3, dein König vor ihm auf d4.",
+    {
+     "q": "Der schwarze König steht auf c6. Wohin gehst du, damit er weichen muss?",
+     "m": "Kc4",
+     "t": "Auf c4 steht dein König dem schwarzen gegenüber. Schwarz muss ziehen und gibt ein Feld her.",
+     "h": "Auf der c-Linie ist Platz für deinen König.",
+     "ok": {
+      "Ke4": "Das geht genauso: Auf e4 stehst du ihm schräg gegenüber, und Schwarz muss weichen.",
+      "Ke5": "Richtig, auch so: Von e5 aus kommt dein Bauer sicher durch."
+     },
+     "w": {
+      "Kc3": [
+       "Damit trittst du zurück. Schwarz geht nach d5 und stellt sich vor deinen Bauern.",
+       "Kd5"
+      ]
+     },
+     "sonst": "Damit trittst du zurück, und Schwarz kommt vor deinen Bauern. Auf c4 stehst du ihm gegenüber.",
+     "hk": "T",
+     "karte": true,
+     "a": "d4c4",
+     "f": "c6"
+    },
+    [
+     "Kd6",
+     "Schwarz stellt sich auf d6 und deckt die Felder c5, d5 und e5.",
+     {
+      "h": "T",
+      "f": "c5 d5 e5"
+     }
+    ],
+    {
+     "q": "Der schwarze König deckt c5, d5 und e5. Mit welchem Königszug muss er wieder weichen?",
+     "m": "Kd4",
+     "t": "Dein König geht zurück nach d4. Die Könige stehen sich auf der d-Linie gegenüber, und Schwarz ist am Zug.",
+     "h": "Auch ein Schritt zurück kann der richtige sein.",
+     "w": {
+      "Kb5": [
+       "Der schwarze König geht nach d5 und steht vor deinem Bauern.",
+       "Kd5"
+      ]
+     },
+     "sonst": "Damit lässt du Schwarz vor deinen Bauern. Der Schritt zurück nach d4 stellt ihn wieder vor die Wahl.",
+     "hk": "T",
+     "karte": true,
+     "a": "c4d4"
+    },
+    [
+     "Ke6 Kc5",
+     "Schwarz weicht nach e6, und dein König geht nach c5.",
+     {
+      "h": "TT",
+      "a": "d4c5"
+     }
+    ],
+    "Der Schritt zurück war kein Zeitverlust: Er hat Schwarz den Zug zugeschoben."
+   ]
+  },
+  {
+   "k": "Was Schwarz vorher tut",
+   "art": "abweichung",
+   "fen": "8/8/5k2/3K4/6P1/8/8/8 b - - 1 49",
+   "z": [
+    [
+     "Kf7",
+     "Schwarz nimmt dir das Muster vorher weg: Sein König geht nach f7, nicht nach e7.",
+     {
+      "h": "T",
+      "a": "f6f7"
+     }
+    ],
+    [
+     "Ke5 Ke7",
+     "Kommt dein König nach e5, stellt sich der schwarze auf e7 gegenüber. In der Partie stand dasselbe Bild mit Schwarz am Zug auf dem Brett, jetzt musst du ziehen. Das hält remis.",
+     {
+      "h": "TT",
+      "a": "f7e7"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Die Prüfliste",
+   "fen": "2K5/8/3k4/p7/P7/1P6/8/8 w - - 0 67",
+   "z": [
+    "Bevor du auf Zugzwang spielst, prüfst du drei Dinge.",
+    [
+     "",
+     "Zuerst: Würde Schwarz jetzt gern aussetzen? Nur dann hilft dir, dass er ziehen muss.",
+     {
+      "f": "d6"
+     }
+    ],
+    [
+     "",
+     "Dann jeder seiner Züge: Steht dein König auf d8, gibt jeder Königszug ein Feld her.",
+     {
+      "a": "c8d8"
+     }
+    ],
+    [
+     "",
+     "Zuletzt die Wartezüge: Der Bauer a5 kann nicht ziehen, Schwarz hat keinen übrig.",
+     {
+      "f": "a5"
+     }
+    ],
+    "Stimmt einer der drei nicht, hilft dir die Zugpflicht nicht. Als Verteidiger hebst du dir deshalb einen Wartezug auf."
+   ]
+  }
+ ],
+ "ueben": [],
+ "kurzfassung": [
+  1,
+  2,
+  8
+ ]
+}
