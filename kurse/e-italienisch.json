@@ -13,7 +13,7 @@
  "quellen": [
   {"k":"buch","art":"buch","text":"Eröffnungslinien der App (linien.json, Linien ital-h, ital-v1, ital-v2 und ital-v3), zusammengestellt in kurse/plan/eroeffnungen.json"},
   {"k":"caruana-carlsen","art":"partie","text":"Fabiano Caruana gegen Magnus Carlsen, Champions Chess Tour Finals 2023 in Toronto, Schnellschach; gleiche Züge bis 4...Lc5, danach 5.Lg5","weiss":"Fabiano Caruana","schwarz":"Magnus Carlsen","ort":"Toronto","jahr":2023,"ergebnis":"1-0","url":"https://explorer.lichess.ovh/masters/pgn/O9l9DaGM","zuege":"e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 Bg5 h6 Bh4 Be7 Bg3 d6 a4 O-O a5 Be6 Bxe6 fxe6 c3 b5 Qb3 Qd7 O-O a6 Nbd2 Nh5 Rfd1 g5 h3 Nf4 Bxf4 Rxf4 d4 Raf8 d5 Nd8 Nf1 h5 Ne3 g4 hxg4 hxg4 Nh2 Rxf2 Nexg4 R2f4 c4 bxc4 Qg3 Kh7 Qh3+ Kg8 Ra3 Bg5 Rg3 Qg7 Nf3 Rxf3 gxf3 Kf7 Nf2 Ke7 Rc1 Rh8 Qg4 Nf7 Rxc4 Kd8 dxe6"},
-  {"k":"stufen","art":"statistik","text":"Lichess-Partien nach Stufen (kurse/stufen.json). Datenlücken: Die Stellungen der beiden Fallen stehen nicht in kurse/stufen.json; ihre Häufigkeit stammt aus human.json (Lichess 1200 bis 1499): Springer nach g4 in 7 Prozent von 2710 Partien, Dame nach f3 in 22 Prozent von 4092 Partien. Die Häufigkeit der Abzweigungen ab Zug 6 stammt ebenfalls aus human.json; für die Antworten nach dem Fehler und für die Züge 8 bis 15 des Hauptwegs fehlt die Zahl (unter 100 Partien). Darum fehlt sie auch bei den Abzweigungen „Der Springer nach f4“ (die Stellung nach 8.Te1 steht nicht in human.json) und „Der Springer verlässt f3“ (die Stellung nach 7...Sxd5 hat 172 Partien, 8.Sxe5 liegt unter der Schwelle der Liste von 2 Prozent)."},
+  {"k":"stufen","art":"statistik","text":"Lichess-Partien nach Stufen (kurse/stufen.json). Datenlücken: Die Stellungen der beiden Fallen stehen nicht in kurse/stufen.json; ihre Häufigkeit stammt aus human.json (Lichess 1200 bis 1499): Springer nach g4 in 7 Prozent von 2710 Partien, Dame nach f3 in 22 Prozent von 4092 Partien. Die Häufigkeit der Abzweigungen ab Zug 6 stammt ebenfalls aus human.json; für die Antworten nach dem Fehler und für die Züge 8 bis 15 des Hauptwegs fehlt die Zahl (unter 100 Partien). Darum fehlt sie auch bei den Abzweigungen „Der Springer nach f4“ (die Stellung nach 8.Te1 steht nicht in human.json) „Der Springer verlässt f3“ (die Stellung nach 7...Sxd5 hat 172 Partien, 8.Sxe5 liegt unter der Schwelle der Liste von 2 Prozent), „Der Läufer schlägt auf f2“ (Stellung nach 8.Te1) und „Mit dem Bauern zurück“ (Stellung nach 9...Lxf3)."},
   {"k":"sf","art":"engine","text":"Stockfish (Entwicklungsstand Dezember 2026), Werte in e-italienisch.wert.json"}
  ],
  "teile": [
@@ -226,7 +226,7 @@
   ]},
   {"k":"Der Springer nach f4", "art":"falle", "fuer":"w", "gesund":true, "tiefer":true, "stufe":1600, "s":"e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 O-O O-O d5 exd5 Nxd5 Re1", "verteidigung":{"s":"Bg4","t":"Richtig ist der Läufer nach g4 wie im Hauptweg. Er fesselt deinen Springer an die Dame, und der Bauer e5 bleibt stehen."}, "z": [
    ["","Das ist der Hauptweg nach deinem Turmzug. Turm und Springer zielen beide auf den Bauern e5, gedeckt ist er nur vom Springer auf c6.",{"f":"e5","a":"e1e5 f3e5"}],
-   ["Nf4","Manche ziehen jetzt den Springer von d5 nach f4. Von dort sieht er auf deinen Bauern g2.",{"h":"S","m":"?","a":"f4g2r"}],
+   ["Nf4","Manche ziehen jetzt den Springer von d5 nach f4. Von dort sieht er auf deinen Bauern g2.",{"h":"E","m":"?","a":"f4g2r"}],
    ["","Achte auf das Warnzeichen: Der Bauer e5 ist der einzige Schutz des Springers auf f4. Fällt dieser Bauer, steht der Springer ohne Schutz vor deinem Läufer auf c1.",{"f":"e5 f4","a":"c1f4"}],
    {"q":"Der Bauer e5 ist zweimal angegriffen und nur einmal gedeckt. Wie holst du ihn?","m":"Nxe5","t":"Dein Springer schlägt auf e5. Nimmt Schwarz zurück, schlägt dein Turm, und der Springer auf f4 hat keinen Schutz mehr.","h":"Zähle, wer e5 angreift und wer ihn deckt.","ok":{"Bxf4":"Der Tausch auf f4 ist ebenso stark, Stockfish sieht dich gleich weit vorn. Der Schlag auf e5 holt aber sofort einen Bauern.","d4":"Der Bauer nach d4 greift den Läufer und den Bauern e5 zugleich an und ist ebenso gut. Schneller bringt dir der Schlag auf e5 einen Bauern."},"w":{"g3":["Der Bauer vertreibt den Springer, aber der springt mit Schach nach h3. Dann fällt dein Bauer auf f2, und der Springer greift deine Dame an.","Nh3+ Kf1 Nxf2"]},"sonst":"Am stärksten ist der Schlag auf e5. Der Bauer war zweimal angegriffen und nur einmal gedeckt.","hk":"E","karte":true,"a":"f3e5","f":"e5"},
    ["Nxe5 Rxe5","Schwarz nimmt zurück, und dein Turm schlägt den Springer. Jetzt hängt der Springer auf f4.",{"h":"EE","f":"f4","a":"c1f4"}],
@@ -241,7 +241,7 @@
   {"k":"Der Springer verlässt f3", "art":"falle", "fuer":"b", "gesund":true, "tiefer":true, "stufe":1600, "s":"e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 O-O O-O d5 exd5 Nxd5", "verteidigung":{"s":"Re1","t":"Richtig ist der Turm nach e1 wie im Hauptweg. Er greift den Bauern e5 an, und dein Springer bleibt auf f3."}, "z": [
    ["","Schwarz hat auf d5 zurückgeschlagen wie im Hauptweg. Dein Springer greift den Bauern e5 an, der Springer auf c6 deckt ihn.",{"f":"e5","a":"f3e5 c6e5"}],
    ["","Das Warnzeichen: Dein Springer auf f3 versperrt dem Läufer c8 den Weg über g4 zu deiner Dame. Zieht der Springer fort, ist dieser Weg frei.",{"f":"f3 d1","a":"c8g4r"}],
-   ["Nxe5","Manche schlagen jetzt schon auf e5. Das ist ein schwerer Fehler.",{"h":"S","m":"??","a":"f3e5"}],
+   ["Nxe5","Manche schlagen jetzt schon auf e5. Das ist ein schwerer Fehler.",{"h":"E","m":"??","a":"f3e5"}],
    ["Nxe5 Bxd5","Schwarz nimmt zurück, und dein Läufer schlägt den Springer auf d5. Du hast einen Bauern mehr, so scheint es.",{"h":"EE"}],
    ["Bg4","Doch nun springt der Läufer nach g4 und greift deine Dame an.",{"h":"E","a":"g4d1r"}],
    ["Qb3 Nxd3","Deine Dame weicht nach b3 aus. Den Bauern d3 hat sie bis eben gedeckt, jetzt schlägt ihn der Springer. Er greift deinen Läufer auf c1 und den Bauern f2 an.",{"h":"EE","a":"d3c1r d3f2r"}],
@@ -253,15 +253,45 @@
    "Die Bilanz: Schwarz hat einen Turm gegen einen Springer, und seine Dame steht tief in deinem Lager. Stockfish sieht Schwarz klar vorn. Dein Springer auf f3 hatte den Weg von g4 zu deiner Dame versperrt; als er auf e5 schlug, war der Weg frei.",
    "Die Falle ist gesund: Schwarz hat nur auf d5 zurückgeschlagen wie im Hauptweg. Mit dem Turm nach e1 hättest du den Bauern e5 erst ein zweites Mal angegriffen."
   ]},
+  {"k":"Der Läufer schlägt auf f2", "art":"falle", "fuer":"w", "gesund":true, "tiefer":true, "stufe":1600, "s":"e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 O-O O-O d5 exd5 Nxd5 Re1", "verteidigung":{"s":"Bg4","t":"Schwarz hätte den Läufer auf c5 stehen lassen sollen. Stattdessen zieht der andere Läufer nach g4, so geht der Hauptweg weiter."}, "z": [
+   ["","Wieder steht dein Turm auf e1. Seit er von f1 fortgezogen ist, deckt nur noch dein König den Bauern f2, und der Läufer auf c5 zielt genau dorthin.",{"f":"f2","a":"c5f2r"}],
+   ["","Für Schwarz ist das ein Warnzeichen, kein Angebot. Ein Schlag auf f2 trifft nur, wenn ein zweiter Stein nachsetzt. Vom Feld d5 aus kann der schwarze Springer deinem König danach kein Schach geben.",{"f":"d5 f2"}],
+   ["Bxf2+","Manche schlagen trotzdem mit dem Läufer auf f2, mit Schach. Das ist ein schwerer Fehler.",{"h":"E","m":"??","a":"c5f2r"}],
+   {"q":"Der Läufer gibt Schach und greift zugleich deinen Turm auf e1 an. Was tust du?","m":"Kxf2","t":"Mit dem König nimmst du den Läufer. Kein schwarzer Stein deckt ihn, und dein Turm auf e1 bleibt stehen.","h":"Schau, welche Felder der Läufer auf f2 angreift.","w":{"Kh1":["Dein König flieht in die Ecke, und der Läufer schlägt deinen Turm auf e1.","Bxe1 Qxe1"],"Kf1":["Dein König flieht nach f1, und der Läufer schlägt deinen Turm auf e1.","Bxe1 Nxe1"]},"sonst":"Nimm den Läufer mit dem König, sonst fällt dein Turm auf e1.","hk":"E","karte":true,"a":"g1f2","f":"e1"},
+   ["","Dein König steht nun offen auf f2, aber kein schwarzer Stein setzt nach. Käme die Dame mit Schach nach h4, würde dein Springer sie schlagen.",{"a":"f3h4"}],
+   ["Bg4","Schwarz bringt den anderen Läufer nach g4. Er fesselt deinen Springer an die Dame.",{"h":"E","a":"g4d1r"}],
+   ["Kg1","Danach kehrt dein König nach g1 zurück. Dort steht er wieder sicher.",{"h":"E"}],
+   "Die Bilanz: Du hast einen Läufer für einen Bauern. Stockfish sieht Weiß klar vorn. Das Schach auf f2 blieb ohne Folge, weil kein zweiter schwarzer Stein mitkam.",
+   "Die Falle ist gesund: Du spielst nur den Hauptweg mit dem Turm nach e1. Den Bauern f2 deckt dann der König allein, und das genügt hier."
+  ]},
+  {"k":"Mit dem Bauern zurück", "art":"falle", "fuer":"b", "gesund":true, "tiefer":true, "stufe":1600, "s":"e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 O-O O-O d5 exd5 Nxd5 Re1 Bg4 h3", "verteidigung":{"s":"Qxf3","t":"Richtig nimmt die Dame zurück. Der Bauer g2 bleibt vor deinem König, und die Dame deckt den Bauern f2."}, "z": [
+   ["Bxf3","Im Hauptweg weicht der Läufer nach h5 aus. Manche tauschen ihn lieber gegen deinen Springer auf f3.",{"h":"E","a":"g4f3"}],
+   ["","Achte auf das Warnzeichen: Vor deinem König stehen die Bauern f2, g2 und h3. Den Bauern f2 hat der Läufer auf c5 im Visier, und h3 deckt nur der Bauer g2.",{"f":"f2 g2 h3","a":"c5f2r"}],
+   ["gxf3","Manche nehmen mit dem Bauern zurück. Das ist ein schwerer Fehler.",{"h":"E","m":"??","a":"g2f3"}],
+   ["Qh4","Sofort kommt die Dame nach h4. Sie greift den Bauern h3 an und zusammen mit dem Läufer den Bauern f2.",{"h":"E","a":"h4h3r h4f2r c5f2r"}],
+   ["d4","Dein Bauer nach d4 versperrt dem Läufer den Weg nach f2 und greift ihn an.",{"h":"E","a":"d4c5"}],
+   ["Rad8","Den Läufer lässt Schwarz stehen und stellt den Turm hinter den Springer auf d5. Nimmst du jetzt den Läufer, springt der Springer fort, und der Turm greift deine Dame an.",{"h":"E","a":"d8d1r","f":"d5"}],
+   ["Re4 Qxh3","Dein Turm greift die Dame an. Sie weicht aus und schlägt dabei den Bauern h3.",{"h":"EE","a":"e4h4"}],
+   ["Qf1 Qxf1+","Deine Dame geht nach f1 und bietet den Tausch an, Schwarz nimmt an.",{"h":"EE"}],
+   ["Kxf1 exd4","Dein König nimmt zurück, und der Bauer e5 schlägt auf d4.",{"h":"EE","f":"d4"}],
+   "Die Bilanz: Zwei Bauern bist du los, und deine Bauern auf f2 und f3 stehen zerrissen. Stockfish sieht Schwarz klar vorn. Der Schlag mit dem Bauern hat deinen König geöffnet.",
+   "Die Falle ist gesund: Der Tausch auf f3 kostet Schwarz nur das Läuferpaar. Nimmst du mit der Dame zurück, stehst du lediglich leicht besser."
+  ]},
+  {"k":"Mit der Dame zurück", "tiefer":true, "stufe":1600, "s":"e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 O-O O-O d5 exd5 Nxd5 Re1 Bg4 h3 Bxf3", "z": [
+   ["","Noch einmal die Stellung vor dem Fehler: Der Läufer hat deinen Springer auf f3 geschlagen.",{"f":"f3"}],
+   {"q":"Womit nimmst du auf f3 zurück, ohne deinen König zu entblößen?","m":"Qxf3","t":"Die Dame nimmt zurück. Der Bauer g2 bleibt vor deinem König, und von f3 aus deckt die Dame den Bauern f2.","h":"Lass die Bauern vor deinem König stehen.","w":{"gxf3":["Der Bauer öffnet deinen König. Darauf zieht die Dame nach h4 und holt sich den Bauern h3.","Qh4 d4 Rad8 Re4 Qxh3"]},"sonst":"Am besten nimmt die Dame zurück. So bleibt der Bauer g2 vor deinem König.","hk":"E","karte":true,"a":"f3f2","f":"g2"},
+   "Merke: Zielt ein Läufer schon auf f2 und deckt nur der Bauer g2 den Bauern h3, nimm auf f3 mit der Dame zurück, nicht mit dem Bauern."
+  ]},
   {"k":"Was du mitnimmst", "z": [
    "Der Läufer kommt nach c4 und zielt auf f7. Dann folgen die ruhigen Bauern nach d3 und c3, die Rochade und der Turm nach e1.",
    "Erst wenn alles steht, gewinnst du am Damenflügel Raum und gehst mit dem Bauern nach d4.",
    "Springt der schwarze Springer früh nach g4, bestrafst du ihn mit dem Bauern nach d4. Und springst du selbst nach g5, ist danach die Dame nach f3 der Fehler.",
    "Spielt Schwarz anders, helfen dir drei Vertiefungen: gegen den Läufer auf c5, gegen den Bauern auf h6 und gegen den Bauern auf d6.",
+   "Dazu zeigen dir zehn Abzweigungen ab dem sechsten Zug Fehler beider Seiten, je mit Warnzeichen, Strafe und dem besseren Zug.",
    "Die Italienische Partie ist kein Überfall, sondern ein Plan: erst alles aufstellen, dann der Bauer nach d4."
   ]}
  ],
- "kurzfassung": [2, 10, 11],
+ "kurzfassung": [2,10,11],
  "ueben": [
   {"fen":"r2q1rk1/ppp2ppp/1nn5/2b1p2b/2B5/2PP1N1P/PP1N1PP1/R1BQR1K1 w - - 3 11","seite":"w","ziel":"remis","zuege":15,"text":"Spiel den Plan selbst: Raum am Damenflügel, dann der Bauer nach d4. Halte die Stellung fünfzehn Züge lang mindestens ausgeglichen."},
   {"fen":"r1bqk2r/pppp1ppp/2n5/2b1p3/2B1P1n1/2PP1N2/PP3PPP/RNBQK2R w KQkq - 1 6","seite":"w","ziel":"remis","zuege":10,"text":"Der schwarze Springer ist nach g4 gesprungen. Wehr den Angriff auf f2 ab und überstehe die nächsten zehn Züge."}
