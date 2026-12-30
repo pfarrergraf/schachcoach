@@ -596,9 +596,9 @@ export const STELLEN3 = [
   {muster:'m-grundreihe', id:'grundreihe-slawisch-qa8', bis:2, ja:'grundreihe-slawisch', fehlt:'zugang', i:35, ersatz:'Qa8',
     warum:'Die Dame auf a8 deckt den Turm auf c8. Nach dem Schlag auf c8 nimmt sie zurück. Weiß hat damit nur die Türme getauscht.',
     vergleich:'Schwarze Dame a8 statt b6'},
-  {muster:'m-grundreihe', id:'grundreihe-drache-zweite-rb3', bis:4, ja:'grundreihe-drache-zweite', fehlt:'luft', i:49, ersatz:'Rb3',
-    warum:'Der schwarze Turm sperrt die Fluchtfelder auf der zweiten Reihe nicht mehr. Nach dem Damenopfer und dem Turmtausch flieht der König nach f2. Schwarz hat die Dame für einen Turm gegeben.',
-    vergleich:'Schwarzer Turm b3 statt c2, weißer Bauer c2'},
+  {muster:'m-grundreihe', id:'grundreihe-drache-zweite-g2', bis:4, ja:'grundreihe-drache-zweite', fehlt:'luft', i:46, ersatz:'h3',
+    warum:'Der Bauer steht noch auf g2. Er verstellt dem Turm auf der zweiten Reihe den Weg nach h2. Nach dem Damenopfer und dem Turmtausch flieht der König nach h2. Schwarz hat die Dame für einen Turm gegeben.',
+    vergleich:'Weißer Bauer g2 statt g3; der h-Bauer erreicht h4 über h3'},
   {muster:'m-ueberlastung', id:'ueberlastung-london', bis:3, aus:'e-london',
     s:'d4 Nf6 Bf4 d5 e3 c5 Nf3 Nc6 Nbd2 cxd4 exd4 Bf5 c3 e6 Bg3 Bd6 a4 O-O Bb5 a6 Bxd6 Qxd6 Be2 Rfc8 h3 h6 O-O Qd8 Qb3 Ne4 Qd1 Qb6 Qb3 Qd8 Qd1 Nd6 Ne5 Qb6 Nxc6 Rxc6 Nb3 Ne4 a5 Qa7 Nc1 Nd6 Bd3 Qb8 Ra2 Bxd3 Nxd3 Ne4 Qg4 Rc7 Re1 Re7 Qf3 Qd6 Qf4 Qc6 Re3 Qb5 Ra3 Rc8 Qh4 Rec7 Qg4 Rc4 Qh4 Qe8 Ne5 Rd8', m:'Rxe4',
     warum:'Der Bauer auf d5 deckt den Springer und den Turm. Schlägt er den Turm auf e4 zurück, fällt sein eigener Turm auf c4.'},
@@ -798,7 +798,7 @@ export function pruefeMuster3(p, seen = new Set()) {
           const q = file + rank;
           if (JSON.stringify(a.get(q)) !== JSON.stringify(bb.get(q))) d.push(q);
         }
-        if (d.length !== 2) fail(label + ': kein ähnliches Einzelstein-Paar');
+        if (d.length !== 2 || !paarinventar3(x.fen, ja.fen)) fail(label + ': kein ähnliches Einzelstein-Paar');
       }
     } catch (e) {fail((x?.id || group) + ': ' + e.message);}
   }
@@ -918,8 +918,7 @@ function mu3Dokument(plan) {
 Je Muster mindestens zwei Stellungen, in denen der Schlüsselzug geht, und zwei ähnliche, in denen er nicht geht,
 aus mindestens drei Eröffnungen. Gleiche Schwellen und Rechnung wie im Pilot (Tiefe 26, MultiPV 3, Werte aus Weißsicht).
 Jedes Gegenbeispiel ändert genau eine Zugentscheidung seines Partners und nennt die verletzte Bedingung.
-Beim Paar grundreihe-drache-zweite-rb3 bleibt dabei zusätzlich der weiße Bauer auf c2 stehen;
-dies ist keine reine Steinversetzung. Die übrigen Paare versetzen einen Stein ohne Materialänderung; höchstens zwei Gegenbeispiele je Bedingung.
+Jedes Paar versetzt genau einen Stein; Figuren- und Bauerninventar beider Stellungen sind gleich. Höchstens zwei Gegenbeispiele je Bedingung.
 Ein Gegenbeispiel verliert mindestens 1,50 gegenüber dem besten Zug und gewinnt selbst nicht mehr klar (unter 2,00 für die ziehende Seite).
 Setzt der Schlüsselzug sofort matt, bleibt die Rechnung nach dem Zug leer; Wert und Folge stammen aus der Rechnung davor.
 Der Mechanismus der Bedingung ist geprüft: am Brett nach dem Schlüsselzug oder als bester Gegenzug der Rechnung.
@@ -1044,12 +1043,6 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const files = [['kurse/plan/muster.json', JSON.stringify(plan, null, 2) + '\n'],
     ['docs/meisterkurse/muster.md', dokument(plan)]];
   if (process.argv.includes('--check')) {
-    for (const p of plan.muster.filter(x => MUSTER3[x.id] && x.geht)) {
-      for (const x of p.gehtNicht) {
-        const ja = p.geht.find(y => y.id === x.paar);
-        if (ja && !paarinventar3(x.fen, ja.fen)) console.warn(x.id + ': Paar mit geändertem Figuren-/Bauerninventar (siehe Dokumentation).');
-      }
-    }
     for (const [file, text] of files) if (read(file) !== text) throw new Error(`${file}: neu erzeugen`);
     console.log(`MU: ${plan.muster.length} Muster, Auswahl und Rechnung aktuell.`);
   } else {
