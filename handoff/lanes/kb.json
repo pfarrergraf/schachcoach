@@ -1,18 +1,19 @@
 {
   "lane": "kb",
-  "ready": "57bacaa0",
-  "ready_base": "960a36de",
+  "ready": "6aab4ee9",
+  "ready_base": "0e3e63e6",
   "done": false,
   "waits_on": [],
   "wiring": [
     "docs/meisterkurse/format.md / kurse.js (Integrator/ku): Formatlücke: Übung ab der Planstellung hat kein passendes ziel ('den Plan halten'); e-london nimmt vorläufig ziel:'remis' mit zuege:15 (laut KAI 02:27 vorerst so lassen)",
-    "kurse.js (ku): haeufig mit n >= 100 verlangt anteil > 0; ist der Fehlzug in kurse/stufen.json nicht ausgewiesen (nur Dc1 99,6 % bei 2500+, n 4877), lässt sich kein ehrlicher anteil angeben. e-london weicht auf stufe 2200 (n 20) aus. Vorschlag: anteil optional, wenn der Fehlzug unter der Zählschwelle liegt."
+    "kurse.js (ku): haeufig mit n >= 100 verlangt anteil > 0; ist der Fehlzug in kurse/stufen.json nicht ausgewiesen (nur Dc1 99,6 % bei 2500+, n 4877), lässt sich kein ehrlicher anteil angeben. e-london weicht auf stufe 2200 (n 20) aus. Vorschlag: anteil optional, wenn der Fehlzug unter der Zählschwelle liegt.",
+    "Abspieler (ku): Die Wahl vor der ersten Vertiefung gilt für alle tiefer-Teile (ctx.tiefer). In e-london ist die erste jetzt die Abweichung g6 (Stufe 1600); wer dort Nein sagt, verliert auch 'An Dings Stelle' (1800) und die anderen Abweichungen. Vorschlag: Wahl je Teil oder je Stufe merken."
   ],
   "questions": [],
-  "next": "kb-q1 ist beantwortet (handoff/answers/kb.md, KAI 02:27): die drei Abweichungen in kurse/e-london.json bekommen tiefer:true mit stufe über 1400 (z. B. 1600), Quer-Video = Hauptfilm + beide Fallen, höchstens 16 min (node tools/kurs-film.mjs e-london --plan); darüber zuerst im Mittelteil bündeln, nicht an Wendepunkt/Fallen/Mattschluss. Test Ti.length<=2 in tests/kurse-london.test.mjs anpassen; Schlusssatz nennt die Abweichungen per Link. Danach KB.3 (Durchsicht am Brett, Playwright, Port 9000), dann ready und done.",
+  "next": "KB.3: Durchsicht am Brett mit Playwright auf Port 9000 (390x800, 412x790, 1280x800, hell und dunkel): jede Frage von e-london einmal richtig, einmal mit dem verlockenden Fehlzug; dazu die Frage Ja/Nein vor der ersten Vertiefung (Teil 3, Stufe 1600). Bilder im Statusbericht, Schwächen des Werkzeugs unter wiring. Dann TASKS.md KB.3 abhaken, ready setzen, done:true.",
   "round": {
-    "turns": 30,
-    "minutes": 20,
+    "turns": 20,
+    "minutes": 15,
     "account": "c1"
   }
 }

@@ -1086,7 +1086,7 @@ Fallen, Fragen von ke), `kurse/plan/muster.json` (Paar london-ja/london-nein von
   Bilanz), Verweis `muster:['m-griechisches-geschenk']`; zwei bis drei Abweichungen (`art:'abweichung'`); je eine Falle für jede Seite (`art:'falle'`, Häufigkeit nur aus Daten, sonst ehrlich
   „nicht erfasst“, richtige Verteidigung, `gesund`); mindestens zwei `{stat}`-Schritte; der belegte Partiebezug mit Quelle; genau ein Merkspruch; ein bis zwei Vertiefungen (`tiefer:true`, ab 1800);
   `kurzfassung` (ein Gedanke, höchstens drei Minuten); zwei Übungen (ab der Planstellung, ab der Gewinnstellung). Trockener Humor erlaubt, nie albern, nie auf Kosten des Lernenden.
-- [ ] KB.3 Durchsicht am Brett wie KA.3 (Playwright, 390×800, 412×790, 1280×800, hell und dunkel; jede Frage einmal richtig, einmal mit dem verlockenden Fehler), Bilder im Status, Schwächen des
+- [x] KB.3 Durchsicht am Brett wie KA.3 (Playwright, 390×800, 412×790, 1280×800, hell und dunkel; jede Frage einmal richtig, einmal mit dem verlockenden Fehler), Bilder im Status, Schwächen des
   Werkzeugs unter `wiring`. Dann `ready` und `done`.
 - [ ] KB.4 **Serie Endspiele, Paket B (Integrator 30.12. 03:35; beginnt, sobald KB.3 `ready` ist).** Alles wie KA.5 (dort lesen: Grenzen, Form, Herkunft der Züge, Sprache, Merkspruch, Takt), mit
   diesen Kennungen in dieser Reihenfolge: `n-turm-grundreihenmatt`, `n-fern`, `n-reserve-tempo`, `n-springergabel-turm`, `n-turm-hinter-freibauer`, danach `n-turm-spiess`,
