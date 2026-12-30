@@ -63,6 +63,15 @@ test('Prüfung: Falle',()=>{let K=kopie(E);delete K.teile[4].fuer;delete K.teile
  // ohne haeufig nur ein Hinweis
  K=kopie(E);delete K.teile[4].haeufig;assert.deepEqual(pe(K),[]);hat(hw(K),/ohne haeufig/)});
 
+test('Statistik-Schritt: stufen (höchstens drei) als statStufen in bilder (KU.9e)',()=>{const st=K=>Ku.bilder(K).find(b=>b.stat),stF=F=>F.filter(f=>/stat stufen/.test(f)),stH=H=>H.filter(h=>/stat-Stufe/.test(h));
+ assert.equal(st(E).statStufen,null,'ohne stufen wählt der Film selbst');
+ let K=kopie(E);K.teile[4].z[0].stufen=['1400',2000,'GM'];assert.deepEqual(stF(pe(K)),[]);assert.deepEqual(st(K).statStufen,['1400','2000','GM']);assert.deepEqual(stH(hw(K)),[]);
+ K.teile[4].z[0].stufen=[2500];assert.deepEqual(st(K).statStufen,['2500+'],'Kursstufe 2500 heißt in stufen.json 2500+');assert.deepEqual(stH(hw(K)),[]);
+ // Gegenbeispiele: vier Stufen, doppelt (auch 2000 und '2000'), leer, keine Liste, unbekannte Stufe
+ for(const x of[['1400','1600','2000','GM'],[2000,'2000'],[],'GM',[null]]){K.teile[4].z[0].stufen=x;assert.equal(stF(pe(K)).length,1,JSON.stringify(x))}
+ K.teile[4].z[0].stufen=['1400','3000'];assert.deepEqual(stF(pe(K)),[]);assert.deepEqual(stH(hw(K)),['Schritt 16: stat-Stufe 3000 fehlt in kurse/stufen.json']);
+ assert.deepEqual(stH(Ku.hinweise(K,{sprueche,kurse})),[],'ohne stufen.json kein Urteil')});
+
 test('Falle: anteil ab n = 100 optional, wenn kurse/stufen.json den Fehlzug nicht ausweist (KU.9d)',()=>{const ohne=x=>x.filter(t=>/haeufig ohne anteil/.test(t));
  // 2000: n 180, b6 steht nicht in der Liste (unter der Zählschwelle) → kein Fehler, kein Hinweis
  let K=kopie(E);K.teile[4].haeufig={n:180,stufe:2000};assert.deepEqual(pe(K),[]);assert.deepEqual(ohne(hw(K)),[]);
