@@ -4,7 +4,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const LISTE=['m-gabel','m-grundreihe','m-zugzwang','m-f7-f2','m-ueberlastung','m-abzug','m-bauernhebel','m-zwischenzug','m-ablenkung','m-koenig-im-zentrum','m-freibauer'];
+const LISTE=['m-gabel','m-grundreihe','m-zugzwang','m-f7-f2','m-ueberlastung','m-abzug','m-bauernhebel','m-zwischenzug','m-ablenkung','m-koenig-im-zentrum','m-freibauer','m-spiess'];
 const IDS=LISTE.filter(id=>fs.existsSync(new URL(`../kurse/${id}.json`,import.meta.url)));
 const buch=lies('book.json'),sprueche=lies('kurse/merksprueche.json'),plan=lies('kurse/plan/muster.json').muster,linien=lies('linien.json'),eroeff=lies('kurse/plan/eroeffnungen.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
@@ -329,3 +329,27 @@ test('m-freibauer: Paare Bauer h5/h6 und König g2/f2, Vorbeizug nach g5, König
  assert.equal(V.z[0][0],'Kf7');assert.ok(Math.abs(wv(V.fen,['Kf7']))<100);
  // Zeichen nach kurs-pruef: beide Gegenbeispiele verschenken eine Gewinnstellung (??)
  const zug=T=>T.z.filter(Array.isArray)[0][0];assert.equal(zug(k.teile.find(T=>T.fen==bl.fen)),'g5??');assert.equal(zug(k.teile.find(T=>T.fen==re.fen)),'b7??')});
+
+test('m-spiess: Paare Läufer a6/c8 und Dame c8/g8, Kxg2 gewinnt ebenso, Txe5+ und Lg5+ verlieren den Vorteil, Caro mit Sh4 als Spieß gegen Weiß, Verteidiger bleibt mit Ke7 im Vorteil',{skip:!K['m-spiess']},()=>{
+ const k=K['m-spiess'],w=W['m-spiess'],N=x=>k.gehtNicht.find(S=>S.fehlt==x),nach=(f,L)=>{const c=new Chess(f);for(const m of L)c.move(m);return c},wv=(f,L)=>Ku.wertVon(w,nach(f,L).fen());
+ const sp=k.geht.find(S=>S.m=='Rh8+'),it=k.geht.find(S=>S.m=='Bg5+'),ca=k.geht.find(S=>S.m=='Ra4+'),hi=N('hinten'),zw=N('zwang');
+ assert.ok(sp.s.startsWith('e4 e5 Nf3 Nc6 Bb5')&&it.s.startsWith('e4 e5 Nf3 Nc6 Bc4')&&ca.s.startsWith('e4 c6'));
+ // hinten: nur der schwarze Läufer steht anders; von c8 aus deckt der Turm a8 ihn, Weiß tauscht nur und Schwarz schiebt Txf2+ ein; besser Kxg2
+ assert.deepEqual(unterschied(sp.fen,hi.fen),['a6','c8']);assert.ok(wv(sp.fen,['Rh8+','Kd7','Rxa8'])>500);
+ assert.ok(Ku.wertVon(w,hi.fen)>500&&wv(hi.fen,['Rh8+','Ke7','Rxc8','Rxf2+','Kxf2','Rxc8'])<100);assert.equal(hi.besser,'Kxg2');
+ // Frage 1: Kxg2 auch gut (Turm g2 ungedeckt), Txe5+ nur ausgeglichen
+ const F=Ku.bilder(k).filter(b=>b.frage).map(b=>b.frage);assert.equal(F.length,2);
+ assert.ok(F[0].ok.Kxg2&&wv(sp.fen,['Kxg2'])>500);assert.equal(F[0].w['Rxe5+'][1],'dxe5 Kxg2 Bb7+');assert.ok(Math.abs(wv(sp.fen,['Rxe5+']))<100);
+ // zwang: nur die schwarze Dame steht anders; von g8 aus schlägt sie den Läufer, von c8 aus nicht; Frage 2: Df5+ (Sd2 auch), Lg5+ verliert eine Figur
+ assert.deepEqual(unterschied(it.fen,zw.fen),['c8','g8']);assert.ok(!nach(it.fen,['Bg5+']).moves().includes('Qxg5'));assert.ok(nach(zw.fen,['Bg5+']).moves().includes('Qxg5'));
+ assert.equal(F[1].m,'Qf5+');assert.equal(zw.besser,'Qf5+');assert.ok(wv(zw.fen,['Qf5+','Kg7','Qxg4+'])>500&&F[1].ok.Nd2&&wv(zw.fen,['Nd2'])>500);
+ assert.equal(F[1].w['Bg5+'][1],'Qxg5 Qxg5+ Kxg5');assert.ok(wv(zw.fen,['Bg5+'])<-300);
+ // in der Grundstellung deckt die Dame c8 das Feld f5: dort wäre Df5+ falsch
+ assert.ok(nach(it.fen,['Qf5+']).moves().includes('Qxf5'));
+ // Caro: eine Stelle vorher ausgeglichen, Sh4?? läuft in den Spieß
+ const C=k.teile.find(T=>T.k=='Der Spieß trifft dich'),v=new Chess();for(const m of ca.s.split(' ').slice(0,-1))v.move(m);assert.equal(v.fen(),C.fen);
+ assert.equal(C.z.filter(Array.isArray)[0][0],'Nh4??');assert.ok(Math.abs(Ku.wertVon(w,C.fen))<100&&wv(C.fen,['Nh4','Ra4+','Kb3','Rxh4'])<-500);
+ // Verteidiger: eine Stelle vor dem Läuferzug nach a6 geht der König nach e7; der Läufer b7 deckt a8 und g2, Schwarz bleibt klar besser
+ const V=k.teile.find(T=>T.art=='abweichung'),u=new Chess();for(const m of sp.s.split(' ').slice(0,-1))u.move(m);assert.equal(u.fen(),V.fen);
+ assert.equal(V.z[0][0],'Ke7');assert.equal(brett(V.fen).b7,'bb');assert.ok(wv(V.fen,['Ke7'])<-300);
+ const zug=T=>T.z.filter(Array.isArray)[0][0];assert.equal(zug(k.teile.find(T=>T.fen==hi.fen)),'Rh8+??')});
