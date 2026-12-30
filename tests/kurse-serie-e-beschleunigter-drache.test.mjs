@@ -9,7 +9,7 @@ const plan=lies('kurse/plan/eroeffnungen.json').kurse.find(k=>k.id=='e-beschleun
 const ABZ=['Der Tausch auf d4','Der Springer am Rand','Erst zählen, dann schlagen','Der Bauer auf e5 ohne Schutz','Die Dame greift zweimal an','Zwei Bauern für den Läufer'];
 const P=Ku.bilder(K),fragen=P.filter(b=>b.frage),haupt=P.filter(b=>b.haupt),T=Ku.texte(K,{sprueche:{}});
 
-// R8: Hauptfilm, Vertiefungen, beide Fallen, Tafel, Partie und alle sechs Abzweigungen (S1, S2, S3, W1, W2, W3) liegen; offen sind Übungen und Kurzfassung.
+// R9: Hauptfilm, Vertiefungen, beide Fallen, Tafel, Partie, alle sechs Abzweigungen (S1, S2, S3, W1, W2, W3), zwei Übungen und die Kurzfassung liegen.
 // Die Falle auf g3 bleibt ohne haeufig: ab dem Bauern nach e5 gibt es keine Stellung mehr in human.json (wiring).
 const UNFERTIG={fehler:[],
  hinweise:['Merkspruch e-beschleunigter-drache fehlt in kurse/merksprueche.json','kein Verweis auf ein Muster','Falle „Der Läufer auf g3“ ohne haeufig']};
@@ -278,3 +278,19 @@ test('e-beschleunigter-drache: Abzweigung W3 Zwei Bauern für den Läufer: zwei 
  // Ende: Läufer gegen zwei Bauern, Schwarz mindestens zwei Bauern vorn
  const z=B.filter(b=>b.zug).at(-1);assert.equal(z.zug.san,'Kf8');assert.equal(material(z.fen),-1);assert.ok(W.k[Ku.epd(z.fen)].cp<=-200,`${W.k[Ku.epd(z.fen)].cp}`);
  assert.match(B.at(-2).text,/^Die Bilanz: Weiß hat zwei Bauern für den Läufer/);assert.match(B.at(-1).text,/^Richtig zieht Weiß den Läufer nach e3 zurück/)});
+
+test('e-beschleunigter-drache: Übungen nach dem Schlagen auf g5 und nach dem Läufer auf g3, beide aus dem Kurs',()=>{
+ const [plan1,falle]=K.ueben,w=u=>-W.k[Ku.epd(u.fen)].cp;assert.equal(K.ueben.length,2);
+ // ziel 'remis' wie e-caro-kann: die Ergebnissätze von 'halten' hat die Stimme noch nicht (tools/stimme.mjs, wiring)
+ for(const u of K.ueben){assert.equal(u.ziel,'remis');assert.equal(u.seite,'b');assert.ok(P.some(b=>Ku.epd(b.fen)==Ku.epd(u.fen)),u.text);assert.doesNotMatch(u.text,/Remis|\b[KQRBN][a-h][1-8]/);assert.ok(w(u)>-50)}
+ assert.equal(plan1.zuege,15);assert.ok(Math.abs(w(plan1))<60);
+ assert.ok(haupt.some(b=>b.zug?.san=='Bxg5'&&Ku.epd(b.fen)==Ku.epd(plan1.fen)));assert.ok(haupt.some(b=>b.zug?.san=='Qxe5'&&b.zug.before==new Chess(plan1.fen).fen()));
+ // nach dem Läufer auf g3 gewinnt der Bauer nach h4 eine Figur: der Läufer hat kein Feld mehr
+ assert.equal(falle.zuege,10);assert.ok(w(falle)>=150);assert.ok(P.some(b=>b.zug?.san=='Bg3'&&!b.haupt&&Ku.epd(b.fen)==Ku.epd(falle.fen)));
+ const c=new Chess(falle.fen);c.move('h4');assert.ok(c.moves({square:'g3'}).every(m=>{const g=new Chess(c.fen());g.move(m);return g.isAttacked(g.history({verbose:true})[0].to,'b')}))});
+
+test('e-beschleunigter-drache: Kurzfassung höchstens drei Teile, hochkant höchstens drei Minuten',async()=>{
+ assert.ok(K.kurzfassung.length>=1&&K.kurzfassung.length<=3);for(const n of K.kurzfassung)assert.ok(K.teile[n-1]&&!K.teile[n-1].tiefer,n);
+ assert.deepEqual(K.kurzfassung.map(n=>K.teile[n-1].k),['Wer deckt e5?','Erst h5, dann g5','Die Dame auf e5']);
+ const {execFileSync}=await import('node:child_process'),film=new URL('../tools/kurs-film.mjs',import.meta.url).pathname;
+ const hoch=JSON.parse(execFileSync(process.execPath,[film,'e-beschleunigter-drache','--plan','--format','hoch'],{encoding:'utf8',stdio:['ignore','pipe','ignore']}));assert.ok(hoch.sekunden<=180,`${hoch.sekunden} s`)});

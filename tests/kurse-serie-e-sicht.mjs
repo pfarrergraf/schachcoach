@@ -15,7 +15,9 @@ const FEHLZUG={'e-italienisch':[['Dein Läufer auf f1 will','Be2'],['Der schwarz
  ['Der schwarze Springer steht auf b8','Qe2'],['Dein Springer auf e3 sucht','Nd5'],['Dein Bauer steht auf b5','Kf1'],['Schwarz hat noch beide Läufer','Ngf3']],
  'e-caro-kann':[['Du willst bald','e5'],['Weiß hat jetzt zwei Bauern','e6'],['Der Bauer auf h3 greift deinen Läufer an. Die','Bf5'],['Dein Läufer auf c8','e6'],
  ['Der weiße Läufer auf d3','Bg4'],['Die weißen Bauern auf d4','Qb6'],['Der weiße Bauer auf h4','O-O-O'],['Der weiße Springer auf g5','Qxc3'],
- ['Die weiße Dame steht jetzt auf f3','e6'],['Der Bauer auf h3 greift deinen Läufer an. Was','Bh5'],['Mit welchem Damenzug','Qc7'],['Der Springer ist zurück auf d4','Be7']]}[KURS]||[];
+ ['Die weiße Dame steht jetzt auf f3','e6'],['Der Bauer auf h3 greift deinen Läufer an. Was','Bh5'],['Mit welchem Damenzug','Qc7'],['Der Springer ist zurück auf d4','Be7']],
+ 'e-beschleunigter-drache':[['Du willst um das Feld d4','e6'],['Weiß hat noch keinen Bauern nach c4','e6'],['Die weißen Bauern auf c4 und e4','d6'],
+ ['Der weiße Springer hat deinen Springer auf c6','Qc7'],['Der Läufer auf f4 ist der zweite Verteidiger','a5']]}[KURS]||[];
 const fehlzug=F=>FEHLZUG.find(([q])=>F.q.startsWith(q))?.[1];
 let fehler=0;const befund=[];
 const mess=p=>p.evaluate(()=>{const v=e=>e&&e.offsetParent!==null&&!e.hidden,bd=document.querySelector('#board').getBoundingClientRect(),T=document.querySelector('#talk');
@@ -39,7 +41,10 @@ for(const[w,h]of GROESSEN)for(const cs of SCHEMA){const ctx=await br.newContext(
  const st=P.find(b=>b.stat);await geh(st.nr);await p.locator('#talk .tafel').waitFor({timeout:15000});await p.waitForTimeout(600);await bild('tafel');
  // Frage vor der ersten Vertiefung: frischer Besuch (nichts gemerkt), Film läuft vom Schritt davor im Fluss hinein. Hell: Ja, dunkel: Nein.
  const ti=P.findIndex(b=>b.tiefer),vorher=P[ti-1].nr,erstT=P.slice(ti).find(b=>b.text),nach=P.slice(ti).find(b=>!b.tiefer),nachT=P.slice(P.indexOf(nach)).find(b=>b.text);
- await geh(vorher);await p.getByRole('button',{name:'Ja, zeigen',exact:true}).waitFor({timeout:40000});await p.waitForTimeout(400);
+ // Ist der Schritt davor eine Frage (e-beschleunigter-drache: 4…g6), erst richtig antworten, sonst wartet der Film
+ const fv=P.slice(0,ti).find(b=>b.frage&&b.nr==vorher);await geh(vorher);
+ if(fv){await p.getByRole('button',{name:'Lösung',exact:true}).waitFor({timeout:20000});await p.waitForTimeout(700);await zieh(p,fv.fen,fv.frage.m)}
+ await p.getByRole('button',{name:'Ja, zeigen',exact:true}).waitFor({timeout:40000});await p.waitForTimeout(400);
  const mt=await bild('tiefer');pruef(/Vertiefung für Stufe 1600/.test(mt.letzt)&&mt.knoepfe.includes('Nein, weiter'),'Frage vor der Vertiefung fehlt: '+mt.letzt);
  if(cs=='light'){await p.getByRole('button',{name:'Ja, zeigen',exact:true}).click();await p.waitForFunction(t=>document.querySelector('#talk').textContent.includes(t),erstT.text.slice(0,40),{timeout:20000}).catch(()=>{});
   await p.waitForTimeout(500);const m=await bild('tiefer-ja');pruef(m.zeile.startsWith(P[ti].k),`nach Ja nicht im Teil „${P[ti].k}“: ${m.zeile}`)}

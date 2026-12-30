@@ -39,7 +39,11 @@
    "text": "Stockfish (Entwicklungsstand Dezember 2026), Werte in e-beschleunigter-drache.wert.json"
   }
  ],
- "ueben": [],
+ "kurzfassung": [12, 14, 16],
+ "ueben": [
+  {"fen": "r1b1k1nr/p1qpppb1/2p5/4P1Bp/8/2N5/PPP1QPPP/2KR1B1R b kq - 0 12", "seite": "b", "ziel": "remis", "zuege": 15, "text": "Spiel den Plan selbst: Der weiße Läufer hat auf g5 geschlagen und deckt den Bauern auf e5 nicht mehr. Hol dir den Bauern mit der Dame und entwickle danach deine Figuren. Halte die Stellung fünfzehn Züge lang mindestens ausgeglichen."},
+  {"fen": "r1b1k1nr/p1qpppb1/2p5/4P1pp/8/2N3B1/PPP1QPPP/2KR1B1R b kq - 1 12", "seite": "b", "ziel": "remis", "zuege": 10, "text": "Der weiße Läufer ist nach g3 ausgewichen. Fang ihn mit einem Bauernzug und spiel die nächsten zehn Züge sicher weiter."}
+ ],
  "teile": [
   {
    "k": "Wer steht besser?",
