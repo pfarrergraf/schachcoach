@@ -46,9 +46,12 @@ test('e-london: der Satz jedes Statistik-Schritts folgt aus kurse/stufen.json',(
  const S=lies('kurse/stufen.json'),stat=P.filter(b=>b.stat),satz=e=>stat.find(b=>b.stat==e)?.text;assert.equal(stat.length,3);
  const reihen=e=>Object.entries(S.k[e]).filter(([k,r])=>k!='GM'&&r[0]>=100),anteil=(r,z)=>r[1]?.find(x=>x[0]==z)?.[1]??0;
  const laeufer='rnbqkb1r/pppppppp/5n2/8/3P1B2/8/PPP1PPPP/RN1QKBNR b KQkq -';
- assert.match(satz(laeufer),/fast gleich oft: der Bauer nach g6, nach d5 und nach e6/);assert.equal(reihen(laeufer).length,6);
+ assert.match(satz(laeufer),/^Online kommen auf jeder Stufe drei Antworten fast gleich oft: der Bauer nach g6, nach d5 und nach e6/);assert.equal(reihen(laeufer).length,6);
  for(const[k,r]of reihen(laeufer)){const a=['g6','d5','e6'].map(z=>anteil(r,z));
   assert.deepEqual(r[1].slice(0,3).map(x=>x[0]).sort(),['d5','e6','g6'],k);assert.ok(Math.max(...a)-Math.min(...a)<=0.1,`${k}: ${a}`)}
+ // Großmeister am Brett (n ≥ 100): d5 fast doppelt so oft wie g6
+ const gm=S.k[laeufer].GM;assert.ok(gm[0]>=100);const q=anteil(gm,'d5')/anteil(gm,'g6');assert.ok(q>=1.7&&q<2,`d5/g6 = ${q}`);
+ assert.ok(Ku.texte(K,{sprueche:{}}).includes('Am Brett ziehen Großmeister den Bauern fast doppelt so oft nach d5 wie nach g6.'));
  const e3='rnbqkb1r/ppp1pppp/5n2/3p4/3P1B2/4P3/PPP2PPP/RN1QKBNR b KQkq -',c5=reihen(e3).map(([,r])=>anteil(r,'c5'));
  assert.match(satz(e3),/Je stärker die Spieler, desto öfter kommt jetzt der Bauer nach c5/);assert.equal(c5.length,6);
  assert.ok(c5.every((a,i)=>!i||a>c5[i-1]),`c5 nach Stufe: ${c5}`);

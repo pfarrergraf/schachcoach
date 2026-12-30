@@ -10,8 +10,10 @@ const {chromium}=await import(process.env.PW||process.env.HOME+'/.npm/_npx/31e32
 const br=await chromium.launch({executablePath:process.env.CHROME||process.env.HOME+'/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell'});
 const GROESSEN=(process.env.GROESSEN||'390x800,412x790,1280x800').split(',').map(g=>g.split('x').map(Number)),SCHEMA=(process.env.SCHEMA||'light,dark').split(',');
 const K=JSON.parse(readFileSync(new URL('../kurse/e-london.json',import.meta.url))),P=Ku.bilder(K),FR=P.filter(b=>b.frage).filter(b=>!process.env.FRAGEN||process.env.FRAGEN.split(',').includes(String(b.nr)));
-// Verlockender Fehlzug für Fragen ohne w (Nummer des Schritts → SAN)
-const FEHLZUG={6:'e3',13:'c4',20:'Nc3',22:'Bg5',44:'Nf3',53:'Bb5',63:'Bxc6',90:'Qe2',100:'Qxg7'};
+// Verlockender Fehlzug für Fragen ohne w (Anfang des Fragetexts → SAN; die Schrittnummern verschieben sich mit jedem neuen Satz)
+const FEHLZUG=[['Dein Damenbauer steht auf d4','e3'],['Schwarz will mit dem Bauern nach e5','c4'],['Bauer und Springer von Schwarz','Nc3'],['Der schwarze Läufer auf d6','Bg5'],
+ ['Der Bauer auf b7 ist ungedeckt','Nf3'],['Schwarz hat deinen Bauern auf d4','Bb5'],['Schwarz hat ein Luftloch','Bxc6'],['Die schwarze Dame auf b2','Qe2'],['Der schwarze König steht auf h7','Qxg7']];
+const fehlzug=F=>FEHLZUG.find(([q])=>F.q.startsWith(q))?.[1];
 let fehler=0;const befund=[];
 const mess=p=>p.evaluate(()=>{const v=e=>e&&e.offsetParent!==null&&!e.hidden,bd=document.querySelector('#board').getBoundingClientRect(),T=document.querySelector('#talk');
  const last=[...T.children].filter(v).pop(),lr=last?.getBoundingClientRect(),tr=T.getBoundingClientRect();
@@ -43,7 +45,7 @@ for(const[w,h]of GROESSEN)for(const cs of SCHEMA){const ctx=await br.newContext(
  for(const b of FR){const F=b.frage,n=`f${b.nr}`;
   await geh(b.nr);await p.getByRole('button',{name:'Lösung',exact:true}).waitFor({timeout:20000});await p.waitForTimeout(700);await bild(n+'-frage');
   // verlockender Fehlzug
-  const ws=Object.keys(F.w||{})[0],fz=ws||FEHLZUG[b.nr],[grund,folge]=ws?[].concat(F.w[ws]):[F.sonst,null];
+  const ws=Object.keys(F.w||{})[0],fz=ws||fehlzug(F),[grund,folge]=ws?[].concat(F.w[ws]):[F.sonst,null];
   pruef(fz&&!Object.keys(F.ok||{}).includes(fz)&&fz!=F.m,`Frage ${b.nr}: kein Fehlzug`);
   await zieh(p,b.fen,fz);await p.waitForTimeout(900);const mf=await bild(n+'-fehler');
   pruef((await texte(p)).includes(grund.slice(0,40)),`Frage ${b.nr}, ${fz}: Grund fehlt (${mf.letzt})`);

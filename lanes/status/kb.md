@@ -63,23 +63,24 @@
   Einstieg, Statistik-Tafel, Frage vor der ersten Vertiefung (hell „Ja, zeigen“ → Teil „Gegen den Bauern auf g6“, dunkel
   „Nein, weiter“ → „Die Pyramide“), dann alle 13 Fragen je einmal mit dem verlockenden Fehlzug (`w`, sonst ein naheliegender Zug
   → `sonst`) und danach richtig. Gemessen: Brett ganz im Bild, letzte Blase sichtbar, Knöpfe im Bild, kein waagrechtes Scrollen,
-  Tafel ganz sichtbar, Grund bzw. sonst-Satz und „Richtig.“ erscheinen. Ergebnis: 6 × 46 Bilder, **alles sichtbar, keine
+  Tafel ganz sichtbar, Grund bzw. sonst-Satz und „Richtig.“ erscheinen. Ergebnis: 6 × 48 Bilder, **alles sichtbar, keine
   Seitenfehler**. Bilder: `/tmp/kurse-london-sicht/<B>x<H>-<light|dark>-<film|tafel|tiefer|tiefer-ja|tiefer-nein|f<nr>-frage|f<nr>-fehler|f<nr>-widerlegung|f<nr>-richtig>.png`.
   Angesehen: `390x800-light-{tiefer,tafel,f32-widerlegung,f20-fehler}`, `390x800-dark-{tafel,f80-widerlegung}`,
   `412x790-dark-tiefer-nein`, `412x790-light-f100-richtig`, `1280x800-light-tafel`, `1280x800-dark-f59-fehler`.
   Widerlegungen laufen am Brett (Lxh7+? → Lxg5 mit rotem Pfeil, Txe8+? → Turm mit Schach auf e1, Ld3? → Lxd3).
 - Befunde aus der Durchsicht, behoben:
-  - Die drei Statistik-Sätze nannten keine Erkenntnis (kb-stat1). Jetzt: „Auf jeder Stufe kommen drei Antworten fast gleich oft:
-    der Bauer nach g6, nach d5 und nach e6.“ · „Je stärker die Spieler, desto öfter kommt jetzt der Bauer nach c5.“ (8, 10, 13,
+  - Die drei Statistik-Sätze nannten keine Erkenntnis (kb-stat1). Jetzt: „Online kommen auf jeder Stufe drei Antworten fast gleich
+    oft: der Bauer nach g6, nach d5 und nach e6.“ (dazu ein Satz: Großmeister am Brett ziehen d5 fast doppelt so oft wie g6, 40 zu 21 %, n 161) · „Je stärker die Spieler, desto öfter kommt jetzt der Bauer nach c5.“ (8, 10, 13,
     21, 35, 57 % von 1400 bis 2500+) · „In den Daten ist diese Stellung selten.“ Neuer Test hält jede Aussage gegen
-    `kurse/stufen.json` (nur Stufen mit n ≥ 100, GM-Reihe n 82 beim c5-Satz ausgenommen). „nur 24 Prozent“ → „24 Prozent“.
+    `kurse/stufen.json` (Online-Stufen mit n ≥ 100 und die GM-Reihe n 161; beim c5-Satz fehlt GM, n 82). Ein Schritt mehr: Hauptfilm-Schritte ab 8 um eins verschoben, Quer-Video 15:16, hochkant 2:47. „nur 24 Prozent“ → „24 Prozent“.
   - `sonst` in roter Warnblase sagte „Das ist spielbar“ (Frage Sbd2) bzw. „Das geht auch“ (Frage Db3) zu *jedem* anderen Zug,
     auch zu groben Fehlern. Jetzt neutral: „Im Londoner System geht dein Springer von b1 nach d2. So bleibt das Feld c3 frei für
     deinen Bauern.“ · „Die schärfste Idee ist die Dame nach b3. Dort greift sie den Bauern auf b7 an.“
-- Schwächen des Werkzeugs (unter `wiring`): Die Tafel blendet unter 470 px Containerbreite den dritten Zug aus (`style.css:250`);
+- Schwächen des Werkzeugs und Folgen (unter `wiring`): Gesprochene Sätze geändert (drei Statistik-Sätze, neuer GM-Satz, zwei
+  `sonst`, „nur 24 Prozent“): Stimmen und Probefilm von kf sind dafür veraltet. Die Tafel blendet unter 470 px Containerbreite den dritten Zug aus (`style.css:250`);
   das gilt bei allen drei Größen, auch bei 1280×800 (Gesprächsspalte ca. 400 px). e6 ist darum nur auf 1800 sichtbar, obwohl der
-  Satz drei Antworten nennt. Die Wahl vor der ersten Vertiefung gilt für alle tiefer-Teile (bestätigt: Nein springt hinter Teil 3
-  und lässt auch „An Dings Stelle“ aus). Der Kurstitel wird auf 390/412 im Kopf abgeschnitten („Londoner System: der Plan aus d…“).
+  Satz drei Antworten nennt. Nach „Nein, weiter“ springt der Film hinter Teil 3 zu „Die Pyramide“ (im Browser geprüft); dass die Wahl
+  auch „An Dings Stelle“ und die anderen Vertiefungen auslässt, folgt aus `kurse-lauf.js` (`weg`, `wahl===false`), nicht aus dem Lauf. Der Kurstitel wird auf 390/412 im Kopf abgeschnitten („Londoner System: der Plan aus d…“).
 
 ## Nächster Schritt
 

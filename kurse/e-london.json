@@ -26,8 +26,9 @@
    "Das Londoner System ist ein Aufbau. Du spielst fast immer dieselben Züge, und dein Plan bleibt derselbe.",
    ["d4 Nf6","Du beginnst mit dem Damenbauern. Schwarz stellt seinen Springer nach f6.",{"h":"BB","a":"d2d4"}],
    {"q":"Dein Damenbauer steht auf d4. Welcher Läufer kommt im Londoner System als Erstes heraus, und wohin?","m":"Bf4","t":"Der Läufer geht nach f4. Er muss heraus, bevor dein Bauer nach e3 zieht. Sonst sperrt der Bauer ihn ein.","h":"Denk an den Läufer, den dein Bauer auf e3 später einsperren würde.","ok":{"Nf3":"Auch gut. So begann Ding selbst, und sein Läufer kam einen Zug später nach f4.","c4":"Ein starker Zug, aber eine andere Eröffnung. Im Londoner System kommt zuerst der Läufer."},"sonst":"Das ist nicht der Londoner Aufbau. Hier kommt zuerst der Läufer heraus, solange sein Weg noch frei ist.","hk":"B","a":"c1f4","f":"e3"},
-   {"stat":true,"text":"Auf jeder Stufe kommen drei Antworten fast gleich oft: der Bauer nach g6, nach d5 und nach e6."},
+   {"stat":true,"text":"Online kommen auf jeder Stufe drei Antworten fast gleich oft: der Bauer nach g6, nach d5 und nach e6."},
    "Auf Stufe 1400 kam diese Stellung 1020 Mal vor. 28 Prozent zogen den Bauern nach g6, 24 Prozent den Bauern nach d5.",
+   "Am Brett ziehen Großmeister den Bauern fast doppelt so oft nach d5 wie nach g6.",
    "Dein Plan ändert sich dadurch nicht. Bauer nach e3, Springer nach f3, Bauer nach c3: Der Aufbau passt fast immer."
   ]},
   {"k":"Gegen den Bauern auf g6", "art":"abweichung", "tiefer":true, "stufe":1600, "s":"d4 Nf6 Bf4", "z": [
