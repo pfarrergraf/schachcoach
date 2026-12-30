@@ -179,16 +179,25 @@ Jeder Text aus `say()` in `app.js` geht durch `zgText()`; einen zweiten Weg gibt
 
 ## Tempo und Vorspulen (ZG.8)
 
-Eine Leiste über dem Text, in allen geführten Abläufen dieselbe (Lektion, „Zeig mir“, Kofferpacken, Sparring, Musterkarten,
-Fehlerkarte, Taktik-Folge, Blickschule). Sie erscheint, solange eine Erklärung läuft: ein Ablauf wartet in `pause()`, eine
-Vorführung läuft oder ist angehalten. Sie sitzt an einer Stelle: Alle Abläufe warten nur über `pause()`/`still()` (die Module
+Eine feste Zeile unten im Daumenbereich (DL.2), in allen geführten Abläufen dieselbe (Lektion, „Zeig mir“, Kofferpacken, Sparring,
+Musterkarten, Fehlerkarte, Taktik-Folge, Blickschule, Coach-Partie). Links stehen Ton (an/aus mit einem Tipp), Tempo und „Mehr“, dann die
+Knöpfe des Ablaufs (eine rollbare Reihe), rechts der Hauptknopf (60 px hoch). Trägt der Ablauf einen Hauptknopf (`.p` in `#acts`), steht
+er dort; sonst heißt er **Weiterspielen**, solange eine Erklärung läuft: ein Ablauf wartet in `pause()`, eine Vorführung läuft oder ist
+angehalten (dann „Weiter“). Eine gesprochene Frage, während der Lernende dran ist, zählt nicht. Ohne Aufgabe bleibt der Platz leer; kein
+Knopf wechselt die Stelle. Passen die Knöpfe des Ablaufs nicht neben den Hauptplatz (Ende einer Lektion, Partie mit vier Knöpfen), stehen sie
+als volle Reihe darüber; der Hauptknopf bleibt unten rechts. Die Angebote der Coach-Partie rollen bis DL.3 in der Zeile. Im Kinderzugang bleibt die Bühne wie vorher (Ton oben, Knopfzeile unten, keine
+Werkzeugzeile); dort erscheint „Weiter“ nur, wenn die Erklärung beim Verlassen der App angehalten wurde, und ein Tipp auf eine eigene Figur beendet sie. **Mehr** öffnet darüber eine zweite Reihe mit Satz zurück, Pause, Satz vor, „Das kann ich schon“ und den
+Ton-Einstellungen (Escape oder ein Tipp daneben schließt sie). Die Kopfzeile trägt auf der Bühne nur Zurück und Titel, darunter den
+Fortschritt. Die Zeile ist so hoch wie die frühere Knopfzeile: Brett und Verlauf behalten ihre Größe. Sie sitzt an einer Stelle: Alle Abläufe warten nur über `pause()`/`still()` (die Module
 `baum.js` und `kette.js` bekommen `pause` aus `app.js`), jede Vorführung kommt aus `say()`. Ein Test prüft je Ablauf, dass er
 keine eigene Uhr hat.
 
-- **Überspringen** beendet Stimme und Vorführung sofort und lässt den Ablauf ohne Warten bis zum nächsten Schritt des
+- **Weiterspielen** (früher „Überspringen“) beendet Stimme und Vorführung sofort und lässt den Ablauf ohne Warten bis zum nächsten Schritt des
   Lernenden laufen (nächster Zug oder nächster Knopf). Die Texte dazwischen erscheinen, aber still und ohne Vorführung; der
   Aufgabenkasten spricht weiter. Stand der Übung und Wertung bleiben unberührt, es entfallen nur Wartezeiten, Stimme und Bilder.
-  Es gilt nur in der laufenden Übung.
+  Es gilt nur in der laufenden Übung. Ist der Lernende schon dran, verstummt nur, was gerade läuft; die Erklärung nach seinem Zug
+  kommt wie sonst. Denselben Weg nimmt ein Tipp auf eine eigene Figur während einer Erklärung; ist er dran, wählt der Tipp zugleich
+  die Figur. In „Zeig mir“ und im Kursfilm hält ein Tipp aufs Brett nur das Bild an wie bisher.
 - **Zurück / Vor** gehen satzweise durch die laufende Vorführung (Vor: nächster Satz, am Ende fertig; Zurück: Anfang des Satzes,
   steht sie dort schon, der vorige). Die Stimme verstummt dabei, weil sie nicht mitspringen kann. Läuft keine Vorführung,
   beendet Vor die laufende Wartezeit, und Zurück zeigt den letzten Satz der zuletzt gezeigten Erklärung noch einmal.
