@@ -529,6 +529,8 @@ const f7deckung = (c, zug) => c.attackers(zug.to, c.turn()).filter(q => c.get(q)
 // motiv: Brettbedingung jeder geht-Stellung nach dem Schlüsselzug.
 // fehlt[k].brett: gilt nach dem Schlüsselzug im Gegenbeispiel; fehlt[k].antwort: bester Gegenzug.
 export const MUSTER3 = {
+  // Das Urteil folgt hier den Ergebnisklassen der Tablebase, nicht Centipawns.
+  'm-zugzwang': {fehlt:{tempo:{}, vollstaendig:{}}},
   'm-gabel': {
     motiv: (c, zug) => ziele(c, zug).length >= 2,
     fehlt: {
@@ -673,6 +675,18 @@ export const STELLEN3 = [
     warum:'Der Läufer steht auf b5 statt auf c4. Er stützt den Springer auf f7 nicht. Der König schlägt den Springer.',
     vergleich:'Weißer Läufer b5 statt c4'},
 
+  {muster:'m-zugzwang', id:'zugzwang-slawisch', bis:2, aus:'e-slawisch', s:'d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6 Nf3 e6 Bf4 Bb4 Rc1 O-O e3 Bxc3+ bxc3 Bd7 Ne5 a6 Be2 Bb5 c4 dxc4 Nxc4 Nbd7 O-O Rc8 Qd2 Ne4 Qb2 Bxc4 Rxc4 Rxc4 Bxc4 Qb6 Bb3 Rc8 Rc1 Rxc1+ Qxc1 g5 Bg3 Qb4 h3 h5 Bc7 g4 d5 Qc5 Qc4 b5 Qxc5 Ndxc5 hxg4 Nxb3 axb3 hxg4 f3 Nf6 dxe6 Nd5 Ba5 fxe6 e4 Nf6 Kf2 gxf3 g3 Nxe4+ Kxf3 Nd6 Kf4 Nb7 Bc3 a5 Bd2 a4 bxa4 bxa4 Bb4 e5+ Ke4 a3 g4 a2 Bc3 a1=B Bxa1 Kh7 Kxe5 Nd6 Kxd6 Kg6 Bf6 Kxf6 Kd5 Ke7 Ke5 Kf7', m:'Kf5',
+    warum:'Der weiße König nimmt die Opposition ein. Schwarz muss sie mit einem Königszug aufgeben. Ein gedachtes Aussetzen würde die Stellung halten.'},
+  {muster:'m-zugzwang', id:'zugzwang-spanisch', bis:2, aus:'e-spanisch', s:'e4 e5 Nf3 Nc6 Bb5 d6 Bxc6+ bxc6 d4 exd4 Nxd4 c5 Ne2 g6 Nbc3 Bg7 Be3 Bb7 Qd2 Qd7 O-O-O O-O-O Rhe1 h6 f3 Ne7 Nf4 a6 h4 f5 e5 Bxe5 Bxc5 g5 Rxe5 dxe5 Qe2 Qe8 Rxd8+ Qxd8 Bxe7 Qxe7 Ng6 Qh7 Nxh8 Qxh8 hxg5 hxg5 Qd3 e4 fxe4 Qh1+ Nd1 Bxe4 Qxa6+ Kd7 Qb5+ Kd8 g3 Bf3 Qd3+ Kc8 g4 Kb8 Qd2 Qf1 Qd3 Qxd3 cxd3 Bxd1 Kxd1 fxg4 Ke2 Kb7 Kf2 Kc6 b3 Kd7 Kg2 Ke6 Kf2 g3+ Kxg3 Kd5 Kg4 Kc5 Kxg5 Kb4 Kf6 Ka3 Ke6 Kxa2 Kd7 Kxb3 Kxc7 Ka4 Kd6 Ka5 Ke5 Kb6 Kd4 Kc6', m:'Kc4',
+    warum:'Der weiße König bindet den schwarzen König in der Opposition. Der Bauer kann danach mit Unterstützung vorrücken. Ohne Zugpflicht hielte Schwarz remis.'},
+  {muster:'m-zugzwang', id:'zugzwang-caro-kann', bis:2, aus:'e-caro-kann', s:'e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 f3 Nd7 Bd3 Bg6 Qe2 e6 Nh3 Ngf6 Be3 Qa5+ c3 Nxe4 fxe4 e5 O-O Bd6 Ng5 O-O Nf3 Rfe8 Bf2 exd4 cxd4 Bxe4 Bxe4 Nf6 Nd2 Nxe4 Nxe4 Qd5 Rae1 f5 Nc3 Rxe2 Nxd5 Rxe1 Bxe1 cxd5 Rxf5 Rd8 h3 g6 Bh4 gxf5 Bxd8 Bf8 Bf6 Bd6 Kf1 Bf4 Bh4 Bc1 b3 Kg7 Kf2 Bb2 Ke3 Kg6 Bd8 Bc1+ Ke2 Bb2 Ke3 Kf7 Kf4 Ke6 Ke3 Ba3 Kf4 Bb2 Ke3 Kd7 Be7 Kxe7 Kd3 Bxd4 Kxd4 Kd7 a4 Kc8 Kxd5 Kd8 Kd6 Ke8 Ke6 Kf8 Kxf5 Kg8 Ke6 Kg7 Kd7 Kh6 Kc8 Kh5 Kd8 Kh4 Ke8 Kg3 Kf8 Kxg2 Kg8 Kf3 Kh8 Kg3 Kxh7 Kxh3 Kg8 Kg4 Kf7 Kf5 Ke8 Ke6 Kd8 Kf7 Kc7 Ke8 Kxb7 Kf8 Ka8 Ke7 Kb8 Kd6 Kc8 a5', m:'Kd8',
+    warum:'Weiß hält die Könige in Opposition. Schwarz hat keinen Bauernzug. Jeder Königszug führt in ein verlorenes Bauernendspiel.'},
+  {muster:'m-zugzwang', id:'zugzwang-slawisch-wartezug', bis:2, ja:'zugzwang-slawisch', fehlt:'vollstaendig', i:99, ersatz:'Ke8',
+    warum:'Der schwarze König steht eine Reihe weiter hinten. Er kann die Opposition auf der siebten Reihe einnehmen. Weiß hält den Gewinn mit einem anderen Königszug.',
+    vergleich:'Schwarzer König e8 statt f7'},
+  {muster:'m-zugzwang', id:'zugzwang-caro-kann-reserve', bis:2, ja:'zugzwang-caro-kann', fehlt:'tempo', i:131, ersatz:'a6',
+    warum:'Der schwarze Bauer steht auf a6 statt auf a5. Sein Vorrücken nach a5 spart einen Königszug. Damit hält Schwarz die Stellung remis.',
+    vergleich:'Schwarzer Bauer a6 statt a5'},
 ];
 
 export function zugfolge3(x, stellen = STELLEN3) {
@@ -702,7 +716,7 @@ function wertung3(fen, m, r) {
 // Ein Gegenbeispiel verliert mindestens 1,5 Bauern zum besten Zug und gewinnt selbst nicht mehr klar.
 // Alle Stellungen in einem fortsetzbaren Lauf; verfehlte Schwellen werden protokolliert,
 // der Lauf geht weiter. Übernommen wird nur ein Muster, das pruefeMuster3 besteht.
-export async function rechneMuster3(ordner, stellen = STELLEN3) {
+export async function rechneMuster3(ordner, stellen = STELLEN3, tablebase = gespeicherteTablebase3()) {
   const {engine, motor, rechnung} = await rechenwerk(ordner);
   const je = {}, verworfen = [];
   try {
@@ -713,6 +727,10 @@ export async function rechneMuster3(ordner, stellen = STELLEN3) {
       const vorher = await rechnung(fen);
       const zug = c.move(m);
       const r = {motor, vorher, zug:await rechnung(c.fen())};
+      if (x.muster === 'm-zugzwang') {
+        if (!tablebase[x.id]) throw Error(x.id + ': Tablebase-Beleg fehlt');
+        r.tablebase = tablebase[x.id];
+      }
       if (x.muster === 'm-ablenkung') {
         const legal = c.moves({verbose:true});
         const annahmen = legal.filter(a => a.captured && a.to === zug.to).map(a => a.san);
@@ -727,7 +745,18 @@ export async function rechneMuster3(ordner, stellen = STELLEN3) {
       const w = wertung3(fen, m, r);
       Object.assign(r, {zugwert:w.zugwert, verlustCp:w.verlustCp, zugwertAus:w.zugwertAus});
       const aus = x.ja ? stellen.find(y => y.id === x.ja).aus : x.aus;
-      const folge = [m, ...(r.zug.varianten[0]?.folge ?? [])].slice(0, x.bis);
+      let folge = [m, ...(r.zug.varianten[0]?.folge ?? [])].slice(0, x.bis);
+      if (r.tablebase) {
+        const nach = r.tablebase.zug;
+        let beste = nach.zuege.filter(z => -tbWert3(z.tb) === tbWert3(nach.tb));
+        if (nach.tb === 'loss') {
+          const d = Math.max(...beste.map(z => Math.abs(z.dtm ?? z.dtz ?? 0)));
+          beste = beste.filter(z => Math.abs(z.dtm ?? z.dtz ?? 0) === d);
+        }
+        if (x.fehlt) beste = beste.filter(z => new Chess(c.fen()).move(z.san).piece === (x.fehlt === 'tempo' ? 'p' : 'k'));
+        if (!beste.length) throw Error(x.id + ': Tablebase-Verteidigung fehlt');
+        folge = [m, beste[0].san];
+      }
       r.gegner = [];
       for (const i of gegnerIndizes3(folge)) {
         const d = spiele(folge.slice(0, i), fen), g = {i, fen:d.fen(), rechnung:await rechnung(d.fen())};
@@ -736,9 +765,10 @@ export async function rechneMuster3(ordner, stellen = STELLEN3) {
         if (!(a <= 50)) console.log(`${x.id}: Gegnerzug ${i + 1} ${folge[i]} verliert ${a} cp – Folge vorher beenden (bis)`);
         r.gegner.push(g);
       }
+      const besser = r.tablebase?.vorher.zuege.find(z => -tbWert3(z.tb) === tbWert3(r.tablebase.vorher.tb))?.san ?? vorher.varianten[0].folge[0];
       const stelle = {id:x.id, paar:x.ja ?? x.id, fen, s, aus, m, folge, warum:x.warum,
-        ...(x.ja ? {fehlt:x.fehlt, besser:vorher.varianten[0].folge[0], vergleich:x.vergleich} : {}), rechnung:r};
-      const ok = x.ja ? w.verlustCp >= 150 && w.sign * centi(w.zugwert) < motor.klarGewinnCp
+        ...(x.ja ? {fehlt:x.fehlt, besser, vergleich:x.vergleich} : {}), rechnung:r};
+      const ok = r.tablebase ? !pruefeZugzwang3(stelle, !!x.ja).length : x.ja ? w.verlustCp >= 150 && w.sign * centi(w.zugwert) < motor.klarGewinnCp
         : w.sign * centi(w.zugwert) >= motor.klarGewinnCp && w.sign * centi(r.zug.varianten[0]?.wert ?? w.zugwert) >= motor.klarGewinnCp && w.verlustCp <= 30;
       console.log(`${x.id}: Wert ${centi(w.zugwert)}, Verlust ${w.verlustCp}${ok ? '' : ' – verworfen'}`);
       if (!ok) {verworfen.push({id:x.id, wert:w.zugwert, verlustCp:w.verlustCp}); continue;}
@@ -818,6 +848,83 @@ export function paarinventar3(fen, partnerFen) {
   return inventar(fen) === inventar(partnerFen);
 }
 
+const tbWert3 = k => ({win:1, draw:0, loss:-1})[k];
+const tbFen3 = fen => epd(new Chess(fen).fen()) + ' 0 1';
+export function nullzug3(fen) {
+  const f = fen.split(' ');
+  f[1] = f[1] === 'w' ? 'b' : 'w'; f[3] = '-';
+  return tbFen3(f.join(' '));
+}
+
+// Die vollständige Antwort bleibt im Beleg: Ihr Hash und die Projektion lassen
+// sich so ohne Netz prüfen. Die Herkunftsangabe ersetzt keine Signatur der Quelle.
+export function pruefeTablebase3(b, fen) {
+  const errors = [], fail = s => errors.push(s);
+  try {
+    const c = new Chess(fen), d = b?.antwort, f = tbFen3(fen);
+    if (c.board().flat().filter(Boolean).length > 7) fail('mehr als sieben Steine');
+    if (b?.fen !== f || b?.quelle?.art !== 'tablebase' ||
+        b?.quelle?.url !== 'https://tablebase.lichess.ovh/standard?fen=' + encodeURIComponent(f) ||
+        !Number.isFinite(Date.parse(b?.quelle?.stand))) fail('Herkunft/FEN');
+    if (!d || sha(JSON.stringify(d)) !== b?.quelle?.sha256) fail('Antwort-Hash');
+    if (tbWert3(d?.category) === undefined || b?.tb !== d?.category ||
+        b?.dtz !== d?.dtz || b?.dtm !== d?.dtm) fail('Ergebnisklasse/Distanz');
+    if (!Array.isArray(d?.moves)) return [...errors, 'Zugliste fehlt'];
+    const zuege = d.moves.map(m => ({san:m.san, tb:m.category, dtz:m.dtz, dtm:m.dtm}));
+    if (JSON.stringify(zuege) !== JSON.stringify(b.zuege)) fail('Zugprojektion');
+    if (JSON.stringify(d.moves.map(m => m.san).sort()) !== JSON.stringify(c.moves().sort())) fail('legale Züge nicht vollständig');
+    for (const z of [d, ...d.moves]) {
+      if (tbWert3(z.category) === undefined) fail('unbekannte Ergebnisklasse');
+      for (const k of ['dtz', 'dtm']) if (z[k] !== null && !Number.isInteger(z[k])) fail('ungültige Distanz');
+    }
+    if (d.category !== 'draw' && Number(fen.split(' ')[4]) + Math.abs(d.dtz ?? 0) > 100) fail('50-Züge-Grenze im tatsächlichen Spielstand');
+    // Jede gewählte Ergebnisklasse muss aus der vollständigen Zugliste folgen.
+    if (d.moves.length && tbWert3(d.category) !== Math.max(...d.moves.map(m => -tbWert3(m.category)))) fail('Ergebnisklasse widerspricht Zügen');
+  } catch (e) {fail(e.message);}
+  return errors;
+}
+
+export function pruefeZugzwang3(x, gegenbeispiel = false) {
+  const errors = [], fail = s => errors.push(x.id + ': ' + s);
+  try {
+    const c = spiele(x.s), r = x.rechnung, tb = r?.tablebase;
+    for (const e of pruefeTablebase3(tb?.vorher, x.fen)) fail('vorher: ' + e);
+    const zug = c.move(x.m);
+    if (zug.san !== x.m || zug.piece !== 'k' || zug.captured || c.isCheck()) fail('kein stiller Königszug');
+    for (const e of pruefeTablebase3(tb?.zug, c.fen())) fail('zug: ' + e);
+    if (errors.length) return errors;
+    const vor = tb.vorher, nach = tb.zug;
+    const kandidat = vor.zuege.find(z => z.san === x.m);
+    if (kandidat?.tb !== nach.tb) fail('Ergebnis nach Schlüsselzug widersprüchlich');
+    if (!Array.isArray(x.folge) || x.folge.length !== 2 || x.folge[0] !== x.m) fail('Folge endet nach bester Verteidigung');
+    const antwort = c.move(x.folge[1]);
+    if (antwort.san !== x.folge[1]) fail('Verteidigung nicht in kanonischer SAN');
+    const a = nach.zuege.find(z => z.san === antwort.san);
+    const beste = nach.zuege.filter(z => -tbWert3(z.tb) === tbWert3(nach.tb));
+    if (!beste.some(z => z.san === antwort.san)) fail('Verteidigung fällt Ergebnisklasse');
+    if (nach.tb === 'loss' && Math.abs(a?.dtm ?? a?.dtz ?? 0) !== Math.max(...beste.map(z => Math.abs(z.dtm ?? z.dtz ?? 0)))) fail('Verteidigung verzögert Verlust nicht maximal');
+    if (gegenbeispiel) {
+      if (!['tempo', 'vollstaendig'].includes(x.fehlt) || !x.vergleich) fail('Gegenbeispielbedingung');
+      if (!vor.zuege.some(z => z.san === x.besser && -tbWert3(z.tb) === tbWert3(vor.tb)) ||
+          !(-tbWert3(kandidat.tb) < tbWert3(vor.tb))) fail('Schlüsselzug fällt keine Ergebnisklasse');
+      if (x.fehlt === 'tempo' && (antwort.piece !== 'p' || antwort.captured)) fail('kein freies Bauernreservetempo');
+      if (x.fehlt === 'vollstaendig' && antwort.piece !== 'k') fail('kein haltender Königszug');
+    } else {
+      if (vor.tb !== 'win' || nach.tb !== 'loss' || nach.zuege.some(z => z.tb !== 'win')) fail('nicht jeder Verteidigerzug verliert');
+      for (const e of pruefeTablebase3(tb?.nullzug, nullzug3(spiele(x.m, x.fen).fen()))) fail('nullzug: ' + e);
+      if (!(tbWert3(tb?.nullzug?.tb) <= 0)) fail('kein Zugzwang: Aussetzen rettet nicht');
+    }
+    // Stockfish bleibt als Zusatzrechnung für bestehende Leser erhalten.
+    if (!r?.motor || r.motor.t !== 26 || r.motor.multi !== 3 || r.motor.threads !== 4 ||
+        r.motor.nice !== 15 || r.motor.sicht !== 'weiss' || !/^[0-9a-f]{64}$/.test(r.motor.sha256)) fail('Enginebeleg');
+    errors.push(...pruefeRechnung(r.vorher, x.fen, x.id + ' vorher'));
+    errors.push(...pruefeRechnung(r.zug, spiele(x.m, x.fen).fen(), x.id + ' Zug'));
+    const w = wertung3(x.fen, x.m, r);
+    if (JSON.stringify(r.zugwert) !== JSON.stringify(w.zugwert) || r.verlustCp !== w.verlustCp || r.zugwertAus !== w.zugwertAus) fail('Abstand/Wertquelle');
+  } catch (e) {fail(e.message);}
+  return errors;
+}
+
 export function pruefeMuster3(p, seen = new Set()) {
   const spec = MUSTER3[p?.id];
   if (!spec) return ['Unbekanntes Muster ' + p?.id];
@@ -836,6 +943,23 @@ export function pruefeMuster3(p, seen = new Set()) {
       if (!x.aus || !x.warum || !x.paar) fail(label + ': Beschreibung');
       for (const hinweis of redaktion3(x.warum ?? '')) fail(label + ': ' + hinweis);
       for (const e of brett3(x)) fail(label + ': ' + e);
+      if (p.id === 'm-zugzwang') {
+        errors.push(...pruefeZugzwang3(x, group === 'gehtNicht'));
+        if (group === 'geht') {
+          if (p.geht.length < 3) fail('geht: mindestens drei');
+          if (x.paar !== x.id || x.fehlt || x.besser) fail(label + ': geht ohne Gegenbeispielfelder');
+        } else {
+          const ja = p.geht?.find(y => y.id === x.paar);
+          if (!ja || ja.aus !== x.aus || ja.m !== x.m || !x.vergleich) fail(label + ': Paar fehlt');
+          else {
+            const a = new Chess(x.fen), b = new Chess(ja.fen);
+            const felder = 'abcdefgh'.split('').flatMap(f => '12345678'.split('').map(r => f + r));
+            if (felder.filter(q => JSON.stringify(a.get(q)) !== JSON.stringify(b.get(q))).length !== 2 ||
+                !paarinventar3(x.fen, ja.fen)) fail(label + ': kein ähnliches Einzelstein-Paar');
+          }
+        }
+        continue;
+      }
       const r = x.rechnung;
       if (!r?.motor || r.motor.t !== 26 || r.motor.multi !== 3 || r.motor.threads !== 4 ||
           r.motor.nice !== 15 || r.motor.sicht !== 'weiss' || !/^[0-9a-f]{64}$/.test(r.motor.sha256)) {
@@ -924,6 +1048,11 @@ function gespeicherteLieferungen() {
     .map(x => ({id:x.id, geht:x.geht, gehtNicht:x.gehtNicht}));
 }
 
+function gespeicherteTablebase3() {
+  return Object.fromEntries(gespeicherteLieferungen().flatMap(p => [...p.geht, ...p.gehtNicht])
+    .filter(x => x.rechnung.tablebase).map(x => [x.id, x.rechnung.tablebase]));
+}
+
 export function erstelle(pilot = gespeicherterPilot(), lieferungen = gespeicherteLieferungen()) {
   const h = read('human.json'), t = read('traps.json');
   const muster = structuredClone(AUSWAHL).map(x => ({...x,
@@ -940,7 +1069,7 @@ export function erstelle(pilot = gespeicherterPilot(), lieferungen = gespeichert
       const quelle = STELLEN3.find(y => y.id === x.id);
       if (quelle) {
         x.warum = quelle.warum;
-        x.folge = [x.m, ...(x.rechnung.zug.varianten[0]?.folge ?? [])].slice(0, quelle.bis);
+        if (!x.rechnung.tablebase) x.folge = [x.m, ...(x.rechnung.zug.varianten[0]?.folge ?? [])].slice(0, quelle.bis);
       }
     }
     const errors = pruefeMuster3(l, seen);
@@ -1016,7 +1145,7 @@ function mu3Dokument(plan) {
   return `## MU.3 – weitere Muster nach Rang
 
 Je Muster mindestens zwei Stellungen, in denen der Schlüsselzug geht, und zwei ähnliche, in denen er nicht geht,
-aus mindestens drei Eröffnungen. Gleiche Schwellen und Rechnung wie im Pilot (Tiefe 26, MultiPV 3, Werte aus Weißsicht).
+aus mindestens drei Eröffnungen. Taktische Muster: gleiche Schwellen und Rechnung wie im Pilot (Tiefe 26, MultiPV 3, Werte aus Weißsicht).
 Jedes Gegenbeispiel ändert genau eine Zugentscheidung seines Partners und nennt die verletzte Bedingung.
 Jedes Paar versetzt genau einen Stein; Figuren- und Bauerninventar beider Stellungen sind gleich. Höchstens zwei Gegenbeispiele je Bedingung.
 Ein Gegenbeispiel verliert mindestens 1,50 gegenüber dem besten Zug und gewinnt selbst nicht mehr klar (unter 2,00 für die ziehende Seite).
@@ -1035,6 +1164,19 @@ In der JSON heißen die Felder \`zug\`, \`zugwert\` und \`zugwertAus\`; im Pilot
 Die gezeigten Folgen enden beim Motivgewinn beziehungsweise seiner Widerlegung.
 Die vollständigen Enginevarianten bleiben als Rechnungsbelege erhalten; spätere Züge darin sind keine Lehrfolge.
 Alle Beispiele sind konstruierte legale Übungsstellungen; keine Aussage über Häufigkeit.
+
+Ausnahme Zugzwang: drei positive Stellungen und zwei Gegenbeispiele, höchstens sieben Steine.
+Das Urteil stammt aus der Lichess-Tablebase und gilt aus Sicht der jeweils ziehenden Seite.
+Vor dem Schlüsselzug gewinnt der Angreifer; danach verliert der Verteidiger bei jedem legalen Zug.
+Mit gedachtem Aussetzen hält er mindestens remis. Die Nullzugstellung ändert ausschließlich das Zugrecht.
+Im Gegenbeispiel vergibt derselbe Schlüsselzug eine Ergebnisklasse; der bessere Zug erhält sie.
+Ein freier Bauernzug beziehungsweise ein haltender Königszug belegt die fehlende Bedingung.
+Die Folgen aus zwei Halbzügen zeigen die beste Verteidigung, in Verluststellung mit größter Mattdistanz (sonst Nullzugdistanz).
+\`rechnung.tablebase\` enthält vorher, zug und bei positiven Stellungen nullzug; jeweils Quelle, Abrufdatum, SHA-256,
+vollständige Zugprojektion und die vollständige Antwort für die Offlineprüfung des Hashs.
+Die Quellenadresse ist eine Herkunftsangabe, keine kryptografische Signatur des Anbieters.
+Stockfish Tiefe 26 bleibt als Zusatzrechnung erhalten; seine Centipawns sind hier keine Urteilsschwelle.
+Beim erneuten \`--rechnen3\` werden die Tablebase-Belege aus der vorhandenen JSON übernommen, ohne neue Abfragen.
 
 ${liste.map(x => `### ${x.rang}. ${x.name} (${x.id})
 

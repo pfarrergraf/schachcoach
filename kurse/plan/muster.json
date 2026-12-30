@@ -17439,7 +17439,3111 @@
         "geschaetzt": true
       },
       "gewicht": 0.026879999999999998,
-      "rang": 31
+      "rang": 31,
+      "geht": [
+        {
+          "id": "zugzwang-slawisch",
+          "paar": "zugzwang-slawisch",
+          "fen": "8/5k2/8/4K3/6P1/8/8/8 w - - 4 51",
+          "s": "d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6 Nf3 e6 Bf4 Bb4 Rc1 O-O e3 Bxc3+ bxc3 Bd7 Ne5 a6 Be2 Bb5 c4 dxc4 Nxc4 Nbd7 O-O Rc8 Qd2 Ne4 Qb2 Bxc4 Rxc4 Rxc4 Bxc4 Qb6 Bb3 Rc8 Rc1 Rxc1+ Qxc1 g5 Bg3 Qb4 h3 h5 Bc7 g4 d5 Qc5 Qc4 b5 Qxc5 Ndxc5 hxg4 Nxb3 axb3 hxg4 f3 Nf6 dxe6 Nd5 Ba5 fxe6 e4 Nf6 Kf2 gxf3 g3 Nxe4+ Kxf3 Nd6 Kf4 Nb7 Bc3 a5 Bd2 a4 bxa4 bxa4 Bb4 e5+ Ke4 a3 g4 a2 Bc3 a1=B Bxa1 Kh7 Kxe5 Nd6 Kxd6 Kg6 Bf6 Kxf6 Kd5 Ke7 Ke5 Kf7",
+          "aus": "e-slawisch",
+          "m": "Kf5",
+          "folge": [
+            "Kf5",
+            "Kg7"
+          ],
+          "warum": "Der weiße König nimmt die Opposition ein. Schwarz muss sie mit einem Königszug aufgeben. Ein gedachtes Aussetzen würde die Stellung halten.",
+          "rechnung": {
+            "motor": {
+              "sha256": "73f21ad5e516e9573aaa1700235ef59964dedaac704b6aa5253032e106fe048a",
+              "t": 26,
+              "multi": 3,
+              "threads": 4,
+              "nice": 15,
+              "sicht": "weiss",
+              "matt": "Matt in Zügen; positiv für Weiß",
+              "klarGewinnCp": 200
+            },
+            "vorher": {
+              "fen": "8/5k2/8/4K3/6P1/8/8/8 w - - 4 51",
+              "t": 26,
+              "multi": 3,
+              "varianten": [
+                {
+                  "wert": {
+                    "cp": 532
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Kf5",
+                    "Ke7",
+                    "Kg6",
+                    "Ke6",
+                    "g5",
+                    "Ke5",
+                    "Kh6",
+                    "Ke6",
+                    "g6",
+                    "Kd5",
+                    "g7",
+                    "Ke5",
+                    "g8=Q",
+                    "Ke4",
+                    "Qg5",
+                    "Kd4",
+                    "Qb5",
+                    "Ke4",
+                    "Qc5",
+                    "Kf4",
+                    "Qg5+",
+                    "Ke4",
+                    "Qg8",
+                    "Ke5",
+                    "Kg6"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 0
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Kf4",
+                    "Kg6",
+                    "g5",
+                    "Kf7",
+                    "Kf5",
+                    "Kg7",
+                    "g6",
+                    "Kg8",
+                    "Kg5",
+                    "Kg7",
+                    "Kh5",
+                    "Kg8"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 0
+                  },
+                  "t": 26,
+                  "folge": [
+                    "g5",
+                    "Kg6",
+                    "Kf4",
+                    "Kf7"
+                  ]
+                }
+              ]
+            },
+            "zug": {
+              "fen": "8/5k2/8/5K2/6P1/8/8/8 b - - 5 51",
+              "t": 26,
+              "multi": 3,
+              "varianten": [
+                {
+                  "wert": {
+                    "cp": 515
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Ke7",
+                    "Kg5",
+                    "Ke6",
+                    "Kh6",
+                    "Kf6",
+                    "g5+",
+                    "Ke5",
+                    "g6",
+                    "Kd5",
+                    "g7",
+                    "Ke5",
+                    "Kg6",
+                    "Ke4",
+                    "Kf6",
+                    "Kf4",
+                    "g8=Q",
+                    "Ke4",
+                    "Qg4+",
+                    "Kd3"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 518
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Kf8",
+                    "Kg6",
+                    "Ke7",
+                    "g5",
+                    "Kd6",
+                    "Kf5",
+                    "Kd7",
+                    "Ke5",
+                    "Ke7",
+                    "g6",
+                    "Ke8",
+                    "Ke6",
+                    "Kf8",
+                    "Kf6",
+                    "Ke8",
+                    "g7",
+                    "Kd7",
+                    "g8=Q",
+                    "Kd6",
+                    "Kg5",
+                    "Kc5",
+                    "Kg6",
+                    "Kd4",
+                    "Kf5"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 518
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Kg7",
+                    "Kg5",
+                    "Kf7",
+                    "Kh6",
+                    "Ke6",
+                    "Kg6",
+                    "Ke5",
+                    "g5",
+                    "Ke4",
+                    "Kh6",
+                    "Ke5",
+                    "Kh7",
+                    "Kd6",
+                    "g6",
+                    "Kc5",
+                    "Kh6",
+                    "Kd5",
+                    "g7",
+                    "Kd4",
+                    "g8=Q",
+                    "Kc3",
+                    "Qg4",
+                    "Kd3",
+                    "Kg6",
+                    "Kd2",
+                    "Qc4",
+                    "Ke3",
+                    "Kh7"
+                  ]
+                }
+              ]
+            },
+            "tablebase": {
+              "vorher": {
+                "fen": "8/5k2/8/4K3/6P1/8/8/8 w - - 0 1",
+                "tb": "win",
+                "dtz": 7,
+                "dtm": 39,
+                "quelle": {
+                  "art": "tablebase",
+                  "url": "https://tablebase.lichess.ovh/standard?fen=8%2F5k2%2F8%2F4K3%2F6P1%2F8%2F8%2F8%20w%20-%20-%200%201",
+                  "stand": "2026-12-30T05:07:25.976Z",
+                  "sha256": "93df77023646c76a06b5c291b09daf6f469defe30da995dba293dd4852bbfc83"
+                },
+                "zuege": [
+                  {
+                    "san": "Kf5",
+                    "tb": "loss",
+                    "dtz": -6,
+                    "dtm": -38
+                  },
+                  {
+                    "san": "g5",
+                    "tb": "draw",
+                    "dtz": 0,
+                    "dtm": 0
+                  },
+                  {
+                    "san": "Kd4",
+                    "tb": "draw",
+                    "dtz": 0,
+                    "dtm": 0
+                  },
+                  {
+                    "san": "Ke4",
+                    "tb": "draw",
+                    "dtz": 0,
+                    "dtm": 0
+                  },
+                  {
+                    "san": "Kf4",
+                    "tb": "draw",
+                    "dtz": 0,
+                    "dtm": 0
+                  },
+                  {
+                    "san": "Kd5",
+                    "tb": "draw",
+                    "dtz": 0,
+                    "dtm": 0
+                  },
+                  {
+                    "san": "Kd6",
+                    "tb": "draw",
+                    "dtz": 0,
+                    "dtm": 0
+                  }
+                ],
+                "antwort": {
+                  "checkmate": false,
+                  "stalemate": false,
+                  "variant_win": false,
+                  "variant_loss": false,
+                  "insufficient_material": false,
+                  "dtz": 7,
+                  "precise_dtz": 7,
+                  "dtm": 39,
+                  "dtw": null,
+                  "dtc": null,
+                  "category": "win",
+                  "moves": [
+                    {
+                      "uci": "e5f5",
+                      "san": "Kf5",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": -6,
+                      "precise_dtz": -6,
+                      "dtm": -38,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "loss"
+                    },
+                    {
+                      "uci": "g4g5",
+                      "san": "g5",
+                      "zeroing": true,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 0,
+                      "precise_dtz": 0,
+                      "dtm": 0,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "draw"
+                    },
+                    {
+                      "uci": "e5d4",
+                      "san": "Kd4",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 0,
+                      "precise_dtz": 0,
+                      "dtm": 0,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "draw"
+                    },
+                    {
+                      "uci": "e5e4",
+                      "san": "Ke4",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 0,
+                      "precise_dtz": 0,
+                      "dtm": 0,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "draw"
+                    },
+                    {
+                      "uci": "e5f4",
+                      "san": "Kf4",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 0,
+                      "precise_dtz": 0,
+                      "dtm": 0,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "draw"
+                    },
+                    {
+                      "uci": "e5d5",
+                      "san": "Kd5",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 0,
+                      "precise_dtz": 0,
+                      "dtm": 0,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "draw"
+                    },
+                    {
+                      "uci": "e5d6",
+                      "san": "Kd6",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 0,
+                      "precise_dtz": 0,
+                      "dtm": 0,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "draw"
+                    }
+                  ]
+                }
+              },
+              "zug": {
+                "fen": "8/5k2/8/5K2/6P1/8/8/8 b - - 0 1",
+                "tb": "loss",
+                "dtz": -6,
+                "dtm": -38,
+                "quelle": {
+                  "art": "tablebase",
+                  "url": "https://tablebase.lichess.ovh/standard?fen=8%2F5k2%2F8%2F5K2%2F6P1%2F8%2F8%2F8%20b%20-%20-%200%201",
+                  "stand": "2026-12-30T05:07:26.377Z",
+                  "sha256": "5890f2f90456acfce65a4e3130239dfe8732d23a858dc8e4aff0fff0abca15c3"
+                },
+                "zuege": [
+                  {
+                    "san": "Kg7",
+                    "tb": "win",
+                    "dtz": 5,
+                    "dtm": 37
+                  },
+                  {
+                    "san": "Kg8",
+                    "tb": "win",
+                    "dtz": 3,
+                    "dtm": 31
+                  },
+                  {
+                    "san": "Ke7",
+                    "tb": "win",
+                    "dtz": 3,
+                    "dtm": 29
+                  },
+                  {
+                    "san": "Ke8",
+                    "tb": "win",
+                    "dtz": 3,
+                    "dtm": 29
+                  },
+                  {
+                    "san": "Kf8",
+                    "tb": "win",
+                    "dtz": 3,
+                    "dtm": 29
+                  }
+                ],
+                "antwort": {
+                  "checkmate": false,
+                  "stalemate": false,
+                  "variant_win": false,
+                  "variant_loss": false,
+                  "insufficient_material": false,
+                  "dtz": -6,
+                  "precise_dtz": -6,
+                  "dtm": -38,
+                  "dtw": null,
+                  "dtc": null,
+                  "category": "loss",
+                  "moves": [
+                    {
+                      "uci": "f7g7",
+                      "san": "Kg7",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 5,
+                      "precise_dtz": 5,
+                      "dtm": 37,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "win"
+                    },
+                    {
+                      "uci": "f7g8",
+                      "san": "Kg8",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 3,
+                      "precise_dtz": 3,
+                      "dtm": 31,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "win"
+                    },
+                    {
+                      "uci": "f7e7",
+                      "san": "Ke7",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 3,
+                      "precise_dtz": 3,
+                      "dtm": 29,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "win"
+                    },
+                    {
+                      "uci": "f7e8",
+                      "san": "Ke8",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 3,
+                      "precise_dtz": 3,
+                      "dtm": 29,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "win"
+                    },
+                    {
+                      "uci": "f7f8",
+                      "san": "Kf8",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 3,
+                      "precise_dtz": 3,
+                      "dtm": 29,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "win"
+                    }
+                  ]
+                }
+              },
+              "nullzug": {
+                "fen": "8/5k2/8/5K2/6P1/8/8/8 w - - 0 1",
+                "tb": "draw",
+                "dtz": 0,
+                "dtm": 0,
+                "quelle": {
+                  "art": "tablebase",
+                  "url": "https://tablebase.lichess.ovh/standard?fen=8%2F5k2%2F8%2F5K2%2F6P1%2F8%2F8%2F8%20w%20-%20-%200%201",
+                  "stand": "2026-12-30T05:07:26.874Z",
+                  "sha256": "a11dac8bdf850b35fdfd97504f8f5be234aa656a2fbad6c9907dc6dd289a0b54"
+                },
+                "zuege": [
+                  {
+                    "san": "g5",
+                    "tb": "draw",
+                    "dtz": 0,
+                    "dtm": 0
+                  },
+                  {
+                    "san": "Ke4",
+                    "tb": "draw",
+                    "dtz": 0,
+                    "dtm": 0
+                  },
+                  {
+                    "san": "Kf4",
+                    "tb": "draw",
+                    "dtz": 0,
+                    "dtm": 0
+                  },
+                  {
+                    "san": "Ke5",
+                    "tb": "draw",
+                    "dtz": 0,
+                    "dtm": 0
+                  },
+                  {
+                    "san": "Kg5",
+                    "tb": "draw",
+                    "dtz": 0,
+                    "dtm": 0
+                  }
+                ],
+                "antwort": {
+                  "checkmate": false,
+                  "stalemate": false,
+                  "variant_win": false,
+                  "variant_loss": false,
+                  "insufficient_material": false,
+                  "dtz": 0,
+                  "precise_dtz": 0,
+                  "dtm": 0,
+                  "dtw": null,
+                  "dtc": null,
+                  "category": "draw",
+                  "moves": [
+                    {
+                      "uci": "g4g5",
+                      "san": "g5",
+                      "zeroing": true,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 0,
+                      "precise_dtz": 0,
+                      "dtm": 0,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "draw"
+                    },
+                    {
+                      "uci": "f5e4",
+                      "san": "Ke4",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 0,
+                      "precise_dtz": 0,
+                      "dtm": 0,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "draw"
+                    },
+                    {
+                      "uci": "f5f4",
+                      "san": "Kf4",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 0,
+                      "precise_dtz": 0,
+                      "dtm": 0,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "draw"
+                    },
+                    {
+                      "uci": "f5e5",
+                      "san": "Ke5",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 0,
+                      "precise_dtz": 0,
+                      "dtm": 0,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "draw"
+                    },
+                    {
+                      "uci": "f5g5",
+                      "san": "Kg5",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 0,
+                      "precise_dtz": 0,
+                      "dtm": 0,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "draw"
+                    }
+                  ]
+                }
+              }
+            },
+            "zugwert": {
+              "cp": 532
+            },
+            "verlustCp": 0,
+            "zugwertAus": "vorher",
+            "gegner": []
+          }
+        },
+        {
+          "id": "zugzwang-spanisch",
+          "paar": "zugzwang-spanisch",
+          "fen": "8/8/2k5/8/3K4/3P4/8/8 w - - 7 52",
+          "s": "e4 e5 Nf3 Nc6 Bb5 d6 Bxc6+ bxc6 d4 exd4 Nxd4 c5 Ne2 g6 Nbc3 Bg7 Be3 Bb7 Qd2 Qd7 O-O-O O-O-O Rhe1 h6 f3 Ne7 Nf4 a6 h4 f5 e5 Bxe5 Bxc5 g5 Rxe5 dxe5 Qe2 Qe8 Rxd8+ Qxd8 Bxe7 Qxe7 Ng6 Qh7 Nxh8 Qxh8 hxg5 hxg5 Qd3 e4 fxe4 Qh1+ Nd1 Bxe4 Qxa6+ Kd7 Qb5+ Kd8 g3 Bf3 Qd3+ Kc8 g4 Kb8 Qd2 Qf1 Qd3 Qxd3 cxd3 Bxd1 Kxd1 fxg4 Ke2 Kb7 Kf2 Kc6 b3 Kd7 Kg2 Ke6 Kf2 g3+ Kxg3 Kd5 Kg4 Kc5 Kxg5 Kb4 Kf6 Ka3 Ke6 Kxa2 Kd7 Kxb3 Kxc7 Ka4 Kd6 Ka5 Ke5 Kb6 Kd4 Kc6",
+          "aus": "e-spanisch",
+          "m": "Kc4",
+          "folge": [
+            "Kc4",
+            "Kd6"
+          ],
+          "warum": "Der weiße König bindet den schwarzen König in der Opposition. Der Bauer kann danach mit Unterstützung vorrücken. Ohne Zugpflicht hielte Schwarz remis.",
+          "rechnung": {
+            "motor": {
+              "sha256": "73f21ad5e516e9573aaa1700235ef59964dedaac704b6aa5253032e106fe048a",
+              "t": 26,
+              "multi": 3,
+              "threads": 4,
+              "nice": 15,
+              "sicht": "weiss",
+              "matt": "Matt in Zügen; positiv für Weiß",
+              "klarGewinnCp": 200
+            },
+            "vorher": {
+              "fen": "8/8/2k5/8/3K4/3P4/8/8 w - - 7 52",
+              "t": 26,
+              "multi": 3,
+              "varianten": [
+                {
+                  "wert": {
+                    "cp": 542
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Kc4",
+                    "Kd6",
+                    "Kd4",
+                    "Kc6",
+                    "Ke5",
+                    "Kc5",
+                    "d4+",
+                    "Kc6",
+                    "Ke6",
+                    "Kc7",
+                    "d5",
+                    "Kc8",
+                    "Ke7",
+                    "Kc7",
+                    "d6+",
+                    "Kc6",
+                    "d7",
+                    "Kc5",
+                    "d8=Q",
+                    "Kb4",
+                    "Ke6",
+                    "Kb5",
+                    "Kd7",
+                    "Ka4",
+                    "Kd6",
+                    "Kb5",
+                    "Kc7",
+                    "Kc5",
+                    "Kb7"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 542
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Ke5",
+                    "Kc5",
+                    "d4+",
+                    "Kc6",
+                    "Ke6",
+                    "Kc7",
+                    "d5",
+                    "Kd8",
+                    "Kd6",
+                    "Kc8",
+                    "Ke7",
+                    "Kc7",
+                    "d6+",
+                    "Kc6",
+                    "d7",
+                    "Kc5",
+                    "d8=Q",
+                    "Kb4",
+                    "Kf7",
+                    "Kc5"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 542
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Ke4",
+                    "Kc5",
+                    "Ke5",
+                    "Kb6",
+                    "Kd6",
+                    "Kb7",
+                    "d4",
+                    "Kc8",
+                    "Ke7",
+                    "Kb7",
+                    "Kf6",
+                    "Kb6",
+                    "d5",
+                    "Kc7",
+                    "Ke7",
+                    "Kb7",
+                    "Kd7",
+                    "Kb6",
+                    "Kd6",
+                    "Kb7",
+                    "Ke7",
+                    "Kc7",
+                    "d6+",
+                    "Kc6",
+                    "d7",
+                    "Kc5",
+                    "Kf8",
+                    "Kc6",
+                    "Ke8",
+                    "Kb5"
+                  ]
+                }
+              ]
+            },
+            "zug": {
+              "fen": "8/8/2k5/8/2K5/3P4/8/8 b - - 8 52",
+              "t": 26,
+              "multi": 3,
+              "varianten": [
+                {
+                  "wert": {
+                    "cp": 557
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Kb6",
+                    "Kd5",
+                    "Kb5",
+                    "d4",
+                    "Kb6",
+                    "Ke5",
+                    "Kc7",
+                    "Ke6",
+                    "Kc6",
+                    "d5+",
+                    "Kb5",
+                    "Ke5",
+                    "Kc5",
+                    "d6",
+                    "Kb5",
+                    "d7",
+                    "Kc4",
+                    "d8=Q",
+                    "Kc3",
+                    "Qd4+",
+                    "Kc2",
+                    "Ke6",
+                    "Kb3",
+                    "Qd5+",
+                    "Kc2"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 558
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Kd6",
+                    "Kd4",
+                    "Kc6",
+                    "Ke5",
+                    "Kd7",
+                    "Kd5",
+                    "Kc7",
+                    "Ke6",
+                    "Kb6",
+                    "Kd6",
+                    "Kb5",
+                    "d4",
+                    "Kb6",
+                    "Ke5",
+                    "Kc7",
+                    "Ke6",
+                    "Kb6",
+                    "d5",
+                    "Kb5",
+                    "Ke5",
+                    "Kb6",
+                    "d6",
+                    "Kb7",
+                    "Ke6",
+                    "Kc6",
+                    "d7",
+                    "Kb7"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 559
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Kb7",
+                    "Kd5",
+                    "Kb6",
+                    "d4",
+                    "Kb5",
+                    "Kd6",
+                    "Kb6",
+                    "d5",
+                    "Kb5",
+                    "Ke6",
+                    "Kb6",
+                    "d6",
+                    "Kc6",
+                    "d7",
+                    "Kc7",
+                    "Ke7",
+                    "Kc6",
+                    "d8=Q",
+                    "Kc5",
+                    "Ke6",
+                    "Kb4",
+                    "Ke5",
+                    "Kb5"
+                  ]
+                }
+              ]
+            },
+            "tablebase": {
+              "vorher": {
+                "fen": "8/8/2k5/8/3K4/3P4/8/8 w - - 0 1",
+                "tb": "win",
+                "dtz": 7,
+                "dtm": 35,
+                "quelle": {
+                  "art": "tablebase",
+                  "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F2k5%2F8%2F3K4%2F3P4%2F8%2F8%20w%20-%20-%200%201",
+                  "stand": "2026-12-30T05:11:37.445Z",
+                  "sha256": "79e8f08a54af474d156391bbc9606f84054b7f73f3f1f8f407da4b1a1d2e52b5"
+                },
+                "zuege": [
+                  {
+                    "san": "Ke5",
+                    "tb": "loss",
+                    "dtz": -6,
+                    "dtm": -34
+                  },
+                  {
+                    "san": "Kc4",
+                    "tb": "loss",
+                    "dtz": -10,
+                    "dtm": -38
+                  },
+                  {
+                    "san": "Ke4",
+                    "tb": "loss",
+                    "dtz": -10,
+                    "dtm": -38
+                  },
+                  {
+                    "san": "Kc3",
+                    "tb": "draw",
+                    "dtz": 0,
+                    "dtm": 0
+                  },
+                  {
+                    "san": "Ke3",
+                    "tb": "draw",
+                    "dtz": 0,
+                    "dtm": 0
+                  }
+                ],
+                "antwort": {
+                  "checkmate": false,
+                  "stalemate": false,
+                  "variant_win": false,
+                  "variant_loss": false,
+                  "insufficient_material": false,
+                  "dtz": 7,
+                  "precise_dtz": 7,
+                  "dtm": 35,
+                  "dtw": null,
+                  "dtc": null,
+                  "category": "win",
+                  "moves": [
+                    {
+                      "uci": "d4e5",
+                      "san": "Ke5",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": -6,
+                      "precise_dtz": -6,
+                      "dtm": -34,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "loss"
+                    },
+                    {
+                      "uci": "d4c4",
+                      "san": "Kc4",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": -10,
+                      "precise_dtz": -10,
+                      "dtm": -38,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "loss"
+                    },
+                    {
+                      "uci": "d4e4",
+                      "san": "Ke4",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": -10,
+                      "precise_dtz": -10,
+                      "dtm": -38,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "loss"
+                    },
+                    {
+                      "uci": "d4c3",
+                      "san": "Kc3",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 0,
+                      "precise_dtz": 0,
+                      "dtm": 0,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "draw"
+                    },
+                    {
+                      "uci": "d4e3",
+                      "san": "Ke3",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 0,
+                      "precise_dtz": 0,
+                      "dtm": 0,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "draw"
+                    }
+                  ]
+                }
+              },
+              "zug": {
+                "fen": "8/8/2k5/8/2K5/3P4/8/8 b - - 0 1",
+                "tb": "loss",
+                "dtz": -10,
+                "dtm": -38,
+                "quelle": {
+                  "art": "tablebase",
+                  "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F2k5%2F8%2F2K5%2F3P4%2F8%2F8%20b%20-%20-%200%201",
+                  "stand": "2026-12-30T05:11:37.822Z",
+                  "sha256": "0964f50b2d4834625a467894eacb2fe74ccb8666c2c518e68ad21964d2d1fe22"
+                },
+                "zuege": [
+                  {
+                    "san": "Kd6",
+                    "tb": "win",
+                    "dtz": 9,
+                    "dtm": 37
+                  },
+                  {
+                    "san": "Kb6",
+                    "tb": "win",
+                    "dtz": 5,
+                    "dtm": 33
+                  },
+                  {
+                    "san": "Kb7",
+                    "tb": "win",
+                    "dtz": 5,
+                    "dtm": 33
+                  },
+                  {
+                    "san": "Kd7",
+                    "tb": "win",
+                    "dtz": 5,
+                    "dtm": 33
+                  },
+                  {
+                    "san": "Kc7",
+                    "tb": "win",
+                    "dtz": 5,
+                    "dtm": 31
+                  }
+                ],
+                "antwort": {
+                  "checkmate": false,
+                  "stalemate": false,
+                  "variant_win": false,
+                  "variant_loss": false,
+                  "insufficient_material": false,
+                  "dtz": -10,
+                  "precise_dtz": -10,
+                  "dtm": -38,
+                  "dtw": null,
+                  "dtc": null,
+                  "category": "loss",
+                  "moves": [
+                    {
+                      "uci": "c6d6",
+                      "san": "Kd6",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 9,
+                      "precise_dtz": 9,
+                      "dtm": 37,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "win"
+                    },
+                    {
+                      "uci": "c6b6",
+                      "san": "Kb6",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 5,
+                      "precise_dtz": 5,
+                      "dtm": 33,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "win"
+                    },
+                    {
+                      "uci": "c6b7",
+                      "san": "Kb7",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 5,
+                      "precise_dtz": 5,
+                      "dtm": 33,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "win"
+                    },
+                    {
+                      "uci": "c6d7",
+                      "san": "Kd7",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 5,
+                      "precise_dtz": 5,
+                      "dtm": 33,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "win"
+                    },
+                    {
+                      "uci": "c6c7",
+                      "san": "Kc7",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 5,
+                      "precise_dtz": 5,
+                      "dtm": 31,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "win"
+                    }
+                  ]
+                }
+              },
+              "nullzug": {
+                "fen": "8/8/2k5/8/2K5/3P4/8/8 w - - 0 1",
+                "tb": "draw",
+                "dtz": 0,
+                "dtm": 0,
+                "quelle": {
+                  "art": "tablebase",
+                  "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F2k5%2F8%2F2K5%2F3P4%2F8%2F8%20w%20-%20-%200%201",
+                  "stand": "2026-12-30T05:11:38.319Z",
+                  "sha256": "d6ead91d164d4e4d2dcd083feb7bf25ccc85bb80e6b6099330cacf0e40c63d2f"
+                },
+                "zuege": [
+                  {
+                    "san": "d4",
+                    "tb": "draw",
+                    "dtz": 0,
+                    "dtm": 0
+                  },
+                  {
+                    "san": "Kb3",
+                    "tb": "draw",
+                    "dtz": 0,
+                    "dtm": 0
+                  },
+                  {
+                    "san": "Kc3",
+                    "tb": "draw",
+                    "dtz": 0,
+                    "dtm": 0
+                  },
+                  {
+                    "san": "Kb4",
+                    "tb": "draw",
+                    "dtz": 0,
+                    "dtm": 0
+                  },
+                  {
+                    "san": "Kd4",
+                    "tb": "draw",
+                    "dtz": 0,
+                    "dtm": 0
+                  }
+                ],
+                "antwort": {
+                  "checkmate": false,
+                  "stalemate": false,
+                  "variant_win": false,
+                  "variant_loss": false,
+                  "insufficient_material": false,
+                  "dtz": 0,
+                  "precise_dtz": 0,
+                  "dtm": 0,
+                  "dtw": null,
+                  "dtc": null,
+                  "category": "draw",
+                  "moves": [
+                    {
+                      "uci": "d3d4",
+                      "san": "d4",
+                      "zeroing": true,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 0,
+                      "precise_dtz": 0,
+                      "dtm": 0,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "draw"
+                    },
+                    {
+                      "uci": "c4b3",
+                      "san": "Kb3",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 0,
+                      "precise_dtz": 0,
+                      "dtm": 0,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "draw"
+                    },
+                    {
+                      "uci": "c4c3",
+                      "san": "Kc3",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 0,
+                      "precise_dtz": 0,
+                      "dtm": 0,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "draw"
+                    },
+                    {
+                      "uci": "c4b4",
+                      "san": "Kb4",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 0,
+                      "precise_dtz": 0,
+                      "dtm": 0,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "draw"
+                    },
+                    {
+                      "uci": "c4d4",
+                      "san": "Kd4",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 0,
+                      "precise_dtz": 0,
+                      "dtm": 0,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "draw"
+                    }
+                  ]
+                }
+              }
+            },
+            "zugwert": {
+              "cp": 542
+            },
+            "verlustCp": 0,
+            "zugwertAus": "vorher",
+            "gegner": []
+          }
+        },
+        {
+          "id": "zugzwang-caro-kann",
+          "paar": "zugzwang-caro-kann",
+          "fen": "2K5/8/3k4/p7/P7/1P6/8/8 w - - 0 67",
+          "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 f3 Nd7 Bd3 Bg6 Qe2 e6 Nh3 Ngf6 Be3 Qa5+ c3 Nxe4 fxe4 e5 O-O Bd6 Ng5 O-O Nf3 Rfe8 Bf2 exd4 cxd4 Bxe4 Bxe4 Nf6 Nd2 Nxe4 Nxe4 Qd5 Rae1 f5 Nc3 Rxe2 Nxd5 Rxe1 Bxe1 cxd5 Rxf5 Rd8 h3 g6 Bh4 gxf5 Bxd8 Bf8 Bf6 Bd6 Kf1 Bf4 Bh4 Bc1 b3 Kg7 Kf2 Bb2 Ke3 Kg6 Bd8 Bc1+ Ke2 Bb2 Ke3 Kf7 Kf4 Ke6 Ke3 Ba3 Kf4 Bb2 Ke3 Kd7 Be7 Kxe7 Kd3 Bxd4 Kxd4 Kd7 a4 Kc8 Kxd5 Kd8 Kd6 Ke8 Ke6 Kf8 Kxf5 Kg8 Ke6 Kg7 Kd7 Kh6 Kc8 Kh5 Kd8 Kh4 Ke8 Kg3 Kf8 Kxg2 Kg8 Kf3 Kh8 Kg3 Kxh7 Kxh3 Kg8 Kg4 Kf7 Kf5 Ke8 Ke6 Kd8 Kf7 Kc7 Ke8 Kxb7 Kf8 Ka8 Ke7 Kb8 Kd6 Kc8 a5",
+          "aus": "e-caro-kann",
+          "m": "Kd8",
+          "folge": [
+            "Kd8",
+            "Kc6"
+          ],
+          "warum": "Weiß hält die Könige in Opposition. Schwarz hat keinen Bauernzug. Jeder Königszug führt in ein verlorenes Bauernendspiel.",
+          "rechnung": {
+            "motor": {
+              "sha256": "73f21ad5e516e9573aaa1700235ef59964dedaac704b6aa5253032e106fe048a",
+              "t": 26,
+              "multi": 3,
+              "threads": 4,
+              "nice": 15,
+              "sicht": "weiss",
+              "matt": "Matt in Zügen; positiv für Weiß",
+              "klarGewinnCp": 200
+            },
+            "vorher": {
+              "fen": "2K5/8/3k4/p7/P7/1P6/8/8 w - - 0 67",
+              "t": 26,
+              "multi": 3,
+              "varianten": [
+                {
+                  "wert": {
+                    "cp": 568
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Kb8",
+                    "Kc6",
+                    "Ka7",
+                    "Kc5",
+                    "Ka6",
+                    "Kb4",
+                    "Kb6",
+                    "Kxb3",
+                    "Kxa5",
+                    "Kc4",
+                    "Kb6",
+                    "Kd4",
+                    "Kb5",
+                    "Kd5",
+                    "a5",
+                    "Kd6",
+                    "Kb6",
+                    "Kd5",
+                    "a6",
+                    "Kd4",
+                    "a7",
+                    "Kd5",
+                    "Kb5",
+                    "Kd6"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 566
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Kd8",
+                    "Kc6",
+                    "Kc8",
+                    "Kd6",
+                    "Kb7",
+                    "Kc5",
+                    "Ka7",
+                    "Kb4",
+                    "Kb6",
+                    "Kxb3",
+                    "Kxa5",
+                    "Kc4",
+                    "Kb6",
+                    "Kb4",
+                    "a5",
+                    "Kc4",
+                    "a6",
+                    "Kd4",
+                    "Kb5",
+                    "Kd5",
+                    "a7"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 566
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Kb7",
+                    "Kc5",
+                    "Kc7",
+                    "Kb4",
+                    "Kb6",
+                    "Kxb3",
+                    "Kxa5",
+                    "Kc4",
+                    "Kb6",
+                    "Kd4",
+                    "a5",
+                    "Kc4",
+                    "a6",
+                    "Kb4",
+                    "a7",
+                    "Kc4",
+                    "Ka5",
+                    "Kc5"
+                  ]
+                }
+              ]
+            },
+            "zug": {
+              "fen": "3K4/8/3k4/p7/P7/1P6/8/8 b - - 1 67",
+              "t": 26,
+              "multi": 3,
+              "varianten": [
+                {
+                  "wert": {
+                    "cp": 891
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Kc5",
+                    "Kc7",
+                    "Kd4",
+                    "Kb6",
+                    "Kc3",
+                    "Kb5",
+                    "Kxb3",
+                    "Kxa5",
+                    "Ka3",
+                    "Kb5",
+                    "Kb3",
+                    "a5",
+                    "Ka3",
+                    "a6",
+                    "Kb3",
+                    "a7",
+                    "Kb2",
+                    "Kb4",
+                    "Kc2",
+                    "Ka3",
+                    "Kc3",
+                    "Ka4",
+                    "Kb2",
+                    "Kb5"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 891
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Ke5",
+                    "Kc7",
+                    "Kd4",
+                    "Kb6",
+                    "Kc3",
+                    "Kb5",
+                    "Kxb3",
+                    "Kxa5",
+                    "Ka3",
+                    "Kb5",
+                    "Kb3",
+                    "a5",
+                    "Ka3",
+                    "a6",
+                    "Kb3",
+                    "a7",
+                    "Ka3",
+                    "Kc4",
+                    "Kb2",
+                    "Kd5"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 891
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Kd5",
+                    "Kd7",
+                    "Kc5",
+                    "Kc7",
+                    "Kd4",
+                    "Kb6",
+                    "Kc3",
+                    "Kb5",
+                    "Kxb3",
+                    "Kxa5",
+                    "Ka3",
+                    "Kb5",
+                    "Kb3",
+                    "a5",
+                    "Ka3",
+                    "a6",
+                    "Kb3",
+                    "a7",
+                    "Kb2",
+                    "Kb4",
+                    "Kc2",
+                    "Ka4",
+                    "Kb2",
+                    "Kb5",
+                    "Kb3",
+                    "Ka5"
+                  ]
+                }
+              ]
+            },
+            "tablebase": {
+              "vorher": {
+                "fen": "2K5/8/3k4/p7/P7/1P6/8/8 w - - 0 1",
+                "tb": "win",
+                "dtz": 7,
+                "dtm": 33,
+                "quelle": {
+                  "art": "tablebase",
+                  "url": "https://tablebase.lichess.ovh/standard?fen=2K5%2F8%2F3k4%2Fp7%2FP7%2F1P6%2F8%2F8%20w%20-%20-%200%201",
+                  "stand": "2026-12-30T05:11:38.826Z",
+                  "sha256": "7e319aae2e9f618e0530725ed67f1747c293b222273e21512e3c919f9e0caea2"
+                },
+                "zuege": [
+                  {
+                    "san": "Kb7",
+                    "tb": "loss",
+                    "dtz": -6,
+                    "dtm": -32
+                  },
+                  {
+                    "san": "Kb8",
+                    "tb": "loss",
+                    "dtz": -8,
+                    "dtm": -34
+                  },
+                  {
+                    "san": "Kd8",
+                    "tb": "loss",
+                    "dtz": -14,
+                    "dtm": -42
+                  },
+                  {
+                    "san": "b4",
+                    "tb": "win",
+                    "dtz": 1,
+                    "dtm": 23
+                  }
+                ],
+                "antwort": {
+                  "checkmate": false,
+                  "stalemate": false,
+                  "variant_win": false,
+                  "variant_loss": false,
+                  "insufficient_material": false,
+                  "dtz": 7,
+                  "precise_dtz": 7,
+                  "dtm": 33,
+                  "dtw": null,
+                  "dtc": null,
+                  "category": "win",
+                  "moves": [
+                    {
+                      "uci": "c8b7",
+                      "san": "Kb7",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": -6,
+                      "precise_dtz": -6,
+                      "dtm": -32,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "loss"
+                    },
+                    {
+                      "uci": "c8b8",
+                      "san": "Kb8",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": -8,
+                      "precise_dtz": -8,
+                      "dtm": -34,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "loss"
+                    },
+                    {
+                      "uci": "c8d8",
+                      "san": "Kd8",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": -14,
+                      "precise_dtz": -14,
+                      "dtm": -42,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "loss"
+                    },
+                    {
+                      "uci": "b3b4",
+                      "san": "b4",
+                      "zeroing": true,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 1,
+                      "precise_dtz": 1,
+                      "dtm": 23,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "win"
+                    }
+                  ]
+                }
+              },
+              "zug": {
+                "fen": "3K4/8/3k4/p7/P7/1P6/8/8 b - - 0 1",
+                "tb": "loss",
+                "dtz": -14,
+                "dtm": -42,
+                "quelle": {
+                  "art": "tablebase",
+                  "url": "https://tablebase.lichess.ovh/standard?fen=3K4%2F8%2F3k4%2Fp7%2FP7%2F1P6%2F8%2F8%20b%20-%20-%200%201",
+                  "stand": "2026-12-30T05:11:39.324Z",
+                  "sha256": "95f3785fa4c36a2c215eec15846d728be4cf316d0ba200dcbf25199581270356"
+                },
+                "zuege": [
+                  {
+                    "san": "Kc6",
+                    "tb": "win",
+                    "dtz": 13,
+                    "dtm": 41
+                  },
+                  {
+                    "san": "Kd5",
+                    "tb": "win",
+                    "dtz": 7,
+                    "dtm": 35
+                  },
+                  {
+                    "san": "Kc5",
+                    "tb": "win",
+                    "dtz": 5,
+                    "dtm": 33
+                  },
+                  {
+                    "san": "Ke5",
+                    "tb": "win",
+                    "dtz": 5,
+                    "dtm": 33
+                  },
+                  {
+                    "san": "Ke6",
+                    "tb": "win",
+                    "dtz": 5,
+                    "dtm": 33
+                  }
+                ],
+                "antwort": {
+                  "checkmate": false,
+                  "stalemate": false,
+                  "variant_win": false,
+                  "variant_loss": false,
+                  "insufficient_material": false,
+                  "dtz": -14,
+                  "precise_dtz": -14,
+                  "dtm": -42,
+                  "dtw": null,
+                  "dtc": null,
+                  "category": "loss",
+                  "moves": [
+                    {
+                      "uci": "d6c6",
+                      "san": "Kc6",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 13,
+                      "precise_dtz": 13,
+                      "dtm": 41,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "win"
+                    },
+                    {
+                      "uci": "d6d5",
+                      "san": "Kd5",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 7,
+                      "precise_dtz": 7,
+                      "dtm": 35,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "win"
+                    },
+                    {
+                      "uci": "d6c5",
+                      "san": "Kc5",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 5,
+                      "precise_dtz": 5,
+                      "dtm": 33,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "win"
+                    },
+                    {
+                      "uci": "d6e5",
+                      "san": "Ke5",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 5,
+                      "precise_dtz": 5,
+                      "dtm": 33,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "win"
+                    },
+                    {
+                      "uci": "d6e6",
+                      "san": "Ke6",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 5,
+                      "precise_dtz": 5,
+                      "dtm": 33,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "win"
+                    }
+                  ]
+                }
+              },
+              "nullzug": {
+                "fen": "3K4/8/3k4/p7/P7/1P6/8/8 w - - 0 1",
+                "tb": "draw",
+                "dtz": 0,
+                "dtm": 0,
+                "quelle": {
+                  "art": "tablebase",
+                  "url": "https://tablebase.lichess.ovh/standard?fen=3K4%2F8%2F3k4%2Fp7%2FP7%2F1P6%2F8%2F8%20w%20-%20-%200%201",
+                  "stand": "2026-12-30T05:11:39.822Z",
+                  "sha256": "3015ae5835d4d1c0f217167af57ca0887fd15e8601c50639613205ff26424106"
+                },
+                "zuege": [
+                  {
+                    "san": "Kc8",
+                    "tb": "draw",
+                    "dtz": 0,
+                    "dtm": 0
+                  },
+                  {
+                    "san": "Ke8",
+                    "tb": "draw",
+                    "dtz": 0,
+                    "dtm": 0
+                  },
+                  {
+                    "san": "b4",
+                    "tb": "win",
+                    "dtz": 1,
+                    "dtm": 31
+                  }
+                ],
+                "antwort": {
+                  "checkmate": false,
+                  "stalemate": false,
+                  "variant_win": false,
+                  "variant_loss": false,
+                  "insufficient_material": false,
+                  "dtz": 0,
+                  "precise_dtz": 0,
+                  "dtm": 0,
+                  "dtw": null,
+                  "dtc": null,
+                  "category": "draw",
+                  "moves": [
+                    {
+                      "uci": "d8c8",
+                      "san": "Kc8",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 0,
+                      "precise_dtz": 0,
+                      "dtm": 0,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "draw"
+                    },
+                    {
+                      "uci": "d8e8",
+                      "san": "Ke8",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 0,
+                      "precise_dtz": 0,
+                      "dtm": 0,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "draw"
+                    },
+                    {
+                      "uci": "b3b4",
+                      "san": "b4",
+                      "zeroing": true,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 1,
+                      "precise_dtz": 1,
+                      "dtm": 31,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "win"
+                    }
+                  ]
+                }
+              }
+            },
+            "zugwert": {
+              "cp": 566
+            },
+            "verlustCp": 2,
+            "zugwertAus": "vorher",
+            "gegner": []
+          }
+        }
+      ],
+      "gehtNicht": [
+        {
+          "id": "zugzwang-slawisch-wartezug",
+          "paar": "zugzwang-slawisch",
+          "fen": "4k3/8/8/4K3/6P1/8/8/8 w - - 4 51",
+          "s": "d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6 Nf3 e6 Bf4 Bb4 Rc1 O-O e3 Bxc3+ bxc3 Bd7 Ne5 a6 Be2 Bb5 c4 dxc4 Nxc4 Nbd7 O-O Rc8 Qd2 Ne4 Qb2 Bxc4 Rxc4 Rxc4 Bxc4 Qb6 Bb3 Rc8 Rc1 Rxc1+ Qxc1 g5 Bg3 Qb4 h3 h5 Bc7 g4 d5 Qc5 Qc4 b5 Qxc5 Ndxc5 hxg4 Nxb3 axb3 hxg4 f3 Nf6 dxe6 Nd5 Ba5 fxe6 e4 Nf6 Kf2 gxf3 g3 Nxe4+ Kxf3 Nd6 Kf4 Nb7 Bc3 a5 Bd2 a4 bxa4 bxa4 Bb4 e5+ Ke4 a3 g4 a2 Bc3 a1=B Bxa1 Kh7 Kxe5 Nd6 Kxd6 Kg6 Bf6 Kxf6 Kd5 Ke7 Ke5 Ke8",
+          "aus": "e-slawisch",
+          "m": "Kf5",
+          "folge": [
+            "Kf5",
+            "Kf7"
+          ],
+          "warum": "Der schwarze König steht eine Reihe weiter hinten. Er kann die Opposition auf der siebten Reihe einnehmen. Weiß hält den Gewinn mit einem anderen Königszug.",
+          "fehlt": "vollstaendig",
+          "besser": "Kf6",
+          "vergleich": "Schwarzer König e8 statt f7",
+          "rechnung": {
+            "motor": {
+              "sha256": "73f21ad5e516e9573aaa1700235ef59964dedaac704b6aa5253032e106fe048a",
+              "t": 26,
+              "multi": 3,
+              "threads": 4,
+              "nice": 15,
+              "sicht": "weiss",
+              "matt": "Matt in Zügen; positiv für Weiß",
+              "klarGewinnCp": 200
+            },
+            "vorher": {
+              "fen": "4k3/8/8/4K3/6P1/8/8/8 w - - 4 51",
+              "t": 26,
+              "multi": 3,
+              "varianten": [
+                {
+                  "wert": {
+                    "cp": 506
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Kf6",
+                    "Kf8",
+                    "g5",
+                    "Kg8",
+                    "Kg6",
+                    "Kf8",
+                    "Kh7",
+                    "Kf7",
+                    "g6+",
+                    "Ke6",
+                    "Kg8",
+                    "Kd6",
+                    "Kf7",
+                    "Kd5",
+                    "g7",
+                    "Kd6",
+                    "Kf6",
+                    "Kd7",
+                    "g8=Q",
+                    "Kc6",
+                    "Qg5",
+                    "Kd7",
+                    "Qd5+",
+                    "Kc8"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 504
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Ke6",
+                    "Kf8",
+                    "Kf6",
+                    "Ke8",
+                    "g5",
+                    "Kd7",
+                    "Kf7",
+                    "Kd6",
+                    "g6",
+                    "Ke5",
+                    "g7",
+                    "Kd5",
+                    "Ke7",
+                    "Ke5",
+                    "Kf8",
+                    "Ke6",
+                    "g8=Q+",
+                    "Ke5",
+                    "Kf7",
+                    "Kd5",
+                    "Kf6+",
+                    "Kd4",
+                    "Kg6"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 0
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Kf4",
+                    "Kf8",
+                    "Kf5",
+                    "Kf7",
+                    "g5",
+                    "Kg7",
+                    "g6",
+                    "Kg8",
+                    "Kg5",
+                    "Kg7",
+                    "Kh5",
+                    "Kg8"
+                  ]
+                }
+              ]
+            },
+            "zug": {
+              "fen": "4k3/8/8/5K2/6P1/8/8/8 b - - 5 51",
+              "t": 26,
+              "multi": 3,
+              "varianten": [
+                {
+                  "wert": {
+                    "cp": 0
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Kf7",
+                    "Kg5",
+                    "Kg7",
+                    "Kh5",
+                    "Kh7",
+                    "g5",
+                    "Kg7",
+                    "g6",
+                    "Kg8",
+                    "Kg4",
+                    "Kg7",
+                    "Kf5",
+                    "Kg8",
+                    "Kf6",
+                    "Kf8",
+                    "Ke6",
+                    "Kg7",
+                    "Kf5"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 546
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Kd7",
+                    "Kf6",
+                    "Kd6",
+                    "g5",
+                    "Kd5",
+                    "g6",
+                    "Kd6",
+                    "g7",
+                    "Kd5",
+                    "g8=Q+",
+                    "Ke4",
+                    "Qc4+",
+                    "Ke3",
+                    "Kg6",
+                    "Kd2",
+                    "Kf5",
+                    "Ke3",
+                    "Kf6",
+                    "Kf2",
+                    "Kg6",
+                    "Ke3",
+                    "Kh7",
+                    "Kf2"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 546
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Kf8",
+                    "Kg6",
+                    "Kg8",
+                    "g5",
+                    "Kf8",
+                    "Kh7",
+                    "Ke7",
+                    "g6",
+                    "Kf6",
+                    "g7",
+                    "Ke5",
+                    "Kg6",
+                    "Kd5",
+                    "Kf6",
+                    "Kd4",
+                    "g8=Q",
+                    "Kd3",
+                    "Ke5",
+                    "Ke3",
+                    "Kd6",
+                    "Kd3",
+                    "Qd5+",
+                    "Ke2"
+                  ]
+                }
+              ]
+            },
+            "tablebase": {
+              "vorher": {
+                "fen": "4k3/8/8/4K3/6P1/8/8/8 w - - 0 1",
+                "tb": "win",
+                "dtz": 3,
+                "dtm": 31,
+                "quelle": {
+                  "art": "tablebase",
+                  "url": "https://tablebase.lichess.ovh/standard?fen=4k3%2F8%2F8%2F4K3%2F6P1%2F8%2F8%2F8%20w%20-%20-%200%201",
+                  "stand": "2026-12-30T05:07:27.376Z",
+                  "sha256": "0ad8696cc9e3ac0c0a8668c764818a5f4c971228526b209590d2231738c03ce1"
+                },
+                "zuege": [
+                  {
+                    "san": "Kf6",
+                    "tb": "loss",
+                    "dtz": -2,
+                    "dtm": -30
+                  },
+                  {
+                    "san": "Ke6",
+                    "tb": "loss",
+                    "dtz": -4,
+                    "dtm": -34
+                  },
+                  {
+                    "san": "g5",
+                    "tb": "draw",
+                    "dtz": 0,
+                    "dtm": 0
+                  },
+                  {
+                    "san": "Kd4",
+                    "tb": "draw",
+                    "dtz": 0,
+                    "dtm": 0
+                  },
+                  {
+                    "san": "Ke4",
+                    "tb": "draw",
+                    "dtz": 0,
+                    "dtm": 0
+                  },
+                  {
+                    "san": "Kf4",
+                    "tb": "draw",
+                    "dtz": 0,
+                    "dtm": 0
+                  },
+                  {
+                    "san": "Kd5",
+                    "tb": "draw",
+                    "dtz": 0,
+                    "dtm": 0
+                  },
+                  {
+                    "san": "Kf5",
+                    "tb": "draw",
+                    "dtz": 0,
+                    "dtm": 0
+                  },
+                  {
+                    "san": "Kd6",
+                    "tb": "draw",
+                    "dtz": 0,
+                    "dtm": 0
+                  }
+                ],
+                "antwort": {
+                  "checkmate": false,
+                  "stalemate": false,
+                  "variant_win": false,
+                  "variant_loss": false,
+                  "insufficient_material": false,
+                  "dtz": 3,
+                  "precise_dtz": 3,
+                  "dtm": 31,
+                  "dtw": null,
+                  "dtc": null,
+                  "category": "win",
+                  "moves": [
+                    {
+                      "uci": "e5f6",
+                      "san": "Kf6",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": -2,
+                      "precise_dtz": -2,
+                      "dtm": -30,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "loss"
+                    },
+                    {
+                      "uci": "e5e6",
+                      "san": "Ke6",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": -4,
+                      "precise_dtz": -4,
+                      "dtm": -34,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "loss"
+                    },
+                    {
+                      "uci": "g4g5",
+                      "san": "g5",
+                      "zeroing": true,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 0,
+                      "precise_dtz": 0,
+                      "dtm": 0,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "draw"
+                    },
+                    {
+                      "uci": "e5d4",
+                      "san": "Kd4",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 0,
+                      "precise_dtz": 0,
+                      "dtm": 0,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "draw"
+                    },
+                    {
+                      "uci": "e5e4",
+                      "san": "Ke4",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 0,
+                      "precise_dtz": 0,
+                      "dtm": 0,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "draw"
+                    },
+                    {
+                      "uci": "e5f4",
+                      "san": "Kf4",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 0,
+                      "precise_dtz": 0,
+                      "dtm": 0,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "draw"
+                    },
+                    {
+                      "uci": "e5d5",
+                      "san": "Kd5",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 0,
+                      "precise_dtz": 0,
+                      "dtm": 0,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "draw"
+                    },
+                    {
+                      "uci": "e5f5",
+                      "san": "Kf5",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 0,
+                      "precise_dtz": 0,
+                      "dtm": 0,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "draw"
+                    },
+                    {
+                      "uci": "e5d6",
+                      "san": "Kd6",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 0,
+                      "precise_dtz": 0,
+                      "dtm": 0,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "draw"
+                    }
+                  ]
+                }
+              },
+              "zug": {
+                "fen": "4k3/8/8/5K2/6P1/8/8/8 b - - 0 1",
+                "tb": "draw",
+                "dtz": 0,
+                "dtm": 0,
+                "quelle": {
+                  "art": "tablebase",
+                  "url": "https://tablebase.lichess.ovh/standard?fen=4k3%2F8%2F8%2F5K2%2F6P1%2F8%2F8%2F8%20b%20-%20-%200%201",
+                  "stand": "2026-12-30T05:07:27.878Z",
+                  "sha256": "1f4e58f2254d075dffee98b18849ece3fc5d0b0d023fa815f161b4cb35ae1d9e"
+                },
+                "zuege": [
+                  {
+                    "san": "Kf7",
+                    "tb": "draw",
+                    "dtz": 0,
+                    "dtm": 0
+                  },
+                  {
+                    "san": "Ke7",
+                    "tb": "win",
+                    "dtz": 3,
+                    "dtm": 29
+                  },
+                  {
+                    "san": "Kf8",
+                    "tb": "win",
+                    "dtz": 3,
+                    "dtm": 29
+                  },
+                  {
+                    "san": "Kd8",
+                    "tb": "win",
+                    "dtz": 1,
+                    "dtm": 25
+                  },
+                  {
+                    "san": "Kd7",
+                    "tb": "win",
+                    "dtz": 1,
+                    "dtm": 23
+                  }
+                ],
+                "antwort": {
+                  "checkmate": false,
+                  "stalemate": false,
+                  "variant_win": false,
+                  "variant_loss": false,
+                  "insufficient_material": false,
+                  "dtz": 0,
+                  "precise_dtz": 0,
+                  "dtm": 0,
+                  "dtw": null,
+                  "dtc": null,
+                  "category": "draw",
+                  "moves": [
+                    {
+                      "uci": "e8f7",
+                      "san": "Kf7",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 0,
+                      "precise_dtz": 0,
+                      "dtm": 0,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "draw"
+                    },
+                    {
+                      "uci": "e8e7",
+                      "san": "Ke7",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 3,
+                      "precise_dtz": 3,
+                      "dtm": 29,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "win"
+                    },
+                    {
+                      "uci": "e8f8",
+                      "san": "Kf8",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 3,
+                      "precise_dtz": 3,
+                      "dtm": 29,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "win"
+                    },
+                    {
+                      "uci": "e8d8",
+                      "san": "Kd8",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 1,
+                      "precise_dtz": 1,
+                      "dtm": 25,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "win"
+                    },
+                    {
+                      "uci": "e8d7",
+                      "san": "Kd7",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 1,
+                      "precise_dtz": 1,
+                      "dtm": 23,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "win"
+                    }
+                  ]
+                }
+              }
+            },
+            "zugwert": {
+              "cp": 0
+            },
+            "verlustCp": 506,
+            "zugwertAus": "zug",
+            "gegner": []
+          }
+        },
+        {
+          "id": "zugzwang-caro-kann-reserve",
+          "paar": "zugzwang-caro-kann",
+          "fen": "2K5/8/p2k4/8/P7/1P6/8/8 w - - 0 67",
+          "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5 f3 Nd7 Bd3 Bg6 Qe2 e6 Nh3 Ngf6 Be3 Qa5+ c3 Nxe4 fxe4 e5 O-O Bd6 Ng5 O-O Nf3 Rfe8 Bf2 exd4 cxd4 Bxe4 Bxe4 Nf6 Nd2 Nxe4 Nxe4 Qd5 Rae1 f5 Nc3 Rxe2 Nxd5 Rxe1 Bxe1 cxd5 Rxf5 Rd8 h3 g6 Bh4 gxf5 Bxd8 Bf8 Bf6 Bd6 Kf1 Bf4 Bh4 Bc1 b3 Kg7 Kf2 Bb2 Ke3 Kg6 Bd8 Bc1+ Ke2 Bb2 Ke3 Kf7 Kf4 Ke6 Ke3 Ba3 Kf4 Bb2 Ke3 Kd7 Be7 Kxe7 Kd3 Bxd4 Kxd4 Kd7 a4 Kc8 Kxd5 Kd8 Kd6 Ke8 Ke6 Kf8 Kxf5 Kg8 Ke6 Kg7 Kd7 Kh6 Kc8 Kh5 Kd8 Kh4 Ke8 Kg3 Kf8 Kxg2 Kg8 Kf3 Kh8 Kg3 Kxh7 Kxh3 Kg8 Kg4 Kf7 Kf5 Ke8 Ke6 Kd8 Kf7 Kc7 Ke8 Kxb7 Kf8 Ka8 Ke7 Kb8 Kd6 Kc8 a6",
+          "aus": "e-caro-kann",
+          "m": "Kd8",
+          "folge": [
+            "Kd8",
+            "a5"
+          ],
+          "warum": "Der schwarze Bauer steht auf a6 statt auf a5. Sein Vorrücken nach a5 spart einen Königszug. Damit hält Schwarz die Stellung remis.",
+          "fehlt": "tempo",
+          "besser": "b4",
+          "vergleich": "Schwarzer Bauer a6 statt a5",
+          "rechnung": {
+            "motor": {
+              "sha256": "73f21ad5e516e9573aaa1700235ef59964dedaac704b6aa5253032e106fe048a",
+              "t": 26,
+              "multi": 3,
+              "threads": 4,
+              "nice": 15,
+              "sicht": "weiss",
+              "matt": "Matt in Zügen; positiv für Weiß",
+              "klarGewinnCp": 200
+            },
+            "vorher": {
+              "fen": "2K5/8/p2k4/8/P7/1P6/8/8 w - - 0 67",
+              "t": 26,
+              "multi": 3,
+              "varianten": [
+                {
+                  "wert": {
+                    "cp": 545
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Kb7",
+                    "Kc5",
+                    "Kxa6",
+                    "Kb4",
+                    "Kb6",
+                    "Kxb3",
+                    "Kb5",
+                    "Kc3",
+                    "a5",
+                    "Kd4",
+                    "a6",
+                    "Ke3",
+                    "a7",
+                    "Kf4",
+                    "a8=Q",
+                    "Kg4",
+                    "Qf8",
+                    "Kg5",
+                    "Qf3",
+                    "Kg6",
+                    "Qf4",
+                    "Kg7",
+                    "Kc5",
+                    "Kg6",
+                    "Qf8",
+                    "Kg5",
+                    "Qf3"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 544
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Kb8",
+                    "Kc5",
+                    "Kb7",
+                    "Kb4",
+                    "Kxa6",
+                    "Kxb3",
+                    "Ka5",
+                    "Kc4",
+                    "Kb6",
+                    "Kd5",
+                    "a5",
+                    "Kc4",
+                    "Kc6",
+                    "Kd4",
+                    "a6",
+                    "Ke4",
+                    "a7",
+                    "Kf5",
+                    "Kd5",
+                    "Kf6",
+                    "Kc5",
+                    "Ke5",
+                    "Kc4",
+                    "Ke4",
+                    "a8=Q+",
+                    "Kf5",
+                    "Kb5",
+                    "Kg6"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 544
+                  },
+                  "t": 26,
+                  "folge": [
+                    "b4",
+                    "Kd5",
+                    "Kb7",
+                    "Kc4",
+                    "Kxa6",
+                    "Kxb4",
+                    "a5",
+                    "Kb3",
+                    "Kb5",
+                    "Kc3",
+                    "a6",
+                    "Kd4",
+                    "Kb6",
+                    "Ke5",
+                    "a7",
+                    "Kf4",
+                    "a8=Q",
+                    "Kg4",
+                    "Qc8+",
+                    "Kg5"
+                  ]
+                }
+              ]
+            },
+            "zug": {
+              "fen": "3K4/8/p2k4/8/P7/1P6/8/8 b - - 1 67",
+              "t": 26,
+              "multi": 3,
+              "varianten": [
+                {
+                  "wert": {
+                    "cp": 0
+                  },
+                  "t": 26,
+                  "folge": [
+                    "a5",
+                    "Ke8",
+                    "Ke6",
+                    "Kd8",
+                    "Kd6"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 553
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Kc6",
+                    "b4",
+                    "Kd5",
+                    "a5",
+                    "Kc4",
+                    "Kc7",
+                    "Kxb4",
+                    "Kb6",
+                    "Kc4",
+                    "Kxa6",
+                    "Kc5",
+                    "Kb7",
+                    "Kb5",
+                    "a6",
+                    "Kc5",
+                    "Kc7",
+                    "Kd5",
+                    "a7",
+                    "Kc4",
+                    "Kd6",
+                    "Kd4",
+                    "Kc6",
+                    "Kc4",
+                    "Kc7",
+                    "Kd4",
+                    "Kb8"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 553
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Kc5",
+                    "Kc7",
+                    "Kb4",
+                    "Kb7",
+                    "Kxb3",
+                    "a5",
+                    "Kc4",
+                    "Kxa6",
+                    "Kc5",
+                    "Kb7",
+                    "Kb5",
+                    "a6",
+                    "Kc5",
+                    "Kc7",
+                    "Kd5",
+                    "a7",
+                    "Kc4",
+                    "Kd6",
+                    "Kd4",
+                    "Kc6",
+                    "Kc4",
+                    "Kc7",
+                    "Kd4",
+                    "Kb8",
+                    "Kc4",
+                    "Kc8",
+                    "Kb4"
+                  ]
+                }
+              ]
+            },
+            "tablebase": {
+              "vorher": {
+                "fen": "2K5/8/p2k4/8/P7/1P6/8/8 w - - 0 1",
+                "tb": "win",
+                "dtz": 1,
+                "dtm": 31,
+                "quelle": {
+                  "art": "tablebase",
+                  "url": "https://tablebase.lichess.ovh/standard?fen=2K5%2F8%2Fp2k4%2F8%2FP7%2F1P6%2F8%2F8%20w%20-%20-%200%201",
+                  "stand": "2026-12-30T05:11:40.329Z",
+                  "sha256": "1aab3dc48d4429a201b2725f044bbd230fabacd5cf54a95504d935f063d8f5e1"
+                },
+                "zuege": [
+                  {
+                    "san": "b4",
+                    "tb": "loss",
+                    "dtz": -2,
+                    "dtm": -30
+                  },
+                  {
+                    "san": "a5",
+                    "tb": "loss",
+                    "dtz": -4,
+                    "dtm": -30
+                  },
+                  {
+                    "san": "Kb7",
+                    "tb": "loss",
+                    "dtz": -2,
+                    "dtm": -32
+                  },
+                  {
+                    "san": "Kb8",
+                    "tb": "loss",
+                    "dtz": -4,
+                    "dtm": -34
+                  },
+                  {
+                    "san": "Kd8",
+                    "tb": "draw",
+                    "dtz": 0,
+                    "dtm": 0
+                  }
+                ],
+                "antwort": {
+                  "checkmate": false,
+                  "stalemate": false,
+                  "variant_win": false,
+                  "variant_loss": false,
+                  "insufficient_material": false,
+                  "dtz": 1,
+                  "precise_dtz": 1,
+                  "dtm": 31,
+                  "dtw": null,
+                  "dtc": null,
+                  "category": "win",
+                  "moves": [
+                    {
+                      "uci": "b3b4",
+                      "san": "b4",
+                      "zeroing": true,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": -2,
+                      "precise_dtz": -2,
+                      "dtm": -30,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "loss"
+                    },
+                    {
+                      "uci": "a4a5",
+                      "san": "a5",
+                      "zeroing": true,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": -4,
+                      "precise_dtz": -4,
+                      "dtm": -30,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "loss"
+                    },
+                    {
+                      "uci": "c8b7",
+                      "san": "Kb7",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": -2,
+                      "precise_dtz": -2,
+                      "dtm": -32,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "loss"
+                    },
+                    {
+                      "uci": "c8b8",
+                      "san": "Kb8",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": -4,
+                      "precise_dtz": -4,
+                      "dtm": -34,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "loss"
+                    },
+                    {
+                      "uci": "c8d8",
+                      "san": "Kd8",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 0,
+                      "precise_dtz": 0,
+                      "dtm": 0,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "draw"
+                    }
+                  ]
+                }
+              },
+              "zug": {
+                "fen": "3K4/8/p2k4/8/P7/1P6/8/8 b - - 0 1",
+                "tb": "draw",
+                "dtz": 0,
+                "dtm": 0,
+                "quelle": {
+                  "art": "tablebase",
+                  "url": "https://tablebase.lichess.ovh/standard?fen=3K4%2F8%2Fp2k4%2F8%2FP7%2F1P6%2F8%2F8%20b%20-%20-%200%201",
+                  "stand": "2026-12-30T05:11:40.821Z",
+                  "sha256": "7073d69bf4b2e96b853ca82cc30bc0a1d1e25f748deffd8d20ae3f1fddb2d251"
+                },
+                "zuege": [
+                  {
+                    "san": "a5",
+                    "tb": "draw",
+                    "dtz": 0,
+                    "dtm": 0
+                  },
+                  {
+                    "san": "Kc6",
+                    "tb": "win",
+                    "dtz": 1,
+                    "dtm": 37
+                  },
+                  {
+                    "san": "Kc5",
+                    "tb": "win",
+                    "dtz": 5,
+                    "dtm": 35
+                  },
+                  {
+                    "san": "Kd5",
+                    "tb": "win",
+                    "dtz": 1,
+                    "dtm": 33
+                  },
+                  {
+                    "san": "Ke5",
+                    "tb": "win",
+                    "dtz": 1,
+                    "dtm": 33
+                  },
+                  {
+                    "san": "Ke6",
+                    "tb": "win",
+                    "dtz": 1,
+                    "dtm": 33
+                  }
+                ],
+                "antwort": {
+                  "checkmate": false,
+                  "stalemate": false,
+                  "variant_win": false,
+                  "variant_loss": false,
+                  "insufficient_material": false,
+                  "dtz": 0,
+                  "precise_dtz": 0,
+                  "dtm": 0,
+                  "dtw": null,
+                  "dtc": null,
+                  "category": "draw",
+                  "moves": [
+                    {
+                      "uci": "a6a5",
+                      "san": "a5",
+                      "zeroing": true,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 0,
+                      "precise_dtz": 0,
+                      "dtm": 0,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "draw"
+                    },
+                    {
+                      "uci": "d6c6",
+                      "san": "Kc6",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 1,
+                      "precise_dtz": 1,
+                      "dtm": 37,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "win"
+                    },
+                    {
+                      "uci": "d6c5",
+                      "san": "Kc5",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 5,
+                      "precise_dtz": 5,
+                      "dtm": 35,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "win"
+                    },
+                    {
+                      "uci": "d6d5",
+                      "san": "Kd5",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 1,
+                      "precise_dtz": 1,
+                      "dtm": 33,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "win"
+                    },
+                    {
+                      "uci": "d6e5",
+                      "san": "Ke5",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 1,
+                      "precise_dtz": 1,
+                      "dtm": 33,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "win"
+                    },
+                    {
+                      "uci": "d6e6",
+                      "san": "Ke6",
+                      "zeroing": false,
+                      "conversion": false,
+                      "checkmate": false,
+                      "stalemate": false,
+                      "variant_win": false,
+                      "variant_loss": false,
+                      "insufficient_material": false,
+                      "dtz": 1,
+                      "precise_dtz": 1,
+                      "dtm": 33,
+                      "dtw": null,
+                      "dtc": null,
+                      "category": "win"
+                    }
+                  ]
+                }
+              }
+            },
+            "zugwert": {
+              "cp": 0
+            },
+            "verlustCp": 545,
+            "zugwertAus": "zug",
+            "gegner": []
+          }
+        }
+      ]
     },
     {
       "id": "m-festung",
