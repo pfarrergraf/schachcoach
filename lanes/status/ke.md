@@ -288,7 +288,8 @@ bitten, die Zeitgrenze lastfester zu machen (be.test.mjs gehört nicht ke).
 
 ## Nächster Schritt
 
-Neue Lesebefunde in /mnt/c/ai/Schachcoach/handoff/answers/ke.md gehen vor. Sonst n-dame-schlaegt-turm (Rang 40), genau eine Scheibe; vorher KN.6-Folge und versionierte Offline-Ablage prüfen. n-randbauer (26) und n-matt-statt-patt (36) warten auf Remis-/Kurzfolgen-Regeln im fremden Serie-A-Test; keine fremden Tests ändern. Rang 38 n-durchbruch hat Engine-Belege statt Tablebase und braucht eine eigene passende Prüfung, nicht als Tablebase ausgeben. Absicht und Gegnerhoffnung vor dem Schreiben notieren; ausschließlich vorhandene KN.6-Belege via serieDatei(planEintrag). Keine Live-Aufrufe.
+Neue Lesebefunde in /mnt/c/ai/Schachcoach/handoff/answers/ke.md gehen vor. Sonst n-bauernrennen-schach (Rang 41), genau eine Scheibe; vorher KN.6-Folge und versionierte Offline-Ablage prüfen. n-randbauer (26) und n-matt-statt-patt (36) warten auf Remis-/Kurzfolgen-Regeln im fremden Serie-A-Test; keine fremden Tests ändern. Rang 38 n-durchbruch hat Engine-Belege statt Tablebase und braucht eine eigene passende Prüfung. Rang 39 n-zwei-tuerme hat noch keine Folge. Absicht und Gegnerhoffnung vor dem Schreiben notieren; ausschließlich vorhandene KN.6-Belege via serieDatei(planEintrag). Keine Live-Aufrufe.
+
 
 ## Runde 58 · Absicht vor dem Schreiben (Konto x1)
 
@@ -999,3 +1000,25 @@ n-kurze-seite: Sachkern: Der König verteidigt auf der kurzen Seite des Bauern. 
 
 - Exaktes Spur-Gate Runde 61: `node --test tests/*.test.mjs` abgeschlossen, 179/197 Testdateien bestanden, 18 fehlgeschlagen, 108,8 s. Eigene Paket-B-Datei darin grün. Log `/tmp/ke-r61/gate-tests.log`. Die 18 fremden Fehlerdateien sind dieselben wie in Runde 60; keine davon geändert, gemäß Integratoranweisung nicht erneut untersucht. `node tools/check.mjs` grün. Bereitmeldung nach Sandbox-/Fremdbefund-Regel; Runner muss das volle Gate und die Browserdurchsicht außerhalb der Sandbox bestätigen.
 - Runner-Auftrag: `feat(ke): Endspielkurs zur kurzen Seite ergänzen`. Beiblatt `ready:null`; Commit-Auftrag `ready:true`, SHA setzt ausschließlich der Runner. Kein eigener Commit, kein Merge, keine Veröffentlichung.
+
+
+## Runde 62 · Absicht vor dem Schreiben (Konto x1)
+
+- Schülerabsicht: Auf der offenen d-Linie zuerst den ungedeckten schwarzen Turm mit Schach schlagen. Danach den eigenen König aus der Ecke holen und mit der Dame bis zum Matt zusammenarbeiten. Andere belegte Gewinnzüge bleiben als Antworten zugelassen.
+- Gegnerhoffnung: Schwarz hofft, dass Weiß zuerst den König nach b1 zieht und die Dame auf d1 stehen lässt. Dann schlägt der Turm die Dame mit Schach, und Schwarz gewinnt. Nur vorhandene KN.6-Belege via serieDatei(planEintrag), keine Live-Aufrufe.
+- Die gegebene Folge enthält das ganze Damenmatt, bisMatt fehlt. Wie bei n-dame-spiess bleibt der Hauptfilm deshalb unverändert; die nötige Trennung und Unterstützung eines Materialgewinn-Endes werden unter wiring gemeldet.
+
+
+### Sprüche · Runde 62
+
+n-dame-schlaegt-turm: Sachkern: Auf der offenen Linie den ungedeckten Turm mit Schach schlagen, bevor ein Königszug die eigene Dame verliert. Danach hilft der König beim Damenmatt. Vorschlag: Erst den Turm mit Schach kassieren, dann den König hinzuführen.
+
+- Ergebnis Runde 62: neuer Entwurf `kurse/n-dame-schlaegt-turm.json` und `.wert.json`, vier Teile, zwölf Schritte, zwei Kartenfragen, 52 bewertete Stellungen. Alle 19 Halbzüge und der Übungsbaum mit 257 Verteidigungsstellungen unverändert aus `serieDatei(planEintrag)` (versionsgebundene Datei `n-dame-schlaegt-turm.37b72534.json`), keine Live-Aufrufe. Kurzfassung [1,2,4]. Alle gewinnenden Antworten stehen als m oder ok; sofortiger Turmgewinn ist der schnellste Gewinnweg. Kein unbelegter Musterverweis und keine erfundene historische Herkunft.
+- Zwei neue Tests: gegenseitiger Angriff auf der d-Linie, Turmgewinn mit Schach und erzwungenem Königszug, Damenverlust nach König b1, Königshilfe, vier verlockende Damenschachs mit Remis durch Damenschlag, geschlossene Fluchtfelder beim Matt und Übung bis Matt. Zusätzlich vollständiger Vergleich aller Werte inklusive DTZ/DTM, Gewinnantworten, Herkunft T, KN.6-Widerlegung, Hauptfolge und Baum mit den Offline-Belegen. Beide Tests ohne Skip bestanden. Eigene Datei direkt 32 bestanden, 0 Fehler, vier bestehende Sammelprüfungen wegen unvollständiger externer Belege übersprungen; Log `/tmp/ke-r62/eigene-final-direkt.log`.
+- Kursprüfung gut (zwölf Schritte, zwei Fragen), einziger Hinweis fehlender Merkspruch (`/tmp/ke-r62/kurs.log`). `node tools/check.mjs` grün, 144 Lektionen und drei bestehende Hinweise (`/tmp/ke-r62/gate-check.log`). Keine Shared Files und keine TASKS-Haken geändert; KE.6 ist bereits abgehakt. Alle Texte neu für Nachvertonung, keine neuen Abhängigkeiten.
+- Browserdurchsicht 390×800 auf Port 8995 durch zweimal bestätigtes Socket-EPERM blockiert (`/tmp/ke-r62/server.log`, `server-wiederholung.log`). Runner/Integrator: jede Frage einmal richtig und falsch außerhalb der Sandbox prüfen.
+- Grenze KN/KU wie n-dame-spiess: Die Folge enthält bereits das ganze Damenmatt, bisMatt fehlt. Hauptfilm deshalb unverändert bis Matt. KN muss für einen freiwilligen Mattteil folge/bisMatt trennen, KU einen belegten Materialgewinn als Kern-Ende zulassen; keine eigenmächtige Quellen- oder Shared-File-Änderung. Bis dahin ausdrücklich Entwurf.
+- Integrator: einen Merkspruch nach obigem Sachkern und danach `kurse/index.json` als Entwurf ergänzen (je ein Eintrag).
+
+- Exaktes Spur-Gate Runde 62 auf endgültigem Stand: `node --test tests/*.test.mjs` abgeschlossen, 179/197 Testdateien bestanden, 18 fehlgeschlagen, 156,5 s. Eigene Paket-B-Datei darin grün. Log `/tmp/ke-r62/gate-tests-final.log`. Die 18 fremden Fehlerdateien sind genau dieselben wie in Runde 61; keine davon geändert, gemäß Integratoranweisung nicht erneut untersucht. Separater Kindprozessbeleg bestätigt `spawnSync node: EPERM` (`/tmp/ke-r62/sandbox-beleg.log`). `node tools/check.mjs` grün. Erster Gate-Lauf war noch auf dem inzwischen korrigierten neuen Teststand; maßgeblich ist der vollständige Wiederholungslauf. Bereitmeldung nach Sandbox-/Fremdbefund-Regel; Runner muss das volle Gate und die Browserdurchsicht außerhalb der Sandbox bestätigen.
+- Runner-Auftrag: `feat(ke): Endspielkurs zum Turmgewinn mit Schach ergänzen`. Beiblatt `ready:null`; Commit-Auftrag `ready:true`, SHA setzt ausschließlich der Runner. Kein eigener Commit, kein Merge, keine Veröffentlichung.
