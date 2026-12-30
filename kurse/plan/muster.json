@@ -5336,7 +5336,8 @@
       "in": [
         "e-italienisch",
         "e-london",
-        "e-schottisch"
+        "e-schottisch",
+        "e-caro-vorstoss"
       ],
       "lerngewinn": {
         "haeufig": 0.28,
@@ -5345,7 +5346,2637 @@
         "geschaetzt": true
       },
       "gewicht": 0.08568000000000002,
-      "rang": 5
+      "rang": 5,
+      "geht": [
+        {
+          "id": "ablenkung-london",
+          "paar": "ablenkung-london",
+          "fen": "1r2q1k1/1p3pp1/p3p2p/P2pN3/2rPn2Q/R1P1R2P/1P3PP1/6K1 w - - 21 37",
+          "s": "d4 Nf6 Bf4 d5 e3 c5 Nf3 Nc6 Nbd2 cxd4 exd4 Bf5 c3 e6 Bg3 Bd6 a4 O-O Bb5 a6 Bxd6 Qxd6 Be2 Rfc8 h3 h6 O-O Qd8 Qb3 Ne4 Qd1 Qb6 Qb3 Qd8 Qd1 Nd6 Ne5 Qb6 Nxc6 Rxc6 Nb3 Ne4 a5 Qa7 Nc1 Nd6 Bd3 Qb8 Ra2 Bxd3 Nxd3 Ne4 Qg4 Rc7 Re1 Re7 Qf3 Qd6 Qf4 Qc6 Re3 Qb5 Ra3 Rc8 Qh4 Rec7 Qg4 Rc4 Qh4 Qe8 Ne5 Rb8",
+          "aus": "e-london",
+          "m": "Rxe4",
+          "folge": [
+            "Rxe4",
+            "dxe4",
+            "Nxc4",
+            "Qb5",
+            "b3",
+            "f5",
+            "Qe7",
+            "Re8",
+            "Qd6",
+            "Kh7",
+            "Qc5",
+            "Qd7",
+            "Ra1",
+            "Rc8",
+            "Nb6",
+            "Rxc5",
+            "Nxd7",
+            "Rxc3",
+            "Nc5",
+            "f4",
+            "Nxe4",
+            "Rxb3",
+            "Nc5",
+            "Rb4",
+            "Nxe6"
+          ],
+          "warum": "Turm e3 schlägt den Springer e4; nach dxe4 ist Turm c4 nicht mehr gedeckt und Nxc4 gewinnt ihn",
+          "rechnung": {
+            "motor": {
+              "sha256": "73f21ad5e516e9573aaa1700235ef59964dedaac704b6aa5253032e106fe048a",
+              "t": 26,
+              "multi": 3,
+              "threads": 4,
+              "nice": 15,
+              "sicht": "weiss",
+              "matt": "Matt in Zügen; positiv für Weiß",
+              "klarGewinnCp": 200
+            },
+            "vorher": {
+              "fen": "1r2q1k1/1p3pp1/p3p2p/P2pN3/2rPn2Q/R1P1R2P/1P3PP1/6K1 w - - 21 37",
+              "t": 26,
+              "multi": 3,
+              "varianten": [
+                {
+                  "wert": {
+                    "cp": 736
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Nxc4",
+                    "Qb5",
+                    "b3",
+                    "Qc6",
+                    "Ra1",
+                    "Re8",
+                    "Qf4",
+                    "f6",
+                    "Rxe4",
+                    "dxe4",
+                    "Qd6",
+                    "Qb5",
+                    "Ne3",
+                    "Qd3",
+                    "Qd7",
+                    "f5",
+                    "Qxe8+",
+                    "Kh7",
+                    "Rf1",
+                    "f4",
+                    "Qf7",
+                    "fxe3"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 717
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Rxe4",
+                    "dxe4",
+                    "Nxc4",
+                    "Qb5",
+                    "b3",
+                    "Qc6",
+                    "Ra1",
+                    "Qb5",
+                    "Rb1",
+                    "Qf5",
+                    "Qg4",
+                    "Qd5",
+                    "Qg3",
+                    "Rd8",
+                    "Qc7",
+                    "Rd7",
+                    "Qc5",
+                    "e3",
+                    "Nxe3",
+                    "Qe4"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 50
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Qf4",
+                    "Rc7",
+                    "c4",
+                    "Rbc8",
+                    "Re1",
+                    "Re7",
+                    "Rae3",
+                    "Qa4",
+                    "f3",
+                    "Nf6",
+                    "Ra3",
+                    "Qc2",
+                    "c5",
+                    "Qxb2",
+                    "Qe3",
+                    "Qb5",
+                    "Qc3",
+                    "Qe8",
+                    "Rb3",
+                    "Nh5",
+                    "Kh2",
+                    "f6",
+                    "Nd3",
+                    "g5",
+                    "Qd2",
+                    "Rcc7",
+                    "Rb6",
+                    "Ng7"
+                  ]
+                }
+              ]
+            },
+            "zug": {
+              "fen": "1r2q1k1/1p3pp1/p3p2p/P2pN3/2rPR2Q/R1P4P/1P3PP1/6K1 b - - 0 37",
+              "t": 26,
+              "multi": 3,
+              "varianten": [
+                {
+                  "wert": {
+                    "cp": 731
+                  },
+                  "t": 26,
+                  "folge": [
+                    "dxe4",
+                    "Nxc4",
+                    "Qb5",
+                    "b3",
+                    "f5",
+                    "Qe7",
+                    "Re8",
+                    "Qd6",
+                    "Kh7",
+                    "Qc5",
+                    "Qd7",
+                    "Ra1",
+                    "Rc8",
+                    "Nb6",
+                    "Rxc5",
+                    "Nxd7",
+                    "Rxc3",
+                    "Nc5",
+                    "f4",
+                    "Nxe4",
+                    "Rxb3",
+                    "Nc5",
+                    "Rb4",
+                    "Nxe6"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 750
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Rc7",
+                    "Re3",
+                    "b6",
+                    "Rg3",
+                    "Kh8",
+                    "Nd3",
+                    "Re7",
+                    "Qh5",
+                    "Kh7",
+                    "Ra1",
+                    "bxa5",
+                    "Rxa5",
+                    "Rb6",
+                    "b4",
+                    "Rc6",
+                    "Ne5",
+                    "Rcc7",
+                    "Qd1",
+                    "f6",
+                    "Qd3+",
+                    "Kg8"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 779
+                  },
+                  "t": 26,
+                  "folge": [
+                    "f5",
+                    "Re1",
+                    "Rc7",
+                    "Nd3",
+                    "Rd7",
+                    "Qg3",
+                    "Rc8",
+                    "Qe3",
+                    "Re7",
+                    "Raa1",
+                    "Qb5",
+                    "Qd2",
+                    "Ree8"
+                  ]
+                }
+              ]
+            },
+            "zweige": [
+              {
+                "art": "annahme",
+                "s": [
+                  "Rxe4",
+                  "dxe4"
+                ],
+                "rechnung": {
+                  "fen": "1r2q1k1/1p3pp1/p3p2p/P3N3/2rPp2Q/R1P4P/1P3PP1/6K1 w - - 0 38",
+                  "t": 26,
+                  "multi": 3,
+                  "varianten": [
+                    {
+                      "wert": {
+                        "cp": 679
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Nxc4",
+                        "Qb5",
+                        "b3",
+                        "f5",
+                        "Qe7",
+                        "Re8",
+                        "Qc5",
+                        "Qd7",
+                        "Ra1",
+                        "Kh7",
+                        "Rf1",
+                        "Rd8",
+                        "Nb6",
+                        "Qf7",
+                        "Qe5",
+                        "Rf8",
+                        "b4",
+                        "Rd8",
+                        "b5",
+                        "Qg6",
+                        "bxa6",
+                        "bxa6",
+                        "Qc7",
+                        "Rd5",
+                        "Qc8"
+                      ]
+                    },
+                    {
+                      "wert": {
+                        "cp": -44
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Kh2",
+                        "Rc7",
+                        "Qxe4",
+                        "Rd8",
+                        "Nd3",
+                        "Qb5",
+                        "Qe3",
+                        "Re8",
+                        "f4",
+                        "Qd5",
+                        "Ra1",
+                        "f6",
+                        "Qe1",
+                        "Rcc8",
+                        "Qd1",
+                        "Qc6",
+                        "Qe2",
+                        "Qb5",
+                        "Qd2",
+                        "Qc4",
+                        "Qe3",
+                        "Qd5",
+                        "Qe1",
+                        "Kh8",
+                        "Qe3",
+                        "Re7",
+                        "Kg1"
+                      ]
+                    },
+                    {
+                      "wert": {
+                        "cp": -45
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Qxe4",
+                        "Rc7",
+                        "Kh2",
+                        "Rd8",
+                        "Nd3",
+                        "Qb5",
+                        "Qe3",
+                        "Rdc8",
+                        "f4",
+                        "Re7",
+                        "b4",
+                        "Qd5",
+                        "Qe1",
+                        "Qf5",
+                        "Qe3",
+                        "f6",
+                        "Nc5",
+                        "Qd5",
+                        "Na4",
+                        "Rf8",
+                        "Ra1",
+                        "e5",
+                        "Re1"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "art": "ablehnung",
+                "s": [
+                  "Rxe4",
+                  "Rc7"
+                ],
+                "rechnung": {
+                  "fen": "1r2q1k1/1pr2pp1/p3p2p/P2pN3/3PR2Q/R1P4P/1P3PP1/6K1 w - - 1 38",
+                  "t": 26,
+                  "multi": 3,
+                  "varianten": [
+                    {
+                      "wert": {
+                        "cp": 749
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Re3",
+                        "Qb5",
+                        "Rg3",
+                        "Kh7",
+                        "Nd3",
+                        "Rg8",
+                        "Ra1",
+                        "Qe8",
+                        "Re1",
+                        "g6",
+                        "Qf6",
+                        "Qd8",
+                        "Qxd8",
+                        "Rxd8",
+                        "Rge3",
+                        "Kg7",
+                        "g4",
+                        "Rb8",
+                        "Ra1",
+                        "b6",
+                        "axb6",
+                        "Rcb7",
+                        "Nc5",
+                        "Kf6",
+                        "Nxb7",
+                        "Rxb7",
+                        "Rxa6"
+                      ]
+                    },
+                    {
+                      "wert": {
+                        "cp": 743
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Rg4",
+                        "Kh7",
+                        "Nd3",
+                        "f6",
+                        "Rg3",
+                        "e5",
+                        "Qg4",
+                        "Kh8",
+                        "Ra1",
+                        "Rd8",
+                        "Re1",
+                        "e4",
+                        "Nc5",
+                        "Rf7",
+                        "Qf5",
+                        "Qc6",
+                        "Rge3",
+                        "Re7",
+                        "Ra1",
+                        "Rde8"
+                      ]
+                    },
+                    {
+                      "wert": {
+                        "cp": 727
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Re1",
+                        "Qb5",
+                        "Qg3",
+                        "Rbc8",
+                        "Nd3",
+                        "Re7",
+                        "Raa1",
+                        "Rce8",
+                        "h4",
+                        "f6",
+                        "Re3",
+                        "e5",
+                        "dxe5",
+                        "fxe5",
+                        "Nxe5",
+                        "Qxb2",
+                        "Rae1",
+                        "b6",
+                        "axb6",
+                        "Qxb6",
+                        "f4",
+                        "a5",
+                        "Qf2"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "zugwert": {
+              "cp": 717
+            },
+            "verlustCp": 19,
+            "zugwertAus": "vorher"
+          }
+        },
+        {
+          "id": "ablenkung-italienisch",
+          "paar": "ablenkung-italienisch",
+          "fen": "6k1/2Q2pp1/1rn1rn1p/p3p3/P3q3/2P1NN1P/1P3PP1/R3R1K1 w - - 1 22",
+          "s": "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 d6 O-O a5 Re1 O-O h3 h6 Nbd2 Be6 a4 Ba7 Bb3 Qd7 Nc4 Rad8 Be3 Bxe3 Nxe3 Rfe8 Bxe6 Rxe6 Qb1 d5 Qc2 dxe4 dxe4 Qd3 Qb3 Qxe4 Qxb7 Rb8 Qxc7 Rb6",
+          "aus": "e-italienisch",
+          "m": "Ng4",
+          "folge": [
+            "Ng4",
+            "Qg6",
+            "Qxb6",
+            "e4",
+            "Nxf6+",
+            "Qxf6",
+            "Nd4",
+            "Nxd4",
+            "Qxd4",
+            "Qe7",
+            "b4",
+            "f5",
+            "Qd5",
+            "Qf6",
+            "bxa5",
+            "Kh7",
+            "Qb5",
+            "Re5",
+            "Qf1",
+            "f4",
+            "a6",
+            "f3",
+            "g3",
+            "Ra5",
+            "Rxe4",
+            "Qg6",
+            "Ree1"
+          ],
+          "warum": "Springer e3 räumt die e-Linie und bietet sich auf g4 an; nach Nxg4 verliert die Dame e4 mit Rxe4 ihre Deckung",
+          "rechnung": {
+            "motor": {
+              "sha256": "73f21ad5e516e9573aaa1700235ef59964dedaac704b6aa5253032e106fe048a",
+              "t": 26,
+              "multi": 3,
+              "threads": 4,
+              "nice": 15,
+              "sicht": "weiss",
+              "matt": "Matt in Zügen; positiv für Weiß",
+              "klarGewinnCp": 200
+            },
+            "vorher": {
+              "fen": "6k1/2Q2pp1/1rn1rn1p/p3p3/P3q3/2P1NN1P/1P3PP1/R3R1K1 w - - 1 22",
+              "t": 26,
+              "multi": 3,
+              "varianten": [
+                {
+                  "wert": {
+                    "cp": 778
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Ng4",
+                    "Qg6",
+                    "Qxb6",
+                    "e4",
+                    "Nd4",
+                    "Nxg4",
+                    "hxg4",
+                    "Nxd4",
+                    "Qxd4",
+                    "Qxg4",
+                    "Re3",
+                    "Qh4",
+                    "Rg3",
+                    "g6",
+                    "Re1",
+                    "Qe7",
+                    "Rh3",
+                    "Rd6",
+                    "Qe3",
+                    "Re6",
+                    "Qf4",
+                    "g5",
+                    "Qg3"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 728
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Nd2",
+                    "Qg6",
+                    "Qxb6",
+                    "Nh5",
+                    "Qb5",
+                    "Nf4",
+                    "Kh2",
+                    "Nd3",
+                    "Nef1",
+                    "e4",
+                    "Rxe4",
+                    "Nxf2",
+                    "Rxe6",
+                    "Qxe6",
+                    "Kg1",
+                    "Ne5",
+                    "Kxf2",
+                    "f6",
+                    "Kg1",
+                    "f5",
+                    "h4",
+                    "f4",
+                    "Qb8+",
+                    "Kh7"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 718
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Qxb6",
+                    "Nd4",
+                    "Qd8+",
+                    "Re8",
+                    "Qxa5",
+                    "Nxf3+",
+                    "gxf3",
+                    "Qxf3",
+                    "Ng2",
+                    "Ne4",
+                    "Rxe4",
+                    "Qxe4",
+                    "Re1",
+                    "Qc2",
+                    "Rxe5",
+                    "Rxe5",
+                    "Qxe5",
+                    "Qxb2",
+                    "Ne1",
+                    "Qb1",
+                    "Qe8+",
+                    "Kh7",
+                    "Qe3",
+                    "Kg8",
+                    "f4",
+                    "Qg6+",
+                    "Kf2"
+                  ]
+                }
+              ]
+            },
+            "zug": {
+              "fen": "6k1/2Q2pp1/1rn1rn1p/p3p3/P3q1N1/2P2N1P/1P3PP1/R3R1K1 b - - 2 22",
+              "t": 26,
+              "multi": 3,
+              "varianten": [
+                {
+                  "wert": {
+                    "cp": 808
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Qg6",
+                    "Qxb6",
+                    "e4",
+                    "Nxf6+",
+                    "Qxf6",
+                    "Nd4",
+                    "Nxd4",
+                    "Qxd4",
+                    "Qe7",
+                    "b4",
+                    "f5",
+                    "Qd5",
+                    "Qf6",
+                    "bxa5",
+                    "Kh7",
+                    "Qb5",
+                    "Re5",
+                    "Qf1",
+                    "f4",
+                    "a6",
+                    "f3",
+                    "g3",
+                    "Ra5",
+                    "Rxe4",
+                    "Qg6",
+                    "Ree1"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 828
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Qf5",
+                    "Qxb6",
+                    "e4",
+                    "Nd4",
+                    "Nxd4",
+                    "Qd8+",
+                    "Kh7",
+                    "Nxf6+",
+                    "Rxf6",
+                    "Qxd4",
+                    "Re6",
+                    "Re3",
+                    "Re7",
+                    "b4",
+                    "Qe6",
+                    "b5",
+                    "f5",
+                    "f4",
+                    "Rf7",
+                    "Ree1",
+                    "Qf6"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 840
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Qf4",
+                    "Qxb6",
+                    "Nxg4",
+                    "hxg4",
+                    "e4",
+                    "Nd4",
+                    "Nxd4",
+                    "Qxd4",
+                    "Qxg4",
+                    "f3",
+                    "Qg6",
+                    "Rxe4",
+                    "Rxe4",
+                    "fxe4",
+                    "Qe6",
+                    "e5",
+                    "Qb3",
+                    "c4",
+                    "g6",
+                    "Qc3",
+                    "Qb7",
+                    "Re1",
+                    "Qa7+",
+                    "c5"
+                  ]
+                }
+              ]
+            },
+            "zweige": [
+              {
+                "art": "annahme",
+                "s": [
+                  "Ng4",
+                  "Nxg4"
+                ],
+                "rechnung": {
+                  "fen": "6k1/2Q2pp1/1rn1r2p/p3p3/P3q1n1/2P2N1P/1P3PP1/R3R1K1 w - - 0 23",
+                  "t": 26,
+                  "multi": 3,
+                  "varianten": [
+                    {
+                      "wert": {
+                        "cp": 1014
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Rxe4",
+                        "Nxf2",
+                        "Re2",
+                        "Nxh3+",
+                        "gxh3",
+                        "Rb8",
+                        "Rxe5",
+                        "Rg6+",
+                        "Kh1",
+                        "Rf6",
+                        "Re3",
+                        "Kh7",
+                        "h4",
+                        "Rd8",
+                        "Qg3",
+                        "Rd5",
+                        "Ng5+",
+                        "hxg5",
+                        "hxg5",
+                        "Re6",
+                        "Rxe6",
+                        "fxe6",
+                        "Qh2+",
+                        "Kg8"
+                      ]
+                    },
+                    {
+                      "wert": {
+                        "cp": 910
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Qc8+",
+                        "Kh7",
+                        "Rxe4",
+                        "Nf6",
+                        "Rh4",
+                        "Kg6",
+                        "b4",
+                        "axb4",
+                        "cxb4",
+                        "Nxb4",
+                        "Nxe5+",
+                        "Rxe5",
+                        "Qc3",
+                        "Re4",
+                        "Rxe4",
+                        "Nxe4",
+                        "Qd4",
+                        "Nf6",
+                        "Qxb6",
+                        "Nc2",
+                        "Qb5",
+                        "Nxa1"
+                      ]
+                    },
+                    {
+                      "wert": {
+                        "cp": 774
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Ng5",
+                        "Qxe1+",
+                        "Rxe1",
+                        "hxg5",
+                        "Qxb6",
+                        "Nf6",
+                        "Qc7",
+                        "Ne8",
+                        "Qb7",
+                        "g6",
+                        "b4",
+                        "axb4",
+                        "cxb4",
+                        "Nf6",
+                        "a5",
+                        "Kg7",
+                        "b5",
+                        "Nxa5",
+                        "Qf3",
+                        "g4",
+                        "hxg4"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "art": "annahme",
+                "s": [
+                  "Ng4",
+                  "Qxg4"
+                ],
+                "rechnung": {
+                  "fen": "6k1/2Q2pp1/1rn1rn1p/p3p3/P5q1/2P2N1P/1P3PP1/R3R1K1 w - - 0 23",
+                  "t": 26,
+                  "multi": 3,
+                  "varianten": [
+                    {
+                      "wert": {
+                        "cp": 886
+                      },
+                      "t": 26,
+                      "folge": [
+                        "hxg4",
+                        "Nd5",
+                        "Qc8+",
+                        "Kh7",
+                        "Qd7",
+                        "Nde7",
+                        "Qd3+",
+                        "Ng6",
+                        "Rab1",
+                        "Kg8",
+                        "Qc4",
+                        "Nf8",
+                        "b4",
+                        "axb4",
+                        "cxb4",
+                        "Nd7",
+                        "b5",
+                        "g6",
+                        "Qe2",
+                        "e4"
+                      ]
+                    },
+                    {
+                      "wert": {
+                        "cp": 686
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Qc8+",
+                        "Re8",
+                        "Qxe8+",
+                        "Nxe8",
+                        "hxg4",
+                        "f6",
+                        "Reb1",
+                        "Nc7",
+                        "Nd2",
+                        "Rb8",
+                        "Ne4",
+                        "Nd5",
+                        "g3",
+                        "Nce7",
+                        "b4",
+                        "axb4",
+                        "cxb4",
+                        "Nc6",
+                        "b5"
+                      ]
+                    },
+                    {
+                      "wert": {
+                        "cp": 566
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Nd4",
+                        "Nxd4",
+                        "hxg4",
+                        "Nc2",
+                        "Rxe5",
+                        "Rxe5",
+                        "Qxb6",
+                        "Nxa1",
+                        "Qd8+",
+                        "Re8",
+                        "Qd1",
+                        "Nb3",
+                        "Qxb3",
+                        "Re1+",
+                        "Kh2",
+                        "Nxg4+",
+                        "Kg3",
+                        "Ne5",
+                        "Qd5",
+                        "g5",
+                        "f3",
+                        "Kg7",
+                        "Kf2",
+                        "g4",
+                        "fxg4"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "art": "ablehnung",
+                "s": [
+                  "Ng4",
+                  "Qg6"
+                ],
+                "rechnung": {
+                  "fen": "6k1/2Q2pp1/1rn1rnqp/p3p3/P5N1/2P2N1P/1P3PP1/R3R1K1 w - - 3 23",
+                  "t": 26,
+                  "multi": 3,
+                  "varianten": [
+                    {
+                      "wert": {
+                        "cp": 820
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Qxb6",
+                        "e4",
+                        "Nd4",
+                        "Nd5",
+                        "Qb5",
+                        "Nf4",
+                        "Nxc6",
+                        "Nxh3+",
+                        "gxh3",
+                        "Rxc6",
+                        "Kh1",
+                        "Re6",
+                        "Rg1",
+                        "f5",
+                        "Nh2",
+                        "Qf6",
+                        "Qb8+",
+                        "Kh7",
+                        "Qg3",
+                        "Re5",
+                        "Qxg7+",
+                        "Qxg7",
+                        "Rxg7+",
+                        "Kxg7",
+                        "Rg1+",
+                        "Kf8"
+                      ]
+                    },
+                    {
+                      "wert": {
+                        "cp": 702
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Nxf6+",
+                        "Rxf6",
+                        "Qxb6",
+                        "Rxf3",
+                        "Rxe5",
+                        "Kh7",
+                        "Re3",
+                        "Rf5",
+                        "Rae1",
+                        "Qd6",
+                        "Re8",
+                        "Rc5",
+                        "Qa6",
+                        "g6",
+                        "Qe2",
+                        "Rg5",
+                        "Re4",
+                        "Kg7"
+                      ]
+                    },
+                    {
+                      "wert": {
+                        "cp": 584
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Nh4",
+                        "Qh5",
+                        "Nxf6+",
+                        "Rxf6",
+                        "Qxb6",
+                        "Qxh4",
+                        "Qe3",
+                        "Qc4",
+                        "Rad1",
+                        "Qb3",
+                        "Rd2",
+                        "Qxa4",
+                        "Qc5",
+                        "Qf4",
+                        "Rd6",
+                        "Rxd6",
+                        "Qxd6",
+                        "Qc4",
+                        "Qd7",
+                        "g6",
+                        "Qc8+",
+                        "Kg7",
+                        "Qg4",
+                        "Qb3",
+                        "Qe4",
+                        "Qb5"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "zugwert": {
+              "cp": 778
+            },
+            "verlustCp": 0,
+            "zugwertAus": "vorher"
+          }
+        },
+        {
+          "id": "ablenkung-caro-vorstoss",
+          "paar": "ablenkung-caro-vorstoss",
+          "fen": "3B1kr1/ppr2p2/1q2p3/1nbpP3/6PP/2N5/PP1Q1P2/3K1B1R w - - 1 20",
+          "s": "e4 c6 d4 d5 e5 Bf5 Nc3 e6 g4 Bg6 Nge2 c5 h4 h5 Nf4 Bh7 Nxh5 Nc6 dxc5 Bxc5 Bg5 Qb6 Qd2 Nd4 O-O-O Bxc2 Nxg7+ Kf8 Nh5 Rc8 Nf6 Rc7 Nxg8 Rxg8 Bd8 Bxd1 Kxd1 Nb5",
+          "aus": "e-caro-vorstoss",
+          "m": "Nxb5",
+          "folge": [
+            "Nxb5",
+            "Qa6",
+            "Qh6+",
+            "Rg7",
+            "Bf6",
+            "Qa4+",
+            "b3",
+            "Qxg4+",
+            "Be2",
+            "Qg2",
+            "Qxg7+",
+            "Qxg7",
+            "Bxg7+",
+            "Kxg7",
+            "Nxc7",
+            "Bxf2",
+            "Nb5",
+            "Bc5",
+            "Nd6",
+            "b6",
+            "h5",
+            "Kh7",
+            "Kc2"
+          ],
+          "warum": "Springer c3 schlägt den Springer b5; nach Qxb5 verliert der Turm c7 seine einzige Deckung und Bxc7 gewinnt ihn",
+          "rechnung": {
+            "motor": {
+              "sha256": "73f21ad5e516e9573aaa1700235ef59964dedaac704b6aa5253032e106fe048a",
+              "t": 26,
+              "multi": 3,
+              "threads": 4,
+              "nice": 15,
+              "sicht": "weiss",
+              "matt": "Matt in Zügen; positiv für Weiß",
+              "klarGewinnCp": 200
+            },
+            "vorher": {
+              "fen": "3B1kr1/ppr2p2/1q2p3/1nbpP3/6PP/2N5/PP1Q1P2/3K1B1R w - - 1 20",
+              "t": 26,
+              "multi": 3,
+              "varianten": [
+                {
+                  "wert": {
+                    "cp": 845
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Nxb5",
+                    "Qa6",
+                    "Qh6+",
+                    "Rg7",
+                    "Bf6",
+                    "Qa4+",
+                    "b3",
+                    "Qxg4+",
+                    "Be2",
+                    "Qg2",
+                    "Qxg7+",
+                    "Qxg7",
+                    "Bxg7+",
+                    "Kxg7",
+                    "Nxc7",
+                    "Bxf2",
+                    "Nxe6+",
+                    "fxe6",
+                    "Bd3"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 699
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Bxb5",
+                    "Be7",
+                    "Bxc7",
+                    "Qxc7",
+                    "Be2",
+                    "Qxe5",
+                    "Qh6+",
+                    "Ke8",
+                    "Qe3",
+                    "Qc7",
+                    "g5",
+                    "Bc5",
+                    "Qf3",
+                    "Qe5",
+                    "h5",
+                    "Ke7",
+                    "h6",
+                    "Qxg5",
+                    "h7"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 484
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Rh3",
+                    "Nxc3+",
+                    "Rxc3",
+                    "Ke8",
+                    "Bxc7",
+                    "Qxc7",
+                    "Qe2",
+                    "a6",
+                    "b4",
+                    "Qb6",
+                    "bxc5",
+                    "Qb4",
+                    "Rb3",
+                    "Qd4+",
+                    "Qd3",
+                    "Qxg4+",
+                    "Ke1",
+                    "Qf4",
+                    "Qe3",
+                    "Qa4",
+                    "c6",
+                    "b5",
+                    "c7",
+                    "Kd7",
+                    "Rc3",
+                    "Qxh4",
+                    "Qb6",
+                    "Qe4+",
+                    "Kd2"
+                  ]
+                }
+              ]
+            },
+            "zug": {
+              "fen": "3B1kr1/ppr2p2/1q2p3/1NbpP3/6PP/8/PP1Q1P2/3K1B1R b - - 0 20",
+              "t": 26,
+              "multi": 3,
+              "varianten": [
+                {
+                  "wert": {
+                    "cp": 871
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Qa6",
+                    "Qh6+",
+                    "Rg7",
+                    "Bf6",
+                    "Qa4+",
+                    "b3",
+                    "Qxg4+",
+                    "Be2",
+                    "Qg2",
+                    "Qxg7+",
+                    "Qxg7",
+                    "Bxg7+",
+                    "Kxg7",
+                    "Nxc7",
+                    "Bxf2",
+                    "Nb5",
+                    "Bc5",
+                    "Nd6",
+                    "b6",
+                    "h5",
+                    "Kh7",
+                    "Kc2"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 905
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Ke8",
+                    "Bxc7",
+                    "Qc6",
+                    "Bd6",
+                    "Bb6",
+                    "Bb4",
+                    "a6",
+                    "Nd6+",
+                    "Kd7",
+                    "f3",
+                    "d4",
+                    "Rh3",
+                    "Qd5",
+                    "b3",
+                    "Ba5",
+                    "Bxa5",
+                    "Qxe5",
+                    "Nxf7"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 906
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Qc6",
+                    "Bxc7",
+                    "a6",
+                    "Bd6+",
+                    "Bxd6",
+                    "Nxd6",
+                    "Rxg4",
+                    "f3",
+                    "Rg3",
+                    "Qc2",
+                    "f5",
+                    "Qxc6",
+                    "bxc6",
+                    "Be2",
+                    "Ke7",
+                    "h5",
+                    "a5"
+                  ]
+                }
+              ]
+            },
+            "zweige": [
+              {
+                "art": "annahme",
+                "s": [
+                  "Nxb5",
+                  "Qxb5"
+                ],
+                "rechnung": {
+                  "fen": "3B1kr1/ppr2p2/4p3/1qbpP3/6PP/8/PP1Q1P2/3K1B1R w - - 0 21",
+                  "t": 26,
+                  "multi": 3,
+                  "varianten": [
+                    {
+                      "wert": {
+                        "cp": 1316
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Bxb5",
+                        "Rc6",
+                        "Bxc6",
+                        "bxc6",
+                        "Bg5",
+                        "Be7",
+                        "Bxe7+",
+                        "Kxe7",
+                        "Qb4+",
+                        "Kd7",
+                        "Qb7+",
+                        "Kd8",
+                        "Qb8+",
+                        "Kd7",
+                        "Qxg8",
+                        "f5",
+                        "exf6",
+                        "e5",
+                        "Qh7+",
+                        "Kd8",
+                        "Qe7+",
+                        "Kc8",
+                        "h5",
+                        "e4",
+                        "h6",
+                        "a5",
+                        "Qe6+",
+                        "Kb8"
+                      ]
+                    },
+                    {
+                      "wert": {
+                        "cp": 904
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Qh6+",
+                        "Ke8",
+                        "Bxb5+",
+                        "Kxd8",
+                        "Qf4",
+                        "a6",
+                        "Bd3",
+                        "Rc6",
+                        "a3",
+                        "Rb6",
+                        "b4",
+                        "Be7",
+                        "Ke2",
+                        "Rc6",
+                        "Qd4",
+                        "Kc7",
+                        "h5",
+                        "Kb8",
+                        "h6",
+                        "Rh8",
+                        "h7",
+                        "Rcc8",
+                        "f4",
+                        "Rc6",
+                        "Qa1"
+                      ]
+                    },
+                    {
+                      "wert": {
+                        "cp": 838
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Be7+",
+                        "Kxe7",
+                        "Bxb5",
+                        "a6",
+                        "Bd3",
+                        "Rxg4",
+                        "h5",
+                        "Rc8",
+                        "h6",
+                        "Kd7",
+                        "f3",
+                        "Rd4",
+                        "h7",
+                        "Rh8",
+                        "a3",
+                        "Bf8",
+                        "Ke2",
+                        "Bg7"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "art": "ablehnung",
+                "s": [
+                  "Nxb5",
+                  "Qa6"
+                ],
+                "rechnung": {
+                  "fen": "3B1kr1/ppr2p2/q3p3/1NbpP3/6PP/8/PP1Q1P2/3K1B1R w - - 1 21",
+                  "t": 26,
+                  "multi": 3,
+                  "varianten": [
+                    {
+                      "wert": {
+                        "cp": 916
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Nxc7",
+                        "Qa4+",
+                        "Kc1",
+                        "Rxg4",
+                        "Bd3",
+                        "Qf4",
+                        "h5",
+                        "Qxf2",
+                        "Qxf2",
+                        "Bxf2",
+                        "h6",
+                        "Be3+",
+                        "Kd1",
+                        "Bxh6",
+                        "Rxh6",
+                        "Rg2",
+                        "Bf6",
+                        "Rg3"
+                      ]
+                    },
+                    {
+                      "wert": {
+                        "cp": 900
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Qh6+",
+                        "Rg7",
+                        "Bf6",
+                        "Qa4+",
+                        "b3",
+                        "Qxg4+",
+                        "Be2",
+                        "Qg6",
+                        "Qxg7+",
+                        "Qxg7",
+                        "Bxg7+",
+                        "Kxg7",
+                        "Nxc7",
+                        "Bxf2",
+                        "h5",
+                        "Kh6",
+                        "Nb5",
+                        "Bc5",
+                        "Nd6",
+                        "Bxd6",
+                        "exd6",
+                        "Kg7"
+                      ]
+                    },
+                    {
+                      "wert": {
+                        "cp": 890
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Bxc7",
+                        "Qxa2",
+                        "Nc3",
+                        "Qb3+",
+                        "Kc1",
+                        "Qb4",
+                        "Kb1",
+                        "a6",
+                        "Bd3",
+                        "Ke8",
+                        "Bd6",
+                        "Bxd6",
+                        "exd6",
+                        "Qxd6",
+                        "Qd1",
+                        "Ke7",
+                        "h5",
+                        "Rc8",
+                        "Ne2",
+                        "Qb4",
+                        "h6",
+                        "d4"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "zugwert": {
+              "cp": 845
+            },
+            "verlustCp": 0,
+            "zugwertAus": "vorher"
+          }
+        }
+      ],
+      "gehtNicht": [
+        {
+          "id": "ablenkung-italienisch-re2",
+          "paar": "ablenkung-italienisch",
+          "fen": "6k1/2Q2pp1/1rn1rn1p/p3p3/P3q3/2P1NN1P/1P2RPP1/R5K1 w - - 1 22",
+          "s": "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 d6 O-O a5 Re1 O-O h3 h6 Nbd2 Be6 a4 Ba7 Bb3 Qd7 Nc4 Rad8 Be3 Bxe3 Nxe3 Rfe8 Bxe6 Rxe6 Re2 d5 Qc2 dxe4 dxe4 Qd3 Qb3 Qxe4 Qxb7 Rb8 Qxc7 Rb6",
+          "aus": "e-italienisch",
+          "m": "Ng4",
+          "folge": [
+            "Ng4",
+            "Qxe2",
+            "Nxf6+",
+            "Rxf6",
+            "Qxb6",
+            "Rg6",
+            "Nh2",
+            "Kh7",
+            "Qb5",
+            "Qe4",
+            "g3",
+            "Rd6",
+            "Qb3",
+            "Qe2",
+            "Rc1",
+            "f5",
+            "Qc2",
+            "Qxc2",
+            "Rxc2",
+            "Rd1+",
+            "Nf1",
+            "f4",
+            "Rd2",
+            "Re1",
+            "Rd5",
+            "f3",
+            "b3"
+          ],
+          "warum": "Turm e2 statt e1: die Dame lehnt das Angebot mit Qxe2 ab; Turm a1 kann auf e2 nicht zurückschlagen",
+          "fehlt": "zwang",
+          "besser": "Qxb6",
+          "vergleich": "Weißer Turm e2 statt e1; die Dame erreicht c7 weiterhin über c2 und b3",
+          "rechnung": {
+            "motor": {
+              "sha256": "73f21ad5e516e9573aaa1700235ef59964dedaac704b6aa5253032e106fe048a",
+              "t": 26,
+              "multi": 3,
+              "threads": 4,
+              "nice": 15,
+              "sicht": "weiss",
+              "matt": "Matt in Zügen; positiv für Weiß",
+              "klarGewinnCp": 200
+            },
+            "vorher": {
+              "fen": "6k1/2Q2pp1/1rn1rn1p/p3p3/P3q3/2P1NN1P/1P2RPP1/R5K1 w - - 1 22",
+              "t": 26,
+              "multi": 3,
+              "varianten": [
+                {
+                  "wert": {
+                    "cp": 548
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Qxb6",
+                    "Nd4",
+                    "Qb8+",
+                    "Re8",
+                    "Qxe8+",
+                    "Nxe8",
+                    "cxd4",
+                    "exd4",
+                    "Rae1",
+                    "d3",
+                    "Rd2",
+                    "Qxa4",
+                    "Rxd3",
+                    "Nc7",
+                    "Ng4",
+                    "Qb5",
+                    "Rd2",
+                    "Ne6",
+                    "Nge5",
+                    "Qb6",
+                    "Nd3",
+                    "a4"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 430
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Rae1",
+                    "Rb8",
+                    "Ng4",
+                    "Qf5",
+                    "Nxf6+",
+                    "gxf6",
+                    "Re4",
+                    "Rbe8",
+                    "b4",
+                    "Ne7",
+                    "Qd7",
+                    "Ng6",
+                    "Nh4",
+                    "Nxh4",
+                    "Rxh4",
+                    "Qc2",
+                    "b5",
+                    "f5",
+                    "Rxh6",
+                    "Qxc3",
+                    "Re3",
+                    "Qc1+",
+                    "Kh2",
+                    "f4",
+                    "Rd3",
+                    "Kg7",
+                    "Rxe6",
+                    "Rxe6",
+                    "Qd5"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 347
+                  },
+                  "t": 26,
+                  "folge": [
+                    "b4",
+                    "Ne7",
+                    "b5",
+                    "Nh5",
+                    "Qc4",
+                    "Qb7",
+                    "Rd2",
+                    "Nf4",
+                    "Ne1",
+                    "Rbd6",
+                    "Rad1",
+                    "Nc8",
+                    "Qc5",
+                    "Rxd2",
+                    "Rxd2",
+                    "Re8",
+                    "c4",
+                    "Nb6",
+                    "Qa3",
+                    "Ne6",
+                    "c5",
+                    "Qe7",
+                    "Nd5",
+                    "Nxd5",
+                    "Rxd5",
+                    "Nd4",
+                    "Nf3",
+                    "Qe6",
+                    "Rd6",
+                    "Qc4",
+                    "c6",
+                    "Ne2+",
+                    "Kh1",
+                    "e4",
+                    "Nd2",
+                    "e3",
+                    "Nxc4",
+                    "exf2"
+                  ]
+                }
+              ]
+            },
+            "zug": {
+              "fen": "6k1/2Q2pp1/1rn1rn1p/p3p3/P3q1N1/2P2N1P/1P2RPP1/R5K1 b - - 2 22",
+              "t": 26,
+              "multi": 3,
+              "varianten": [
+                {
+                  "wert": {
+                    "cp": 20
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Qxe2",
+                    "Nxf6+",
+                    "Rxf6",
+                    "Qxb6",
+                    "Rg6",
+                    "Nh2",
+                    "Kh7",
+                    "Qb5",
+                    "Qe4",
+                    "g3",
+                    "Rd6",
+                    "Qb3",
+                    "Qe2",
+                    "Rc1",
+                    "f5",
+                    "Qc2",
+                    "Qxc2",
+                    "Rxc2",
+                    "Rd1+",
+                    "Nf1",
+                    "f4",
+                    "Rd2",
+                    "Re1",
+                    "Rd5",
+                    "f3",
+                    "b3"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 462
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Ne8",
+                    "Qxb6",
+                    "Qxe2",
+                    "Qb5",
+                    "Qc2",
+                    "Ngxe5",
+                    "Nxe5",
+                    "Nd4",
+                    "Qg6",
+                    "Nxe6",
+                    "Qxe6",
+                    "Qxa5",
+                    "g5",
+                    "Qa7",
+                    "Nf6",
+                    "a5",
+                    "g4",
+                    "Qe3",
+                    "gxh3",
+                    "Qxh3",
+                    "Neg4",
+                    "a6",
+                    "Qb6",
+                    "a7",
+                    "Qxf2+",
+                    "Kh1"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 528
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Qd3",
+                    "Rae1",
+                    "Qa6",
+                    "Nfxe5",
+                    "Nxe5",
+                    "Nxe5",
+                    "Rb7",
+                    "Qc8+",
+                    "Kh7",
+                    "Qc4",
+                    "Nd7",
+                    "Qxa6",
+                    "Rxa6",
+                    "Nxd7",
+                    "Rxd7",
+                    "Rc2",
+                    "Rb7",
+                    "Rd2",
+                    "Rb8",
+                    "Re5",
+                    "Rab6",
+                    "Ree2",
+                    "R6b7"
+                  ]
+                }
+              ]
+            },
+            "zweige": [
+              {
+                "art": "annahme",
+                "s": [
+                  "Ng4",
+                  "Nxg4"
+                ],
+                "rechnung": {
+                  "fen": "6k1/2Q2pp1/1rn1r2p/p3p3/P3q1n1/2P2N1P/1P2RPP1/R5K1 w - - 0 23",
+                  "t": 26,
+                  "multi": 3,
+                  "varianten": [
+                    {
+                      "wert": {
+                        "cp": 1023
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Rxe4",
+                        "Nf6",
+                        "Nxe5",
+                        "Ne7",
+                        "Ree1",
+                        "g6",
+                        "Nf3",
+                        "Ned5",
+                        "Qd8+",
+                        "Kg7",
+                        "Rxe6",
+                        "Rxe6",
+                        "Qxa5",
+                        "Re7",
+                        "Nd4",
+                        "h5",
+                        "Qc5",
+                        "Rb7",
+                        "a5",
+                        "Rxb2",
+                        "a6",
+                        "Nf4",
+                        "Qe7",
+                        "N6d5",
+                        "Qe8"
+                      ]
+                    },
+                    {
+                      "wert": {
+                        "cp": 913
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Qc8+",
+                        "Kh7",
+                        "Rxe4",
+                        "Nf6",
+                        "Rh4",
+                        "Kg6",
+                        "b4",
+                        "axb4",
+                        "cxb4",
+                        "Nxb4",
+                        "Qc5",
+                        "Nbd5",
+                        "Nxe5+",
+                        "Rxe5",
+                        "Qc2+",
+                        "Rf5",
+                        "Rc4",
+                        "Nb4",
+                        "Qe2",
+                        "Ra5",
+                        "Qe3",
+                        "Nfd5"
+                      ]
+                    },
+                    {
+                      "wert": {
+                        "cp": 835
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Ng5",
+                        "hxg5",
+                        "Rxe4",
+                        "Nf6",
+                        "Qxb6",
+                        "Nxe4",
+                        "Qe3",
+                        "Nd6",
+                        "Rd1",
+                        "g4",
+                        "hxg4",
+                        "e4",
+                        "Qc5",
+                        "e3",
+                        "fxe3",
+                        "Ne4",
+                        "Qf5",
+                        "Ng3",
+                        "Qf3",
+                        "Ne4",
+                        "g5",
+                        "Nxg5",
+                        "Qg4",
+                        "g6"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "art": "annahme",
+                "s": [
+                  "Ng4",
+                  "Qxg4"
+                ],
+                "rechnung": {
+                  "fen": "6k1/2Q2pp1/1rn1rn1p/p3p3/P5q1/2P2N1P/1P2RPP1/R5K1 w - - 0 23",
+                  "t": 26,
+                  "multi": 3,
+                  "varianten": [
+                    {
+                      "wert": {
+                        "cp": 895
+                      },
+                      "t": 26,
+                      "folge": [
+                        "hxg4",
+                        "Rb8",
+                        "Rxe5",
+                        "Ne8",
+                        "Rxe6",
+                        "Nxc7",
+                        "Rxc6",
+                        "Ne6",
+                        "Ra6",
+                        "Ng5",
+                        "Nxg5",
+                        "hxg5",
+                        "Rc6",
+                        "f6",
+                        "Rb1",
+                        "Rb3",
+                        "f4"
+                      ]
+                    },
+                    {
+                      "wert": {
+                        "cp": 688
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Qc8+",
+                        "Re8",
+                        "Qxe8+",
+                        "Nxe8",
+                        "hxg4",
+                        "f6",
+                        "Rd1",
+                        "Kf7",
+                        "Rd5",
+                        "Ra6",
+                        "Nd2",
+                        "Ke6",
+                        "Rd3",
+                        "Ke7",
+                        "f4",
+                        "Nc7",
+                        "fxe5",
+                        "Nxe5",
+                        "Rd4"
+                      ]
+                    },
+                    {
+                      "wert": {
+                        "cp": 427
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Qxb6",
+                        "Qg6",
+                        "Qb7",
+                        "e4",
+                        "Nd4",
+                        "Nxd4",
+                        "cxd4",
+                        "Nh5",
+                        "d5",
+                        "Re8",
+                        "Qd7",
+                        "f5",
+                        "Qc6",
+                        "Qf7",
+                        "Rc2",
+                        "Kh7",
+                        "Kh2",
+                        "Nf6",
+                        "d6",
+                        "f4",
+                        "Rd1",
+                        "Re6",
+                        "Qc4",
+                        "f3",
+                        "Rc3"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "art": "ablehnung",
+                "s": [
+                  "Ng4",
+                  "Qxe2"
+                ],
+                "rechnung": {
+                  "fen": "6k1/2Q2pp1/1rn1rn1p/p3p3/P5N1/2P2N1P/1P2qPP1/R5K1 w - - 0 23",
+                  "t": 26,
+                  "multi": 3,
+                  "varianten": [
+                    {
+                      "wert": {
+                        "cp": 15
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Nxf6+",
+                        "Rxf6",
+                        "Qxb6",
+                        "Rg6",
+                        "Nh2",
+                        "Kh7",
+                        "Qb5",
+                        "Qe4",
+                        "g3",
+                        "h5",
+                        "Rd1",
+                        "h4",
+                        "g4",
+                        "f5",
+                        "Qd3",
+                        "Qxa4",
+                        "Re1",
+                        "Qf4",
+                        "Qe3",
+                        "Qxe3",
+                        "Rxe3",
+                        "e4",
+                        "Kf1",
+                        "fxg4",
+                        "Nxg4",
+                        "Re6",
+                        "f3",
+                        "Rd6",
+                        "fxe4"
+                      ]
+                    },
+                    {
+                      "wert": {
+                        "cp": 0
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Qxb6",
+                        "Nxg4",
+                        "hxg4",
+                        "e4",
+                        "Nd4",
+                        "Nxd4",
+                        "Qxd4",
+                        "Kh7",
+                        "c4",
+                        "Rg6",
+                        "Ra3",
+                        "Rxg4",
+                        "c5",
+                        "Qe1+",
+                        "Kh2",
+                        "f5",
+                        "Rh3",
+                        "Qf1",
+                        "Rg3",
+                        "Rh4+",
+                        "Rh3",
+                        "Rf4",
+                        "c6",
+                        "Rg4",
+                        "Rg3",
+                        "Rh4+",
+                        "Rh3",
+                        "Rg4"
+                      ]
+                    },
+                    {
+                      "wert": {
+                        "cp": -521
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Nxh6+",
+                        "gxh6",
+                        "Qxb6",
+                        "e4",
+                        "Nd4",
+                        "Nxd4",
+                        "Qb8+",
+                        "Re8",
+                        "Qg3+",
+                        "Kh7",
+                        "cxd4",
+                        "Qxb2",
+                        "Rd1",
+                        "Qb8",
+                        "Qc3",
+                        "Rg8",
+                        "Qxa5",
+                        "Qf4",
+                        "Re1",
+                        "Qf3",
+                        "g3",
+                        "Rg5",
+                        "Qd2",
+                        "Nd5",
+                        "Qd1",
+                        "Qf5"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "zugwert": {
+              "cp": 20
+            },
+            "verlustCp": 528,
+            "zugwertAus": "zug"
+          }
+        },
+        {
+          "id": "ablenkung-london-qb5",
+          "paar": "ablenkung-london",
+          "fen": "1r4k1/1p3pp1/p3p2p/Pq1pN3/2rPn2Q/R1P1R2P/1P3PP1/6K1 w - - 21 37",
+          "s": "d4 Nf6 Bf4 d5 e3 c5 Nf3 Nc6 Nbd2 cxd4 exd4 Bf5 c3 e6 Bg3 Bd6 a4 O-O Bb5 a6 Bxd6 Qxd6 Be2 Rfc8 h3 h6 O-O Qd8 Qb3 Ne4 Qd1 Qb6 Qb3 Qd8 Qd1 Nd6 Ne5 Qb6 Nxc6 Rxc6 Nb3 Ne4 a5 Qa7 Nc1 Nd6 Bd3 Qb8 Ra2 Bxd3 Nxd3 Ne4 Qg4 Rc7 Re1 Re7 Qf3 Qd6 Qf4 Qc6 Re3 Qb5 Ra3 Rc8 Qh4 Rec7 Qg4 Rc4 Qh4 Rd8 Ne5 Rb8",
+          "aus": "e-london",
+          "m": "Rxe4",
+          "folge": [
+            "Rxe4",
+            "dxe4",
+            "Nxc4",
+            "Qxc4",
+            "Qxe4",
+            "h5",
+            "Qe5",
+            "Rc8",
+            "Ra1",
+            "Qb3",
+            "Qe2",
+            "Rd8",
+            "h4",
+            "g6",
+            "Kh2",
+            "Rd7",
+            "Ra3",
+            "Qd5",
+            "Ra4",
+            "Qd6+",
+            "Qe5",
+            "Qxe5+",
+            "dxe5",
+            "Rd5",
+            "f4",
+            "Kg7",
+            "Rb4",
+            "Rxa5",
+            "Rxb7",
+            "Kf8"
+          ],
+          "warum": "Dame b5 statt e8: nach Rxe4 dxe4 Nxc4 übernimmt sie mit Qxc4 die Rücknahme; sofort Nxc4 ist besser",
+          "fehlt": "ersatz",
+          "besser": "Nxc4",
+          "vergleich": "Schwarze Dame b5 statt e8; der eingeschobene Turmzug Rd8 endet nach Rb8 auf demselben Feld",
+          "rechnung": {
+            "motor": {
+              "sha256": "73f21ad5e516e9573aaa1700235ef59964dedaac704b6aa5253032e106fe048a",
+              "t": 26,
+              "multi": 3,
+              "threads": 4,
+              "nice": 15,
+              "sicht": "weiss",
+              "matt": "Matt in Zügen; positiv für Weiß",
+              "klarGewinnCp": 200
+            },
+            "vorher": {
+              "fen": "1r4k1/1p3pp1/p3p2p/Pq1pN3/2rPn2Q/R1P1R2P/1P3PP1/6K1 w - - 21 37",
+              "t": 26,
+              "multi": 3,
+              "varianten": [
+                {
+                  "wert": {
+                    "cp": 291
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Nxc4",
+                    "Qxc4",
+                    "Qf4",
+                    "Rd8",
+                    "b3",
+                    "Qc6",
+                    "c4",
+                    "Nd6",
+                    "Re5",
+                    "dxc4",
+                    "Rc5",
+                    "Qe4",
+                    "Qxe4",
+                    "Nxe4",
+                    "Rxc4",
+                    "Nd6",
+                    "Rc5",
+                    "Nb5",
+                    "Ra4",
+                    "Rd7",
+                    "Rac4",
+                    "g6",
+                    "b4",
+                    "h5",
+                    "f3",
+                    "Kg7",
+                    "Kf1",
+                    "Kf6",
+                    "Kf2",
+                    "Ke7",
+                    "Ke3",
+                    "Nd6",
+                    "Rc2",
+                    "Nf5+",
+                    "Kf2",
+                    "Nxd4",
+                    "Rd2",
+                    "Nc6"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 107
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Rxe4",
+                    "dxe4",
+                    "Nxc4",
+                    "Qxc4",
+                    "Qxe4",
+                    "h5",
+                    "Qf3",
+                    "g6",
+                    "b3",
+                    "Qb5",
+                    "c4",
+                    "Qd7",
+                    "Ra1",
+                    "Qxd4",
+                    "Rd1",
+                    "Qe5",
+                    "b4",
+                    "h4",
+                    "c5",
+                    "Kg7",
+                    "Qg4",
+                    "Qf6",
+                    "Qe4",
+                    "Rd8",
+                    "Rxd8",
+                    "Qxd8",
+                    "Qxb7",
+                    "Qd3",
+                    "Kh2",
+                    "Qd4",
+                    "Qxa6",
+                    "Qxb4",
+                    "Qd6"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 48
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Qe7",
+                    "Qxb2",
+                    "Qxf7+",
+                    "Kh8",
+                    "Rxe4",
+                    "Qb1+",
+                    "Kh2",
+                    "Qxe4",
+                    "Nxc4",
+                    "dxc4",
+                    "Ra2",
+                    "Qd3",
+                    "Qf4",
+                    "Re8",
+                    "Qe3",
+                    "Qf5",
+                    "Ra4",
+                    "Qd3",
+                    "Qe1",
+                    "e5",
+                    "Ra2",
+                    "Qf5",
+                    "Qe3",
+                    "e4",
+                    "Ra4",
+                    "Qb5"
+                  ]
+                }
+              ]
+            },
+            "zug": {
+              "fen": "1r4k1/1p3pp1/p3p2p/Pq1pN3/2rPR2Q/R1P4P/1P3PP1/6K1 b - - 0 37",
+              "t": 26,
+              "multi": 3,
+              "varianten": [
+                {
+                  "wert": {
+                    "cp": 99
+                  },
+                  "t": 26,
+                  "folge": [
+                    "dxe4",
+                    "Nxc4",
+                    "Qxc4",
+                    "Qxe4",
+                    "h5",
+                    "Qe5",
+                    "Rc8",
+                    "Ra1",
+                    "Qb3",
+                    "Qe2",
+                    "Rd8",
+                    "h4",
+                    "g6",
+                    "Kh2",
+                    "Rd7",
+                    "Ra3",
+                    "Qd5",
+                    "Ra4",
+                    "Qd6+",
+                    "Qe5",
+                    "Qxe5+",
+                    "dxe5",
+                    "Rd5",
+                    "f4",
+                    "Kg7",
+                    "Rb4",
+                    "Rxa5",
+                    "Rxb7",
+                    "Kf8"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 710
+                  },
+                  "t": 26,
+                  "folge": [
+                    "Rc7",
+                    "Rg4",
+                    "f5",
+                    "Rg3",
+                    "Kh7",
+                    "Ra1",
+                    "Qxb2",
+                    "Rf1",
+                    "Qb5",
+                    "Qh5",
+                    "Qe8",
+                    "Rg6",
+                    "b5",
+                    "g4",
+                    "fxg4",
+                    "Qxg4",
+                    "Rbb7",
+                    "Rxe6",
+                    "Re7",
+                    "Qf5+",
+                    "Kg8"
+                  ]
+                },
+                {
+                  "wert": {
+                    "cp": 721
+                  },
+                  "t": 26,
+                  "folge": [
+                    "f5",
+                    "Re1",
+                    "Rc7",
+                    "Qg3",
+                    "Rf8",
+                    "Nd3",
+                    "f4",
+                    "Nxf4",
+                    "Qxb2",
+                    "Nd3",
+                    "Qc2",
+                    "Qxc7",
+                    "Qd2",
+                    "Rea1",
+                    "Rf6",
+                    "Qg3"
+                  ]
+                }
+              ]
+            },
+            "zweige": [
+              {
+                "art": "annahme",
+                "s": [
+                  "Rxe4",
+                  "dxe4"
+                ],
+                "rechnung": {
+                  "fen": "1r4k1/1p3pp1/p3p2p/Pq2N3/2rPp2Q/R1P4P/1P3PP1/6K1 w - - 0 38",
+                  "t": 26,
+                  "multi": 3,
+                  "varianten": [
+                    {
+                      "wert": {
+                        "cp": 77
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Nxc4",
+                        "Qxc4",
+                        "Qxe4",
+                        "h5",
+                        "Qe5",
+                        "Rc8",
+                        "Ra1",
+                        "Qb3",
+                        "Qe2",
+                        "g6",
+                        "h4",
+                        "Rd8",
+                        "f3",
+                        "Rd7",
+                        "Kf2",
+                        "Qd5",
+                        "Ra4",
+                        "Qf5",
+                        "Kg3",
+                        "Rd5",
+                        "Rb4",
+                        "e5",
+                        "dxe5",
+                        "Rxe5",
+                        "Qd2"
+                      ]
+                    },
+                    {
+                      "wert": {
+                        "cp": 19
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Qe7",
+                        "Rf8",
+                        "Nxc4",
+                        "Qxc4",
+                        "Qxb7",
+                        "Qe2",
+                        "Ra1",
+                        "Kh7",
+                        "Qb3",
+                        "Rd8",
+                        "Rc1",
+                        "Rd5",
+                        "Qc2",
+                        "Qxc2",
+                        "Rxc2",
+                        "Rxa5",
+                        "Kf1",
+                        "Kg8",
+                        "c4",
+                        "Kf8",
+                        "Ke2",
+                        "Ke7",
+                        "Ke3",
+                        "f5",
+                        "g4",
+                        "g6",
+                        "c5",
+                        "Rb5",
+                        "Kf4",
+                        "Rb3",
+                        "Ke5",
+                        "e3",
+                        "gxf5",
+                        "gxf5",
+                        "d5",
+                        "exd5",
+                        "fxe3",
+                        "Rxe3+",
+                        "Kxd5"
+                      ]
+                    },
+                    {
+                      "wert": {
+                        "cp": -3
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Qf4",
+                        "Rc7",
+                        "Nxf7",
+                        "Rxf7",
+                        "Qxb8+",
+                        "Kh7",
+                        "Qe5",
+                        "Qxb2",
+                        "Qxe4+",
+                        "Kg8",
+                        "Ra4",
+                        "Qb3",
+                        "Ra1",
+                        "Qxc3",
+                        "Rd1",
+                        "Qxa5",
+                        "Qxe6",
+                        "Qc7",
+                        "Re1",
+                        "Qd7",
+                        "Qa2",
+                        "Kh7",
+                        "d5",
+                        "Rf6",
+                        "d6"
+                      ]
+                    }
+                  ]
+                }
+              },
+              {
+                "art": "ablehnung",
+                "s": [
+                  "Rxe4",
+                  "Rc7"
+                ],
+                "rechnung": {
+                  "fen": "1r4k1/1pr2pp1/p3p2p/Pq1pN3/3PR2Q/R1P4P/1P3PP1/6K1 w - - 1 38",
+                  "t": 26,
+                  "multi": 3,
+                  "varianten": [
+                    {
+                      "wert": {
+                        "cp": 714
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Rg4",
+                        "f5",
+                        "Rg3",
+                        "Kh7",
+                        "Nd3",
+                        "b6",
+                        "Qh5",
+                        "bxa5",
+                        "Qg6+",
+                        "Kh8",
+                        "Qxe6",
+                        "f4",
+                        "Rf3",
+                        "Re8",
+                        "Qg4",
+                        "Rf7",
+                        "b4",
+                        "axb4",
+                        "cxb4",
+                        "Qc6",
+                        "Kh2"
+                      ]
+                    },
+                    {
+                      "wert": {
+                        "cp": 562
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Re1",
+                        "Qxb2",
+                        "Raa1",
+                        "Qd2",
+                        "Re3",
+                        "Rxc3",
+                        "Qf4",
+                        "Rf8",
+                        "Rb1",
+                        "Rc7",
+                        "Kh2",
+                        "Kh7",
+                        "Ra1",
+                        "Re8",
+                        "h4",
+                        "Rec8",
+                        "Nxf7",
+                        "Rf8"
+                      ]
+                    },
+                    {
+                      "wert": {
+                        "cp": 561
+                      },
+                      "t": 26,
+                      "folge": [
+                        "Re3",
+                        "Qxb2",
+                        "c4",
+                        "dxc4",
+                        "Rac3",
+                        "f6",
+                        "Ng4",
+                        "Kh7",
+                        "Kh2",
+                        "Qd2",
+                        "Nxf6+",
+                        "gxf6",
+                        "Qxf6",
+                        "Rg7",
+                        "Rg3",
+                        "Rbg8",
+                        "Rxc4",
+                        "Qe1",
+                        "Rxg7+",
+                        "Rxg7",
+                        "Rc5",
+                        "Qd2",
+                        "Qxe6",
+                        "Qf4+",
+                        "Kh1",
+                        "Qxf2"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ],
+            "zugwert": {
+              "cp": 107
+            },
+            "verlustCp": 184,
+            "zugwertAus": "vorher"
+          }
+        }
+      ]
     },
     {
       "id": "m-bauernhebel",

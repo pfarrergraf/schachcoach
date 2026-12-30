@@ -492,6 +492,34 @@ export function abzug(c, zug) {
   return treffer;
 }
 
+// Ablenkung einer Schwerfigurendeckung: Ein legaler Schlag des Angebots entfernt
+// einen Verteidiger; danach kann eine billigere Figur das bisher gedeckte Ziel schlagen.
+// Auch Fälle mit Ersatzverteidiger bleiben sichtbar, damit Gegenbeispiele prüfbar sind.
+// Ersatz zählt nur, wenn auf jeden billigeren Schlag eine legale Rücknahme bleibt.
+// Das ist ein Erkennungszeichen, kein Gewinnbeweis (dafür die Rechnung).
+export function ablenkung(c, zug) {
+  const out = [], enemy = c.turn(), defenders = c.attackers(zug.to, enemy);
+  if (!defenders.length) return out;
+  const annahmen = c.moves({verbose:true}).filter(x => x.to === zug.to && x.captured);
+  for (const t of c.board().flat()) {
+    if (!t || t.color !== enemy || !'rq'.includes(t.type) || t.square === zug.to) continue;
+    if (!c.attackers(t.square, zug.color).some(s => WERT[c.get(s).type] < WERT[t.type])) continue;
+    const def = c.attackers(t.square, enemy).filter(s => defenders.includes(s));
+    for (const a of annahmen.filter(x => def.includes(x.from))) {
+      const d = new Chess(c.fen()); d.move(a.san);
+      const schlag = d.moves({verbose:true}).filter(x => x.to === t.square && x.captured && WERT[x.piece] < WERT[t.type]);
+      if (!schlag.length) continue;
+      const deckung = schlag.map(x => {
+        const e = new Chess(d.fen()); e.move(x.san);
+        return e.moves({verbose:true}).filter(y => y.captured && y.to === t.square).map(y => y.from);
+      });
+      out.push({von:a.from, annahme:a.san, ziel:t.square,
+        ersatz:deckung.every(x => x.length) ? [...new Set(deckung.flat())].sort() : [], schlag:schlag.map(x => x.san)});
+    }
+  }
+  return out;
+}
+
 // motiv: Brettbedingung jeder geht-Stellung nach dem Schlüsselzug.
 // fehlt[k].brett: gilt nach dem Schlüsselzug im Gegenbeispiel; fehlt[k].antwort: bester Gegenzug.
 export const MUSTER3 = {
@@ -526,6 +554,16 @@ export const MUSTER3 = {
         brett: (c, zug) => abzug(c, zug).length > 0,
         antwort: (san, zug) => /x([a-h][1-8])/.exec(san)?.[1] === zug.to,
       },
+    },
+  },
+  'm-ablenkung': {
+    motiv: (c, zug) => ablenkung(c, zug).some(x => !x.ersatz.length),
+    fehlt: {
+      zwang: {
+        brett: (c, zug) => ablenkung(c, zug).some(x => !x.ersatz.length),
+        antwort: (san, zug) => /x([a-h][1-8])/.exec(san)?.[1] !== zug.to,
+      },
+      ersatz: {brett: (c, zug) => ablenkung(c, zug).some(x => x.ersatz.length > 0)},
     },
   },
 };
@@ -594,6 +632,22 @@ export const STELLEN3 = [
   {muster:'m-abzug', id:'abzug-italienisch-e3', ja:'abzug-italienisch', fehlt:'tempo', i:0, ersatz:'e3',
     warum:'Bauer e3 verstellt die Deckung von c1 nach g5; die Dame schlägt den abziehenden Springer und deckt dabei h5',
     vergleich:'Weißer Bauer e3 statt e4'},
+  {muster:'m-ablenkung', id:'ablenkung-london', aus:'e-london',
+    s:'d4 Nf6 Bf4 d5 e3 c5 Nf3 Nc6 Nbd2 cxd4 exd4 Bf5 c3 e6 Bg3 Bd6 a4 O-O Bb5 a6 Bxd6 Qxd6 Be2 Rfc8 h3 h6 O-O Qd8 Qb3 Ne4 Qd1 Qb6 Qb3 Qd8 Qd1 Nd6 Ne5 Qb6 Nxc6 Rxc6 Nb3 Ne4 a5 Qa7 Nc1 Nd6 Bd3 Qb8 Ra2 Bxd3 Nxd3 Ne4 Qg4 Rc7 Re1 Re7 Qf3 Qd6 Qf4 Qc6 Re3 Qb5 Ra3 Rc8 Qh4 Rec7 Qg4 Rc4 Qh4 Qe8 Ne5 Rb8', m:'Rxe4',
+    warum:'Turm e3 schlägt den Springer e4; nach dxe4 ist Turm c4 nicht mehr gedeckt und Nxc4 gewinnt ihn'},
+  {muster:'m-ablenkung', id:'ablenkung-italienisch', aus:'e-italienisch',
+    s:'e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 d6 O-O a5 Re1 O-O h3 h6 Nbd2 Be6 a4 Ba7 Bb3 Qd7 Nc4 Rad8 Be3 Bxe3 Nxe3 Rfe8 Bxe6 Rxe6 Qb1 d5 Qc2 dxe4 dxe4 Qd3 Qb3 Qxe4 Qxb7 Rb8 Qxc7 Rb6', m:'Ng4',
+    warum:'Springer e3 räumt die e-Linie und bietet sich auf g4 an; nach Nxg4 verliert die Dame e4 mit Rxe4 ihre Deckung'},
+  {muster:'m-ablenkung', id:'ablenkung-caro-vorstoss', aus:'e-caro-vorstoss',
+    s:'e4 c6 d4 d5 e5 Bf5 Nc3 e6 g4 Bg6 Nge2 c5 h4 h5 Nf4 Bh7 Nxh5 Nc6 dxc5 Bxc5 Bg5 Qb6 Qd2 Nd4 O-O-O Bxc2 Nxg7+ Kf8 Nh5 Rc8 Nf6 Rc7 Nxg8 Rxg8 Bd8 Bxd1 Kxd1 Nb5', m:'Nxb5',
+    warum:'Springer c3 schlägt den Springer b5; nach Qxb5 verliert der Turm c7 seine einzige Deckung und Bxc7 gewinnt ihn'},
+  {muster:'m-ablenkung', id:'ablenkung-italienisch-re2', ja:'ablenkung-italienisch', fehlt:'zwang', i:30, ersatz:'Re2',
+    warum:'Turm e2 statt e1: die Dame lehnt das Angebot mit Qxe2 ab; Turm a1 kann auf e2 nicht zurückschlagen',
+    vergleich:'Weißer Turm e2 statt e1; die Dame erreicht c7 weiterhin über c2 und b3'},
+  {muster:'m-ablenkung', id:'ablenkung-london-qb5', ja:'ablenkung-london', fehlt:'ersatz', i:69, ersatz:'Rd8',
+    warum:'Dame b5 statt e8: nach Rxe4 dxe4 Nxc4 übernimmt sie mit Qxc4 die Rücknahme; sofort Nxc4 ist besser',
+    vergleich:'Schwarze Dame b5 statt e8; der eingeschobene Turmzug Rd8 endet nach Rb8 auf demselben Feld'},
+
 ];
 
 export function zugfolge3(x, stellen = STELLEN3) {
@@ -624,8 +678,19 @@ export async function rechneMuster3(ordner, stellen = STELLEN3) {
       // Kanonisches SAN in der eigenen Stellung: das Schach des Partners kann hier kein Matt sein.
       const m = new Chess(fen).move(x.ja ? stellen.find(y => y.id === x.ja).m : x.m).san;
       const vorher = await rechnung(fen);
-      c.move(m);
+      const zug = c.move(m);
       const r = {motor, vorher, zug:await rechnung(c.fen())};
+      if (x.muster === 'm-ablenkung') {
+        const legal = c.moves({verbose:true});
+        const annahmen = legal.filter(a => a.captured && a.to === zug.to).map(a => a.san);
+        const ablehnung = r.zug.varianten.map(v => v.folge[0]).find(san => !annahmen.includes(san)) ?? x.ablehnung;
+        if (legal.some(a => !annahmen.includes(a.san)) && !ablehnung) throw new Error(x.id + ': explizite Ablehnung erforderlich');
+        r.zweige = [];
+        for (const san of [...annahmen, ...(ablehnung ? [ablehnung] : [])]) {
+          const d = new Chess(c.fen()); d.move(san);
+          r.zweige.push({art:annahmen.includes(san) ? 'annahme' : 'ablehnung', s:[m, san], rechnung:await rechnung(d.fen())});
+        }
+      }
       const w = wertung3(fen, m, r);
       Object.assign(r, {zugwert:w.zugwert, verlustCp:w.verlustCp, zugwertAus:w.zugwertAus});
       const aus = x.ja ? stellen.find(y => y.id === x.ja).aus : x.aus;
@@ -680,6 +745,23 @@ export function pruefeMuster3(p, seen = new Set()) {
           r.zugwertAus !== w.zugwertAus) fail(label + ': Abstand/Wertquelle');
       if (JSON.stringify(x.folge) !== JSON.stringify([x.m, ...(r.zug.varianten[0]?.folge ?? [])])) fail(label + ': beste Verteidigung');
       spiele(x.folge, x.fen);
+      if (p.id === 'm-ablenkung') {
+        const legal = c.moves({verbose:true});
+        const annahmen = legal.filter(a => a.captured && a.to === zug.to).map(a => a.san);
+        const zweige = r.zweige ?? [], zugesehen = new Set();
+        for (const z of zweige) {
+          if (!Array.isArray(z.s) || z.s.length !== 2 || z.s[0] !== x.m || zugesehen.has(z.s[1])) {fail(label + ': Ablenkungszweig'); continue;}
+          zugesehen.add(z.s[1]);
+          const d = spiele(z.s, x.fen);
+          if (z.art !== (annahmen.includes(z.s[1]) ? 'annahme' : 'ablehnung')) fail(label + ': Annahme/Ablehnung falsch bezeichnet');
+          errors.push(...pruefeRechnung(z.rechnung, d.fen(), label + ' ' + z.s[1]));
+          if (group === 'geht' && w.sign * centi(z.rechnung.varianten[0]?.wert ?? {cp:0}) < 200) fail(label + ': Ablenkungszweig gewinnt nicht');
+        }
+        if (!annahmen.length || annahmen.some(san => !zugesehen.has(san))) fail(label + ': Annahme nicht berechnet');
+        if (legal.some(a => !annahmen.includes(a.san)) && !zweige.some(z => z.art === 'ablehnung')) fail(label + ': Ablehnung nicht berechnet');
+        const besteAblehnung = r.zug.varianten.map(v => v.folge[0]).find(san => !annahmen.includes(san));
+        if (besteAblehnung && !zugesehen.has(besteAblehnung)) fail(label + ': beste MultiPV-Ablehnung fehlt');
+      }
       if (group === 'geht') {
         if (x.paar !== x.id || x.fehlt || x.besser) fail(label + ': geht ohne Gegenbeispielfelder');
         if (!spec.motiv(c, zug)) fail(label + ': Motiv am Brett fehlt');
@@ -815,6 +897,11 @@ und nennt die verletzte Bedingung; höchstens zwei Gegenbeispiele je Bedingung.
 Ein Gegenbeispiel verliert mindestens 1,50 gegenüber dem besten Zug und gewinnt selbst nicht mehr klar (unter 2,00 für die ziehende Seite).
 Setzt der Schlüsselzug sofort matt, bleibt die Rechnung nach dem Zug leer; Wert und Folge stammen aus der Rechnung davor.
 Der Mechanismus der Bedingung ist geprüft: am Brett nach dem Schlüsselzug oder als bester Gegenzug der Rechnung.
+Bei Ablenkung werden sämtliche legalen Annahmen des Angebots sowie eine Ablehnung als eigene Zweige gerechnet
+(\`rechnung.zweige\`, jeweils Tiefe 26, MultiPV 3). Die Ablehnung ist die beste in den drei Hauptvarianten enthaltene;
+fehlt dort eine legale Ablehnung, muss die Suchvorlage sie ausdrücklich nennen. Die Hauptrechnung nach dem Angebot
+bleibt unbeschränkt und bestimmt die beste Verteidigung über alle Züge. Ersatzdeckung zählt nur mit legaler Rücknahme
+auf jeden billigeren Schlag des Ziels; die Zugfolge und der gerechnete Abstand entscheiden über das Urteil.
 In der JSON heißen die Felder \`zug\`, \`zugwert\` und \`zugwertAus\`; im Pilot \`opfer\`, \`opferwert\` und \`opferwertAus\`.
 Alle Beispiele sind konstruierte legale Übungsstellungen; keine Aussage über Häufigkeit.
 
