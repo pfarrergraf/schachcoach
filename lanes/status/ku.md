@@ -255,8 +255,8 @@ Stand 30.12.2026 (Konto c1).
 
 ## Nächster Schritt
 
-30.12. spät: Ein neuer Kurs auf main ohne Merkspruch und Index-Eintrag, in af25dba1 nachgetragen.
-- m-dauerschach (ka, Rang 15). Sachkern aus lanes/status/ka.md: Dauerschach rettet nur, wenn du ohne die Schachs verlierst und kein Stein ein Schach schlagen oder abfangen kann. Vorschlag „Steht's verloren, gib Schach um Schach – auf Feldern, die keiner bewacht.“ leicht geändert, damit klar ist, wer verloren steht: „Stehst du verloren, gib Schach um Schach – auf Feldern, die keiner deckt.“ (12 Wörter, kein anderer Spruch beginnt so).
-- Index neu erzeugt, nur diese Zeile übernommen (entwurf, 40 Schritte, keine Hinweise). e-slawisch bleibt draußen und ohne Spruch (tests/kurse-serie-e-slawisch.test.mjs erwartet „Merkspruch e-slawisch fehlt“ noch in UNFERTIG). Kein Test erwartete den neuen Spruch als fehlend.
-- Gate grün (2178 Tests, 0 fail, 1 skip; check ok).
-Bereit ist af25dba1. Offen in KU: nichts. Neue Kurse auf main bekommen weiter einen Spruch und einen Index-Eintrag.
+30.12. Nacht: Ein neuer Kurs auf main ohne Merkspruch und Index-Eintrag, in cfac90f8 nachgetragen.
+- n-zwei-gegen-einen (ke, Rang 42). Sachkern aus lanes/status/ke.md: König geht voran und deckt den Bruch; der zweite Bauer bleibt zu Hause, damit sein kleiner Schritt später den Zug abgibt. Vorschlag „Erst der König, dann der Bruch, der kleine Schritt zuletzt.“ nicht übernommen (Anfang zu nah an „Erst kommt der König“ aus n-damenmatt, unklar wessen König). Eingetragen: „Mit deinem König zum Bruch – den kleinen Bauernschritt sparst du auf.“ (11 Wörter, kein anderer Spruch beginnt so).
+- Index neu erzeugt, nur diese Zeile übernommen (entwurf, 24 Schritte, „gut“). e-slawisch bleibt draußen und ohne Spruch (tests/kurse-serie-e-slawisch.test.mjs erwartet „Merkspruch e-slawisch fehlt“ noch in UNFERTIG). Kein Test erwartete den neuen Spruch als fehlend.
+- Gate grün (2180 Tests, 0 fail, 1 skip; check ok).
+Bereit ist cfac90f8. Offen in KU: nichts. Neue Kurse auf main bekommen weiter einen Spruch und einen Index-Eintrag.
