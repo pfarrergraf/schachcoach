@@ -255,5 +255,5 @@ Stand 30.12.2026 (Konto c1).
 
 ## Nächster Schritt
 
-30.12.: Index neu erzeugt nach ka-Abzweigung in e-italienisch (149 → 164 Schritte), sonst unverändert; alle Kurse haben Merkspruch und Indexeintrag.
-In 481fe00d, Spur-Gate grün (1995 Tests, 0 fail, 3 Skips; check ok), ready. Offen: nichts in KU; neue Kurse auf main weiter mit Spruch und Index versorgen.
+30.12.: Index neu erzeugt nach weiteren ka-Abzweigungen in e-italienisch (164 → 189 Schritte), sonst unverändert; alle Kurse haben Merkspruch und Indexeintrag.
+In 715d47af, Spur-Gate grün (2008 Tests, 0 fail, 6 Skips; check ok), ready. Offen: nichts in KU; neue Kurse auf main weiter mit Spruch und Index versorgen.
