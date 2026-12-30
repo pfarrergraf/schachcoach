@@ -63,6 +63,18 @@ test('Prüfung: Falle',()=>{let K=kopie(E);delete K.teile[4].fuer;delete K.teile
  // ohne haeufig nur ein Hinweis
  K=kopie(E);delete K.teile[4].haeufig;assert.deepEqual(pe(K),[]);hat(hw(K),/ohne haeufig/)});
 
+test('Falle: anteil ab n = 100 optional, wenn kurse/stufen.json den Fehlzug nicht ausweist (KU.9d)',()=>{const ohne=x=>x.filter(t=>/haeufig ohne anteil/.test(t));
+ // 2000: n 180, b6 steht nicht in der Liste (unter der Zählschwelle) → kein Fehler, kein Hinweis
+ let K=kopie(E);K.teile[4].haeufig={n:180,stufe:2000};assert.deepEqual(pe(K),[]);assert.deepEqual(ohne(hw(K)),[]);
+ // Gegenbeispiel 1400: stufen.json führt b6 mit 31 % → Hinweis mit Zahl, ohne stufen kein Urteil
+ K=kopie(E);K.teile[4].haeufig={n:520,stufe:1400};assert.deepEqual(pe(K),[]);assert.deepEqual(ohne(hw(K)),['Falle „Die Falle mit b6“: haeufig ohne anteil, kurse/stufen.json führt b6 bei 1400 mit 31 %']);
+ assert.deepEqual(ohne(Ku.hinweise(K,{sprueche,kurse})),[]);
+ // 2500 als Kursstufe liest den Schlüssel 2500+ (b6 mit 7 %)
+ K=kopie(E);K.teile[4].haeufig={n:2410,stufe:2500};hat(ohne(hw(K)),/b6 bei 2500\+ mit 7 %/);
+ // mit anteil still; anteil 0 oder Text bleibt ein Fehler
+ K=kopie(E);K.teile[4].haeufig={n:520,anteil:.31,stufe:1400};assert.deepEqual(ohne(hw(K)),[]);
+ for(const a of[0,'31 %',null]){K=kopie(E);K.teile[4].haeufig={n:520,anteil:a,stufe:1400};if(a===null)assert.deepEqual(pe(K),[]);else hat(pe(K),/anteil zwischen 0 und 1/)}});
+
 test('Prüfung: belegte Partie',()=>{const oper='e4 e5 Nf3 d6 d4 Bg4 dxe5 Bxf3 Qxf3 dxe5 Bc4 Nf6 Qb3 Qe7 Nc3 c6 Bg5 b5 Nxb5 cxb5 Bxb5+ Nbd7 O-O-O Rd8 Rxd7 Rxd7 Rd1 Qe6 Bxd7+ Nxd7 Qb8+ Nxb8 Rd8#';
  const q={k:'oper',art:'partie',text:'Opernpartie',weiss:'Paul Morphy',schwarz:'Herzog Karl von Braunschweig und Graf Isouard',ort:'Paris',jahr:1858,ergebnis:'1-0',url:'https://www.chessgames.com/perl/chessgame?gid=1233404',zuege:oper};
  let K=kopie(E);K.quellen.push(q);assert.deepEqual(pe(K),[]);assert.ok(!hw(K).some(h=>/belegte Partie/.test(h)));

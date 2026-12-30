@@ -195,7 +195,7 @@ export function pruefe(K,{wert,buch}={}){const F=[],f=t=>F.push(t);
   if(T.tiefer===true&&!(stufeOk(T.stufe)&&T.stufe>(K.stufe??0)))f(`Teil „${T.k}“: tiefer braucht eine stufe über der des Kurses`);
   if(T.art=='falle'){if(!['w','b'].includes(T.fuer))f(`Falle „${T.k}“: fuer w oder b`);if(typeof T.gesund!='boolean')f(`Falle „${T.k}“: gesund true oder false`);
    const H=T.haeufig;if(H!=null){if(!obj(H)||!Number.isInteger(H.n)||H.n<0||!(stufeOk(H.stufe)||STUFEN_DATEN.includes(H.stufe)))f(`Falle „${T.k}“: haeufig {n, anteil, stufe}`);
-    else if(H.n<100?H.anteil!=null:!(typeof H.anteil=='number'&&H.anteil>0&&H.anteil<=1))f(`Falle „${T.k}“: anteil ${H.n<100?'erst ab n = 100':'zwischen 0 und 1'}`)}
+    else if(H.n<100?H.anteil!=null:H.anteil!=null&&!(typeof H.anteil=='number'&&H.anteil>0&&H.anteil<=1))f(`Falle „${T.k}“: anteil ${H.n<100?'erst ab n = 100':'zwischen 0 und 1'}`)}
    if(!obj(T.verteidigung)||!str(T.verteidigung.s)||!str(T.verteidigung.t))f(`Falle „${T.k}“: verteidigung {s:'SAN-Folge', t:'warum'} fehlt`)}
   else for(const k of['fuer','gesund','haeufig','verteidigung'])if(T[k]!=null)f(`Teil „${T.k}“: ${k} nur bei art falle`);
   if(T.fen!=null){try{new Chess(T.fen)}catch{f(`Teil „${T.k}“: fen ungültig`)}}
@@ -304,6 +304,10 @@ export function hinweise(K,{sprueche,stufen,kurse,eroeffnungen}={}){const H=[],h
   if(kurse)for(const r of K.in||[])if(!kurse[r]&&!eroeffnungen?.has(r))h(eroeffnungen?`in: ${r} gibt es weder als Kurs noch in kurse/plan/eroeffnungen.json oder linien.json`:`in: Kurs ${r} gibt es nicht`)}
  let P=null;try{P=bilder(K)}catch{}
  if(P)for(const b of P)if(b.stat&&!stufen?.k?.[b.stat])h(`Schritt ${b.nr}: stat ${b.stat} ohne Eintrag in kurse/stufen.json`);
+ // anteil darf ab n = 100 fehlen, wenn kurse/stufen.json den Fehlzug nicht ausweist (unter der Zählschwelle); weist sie ihn aus, Hinweis
+ if(P&&stufen)for(const T of K.teile){const H=T.haeufig,fz=T.art=='falle'&&obj(H)&&H.n>=100&&H.anteil==null&&P.find(b=>b.falle?.verteidigung===T.verteidigung)?.falle.fehlzug;if(!fz)continue;
+  const sk=H.stufe==2500?'2500+':String(H.stufe),z=stufen.k?.[epd(fz.fen)]?.[sk]?.[1]?.find(x=>x[0]==fz.san);
+  if(z)h(`Falle „${T.k}“: haeufig ohne anteil, kurse/stufen.json führt ${fz.san} bei ${sk} mit ${String(Math.round(z[1]*1000)/10).replace(".",",")} %`)}
  for(const T of K.teile){let n=0;for(const x of T.z||[]){if(Array.isArray(x)&&String(x[0]).trim())break;if(istFrage(x))n++}if(n>1)h(`Kapitel „${T.k}“: ${n} Fragen vor dem ersten Zug`)}
  return H}
 
