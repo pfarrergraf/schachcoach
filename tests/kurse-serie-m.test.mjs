@@ -4,7 +4,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const LISTE=['m-gabel','m-grundreihe','m-zugzwang','m-f7-f2','m-ueberlastung','m-abzug','m-bauernhebel','m-zwischenzug','m-ablenkung'];
+const LISTE=['m-gabel','m-grundreihe','m-zugzwang','m-f7-f2','m-ueberlastung','m-abzug','m-bauernhebel','m-zwischenzug','m-ablenkung','m-koenig-im-zentrum'];
 const IDS=LISTE.filter(id=>fs.existsSync(new URL(`../kurse/${id}.json`,import.meta.url)));
 const buch=lies('book.json'),sprueche=lies('kurse/merksprueche.json'),plan=lies('kurse/plan/muster.json').muster,linien=lies('linien.json'),eroeff=lies('kurse/plan/eroeffnungen.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
@@ -277,3 +277,30 @@ test('m-ablenkung: Paare Springer h6/e3 und Springer b8/e7, nur der Turm nimmt d
  assert.equal(V.z[0][0],'gxh6');const g=nach(V.fen,['gxh6']);assert.ok(!brett(g.fen()).h6?.startsWith('w'));assert.ok(Ku.wertVon(w,g.fen())<-300);
  assert.ok(/stärkere/.test(V.z[0][1]),'ehrlich: Stockfish findet Stärkeres');
  assert.equal(k.geht[1].aus,'London-System mit Springer f6 und d5')});
+
+test('m-koenig-im-zentrum: Paare Turm d1/e2 und Bauer g5/g6, Doppelschach setzt in beiden Fluchten matt, Spanisch gegen dich, Verteidiger tauscht die Damen',{skip:!K['m-koenig-im-zentrum']},()=>{
+ const k=K['m-koenig-im-zentrum'],w=W['m-koenig-im-zentrum'],N=x=>k.gehtNicht.find(S=>S.fehlt==x),nach=(f,L)=>{const c=new Chess(f);for(const m of L)c.move(m);return c};
+ const ca=k.geht.find(S=>S.aus=='e-caro-kann'),ho=k.geht.find(S=>S.m=='Qh5#'),op=N('opfer'),li=N('linien');
+ // Caro-Kann: der König muss die Dame nehmen (der Läufer d2 sperrt den Turm), das Doppelschach setzt nach e8 und nach c7 matt
+ assert.deepEqual(nach(ca.fen,['Qd8+']).moves(),['Kxd8']);assert.deepEqual(nach(ca.fen,['Qd8+','Kxd8','Bg5+']).moves().sort(),['Kc7','Ke8']);
+ assert.ok(nach(ca.fen,['Qd8+','Kxd8','Bg5+','Ke8','Rd8#']).isCheckmate()&&nach(ca.fen,['Qd8+','Kxd8','Bg5+','Kc7','Bd8#']).isCheckmate());
+ // opfer: nur der Turm steht anders; von e2 aus kein Doppelschach, die Dame ist weg, besser nimmt der Turm den Springer
+ assert.deepEqual(unterschied(ca.fen,op.fen),['d1','e2']);assert.ok(nach(op.fen,['Qd8+','Kxd8','Bg5+']).moves().length>2);
+ assert.ok(Ku.wertVon(w,op.fen)>300&&Ku.wertVon(w,nach(op.fen,['Qd8+','Kxd8']).fen())<-500);
+ // Fehlzug der Frage: die Dame nimmt auf e4, die schwarze Dame deckt
+ const F=Ku.bilder(k).filter(b=>b.frage).map(b=>b.frage);assert.equal(F.length,3);assert.equal(F[0].w.Qxe4[1],'Qxe4');assert.ok(Ku.wertVon(w,nach(ca.fen,['Qxe4']).fen())<-500);
+ // linien: nur der g-Bauer steht anders; mit g5 Matt, mit g6 schlägt er die Dame
+ assert.deepEqual(unterschied(ho.fen,li.fen),['g5','g6']);assert.ok(nach(ho.fen,['Qh5#']).isCheckmate());
+ const g=nach(li.fen,['Qh5']);assert.ok(!g.inCheck()&&g.moves().includes('gxh5'));assert.ok(Ku.wertVon(w,nach(li.fen,['Qh5','gxh5']).fen())<-500);
+ // ehrlich: Bxg5 statt Matt bleibt klar besser, aber ohne Matt
+ assert.ok(Ku.wertVon(w,nach(ho.fen,['Bxg5']).fen())>300);assert.ok(!nach(ho.fen,['Bxg5','Bg7']).moves().some(m=>/#/.test(m)));
+ // Spanisch: der eigene König auf e1; Nxf7 verliert den Springer über das Schach auf e4, Nf3 hält etwa ausgeglichen
+ const sp=k.geht.find(S=>S.aus=='e-spanisch'),T=k.teile.find(T=>T.k=='Auch dein König steht in der Mitte'),s=new Chess();for(const m of sp.s.split(' ').slice(0,-1))s.move(m);
+ assert.equal(s.fen(),T.fen);assert.equal(F[2].m,'Nf3');assert.ok(nach(T.fen,['Nxf7']).fen()==sp.fen);assert.ok(nach(T.fen,['Nxf7','Qxe4+']).inCheck());
+ const L=['Nxf7',...F[2].w.Nxf7[1].split(' ')];nach(T.fen,L);assert.equal(brett(nach(T.fen,L).fen()).f7,'bk');assert.ok(Ku.wertVon(w,nach(T.fen,['Nxf7']).fen())<-500);assert.ok(Math.abs(Ku.wertVon(w,nach(T.fen,['Nf3']).fen()))<100);
+ // Verteidiger: eine Stelle vor dem Springerzug nach e4 bietet Schwarz den Damentausch an und bleibt klar auf Gewinn
+ const V=k.teile.find(T=>T.art=='abweichung'),v=new Chess();for(const m of ca.s.split(' ').slice(0,-1))v.move(m);assert.equal(v.fen(),V.fen);
+ assert.equal(V.z[0][0],'Qd5');const d=nach(V.fen,['Qd5']);assert.ok(d.moves().includes('Qxd5'));assert.ok(Ku.wertVon(w,d.fen())<-300);
+ // Zeichen nach kurs-pruef: beide Gegenbeispiele verschenken eine Gewinnstellung (??)
+ const zug=T=>T.z.filter(Array.isArray)[0][0];assert.equal(zug(k.teile.find(T=>T.fen==op.fen)),'Qd8+??');assert.equal(zug(k.teile.find(T=>T.fen==li.fen)),'Qh5??');
+ assert.ok(!k.in.includes('Holländisch: Staunton-Gambit'))});
