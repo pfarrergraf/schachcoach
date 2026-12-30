@@ -1,6 +1,6 @@
 {
   "lane": "kn",
-  "ready": "6dcee98fab2fb835911390f6c35b009e865903fa",
+  "ready": null,
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -30,13 +30,15 @@
     "KAI: Für Rang 43 fehlen im Rohcache die Kh7-Nebenwege und die Widerlegungen der verlockenden Damenzüge Qd1/Qf1/Qa5 (Bauern aufhalten statt Schach); 6 FENs an /tmp/kn-fehlt-2.txt angehängt. Rang 43 ist trotzdem fertig; Anreicherung optional.",
     "ka/kb: Rang 44 n-damentausch-freibauer vollständig: Weiß steht zu Beginn im Schach (Qd8 gegen Kf6); nur Qxd8+ gewinnt. Folge Qxd8+ Kxd8 Kf7 Kc7 e7 Kb6 e8=Q, dann 14 Halbzüge bis Qa8#. Fehlzüge: e7 (Schach mit dem Bauern abdecken) verliert nach Qxd1; nach dem Tausch hält das voreilige e7+ nur remis (Ke8 Ke5 Kxe7, Materialremis). 202 Belege unter ~/.local/share/schachcoach/kurse/tb/serie/n-damentausch-freibauer.a54a6181.json. Zwei Offline-Läufe bytegleich, 0 Netzabfragen. Plan-Datei 209514 Bytes; Größenentscheidung beim Integrator. Gate: 2036/2036 Tests, check grün.",
     "ka/kb: Rang 46 n-turm-bauern-viertere vollständig: g5 Ra4+ Rd4 (Turm deckt das Seitenschach), Bauern gemeinsam vor, Spieß Rh8+ Kd7 Rxc8, f8=Q nach 31 Halbzügen, 14 weitere bis Qfa3#. Fehlzüge g6 (Kxf6, remis) und f7 (Turm e7 hängt, Kxe7). 457 Belege unter ~/.local/share/schachcoach/kurse/tb/serie/n-turm-bauern-viertere.f58c7787.json. Zwei Offline-Läufe bytegleich, 0 Abfragen. Plan-Datei 211898 Bytes. Gate: eigene Tests 126/126, kurse-serie-a/b und kurse-pilot 41/41, check grün.",
-    "KAI: Rang 45 n-springer-bauer-gabel zurückgestellt: Rohcache hat nur die Pendellinie Ka2 h4 Ka1 h3 Nf6+ Kg6 Ng4. Für die Lehrlinie Nf6+ (Gabel Kh7/h5) Nxh5 fehlen 108 Stellungen (alle Antworten auf Nf6+, deren Kinder, Enkel nach Kg6), an /tmp/kn-fehlt-2.txt angehängt. Für Rang 46 optional 3 FENs (Kd4/Kd5 Rd8+ Spieß, Kd5 Rxf4 nach Ra4+) angehängt."
+    "KAI: Rang 45 n-springer-bauer-gabel zurückgestellt: Rohcache hat nur die Pendellinie Ka2 h4 Ka1 h3 Nf6+ Kg6 Ng4. Für die Lehrlinie Nf6+ (Gabel Kh7/h5) Nxh5 fehlen 108 Stellungen (alle Antworten auf Nf6+, deren Kinder, Enkel nach Kg6), an /tmp/kn-fehlt-2.txt angehängt. Für Rang 46 optional 3 FENs (Kd4/Kd5 Rd8+ Spieß, Kd5 Rxf4 nach Ra4+) angehängt.",
+    "ka/kb: Rang 47 n-dame-bauer vollständig: Qe4+ Kf1 Qd3+ Ke1 Qe3+ Kd1 Kd4; König erst heranführen, wenn der schwarze König den eigenen d-Bauern blockiert. 15 Halbzüge bis Qf2#. Drei Fehlzüge Kc4/Kd4/Ke4 erlauben d1=Q und halten nur remis, Ke4-Widerlegung endet in blanken Königen. 139 Belege samt auch/baum unter /tmp/schachcoach-kurse/tb/serie/n-dame-bauer.b2a0c3cb.json; Integrator bitte in ~/.local/share/schachcoach/kurse/tb/serie/ übernehmen (Sandbox kann dort nicht schreiben). Zwei Offline-Läufe bytegleich, 0 Netzabfragen. Plan-Datei 214094 Bytes; Größenentscheidung weiter beim Integrator.",
+    "Rang 47 Validierung: beide KN-Testdateien grün, Tablebase-Test direkt 110 bestanden/6 bestehende externe Skips; check grün (144 Lektionen/3 vorhandene Hinweise). Vollständiger Testlauf gestartet, be-messung rot, danach rund drei Minuten kein weiterer Fortschritt; Lauf beendet, kein vollständiges Ergebnis. Gemäß kn-gate keine Untersuchung fremder Tests, Runner muss das volle Gate bestätigen. Logs /tmp/kn-47-{own,direct,check,gate}.log."
   ],
   "questions": [],
-  "next": "KN.6 Rang 47 n-dame-bauer wie zuvor vorbereiten (Standardfolge und Fehler Kc4/Kd4/Ke4 im Rohcache belegt), danach Rang 48 n-laeufer-diagonale. Turmtausch-Patch handoff/lanes/kn-abtausch.patch NICHT allein wieder anwenden: erst zusammen mit ke-Kurs, Wertdatei und Paket-B-Tests übernehmen, sonst kehren die fünf Merge-Gate-Fehler zurück. Die fertigen neuen Belege bleiben extern unverändert erhalten. Zurückgestellt bis Belege: Rang 45, 30/31, 33/34, 37, 39; Rang 25 (Größe), Paket 5.",
+  "next": "KN.6 Rang 48 n-laeufer-diagonale offline vorbereiten (folge bis Matt, verlockende Fehler, auch/baum), danach Rang 49. Turmtausch-Patch handoff/lanes/kn-abtausch.patch weiterhin nur gemeinsam mit dem KE-Umbau übernehmen. Zurückgestellt bis Belege: Rang 45, 30/31, 33/34, 37, 39; Rang 25 (Größe), Paket 5.",
   "round": {
     "turns": 1,
-    "minutes": 12,
+    "minutes": 10,
     "account": "x2 (codex)"
   }
 }

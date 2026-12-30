@@ -404,6 +404,25 @@ test('KN.6 Remis-Kurse: Lehrbuchversuche des Angreifers enden in Wiederholung od
  assert.ok(rb.folge.filter((_,i)=>i%2===0).every(san=>/^Kc[12]$/.test(san)));
 });
 
+test('KN.6 Dame gegen Bauer: König erst nach Blockade vor dem Bauern heranführen',()=>{
+ const e=liste.find(e=>e.id==='n-dame-bauer'),c=new Chess(e.fen);
+ assert.deepEqual(e.folge.slice(0,7),['Qe4+','Kf1','Qd3+','Ke1','Qe3+','Kd1','Kd4']);
+ for(const san of e.folge.slice(0,6))c.move(san);
+ assert.equal(c.get('d1')?.type,'k');assert.equal(c.get('d1')?.color,'b');
+ assert.equal(c.get('d2')?.type,'p');assert.ok(c.isAttacked('d2','b'),'der König deckt den Bauern');
+ c.move('Kd4');assert.ok(!c.moves().some(m=>/^d1=/.test(m)),'der König blockiert den eigenen Bauern');
+ assert.deepEqual(e.fehler.map(f=>[f.vor.length,f.m,f.tb]),[[0,'Kc4','draw'],[2,'Kd4','draw'],[4,'Ke4','draw']]);
+ for(const f of e.fehler){
+  const a=new Chess(e.fen);for(const san of f.vor)a.move(san);
+  assert.equal(a.fen(),f.fen);a.move(f.m);a.move(f.widerlegung[0]);
+  assert.equal(a.get('d1')?.type,'q','vorzeitiger Königszug erlaubt die Umwandlung');
+ }
+ const f=e.fehler.at(-1),a=new Chess(f.fen);a.move(f.m);for(const san of f.widerlegung)a.move(san);
+ assert.ok(a.isInsufficientMaterial(),'der Damentausch lässt nur Könige übrig');
+ for(const san of e.folge.slice(7))c.move(san);
+ assert.ok(c.isCheckmate());assert.equal(e.ende,'matt');assert.equal(e.bisMatt,undefined);
+});
+
 test('KN.6 Ablage nach Inhalt: Name aus Kennung und sha256 des Eintrags',()=>{
  const e={id:'n-x',fen:'8/8/8/8/8/8/8/K6k w - - 0 1'};
  assert.match(serieName(e),/^n-x\.[0-9a-f]{8}\.json$/);

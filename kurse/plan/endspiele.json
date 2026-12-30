@@ -6857,7 +6857,98 @@
         "stand": "2026-12-30T01:42:19.067Z",
         "sha256": "63aa942ae6c9f2ad77f459349dfcb349e3a95e01ae79aac77c54c55b1006281f"
       }
-    }
+    },
+    "plan": [
+      "Qe4+",
+      "Qd3+",
+      "Qe3+",
+      "Kd4"
+    ],
+    "folge": [
+      "Qe4+",
+      "Kf1",
+      "Qd3+",
+      "Ke1",
+      "Qe3+",
+      "Kd1",
+      "Kd4",
+      "Kc2",
+      "Qc3+",
+      "Kd1",
+      "Ke3",
+      "Ke1",
+      "Qxd2+",
+      "Kf1",
+      "Qf2#"
+    ],
+    "ende": "matt",
+    "fehler": [
+      {
+        "fen": "8/8/8/3K4/8/8/3pk3/7Q w - - 0 1",
+        "vor": [],
+        "m": "Kc4",
+        "tb": "draw",
+        "widerlegung": [
+          "d1=Q",
+          "Qa8",
+          "Qb1",
+          "Kc3"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=Q7%2F8%2F8%2F8%2F8%2F2K5%2F4k3%2F1q6%20b%20-%20-%200%201",
+          "stand": "2026-12-30T11:40:05.096Z",
+          "sha256": "270afe24eecc0b0b97652b74529ecc2874b3c9d8d0b7147070cd7416180dc8a4"
+        }
+      },
+      {
+        "fen": "8/8/8/3K4/4Q3/8/3p4/5k2 w - - 2 2",
+        "vor": [
+          "Qe4+",
+          "Kf1"
+        ],
+        "m": "Kd4",
+        "tb": "draw",
+        "widerlegung": [
+          "d1=Q+",
+          "Kc3",
+          "Qa1+",
+          "Kb3"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F8%2F4Q3%2F1K6%2F8%2Fq4k2%20b%20-%20-%200%201",
+          "stand": "2026-12-30T11:40:07.606Z",
+          "sha256": "8c561a5e16e7c7a3a8f354b96bf9a91a7366d2a732b302719a9b009dd83dc01f"
+        }
+      },
+      {
+        "fen": "8/8/8/3K4/8/3Q4/3p4/4k3 w - - 4 3",
+        "vor": [
+          "Qe4+",
+          "Kf1",
+          "Qd3+",
+          "Ke1"
+        ],
+        "m": "Ke4",
+        "tb": "draw",
+        "widerlegung": [
+          "d1=Q",
+          "Kd4",
+          "Qxd3+",
+          "Kxd3"
+        ],
+        "ende": "materialremis",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F8%2F8%2F3K4%2F8%2F4k3%20b%20-%20-%200%201",
+          "stand": "2026-12-30T11:40:10.108Z",
+          "sha256": "41eea149e37b6866cc8c85323b876c2c8298f690d36ba267d6e131423fd85080"
+        }
+      }
+    ]
   },
   {
     "id": "n-laeufer-diagonale",
