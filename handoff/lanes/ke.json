@@ -1,6 +1,6 @@
 {
   "lane": "ke",
-  "ready": "ebd6d4bd799a55d5e9e1a6132fb8b41e06aed009",
+  "ready": null,
   "done": false,
   "waits_on": [],
   "questions": [],
@@ -11,12 +11,13 @@
     "sf: Paket 1–3 eingesammelt; stat-EPDs mit status 'stellung-nicht-erfasst' in kurse/plan/eroeffnungen.json (stat, bei London statSerie): e-italienisch falle Halbzug 9 und 10, e-caro-kann falle 10 und 13, e-beschleunigter-drache falle 11 und 12, e-slawisch falle 6, e-laeuferspiel falle 14, e-philidor falle 9 und 10, e-schottisch falle 9, e-indisch-gegen-london falle 5 und 8, e-spanisch falle 7 und 12, e-damenbauer-e6 falle 8 und 9, e-wien falle 9 und 10, e-mittelgambit falle 9. Bitte in kurse/stufen.json zählen; Liste am Ende von docs/meisterkurse/eroeffnungen.md (Abschnitt Serienkurse). Paket 4 zusätzlich: e-englund falle 5, e-russisch falle 10, e-caro-sf3 falle 10 und 11, e-koenigsgambit falle 5 und 8; EPD jeweils in stat, status stellung-nicht-erfasst.",
     "mu: Die London-Musterstellen (MU_LONDON) bleiben unverändert.",
     "ka: partie je Serienkurs ist Bezug zur Eröffnung (nicht die Hauptfolge); Felder tempo, online, kernBei, hauptfolgeGemeinsamBis; Tabelle in docs/meisterkurse/eroeffnungen.md (Meisterpartien je Eröffnung).",
-    "KE.6 n-turm-grundreihenmatt fertig (7 Schritte, 2 Fragen, 6 Tablebase-Werte), keine Shared Files geändert. Integrator: Merkspruch nach Sachkern unter Sprüche in lanes/status/ke.md schreiben (1 Eintrag), danach kurse/index.json als Entwurf ergänzen (1 Eintrag). Kein muster-Verweis auf noch fehlendes m-grundreihe. Browserdurchsicht 8995 durch Socket-EPERM blockiert. Volles Gate: 173/185 Testdateien, 12 fremde Dateien rot; bestätigte Sandboxfehler uv-Cache/SpawnSync EPERM, Details und Logs im Status. Eigene 10/10 ohne Skip; check grün. Bitte Sandbox-Ausnahme beim Bereitmelden beachten."
+    "KE.6 n-turm-grundreihenmatt fertig (7 Schritte, 2 Fragen, 6 Tablebase-Werte), keine Shared Files geändert. Integrator: Merkspruch nach Sachkern unter Sprüche in lanes/status/ke.md schreiben (1 Eintrag), danach kurse/index.json als Entwurf ergänzen (1 Eintrag). Kein muster-Verweis auf noch fehlendes m-grundreihe. Browserdurchsicht 8995 durch Socket-EPERM blockiert. Volles Gate: 173/185 Testdateien, 12 fremde Dateien rot; bestätigte Sandboxfehler uv-Cache/SpawnSync EPERM, Details und Logs im Status. Eigene 10/10 ohne Skip; check grün. Bitte Sandbox-Ausnahme beim Bereitmelden beachten.",
+    "KE.6 n-fern fertig: 17 Schritte, 2 Fragen, 37 Tablebase-Werte, kompletter KN.6-Übungsbaum. Integrator: Merkspruch nach Sachkern unter Sprüche in lanes/status/ke.md (1 Eintrag), dann kurse/index.json als Entwurf ergänzen (1 Eintrag). Keine Shared Files geändert. Keine historische Szene ohne Beleg. Eigene 10/10 ohne Skip; check grün. Volles Gate 173/186 Testdateien; 13 rote fremde Testdateien gegenüber main unverändert, exemplarisch syntax spawnSync EPERM bestätigt. Browser auf 8995 zweimal durch Socket-EPERM blockiert. Details und Logs im Status. Bereit nach Sandbox-/Fremdbefund-Regel."
   ],
-  "next": "n-fern als nächste einzelne Scheibe schreiben: Plan folge/bisMatt/fehler in kurse/plan/endspiele.json, Übungsbaum und Belege in ~/.local/share/schachcoach/kurse/tb/serie/n-fern.json. Regeln ke-gegenB1/ke-szene1: eigene Gründe für ok/sonst, keine doppelten Texte, Tablebase nur in quellen, kein App/Film/Video, keine Felder mit Strich, keine fehlenden muster-Kurse; Szene nur mit exaktem Beleg. Merkspruch nur Sachkern im Status vorschlagen, index/merksprueche nicht ändern. Tests nur Paket B erweitern. Sandbox-TB-Fallback ggf. nach /tmp/schachcoach-kurse/tb kopieren (nur lokale serie/zusatz), sonst werden TB-Tests übersprungen. Gate genau node --test tests/*.test.mjs und node tools/check.mjs, Logs nach /tmp; bekannte Sandboxfehler dokumentieren. Browser nur 8995; Socket-Anlage war zweimal gesperrt. Annahmeschluss neue Kurse 07:30. Paket 5 erst einsammeln, wenn e-caro-vorstoss.json fertig ist; Serienprozess niemals stoppen oder neu starten.",
+  "next": "n-reserve-tempo als nächste einzelne Scheibe schreiben: KN.6-Plan in kurse/plan/endspiele.json (17 Halbzüge, ein Fehler), Übungsbaum und Belege in ~/.local/share/schachcoach/kurse/tb/serie/n-reserve-tempo.json vorhanden. Regeln ke-gegenB1/ke-szene1: eigene Gründe für ok/sonst, keine doppelten Texte, Tablebase nur in quellen, kein App/Film/Video, keine Felder mit Strich, keine fehlenden muster-Kurse; Szene nur mit exaktem Beleg. Merkspruch nur Sachkern im Status vorschlagen, index/merksprueche nicht ändern. Tests nur Paket B erweitern. Sandbox-TB-Fallback ggf. nach /tmp/schachcoach-kurse/tb kopieren (nur lokale serie/zusatz), sonst werden TB-Tests übersprungen. Gate genau node --test tests/*.test.mjs und node tools/check.mjs, Logs nach /tmp. Browser nur 8995; Socket-Anlage auch diese Runde zweimal gesperrt. Annahmeschluss neue Kurse 07:30. Paket 5 erst einsammeln, wenn e-caro-vorstoss.json fertig ist; Serienprozess niemals stoppen oder neu starten.",
   "round": {
-    "turns": 23,
-    "minutes": 6,
+    "turns": 24,
+    "minutes": 9,
     "account": "x2"
   }
 }
