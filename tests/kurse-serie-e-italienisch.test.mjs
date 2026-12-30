@@ -240,9 +240,14 @@ test('e-italienisch: Abzweigungen ab Zug 6 (ka-ital7), Fehler beider Seiten mit 
  const ids=Ku.karten(K).map(c=>c.id);assert.equal(new Set(ids).size,ids.length)});
 
 // Ältere Fragen bekommen den verlockenden Fehler samt Widerlegung (Stockfish Tiefe 24, Sicht Weiß):
-// Te1-Frage Sxe5 −5,5 (e5 von c6 gedeckt, nach Lxd5 Zwischenzug Lg4), h3-Frage Sxe5 −8,9 (Fesselung, Lxf2+ und Lxd1), a4-Frage d4 −1,6 (Sf3 gefesselt: Sxd4 Lxd1; cxd4 Sxd4), d4-Frage Scxe5 −5,4 (f6 deckt)
-test('e-italienisch: Fehlzug mit Widerlegung an den Fragen nach Te1, h3, a4 und d4 (Zug 15)',()=>{
- const soll={'r1bq1rk1/ppp2ppp/2n5/2bnp3/2B5/2PP1N2/PP3PPP/RNBQ1RK1 w - -':['Re1','Nxe5','Nxe5 Bxd5 Bg4 Qb3 Nxd3'],
+// Te1-Frage Sxe5 −5,5 (e5 von c6 gedeckt, nach Lxd5 Zwischenzug Lg4), h3-Frage Sxe5 −8,9 (Fesselung, Lxf2+ und Lxd1), a4-Frage d4 −1,6 (Sf3 gefesselt: Sxd4 Lxd1; cxd4 Sxd4), d4-Frage Scxe5 −5,4 (f6 deckt);
+// Lc4-Frage Sxe5 −4,0 (c6 deckt), c3-Frage Sg5 −6,4 (Dxg5 über e7/f6), d3-Frage Lxf7+ −5,4 (Kxf7 Sg5+ Kg8 −6,5), c3-Frage nach d3 Sxe5 −4,5 (c6 deckt, Sxe5 greift c4 an)
+test('e-italienisch: Fehlzug mit Widerlegung an den Fragen nach Lc4, c3, d3, Te1, h3, a4 und d4',()=>{
+ const soll={'r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq -':['Bc4','Nxe5','Nxe5'],
+  'r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq -':['c3','Ng5','Qxg5'],
+  'r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq -':['d3','Bxf7+','Kxf7 Ng5+ Kg8'],
+  'r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq -':['c3','Nxe5','Nxe5'],
+  'r1bq1rk1/ppp2ppp/2n5/2bnp3/2B5/2PP1N2/PP3PPP/RNBQ1RK1 w - -':['Re1','Nxe5','Nxe5 Bxd5 Bg4 Qb3 Nxd3'],
   'r2q1rk1/ppp2ppp/2n5/2bnp3/2B3b1/2PP1N2/PP3PPP/RNBQR1K1 w - -':['h3','Nxe5','Bxf2+ Kxf2 Bxd1'],
   'r2q1rk1/ppp2ppp/1nn5/2b1p2b/2B5/2PP1N1P/PP1N1PP1/R1BQR1K1 w - -':['a4','d4','exd4 Bb5 dxc3 bxc3'],
   'rn1q1rk1/ppp1b1pp/5p2/1P2p2b/P1N5/2PP1N1P/5PP1/R1BQR1K1 w - -':['d4','Ncxe5','fxe5']};
