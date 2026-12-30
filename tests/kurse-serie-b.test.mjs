@@ -1,10 +1,10 @@
-// KE.6: Serienkurse Endspiele, Paket B (n-damenmatt, n-sechste; Integrator ke-baeume1) gegen die KN.6-Daten.
+// KE.6: Serienkurse Endspiele, Paket B (n-damenmatt, n-sechste, n-halten; Integrator ke-baeume1) gegen die KN.6-Daten.
 // Folge, bisMatt und Fehler aus kurse/plan/endspiele.json, Baum und Tablebase-Belege aus der Ablage TB_ABLAGE/serie/<id>.json
 // (node tools/kurs-tb.mjs --serie); fehlt die Ablage, laufen die Tablebase-Tests nicht.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';import {ENDSPIELE} from '../endspiele.js';import {TB_ABLAGE} from '../tools/kurs-tb.mjs';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const IDS=['n-damenmatt','n-sechste'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
+const IDS=['n-damenmatt','n-sechste','n-halten'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
 const P=id=>plan.find(e=>e.id==id),ohne=s=>s.replace(/[!?]+$/,'');
 const ablage=(id,dir='serie')=>{try{return JSON.parse(fs.readFileSync(path.join(TB_ABLAGE,dir,id+'.json'),'utf8'))}catch{return null}};
@@ -35,7 +35,11 @@ test('Paket B: Fragen gegen die Zugliste; „sonst“ sagt nur „gewinnt noch�
    const sieg=san=>{const c=new Chess(Q.fen);c.move(san);const v=Ku.wertVon(W[id],c.fen());return c.isCheckmate()||(v!=null&&(Q.seite=='w'?v:-v)>=9000)};
    // Remisstellung (Abweichung wie „Am Rand“): kein Zug gewinnt; die Antwort darf nichts verderben, und der Text sagt, dass es remis bleibt
    if(!zl.some(z=>z.tb=='loss')){const halt=san=>zl.find(z=>z.san==san)?.tb=='draw';assert.ok(halt(m)&&ok.every(halt),`${id} ${Q.q}: Antwort verdirbt das Remis`);
-    assert.match(Q.t,/remis|gewinnen kannst du hier nicht/i,`${id} ${Q.q}: Remisstellung, der Text muss es sagen`);continue}
+    assert.match(Q.t,/remis|gewinnen kannst du hier nicht/i,`${id} ${Q.q}: Remisstellung, der Text muss es sagen`);
+    // Kurs mit ziel remis (Verteidigung): jeder w-Zug verliert, jeder haltende Zug steht als Antwort oder in ok, „sonst“ meint nur verlierende Züge
+    if(K[id].ziel=='remis'){for(const s of w)assert.equal(zl.find(z=>z.san==s)?.tb,'win',`${id} ${Q.q}: w ${s} verliert nicht`);
+     const rest=zl.filter(z=>![m,...ok,...w].includes(z.san));assert.ok(rest.every(z=>z.tb=='win'),`${id} ${Q.q}: ${rest.filter(z=>z.tb!='win').map(z=>z.san)} hält, steht aber nicht in ok`)}
+    continue}
    assert.ok(sieg(m),`${id} ${Q.q}: ${m} gewinnt nicht`);for(const s of ok)assert.ok(sieg(s),`${id}: ok ${s} gewinnt nicht`);for(const s of w)assert.ok(!sieg(s),`${id}: w ${s} gewinnt doch`);
    const gew=zl.filter(z=>z.tb=='loss').map(z=>z.san),rest=zl.map(z=>z.san).filter(s=>![m,...ok,...w].includes(s));
    if(/gewinnt noch/.test(Q.sonst))assert.ok(rest.every(s=>gew.includes(s)),`${id} ${Q.q}: ${rest.filter(s=>!gew.includes(s))} gewinnt nicht`);
@@ -64,8 +68,11 @@ test('Paket B: Plan und endspiele.js: Stellung, Titel, Stufe, Muster, Folge, Feh
   assert.equal(k.ueben.length,1);assert.equal(k.ueben[0].fen,k.fen);assert.deepEqual(k.ueben[0].baum,TB[id].baum);
   assert.ok(k.quellen.some(q=>q.art=='tablebase'&&q.url==p.urteil.quelle.url))}});
 
-test('Paket B: Ende matt, Bis zum Matt höchstens drei Einträge mit Schlusssatz, kein nackter Zug am Schluss',()=>{
+test('Paket B: Ende matt (bei ziel remis: remis), Bis zum Matt höchstens drei Einträge mit Schlusssatz, kein nackter Zug am Schluss',()=>{
  for(const id of IDS){const B=Ku.bilder(K[id]),T=K[id].teile,letzt=B.filter(b=>b.zug).at(-1);
+  if(K[id].ziel=='remis'){const c=new Chess(B.filter(b=>b.haupt&&b.zug).at(-1).zug.after);assert.ok(c.isStalemate()||c.isInsufficientMaterial(),id+': Hauptfilm endet remis');
+   assert.ok(!P(id).bisMatt?.length&&!T.some(t=>t.tiefer),id+': kein Bis zum Matt');assert.equal(typeof T.at(-1).z.at(-1),'string',id+': endet mit einem Satz');
+   assert.ok(B.filter(b=>b.zug).every(b=>!new Chess(b.zug.after).isCheckmate()),id+': kein Matt in einem Remiskurs');continue}
   assert.ok(new Chess(letzt.zug.after).isCheckmate(),id+': letzter Zug ist matt');
   assert.equal(typeof T.at(-1).z.at(-1),'string',id+': endet mit einem Satz');
   const tief=T.filter(t=>t.tiefer);
