@@ -101,18 +101,16 @@
   {
    "k": "Der König geht in Sicherheit",
    "z": [
-    ["Bg5 Be7", "Weiß bringt seinen letzten Läufer nach g5. Dein König steht noch in der Mitte, darum stellt sich dein Läufer auf e7 dagegen und bietet den Tausch an.", {"h": "EE", "a": "e7g5"}],
+    ["Bg5 Be7", "Weiß bringt seinen letzten Läufer nach g5. Dein Läufer auf f8 muss heraus, damit du rochieren kannst: Er geht nach e7 und bietet den Tausch an.", {"h": "EE", "a": "e7g5"}],
     ["Bxe7 Nxe7 Rfd1 O-O", "Weiß tauscht, und dein Springer schlägt zurück. Der weiße Turm geht auf die offene d-Linie, und du rochierst: Dein König ist in Sicherheit.", {"h": "EEEE", "f": "g8"}]
    ]
   },
   {
    "k": "Der Turm dringt ein",
    "z": [
-    ["Qf3 g6", "Die weiße Dame geht nach f3 und greift den Bauern auf h5 an. Dein Bauer geht nach g6 und deckt ihn.", {"h": "EE", "a": "f3h5"}],
-    ["Nb5 Nd5", "Der weiße Springer springt nach b5 und will weiter nach d6. Dein Springer geht nach d5 ins Zentrum, wo ihn kein weißer Bauer angreifen kann.", {"h": "EE", "f": "d5"}],
-    ["Rd3 Qa5", "Weiß stellt den Turm nach d3. Deine Dame geht nach a5 und greift den Springer auf b5 an.", {"h": "EE", "a": "a5b5"}],
-    ["Nd6", "Der Springer springt weiter nach d6 und greift deinen Turm auf c8 an.", {"h": "E", "a": "d6c8"}],
-    {"q": "Der weiße Springer auf d6 greift deinen Turm auf c8 an. Wohin ziehst du den Turm, so dass er selbst etwas angreift?", "m": "Rc3", "t": "Der Turm dringt nach c3 vor. Er greift den Turm auf d3 und den Bauern auf b3 an, und dein Springer und deine Dame decken ihn dort.", "h": "Such ein Feld auf der c-Linie, das dein Springer und deine Dame zugleich decken.", "ok": {"Rc7": "Der Turm nach c7 deckt den Bauern auf b7 und bleibt auf der offenen Linie. Stockfish hält das für genauso gut.", "Rc6": "Der Turm nach c6 greift den Springer auf d6 an, aber den deckt der Bauer auf e5. Ebenfalls gut, nur gewinnt der Turm dort nichts.", "Rc2": "Der Turm nach c2 geht noch tiefer und greift den Bauern auf f2 an. Den decken aber König und Dame, und gewinnen kannst du ihn nicht."}, "w": {"Rc5": ["Der Turm nach c5 sieht aktiv aus, aber der Springer schlägt auf b7 und greift zugleich deine Dame und deinen Turm auf c5 an. Du verlierst den Turm gegen den Springer.", "Nxb7 Qb4 Nxc5"], "Rc1+": ["Der Turm gibt zwar Schach, aber der weiße Turm auf a1 schlägt ihn einfach. Dein Turm ist weg.", "Rxc1"]}, "sonst": "Lässt du den Turm stehen, schlägt ihn der Springer. Ziehst du ihn von der c-Linie weg, gibst du die offene Linie auf, und Stockfish sieht Weiß dann über einen Bauern vorn.", "hk": "E", "a": "c8c3", "f": "d3 b3"},
+    ["Qf3 g6 Nb5 Nd5", "Die weiße Dame greift den Bauern auf h5 an, und du deckst ihn mit dem Bauern nach g6. Dann besetzt dein Springer das Feld d5, wo ihn kein weißer Bauer vertreiben kann.", {"h": "EEEE", "f": "d5"}],
+    ["Rd3 Qa5 Nd6", "Weiß stellt den Turm nach d3, und deine Dame greift von a5 aus den weißen Springer an. Er springt weiter nach d6 und greift deinen Turm auf c8 an.", {"h": "EEE", "a": "d6c8"}],
+    {"q": "Der weiße Springer auf d6 greift deinen Turm auf c8 an. Wohin ziehst du den Turm, so dass er selbst etwas angreift?", "m": "Rc3", "t": "Der Turm dringt nach c3 vor. Er greift den Turm auf d3 und den Bauern auf b3 an, und dein Springer und deine Dame decken ihn dort.", "h": "Such ein Feld auf der c-Linie, das dein Springer und deine Dame zugleich decken.", "ok": {"Rc7": "Der Turm nach c7 deckt den Bauern auf b7 und bleibt auf der offenen Linie. Stockfish hält das für genauso gut.", "Rc6": "Der Turm nach c6 greift den Springer auf d6 an, aber den deckt der Bauer auf e5. Ebenfalls gut, nur gewinnt der Turm dort nichts.", "Rc2": "Der Turm nach c2 geht noch tiefer und greift den Bauern auf f2 an. Den decken aber König und Dame, und gewinnen kannst du ihn nicht."}, "w": {"Rc5": ["Der Turm nach c5 sieht aktiv aus, aber der Springer schlägt auf b7 und greift zugleich deine Dame und deinen Turm auf c5 an. Am Ende hast du Turm und Bauern auf b7 für den Springer gegeben.", "Nxb7 Qb4 Nxc5 Qxc5"], "Rc1+": ["Der Turm gibt zwar Schach, aber der weiße Turm auf a1 schlägt ihn einfach. Dein Turm ist weg.", "Rxc1"]}, "sonst": "Lässt du den Turm stehen, schlägt ihn der Springer. Ziehst du ihn von der c-Linie weg, gibst du die offene Linie auf, und Stockfish sieht Weiß dann über einen Bauern vorn.", "hk": "E", "a": "c8c3", "f": "d3 b3"},
     ["Rxc3 Nxc3", "Weiß tauscht die Türme. Dein Springer schlägt zurück und steht jetzt tief im weißen Lager.", {"h": "EE", "f": "c3"}]
    ]
   },

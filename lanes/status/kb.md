@@ -289,9 +289,9 @@ Kursdateien, darum bleibt das Gate mit dem halben Kurs grün. Der Kurs steht nic
 
 **R3 fertig (30.12., Commit `feat(kb): e-caro-kann R3 …`)**: Hauptfilm jetzt bis 30…b6 (Zug 31), Herkunft E ab 21.Lg5. Drei
 Etappen, je ein Gedanke, Stockfish Tiefe 20–24, Werte aus Sicht von Weiß:
-- „Der König geht in Sicherheit“: Lg5 Le7 (Tausch anbieten, König steht noch in der Mitte), Lxe7 Sxe7 Tfd1 0-0. Keine Frage.
-- „Der Turm dringt ein“: Df3 g6 (h5 decken), Sb5 Sd5, Td3 Da5, Sd6 (greift Tc8 an); Frage 27…Tc3 (Tiefe 24: Tc3 und Tc7 +0,22,
-  Tc6 +0,28, Tc2 +0,33 → Tc7/Tc6/Tc2 als ok mit Warum; w Tc5 +4,8: Sxb7 gabelt Dame a5 und Turm c5; w Tc1+ +8,3: Txc1; Ta8/Tb8
+- „Der König geht in Sicherheit“: Lg5 Le7 (Läufer f8 muss für die Rochade heraus, bietet den Tausch an), Lxe7 Sxe7 Tfd1 0-0. Keine Frage.
+- „Der Turm dringt ein“: zwei Schritte Df3 g6 Sb5 Sd5 (h5 decken, Springer auf d5) und Td3 Da5 Sd6 (greift Tc8 an); Frage 27…Tc3 (Tiefe 24: Tc3 und Tc7 +0,22,
+  Tc6 +0,28, Tc2 +0,33 → Tc7/Tc6/Tc2 als ok mit Warum; w Tc5 +4,8: Sxb7 gabelt Dame a5 und Turm c5, Folge bis Dxc5, Bilanz Turm und Bauer b7 für den Springer; w Tc1+ +8,3: Txc1; Ta8/Tb8
   +1,4 im sonst-Satz „über einen Bauern vorn“; Tcd8 +4,4 und Tfd8 Matt nicht genannt). Txc3 Sxc3.
 - „Der Springer auf c3“: De3 Db4 (deckt den Springer, greift h4 an), g3 b6 (b7 nicht mehr angegriffen, versperrt De3–a7);
   Schluss Material gleich, ausgeglichen (+0,06).
@@ -306,4 +306,4 @@ Carlsen–Rapport in `quellen` (art partie); (B) 2.Sf3 kurz; (C) 2.Lc4 kurz (Lh5
 `stellen` 5.Sg5 h6 6.Sxf7?? (`fuer:'b'`, nur Ratesatz, Vorlage Falle in e-london/e-italienisch). Tafeln laut Nachtrag R1
 entscheiden (Zeitpunkt mit `node tools/kurs-film.mjs e-caro-kann --plan` prüfen). Danach `UNFERTIG.hinweise` kürzen, Werte mit
 `nice -n 15 env STOCKFISH=/home/benjamin_graf/.local/bin/stockfish KURS_SEKUNDEN=5 node tools/kurs-pruef.mjs e-caro-kann --wert`
-(Hintergrund, ~4 min), Spur-Gate. Stockfish-Mehrfachanalyse: /tmp/kbsf/sf.mjs (Zeile, von, bis, Tiefe, MultiPV) – bei Verlust neu schreiben.
+(Hintergrund, ~4 min), Spur-Gate. m-f7-f2 liegt inzwischen auf main (ac827ab0): Verweis bei der Falle Sxf7 setzen (Testsatz `!/m-f7-f2|m-opfer/` anpassen, m-opfer-e6-f7 weiter nicht), Hinweis „kein Verweis auf ein Muster“ fällt dann weg; e-italienisch nicht anfassen (Wortlaut eingefroren), dem Integrator melden. „Merkspruch fehlt“ kann nur der Integrator beheben: in R5 wie im Test von e-italienisch herausfiltern. Stockfish-Mehrfachanalyse: /tmp/kbsf/sf.mjs (Zeile, von, bis, Tiefe, MultiPV) – bei Verlust neu schreiben.
