@@ -76,6 +76,12 @@ Stand 30.12.2026 04:05 (Konto c1).
   (Abschnitt Übungen; stand bisher nur in TASKS.md). Der Abspieler spielt Übungen noch nicht als eigene Aufgabe ab (nur „Selbst spielen“ mit `baum`): das kommt mit dem Start
   eines Kurses (KU.3). Gate: alle Tests, die `kurse.js`/`kurse/` lesen (189/189), `kurs-pruef alle` ohne Fehler, `check` in Ordnung.
 
+- **ku-index1 (Integrator 06:17), 679e748f:** Gleicher Satzanfang ist keine Meldung von `quer` mehr, sondern `Ku.anfaenge(Ks)` als Info ohne Wirkung auf den Stand;
+  gemeldet nur ab mehr als einem Drittel der Kurse (mindestens 5) oder mehr als dreimal im selben Kurs. `kurs-pruef` zeigt sie als „Info:“. `kurse/index.json` neu erzeugt
+  (14 Kurse): alle bisher abgenommenen bleiben `geprueft`, neu `geprueft` auch n-schluesselfelder, n-opposition, n-quadrat, n-damenmatt, n-sechste, n-halten,
+  n-turm-grundreihenmatt, m-gabel; `entwurf` e-italienisch (muster-Verweis m-f7-f2 ohne Musterkurs) und n-fern (Merkspruch fehlt). Heute Infos „mehr als dreimal im Kurs“ in
+  e-italienisch („der bauer geht nach“ 10×), e-london, n-halten; kursübergreifend keine. Volles Gate 1881/1881, `check` in Ordnung.
+
 ## Annahmen (selbst entschieden)
 
 - `in:` gegen `linien.json`: ein System `<id>` gilt als Kennung `e-<id>` (`e-alapin`, aber auch `e-ital`, `e-carovor`, die anders heißen als in der Planliste);
@@ -139,5 +145,5 @@ Stand 30.12.2026 04:05 (Konto c1).
 
 ## Nächster Schritt
 
-ku-aria1 fertig, ready aba38668: leere Bewertungsleiste trägt aria-label 'Bewertung ausgeblendet'; tests/kurse-sicht.mjs prüft das Label (probe-e, n-turmmatt: 128 Ansichten ok).
-Schmales Gate 839 grün, check ok. Weiter mit Rest ku-sicht1, dann KU.5, KU.6, Rest KU.7b. Einzelheiten im Beiblatt (`next`).
+ku-index1 fertig, ready 679e748f (Satzanfang als Info mit Schwelle, Index mit 14 Kursen). Nächster Punkt: ku-bilanz1 (Bilanz der ganzen Schlagfolge auf der Karte „Chance“;
+zuerst Ort des Textes finden – liegt er in einer fremden Datei, nur Ort und Vorschlag hier nennen). Danach Rest ku-sicht1, KU.5, KU.6, Rest KU.7b. Einzelheiten im Beiblatt (`next`).
