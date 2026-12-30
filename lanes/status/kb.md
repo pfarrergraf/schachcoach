@@ -287,23 +287,24 @@ Kursdateien, darum bleibt das Gate mit dem halben Kurs grün. Der Kurs steht nic
 
 ## Nächster Schritt
 
-**R3 fertig (30.12., Commit `feat(kb): e-caro-kann R3 …`)**: Hauptfilm jetzt bis 30…b6 (Zug 31), Herkunft E ab 21.Lg5. Drei
-Etappen, je ein Gedanke, Stockfish Tiefe 20–24, Werte aus Sicht von Weiß:
-- „Der König geht in Sicherheit“: Lg5 Le7 (Läufer f8 muss für die Rochade heraus, bietet den Tausch an), Lxe7 Sxe7 Tfd1 0-0. Keine Frage.
-- „Der Turm dringt ein“: zwei Schritte Df3 g6 Sb5 Sd5 (h5 decken, Springer auf d5) und Td3 Da5 Sd6 (greift Tc8 an); Frage 27…Tc3 (Tiefe 24: Tc3 und Tc7 +0,22,
-  Tc6 +0,28, Tc2 +0,33 → Tc7/Tc6/Tc2 als ok mit Warum; w Tc5 +4,8: Sxb7 gabelt Dame a5 und Turm c5, Folge bis Dxc5, Bilanz Turm und Bauer b7 für den Springer; w Tc1+ +8,3: Txc1; Ta8/Tb8
-  +1,4 im sonst-Satz „über einen Bauern vorn“; Tcd8 +4,4 und Tfd8 Matt nicht genannt). Txc3 Sxc3.
-- „Der Springer auf c3“: De3 Db4 (deckt den Springer, greift h4 an), g3 b6 (b7 nicht mehr angegriffen, versperrt De3–a7);
-  Schluss Material gleich, ausgeglichen (+0,06).
-- „Was du mitnimmst“ steht (nennt die drei geplanten Vertiefungen A–C; ändert R4 sie, Satz anpassen). „So gewinnst du daraus“
-  kommt in R5 davor.
-- Test: `UNFERTIG.fehler` leer, nur noch die sechs Hinweise; Frage Tc3 mit w Tc1+/Tc5 (≥ +3), Film 60 Halbzüge bis b6.
-  Spur-Gate grün (1918 pass, check ok). `ready` bleibt null bis R5.
+**R4 fertig (30.12., Commit `feat(kb): e-caro-kann R4 …`)**: Nach Teil 1 stehen jetzt fünf Nebenteile, danach Teil 2 mit Wiedereinstieg.
+- Falle `stellen` „Der Springer schlägt auf f7“ (`fuer:'b'`, nicht tiefer, also im Film): s bis 5.Sg5, Köder h6, Ratesatz (Springer griffe
+  Dame d8 und Turm h8 an), 6.Sxf7?? mit `muster:['m-f7-f2']`, Kxf7, Bilanz (−2,14), endet in der Stellung des Einstiegs; verteidigung N5f3; haeufig n 239, 0,98.
+- Falle `meiden` „Der Läufer läuft nach h5“ (`fuer:'w'`, im Film, steht für sich): s bis 7.h3 im Abtausch, Ratesatz, 7…Lh5? (Verlust laut wert.json
+  passt zu „?“), g4 Lg6 Se5 Tc8 h4 h6 Lxc6+ bxc6 Sxg6 fxg6, Bilanz Material gleich, Bauern zerrissen, Weiß deutlich vorn (+1,68); verteidigung Lxf3; haeufig n 198, 0,40.
+- Vertiefungen (`tiefer`, stufe 1600): (A) „Der Abtausch auf d5“ mit Plan-Frage 1 q 7…Lxf3 (karte; ok Ld7, Lf5; w Lh5 kurz mit g4 Lg6 Se5),
+  Folge bis 9.0-0, Satz zu Carlsen–Rapport 2024 (Partie in `quellen`, art partie, aus `plan.partie`); (B) „Der Springer nach f3“ mit Tafel am Kern
+  (Sf3 fast jeder Dritte auf 1400, d4 steigt mit jeder Stufe), Folge bis Dxf3; (C) „Der Läufer nach c4“ mit Frage 7…Lh5 (diesmal richtig, Weiß hat rochiert; ok Lxf3), bis 8.d4 (−0,44).
+- Tafeln: **Abweichung vom Plan** (weder (a) noch (b) aus Nachtrag R1): Film-Tafel am Anfang von Teil 2 nach dem Satz „Zurück zur Stellung nach deinem Bauern auf d5“,
+  Stellung nach 2…d5 (stat:true; e5 fast jeder Zweite, exd5 fast jeder Vierte auf 1400, GM öfter e5); `kurs-film --plan`: t0 246 s, Film 695,7 s. Zweite Tafel in (B).
+  Die geplante Tafel nach 3.e5 (Lf5/c5) entfällt: vor der Frage Lf5 verriete sie die Antwort, danach doppelt sie den ok-Text zu c5.
+- „Was du mitnimmst“: Satz über „drei Vertiefungen“ ersetzt durch das Motiv (Läufer von g4 tauscht auf f3 statt sich jagen zu lassen).
+- Test: `UNFERTIG.hinweise` nur noch „Merkspruch fehlt“; neue Tests Fallen (wie e-italienisch), Vertiefungen gegen `plan.abweichungen`, Tafeln und Film-Zeit.
+  wert.json neu (133 Stellungen). Spur-Gate grün (1924 pass, check ok). `ready` bleibt null bis R5.
 
-**Nächste Runde R4**: Vertiefungen A–C (`tiefer:true`, `art:'abweichung'`) und beide Fallen nach dem Plan oben („Vertiefungen“,
-„Falle stellen“): (A) Abtausch mit Frage 7…Lxf3 (w Lh5), danach Falle `meiden` „Der Läufer läuft nach h5“ (`fuer:'w'`), Partie
-Carlsen–Rapport in `quellen` (art partie); (B) 2.Sf3 kurz; (C) 2.Lc4 kurz (Lh5 dort vorher mit Stockfish prüfen); Falle
-`stellen` 5.Sg5 h6 6.Sxf7?? (`fuer:'b'`, nur Ratesatz, Vorlage Falle in e-london/e-italienisch). Tafeln laut Nachtrag R1
-entscheiden (Zeitpunkt mit `node tools/kurs-film.mjs e-caro-kann --plan` prüfen). Danach `UNFERTIG.hinweise` kürzen, Werte mit
-`nice -n 15 env STOCKFISH=/home/benjamin_graf/.local/bin/stockfish KURS_SEKUNDEN=5 node tools/kurs-pruef.mjs e-caro-kann --wert`
-(Hintergrund, ~4 min), Spur-Gate. m-f7-f2 liegt inzwischen auf main (ac827ab0): Verweis bei der Falle Sxf7 setzen (Testsatz `!/m-f7-f2|m-opfer/` anpassen, m-opfer-e6-f7 weiter nicht), Hinweis „kein Verweis auf ein Muster“ fällt dann weg; e-italienisch nicht anfassen (Wortlaut eingefroren), dem Integrator melden. „Merkspruch fehlt“ kann nur der Integrator beheben: in R5 wie im Test von e-italienisch herausfiltern. Stockfish-Mehrfachanalyse: /tmp/kbsf/sf.mjs (Zeile, von, bis, Tiefe, MultiPV) – bei Verlust neu schreiben.
+**Nächste Runde R5**: (1) „So gewinnst du daraus“ vor „Was du mitnimmst“: typischer weißer Fehler nach 30…b6 (Plan Punkt 10, Stockfish Tiefe 26,
+/tmp/kbsf/sf.mjs: Zeile, von, bis, Tiefe, MultiPV), beste Verteidigung zuerst, Frage für Schwarz; gelingt das nicht in etwa 20 Minuten, ohne den Teil und
+hier offen führen. (2) Übungen (Plan „Übungen (2)“): Planstellung nach 20.a4 (`ziel:'remis'`, `zuege:15`) und Stellung nach 6.Sxf7 (Schwarz am Zug,
+Wert aus Sicht Schwarz ≥ 150) samt Test wie e-italienisch. (3) `kurzfassung` (höchstens drei) und Test hoch ≤ 180 s wie e-italienisch. (4) Durchsicht 390×800
+(Server Port 9000). (5) UNFERTIG ganz entfernen, Merkspruch-Hinweis wie im Test von e-italienisch herausfiltern; Werte neu (`--wert`), Gate, `ready`, Merkspruch-Vorschlag
+unter „Sprüche“, wiring (index.json, merksprueche.json, m-f7-f2 `in` um e-caro-kann ergänzen).

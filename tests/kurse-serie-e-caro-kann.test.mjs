@@ -8,17 +8,17 @@ const K=lies('kurse/e-caro-kann.json'),W=lies('kurse/e-caro-kann.wert.json'),buc
 const plan=lies('kurse/plan/eroeffnungen.json').kurse.find(k=>k.id=='e-caro-kann');
 const P=Ku.bilder(K),fragen=P.filter(b=>b.frage),haupt=P.filter(b=>b.haupt),T=Ku.texte(K,{sprueche:{}});
 
-// R3: Hauptfilm bis 30...b6 (Etappen ab Zug 21) und Schluss; offen sind Vertiefungen, Fallen, Partie, Tafeln, Übungen (R4, R5)
-const UNFERTIG={fehler:[],
- hinweise:['Merkspruch e-caro-kann fehlt in kurse/merksprueche.json','keine Falle, die die Seite des Kurses stellt','keine Falle, in die die Seite des Kurses tappen kann',
-  'kein Verweis auf ein Muster','kein Statistik-Schritt {stat}','keine belegte Partie in quellen']};
+// R4: Vertiefungen, Fallen, Partie und Tafeln stehen; offen sind 'So gewinnst du daraus', Übungen und Kurzfassung (R5).
+// Den Merkspruch trägt nur der Integrator ein.
+const UNFERTIG={fehler:[],hinweise:['Merkspruch e-caro-kann fehlt in kurse/merksprueche.json']};
 
 test('e-caro-kann: Prüfung mit Werten und Buch, nur die Meldungen des unfertigen Kurses',()=>{
  assert.deepEqual(Ku.pruefe(K,{wert:W,buch}),UNFERTIG.fehler);
  assert.deepEqual(Ku.hinweise(K,{sprueche:lies('kurse/merksprueche.json'),stufen:S}),UNFERTIG.hinweise);
  assert.equal(K.stand,'entwurf');assert.equal(K.seite,'b');assert.equal(K.gruppe,'Caro-Kann (Schwarz)');assert.equal(K.merksatz,'e-caro-kann');
- // Musterkurse m-f7-f2 und m-opfer-e6-f7 gibt es noch nicht: kein Verweis
- assert.ok(!/m-f7-f2|m-opfer/.test(JSON.stringify(K)))});
+ // Verweis auf den Musterkurs m-f7-f2 bei der Falle auf f7 (es gibt ihn); m-opfer-e6-f7 gibt es nicht
+ assert.ok(fs.existsSync(new URL('../kurse/m-f7-f2.json',import.meta.url)));assert.ok(!/m-opfer/.test(JSON.stringify(K)));
+ const vw=P.filter(b=>b.muster.length);assert.deepEqual(vw.map(b=>[b.zug?.san,b.muster]),[['Nxf7',['m-f7-f2']]]);assert.equal(vw[0].falle.fuer,'b')});
 
 test('e-caro-kann: Hauptfilm folgt der Hauptfolge von ke, mit ihrer Herkunft',()=>{
  const z=plan.hauptfolge.z.split(' '),h=plan.hauptfolge.h,film=haupt.filter(b=>b.zug);
@@ -68,3 +68,44 @@ test('e-caro-kann: mit allen richtigen Antworten läuft der Film bis zum Ende',a
   input:()=>{const s=zuege.shift();if(s==null)return new Promise(()=>{});return Promise.resolve({m:new Chess(fen).move(s)})},frage(){},stelle(){}};
  const r=await spiele(ctx,K,{warte:()=>new Promise(r=>setImmediate(r))});
  assert.equal(r.fertig,true);assert.ok(r.fragen.every(f=>f.erst&&f.geloest))});
+
+test('e-caro-kann: Fallen aus dem Plan, beide Seiten, Häufigkeit aus human.json, gesund wie gerechnet und gesagt',()=>{
+ const H=lies('human.json'),Fa=K.teile.filter(T=>T.art=='falle');assert.deepEqual(Fa.map(T=>T.fuer).sort(),['b','w']);
+ for(const T of Fa){const pf=plan.fallen.find(f=>f.seite==T.fuer);assert.ok(pf,T.k);assert.ok(!T.tiefer,T.k+' gehört in den Film');
+  const b=P.find(x=>x.falle?.verteidigung===T.verteidigung&&x.falle.fehlzug);
+  assert.equal(b.falle.fehlzug.san,pf.fehler);assert.equal(Ku.epd(b.falle.fehlzug.fen),pf.gestellt.epd);
+  assert.equal(T.verteidigung.s.split(' ')[0],pf.verteidigung.z[0]);assert.equal(T.gesund,pf.gesund.erfuellt);
+  const h=H[pf.gestellt.epd];assert.equal(T.haeufig.n,h[0]);assert.equal(T.haeufig.n,pf.haeufigkeit.n);assert.equal(T.haeufig.stufe,'1400');
+  assert.equal(Math.round(T.haeufig.anteil*100),Math.round(h[1].find(x=>x[0]==pf.fehler)[1]*100));
+  const satz=T.z.filter(x=>typeof x=='string').join(' ');assert.match(satz,T.gesund?/Falle ist gesund/:/nicht gesund/,T.k)}
+ // Falle auf f7 endet in der Stellung des Einstiegs; nach dem Läufer auf h5 steht Weiß klar besser
+ const f7=P.filter(b=>b.falle?.fuer=='b').at(-1),ein=P.find(b=>b.teil==0);assert.equal(Ku.epd(f7.fen),Ku.epd(ein.fen));
+ const h5=P.find(b=>b.falle?.fuer=='w'&&b.zug?.san=='Bh5');assert.ok(W.k[Ku.epd(h5.fen)].cp>=100,'Läufer nach h5 kostet');
+ // Lehrstelle für die Seite, die beim Abtausch in die Falle tappen kann: die Frage nach dem Tausch auf f3 (Plan-Frage 1)
+ const p1=plan.fragen.find(f=>f.nr==1),lehr=fragen.find(b=>Ku.epd(b.fen)==p1.epd);assert.ok(lehr&&lehr.tiefer);
+ assert.equal(lehr.frage.m,'Bxf3');assert.deepEqual(Object.keys(lehr.frage.w),['Bh5']);assert.deepEqual(Object.keys(lehr.frage.ok).sort(),['Bd7','Bf5'])});
+
+test('e-caro-kann: Vertiefungen Abtausch, Springer nach f3 und Läufer nach c4 aus dem Plan; Partie aus dem Plan',()=>{
+ const V=K.teile.filter(T=>T.tiefer);assert.deepEqual(V.map(T=>T.k),['Der Abtausch auf d5','Der Springer nach f3','Der Läufer nach c4']);
+ for(const T of V){assert.equal(T.art,'abweichung');assert.ok(T.stufe>K.stufe)}
+ // Weg eines Teils: s, dann Züge der Schritte und richtige Antworten der Fragen
+ const weg=T=>{const c=new Chess();for(const m of [...T.s.split(' '),...T.z.flatMap(x=>Array.isArray(x)?x[0].split(' '):Ku.istFrage(x)?[x.m]:[])].filter(Boolean))c.move(m);return c.history()};
+ for(const a of plan.abweichungen){const T=V.find(T=>weg(T).slice(0,a.z.length).join(' ')==a.z.join(' '));assert.ok(T,a.z.join(' '));
+  assert.deepEqual(weg(T).slice(a.z.length,a.z.length+a.folge.z.length),a.folge.z,T.k)}
+ // Läufer nach c4: Weiß hat rochiert, darum ist der Läufer nach h5 hier richtig
+ const c4=fragen.find(b=>b.k=='Der Läufer nach c4');assert.equal(c4.frage.m,'Bh5');assert.ok(c4.frage.ok.Bxf3);
+ const q=K.quellen.find(q=>q.art=='partie');assert.equal(q.url,plan.partie.adresse);assert.equal(q.zuege,plan.partie.z);assert.equal(q.ergebnis,plan.partie.ergebnis);
+ assert.match(T.join(' '),/Carlsen.*Rapport/)});
+
+test('e-caro-kann: Tafeln aus kurse/stufen.json; im Film höchstens eine, nicht vor Minute zwei',async()=>{
+ const stat=P.filter(b=>b.stat),anteil=(r,m)=>r[1].find(x=>x[0]==m)?.[1]??0;assert.equal(stat.length,2);
+ // Film: nach 2...d5 rückt auf 1400 fast jeder Zweite nach e5 vor, fast jeder Vierte schlägt; Großmeister öfter e5
+ const d5=stat.find(b=>b.haupt),r=S.k[d5.stat];assert.equal(d5.stat,Ku.epd(haupt.find(b=>b.zug?.san=='e5').zug.before));
+ assert.ok(anteil(r['1400'],'e5')<0.5&&anteil(r['1400'],'e5')>0.45);assert.ok(anteil(r['1400'],'exd5')<0.25&&anteil(r['1400'],'exd5')>0.2);
+ assert.ok(r.GM[0]>=100&&anteil(r.GM,'e5')>anteil(r['1400'],'e5'));
+ // Vertiefung Springer nach f3: auf 1400 fast jeder Dritte Springer nach f3; d4 mit jeder Stufe öfter
+ const k=stat.find(b=>b.tiefer),rk=S.k[k.stat];assert.equal(k.stat,plan.kern);const n=anteil(rk['1400'],'Nf3');assert.ok(n<1/3&&n>0.3);
+ const d4=['1400','1600','1800','2000','2200','2500+','GM'].map(s=>anteil(rk[s],'d4'));assert.ok(d4.every((a,i)=>!i||a>d4[i-1]),`d4: ${d4}`);
+ const {execFileSync}=await import('node:child_process'),film=new URL('../tools/kurs-film.mjs',import.meta.url).pathname;
+ const quer=JSON.parse(execFileSync(process.execPath,[film,'e-caro-kann','--plan'],{encoding:'utf8'}));
+ const t=quer.zeitleiste.find(z=>z.stat);assert.ok(t&&t.t0>=120,`erste Tafel bei ${t?.t0} s`);assert.ok(quer.sekunden<=960,`${quer.sekunden} s`)});
