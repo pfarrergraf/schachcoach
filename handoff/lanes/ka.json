@@ -1,12 +1,14 @@
 {
   "lane": "ka",
-  "ready": "ddce7ad9",
+  "ready": "508f11c8",
   "done": false,
   "waits_on": [],
   "wiring": [
-    "kurse/index.json: n-opposition, n-quadrat, m-gabel und m-grundreihe aufnehmen (stand entwurf). n-schluesselfelder kann aus entwurf heraus: der Verweis auf m-zugzwang ist entfernt (ka-schluessel1). Merksprüche aller vier stehen schon in kurse/merksprueche.json.",
-    "Für KAI zum Nachsprechen: n-opposition fünf geänderte Sätze (ka-gabel2/ka-gegenA2: Frage 1 t und ok e3 ohne Film, Frage 2 sonst, Frage 3 w e6, Teil 3 letzter Schritt) und m-gabel (ganz Ton, geänderte Sätze ka-gabel1); Liste alt → neu in lanes/status/ka.md, Stand 30.12. 06:00. Ältere: n-schluesselfelder (9), n-lucena (4), n-quadrat Teil 2 letzter Schritt. Neu 30.12. 06:30: n-quadrat fünf geänderte Sätze und der neue Teil „Vom Ausgangsfeld“ (Liste alt → neu in lanes/status/ka.md, Stand 06:30). Neu 30.12. 07:05: m-grundreihe ganz (neuer Kurs); seit 07:25 mit Teil „Den Springer fangen“ und geänderten Sätzen (Liste in lanes/status/ka.md, Stand 07:25).",
-    "n-quadrat: Die Liste nennt muster m-freibauer; der Kurs liegt nicht auf main, darum kein Verweis. Sobald m-freibauer existiert, kann ein Verweis an Frage 1.",
+    "kurse/merksprueche.json: m-zugzwang fehlt. Sachkern: Zugzwang gibt es nur, wenn der Gegner gern aussetzen würde und keinen Wartezug mehr hat. Vorschlag (8 Wörter): „Wer gern aussetzen will und nicht darf, verliert.“ Bis dahin lässt tests/kurse-serie-m.test.mjs genau diesen Hinweis zu; mit dem Eintrag prüft er wieder voll (auch die Merkspruch-Tafel der Kurzfassung).",
+    "kurse/index.json: m-zugzwang aufnehmen (stand entwurf bis zur Gegenlesung).",
+    "Für KAI zum Nachsprechen (noch nicht in einem Ton-Merge gesehen; 0e60dbd9 hatte m-gabel, n-halten, n-turm-grundreihenmatt, n-quadrat): m-zugzwang ganz (neu, ready 508f11c8); m-grundreihe ganz samt Teil „Den Springer fangen“ und den Änderungen von 07:25; n-opposition fünf geänderte Sätze (ka-gabel2/ka-gegenA2); n-schluesselfelder neun und n-lucena vier Sätze (ka-schluessel1). Listen alt → neu in lanes/status/ka.md (Stand 06:00, 07:25). Was schon vertont ist, bitte streichen.",
+    "Nach dem Merge von m-zugzwang kann muster:['m-zugzwang'] an n-opposition und n-schluesselfelder (Regel: kein Verweis auf einen Kurs, der nicht auf main liegt); das ändert ka in einer eigenen kleinen Runde, wenn der Integrator es will.",
+    "n-quadrat: Sobald m-freibauer auf main liegt, kann ein Verweis an Frage 1.",
     "Gate-Hinweis: tests/kurse-pilot.test.mjs und tests/kurse-serie-a.test.mjs prüfen gegen die externe Tablebase-Ablage (TB_ABLAGE, ~/.local/share/schachcoach/kurse/tb); fehlt sie, werden diese Tests übersprungen statt rot. Wunsch an KU bleibt: kurs-pruef --wert soll Endspielwerte aus dieser Ablage nehmen (ca. 10 Zeilen). Seit eced11c2 liest tests/kurse-serie-a.test.mjs auch TB_ABLAGE/zusatz/<id>.json (n-quadrat: 3 Stellungen der Szene „Vom Ausgangsfeld“, erzeugt mit node tests/kurse-serie-b-zusatz.mjs n-quadrat unter flock); fehlt sie, wird übersprungen.",
     "Wunsch an kn: node tools/kurs-tb.mjs --pilot soll die Pilot-Ablage bis zum Matt füllen (KQK nach n-lucena 9.b8=D und n-schluesselfelder e8=D). Dann werden die E-Züge der Teile 'Bis zum Matt' zu T.",
     "Hinweis an sf (bleibt): tools/stufen.mjs schluessel() spielt jedes Teil-s ab der Grundstellung; ka nutzt in Endspielkursen fen statt relativem s.",
@@ -16,10 +18,10 @@
     "Wunsch an mu (kurse/plan/muster.json, m-gabel): (1) gabel-italienisch entsteht aus 4.Sg5?, Lxg5 gewinnt eine Figur; besser eine Italienisch-Gabel aus einer gesunden Folge. (2) Für ka-gabel1 Punkt 6 fehlt ein gerechnetes Paar mit Bauerngabel (z. B. Gabeltrick d4 gegen Läufer und Springer aus einer Eröffnung von linien.json) und eine Stellung 'Gabel erst vorbereiten' (durch Schach oder Abtausch erzwungen). Liegen sie vor, baut ka den Teil ein. (3) Katalogbezeichnungen: 'aus: Damengambit' ist das angenommene Damengambit (1.d4 d5 2.c4 dxc4), und gabel-london-d6 (1.d4 d6) passt laut kurs-pruef nicht zum Kern von e-london; ka schreibt 'Angenommenes Damengambit' und 'London-System gegen d6'."
   ],
   "questions": [],
-  "next": "Ab 07:30 nichts Neues anfangen (ka-grund1): kein neuer Kurs, m-ueberlastung nicht beginnen. Nur Antworten in /mnt/c/ai/Schachcoach/handoff/answers/ka.md nach 07:06 (ka-grund1 ist erledigt) als kleine Berichtigung an fertigen Kursen abarbeiten, je Gate und ready. Gibt es keine neue Antwort: nichts ändern, Beiblatt lassen. ka-gabel1 Punkt 1 bleibt bewusst nicht umgesetzt (Vorzeichen, Status Stand 06:00); ka-grund1 Punkt 3 ('?' statt '??') geht nicht, weil kurs-pruef ab 18 Punkten Verlust '??' verlangt (Status Stand 07:25). Stockfish: UCI-Werte gelten für die Seite am Zug. Werte: STOCKFISH=/home/benjamin_graf/.local/bin/stockfish nice -n 15 node tools/kurs-pruef.mjs <id> --wert. Durchsicht: python3 -m http.server 8997 --bind 127.0.0.1, KURS=<id> GROESSEN=390x800 SCHEMA=light VOLL=1 node tests/ka-sicht.mjs, Server danach beenden.",
+  "next": "KA.6 weiter nach ka-weiter6: m-f7-f2 bauen (Stellungen und Rechnung nur aus kurse/plan/muster.json, Form wie m-zugzwang/m-grundreihe: Paar mit genau einem Unterschied, erst raten, dann ?? mit rotem Pfeil und Bilanz mit 'Stockfish' und 'Besser', Abweichung mit der anderen Seite am Zug, Prüfliste als letzter Teil), danach m-ueberlastung; nach jedem Kurs ready. Neue Kennung in LISTE von tests/kurse-serie-m.test.mjs aufnehmen. Prüfen: besser der gehtNicht-Einträge muss unter den Varianten der Liste stehen. Werte: STOCKFISH=/home/benjamin_graf/.local/bin/stockfish nice -n 15 node tools/kurs-pruef.mjs <id> --wert. Tablebase-Abfragen nur mit flock ~/.local/share/schachcoach/kurse/tb/netz.lock. Durchsicht: python3 -m http.server 8997 --bind 127.0.0.1, KURS=<id> GROESSEN=390x800 SCHEMA=light VOLL=1 node tests/ka-sicht.mjs, Server danach beenden. Antworten in handoff/answers/ka.md nach 07:45 zuerst.",
   "round": {
-    "turns": 32,
-    "minutes": 20,
+    "turns": 60,
+    "minutes": 45,
     "account": "c1"
   }
 }
