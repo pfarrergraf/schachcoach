@@ -277,8 +277,15 @@ und Schluss 11; R4 Vertiefungen A–C und Falle; R5 „So gewinnst du daraus“ 
 
 ## Nächster Schritt
 
-**07:55 Merge-Notiz 46dd04189b erledigt**: kn 397dd1b1 liegt auf main (7d508a3a); kb darauf rebased, Spur-Gate grün (1897 pass,
-check ok). `ready` = 0e1cfe2e (Inhalt e-italienisch nach kb-ital4, unverändert).
+**08:15 kb-ital6 nachgeholt (9b9a47f8)**: 0e1cfe2e lag um 08:03 auf main, aber ohne die zwei Textstellen aus kb-ital6 (07:52,
+in der Runde davor übersehen). Jetzt berichtigt: (1) Falle „Die Dame eilt nach f3“, Bilanz „Stockfish sieht Schwarz vorn“ statt
+„klar vorn“. (2) „Das Läuferpaar wird geteilt“: Schritt nach b4 nennt den Angriff auf c3 (Pfeil b4→c3), danach neuer Satz
+„Darum schlägst du als Nächstes zuerst auf b4. Ziehst du stattdessen den Turm nach d7, läuft der schwarze Bauer bis c2, und
+Stockfish sieht Schwarz rund einen Bauern vorn.“ Stockfish Tiefe 24 nach b4: cxb4 +0,09, Se4 +0,01, Tc1 −0,26, Td7 −0,97.
+`cxb4` steht als Satz, nicht als Zug, weil der Hauptweg laut Serientest genau die Folge von ke bis Zug 30 ist. Der Nebensatz
+„und dein Turm will auf die offene a-Linie“ ist gestrichen (nach cxb4 steht der schwarze Turm auf a8, die Linie gehört nicht
+dir). Ein Schritt mehr: Schrittnummern ab dem Teil „Was du mitnimmst“ um eins verschoben. Spur-Gate grün (1898 pass, check
+ok). `ready` = 9b9a47f8. Stimmen für die drei geänderten Sätze neu (Wiring kf).
 
 **e-caro-kann (Freigabe kb-weiter5)**: Plan und Hauptweg stehen oben unter „KB.5 Schritt 3“. Nächste Runde R1: Gerüst
 `kurse/e-caro-kann.json` mit den Teilen 1–4 (Einstieg „Wer steht besser?“ nach Sxf7 Kxf7, „Die Antwort auf e4“, „Der Läufer
@@ -286,4 +293,4 @@ kommt vor e6 heraus“, „Weiß tauscht den Läufer“) und `tests/kurse-serie-
 `tests/kurse-serie-e-italienisch.test.mjs`; was erst mit allen Teilen gilt – Fragenzahl, Fallen, Übungen, Dauer – vorerst als
 `todo` markieren oder weglassen und in R5 scharf schalten). `node tools/kurs-pruef.mjs e-caro-kann` darf nur bekannte
 Hinweise zur Unvollständigkeit zeigen; dann Spur-Gate. `ready` erst, wenn der Kurs ganz ist (R5); bis dahin bleibt `ready`
-auf dem letzten e-italienisch-Stand, solange er nicht gemergt ist.
+auf 9b9a47f8, solange der nicht gemergt ist.
