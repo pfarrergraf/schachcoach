@@ -754,3 +754,22 @@ in die gemeinsame Ablage. Zwei Offline-Läufe sind bytegleich,
 Rang 49 bleibt bis zur Nachlieferung eines Stellungsbelegs zurückgestellt:
 nach `Rd6+ Kc3` fehlt `4k3/R7/3r4/8/8/2K1P3/8/8 b - - 0 1`.
 Die FEN steht in `/tmp/kn-fehlt-2.txt`; keine Netzabfrage ausgelöst.
+
+## KN.6: Dreiecksmanöver (Rang 51)
+
+`n-dreieck` gewinnt. Die belegte Vorführfolge beginnt intern mit
+`Kd4 Kc6 Kc4 Kd7 Kd5`: Nach fünf Halbzügen stehen alle Steine wieder
+auf denselben Feldern, doch diesmal ist Schwarz am Zug. Nach bester
+Gegenwehr `Ke7` gewinnt `c6 bxc6+ Kxc6` und der b-Bauer wandelt um.
+13 Halbzüge bis `b8=Q+`, weitere 14 bis `Qe1#`.
+
+Zwei Fehler zeigen den Zweck des Manövers: Sofort `c6+` hält nach
+`Kc8` nur remis. Nach `Kd4 Kc6` lässt der Rückzug `Kc3` den Bauern
+c5 fallen; nach `Kxc5 Kb3 Kxb6` bleiben Weiß keine Bauern mehr.
+Beide Widerlegungen und alle gewinnenden Alternativen samt bester
+Gegenwehr sind in 241 Stellungsbelegen enthalten:
+`serie/n-dreieck.36e0c4a8.json`, in dieser Sandbox unter
+`/tmp/schachcoach-kurse/tb/serie/`. Der Integrator übernimmt die Datei
+in die gemeinsame Ablage. Zwei Offline-Läufe sind bytegleich,
+0 neue Tablebase-Abfragen. Die Alternative über e5 aus `endspiele.js`
+bleibt unangetastet; für deren Nebenstellungen fehlen noch Offline-Belege.
