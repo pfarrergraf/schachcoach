@@ -280,7 +280,7 @@ der Remisstellung.
 
 ## Nächster Schritt
 
-Antwort auf ke-abtausch13 prüfen: Merge 825e631f kollidierte nach main in handoff/lanes/kn.json und lanes/status/kn.md und wurde abgebrochen; konfliktfreien Stand oder ausdrückliche Konfliktlösungsvorgabe abwarten, dann n-turm-abtausch-freibauer vorrangig umbauen. n-bauernrennen ist einschließlich aller MUSS-Lesebefunde erledigt. n-turm-spiess und n-turm-bauer brauchen für die Matt-Vertiefung erst KU/KN (wiring, Runde 53); vorher keine halbe Textscheibe. Ohne neue Freigabe mit n-turm-aktiver-koenig nach Rang weitermachen. Keine Live-Aufrufe.
+Neue Antwort zu ke-abtausch13 prüfen: lokaler Merge 825e631f kollidierte zuvor in handoff/lanes/kn.json und lanes/status/kn.md und wurde abgebrochen. Ohne neue Freigabe nicht erneut versuchen. Liegt die neue Startstellung in kurse/plan/endspiele.json auf main, n-turm-abtausch-freibauer vorrangig umbauen. n-turm-aktiver-koenig ist als Entwurf übergeben; nachrangig n-turm-abschneiden (Rang 17) aus vorhandenen KN.6-Offline-Belegen bauen. n-turm-spiess und n-turm-bauer warten für die Matt-Vertiefung auf KU/KN (wiring Runde 53); keine halbe Textscheibe. Neue Lesebefunde gehen vor neuen Kursen. Keine Live-Aufrufe.
 
 ## Runde 53 · Lesebefund n-turm-hinter-freibauer (30.12., Konto x2)
 
@@ -847,3 +847,21 @@ Absicht des Schülers: Schritte bis zur Dame zählen und prüfen, ob sie den geg
 - Eigene Testdateien (Paket A und B) separat sowie im Gesamtgate grün, kein Skip. Kursprüfung: gut (18 Schritte, zwei Fragen). `node tools/check.mjs`: grün, 144 Lektionen, drei vorhandene Hinweise.
 - Genau vorgegebenes Vollgate `node --test tests/*.test.mjs`: 177/194 Testdateien grün, 17 fremde Dateien rot, kein Skip. Alle roten Testdateien gegenüber main unverändert. Separate Unterprozessprobe bestätigt `spawnSync /usr/bin/node EPERM`; keine fremden Fehler weiter untersucht. Bereit nach Sandbox-/Fremdbefund-Regel; Runner muss das volle Gate außerhalb der Sandbox bestätigen.
 - Logs: /tmp/ke-r54-eigen.log, /tmp/ke-r54-gate.log, /tmp/ke-r54-check.log, /tmp/ke-r54-kurs.log. Keine Live-Aufrufe, keine GPU, kein eigener Commit.
+
+
+## Runde 55 · n-turm-aktiver-koenig (30.12., Konto x2)
+
+Absicht vor dem Schreiben: Den König vor den Freibauern holen und beim Ausweichen vor Turmschachs nahe beim Bauern bleiben. Hoffnung des Gegners: Den Bauern von hinten blockieren und seinen Begleiter durch Schachs vertreiben. Der erste Bauernzug f5 gewinnt ebenso schnell wie König f6; der Kurs behauptet deshalb keinen einzigen Gewinnzug.
+
+- Keine neue Antwort auf ke-abtausch13; die schon gemeldeten Konflikte in den fremden Übergabedateien bleiben ohne neue Freigabe unangetastet. Startstellung von n-turm-abtausch-freibauer auf main weiter die alte. Stattdessen nächster Kurs nach Rang gemäß dem bisherigen nächsten Schritt.
+- n-turm-aktiver-koenig: 22 Schritte, zwei Kartenfragen, 66 Tablebase-Werte, vollständiger Übungsbaum mit 338 Verteidigungsstellungen. Folge, bisMatt, Fehler und Baum ausschließlich aus Plan/Offline-Ablage (n-turm-aktiver-koenig.8c5545ac.json). Hauptfilm endet mit f8=D+, Matt nur als Vertiefung mit zwei Zugschritten und Schlusssatz. Alle Gewinnalternativen der Fragen sind aufgenommen: f5 am Anfang, König f5 bei der Schachabwehr auf g6.
+- Formprüfung `node tools/kurs-pruef.mjs n-turm-aktiver-koenig`: gut, nur erwarteter fehlender Merkspruch. Keine Shared Files geändert. Keine Live-Aufrufe, keine GPU.
+- Browserdurchsicht 390×800 auf Port 8995 nicht möglich: Serverstart zweimal PermissionError EPERM (`/tmp/ke-aktiv-server.log`, `/tmp/ke-aktiv-server2.log`). Keine andere Adresse/kein anderer Port.
+- Eigene Paket-B-Prüfung direkt: 23/23, kein Skip (`/tmp/ke-aktiv-direkt.log`); zusätzlich `node --test tests/kurse-serie-b.test.mjs` grün. `node tools/check.mjs`: grün, 144 Lektionen, drei vorhandene Hinweise (`/tmp/ke-aktiv-check.log`). Unterprozessprobe bestätigt `spawnSync`-Fehler EPERM. Volles Testgate `node --test tests/*.test.mjs`: 177/194 Testdateien grün, 17 rot, kein Skip (`/tmp/ke-aktiv-gate.log`, Laufzeit 188 s). Alle 17 roten Dateien sind gegenüber main unverändert. Separate Direktläufe bestätigen Sandboxursachen: syntax `spawnSync /usr/bin/node EPERM`, be-messung Schreibsperre des uv-Caches, kurs-film-bild `listen EPERM` (`/tmp/ke-aktiv-syntax.log`, `/tmp/ke-aktiv-be.log`, `/tmp/ke-aktiv-bild.log`). Kein eigener Fehler offen. Bereit nach Sandbox-/Fremdbefund-Regel; Runner muss das volle Gate außerhalb der Sandbox bestätigen.
+
+### Sprüche · Runde 55
+
+n-turm-aktiver-koenig: Sachkern: Der König begleitet den Freibauern und bleibt auch beim Ausweichen vor Turmschachs in seiner Nähe. Vorschlag: Bleib beim Bauern, auch im Schach.
+
+- Rote fremde Testdateien im vollen Gate: be-messung.test.mjs, kurs-film-bild.test.mjs, kurs-film-kern.test.mjs, kurs-film-meta.test.mjs, kurs-film-reihe.test.mjs, kurs-film.test.mjs, kurs-seite-browser.test.mjs, kurse-london.test.mjs, kurse-nachtrag.test.mjs, kurse-pilot-muster.test.mjs, kurse-serie-e-caro-kann.test.mjs, kurse-serie-e-italienisch.test.mjs, kurse-serie-m.test.mjs, kurse-ton-adresse.test.mjs, profil.test.mjs, syntax.test.mjs, varianten.test.mjs.
+- Runner-Auftrag: `handoff/lanes/ke.commit.json` mit `ready:true`; keine eigene SHA gesetzt, kein eigener Commit/Merge, keine Veröffentlichung. TASKS.md unverändert, KE.6 ist bereits abgehakt.
