@@ -1,0 +1,487 @@
+{
+ "v": 1,
+ "id": "m-turm-siebte",
+ "art": "muster",
+ "rang": 17,
+ "stufe": 1600,
+ "titel": "Der Turm auf der siebten Reihe",
+ "kurz": "Wie ein Turm über eine offene Linie auf die vorletzte Reihe des Gegners kommt, dort Bauern und Figuren von der Seite angreift und wann das Einbruchsfeld nicht sicher ist oder ein Schach den Turm kostet",
+ "seite": "w",
+ "gruppe": "Turmaktivität",
+ "merksatz": "m-turm-siebte",
+ "quellen": [
+  {
+   "k": "sf",
+   "art": "engine",
+   "text": "Stockfish (Entwicklungsstand Dezember 2026): Rechnungen der Musterliste (Tiefe 26, drei Varianten) und Werte in m-turm-siebte.wert.json; Nachprüfung mit Tiefe 22 bis 24: im Caro-Kann mit offener b-Linie Turm schlägt den Springer h5 statt b7 (Schwarz gut drei Bauern besser); im Caro-Kann mit dem Läufer auf f3 der Turm nach c7 statt e7 (die Dame schlägt ihn, Schwarz gut acht Bauern besser), vorher Bauer nach f4 statt Springer nach g4 (Weiß knapp zwei Bauern besser); in der Spanischen Partie mit dem Turm schon auf d7 Turm schlägt c7 statt Turm nach e7 (der Turm c3 schlägt zurück, Schwarz gut acht Bauern besser); in der Italienischen Partie Turm schlägt den Läufer f4 statt Turm nach d7 mit Schach (ausgeglichen)"
+  }
+ ],
+ "zeichen": [
+  "Eine Linie ist offen und führt deinen Turm bis auf die siebte Reihe des Gegners.",
+  "Dort stehen noch Bauern oder Figuren des Gegners, die er nur schwer decken kann.",
+  "Der gegnerische König steht auf der Grundreihe und wird vom Turm abgeschnitten."
+ ],
+ "bedingungen": [
+  {
+   "k": "einbruch",
+   "text": "Das Feld, auf dem der Turm eindringt, ist sicher: Kein Stein schlägt ihn dort, oder ein zweiter Turm deckt ihn von hinten. Steht der zweite Turm nicht auf derselben Linie, schlägt der König.",
+   "f": "d3 d7 e7"
+  },
+  {
+   "k": "aktivitaet",
+   "text": "Auf der Reihe warten Ziele, und der Gegner hat kein schnelleres Gegenspiel. Gibt ein Stein beim Wegziehen Schach und öffnet dabei einer Dame oder einem Turm den Weg zu deinem Turm, verlierst du ihn.",
+   "f": "a7 c6 d3 d7"
+  }
+ ],
+ "in": [
+  "e-caro-kann",
+  "e-spanisch",
+  "e-italienisch"
+ ],
+ "geht": [
+  {
+   "fen": "r6k/pp2pp1p/3p2p1/7n/P3P3/2P2P1R/2P5/1R2K3 w - - 2 27",
+   "s": "e4 c6 Nc3 c5 Nge2 Nc6 d4 cxd4 Nxd4 g6 Be3 Bg7 Qd2 d6 f3 Nf6 h3 Qa5 Nb3 Qc7 h4 Ne5 h5 Nxh5 Qf2 Nxf3+ gxf3 Bxc3+ bxc3 Be6 Bd4 Bxb3 Bb5+ Kf8 Bxh8 Bc4 Bxc4 Qxc4 Qd4 Qb5 a4 Qg5 Rb1 Kg8 Qd2 Qg3+ Qf2 Kxh8 Qxg3 Nxg3 Rh3 Nh5",
+   "aus": "e-caro-kann",
+   "m": "Rxb7",
+   "folge": [
+    "Kg7",
+    "Rxe7"
+   ],
+   "warum": "Der weiße Turm kommt über die offene b-Linie auf die siebte Reihe und nimmt dabei den Bauern b7. Von dort greift er auch den Bauern e7 an."
+  },
+  {
+   "fen": "6k1/q2b1p1p/6p1/r4pP1/3P2n1/5B2/1Q5P/2R1R2K w - - 6 43",
+   "s": "e4 c6 d3 Qc7 Bd2 d6 c4 Nd7 g3 a6 Nf3 b5 Na3 e6 Rc1 Qb8 Bg2 Ngf6 Nd4 Qb6 cxb5 Qxd4 Bc3 Qb6 bxc6 Ne5 c7 Be7 d4 Ned7 O-O Qxc7 e5 Nd5 Bb4 Qb7 Qe1 a5 Bxd6 Bxd6 exd6 O-O Nc4 N7f6 b3 Qb8 a4 Bd7 Nxa5 Rd8 Nc4 Qxb3 a5 Ra6 Qd2 Rb8 Ne5 Rxd6 g4 Qb7 f4 Qa7 g5 Ne8 f5 exf5 Nc4 Ndc7 Nxd6 Nxd6 Qe1 g6 Kh1 Ne4 Bxe4 Rb5 Qf2 Rxa5 Bf3 Nd5 Qb2 Ne3 Rfe1 Ng4",
+   "aus": "e-caro-kann",
+   "m": "Re7",
+   "folge": [
+    "Ra2",
+    "Rxd7",
+    "Rxb2",
+    "Rxa7"
+   ],
+   "warum": "Der Turm zieht auf die siebte Reihe. Dort greift er den Läufer an, und hinter dem Läufer steht die Dame. Der Läufer fällt."
+  },
+  {
+   "fen": "8/1p3ppk/2p4r/5P2/r7/6R1/1PP2PP1/3R1K2 w - - 0 32",
+   "s": "e4 e5 Nf3 Nc6 Bb5 Nd4 Be2 Nf6 O-O Nxe2+ Qxe2 d6 Rd1 h6 d4 exd4 Nxd4 Bd7 a4 c6 Nc3 Qa5 Nf3 Rd8 Rd3 Be7 h3 Be6 Re3 Nd7 Nd4 Qe5 Nf5 Bg5 Rg3 Kf8 Bxg5 hxg5 Qe3 g4 hxg4 Bxf5 gxf5 Nf6 Qxa7 Rh6 Rd1 Nxe4 Nxe4 Kg8 Qd4 Qxd4 Rxd4 Re8 Rxd6 Rxe4 Rd8+ Kh7 Rd1 Reh4 Kf1 Rxa4",
+   "aus": "e-spanisch",
+   "m": "Rd7",
+   "folge": [
+    "Kg8",
+    "Rxb7"
+   ],
+   "warum": "Der Turm zieht auf die siebte Reihe. Dort stehen zwei schwarze Bauern, die er beide angreift. Er holt sich einen davon."
+  },
+  {
+   "fen": "5rk1/b1pR2p1/p6p/P7/1P6/2r2N1P/5PP1/4R2K w - - 0 30",
+   "s": "e4 e5 Nf3 Nc6 Bb5 Bc5 O-O d6 a4 Nf6 Bxc6+ bxc6 d3 a6 h3 h6 Nbd2 Bd7 a5 O-O c3 Nh7 b4 Ba7 Qc2 Ng5 Qd1 Ne6 Nb3 f5 exf5 Rxf5 Be3 Nf4 Re1 Qe7 d4 Raf8 Bxf4 Rxf4 Nbd2 Qe6 dxe5 Qg6 Kh1 c5 exd6 Qxd6 Qb3+ c4 Nxc4 Qd5 Rad1 Qxc4 Qxc4+ Rxc4 Rxd7 Rxc3",
+   "aus": "e-spanisch",
+   "m": "Ree7",
+   "folge": [
+    "Rf6",
+    "Rxg7+"
+   ],
+   "warum": "Der zweite Turm kommt auf die siebte Reihe. Zwei Türme auf dieser Reihe greifen den Bauern vor dem König an. Er fällt mit Schach."
+  },
+  {
+   "fen": "8/p1p1k1p1/5r2/1p2p3/1P1R1b1P/P1PR3P/8/6K1 w - - 0 38",
+   "s": "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 d5 Bb3 Be6 Ng5 Qd7 h3 dxe4 Bxe6 fxe6 Nxe4 Nxe4 dxe4 Qxd1+ Kxd1 Bc5 c3 Bxf2 Ke2 O-O Be3 Bg3 Rc1 Ne7 Bc5 Rae8 Rd1 Ng6 Bxf8 Nxf8 Kf3 Bf4 g3 Bg5 Na3 h5 Rd3 Be7 Nc4 b5 Nxe5 h4 gxh4 Bd6 Ng4 Ng6 e5 Rf8+ Kg3 Nxe5 Nxe5 Bxe5+ Kg2 Rf6 a3 Rg6+ Kh1 Rf6 Kg1 Bd6 Re1 Kf8 b4 Ke7 Re4 Bf4 Red4 e5",
+   "aus": "e-italienisch",
+   "m": "Rd7+",
+   "folge": [
+    "Ke6",
+    "Rxg7"
+   ],
+   "warum": "Der Turm dringt mit Schach auf die siebte Reihe ein. Der zweite Turm deckt ihn von hinten. Nach dem Königszug schlägt er einen Bauern."
+  },
+  {
+   "fen": "8/2p5/2p2K2/2P2R2/3kr3/pP6/P7/8 b - - 1 50",
+   "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4 d6 dxe5 Bg4 Bb5 dxe5 Qxd8+ Rxd8 Nc3 Bxf3 Bxc6+ bxc6 gxf3 Nf6 Na4 Nh5 c3 Nf4 Bxf4 exf4 b3 f5 Rd1 fxe4 Rxd8+ Kxd8 fxe4 Rg8 Ke2 g5 Rd1+ Ke7 Kf3 g4+ Kxf4 h5 Nc5 Bh6+ Kg3 Bg7 c4 Be5+ f4 h4+ Kxh4 Bxf4 Rd7+ Ke8 Rd3 Ke7 Rd1 Be5 Rd2 Bf6+ Kg3 Be5+ Kh4 g3 hxg3 Bxg3+ Kh3 Bd6 Nd3 Rg3+ Kh4 Re3 Kg5 Rxe4 c5 Bg3 Rd1 Kf7 Rd2 a5 Nf2 Rb4 Rb2 Ke6 Ng4 Re4 Nf2 Bh4+ Kg6 Bxf2 Rxf2 a4 Rf6+ Kd5 Rf5+ Kd4 Kf7 a3 Kf6",
+   "aus": "e-italienisch",
+   "m": "Re2",
+   "folge": [
+    "Rf3",
+    "Rxa2"
+   ],
+   "warum": "Der schwarze Turm dringt auf die zweite Reihe ein. Dort greift er den Bauern am Rand an. Weiß verliert ihn."
+  }
+ ],
+ "gehtNicht": [
+  {
+   "fen": "8/p1p1k1p1/5r2/1p2p3/1P3b1P/P1PR3P/8/4R1K1 w - - 0 38",
+   "s": "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 d5 Bb3 Be6 Ng5 Qd7 h3 dxe4 Bxe6 fxe6 Nxe4 Nxe4 dxe4 Qxd1+ Kxd1 Bc5 c3 Bxf2 Ke2 O-O Be3 Bg3 Rc1 Ne7 Bc5 Rae8 Rd1 Ng6 Bxf8 Nxf8 Kf3 Bf4 g3 Bg5 Na3 h5 Rd3 Be7 Nc4 b5 Nxe5 h4 gxh4 Bd6 Ng4 Ng6 e5 Rf8+ Kg3 Nxe5 Nxe5 Bxe5+ Kg2 Rf6 a3 Rg6+ Kh1 Rf6 Kg1 Bd6 Re1 Kf8 b4 Ke7 Re4 Bf4 Re1 e5",
+   "aus": "e-italienisch",
+   "m": "Rd7+",
+   "folge": [
+    "Kxd7"
+   ],
+   "warum": "Der Turm auf der siebten Reihe steht ohne Deckung. Der König schlägt ihn.",
+   "fehlt": "einbruch",
+   "besser": "Kh1"
+  },
+  {
+   "fen": "6k1/q2b1p1p/6p1/r4pP1/3P2n1/3B4/1Q5P/2R1R2K w - - 6 43",
+   "s": "e4 c6 d3 Qc7 Bd2 d6 c4 Nd7 g3 a6 Nf3 b5 Na3 e6 Rc1 Qb8 Bg2 Ngf6 Nd4 Qb6 cxb5 Qxd4 Bc3 Qb6 bxc6 Ne5 c7 Be7 d4 Ned7 O-O Qxc7 e5 Nd5 Bb4 Qb7 Qe1 a5 Bxd6 Bxd6 exd6 O-O Nc4 N7f6 b3 Qb8 a4 Bd7 Nxa5 Rd8 Nc4 Qxb3 a5 Ra6 Qd2 Rb8 Ne5 Rxd6 g4 Qb7 f4 Qa7 g5 Ne8 f5 exf5 Nc4 Ndc7 Nxd6 Nxd6 Qe1 g6 Kh1 Ne4 Bxe4 Rb5 Qf2 Rxa5 Bd3 Nd5 Qb2 Ne3 Rfe1 Ng4",
+   "aus": "e-caro-kann",
+   "m": "Re7",
+   "folge": [
+    "Bc6+"
+   ],
+   "warum": "Der weiße Läufer steht nicht mehr auf der langen Diagonale. Der schwarze Läufer zieht mit Schach weg, und dahinter schlägt die Dame den Turm auf der siebten Reihe.",
+   "fehlt": "aktivitaet",
+   "besser": "d5"
+  }
+ ],
+ "teile": [
+  {
+   "k": "Der Turm frisst sich durch",
+   "fen": "r6k/pp2pp1p/3p2p1/7n/P3P3/2P2P1R/2P5/1R2K3 w - - 2 27",
+   "z": [
+    "Ein Turm auf der siebten Reihe greift die Bauern des Gegners von der Seite an. Dort stehen sie noch auf ihren Ausgangsfeldern, und kein anderer Bauer kann sie decken.",
+    "Caro-Kann, siebenundzwanzigster Zug. Die Damen sind getauscht. Dein Turm steht auf b1, und die b-Linie ist bis b7 offen.",
+    {
+     "q": "Die b-Linie führt bis zur siebten Reihe. Wie nutzt du deinen Turm auf b1?",
+     "m": "Rxb7",
+     "t": "Richtig, der Turm schlägt auf b7. Er nimmt einen Bauern und steht jetzt auf der siebten Reihe.",
+     "h": "Schau, wohin die offene Linie deinen Turm führt.",
+     "w": {
+      "Rxh5": [
+       "Dein Turm schlägt den Springer, doch der Bauer g6 schlägt zurück. Du hast einen Turm für einen Springer gegeben, und laut Stockfish steht danach Schwarz besser.",
+       "gxh5"
+      ]
+     },
+     "sonst": "Stockfish findet Stärkeres. Folge mit dem Turm der offenen Linie bis zur siebten Reihe.",
+     "hk": "E",
+     "karte": true,
+     "a": "b1b7",
+     "f": "b7 e7"
+    },
+    [
+     "Kg7",
+     "Der schwarze König zieht nach g7.",
+     {
+      "h": "E",
+      "a": "h8g7"
+     }
+    ],
+    [
+     "Rxe7",
+     "Doch dein Turm nimmt auf derselben Reihe den nächsten Bauern.",
+     {
+      "h": "E",
+      "a": "b7e7"
+     }
+    ],
+    "Laut Stockfish stehst du jetzt gut drei Bauern besser. Zwei Bauern in zwei Zügen, und der Turm steht noch immer auf der siebten Reihe."
+   ]
+  },
+  {
+   "k": "Zwei Bauern im Visier",
+   "fen": "8/1p3ppk/2p4r/5P2/r7/6R1/1PP2PP1/3R1K2 w - - 0 32",
+   "z": [
+    "Spanisch, zweiunddreißigster Zug. Die d-Linie ist offen, und auf der siebten Reihe stehen die schwarzen Bauern b7 und f7.",
+    [
+     "Rd7",
+     "Dein Turm zieht nach d7 und greift beide Bauern zugleich an.",
+     {
+      "h": "E",
+      "a": "d1d7",
+      "f": "b7 f7"
+     }
+    ],
+    [
+     "Kg8",
+     "Der König deckt den Bauern f7.",
+     {
+      "h": "E",
+      "a": "h7g8"
+     }
+    ],
+    [
+     "Rxb7",
+     "Dann fällt der andere.",
+     {
+      "h": "E",
+      "a": "d7b7"
+     }
+    ],
+    "Laut Stockfish stehst du jetzt gut viereinhalb Bauern besser. Ein Turm, der zwei Ziele zugleich angreift, holt fast immer eines."
+   ]
+  },
+  {
+   "k": "Hinter dem Läufer die Dame",
+   "fen": "6k1/q2b1p1p/6p1/r4pP1/3P2n1/5B2/1Q5P/2R1R2K w - - 6 43",
+   "z": [
+    "Der Turm greift auf der siebten Reihe nicht nur Bauern an. Caro-Kann, dreiundvierzigster Zug. Der schwarze Springer ist eben von e3 nach g4 gesprungen, und die e-Linie ist frei.",
+    {
+     "q": "Auf der siebten Reihe stehen der schwarze Läufer und dahinter die Dame. Wohin mit deinem Turm?",
+     "m": "Re7",
+     "t": "Richtig, der Turm nach e7. Er greift den Läufer an. Zieht der Läufer weg, schlägt der Turm die Dame.",
+     "h": "Welcher Turm hat eine offene Linie bis zur siebten Reihe?",
+     "w": {
+      "Rc7": [
+       "Auch c7 liegt auf der siebten Reihe, doch dort steht dein Turm ohne Schutz. Die schwarze Dame schaut über b7 bis c7 und schlägt ihn.",
+       "Qxc7"
+      ]
+     },
+     "sonst": "Stockfish findet Stärkeres. Bring einen Turm über eine offene Linie auf die siebte Reihe, auf ein Feld, das kein schwarzer Stein angreift.",
+     "hk": "E",
+     "karte": true,
+     "a": "e1e7",
+     "f": "d7 a7"
+    },
+    [
+     "Ra2",
+     "Schwarz greift deine Dame an.",
+     {
+      "h": "E",
+      "a": "a5a2"
+     }
+    ],
+    [
+     "Rxd7",
+     "Doch zuerst schlägst du den Läufer. Jetzt greift dein Turm die schwarze Dame an.",
+     {
+      "h": "E",
+      "a": "e7d7 d7a7"
+     }
+    ],
+    [
+     "Rxb2",
+     "Schwarz schlägt deine Dame.",
+     {
+      "h": "E",
+      "a": "a2b2"
+     }
+    ],
+    [
+     "Rxa7",
+     "Und du seine.",
+     {
+      "h": "E",
+      "a": "d7a7"
+     }
+    ],
+    "Die Damen sind vom Brett, und du hast einen Läufer mehr. Laut Stockfish stehst du jetzt gut sechs Bauern besser."
+   ]
+  },
+  {
+   "k": "Der Läufer fehlt auf der Diagonale",
+   "fen": "6k1/q2b1p1p/6p1/r4pP1/3P2n1/3B4/1Q5P/2R1R2K w - - 6 43",
+   "z": [
+    "Fast dieselbe Stellung, nur steht dein Läufer auf d3 statt auf f3. Geht der Turm auch hier nach e7?",
+    [
+     "Re7??",
+     "Wieder zieht dein Turm nach e7 und greift den Läufer an.",
+     {
+      "h": "E",
+      "a": "e1e7"
+     }
+    ],
+    [
+     "Bc6+",
+     "Doch der Läufer zieht mit Schach nach c6, und dahinter greift die Dame deinen Turm an. Erst musst du das Schach abwehren, dann schlägt sie ihn.",
+     {
+      "h": "E",
+      "a": "d7c6r a7e7r",
+      "f": "h1"
+     }
+    ],
+    "Laut Stockfish stand es vor dem Turmzug ausgeglichen, jetzt steht Schwarz gut sechs Bauern besser. Auf f3 hatte dein Läufer die lange Diagonale bewacht. Besser zieht der Bauer nach d5 und stellt sich selbst auf diese Diagonale."
+   ]
+  },
+  {
+   "k": "Mit Schach hinein",
+   "fen": "8/p1p1k1p1/5r2/1p2p3/1P1R1b1P/P1PR3P/8/6K1 w - - 0 38",
+   "z": [
+    "Italienisch, achtunddreißigster Zug. Deine Türme stehen hintereinander auf der d-Linie. Der schwarze Bauer e5 hat eben deinen vorderen Turm angegriffen.",
+    {
+     "q": "Dein Turm auf d4 wird angegriffen. Wohin mit ihm?",
+     "m": "Rd7+",
+     "t": "Richtig, der Turm geht mit Schach nach d7. Der Turm d3 deckt ihn von hinten, darum kann der König ihn nicht schlagen.",
+     "h": "Dein zweiter Turm steht direkt dahinter auf derselben Linie.",
+     "w": {
+      "Rxf4": [
+       "Dein Turm schlägt den Läufer, doch der schwarze Turm nimmt zurück. Du hast einen Turm für einen Läufer gegeben, und laut Stockfish ist es danach ausgeglichen.",
+       "Rxf4"
+      ]
+     },
+     "sonst": "Stockfish findet Stärkeres. Geh mit dem angegriffenen Turm nach vorn auf die siebte Reihe, der andere deckt ihn.",
+     "hk": "E",
+     "karte": true,
+     "a": "d4d7",
+     "f": "d3 d7"
+    },
+    [
+     "Ke6",
+     "Der König weicht aus.",
+     {
+      "h": "E",
+      "a": "e7e6"
+     }
+    ],
+    [
+     "Rxg7",
+     "Und dein Turm schlägt auf der siebten Reihe den Bauern g7.",
+     {
+      "h": "E",
+      "a": "d7g7"
+     }
+    ],
+    "Laut Stockfish stehst du jetzt gut drei Bauern besser. Von g7 greift der Turm schon den nächsten Bauern an."
+   ]
+  },
+  {
+   "k": "Kein Turm dahinter",
+   "fen": "8/p1p1k1p1/5r2/1p2p3/1P3b1P/P1PR3P/8/4R1K1 w - - 0 38",
+   "z": [
+    "Fast dieselbe Stellung, nur steht dein zweiter Turm auf e1 statt auf d4. Geht der Turm d3 auch hier mit Schach nach d7?",
+    [
+     "Rd7+??",
+     "Der Turm zieht mit Schach nach d7.",
+     {
+      "h": "E",
+      "a": "d3d7"
+     }
+    ],
+    [
+     "Kxd7",
+     "Der König schlägt ihn, denn kein Turm deckt ihn von hinten.",
+     {
+      "h": "E",
+      "a": "e7d7r",
+      "f": "d3"
+     }
+    ],
+    "Laut Stockfish stand Weiß vor dem Turmzug knapp anderthalb Bauern besser, jetzt steht Schwarz gut acht Bauern besser. Besser zieht dein König zuerst nach h1. Danach kommt der Turm über g1 an den Bauern g7."
+   ]
+  },
+  {
+   "k": "Zwei Türme auf der siebten",
+   "fen": "5rk1/b1pR2p1/p6p/P7/1P6/2r2N1P/5PP1/4R2K w - - 0 30",
+   "z": [
+    "Spanisch, dreißigster Zug. Dein Turm steht schon auf d7, die e-Linie ist offen. Zwei Türme auf der siebten Reihe sind noch stärker als einer.",
+    {
+     "q": "Dein erster Turm ist schon auf d7. Was machst du mit dem zweiten?",
+     "m": "Ree7",
+     "t": "Richtig, der zweite Turm nach e7. Jetzt greifen beide Türme den Bauern g7 an, und nur der König deckt ihn.",
+     "h": "Bring den zweiten Turm über die offene Linie dazu.",
+     "w": {
+      "Rxc7": [
+       "Der Turm nimmt den Bauern c7, doch der schwarze Turm c3 schaut die offene c-Linie hinauf und schlägt zurück.",
+       "Rxc7"
+      ]
+     },
+     "sonst": "Stockfish findet Stärkeres. Stell deinen zweiten Turm neben den ersten auf die siebte Reihe.",
+     "hk": "E",
+     "karte": true,
+     "a": "e1e7",
+     "f": "g7"
+    },
+    [
+     "Rf6",
+     "Schwarz zieht den Turm nach f6.",
+     {
+      "h": "E",
+      "a": "f8f6"
+     }
+    ],
+    [
+     "Rxg7+",
+     "Dein Turm schlägt den Bauern g7 mit Schach.",
+     {
+      "h": "E",
+      "a": "e7g7"
+     }
+    ],
+    "Laut Stockfish stehst du jetzt fast acht Bauern besser. Die Türme decken sich gegenseitig, und der König ist auf der Grundreihe abgeschnitten."
+   ]
+  },
+  {
+   "k": "Schwarz dringt ein",
+   "fen": "8/2p5/2p2K2/2P2R2/3kr3/pP6/P7/8 b - - 1 50",
+   "z": [
+    "Dasselbe kann dir passieren. Italienisch, fünfzigster Zug, Schwarz ist am Zug. Für Schwarz ist deine zweite Reihe die siebte.",
+    [
+     "Re2",
+     "Der schwarze Turm zieht nach e2 und greift deinen Bauern a2 an.",
+     {
+      "h": "E",
+      "a": "e4e2 e2a2",
+      "f": "a2"
+     }
+    ],
+    [
+     "Rf3",
+     "Dein Turm deckt den Bauern b3.",
+     {
+      "h": "E",
+      "a": "f5f3"
+     }
+    ],
+    [
+     "Rxa2",
+     "Doch der Bauer a2 fällt.",
+     {
+      "h": "E",
+      "a": "e2a2"
+     }
+    ],
+    "Laut Stockfish steht Schwarz jetzt fast acht Bauern besser. Auf der zweiten Reihe konnte keiner deiner Steine den Bauern a2 decken."
+   ]
+  },
+  {
+   "k": "Was Schwarz vorher tut",
+   "art": "abweichung",
+   "fen": "6k1/q2b1p1p/6p1/r4pP1/3P4/4nB2/1Q5P/2R1R2K b - - 5 42",
+   "z": [
+    [
+     "f4",
+     "Schwarz zieht den Springer nicht von e3 weg, sondern deckt ihn mit dem Bauern f4. Der Springer sperrt die e-Linie, und dein Turm kommt nicht nach e7. Besser steht Weiß laut Stockfish trotzdem, aber nur noch knapp zwei Bauern.",
+     {
+      "h": "E",
+      "a": "f5f4",
+      "f": "e3"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Die Prüfliste",
+   "fen": "6k1/q2b1p1p/6p1/r4pP1/3P2n1/5B2/1Q5P/2R1R2K w - - 6 43",
+   "z": [
+    "Bevor dein Turm auf die siebte Reihe zieht, prüfst du drei Dinge.",
+    [
+     "",
+     "Erstens: Führt eine offene Linie deinen Turm bis zur siebten Reihe?",
+     {
+      "a": "e1e7"
+     }
+    ],
+    [
+     "",
+     "Zweitens: Ist das Feld dort sicher? Kein Stein darf den Turm schlagen, auch nicht eine Dame von der Seite.",
+     {
+      "f": "e7 c7 a7"
+     }
+    ],
+    [
+     "",
+     "Drittens: Findet er dort Ziele, und hat der Gegner kein Schach, mit dem er sich befreit?",
+     {
+      "f": "d7 f7"
+     }
+    ],
+    "Fehlt einer der drei Punkte, steht der Turm auf der siebten Reihe nutzlos oder geht verloren. Umgekehrt gilt: Halt die offene Linie zu, oder bewach deine zweite Reihe, bevor der Turm des Gegners kommt."
+   ]
+  }
+ ],
+ "ueben": [],
+ "kurzfassung": [
+  3,
+  4,
+  10
+ ]
+}
