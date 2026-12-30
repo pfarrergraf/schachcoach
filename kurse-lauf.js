@@ -26,7 +26,7 @@ export const SAETZE={richtig:'Richtig.',loesung:'Ich zeige dir die Lösung.',son
  ohneGegner:'Für diese Stellung kenne ich keinen Gegenzug. Geh zurück zum Film.',
  tiefer:'Jetzt kommt eine Vertiefung für Stufe {stufe}: „{k}“. Willst du sie sehen?',ja:'Ja, zeigen',nein:'Nein, weiter',
  geht:'Geht „{name}“ hier?',gehtZeile:'Geht das hier? {i} von {n}',ja1:'Ja',nein1:'Nein',beenden:'Beenden',
- gehtJa:'Richtig, hier geht es.',gehtDoch:'Doch, hier geht es.',nichtJa:'Richtig, hier geht es nicht.',nichtDoch:'Hier geht es nicht.',fehlt:'Dafür fehlt: {t}',
+ gehtJa:'Richtig, hier geht es.',gehtDoch:'Doch, hier geht es.',nichtJa:'Richtig, hier geht es nicht.',nichtDoch:'Hier geht es nicht.',fehlt:'Bedingung: {t}',besser:'Besser ist: {z}.',
  spielZug:'Dann spiel den Zug.',stattdessen:'Was spielst du stattdessen?',zugTipp:'Die Figur, die zieht, steht auf {f}.',
  gewonnen:'Matt. Du hast gewonnen.',verloren:'Matt. Diesmal gewinnt der Gegner.',patt:'Patt. Die Partie endet remis.',remis:'Remis. Die Partie ist zu Ende.',
  ueben:'Selbst üben',uebZeile:'Übung {i} von {n}',neu:'Neu beginnen',hoechstens:'Dafür hast du höchstens {n} Züge.',remisZuege:'Halte {n} Züge lang durch.',bewerten:'Ich bewerte die Stellung.',
@@ -105,9 +105,9 @@ export async function spiele(ctx,K,{ab=1,warte=ms=>new Promise(r=>setTimeout(r,m
  hush();ctx.pause?.(null);return{fertig:true,fragen:[...E.values()]}}
 
 // Übung „Geht das hier?“ eines Musterkurses M (KU.7b) über L = Ku.mischung(M, n, zufall, vorn). Je Stelle erst Ja/Nein (das Brett nimmt noch keinen Zug),
-// dann der Zug: bei geht der Schlüsselzug m, bei gehtNicht der bessere Zug besser (fehlt er, endet die Stelle nach der Erklärung). gehtNicht: die verletzte
-// Bedingung mit ihren Feldern und Pfeilen, dann warum mit den Feldern, die es nennt (Ku.felderIn), dann die Widerlegung (m und folge, rote Pfeile); nach dem
-// besseren Zug dieser mit grünem Pfeil. geht: nach dem Zug warum mit der folge. Danach „Weiter“ zur nächsten Stelle. Falsche Züge wie
+// dann der Zug: bei geht der Schlüsselzug m, bei gehtNicht der bessere Zug besser (fehlt er, endet die Stelle nach der Erklärung). gehtNicht: Überschrift
+// „Bedingung: …“ (SAETZE.fehlt mit Ku.bedingungKurz), dann warum mit den Feldern, die es nennt (Ku.felderIn), dann die Widerlegung (m und folge, rote Pfeile);
+// nach dem besseren Zug „Besser ist: …“ (SAETZE.besser mit Ku.zugWorte) und dieser mit grünem Pfeil. geht: nach dem Zug warum mit der folge. Danach „Weiter“ zur nächsten Stelle. Falsche Züge wie
 // an einer Frage des Films: sonst, nach zwei Fehlversuchen der Tipp (Startfeld markiert), nach dem dritten oder mit „Lösung“ die Lösung. Bewertungsleiste aus,
 // keine Notation. ctx.muster?(e) je Stelle; „Beenden“ hört auf. Liefert {fertig, stellen:[{id, muster, geht, jaNein, zug, erst}]}
 // (zug = richtiger Zug ohne Hilfe, null ohne Zugfrage; erst = Ja/Nein richtig und Zug ohne Hilfe, für Ln.kursMuster).
@@ -131,15 +131,15 @@ export async function uebe(ctx,M,L,{warte=ms=>new Promise(r=>setTimeout(r,ms))}=
   const jaNein=(a=='ja')==S.geht,ziel=S.geht?S.m:S.besser;
   if(S.geht)say(jaNein?SAETZE.gehtJa:SAETZE.gehtDoch,jaNein?'good':'trap');
   else{say(jaNein?SAETZE.nichtJa:SAETZE.nichtDoch,jaNein?'good':'trap');const b=S.bedingung;
-   if(b){const t=SAETZE.fehlt.replace('{t}',b.text),f=b.f?.trim().split(/\s+/)||[],p=b.a?.trim().split(/\s+/).map(q=>[q.slice(0,2),q.slice(2,4),'#15781b'])||[];
-    say(t,'stat');if(f.length)B.hint(f);if(p.length)B.arrows(p);if(await lese(t,400)=='aus')break}
+   // die verletzte Bedingung nur als kurze Überschrift (ku-sicht1: ihr Ja-Satz klang wie das Gegenteil); der Grund an dieser Stellung steht in warum
+   if(b){const t=SAETZE.fehlt.replace('{t}',Ku.bedingungKurz(b));say(t,'stat');if(await lese(t,400)=='aus')break}
    // warum an dieser Stellung zuerst mit den Feldern, die es nennt, dann die Widerlegung
    if(S.warum){const fw=Ku.felderIn(S.warum);B.set(S.fen,{side:S.seite});say(S.warum,'trap');if(fw.length)B.hint(fw);if(await Promise.race([warten(),warte(1500)])=='aus')break;
     await vorspielen(S,[S.m,...S.folge||[]],'#d62b1f');if(aus||await lese(S.warum,800)=='aus')break}}
   let r=null;
   if(ziel){say(S.geht?SAETZE.spielZug:SAETZE.stattdessen,'stat');r=await zug(S,ziel);if(r===null)break;
    if(S.geht){if(S.warum)say(S.warum,'good');await vorspielen(S,[S.m,...S.folge||[]],'#15781b');if(aus||await lese(S.warum||'',1200)=='aus')break}
-   else{const z=mache(new Chess(S.fen),ziel);B.set(S.fen,{side:S.seite});B.arrows([[z.from,z.to,'#15781b']]);if(await Promise.race([warten(),warte(1200)])=='aus')break;
+   else{const z=mache(new Chess(S.fen),ziel),t=SAETZE.besser.replace('{z}',Ku.zugWorte(S.fen,ziel));B.set(S.fen,{side:S.seite});B.arrows([[z.from,z.to,'#15781b']]);say(t,'good');if(await lese(t,400)=='aus')break;
     await vorspielen(S,[ziel],'#15781b');if(aus)break}}
   const e={id:S.id,muster:S.muster??M.id,geht:S.geht,jaNein,zug:ziel?r:null,erst:jaNein&&r!==false};R.push(e);ctx.muster?.(e);
   // nach der Antwort bleibt die Stelle stehen, bis „Weiter“ (oder „Beenden“); WEITER_MS nur als Rückfall
