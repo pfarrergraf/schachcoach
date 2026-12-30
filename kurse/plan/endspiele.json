@@ -4933,7 +4933,67 @@
         "stand": "2026-12-30T01:42:10.737Z",
         "sha256": "fd491df8ece1618093718e482690e1eabb3ace71d37eac2e86aa8f8c08df747c"
       }
-    }
+    },
+    "plan": [
+      "Bf3",
+      "Bg4",
+      "Bd1",
+      "Bc2"
+    ],
+    "folge": [
+      "Bf3",
+      "d3",
+      "Bg4",
+      "d2",
+      "Bd1",
+      "Kd4",
+      "Bc2",
+      "Ke3",
+      "Bd1",
+      "Kd4",
+      "Bc2",
+      "Ke3",
+      "Bd1",
+      "Kd4"
+    ],
+    "ende": "tablebase",
+    "fehler": [
+      {
+        "fen": "8/8/8/2k1b3/1p1p4/1K6/6B1/8 w - - 0 1",
+        "vor": [],
+        "m": "Ka4",
+        "tb": "loss",
+        "widerlegung": [
+          "Kc4"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F4b3%2FKpkp4%2F8%2F6B1%2F8%20w%20-%20-%200%201",
+          "stand": "2026-12-30T08:56:42.385Z",
+          "sha256": "8e38549d3eaffc2ad7e94431c7b42454f4715757478dfd378a1ea49643ea30a9"
+        }
+      },
+      {
+        "fen": "8/8/8/2k1b3/1p6/1K1p1B2/8/8 w - - 0 2",
+        "vor": [
+          "Bf3",
+          "d3"
+        ],
+        "m": "Bd5",
+        "tb": "loss",
+        "widerlegung": [
+          "Kxd5"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F3kb3%2F1p6%2F1K1p4%2F8%2F8%20w%20-%20-%200%201",
+          "stand": "2026-12-30T09:02:14.012Z",
+          "sha256": "d9837f298cdf8b3eb8bc2cc3c7c28eb805eec0a7c732e297d7c5fef240f1b0f0"
+        }
+      }
+    ]
   },
   {
     "id": "n-bauernhebel",
@@ -4999,7 +5059,41 @@
         "stand": "2026-12-30T01:42:11.543Z",
         "sha256": "f1badbb2b586b4fd268ef92548a3a1f0951458a68bd4008e2e1683773e860992"
       }
-    }
+    },
+    "plan": [
+      "Kc2",
+      "Kc1",
+      "Kc2"
+    ],
+    "folge": [
+      "Kc2",
+      "Ka1",
+      "Kc1",
+      "a2",
+      "Kc2"
+    ],
+    "ende": "patt",
+    "fehler": [
+      {
+        "fen": "8/8/8/8/8/p7/k7/2K5 w - - 0 1",
+        "vor": [],
+        "m": "Kd2",
+        "tb": "loss",
+        "widerlegung": [
+          "Kb2",
+          "Kd1",
+          "a2",
+          "Kd2"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F8%2F8%2F8%2Fpk1K4%2F8%20b%20-%20-%200%201",
+          "stand": "2026-12-30T08:56:06.878Z",
+          "sha256": "8b22fdccd92308a0bdafc1e76d5c26433432009780e581ec968aa34c5315a5e5"
+        }
+      }
+    ]
   },
   {
     "id": "n-turm-abtausch-freibauer",

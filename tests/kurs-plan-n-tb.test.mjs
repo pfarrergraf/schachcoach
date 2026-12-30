@@ -229,7 +229,9 @@ test('KN.6 Remis-Kurse: Lehrbuchversuche des Angreifers enden in Wiederholung od
   'n-philidor':['Ra6 e6 Ra1 Kd6 Rd1+ Ke5 Re1+','tablebase',['Rh3','Ra8','Kf8']],
   'n-vancura':['Kh7 Kc5 Rf5+ Kb6 Rf6+ Kb7 Rf7+ Kb8 Rf8+','tablebase',['Kf7','Rf1','Kg7']],
   'n-kurze-seite':['Kf8 Ra8+ Kg7 Ke7 Rb7+ Kd6 Rb6+','tablebase',['Kd8','Re1']],
-  'n-falscher-laeufer':['Ke7 h5 Kf7 h6 Kg8 Kg5 Kh8 Kg6 Kg8 h7+ Kh8 Kh6','patt',['Kf6','Kf7']]};
+  'n-falscher-laeufer':['Ke7 h5 Kf7 h6 Kg8 Kg5 Kh8 Kg6 Kg8 h7+ Kh8 Kh6','patt',['Kf6','Kf7']],
+  'n-ungleiche-laeufer':['Bf3 d3 Bg4 d2 Bd1 Kd4 Bc2 Ke3','tablebase',['Ka4','Bd5']],
+  'n-randbauer':['Kc2 Ka1 Kc1 a2 Kc2','patt',['Kd2']]};
  for(const [id,[anfang,ende,fehler]] of Object.entries(soll)){
   const e=liste.find(e=>e.id===id),c=new Chess(e.fen);
   assert.deepEqual(e.folge.slice(0,anfang.split(' ').length),anfang.split(' '),id);
@@ -237,7 +239,14 @@ test('KN.6 Remis-Kurse: Lehrbuchversuche des Angreifers enden in Wiederholung od
   assert.ok(e.fehler.every(f=>f.tb==='loss'),id);
   for(const san of e.folge)c.move(san);
   assert.ok(ende==='patt'?c.isStalemate():c.isThreefoldRepetition(),id);
- }
+ } // Der Läufer hält d1, der König bleibt vor dem b-Bauern: Schwarz kommt nicht weiter.
+ const ul=liste.find(e=>e.id==='n-ungleiche-laeufer'),u=new Chess(ul.fen);
+ for(const san of ul.folge){u.move(san);assert.equal(u.get('b3')?.type,'k',san);}
+ assert.equal(u.get('d2')?.type,'p');assert.ok(u.get('d1')?.color==='w'||u.isAttacked('d1','w'),'d1 bleibt blockiert oder bewacht');
+ assert.deepEqual(ul.fehler.map(f=>[f.vor,f.widerlegung]),[[[],['Kc4']],[['Bf3','d3'],['Kxd5']]]);
+ // Der König bleibt auf der c-Linie, bis nur noch das Patt bleibt.
+ const rb=liste.find(e=>e.id==='n-randbauer');
+ assert.ok(rb.folge.filter((_,i)=>i%2===0).every(san=>/^Kc[12]$/.test(san)));
 });
 
 test('KN.6 Ablage nach Inhalt: Name aus Kennung und sha256 des Eintrags',()=>{
