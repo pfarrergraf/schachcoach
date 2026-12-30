@@ -1,0 +1,474 @@
+{
+ "v": 1,
+ "id": "n-damenmatt",
+ "art": "endspiel",
+ "rang": 4,
+ "stufe": 1400,
+ "titel": "Matt mit der Dame",
+ "kurz": "Kasten mit dem Springersprung, König heran, am Rand matt setzen und das Patt vermeiden",
+ "seite": "w",
+ "gruppe": "Grundmatts",
+ "fen": "8/8/8/4k3/8/8/8/3QK3 w - - 0 1",
+ "ziel": "gewinn",
+ "merksatz": "n-damenmatt",
+ "quellen": [
+  {
+   "k": "tb",
+   "art": "tablebase",
+   "text": "Lichess-Tablebase: Urteile und beste Gegenwehr",
+   "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F4k3%2F8%2F8%2F8%2F3QK3%20w%20-%20-%200%201"
+  }
+ ],
+ "teile": [
+  {
+   "k": "Der Kasten",
+   "z": [
+    "Eine ganze Dame mehr, und der Sieg scheint sicher. Doch gewonnen ist erst mit dem Matt, und auf dem Weg dahin lauert ein Patt.",
+    {
+     "q": "Die Dame steht noch auf der Grundreihe. Wohin stellst du sie, damit der König in einem Kasten sitzt?",
+     "m": "Qd3",
+     "t": "Dame nach d3, einen Springersprung vom König entfernt. Sie sperrt die d-Linie und die dritte Reihe, und der König bleibt im Viereck rechts darüber.",
+     "h": "Stell die Dame einen Springersprung vom König entfernt auf.",
+     "ok": {
+      "Qd7": "Auch ein Springersprung, nach der Tablebase sogar der schnellste Weg. Die Dame sperrt dann die siebte Reihe.",
+      "Qf3": "Auch ein Springersprung, genauso gut.",
+      "Qg4": "Auch ein Springersprung, genauso gut."
+     },
+     "w": {
+      "Qd4+": [
+       "Schach, aber die Dame steht direkt neben dem König, und niemand deckt sie.",
+       "Kxd4"
+      ],
+      "Qd5+": [
+       "Auch auf d5 steht die Dame ungedeckt neben dem König.",
+       "Kxd5"
+      ],
+      "Qd6+": [
+       "Die Dame stellt sich neben den König, ohne Deckung.",
+       "Kxd6"
+      ]
+     },
+     "sonst": "Das gewinnt noch. Leichter ist es aber mit dem Springersprung: Dann sitzt der König sofort in einem Kasten.",
+     "hk": "T",
+     "karte": true,
+     "a": "d3d8 d3h3"
+    },
+    [
+     "Ke6",
+     "Schwarz bleibt in der Mitte, so weit vom Rand entfernt wie möglich.",
+     {
+      "h": "T"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Der König kommt",
+   "z": [
+    {
+     "q": "Der Kasten steht. Wer hilft der Dame jetzt?",
+     "m": "Kd2",
+     "t": "Dein König. Die Dame allein kann nicht matt setzen. Sie hält den Kasten, und dein König kommt heran.",
+     "h": "Die Dame allein setzt nie matt.",
+     "ok": {
+      "Ke2": "Auch gut. Auch von e2 kommt dein König schnell nach vorn.",
+      "Kf2": "Auch gut. Hauptsache, dein König läuft los."
+     },
+     "w": {
+      "Qd5+": [
+       "Die Dame steht ungedeckt neben dem König.",
+       "Kxd5"
+      ],
+      "Qf5+": [
+       "Auf f5 schlägt der König die Dame einfach.",
+       "Kxf5"
+      ],
+      "Qd6+": [
+       "Auch auf d6 hat die Dame keine Deckung.",
+       "Kxd6"
+      ],
+      "Qd7+": [
+       "Auch auf d7 steht sie ungedeckt neben dem König.",
+       "Kxd7"
+      ]
+     },
+     "sonst": "Das gewinnt noch, aber langsamer, weil dein König hinten bleibt. Er muss jetzt los.",
+     "hk": "T",
+     "a": "e1d2"
+    },
+    [
+     "Ke5 Ke3 Ke6 Ke4",
+     "Der schwarze König tritt auf der Stelle, deiner rückt bis e4 vor.",
+     {
+      "h": "TTTT"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Zum Rand",
+   "z": [
+    [
+     "Kf6",
+     "Schwarz zieht nach f6, weg von deinem König.",
+     {
+      "h": "T"
+     }
+    ],
+    [
+     "Qd6+ Kg5",
+     "Ein Schach der Dame treibt ihn weiter nach rechts.",
+     {
+      "h": "TT"
+     }
+    ],
+    [
+     "Qa6",
+     "Ein stiller Zug: Die Dame sperrt die sechste Reihe, und dein König hält ihm f4 und f5.",
+     {
+      "h": "T",
+      "a": "a6h6",
+      "f": "f4 f5"
+     }
+    ],
+    [
+     "Kg4 Qg6+ Kh3",
+     "Nach dem Schach auf der g-Linie steht er am Rand.",
+     {
+      "h": "TTT",
+      "a": "g6g1"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Das Matt",
+   "z": [
+    [
+     "Kf3",
+     "Dein König kommt nach f3, nah genug für das Matt. Dem schwarzen bleiben noch h2 und h4, also kein Patt.",
+     {
+      "h": "T",
+      "f": "h2 h4"
+     }
+    ],
+    [
+     "Kh2",
+     "Schwarz geht nach h2.",
+     {
+      "h": "T"
+     }
+    ],
+    {
+     "q": "Ein Zug setzt hier matt. Welcher?",
+     "m": "Qg2#",
+     "t": "Dame nach g2 ist matt. Dein König deckt sie, und dem schwarzen bleibt kein Feld.",
+     "w": {
+      "Qg1+": [
+       "Schach, aber auf g1 steht die Dame ungedeckt. Der König schlägt sie.",
+       "Kxg1"
+      ]
+     },
+     "sonst": "Das gewinnt noch, ist aber noch kein Matt. Gesucht ist das Schach, gegen das es kein freies Feld mehr gibt.",
+     "hk": "T",
+     "karte": true,
+     "f": "g1 h1 g3 h3"
+    }
+   ]
+  },
+  {
+   "k": "Die Pattfalle",
+   "art": "abweichung",
+   "fen": "8/8/4k3/8/8/3Q4/8/4K3 w - - 2 2",
+   "z": [
+    "Zurück zum Anfang, die Dame steht auf d3. Was geschieht, wenn nur die Dame jagt und dein König zu Hause bleibt?",
+    [
+     "Qe4+ Kf6 Qd5 Kg6 Qe5 Kf7",
+     "Die Dame folgt ihm, immer einen Springersprung entfernt, und der Kasten wird kleiner.",
+     {
+      "h": "TTTTTT"
+     }
+    ],
+    [
+     "Qd6 Kg7 Qe6 Kh7 Qf6 Kg8 Qe7 Kh8",
+     "Am Ende sitzt der König in der Ecke. Ihm bleibt nur noch g8.",
+     {
+      "h": "TTTTTTTT",
+      "f": "g8"
+     }
+    ],
+    "Schwarz hofft jetzt auf ein Patt: Er wartet, dass die Dame ihm auch das letzte Feld nimmt.",
+    {
+     "q": "Die Dame hat den König in die Ecke getrieben. Was ist jetzt dran?",
+     "m": "Kf2",
+     "t": "Jetzt kommt dein König. Die Dame hält die Ecke, und dein König läuft heran, bis er beim Matt helfen kann.",
+     "h": "Nimm ihm nicht das letzte Feld.",
+     "ok": {
+      "Kd2": "Auch gut. Hauptsache, dein König läuft los.",
+      "Ke2": "Auch gut. Auch von e2 kommt er rechtzeitig."
+     },
+     "w": {
+      "Qf7": "Patt! Der König hat kein Feld mehr, steht aber nicht im Schach. Die Partie endet remis.",
+      "Qg7+": [
+       "Schach, aber die Dame ist ungedeckt.",
+       "Kxg7"
+      ],
+      "Qh7+": [
+       "Auch auf h7 schlägt der König die Dame.",
+       "Kxh7"
+      ]
+     },
+     "sonst": "Das gewinnt noch, aber langsamer. Dein König muss jetzt kommen, denn ohne ihn setzt die Dame nie matt.",
+     "hk": "T",
+     "karte": true,
+     "f": "g8"
+    },
+    "Die Dame allein treibt den König in die Ecke. Matt setzt sie erst mit deinem König."
+   ]
+  },
+  {
+   "k": "Was du mitnimmst",
+   "z": [
+    "Die Dame baut den Kasten, einen Springersprung vom König entfernt. Dann kommt dein König und hilft.",
+    "Steht der König am Rand, lass ihm ein Feld, bis das Matt kommt. Nimmst du ihm das letzte Feld ohne Schach, ist es Patt."
+   ]
+  }
+ ],
+ "kurzfassung": [
+  1,
+  2,
+  4,
+  5,
+  6
+ ],
+ "ueben": [
+  {
+   "fen": "8/8/8/4k3/8/8/8/3QK3 w - - 0 1",
+   "seite": "w",
+   "ziel": "matt",
+   "text": "Jetzt du: Setz selbst matt. Erst der Kasten, dann dein König, und am Rand vorsichtig.",
+   "baum": {
+    "8/3Q4/8/4k3/8/8/8/4K3 b - -": ["Ke4","Kf4","Kf6"],
+    "3Q4/8/8/4k3/8/8/8/4K3 b - -": ["Ke4","Ke6"],
+    "8/8/8/4k3/8/8/3K4/3Q4 b - -": ["Kd4","Ke4","Kf4","Kd5","Kf5","Kd6","Ke6","Kf6"],
+    "8/8/8/4k3/8/8/4K3/3Q4 b - -": ["Ke6"],
+    "8/8/8/4k3/8/8/5K2/3Q4 b - -": ["Ke6"],
+    "8/8/8/4k3/8/8/8/2Q1K3 b - -": ["Kd4","Kd5","Kf5","Kd6","Ke6","Kf6"],
+    "8/8/8/4k3/8/8/2Q5/4K3 b - -": ["Kd5","Kd6","Ke6","Kf6"],
+    "8/8/8/4k3/8/8/3Q4/4K3 b - -": ["Ke6","Kf6"],
+    "8/8/8/4k3/8/8/4Q3/4K3 b - -": ["Kd6"],
+    "8/8/8/4k3/8/5Q2/8/4K3 b - -": ["Kd6","Ke6"],
+    "8/8/8/4k3/Q7/8/8/4K3 b - -": ["Kd5","Kd6","Ke6","Kf6"],
+    "8/8/8/4k3/6Q1/8/8/4K3 b - -": ["Kd5","Kd6","Kf6"],
+    "8/8/8/4k2Q/8/8/8/4K3 b - -": ["Kd6","Ke6","Kf6"],
+    "8/8/8/4k3/8/8/8/3Q1K2 b - -": ["Ke6","Kf6"],
+    "8/8/8/4k3/8/8/8/Q3K3 b - -": ["Ke6"],
+    "8/8/8/4k3/8/8/8/1Q2K3 b - -": ["Kd6","Ke6"],
+    "8/8/8/4k3/8/1Q6/8/4K3 b - -": ["Kd6"],
+    "8/8/8/4k3/8/3Q4/8/4K3 b - -": ["Ke6","Kf6"],
+    "8/8/4k3/8/8/3Q4/4K3/8 b - -": ["Ke5","Ke7","Kf7"],
+    "8/8/4k3/8/8/3Q4/5K2/8 b - -": ["Ke5","Ke7","Kf7"],
+    "8/8/4k3/8/8/8/8/3QK3 b - -": ["Kf6","Ke7","Kf7"],
+    "8/8/4k3/8/8/8/3Q4/4K3 b - -": ["Kf6","Ke7","Kf7"],
+    "8/8/4k3/8/8/8/4Q3/4K3 b - -": ["Kd6","Kd7","Kf7"],
+    "8/8/4k3/8/8/2Q5/8/4K3 b - -": ["Kd5","Kf5","Kd6","Kd7","Ke7","Kf7"],
+    "8/8/4k3/8/8/4Q3/8/4K3 b - -": ["Kd6","Kd7"],
+    "8/8/4k3/8/8/5Q2/8/4K3 b - -": ["Kd6","Kd7","Ke7"],
+    "8/8/4k3/8/2Q5/8/8/4K3 b - -": ["Kf5","Kd6","Kf6","Kd7","Ke7"],
+    "8/8/4k3/8/3Q4/8/8/4K3 b - -": ["Ke7","Kf7"],
+    "8/8/4k3/8/4Q3/8/8/4K3 b - -": ["Kd6","Kd7"],
+    "8/8/4k3/1Q6/8/8/8/4K3 b - -": ["Kd6","Kf6","Ke7","Kf7"],
+    "8/8/Q3k3/8/8/8/8/4K3 b - -": ["Kd5","Kd7","Ke7","Kf7"],
+    "8/8/4k1Q1/8/8/8/8/4K3 b - -": ["Kd5","Ke7"],
+    "8/7Q/4k3/8/8/8/8/4K3 b - -": ["Kd6","Kf6"],
+    "3Q4/8/4k3/8/8/8/8/4K3 b - -": ["Kf7"],
+    "8/8/4k3/8/8/3Q4/8/3K4 b - -": ["Kf6","Ke7","Kf7"],
+    "8/8/4k3/8/8/3Q4/8/5K2 b - -": ["Kf6","Ke7","Kf7"],
+    "8/8/4k3/8/8/8/8/1Q2K3 b - -": ["Ke5","Kd6"],
+    "8/8/4k3/8/8/8/8/4KQ2 b - -": ["Ke7"],
+    "8/8/4k3/8/8/8/2Q5/4K3 b - -": ["Kd7"],
+    "8/8/4k3/8/8/Q7/8/4K3 b - -": ["Kd7"],
+    "8/8/4k3/8/8/1Q6/8/4K3 b - -": ["Kd6","Ke7"],
+    "8/8/4k3/8/8/6Q1/8/4K3 b - -": ["Kd7"],
+    "8/8/4k3/8/8/7Q/8/4K3 b - -": ["Ke7"],
+    "8/8/4k3/8/8/3Q4/3K4/8 b - -": ["Ke5","Kf6","Ke7","Kf7"],
+    "8/3Q4/8/4k3/8/8/3K4/8 b - -": ["Ke4","Kf4","Kf6"],
+    "8/8/8/4k3/8/8/3KQ3/8 b - -": ["Kd5","Kd6","Kf6"],
+    "8/8/8/4k3/8/2Q5/3K4/8 b - -": ["Ke4","Kf4","Kd5","Kf5","Kd6","Ke6"],
+    "8/8/8/4k3/8/4Q3/3K4/8 b - -": ["Kd5","Kd6","Kf6"],
+    "8/8/8/4k3/8/5Q2/3K4/8 b - -": ["Kd6","Ke6"],
+    "8/8/8/4k3/2Q5/8/3K4/8 b - -": ["Kf5","Kd6","Kf6"],
+    "8/8/8/1Q2k3/8/8/3K4/8 b - -": ["Kd6","Ke6","Kf6"],
+    "8/8/Q7/4k3/8/8/3K4/8 b - -": ["Kd5"],
+    "8/8/6Q1/4k3/8/8/3K4/8 b - -": ["Kd5"],
+    "3Q4/8/8/4k3/8/8/3K4/8 b - -": ["Ke6"],
+    "8/8/8/4k3/8/3Q4/4K3/8 b - -": ["Ke6"],
+    "8/8/8/4k3/8/2KQ4/8/8 b - -": ["Ke6","Kf6"],
+    "8/8/8/4k3/8/8/3K4/1Q6 b - -": ["Kd5","Kd6","Ke6"],
+    "8/8/8/4k3/8/8/3K4/5Q2 b - -": ["Ke6"],
+    "8/8/8/4k3/8/8/2QK4/8 b - -": ["Kd6"],
+    "8/8/8/4k3/8/Q7/3K4/8 b - -": ["Ke6"],
+    "8/8/8/4k3/8/1Q6/3K4/8 b - -": ["Kf6"],
+    "8/8/8/4k3/8/6Q1/3K4/8 b - -": ["Ke6"],
+    "8/8/8/4k3/8/7Q/3K4/8 b - -": ["Kd6"],
+    "8/7Q/8/4k3/8/8/3K4/8 b - -": ["Ke6"],
+    "8/8/8/4k3/8/3Q4/8/2K5 b - -": ["Ke6","Kf6"],
+    "8/8/8/4k3/8/3Q4/8/3K4 b - -": ["Ke6","Kf6"],
+    "8/8/8/4k3/8/3Q4/2K5/8 b - -": ["Ke6"],
+    "8/8/8/4k3/8/3QK3/8/8 b - -": ["Ke6","Kf6"],
+    "8/8/4k3/8/5K2/3Q4/8/8 b - -": ["Kf7"],
+    "8/8/4k3/8/8/4K3/8/3Q4 b - -": ["Kf6","Ke7","Kf7"],
+    "8/8/4k3/8/8/4K3/3Q4/8 b - -": ["Kf6","Ke7","Kf7"],
+    "8/8/4k3/8/2Q5/4K3/8/8 b - -": ["Ke5","Kf5","Kd6","Kf6","Kd7","Ke7"],
+    "8/8/4k3/8/3Q4/4K3/8/8 b - -": ["Ke7","Kf7"],
+    "8/8/4k3/8/4Q3/4K3/8/8 b - -": ["Kd6","Kd7"],
+    "8/8/4k3/1Q6/8/4K3/8/8 b - -": ["Kd6","Kf6","Ke7","Kf7"],
+    "3Q4/8/4k3/8/8/4K3/8/8 b - -": ["Kf7"],
+    "8/8/4k3/8/8/3Q1K2/8/8 b - -": ["Kf6","Ke7","Kf7"],
+    "8/8/4k3/8/3K4/3Q4/8/8 b - -": ["Kd6","Kf6"],
+    "8/8/4k3/8/8/4K3/8/1Q6 b - -": ["Kd5","Ke5","Kd6"],
+    "8/8/4k3/8/8/4K3/8/5Q2 b - -": ["Kd5","Ke5","Kd6","Ke7"],
+    "8/8/4k3/8/8/4K3/2Q5/8 b - -": ["Kd5","Kd7"],
+    "8/8/4k3/8/8/4K3/4Q3/8 b - -": ["Kd5","Ke5","Ke7"],
+    "8/8/4k3/8/8/Q3K3/8/8 b - -": ["Kd5","Kd7"],
+    "8/8/4k3/8/8/1Q2K3/8/8 b - -": ["Ke5","Ke7"],
+    "8/8/4k3/8/8/2Q1K3/8/8 b - -": ["Kd5"],
+    "8/8/Q3k3/8/8/4K3/8/8 b - -": ["Kd5"],
+    "8/8/4k1Q1/8/8/4K3/8/8 b - -": ["Kd5"],
+    "8/7Q/4k3/8/8/4K3/8/8 b - -": ["Kd6"],
+    "8/8/4k3/8/4K3/3Q4/8/8 b - -": ["Kf6","Kf7"],
+    "8/3Q4/5k2/8/4K3/8/8/8 b - -": ["Kg6"],
+    "8/8/5k2/8/4K3/8/8/3Q4 b - -": ["Ke6","Kg6","Kf7"],
+    "8/8/5k2/8/4K3/8/2Q5/8 b - -": ["Ke6","Kg6","Ke7"],
+    "8/8/5k2/8/4K3/8/3Q4/8 b - -": ["Ke6","Kg6","Kf7"],
+    "8/8/5k2/8/4K3/1Q6/8/8 b - -": ["Kg6"],
+    "8/8/5k2/8/4K3/2Q5/8/8 b - -": ["Ke6","Kg6","Ke7"],
+    "8/8/5k2/8/4K3/6Q1/8/8 b - -": ["Ke6","Ke7"],
+    "8/8/5k2/8/4K3/7Q/8/8 b - -": ["Kg6","Kf7"],
+    "8/8/5k2/8/2Q1K3/8/8/8 b - -": ["Kg6","Ke7"],
+    "8/8/5k2/8/3QK3/8/8/8 b - -": ["Ke6","Kg6","Kf7"],
+    "8/8/5k2/1Q6/4K3/8/8/8 b - -": ["Ke6","Kg6","Ke7","Kf7"],
+    "8/8/5k2/3Q4/4K3/8/8/8 b - -": ["Kg6"],
+    "8/8/Q4k2/8/4K3/8/8/8 b - -": ["Ke7","Kf7"],
+    "3Q4/8/5k2/8/4K3/8/8/8 b - -": ["Ke6"],
+    "8/8/5k2/8/5K2/3Q4/8/8 b - -": ["Ke6","Kf7"],
+    "8/8/5k2/3K4/8/3Q4/8/8 b - -": ["Kg5","Kf7"],
+    "8/8/5k2/8/4K3/8/8/1Q6 b - -": ["Ke6"],
+    "8/8/5k2/8/4K3/8/8/5Q2 b - -": ["Ke6"],
+    "8/8/5k2/8/4K3/8/4Q3/8 b - -": ["Ke6"],
+    "8/8/5k2/8/4K3/Q7/8/8 b - -": ["Ke6"],
+    "8/8/5k2/8/4K3/4Q3/8/8 b - -": ["Ke6"],
+    "8/8/5k2/8/4K3/5Q2/8/8 b - -": ["Ke6"],
+    "8/8/5k2/8/8/3QK3/8/8 b - -": ["Ke6","Ke7","Kf7","Kg7"],
+    "8/8/5k2/8/8/3Q1K2/8/8 b - -": ["Ke6","Ke7","Kf7","Kg7"],
+    "8/8/5k2/8/3K4/3Q4/8/8 b - -": ["Ke6"],
+    "8/8/3Q1k2/8/4K3/8/8/8 b - -": ["Kg5","Kf7","Kg7"],
+    "8/8/1Q6/6k1/4K3/8/8/8 b - -": ["Kg4","Kh4"],
+    "8/8/2Q5/6k1/4K3/8/8/8 b - -": ["Kg4","Kh4"],
+    "8/8/4Q3/6k1/4K3/8/8/8 b - -": ["Kh4"],
+    "8/4Q3/8/6k1/4K3/8/8/8 b - -": ["Kg4","Kh5","Kg6"],
+    "8/8/8/4Q1k1/4K3/8/8/8 b - -": ["Kg6","Kh6"],
+    "8/3Q4/8/6k1/4K3/8/8/8 b - -": ["Kf6","Kg6"],
+    "3Q4/8/8/6k1/4K3/8/8/8 b - -": ["Kg6"],
+    "5Q2/8/8/6k1/4K3/8/8/8 b - -": ["Kg6"],
+    "8/8/3Q4/6k1/8/4K3/8/8 b - -": ["Kf5"],
+    "8/8/3Q4/6k1/8/5K2/8/8 b - -": ["Kf5"],
+    "8/8/3Q4/4K1k1/8/8/8/8 b - -": ["Kg4"],
+    "8/8/8/6k1/4K3/8/8/3Q4 b - -": ["Kf6","Kg6"],
+    "8/8/8/6k1/4K3/8/3Q4/8 b - -": ["Kf6","Kg6"],
+    "8/8/8/6k1/4K3/8/7Q/8 b - -": ["Kf6","Kg6"],
+    "8/8/8/6k1/4K3/Q7/8/8 b - -": ["Kf6"],
+    "8/8/8/6k1/4K3/3Q4/8/8 b - -": ["Kf6","Kg6"],
+    "8/8/8/6k1/4K3/6Q1/8/8 b - -": ["Kf6"],
+    "8/8/8/6k1/1Q2K3/8/8/8 b - -": ["Kf6"],
+    "8/8/8/6k1/3QK3/8/8/8 b - -": ["Kg6"],
+    "8/8/8/6k1/4KQ2/8/8/8 b - -": ["Kg6"],
+    "8/8/8/2Q3k1/4K3/8/8/8 b - -": ["Kf6"],
+    "8/8/8/3Q2k1/4K3/8/8/8 b - -": ["Kf6","Kg6"],
+    "8/2Q5/8/6k1/4K3/8/8/8 b - -": ["Kf6"],
+    "1Q6/8/8/6k1/4K3/8/8/8 b - -": ["Kf6","Kg6"],
+    "8/8/3Q4/6k1/8/3K4/8/8 b - -": ["Kg4","Kf5","Kh5"],
+    "8/8/3Q4/6k1/3K4/8/8/8 b - -": ["Kg4","Kf5"],
+    "8/8/3Q4/3K2k1/8/8/8/8 b - -": ["Kg4","Kf5"],
+    "8/8/Q7/6k1/4K3/8/8/8 b - -": ["Kg4","Kh4"],
+    "8/8/8/8/4K1k1/8/8/Q7 b - -": ["Kg3","Kh3","Kh4","Kg5","Kh5"],
+    "8/Q7/8/8/4K1k1/8/8/8 b - -": ["Kg3","Kh3","Kh4","Kg5","Kh5"],
+    "8/8/8/8/4K1k1/8/8/5Q2 b - -": ["Kg5","Kh5"],
+    "8/8/8/8/4K1k1/8/Q7/8 b - -": ["Kg3","Kg5"],
+    "8/8/8/8/4K1k1/8/4Q3/8 b - -": ["Kg5"],
+    "8/8/8/8/4K1k1/Q7/8/8 b - -": ["Kg5"],
+    "8/8/8/8/4K1k1/3Q4/8/8 b - -": ["Kg5"],
+    "8/8/8/8/Q3K1k1/8/8/8 b - -": ["Kg3","Kg5"],
+    "8/8/8/8/2Q1K1k1/8/8/8 b - -": ["Kg3","Kg5"],
+    "8/8/8/Q7/4K1k1/8/8/8 b - -": ["Kg3"],
+    "8/8/8/1Q6/4K1k1/8/8/8 b - -": ["Kg3"],
+    "8/8/1Q6/8/4K1k1/8/8/8 b - -": ["Kg5"],
+    "8/8/2Q5/8/4K1k1/8/8/8 b - -": ["Kg3","Kg5"],
+    "8/8/3Q4/8/4K1k1/8/8/8 b - -": ["Kg5"],
+    "8/8/4Q3/8/4K1k1/8/8/8 b - -": ["Kg3"],
+    "8/8/5Q2/8/4K1k1/8/8/8 b - -": ["Kg3"],
+    "8/8/7Q/8/4K1k1/8/8/8 b - -": ["Kg3"],
+    "8/1Q6/8/8/4K1k1/8/8/8 b - -": ["Kg3"],
+    "Q7/8/8/8/4K1k1/8/8/8 b - -": ["Kg3","Kg5"],
+    "2Q5/8/8/8/4K1k1/8/8/8 b - -": ["Kg3","Kg5"],
+    "8/8/Q7/8/6k1/4K3/8/8 b - -": ["Kf5"],
+    "8/8/Q7/4K3/6k1/8/8/8 b - -": ["Kf3"],
+    "8/8/Q7/8/6k1/3K4/8/8 b - -": ["Kf5"],
+    "8/8/Q7/8/3K2k1/8/8/8 b - -": ["Kf5"],
+    "8/8/Q7/3K4/6k1/8/8/8 b - -": ["Kf3","Kf4","Kf5"],
+    "8/8/6Q1/8/4K1k1/8/8/8 b - -": ["Kh3","Kh4"],
+    "8/8/8/8/4K3/7k/8/6Q1 b - -": ["Kh4"],
+    "8/8/8/6Q1/4K3/7k/8/8 b - -": ["Kh2"],
+    "8/6Q1/8/8/4K3/7k/8/8 b - -": ["Kh2","Kh4"],
+    "6Q1/8/8/8/4K3/7k/8/8 b - -": ["Kh2","Kh4"],
+    "8/8/6Q1/8/8/4K2k/8/8 b - -": ["Kh2","Kh4"],
+    "8/8/6Q1/8/5K2/7k/8/8 b - -": ["Kh2"],
+    "8/8/6Q1/8/8/3K3k/8/8 b - -": ["Kh2","Kh4"],
+    "8/8/6Q1/8/3K4/7k/8/8 b - -": ["Kh2","Kh4"],
+    "8/8/6Q1/3K4/8/7k/8/8 b - -": ["Kh2","Kh4"],
+    "8/8/6Q1/4K3/8/7k/8/8 b - -": ["Kh2"],
+    "8/8/6Q1/5K2/8/7k/8/8 b - -": ["Kh2"],
+    "8/8/8/5Q2/4K3/7k/8/8 b - -": ["Kg2","Kg3"],
+    "8/8/8/7Q/4K3/7k/8/8 b - -": ["Kg2","Kg3"],
+    "8/8/Q7/8/4K3/7k/8/8 b - -": ["Kg2","Kg3"],
+    "8/8/1Q6/8/4K3/7k/8/8 b - -": ["Kg2"],
+    "8/8/2Q5/8/4K3/7k/8/8 b - -": ["Kg2","Kg3"],
+    "8/8/3Q4/8/4K3/7k/8/8 b - -": ["Kg2"],
+    "8/8/4Q3/8/4K3/7k/8/8 b - -": ["Kg2","Kg3"],
+    "8/8/5Q2/8/4K3/7k/8/8 b - -": ["Kg2","Kg3"],
+    "8/8/7Q/8/4K3/7k/8/8 b - -": ["Kg2","Kg3"],
+    "8/5Q2/8/8/4K3/7k/8/8 b - -": ["Kg2","Kg3"],
+    "8/7Q/8/8/4K3/7k/8/8 b - -": ["Kg2","Kg3"],
+    "4Q3/8/8/8/4K3/7k/8/8 b - -": ["Kg2","Kg3"],
+    "8/8/6Q1/8/8/5K1k/8/8 b - -": ["Kh2","Kh4"],
+    "8/8/8/8/8/5K2/7k/1Q6 b - -": ["Kh3"],
+    "8/8/8/8/8/5K2/2Q4k/8 b - -": ["Kg1","Kh1","Kh3"],
+    "8/8/8/8/8/5KQ1/7k/8 b - -": ["Kh1"],
+    "8/8/8/8/6Q1/5K2/7k/8 b - -": ["Kh1"],
+    "8/8/8/6Q1/8/5K2/7k/8 b - -": ["Kh1","Kh3"],
+    "8/6Q1/8/8/8/5K2/7k/8 b - -": ["Kh1","Kh3"],
+    "6Q1/8/8/8/8/5K2/7k/8 b - -": ["Kh1","Kh3"],
+    "8/8/6Q1/8/8/8/5K1k/8 b - -": ["Kh1","Kh3"],
+    "8/8/8/8/8/3Q1K2/7k/8 b - -": ["Kg1","Kh1"],
+    "8/8/8/8/4Q3/5K2/7k/8 b - -": ["Kg1","Kh1"],
+    "8/8/8/5Q2/8/5K2/7k/8 b - -": ["Kg1","Kh1"],
+    "8/8/8/7Q/8/5K2/7k/8 b - -": ["Kg1"],
+    "8/8/Q7/8/8/5K2/7k/8 b - -": ["Kg1","Kh1"],
+    "8/8/1Q6/8/8/5K2/7k/8 b - -": ["Kh1"],
+    "8/8/2Q5/8/8/5K2/7k/8 b - -": ["Kg1","Kh1"],
+    "8/8/3Q4/8/8/5K2/7k/8 b - -": ["Kg1","Kh1"],
+    "8/8/4Q3/8/8/5K2/7k/8 b - -": ["Kg1","Kh1"],
+    "8/8/5Q2/8/8/5K2/7k/8 b - -": ["Kg1","Kh1"],
+    "8/8/7Q/8/8/5K2/7k/8 b - -": ["Kg1"],
+    "8/5Q2/8/8/8/5K2/7k/8 b - -": ["Kg1","Kh1"],
+    "8/7Q/8/8/8/5K2/7k/8 b - -": ["Kg1"],
+    "4Q3/8/8/8/8/5K2/7k/8 b - -": ["Kg1","Kh1"],
+    "8/8/6Q1/8/8/8/4K2k/8 b - -": ["Kh1","Kh3"],
+    "8/8/6Q1/8/8/4K3/7k/8 b - -": ["Kh1","Kh3"],
+    "8/8/6Q1/8/4K3/8/7k/8 b - -": ["Kh1","Kh3"],
+    "8/8/6Q1/8/5K2/8/7k/8 b - -": ["Kh1"],
+    "8/8/6Q1/8/6K1/8/7k/8 b - -": ["Kg2"]
+   }
+  }
+ ]
+}
