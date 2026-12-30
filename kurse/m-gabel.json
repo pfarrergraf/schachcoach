@@ -42,7 +42,7 @@
   {
    "fen": "r1bqkb1r/1p2pppp/p1n2n2/1Npp4/3P1B2/4P3/PPP2PPP/R2QKBNR w KQkq - 0 6",
    "s": "d4 d5 Bf4 c5 e3 Nc6 Nc3 Nf6 Nb5 a6",
-   "aus": "e-london",
+   "aus": "London-System mit Springer c3",
    "m": "Nc7+",
    "folge": [
     "Kd7",
@@ -103,7 +103,7 @@
  ],
  "teile": [
   {
-   "k": "Schach und Turm",
+   "k": "Der Springer gabelt",
    "fen": "r1bqkb1r/1p2pppp/p1n2n2/1Npp4/3P1B2/4P3/PPP2PPP/R2QKBNR w KQkq - 0 6",
    "z": [
     "Eine Figur greift zwei Ziele zugleich an, und der Gegner kann nur eines retten. Das ist die Gabel.",
@@ -132,7 +132,8 @@
       "h": "E"
      }
     ],
-    "Laut Stockfish steht Weiß jetzt rund sieben Bauern besser. Der Springer ist die liebste Gabelfigur, denn seinen Angriff kann niemand verstellen."
+    "Der Bauernzug nach a6 war der Fehler von Schwarz. Mit dem Bauern nach e5 hätte er die Linie deines Läufers nach c7 gesperrt.",
+    "Laut Stockfish steht Weiß jetzt rund sieben Bauern besser. Der Springer gabelt am häufigsten, denn seinen Angriff kann kein Stein verstellen."
    ]
   },
   {
@@ -161,7 +162,7 @@
    ]
   },
   {
-   "k": "Schach und Springer",
+   "k": "Die Dame gabelt",
    "fen": "r1bqkbnr/ppp1pppp/8/3P4/1np5/2N5/PP2PPPP/R1BQKBNR w KQkq - 1 5",
    "z": [
     "Angenommenes Damengambit: Schwarz hat den Bauern c4 genommen und seinen Springer nach b4 gestellt. Keine schwarze Figur schützt ihn dort.",
@@ -196,15 +197,15 @@
    "k": "Ein Ziel ist zu wenig",
    "fen": "r1bqkbnr/ppp1pppp/8/3P4/2pn4/2N5/PP2PPPP/R1BQKBNR w KQkq - 1 5",
    "z": [
-    "Ein Feld anders: Der schwarze Springer steht auf d4 statt auf b4.",
+    "Fast dieselbe Stellung: Der schwarze Springer steht auf d4 statt auf b4.",
     {
-     "q": "Wieder steht ein schwarzer Springer allein in deiner Hälfte. Was tust du?",
+     "q": "Wieder steht ein schwarzer Springer ohne Schutz in deiner Hälfte. Was tust du?",
      "m": "Qxd4",
      "t": "Die Dame schlägt den Springer einfach. Er steht ohne Schutz, dafür braucht es keine Gabel.",
      "h": "Zähle zuerst die Ziele. Wer schützt den Springer?",
      "w": {
       "Qa4+": [
-       "Das Schach sieht aus wie eben, doch es greift den Springer auf d4 nicht an. Schwarz stellt den Bauern nach b5 dazwischen, und deine Dame muss zurück.",
+       "Das Schach sieht aus wie eben, doch es greift den Springer auf d4 nicht an. Schwarz stellt den Bauern nach b5 dazwischen und greift damit deine Dame an. Sie muss zurück.",
        "b5 Qd1"
       ]
      },
@@ -221,7 +222,7 @@
    "fen": "r1bqk1nr/ppppbpp1/2n4p/4p1N1/2B1P3/8/PPPP1PPP/RNBQK2R w KQkq - 0 5",
    "z": [
     "Italienisch: Dein Springer steht auf g5 und zielt auf f7.",
-    "Ehrlich gesagt war der Sprung nach g5 ein Fehler: Schwarz hätte den Springer mit dem Läufer e7 schlagen können. Doch Schwarz spielt h6 und will ihn verjagen.",
+    "Ehrlich gerechnet war der Sprung nach g5 ein Fehler: Schwarz hätte den Springer mit dem Läufer e7 schlagen können. Doch Schwarz spielt h6 und will ihn verjagen.",
     {
      "q": "Den Bauern f7 deckt nur noch der König. Was macht dein Springer?",
      "m": "Nxf7",
@@ -305,6 +306,7 @@
  "ueben": [],
  "kurzfassung": [
   1,
-  2
+  2,
+  7
  ]
 }
