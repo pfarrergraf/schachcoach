@@ -15,7 +15,12 @@ Ein Lauf (04:55–05:05, exit 0): `kai gpu run --klasse stapel --name kf --nicht
 | m-griechisches-geschenk | 322,5 s | 168,8 s | ja |
 
 - Hinweise „Kern kürzer als 8 Minuten“ bei den drei Endspielen und dem Musterkurs, wie bisher erwartet.
-- Ton und Bild: Sprechbeginn (ffmpeg silencedetect, −40 dB, 0,25 s) gegen Segmentanfang der Zeitleiste, je Film alle Segmente mit Satzanfang. Versatz **0,00–0,03 s** in allen acht Tonfilmen, Stichproben je Film am Anfang, in der Mitte, am Ende (z. B. n-lucena quer #22 bei 131,0 s +0,02; n-turmmatt quer #1 10,2 s +0,01, #19 86,8 s +0,02; m-griechisches-geschenk quer #1 12,2 s +0,02, #29 147,6 s +0,02). Scheinbare Ausreißer: n-lucena beginnt bei 0,0 s zu sprechen (+8,37 s ist eine Pause im ersten Satz); die Merkspruch-Schlusstafel (3 s) ist in allen Filmen ohne Stimme, der Merkspruch wird im Teil davor gesprochen.
+- Ton und Bild, je Tonfilm drei Stellen (früh, Mitte, letzter gesprochener Satz). Satzanfang = Sprechbeginn laut ffmpeg silencedetect (−40 dB, 0,25 s) gegen den Segmentanfang `t0`; unabhängig davon der Bildwechsel aus den Filmbildern (192×108 grau, mittlere Differenz t0−0,6→t0−0,2 „ruhig“ gegen t0−0,2→t0+0,3 „Wechsel“). Überall setzt die Stimme 0,01–0,03 s nach dem Bildwechsel ein, vorher steht das Bild (Differenz ≤ 0,08, Wechsel 1,2–10,8):
+  - n-lucena quer 15,2 s +0,01 · 131,0 s +0,02 · 257,8 s +0,01; hoch 15,2 s +0,01 · 75,2 s +0,03 · 138,8 s +0,01
+  - n-turmmatt quer 10,2 s +0,01 · 91,0 s +0,03 · 169,3 s +0,01; hoch 10,2 s +0,01 · 66,8 s +0,03 · 145,1 s +0,01
+  - n-schluesselfelder quer 13,6 s +0,01 · 98,4 s +0,01 · 173,0 s +0,02; hoch 13,6 s +0,01 · 82,4 s +0,02 · 140,6 s +0,02
+  - m-griechisches-geschenk quer 12,2 s +0,02 · 159,4 s +0,01 · 315,7 s +0,01; hoch 12,2 s +0,02 · 78,8 s +0,03 · 146,4 s +0,03
+  - Die Merkspruch-Schlusstafel (je 3 s) ist in allen acht Tonfilmen stumm (volumedetect −91 dB); der Merkspruch wird im Teil davor gesprochen. n-lucena spricht ab 0,0 s.
 - `uebersicht.json`: zehn Filme, Ton true bei acht, false bei London; Standbilder je Film 4 bis 6 (London mit Statistiktafel 5; der Musterkurs behält zusätzlich die handgezogenen Bilder).
 - Angesehen: `e-london.quer.einstieg.png` (WM 2023, Partie 6, ohne Musterzeile), `e-london.quer.merkspruch.png` (neuer Merkspruch „Erst der Läufer, dann e3: Sonst ist seine Freiheit vorbei.“).
 - London mit Ton: Sobald KAI den Export unter `stimme/e-london/` ablegt, rendert derselbe Serienaufruf nur London neu (Inhaltskennung).
