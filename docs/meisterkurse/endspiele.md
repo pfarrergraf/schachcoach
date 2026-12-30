@@ -17,8 +17,8 @@ Lehrfolge, Fehler und Baum fehlen dort überwiegend noch (KN.3).
 ### KN.6: Serienpakete
 
 Für `n-opposition`, `n-quadrat`, `n-damenmatt`, `n-sechste`, `n-halten`,
-`n-turm-grundreihenmatt` und `n-fern`
-erzeugt das Werkzeug zusätzlich die Vorführung und ein bis drei Fehlzugfragen.
+`n-turm-grundreihenmatt`, `n-fern`, `n-reserve-tempo`, `n-springergabel-turm`
+und `n-turm-hinter-freibauer` erzeugt das Werkzeug zusätzlich die Vorführung und ein bis drei Fehlzugfragen.
 Bei Gewinn geht es bis zum Matt: `folge` endet gegebenenfalls schon bei der
 Umwandlung, `bisMatt` enthält dann den Rest. Im Remis endet die Vorführung
 mit Patt, Materialremis, Zugwiederholung oder der 50-Züge-Regel; das genaue
@@ -51,6 +51,11 @@ Ra7 lenkt auf die siebte Reihe ab und verpasst den zwingenden Gewinn;
 die Widerlegung ist nur h6 (Luft): Gegen Turm und zwei Mehrbauern fällt
 das Tablebase-Urteil auf Verlust, nicht bloß auf Remis.
 Kuratierte Fehlzugfragen ersetzen die automatisch gesammelten Königstempi.
+Beim Reservetempo gewinnt nur h3: Nach h4 h5 hat Weiß kein Tempo mehr und
+steht selbst im Zugzwang (Verlust). Bei der Springergabel lässt a4 das
+Schach Sf6+ aus und hält nur remis. Beim Turm hinter dem Freibauern sind
+Kd4 (der Turm bleibt seitlich) und b7 zu früh (im belegten Nebenweg
+Tb1 Kg6 b6 Kf5) je nur remis.
 
 Fortsetzbar wiederholen, stets unter der gemeinsamen Netzsperre:
 
@@ -65,7 +70,7 @@ Ablage zusätzlich mit jedem Tablebase-Beleg, den Alternativen und der
 zähesten Gegenwehr. Die bisherige Grenze von 40 Halbzügen nach der
 Umwandlung entfällt; der gesamte Lauf bleibt auf 240 Halbzüge begrenzt.
 
-Erstes Serienpaket und die beiden vorgezogenen Endspiele aus Paket 2 (30.12.):
+Erstes und zweites Serienpaket (30.12.):
 
 | Kennung | Folge | Nach Umwandlung bis Matt | Ende | Fehler | Tablebase-Belege |
 | --- | ---: | ---: | --- | ---: | ---: |
@@ -76,14 +81,17 @@ Erstes Serienpaket und die beiden vorgezogenen Endspiele aus Paket 2 (30.12.):
 | n-halten | 11 | 0 | blanke Könige nach e8=D+ Kxe8 | 3 | 35 |
 | n-turm-grundreihenmatt | 3 | 0 | Matt | 1 | 6 |
 | n-fern | 5 | 16 | Matt | 1 | 260 |
+| n-reserve-tempo | 17 | 16 | Matt | 1 | 273 |
+| n-springergabel-turm | 17 | 14 | Matt | 1 | 294 |
+| n-turm-hinter-freibauer | 21 | 34 | Matt | 2 | 332 |
 
-Längen sind Halbzüge. Die sieben Endspiele belegen **1269 unterschiedliche Stellungen**;
+Längen sind Halbzüge. Die zehn Endspiele belegen **2168 unterschiedliche Stellungen**;
 die Zählung umfasst die Alternativen und Fehlerwege. Diese Belege stammen
 aus zwischengespeicherten Tablebase-Abfragen, nicht aus Engine-Schätzungen.
-Die vollständige Liste mit 120 Einträgen belegt jetzt 167548 Bytes.
+Die vollständige Liste mit 120 Einträgen belegt jetzt 171903 Bytes.
 Eine Offline-Wiederholung des Pakets erzeugt dieselbe Datei bytegleich und
 verursacht null neue Tablebase-Abfragen. Neue Belege wurden in mehreren
-fortsetzbaren Läufen ergänzt; die Zahl 1269 zählt daher die eindeutigen
+fortsetzbaren Läufen ergänzt; die Zahl 2168 zählt daher die eindeutigen
 belegten Stellungen, nicht nur die Abfragen des letzten Teilaufrufs.
 
 Die 30 Stellungen des vierten Pakets wurden vor der Aufnahme gegen die
@@ -100,6 +108,10 @@ Entwürfen, deren erstes Ziel die Tablebase widerlegt hatte.
 älteren Einträgen widersprachen der Tablebase. Alle 15 sind jetzt so
 umgestellt, dass Titel, Lehre und Ziel stimmen; Kennung, Gruppe und
 Lerngewinn bleiben, die Ränge verschieben sich nicht.
+Im zweiten Serienpaket kamen zwei weitere Einträge hinzu: Ihre alten
+Stellungen stimmten mit der Tablebase überein, ließen aber keinen Fehlzug
+zu (n-reserve-tempo, n-turm-hinter-freibauer; die letzten beiden Zeilen
+vor der Springerunterverwandlung).
 
 | Eintrag | Fehler der alten Stellung | Berichtigung |
 | --- | --- | --- |
@@ -117,6 +129,8 @@ Lerngewinn bleiben, die Ränge verschieben sich nicht.
 | n-turm-randbauer-remis | König schlägt den Turm auf b1 | Turm c1; nur Kb2 oder Kb3 hält |
 | n-laeufer-randbauer-richtig | Läufer auf g4 ist der falsche | Läufer auf f4 (Farbe des Umwandlungsfelds) |
 | n-springerunterverwandlung-gabel | a-Bauer: remis nach der Gabel | Bauer c2; nur g8=N+ gewinnt |
+| n-reserve-tempo | jeder Zug gewinnt, Schwarz hat kein Tempo (kein Fehlzug möglich) | Trebuchet d4/d5, Könige c5 und e4, Bauern h2 gegen h6; nur h3 gewinnt, h4 verliert |
+| n-turm-hinter-freibauer | a8=D ist Matt in einem Zug, jeder Zug gewinnt | Turm und b5 gegen Turm b8, König h7 abgeschnitten; nur Tb1 (hinter den Bauern) oder Th1+ gewinnt |
 | n-springerunterverwandlung-schach | g8=D gewinnt, die Gabel hält nur remis | Schwarz verteidigt: Bauer e2 gegen König f3 und Dame d3; nur e1=N+ hält, e1=D verliert; Lernseite jetzt Schwarz |
 
 Bei n-doppelbauer, n-randbauer-abgedraengt und
@@ -207,12 +221,12 @@ Die Spalte Ziel bezieht sich auf die Seite des Lernenden; die Zugfarbe steht in 
 | 10 | Grundreihenmatt im Turmendspiel | turmendspiele | w | gewinn | win | 6 | 0,08 × 0,6 × 0,8 = 0,0384 | 1400 | m-grundreihe |
 | 11 | Der aktive König dringt ein | bauernendspiele | w | gewinn | win | 6 | 0,1 × 0,45 × 0,8 = 0,036 | 1600 | m-zugzwang |
 | 12 | Lucena: die Brücke bauen | turmendspiele | w | gewinn | win | 5 | 0,08 × 0,5 × 0,9 = 0,036 | 1600 | – |
-| 13 | Das Reservetempo des Bauern | bauernendspiele | w | gewinn | win | 5 | 0,1 × 0,5 × 0,7 = 0,035 | 1600 | m-zugzwang |
+| 13 | Das Reservetempo des Bauern | bauernendspiele | w | gewinn | win | 6 | 0,1 × 0,5 × 0,7 = 0,035 | 1600 | m-zugzwang |
 | 14 | Die Springergabel gewinnt den letzten Turm | leichtfiguren | w | gewinn | win | 5 | 0,06 × 0,6 × 0,95 = 0,0342 | 1400 | m-gabel |
 | 15 | Philidor: das Turmendspiel halten | turmendspiele | b | remis | draw | 5 | 0,08 × 0,5 × 0,85 = 0,034 | 1600 | – |
 | 16 | Der aktive König im Turmendspiel | turmendspiele | w | gewinn | win | 5 | 0,1 × 0,4 × 0,8 = 0,032 | 1600 | – |
 | 17 | Den König mit dem Turm abschneiden | turmendspiele | w | gewinn | win | 5 | 0,1 × 0,35 × 0,9 = 0,0315 | 1600 | – |
-| 18 | Turm hinter dem eigenen Freibauern | turmendspiele | w | gewinn | win | 4 | 0,08 × 0,4 × 0,8 = 0,0256 | 1600 | m-freibauer |
+| 18 | Turm hinter dem eigenen Freibauern | turmendspiele | w | gewinn | win | 5 | 0,08 × 0,4 × 0,8 = 0,0256 | 1600 | m-freibauer |
 | 19 | Der Turm auf der siebten Reihe | turmendspiele | w | gewinn | win | 7 | 0,08 × 0,4 × 0,75 = 0,024 | 1600 | m-turm-siebte |
 | 20 | Der Turmspieß gegen den ungedeckten Turm | turmendspiele | w | gewinn | win | 4 | 0,05 × 0,6 × 0,8 = 0,024 | 1400 | m-spiess |
 | 21 | Der gedeckte Freibauer | bauernendspiele | w | gewinn | win | 5 | 0,08 × 0,4 × 0,7 = 0,0224 | 1600 | m-freibauer |

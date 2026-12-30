@@ -121,7 +121,7 @@ export const LEHRE={
 };
 
 export const SERIE=['n-opposition','n-quadrat','n-damenmatt','n-sechste','n-halten',
- 'n-turm-grundreihenmatt','n-fern'];
+ 'n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-springergabel-turm','n-turm-hinter-freibauer'];
 // Vorrang haben die übertragbaren Lehrzüge; die Tablebase darf sie ablehnen.
 export const SERIENPLAN={
  'n-opposition':['Kd4'],
@@ -130,13 +130,22 @@ export const SERIENPLAN={
  'n-sechste':['Kd6'],
  'n-halten':['Ke7'],
  'n-turm-grundreihenmatt':['Ra8+','Rxb8#'],
- 'n-fern':['a6','a7','a8=Q']
+ 'n-fern':['a6','a7','a8=Q'],
+ 'n-reserve-tempo':['h3','h4'],
+ 'n-springergabel-turm':['Nf6+','Nxg8'],
+ 'n-turm-hinter-freibauer':['Rb1','b6']
 };
 const SERIENFEHLER={
  // Nach Ra7 genügt h6: Luft, das Matt ist weg, Schwarz behält zwei Mehrbauern.
  'n-turm-grundreihenmatt':[{vor:[],m:'Ra7',n:1}],
  'n-fern':[{vor:'a6 Ke6 a7 Kd6 Kg4 Kc6 Kh4 Kb6'.split(' '),m:'Kh5'}],
- 'n-damenmatt':[{vor:'Qd3 Ke6 Qe4+ Kf6 Qd5 Kg6 Qe5 Kf7 Qd6 Kg7 Qe6 Kh7 Qf6 Kg8 Qe7 Kh8'.split(' '),m:'Qf7'}]
+ 'n-damenmatt':[{vor:'Qd3 Ke6 Qe4+ Kf6 Qd5 Kg6 Qe5 Kf7 Qd6 Kg7 Qe6 Kh7 Qf6 Kg8 Qe7 Kh8'.split(' '),m:'Qf7'}],
+ // h4 verbraucht beide Tempi auf einmal: Nach h5 steht Weiß selbst im Zugzwang.
+ 'n-reserve-tempo':[{vor:[],m:'h4'}],
+ // a4 läuft mit dem Bauern und lässt die Gabel Sf6+ aus: nur noch remis.
+ 'n-springergabel-turm':[{vor:[],m:'a4'}],
+ // Der König zuerst lässt den Turm seitlich stehen; b7 zu früh nimmt dem Turm die Hilfe.
+ 'n-turm-hinter-freibauer':[{vor:[],m:'Kd4'},{vor:'Rb1 Kg6 b6 Kf5'.split(' '),m:'b7'}]
 };
 
 export async function serie(e,tb,{plan=SERIENPLAN[e.id]??[]}={}){
