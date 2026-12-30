@@ -2,10 +2,22 @@
 
 ## Sprüche
 
+- m-zugzwang (neu, fehlt noch in `kurse/merksprueche.json`): Sachkern: Zugzwang gibt es nur, wenn der Gegner aussetzen möchte und keinen Wartezug mehr hat. Vorschlag: „Wer gern aussetzen will und nicht darf, verliert.“ (8 Wörter). Der Kurs trägt ihn: Prüfliste Punkt 1 („Würde Schwarz jetzt gern aussetzen?“) und Punkt 3 (Wartezüge), Schlusssatz („hebst du dir einen Wartezug auf“).
 - m-gabel: Spruch aus `kurse/merksprueche.json` („Zwei Ziele, ein Zug: Für beide ist selten Zeit genug.“). Der Kurs trägt ihn: „Für den Turm war keine Zeit mehr“, „Für den Springer blieb keine Zeit“, Prüfliste Punkt 2 „Dann die Zeit“.
 - m-grundreihe: Spruch aus `kurse/merksprueche.json` („Ein Luftloch zur rechten Zeit, und das Matt ist weit.“). Der Kurs trägt ihn: verlockender Fehler h3 in „Dazwischen hilft nicht“ (Luftloch, aber jetzt fehlt die Zeit), „Die zweite Reihe“ (Luftloch hilft nur, wenn der Gegner es nicht beherrscht), Schlusssatz der Prüfliste.
 - n-opposition und n-quadrat: freigegeben in `kurse/merksprueche.json` (KAI), keine eigene Fassung mehr.
 - n-quadrat: Tritt der König ins Quadrat, kommt der Bauer nicht zur Tat. Sachkern: Kann der König am Zug ins Quadrat vom Bauern bis zur letzten Reihe treten, holt er ihn ein, sonst nicht. Der Kurstext sagt genau das („Was du mitnimmst“, Satz 1).
+
+## Stand 30.12. 08:29 (KA.6 m-zugzwang nach ka-weiter6, ready)
+
+Neuer Musterkurs `kurse/m-zugzwang.json` (Stufe 2000, Rang 31 wie die Liste), Stellungen und Rechnung nur aus `kurse/plan/muster.json` (mu): drei `geht` (Slawisch, Caro-Kann, Spanisch), zwei `gehtNicht`.
+Jeder gezeigte Zug, jede Alternative (ok) und jeder Fehlzug (w) samt Antwort mit der Lichess-Tablebase nachgeprüft (Cache unter TB_ABLAGE/roh); die Stockfish-Werte in `m-zugzwang.wert.json` widersprechen ihr an keiner der 40 Stellungen.
+- Teile: „Aussetzen verboten“ (nur der König nach f5 gewinnt; Aussetzen wäre remis), „Ein Stein Unterschied“ (König e8 statt f7: Kf5?? Kf7, Bilanz), „Den Weg versperren“ (Frage: König nach f6, ok e6), „Kein Bauernzug mehr“ (zwei Fragen: d8 mit ok b7/b8, w b4; dann c8 mit ok e8, w e7 → Kc7 remis und w b4 → axb4), „Ein Bauer Unterschied“ (Bauer a6 statt a5: Kd8?? a5, besser b4), „Zurück ist auch ein Zug“ (Spanisch: c4 mit ok e4/e5, w c3; zurück nach d4), Abweichung „Was Schwarz vorher tut“ (König f7 statt e7: dasselbe Bild e5/e7, nur mit Weiß am Zug, remis), „Die Prüfliste“ (aussetzen, jeder Zug, Wartezüge).
+- Fragen: jeder Gewinnzug der Tablebase ist `m` oder `ok`, nie ein Fehlzug (Test).
+- Kein Haken und keine Partie: nichts Belegtes zur Hand, darum weggelassen. kurzfassung [1,2,8].
+- `kurs-pruef m-zugzwang`: gut (38 Schritte, 6 Fragen; `kurs-pruef alle`: kein Satzanfang kursübergreifend doppelt), einziger Hinweis: Merkspruch fehlt (Integrator). Durchsicht 390×800 hell: 48 Bilder ok (jede Frage richtig, mit Fehlzug, Widerlegung; Prüfliste; „Geht das hier?“ 5 von 5), Bilder unter ~/.local/share/schachcoach/kurse/sicht/ka/m-zugzwang-*.
+- Test `tests/kurse-serie-m.test.mjs`: fehlt der Merkspruch, ist genau dieser Hinweis erlaubt (prüft wieder voll, sobald er eingetragen ist); `besser` darf eine der Varianten der Liste sein (zugzwang-caro-kann-reserve: b4 544 ist die dritte Variante hinter Kb7 545); neuer Test m-zugzwang (Aussetzen = remis laut Liste, Paare e8/f7 und a5/a6, Verteidiger, Gewinnzüge nie als Fehler).
+- Gate (nach Rebase auf main b43bbaad): `node --test tests/*.test.mjs` 1899 ok, 0 rot; `node tools/check.mjs` in Ordnung.
 
 ## Stand 30.12. 07:25 (ka-grund1: Berichtigung m-grundreihe)
 
@@ -236,4 +248,4 @@ Alle Punkte aus ka-gegen1 sind in einem Durchgang berichtigt (Commits 2ccce197 u
 
 ## Nächster Schritt
 
-Ab 07:30 nichts Neues (ka-grund1): kein neuer Kurs, m-ueberlastung nicht begonnen. Nur noch Antworten in handoff/answers/ka.md nach 07:06 abarbeiten (kleine Berichtigungen an fertigen Kursen), je ready.
+KA.6 weiter (ka-weiter6): m-f7-f2 (Stellungen in kurse/plan/muster.json), danach m-ueberlastung. m-zugzwang wartet nur auf den Merkspruch (Integrator).

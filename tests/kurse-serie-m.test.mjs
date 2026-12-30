@@ -16,10 +16,12 @@ test('Serie M: Prüfung ohne Fehler, Werte vollständig, nur Hinweise auf noch f
  const ids=[...eroeff.kurse,...eroeff.auswahl.kandidaten].map(k=>k.id);
  for(const id of IDS){const k=K[id];assert.deepEqual(Ku.pruefe(k,{wert:W[id],buch}),[],id);
   for(const f of Ku.stellungen(k))assert.ok(Ku.wertVon(W[id],f)!=null||new Chess(f).isGameOver(),`${id}: Wert fehlt für ${f}`);
-  const H=Ku.hinweise(k,{sprueche,stufen:{k:{}},kurse:{...K}});assert.ok(H.every(h=>/^in: Kurs e-[a-z-]+ gibt es nicht$/.test(h)),id+': '+H.join(' | '));
+  // Den Merkspruch schreibt der Integrator; fehlt er noch, ist genau dieser Hinweis erlaubt (Wunsch steht im Beiblatt unter wiring)
+  const H=Ku.hinweise(k,{sprueche,stufen:{k:{}},kurse:{...K}}),offen=h=>!sprueche[id]&&h==`Merkspruch ${id} fehlt in kurse/merksprueche.json`;
+  assert.ok(H.every(h=>/^in: Kurs e-[a-z-]+ gibt es nicht$/.test(h)||offen(h)),id+': '+H.join(' | '));
   assert.deepEqual(Ku.regeln(k,{plan:eroeff,linien}),[],id);
   assert.ok(k.in.length>=3&&k.in.every(i=>ids.includes(i)),id+': in nur mit Kennungen der Eröffnungsliste');
-  assert.equal(k.art,'muster');assert.equal(k.merksatz,id);assert.equal(sprueche[id]?.fuer,id);
+  assert.equal(k.art,'muster');assert.equal(k.merksatz,id);if(sprueche[id])assert.equal(sprueche[id].fuer,id);
   for(const f of['stufe','rang'])assert.equal(k[f],P(id)[f],`${id}: ${f} wie die Liste`)}});
 
 test('Serie M: Stellen aus der Liste von mu, Folge wie die Rechnung, ehrliche Einordnung, jede Bedingung mit Feldern und Gegenbeispiel',()=>{
@@ -29,8 +31,9 @@ test('Serie M: Stellen aus der Liste von mu, Folge wie die Rechnung, ehrliche Ei
    assert.equal(S.m,q.m);assert.equal(S.s,q.s);assert.deepEqual(S.folge,q.folge.slice(1,1+S.folge.length),`${q.id}: folge wie die Liste`);
    // Werte der Liste aus Sicht von Weiß (Matt in n = ±(10000-10n)), hier aus Sicht der Seite am Zug
    const cp=v=>v.matt!=null?Math.sign(v.matt)*(1e4-10*Math.abs(v.matt)):v.cp,s=S.fen.split(' ')[1]=='w'?1:-1,w=s*cp(q.rechnung.zugwert);
-   if(nicht){assert.equal(S.fehlt,q.fehlt);assert.equal(S.besser,q.besser);const b=s*cp(q.rechnung.vorher.varianten[0].wert);
-    assert.equal(q.rechnung.vorher.varianten[0].folge[0],q.besser);assert.ok(w<200&&b-w>=150,`${q.id}: ${w} gegen ${b}`)}else assert.ok(w>=200,`${q.id}: ${w}`);
+   // besser: eine der Varianten der Liste, mindestens 150 Punkte über dem Zug (zugzwang-caro-kann-reserve: b4 544 ist dritte Variante hinter Kb7 545, Kd8 0)
+   if(nicht){assert.equal(S.fehlt,q.fehlt);assert.equal(S.besser,q.besser);const v=q.rechnung.vorher.varianten.find(v=>v.folge[0]==q.besser);
+    assert.ok(v,`${q.id}: ${q.besser} nicht unter den Varianten`);const b=s*cp(v.wert);assert.ok(w<200&&b-w>=150,`${q.id}: ${w} gegen ${b}`)}else assert.ok(w>=200,`${q.id}: ${w}`);
    assert.ok(!/Französisch/.test(S.aus)||S.s.startsWith('e4 e6 d4 d5'),S.s)}
   for(const b of k.bedingungen){assert.ok(b.f||b.a,`${id}: Bedingung ${b.k} ohne Felder`);assert.ok(k.gehtNicht.some(S=>S.fehlt==b.k)||/^Voraussetzung/.test(b.text),`${id}: Bedingung ${b.k} ohne Gegenbeispiel`)}}});
 
@@ -64,7 +67,7 @@ test('Serie M: Kurzfassung ohne Vertiefung, hochkant höchstens drei Minuten, en
  const {execFileSync}=await import('node:child_process');
  for(const id of IDS){const k=K[id];assert.ok(k.kurzfassung.length&&k.kurzfassung.every(n=>k.teile[n-1]&&!k.teile[n-1].tiefer&&!k.teile[n-1].art));
   const r=JSON.parse(execFileSync(process.execPath,[new URL('../tools/kurs-film.mjs',import.meta.url).pathname,id,'--plan','--format','hoch'],{encoding:'utf8'}));
-  assert.ok(r.sekunden<=180,`${id}: ${r.sekunden} s`);assert.equal(r.zeitleiste.at(-1).tafel,'merkspruch')}});
+  assert.ok(r.sekunden<=180,`${id}: ${r.sekunden} s`);if(sprueche[id])assert.equal(r.zeitleiste.at(-1).tafel,'merkspruch')}});
 
 test('m-gabel: London-Paar d5/d6, Italienisch nennt den Springerfehler, Lxg5 statt h6, Damenschach ohne zweites Ziel',{skip:!K['m-gabel']},()=>{
  const k=K['m-gabel'],w=W['m-gabel'],B=Ku.bilder(k);
@@ -100,3 +103,24 @@ test('m-grundreihe: Paare Dame a8/b6 und Bauer g2/g3, zweite Reihe, Verteidiger 
  // Luftloch zu spät: nach h3 deckt die Dame d8 die Grundreihe, Weiß hat das Matt aus der Hand gegeben
  const Q=Ku.bilder(k).find(b=>b.frage?.w?.h3);const h=new Chess(Q.fen);h.move('h3');assert.ok(Ku.wertVon(w,h.fen())<300);h.move('Qd8');assert.ok(!h.moves().some(m=>/#/.test(m)));
  assert.ok(G(ja.fen)&&G(zw.fen))});
+
+test('m-zugzwang: Aussetzen hielte (Tablebase der Liste), Paare König e8/f7 und Bauer a5/a6, Gegenzug mit dem Wartezug, Verteidiger zählt die Züge',{skip:!K['m-zugzwang']},()=>{
+ const k=K['m-zugzwang'],w=W['m-zugzwang'],p=P('m-zugzwang');
+ // jede Stelle, wo es geht: nach dem Zug verliert Schwarz mit jedem Zug, mit gedachtem Aussetzen wäre es remis
+ for(const S of k.geht){const q=p.geht.find(x=>x.fen==S.fen),t=q.rechnung.tablebase;assert.equal(t.nullzug.tb,'draw',q.id);assert.equal(t.zug.tb,'loss',q.id);
+  assert.ok(t.zug.zuege.every(z=>z.tb=='win'),q.id+': jeder Zug von Schwarz verliert');assert.equal(t.vorher.zuege.find(z=>z.san==S.m).tb,'loss',q.id)}
+ // gehtNicht: Schwarz hat nach dem Zug einen Zug, der hält (vollständig: Königszug, tempo: Bauernzug)
+ for(const S of k.gehtNicht){const q=p.gehtNicht.find(x=>x.fen==S.fen),t=q.rechnung.tablebase.zug;assert.equal(t.tb,'draw',q.id);const halt=t.zuege.filter(z=>z.tb=='draw').map(z=>z.san);
+  assert.deepEqual(halt,S.folge,q.id);assert.equal(/^[a-h]/.test(halt[0]),S.fehlt=='tempo',q.id)}
+ const N=x=>k.gehtNicht.find(S=>S.fehlt==x),G=a=>k.geht.find(S=>S.aus==a);
+ assert.deepEqual(unterschied(G('e-slawisch').fen,N('vollstaendig').fen),['e8','f7']);assert.deepEqual(unterschied(G('e-caro-kann').fen,N('tempo').fen),['a5','a6']);
+ // in der Caro-Kann-Stellung kann kein schwarzer Bauer ziehen, in der Gegenstellung schon
+ const bauer=f=>new Chess(f.replace(' w ',' b ')).moves({verbose:true}).some(m=>m.piece=='p');assert.ok(!bauer(G('e-caro-kann').fen));assert.ok(bauer(N('tempo').fen));
+ // Verteidiger: dasselbe Bild (König e5 gegen e7) ist mit Schwarz am Zug verloren, mit Weiß am Zug remis
+ const V=k.teile.find(T=>T.art=='abweichung'),c=new Chess(V.fen);for(const z of V.z)for(const m of z[0].split(' '))c.move(m);
+ assert.equal(c.fen().split(' ')[0],'8/4k3/8/4K3/6P1/8/8/8');assert.equal(c.turn(),'w');assert.ok(Math.abs(Ku.wertVon(w,c.fen()))<100);
+ assert.ok(Ku.wertVon(w,c.fen().replace(' w ',' b '))==null||Ku.wertVon(w,c.fen().replace(' w ',' b '))>=200);
+ // Fragen: jeder Gewinnzug der Liste ist m oder ok, nie ein Fehlzug
+ for(const b of Ku.bilder(k).filter(b=>b.frage)){const F=b.frage,q=[...p.geht,...p.gehtNicht].find(x=>x.fen==b.fen);if(!q)continue;
+  const gew=q.rechnung.tablebase.vorher.zuege.filter(z=>z.tb=='loss').map(z=>z.san);assert.deepEqual([F.m.replace(/[!?]+/g,''),...Object.keys(F.ok||{})].sort(),gew.sort(),F.q);
+  assert.ok(Object.keys(F.w||{}).every(m=>!gew.includes(m)),F.q)}});
