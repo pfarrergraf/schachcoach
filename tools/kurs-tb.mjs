@@ -130,7 +130,8 @@ export const SERIE=['n-opposition','n-quadrat','n-damenmatt','n-sechste','n-halt
  'n-koenigsdurchbruch','n-turm-aktiver-koenig',
  'n-turm-abschneiden','n-turm-siebte-reihe','n-turm-spiess',
  'n-gedeckter-freibauer','n-laeuferspiess-turm','n-turm-bauer',
- 'n-ungleiche-laeufer','n-randbauer','n-turm-abtausch-freibauer','n-vierte-reihe-opposition','n-ferne-opposition'];
+ 'n-ungleiche-laeufer','n-randbauer','n-turm-abtausch-freibauer','n-vierte-reihe-opposition','n-ferne-opposition',
+ 'n-dame-spiess'];
 // Vorrang haben die übertragbaren Lehrzüge; die Tablebase darf sie ablehnen.
 export const SERIENPLAN={
  'n-opposition':['Kd4'],
@@ -176,7 +177,9 @@ export const SERIENPLAN={
  // Opposition halten; nach dem Bauernvorstoß auf die Umwandlungslinie zurück.
  'n-vierte-reihe-opposition':['Kc6'],
  // Nur Kd4 gewinnt: König aktivieren, bevor die Bauern vorgehen.
- 'n-ferne-opposition':['Kd4','Ke5','Kxf5']
+ 'n-ferne-opposition':['Kd4','Ke5','Kxf5'],
+ // Schach auf der langen Diagonale: Erst den König vertreiben, dann die Dame nehmen.
+ 'n-dame-spiess':['Qb2+','Qxh8']
 };
 const SERIENFEHLER={
  // Nach Ra7 genügt h6: Luft, das Matt ist weg, Schwarz behält zwei Mehrbauern.
@@ -224,7 +227,9 @@ const SERIENFEHLER={
  // Der König verlässt die c-Linie: Kb2 befreit den schwarzen König.
  'n-randbauer':[{vor:[],m:'Kd2'}],
  // Vor dem Turmtausch verliert Weiß nach Rxd1 erst den Turm, dann den Bauern.
- 'n-turm-abtausch-freibauer':[{vor:[],m:'e7'}]
+ 'n-turm-abtausch-freibauer':[{vor:[],m:'e7'}],
+ // Der verfrühte Bauernvorstoß erlaubt der Dame, den Bauern zu nehmen.
+ 'n-dame-spiess':[{vor:[],m:'g7'}]
 };
 
 // Remis-Kurse: Lehrbuchversuche des Angreifers; jede Wahl gilt je Stellung

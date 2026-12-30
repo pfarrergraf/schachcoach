@@ -5514,7 +5514,56 @@
         "stand": "2026-12-30T01:42:13.549Z",
         "sha256": "c4113ce20c459cfc1137c86e2d37a6918d01c5f9504c011265d12eed10e5534c"
       }
-    }
+    },
+    "plan": [
+      "Qb2+",
+      "Qxh8"
+    ],
+    "folge": [
+      "Qb2+",
+      "Kf5",
+      "Qxh8",
+      "Kxg6",
+      "Ka2",
+      "Kf5",
+      "Kb3",
+      "Ke4",
+      "Kc4",
+      "Kf3",
+      "Kd3",
+      "Kf2",
+      "Ke4",
+      "Kg2",
+      "Ke3",
+      "Kg3",
+      "Qg7+",
+      "Kh2",
+      "Kf2",
+      "Kh1",
+      "Qg1#"
+    ],
+    "ende": "matt",
+    "fehler": [
+      {
+        "fen": "7q/8/5kP1/8/8/8/8/K1Q5 w - - 0 1",
+        "vor": [],
+        "m": "g7",
+        "tb": "draw",
+        "widerlegung": [
+          "Qxg7",
+          "Ka2",
+          "Qg2+",
+          "Ka1"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F5k2%2F8%2F8%2F8%2F6q1%2FK1Q5%20b%20-%20-%200%201",
+          "stand": "2026-12-30T11:03:59.772Z",
+          "sha256": "589f7b1f5d806de444d9698cb1c0716e988a754b5c9edecbf0caff7747f5680e"
+        }
+      }
+    ]
   },
   {
     "id": "n-verbundene-freibauern",

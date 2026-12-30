@@ -132,6 +132,23 @@ for(const id of SERIE)test(`KN.6 ${id}: kompakte Folge bis Matt oder gesichertes
  assert.equal(new Set(e.fehler.map(f=>f.m)).size,e.fehler.length);
 });
 
+test('KN.6 Damenspieß: erst Schach geben, dann die Dame gewinnen',()=>{
+ const e=liste.find(e=>e.id==='n-dame-spiess');
+ assert.deepEqual(e.plan,['Qb2+','Qxh8']);
+ assert.deepEqual(e.folge.slice(0,3),['Qb2+','Kf5','Qxh8']);
+ const c=new Chess(e.fen);
+ for(const san of e.folge.slice(0,3))c.move(san);
+ assert.equal(c.get('h8').color,'w');assert.equal(c.get('h8').type,'q');
+ assert.equal(c.board().flat().filter(p=>p?.color==='b'&&p.type==='q').length,0);
+ assert.equal(e.urteil.tb,'win');assert.equal(e.ende,'matt');
+ assert.equal(e.folge.at(-1),'Qg1#');
+ assert.equal(e.bisMatt,undefined);
+ assert.equal(e.fehler.length,1);
+ const f=e.fehler[0];assert.equal(f.fen,e.fen);assert.deepEqual(f.vor,[]);
+ assert.equal(f.m,'g7');assert.equal(f.tb,'draw');
+ assert.deepEqual(f.widerlegung,['Qxg7','Ka2','Qg2+','Ka1']);
+});
+
 test('KN.6 ferne Opposition: König aktivieren und Bauern nicht voreilig vorziehen',()=>{
  const e=liste.find(e=>e.id==='n-ferne-opposition');
  assert.deepEqual(e.plan,['Kd4','Ke5','Kxf5']);
