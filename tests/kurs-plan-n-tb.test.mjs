@@ -516,6 +516,20 @@ test('KN.6 Umwandlung mit Schach: sofort umwandeln, sonst schlägt der König g7
  assert.equal(b.board().flat().filter(p=>p?.type==='p').length,0,'Turm gegen Turm bleibt übrig');
 });
 
+test('KN.6 Turm gegen verbundene Bauern: erst der König, jeder Turmzug verliert',()=>{
+ const e=liste.find(e=>e.id==='n-turm-verbundene-bauern'),c=new Chess(e.fen);
+ assert.equal(e.urteil.tb,'win');assert.equal(e.urteil.dtm,39);
+ assert.equal(e.folge[0],'Kb2');assert.equal(e.ende,'umwandlung');
+ // Die Folge endet mit der schwarzen Umwandlung; der Turm schlägt die neue Dame sofort.
+ for(const san of e.folge)c.move(san);assert.equal(c.get('d1')?.type,'q');assert.equal(c.get('d1')?.color,'b');
+ assert.equal(e.bisMatt[0],'Rxd1');
+ for(const san of e.bisMatt)c.move(san);assert.ok(c.isCheckmate());
+ assert.deepEqual(e.fehler.map(f=>[f.vor,f.m,f.tb]),[[[],'Rh3','loss']]);
+ const f=e.fehler[0],b=new Chess(f.fen);b.move(f.m);
+ assert.equal(f.widerlegung[0],'d2');b.move(f.widerlegung[0]);
+ assert.ok(!b.isAttacked('d1','w'),'weder König noch Turm halten d1');
+});
+
 test('KN.6 Ablage nach Inhalt: Name aus Kennung und sha256 des Eintrags',()=>{
  const e={id:'n-x',fen:'8/8/8/8/8/8/8/K6k w - - 0 1'};
  assert.match(serieName(e),/^n-x\.[0-9a-f]{8}\.json$/);
