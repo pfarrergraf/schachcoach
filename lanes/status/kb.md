@@ -515,7 +515,7 @@ Falle stellen ersetzt durch 6.Lxc4? bxc4, sechs Abzweigungen S1–S3/W1–W3, da
   Abweichung vom Plan: dxc4 verliert bei Tiefe 24 nichts mehr gegen e6 (Plan Tiefe 22: 0,46), darum e6 ohne „Stockfish zieht vor“.
 - `kurs-pruef`: nur Fehler „Hauptfilm endet vor Zug 30“ und die sechs Hinweise des unfertigen Kurses.
 - Spur-Gate grün (2128 pass, check ok).
-**e-slawisch R3 fertig (30.12., Commit `009d894e`)**: Teile 5–7 und Falle stellen.
+**e-slawisch R3 fertig (30.12., Commits `009d894e` und Nachtrag `accfff41`)**: Teile 5–7 und Falle stellen. Nachtrag: ok-Texte am Brett geprüft (a5 deckt b4 und bereitet b4 vor; Lb7 hinter c6), Bilanzen Ld6 (bis Lxf6) und Rochade (bis Sxf6) als Figur für einen Bauern.
 - „b5 hält den Bauern“: 5.e4, q 5…b5 (Tiefe 24 −0,02; w Lg4 6.Lxc4 e6 +0,92 „deutlich besser“, w e6 6.Lxc4 +1,53 „klar besser“; kein ok).
 - Falle „Der Läufer schlägt auf c4“ (`fuer:'b'`, gesund, ohne haeufig, im Film): Köder b5, Ratesatz, 6.Lxc4?? (Zeichen laut kurs-pruef), bxc4, 7.Da4 (kein Schach, c6 sperrt),
   Bilanz „einen Läufer für einen Bauern“ (c6 deckt Sb8, nur c4 fällt; −5,00), Satz 6.Sxb5 cxb5 (−4,89), verteidigung 6.Le2 (−0,05). Endet in der Einstiegsstellung (Test).
