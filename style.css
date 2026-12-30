@@ -87,6 +87,7 @@ details{border-top:.5px solid var(--sep);padding:0 16px}details:first-child{bord
 #wert{position:relative;flex:none;width:26px;margin-left:4px;border-radius:4px;overflow:hidden;background:#403d39;box-shadow:inset 0 0 0 .5px #0006}
 #wert i{position:absolute;left:0;right:0;bottom:0;height:var(--w,50%);background:#f0eeea;transition:height .5s ease;-webkit-mask:none;mask:none}#wert.dreh i{bottom:auto;top:0}
 #wert::after{content:"";position:absolute;left:0;right:0;top:50%;border-top:1px solid #e06c1e}
+#wert.leer{background:var(--fill)}#wert.leer i,#wert.leer::after{display:none}
 #wert b{position:absolute;left:0;right:0;text-align:center;font-size:10.5px;font-weight:700;letter-spacing:-.04em;font-variant-numeric:tabular-nums;z-index:1}#wert b.u{bottom:4px}#wert b.o{top:4px}#wert b.we{color:#262421}#wert b.sw{color:#fff}
 #board svg{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
 /* Umwandlung: natives Dialog als Sheet */
@@ -109,6 +110,7 @@ dialog#promo::backdrop{background:#0000006b}
 #talk p.now.trap::before,#talk p.now.good::before,#talk p.now.stat::before{left:15px;top:14px;width:21px;height:21px}
 #talk p.trap{background:var(--red-bg);color:var(--red-tx)}#talk p.trap::before{--i:url(icons/warning.svg)}#talk p.now.trap{color:var(--red-tx);box-shadow:0 0 0 1.5px var(--red)}
 #talk p.good{background:var(--green-bg);color:var(--green-tx)}#talk p.good::before{--i:url(icons/check.svg)}#talk p.now.good{color:var(--green-tx);box-shadow:0 0 0 1.5px var(--green);font-weight:500}
+#talk p.merk{align-self:stretch;max-width:none;border-radius:14px;background:var(--card);color:var(--label);font-size:19px;font-weight:600;line-height:1.35;padding:12px 16px 14px;box-shadow:0 0 0 1.5px var(--tint)}#talk p.merk::before{content:"Merkspruch";display:block;margin-bottom:4px;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--tint)}
 #talk p.stat{background:var(--card);color:var(--sec);box-shadow:0 0 0 .5px var(--sep)}#talk p.stat::before{--i:url(icons/chart.svg);color:var(--tint)}#talk p.now.stat{color:var(--label);font-size:16px}
 /* VT.3: Namenszeile der Eröffnung über dem Text (vertiefung.js), Antippen öffnet die Karte */
 #vtname{flex:1;align-self:center;margin:0;padding:2px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center!important;border:0;background:none;font:inherit;font-size:14px;font-weight:600;color:var(--tint);text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer;text-align:left}.sh-b .vt-z{margin:0 16px 10px}
