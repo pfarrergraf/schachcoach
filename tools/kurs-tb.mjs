@@ -128,7 +128,8 @@ export const SERIE=['n-opposition','n-quadrat','n-damenmatt','n-sechste','n-halt
  'n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-springergabel-turm','n-turm-hinter-freibauer',
  'n-philidor','n-vancura','n-kurze-seite','n-falscher-laeufer','n-bauernrennen',
  'n-koenigsdurchbruch','n-turm-aktiver-koenig',
- 'n-turm-abschneiden','n-turm-siebte-reihe','n-turm-spiess'];
+ 'n-turm-abschneiden','n-turm-siebte-reihe','n-turm-spiess',
+ 'n-gedeckter-freibauer','n-laeuferspiess-turm','n-turm-bauer'];
 // Vorrang haben die übertragbaren Lehrzüge; die Tablebase darf sie ablehnen.
 export const SERIENPLAN={
  'n-opposition':['Kd4'],
@@ -158,7 +159,12 @@ export const SERIENPLAN={
  'n-turm-abschneiden':['Rd1'],
  // Aus dem Bauernschach nehmen; der Turm hält den König auf Reihe acht.
  'n-turm-siebte-reihe':['Kxg6'],
- 'n-turm-spiess':['Rh1+','Rxh8']
+ 'n-turm-spiess':['Rh1+','Rxh8'],
+ // Der gedeckte Freibauer bindet den König; der eigene König holt den h-Bauern.
+ 'n-gedeckter-freibauer':['Ke3','Kf3','Kg3','Kxh2'],
+ 'n-laeuferspiess-turm':['Bb2+','Bxh8'],
+ // Der Turm sperrt die fünfte Reihe; der Bauer läuft ohne seinen König.
+ 'n-turm-bauer':['Rf5']
 };
 const SERIENFEHLER={
  // Nach Ra7 genügt h6: Luft, das Matt ist weg, Schwarz behält zwei Mehrbauern.
@@ -193,7 +199,13 @@ const SERIENFEHLER={
  // Das Schach verlassen, ohne den Bauern zu nehmen, gibt den Gewinn ab.
  'n-turm-siebte-reihe':[{vor:[],m:'Ke5'}],
  // Das naheliegende Schach auf der e-Linie verpasst den Turmspieß.
- 'n-turm-spiess':[{vor:[],m:'Re5+'}]
+ 'n-turm-spiess':[{vor:[],m:'Re5+'}],
+ // Der König stützt den Freibauern, statt den h-Bauern aufzuhalten: Er wandelt um.
+ 'n-gedeckter-freibauer':[{vor:[],m:'Kc4'}],
+ // Der König kommt näher und lässt das Schach auf der langen Diagonale aus.
+ 'n-laeuferspiess-turm':[{vor:[],m:'Kf4'}],
+ // Der Turm hinter dem Bauern lässt den König nach vorn: nur remis.
+ 'n-turm-bauer':[{vor:[],m:'Rb1'}]
 };
 
 // Remis-Kurse: Lehrbuchversuche des Angreifers; jede Wahl gilt je Stellung
@@ -281,7 +293,8 @@ export async function serie(e,tb,{plan=SERIENPLAN[e.id]??[],gegner=SERIENGEGNER[
    wahl[key]=m.san;
   }
   const zug=c.move(m.san);folge.push(m.san);
-  if(soll===1&&zug.promotion&&umw===undefined)umw=folge.length;
+  // Eine Umwandlung mit Matt beendet die Folge selbst; bisMatt bliebe leer.
+  if(soll===1&&zug.promotion&&umw===undefined&&!c.isCheckmate())umw=folge.length;
   if(fuer(await lade(c.fen()),c)!==soll)throw Error(`${e.id}: Folge verliert das Ziel`);
  }
  // Ein verlockender Fehler muss nicht auf der kürzesten Mattlinie liegen.
@@ -321,6 +334,8 @@ export async function serie(e,tb,{plan=SERIENPLAN[e.id]??[],gegner=SERIENGEGNER[
   sicht:'am-zug',quelle:stellungen[epd(e.fen)].quelle},plan,
   folge:umw===undefined?folge:folge.slice(0,umw),ende:umw===undefined?ende:'umwandlung',
   ...(umw===undefined?{}:{bisMatt:folge.slice(umw)}),fehler,...(verg.length?{vergleich:verg}:{})};
+ // Ein alter Rest aus einem früheren Lauf darf nicht stehen bleiben (Reihenfolge der übrigen Felder bleibt).
+ if(umw===undefined)delete eintrag.bisMatt;
  return {eintrag,stellungen,auch,baum};
 }
 
