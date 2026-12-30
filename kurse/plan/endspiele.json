@@ -7579,7 +7579,75 @@
         "stand": "2026-12-30T01:42:22.574Z",
         "sha256": "edd0d96e63843f0502a2e67d358cef9ad44e1b7c0402cdc6409c181ba4f37008"
       }
-    }
+    },
+    "plan": [
+      "Kb2"
+    ],
+    "folge": [
+      "Kb2",
+      "Ke4",
+      "Kc3",
+      "d2",
+      "Ra1",
+      "d1=Q"
+    ],
+    "ende": "umwandlung",
+    "bisMatt": [
+      "Rxd1",
+      "e2",
+      "Ra1",
+      "Ke3",
+      "Re1",
+      "Kf2",
+      "Kd2",
+      "Kf3",
+      "Kd3",
+      "Kf4",
+      "Rxe2",
+      "Kf5",
+      "Kd4",
+      "Kf4",
+      "Re5",
+      "Kf3",
+      "Re4",
+      "Kf2",
+      "Re3",
+      "Kf1",
+      "Kd3",
+      "Kf2",
+      "Kd2",
+      "Kf1",
+      "Re2",
+      "Kg1",
+      "Ke1",
+      "Kh1",
+      "Kf2",
+      "Kh2",
+      "Re3",
+      "Kh1",
+      "Rh3#"
+    ],
+    "fehler": [
+      {
+        "fen": "8/8/8/5k2/8/3pp3/8/K6R w - - 0 1",
+        "vor": [],
+        "m": "Rh3",
+        "tb": "loss",
+        "widerlegung": [
+          "d2",
+          "Ka2",
+          "d1=Q",
+          "Rf3+"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F8%2F5k2%2F8%2F4pR2%2FK7%2F3q4%20b%20-%20-%200%201",
+          "stand": "2026-12-30T15:50:10.024Z",
+          "sha256": "a5b4d98013af5045adac324a93e1d28b9a7bde3d02729bcb03add1d0af55f78e"
+        }
+      }
+    ]
   },
   {
     "id": "n-turm-bauer-mit-schach",

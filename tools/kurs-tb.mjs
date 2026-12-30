@@ -133,7 +133,7 @@ export const SERIE=['n-opposition','n-quadrat','n-damenmatt','n-sechste','n-halt
  'n-ungleiche-laeufer','n-randbauer','n-turm-abtausch-freibauer','n-vierte-reihe-opposition','n-ferne-opposition',
  'n-dame-spiess','n-matt-statt-patt','n-dame-schlaegt-turm','n-bauernrennen-schach','n-zwei-gegen-einen','n-dame-dauerschach',
  'n-damentausch-freibauer','n-turm-bauern-viertere','n-dame-bauer','n-laeufer-diagonale','n-dame-springerbauer','n-dreieck','n-turm-spiess-randbauer',
- 'n-turm-umwandlung-schach'];
+ 'n-turm-umwandlung-schach','n-turm-verbundene-bauern'];
 // Vorrang haben die übertragbaren Lehrzüge; die Tablebase darf sie ablehnen.
 export const SERIENPLAN={
  'n-opposition':['Kd4'],
@@ -205,7 +205,9 @@ export const SERIENPLAN={
  // Nur auf h8 droht nach Rxa7 der Spieß Rh7+: Der König steht vor dem Turm.
  'n-turm-spiess-randbauer':['Rh8'],
  // Sofort mit Schach umwandeln: Der schwarze König greift g7 schon an.
- 'n-turm-umwandlung-schach':['g8=Q+']
+ 'n-turm-umwandlung-schach':['g8=Q+'],
+ // Allein hält der Turm zwei verbundene Bauern auf der dritten Reihe nicht: Der König muss sofort heran.
+ 'n-turm-verbundene-bauern':['Kb2']
 };
 const SERIENFEHLER={
  // Nach Ra7 genügt h6: Luft, das Matt ist weg, Schwarz behält zwei Mehrbauern.
@@ -282,7 +284,9 @@ const SERIENFEHLER={
  // Erst den König heranführen lässt den Gewinn aus: Schwarz gibt weiter Schach.
  'n-turm-spiess-randbauer':[{vor:[],m:'Kf1'}],
  // Das Umwandlungsfeld zu decken kostet das Tempo: Kxg7.
- 'n-turm-umwandlung-schach':[{vor:[],m:'Rb8'}]
+ 'n-turm-umwandlung-schach':[{vor:[],m:'Rb8'}],
+ // Den Bauern anzugreifen kostet das Tempo des Königs: d2, und ein Bauer wandelt um.
+ 'n-turm-verbundene-bauern':[{vor:[],m:'Rh3'}]
 };
 
 // Remis-Kurse: Lehrbuchversuche des Angreifers; jede Wahl gilt je Stellung
