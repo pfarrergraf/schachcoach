@@ -91,7 +91,10 @@ export function metadaten(K, zeitleiste, {basis = BASIS, format = 'quer', spruec
   if (!spruch && typeof K.merksatz === 'string' && K.merksatz.trim()) throw Error(`Merksatz ${K.merksatz}: Merkspruch fehlt in kurse/merksprueche.json.`);
   const inhalt = [satz(text(K.kurz, 'Kurzbeschreibung')), satz(text(spruch, 'Merksatz'))].join(' ');
   const base = basisadresse(basis), link = base + '#kurs=' + id;
-  const kapitel = kapitelmarken(zeitleiste).map(k => ({...k, link:link + '&zug=' + k.nr}));
+  // Shorts zeigen keine Kapitel: Eine Kurzfassung aus zwei Teilen bekommt deshalb keine erfundenen Marken, sondern keine.
+  const marken = () => { try { return kapitelmarken(zeitleiste); } catch (e) {
+    if (format === 'hoch' && /Mindestens drei|zehn Sekunden/.test(e.message)) return []; throw e; } };
+  const kapitel = marken().map(k => ({...k, link:link + '&zug=' + k.nr}));
   if (format === 'hoch' && zeitleiste.at(-1).t1 > 180) throw Error('Hochkantfilm ist länger als drei Minuten.');
   if (!Array.isArray(K.quellen) || !K.quellen.length) throw Error('Quellen fehlen.');
   const url = q => q.url == null ? '' : ` (${webadresse(q.url).href})`;
@@ -106,7 +109,7 @@ export function metadaten(K, zeitleiste, {basis = BASIS, format = 'quer', spruec
   const stufen = [...new Set(tiefer.map(c => c.stufe))].sort((a, b) => a - b);
   const stufe = Number.isInteger(K.stufe) ? `Stufe ${K.stufe}: verständlich ab ${K.stufe} Elo${stufen.length ? `, Vertiefungen für ${stufen.join(' und ')}` : ''}.` : '';
   const beschreibung = [[stufe, inhalt].filter(Boolean).join('\n'), `Hier mitspielen: ${link}`,
-    'Kapitel:\n' + kapitel.map(k => `${k.zeit} ${k.falle ? `Falle (${SEITE[k.falle]} stellt sie): ` : ''}${k.k} — ${k.link}`).join('\n'),
+    ...(kapitel.length ? ['Kapitel:\n' + kapitel.map(k => `${k.zeit} ${k.falle ? `Falle (${SEITE[k.falle]} stellt sie): ` : ''}${k.k} — ${k.link}`).join('\n')] : []),
     ...(tiefer.length ? ['Vertiefungen:\n' + tiefer.map(c => `Stufe ${c.stufe}: ${c.k} — ${link}&zug=${c.nr}`).join('\n')] : []),
     ...(partien.length ? ['Partien:\n' + partien.map(q => '- ' + q).join('\n')] : []),
     ...(quellen.length ? ['Quellen:\n' + quellen.map(q => '- ' + q).join('\n')] : []),

@@ -52,6 +52,8 @@ Die Zeiten müssen lückenlos ab null laufen. Ein Kapitel beginnt, wenn sich `k`
 mehrere Schritte desselben Kapitels ergeben eine Marke. Es braucht mindestens drei Kapitel,
 jedes mindestens zehn Sekunden lang, auch nach Abrunden der Zeitmarken auf ganze Sekunden.
 Zu kurze Abschnitte werden mit einer Fehlermeldung abgelehnt. Hochkant darf höchstens 180 Sekunden dauern.
+Hochkant (Shorts zeigen keine Kapitel) entfällt der Kapitelblock, wenn die Kurzfassung diese Regel nicht erfüllt,
+etwa bei nur zwei Teilen (`m-griechisches-geschenk`, `kurzfassung` [1,5]); quer bleibt die Regel streng.
 Das Werkzeug erfindet keine zusätzlichen Kapitel und verwendet `nr` unverändert für den Mitspiellink.
 
 Filmordner: `$HOME/.local/share/schachcoach/kurse/film/`, bei fehlenden Schreibrechten
@@ -122,9 +124,10 @@ Kursübersicht: dritte Gruppe „Muster“, Filter „Deine Stufe“ als Links (
 Kern bis 1600 verständlich ist; ohne `stufe` im Index: für alle), je Kurs „ab Stufe <n>“ und der Merkspruch. Dafür
 braucht `kurse/index.json` die optionalen Felder `stufe` und `merkspruch` (Text) – Wunsch an KU/Integrator.
 
-## Serie: alle Kurse des Index (KF.7)
+## Serie: alle Kurse des Index (KF.7, KF.8c)
 
 ```sh
+/home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie   # Ton, wo vorhanden
 /home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie --stumm
 node tools/kurs-film.mjs --serie n-lucena e-london --stumm     # nur die genannten
 ```
@@ -136,7 +139,19 @@ und die Renderprobe übergibt dafür `film(args, {port:0})`. Je fertigem Film da
 `einstieg` (erstes Bild), `frage` (mitten in der ersten Denkpause), `antwort` (ihre Auflösung), `statistik` (erste
 Statistiktafel, falls vorhanden), `merkspruch` (Schlusstafel, falls vorhanden). Ein Fehler, etwa
 hochkant über drei Minuten ohne `kurzfassung`, stoppt die übrigen Filme nicht; die CLI nennt ihn am Ende und endet
-mit Code 1. Ändern sich Kurstexte, genügt derselbe Aufruf erneut; die Dateien werden ersetzt.
+mit Code 1.
+
+Ohne Kennungen nimmt die Serie nur Indexeinträge mit `stand` `entwurf` oder `geprueft`. Ohne `--stumm` und
+`--clips-dir` wählt sie den Ton je Kurs: Liegt `$HOME/.local/share/schachcoach/kurse/stimme/<id>/index.json`
+(Stimme-B-Export, Format wie oben), rendert sie mit `--clips-dir` auf diesen Ordner, sonst stumm. Ein vorhandener,
+aber defekter Export bricht diesen Kurs mit Fehler ab statt still stumm zu rendern.
+
+Fortsetzbar: Nach jedem fertigen Film schreibt die Serie `<Filmordner>/<id>.<f>.render.json` mit einer
+Inhaltskennung (SHA-256 über Format, Ton/stumm, Kurs, Bewertung, Stufen- und Merkspruchdaten, Renderer- und
+Brettquellen und gegebenenfalls die Tonpakete) sowie Größe und Zeitstempel von Film und Zeitleiste. Stimmen beide
+beim nächsten Aufruf, wird der Film übersprungen (`"uebersprungen": true`), Metadaten und Standbilder entstehen
+trotzdem neu. Ein neuer oder geänderter Kurs, ein neuer Tonexport oder ein von Hand ersetzter Film wird neu
+gerendert. Derselbe Aufruf setzt also eine abgebrochene Serie fort.
 
 ## Rendern (KF.1, KU-Anbindung KF.5)
 

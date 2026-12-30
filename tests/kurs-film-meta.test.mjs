@@ -35,6 +35,13 @@ test('Kurs-Metadaten: kurze Titel, Endspiel, eigenes Linkziel, Stunden und Hochk
   assert.equal(M.dateiname, 'n-probe.hoch.mp4');
   assert.equal(M.kapitel[1].link, 'https://example.org/schach/index.html#kurs=n-probe&zug=2');
   assert.equal(zeitmarke(3600), '1:00:00');
+  // Kurzfassung aus zwei Teilen: hochkant ohne Kapitelblock, quer bleibt die Regel streng.
+  const zwei = [{nr:1, k:'Opfer', t0:0, t1:40}, {nr:5, k:'Gegenbeispiel', t0:40, t1:80}];
+  const H = metadaten(K, zwei, {format:'hoch'});
+  assert.deepEqual(H.kapitel, []);
+  assert.ok(!H.beschreibung.includes('Kapitel:'));
+  assert.throws(() => metadaten(K, zwei), /Mindestens drei/);
+  assert.throws(() => metadaten(K, [{...zwei[0], t0:2}], {format:'hoch'}), /Zeitleiste/);
   assert.equal(zeitmarke(70.9), '1:10');
   assert.equal(metadaten({...K, kurz:'Du übst das Zentrum', merksatz:'Schütze deinen König'}, Z).beschreibung.split('\n\n')[0], 'Du übst das Zentrum. Schütze deinen König.');
 });
