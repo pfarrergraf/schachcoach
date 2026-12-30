@@ -187,5 +187,7 @@ test('e-italienisch: Abzweigungen ab Zug 6 (ka-ital7), Fehler beider Seiten mit 
  const q2=fragen.find(b=>b.teil==ti('Zu früh nach d5'));assert.equal(q2.frage.m,'exd5');assert.ok(q2.frage.karte);assert.equal([].concat(q2.frage.w.Bb3)[1],'dxe4 dxe4 Qxd1 Bxd1 Nxe4');
  const e5=new Chess(P.filter(x=>x.teil==ti('Zu früh nach d5')).at(-1).fen),bau=f=>e5.board().flat().filter(x=>x&&x.color==f&&x.type=='p').length;
  assert.equal(wert(e5,'w')-wert(e5,'b'),1);assert.equal(bau('w')-bau('b'),1);assert.deepEqual(['e6','e5'].map(f=>e5.get(f)?.type+e5.get(f)?.color),['pb','pb']);
+ // die beste Verteidigung 7…Se7 (Stockfish Tiefe 24 vor 7…Sxd5) steht in der Bilanz
+ assert.match(K.teile[ti('Zu früh nach d5')].z.filter(x=>typeof x=='string').join(' '),/Springer nach e7.*e5.*Bauern mehr/s);
  // keine zwei Karten mit gleicher Stellung und gleichem Zug
  const ids=Ku.karten(K).map(c=>c.id);assert.equal(new Set(ids).size,ids.length)});
