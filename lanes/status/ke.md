@@ -271,9 +271,9 @@ n-koenigsdurchbruch ist fertig (5d62267d). `n-philidor` ist der nächste Kurs, a
 tests/kurse-serie-a.test.mjs (Datei von ka) führt n-philidor in der LISTE und prüft Fragen nur auf
 Gewinnzüge (Zeile 65, `tb=='loss'`); sobald kurse/n-philidor.json existiert, wird serie-a rot. Erst
 bauen, wenn ka/Integrator dort einen Remis-Zweig ergänzt oder n-philidor aus der LISTE genommen hat
-(dann in serie-b prüfen). Weitere Kurse mit folge auf main ohne Kursdatei: n-turm-aktiver-koenig,
-n-turm-abschneiden, n-turm-hinter-freibauer, n-turm-siebte-reihe, n-turm-spiess, n-kurze-seite,
-n-falscher-laeufer, n-vancura – keiner ist ke zugeteilt; nur nach Freigabe in der Antwortdatei.
+(dann in serie-b prüfen). Bis dahin der nächste KE.6-Kurs: `n-turm-hinter-freibauer` (rang 18,
+folge auf main, Ablage tb/serie/n-turm-hinter-freibauer.json), danach `n-turm-spiess`. Zuerst Absicht
+und Hoffnung notieren, Kurs offline aus Plan und Ablage, Vorbild n-lucena/n-turmmatt.
 `n-springergabel-turm` NICHT beginnen. Live bleibt verboten.
 
 ## Runde 30 · n-koenigsdurchbruch (ke-weiter4, 30.12.)
