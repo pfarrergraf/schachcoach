@@ -102,6 +102,9 @@ export function dauerHinweis(sekunden,format='quer'){
  return sekunden<480?`Kern dauert ${m(sekunden)} min, kürzer als 8 Minuten`:sekunden>900?`Kern dauert ${m(sekunden)} min, länger als 15 Minuten`:null;
 }
 const lesezeit=text=>Math.max(2,Math.ceil(((text||'').trim().split(/\s+/u).filter(Boolean).length/2.5+1)*FPS)/FPS);
+// Bei offener Frage steht nur der letzte Zug des Gegners als blauer Pfeil auf dem Brett, nie die Antwort.
+export const GEGNERPFEIL='#2f6fd6';
+const gegnerzug=(last,fen)=>last?.from&&last.color!==fen.split(' ')[1]?{last,a:[[last.from,last.to,GEGNERPFEIL]]}:{last:null,a:[]};
 // Alle Zeiten entstehen in ganzen Videobildern. Die Pause verrät weder Zug noch Pfeile der Antwort.
 export function drehplan(P,{format='quer',dauer=()=>0}={}){
  if(!FORMATE[format])throw Error('Format muss quer oder hoch sein.');
@@ -112,13 +115,14 @@ export function drehplan(P,{format='quer',dauer=()=>0}={}){
   if(b.frage&&!b.zug){
    const antwort=P[i+1];
    if(!antwort?.antwort||antwort.nr!==b.nr||antwort.zug?.before!==b.fen)throw Error('Frage braucht ihr Antwortbild mit gleicher Nummer.');
-   s.push({...b,last:null,a:[],felder:[],m:'',wert:null,text:b.frage.q||b.text||'Was spielst du?',phase:'frage',frames:5*FPS,ton:null});
+   s.push({...b,...gegnerzug(b.last,b.fen),felder:[],m:'',wert:null,text:b.frage.q||b.text||'Was spielst du?',phase:'frage',frames:5*FPS,ton:null});
    continue;
   }
   if(b.frage){
    if(!b.zug?.before)throw Error('Frage braucht eine Stellung vor dem Lösungszug.');
    const frage=typeof b.frage==='object'?b.frage.q:'Was spielst du?';
-   s.push({...b,fen:b.zug.before,last:null,a:[],felder:[],m:'',zeile:zugzeile((b.h||[]).slice(0,-1)),
+   const vor=P[i-1]?.fen===b.zug.before?P[i-1].last:null;
+   s.push({...b,fen:b.zug.before,...gegnerzug(vor,b.zug.before),felder:[],m:'',zeile:zugzeile((b.h||[]).slice(0,-1)),
     wert:null,text:frage||'Was spielst du?',phase:'frage',frames:5*FPS,ton:null});
   }
   // Tafeln haben feste Längen und keinen Ton: Der Stimme-B-Export enthält den Vertiefungssatz nicht.
@@ -133,7 +137,7 @@ export function drehplan(P,{format='quer',dauer=()=>0}={}){
   const frames=s.slice(i,j).reduce((a,b)=>a+b.frames,0);let z=j-1;while(z>i&&s[z].tafel)z--;
   if(frames<10*FPS)s[z].frames+=10*FPS-frames;i=j;
  }
- let t=0;const zeitleiste=s.map(b=>{const t0=t/FPS;t+=b.frames;return {nr:b.nr,k:b.k,t0,t1:t/FPS,...b.falle?{falle:b.falle.fuer}:{},...b.tafel?{tafel:b.tafel}:{},...b.phase==='frage'?{frage:true}:{}}});
+ let t=0;const zeitleiste=s.map(b=>{const t0=t/FPS;t+=b.frames;return {nr:b.nr,k:b.k,t0,t1:t/FPS,...b.falle?{falle:b.falle.fuer}:{},...b.tafel?{tafel:b.tafel}:{},...b.statTafel?.length?{stat:true}:{},...b.phase==='frage'?{frage:true}:{}}});
  if(format==='hoch'&&t>180*FPS)throw Error('Hochkant länger als drei Minuten. Eine echte Kurzfassung wählen; keine Lesezeit kürzen.');
  const hinweis=dauerHinweis(t/FPS,format);
  return {szenen:s,zeitleiste,frames:t,sekunden:t/FPS,meldungen:hinweis?[hinweis]:[]};
@@ -261,11 +265,12 @@ export async function film(args){
  const r=opt.plan?(({sekunden,zeitleiste,meldungen})=>({sekunden,zeitleiste,meldungen}))(drehplan(P,{format:opt.format})):await render(K,P,opt);
  r.meldungen=[...meldungen,...r.meldungen];return r;
 }
-// Drei Standbilder je Film zum Ansehen: erste Frage (mitten in der Denkpause), ihre Auflösung, Schlusstafel mit Merkspruch.
+// Standbilder je Film zum Ansehen: Einstieg, erste Frage (mitten in der Denkpause), ihre Auflösung, erste Statistiktafel, Schlusstafel mit Merkspruch.
 export function standbildzeiten(zeitleiste){
- const i=zeitleiste.findIndex(z=>z.frage),o=[];
+ const i=zeitleiste.findIndex(z=>z.frage),mitte=z=>(z.t0+z.t1)/2,o=zeitleiste.length?[['einstieg',mitte(zeitleiste[0])]]:[];
  if(i>=0){o.push(['frage',zeitleiste[i].t0+2.5]);if(zeitleiste[i+1])o.push(['antwort',zeitleiste[i+1].t0+1])}
- const m=zeitleiste.find(z=>z.tafel==='merkspruch');if(m)o.push(['merkspruch',(m.t0+m.t1)/2]);
+ const st=zeitleiste.find(z=>z.stat);if(st)o.push(['statistik',mitte(st)]);
+ const m=zeitleiste.find(z=>z.tafel==='merkspruch');if(m)o.push(['merkspruch',mitte(m)]);
  return o;
 }
 function standbilder(video,zeitleiste){

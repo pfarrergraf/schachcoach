@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {Chess} from '../chess.js';
-import {FORMATE,kursbilder,drehplan,filmserver,filmbrowser,kursdaten} from '../tools/kurs-film.mjs';
+import {FORMATE,kursbilder,drehplan,filmserver,filmbrowser,kursdaten,GEGNERPFEIL} from '../tools/kurs-film.mjs';
 
 test('Bildabnahme: drei KU-Bilder je Kurs und Format, ganzes Brett, lesbarer Text und Frage ohne Lösung',async t=>{
  try{execFileSync('ffmpeg',['-version'],{stdio:'ignore'})}catch(e){if(e.code==='ENOENT'){t.skip('ffmpeg fehlt: Browser-Bildabnahme übersprungen');return}throw e}
@@ -53,7 +53,9 @@ test('Bildabnahme: drei KU-Bilder je Kurs und Format, ganzes Brett, lesbarer Tex
    const frage=plan.szenen[i],antwort=plan.szenen[i+1],b=antwort;
    await js(`bild(${JSON.stringify(frage)},0.5)`);
    assert.equal(await js("document.querySelector('#phase').textContent"),'Was spielst du? · '+(frage.fen.split(' ')[1]==='w'?'Weiß':'Schwarz')+' am Zug');
-   assert.equal(await js("document.querySelectorAll('#board svg path').length"),0);
+   // Nur der letzte Zug des Gegners als blauer Pfeil, nie die Antwort.
+   assert.deepEqual(await js("[...document.querySelectorAll('#board svg path')].map(e=>e.getAttribute('fill'))"),frage.a.map(()=>GEGNERPFEIL));
+   assert.ok(frage.a.every(([v,n])=>v+n!==antwort.zug.from+antwort.zug.to));
    assert.equal(await js("document.querySelector('#pause i').style.width"),'50%');
    // KF.7: Bei offener Frage keine Bewertungsleiste, das Brett bleibt an seinem Platz; mit der Auflösung kommt sie wieder.
    const brettVorher=await js("document.querySelector('#board').getBoundingClientRect().left");
@@ -86,8 +88,10 @@ test('Bildabnahme: drei KU-Bilder je Kurs und Format, ganzes Brett, lesbarer Tex
     if(name!=='vertiefung'&&name!=='merkspruch')assert.equal(sicht.marke,'Falle · Weiß stellt sie');
     if(name==='vertiefung')assert.equal(sicht.phase,'Vertiefung');
     if(name==='merkspruch'){assert.equal(sicht.spruch,szene.text);
-     // Die Schlusstafel deckt Brett und Figuren ganz ab.
-     assert.equal(await js(`[...document.querySelectorAll('#board .pc,#board .co')].every(e=>{const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;return document.querySelector('#schluss').contains(document.elementFromPoint(x,y))})`),true)}
+     // Die Schlusstafel steht neben bzw. unter dem Brett der Schlussstellung und deckt keine Figur ab.
+     assert.equal(await js(`(()=>{const s=document.querySelector('#schluss').getBoundingClientRect(),b=document.querySelector('#board').getBoundingClientRect();
+      return (s.left>=b.right||s.top>=b.bottom)&&[...document.querySelectorAll('#board .pc')].every(e=>{const r=e.getBoundingClientRect();return !document.querySelector('#schluss').contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))})})()`),true);
+     assert.ok(await js(`document.querySelectorAll('#board .pc').length`)>0)}
     if(name==='falle'||name==='vertiefung')assert.match(sicht.muster,/^Muster: /);
     const {data}=await c('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(out,`${F.id}.${format}.kf6-${name}.png`),Buffer.from(data,'base64'));
    }

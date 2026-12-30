@@ -8,7 +8,7 @@ import {FOLGEN} from '../folgen.js';
 import {Chess} from '../chess.js';
 import {hash,norm} from '../voice.js';
 import {kapitelmarken} from '../tools/kurs-meta.mjs';
-import {FORMATE,argumente,zugzeile,folgenbilder,kursbilder,drehplan,dateiFuerURL,ladeStimme,pruefeVideo,concatListe,filmserver} from '../tools/kurs-film.mjs';
+import {FORMATE,argumente,zugzeile,folgenbilder,kursbilder,drehplan,dateiFuerURL,ladeStimme,pruefeVideo,concatListe,filmserver,GEGNERPFEIL} from '../tools/kurs-film.mjs';
 
 const werte=JSON.parse(fs.readFileSync(new URL('../folgen-wert.json',import.meta.url)));
 const F=FOLGEN[0],P=folgenbilder(F,werte);
@@ -38,6 +38,11 @@ test('Frage: volle fünf Sekunden vor dem Lösungszug ohne verräterische Pfeile
  assert.equal(frage.phase,'frage');assert.equal(frage.text,b.frage.q);assert.equal(frage.ton,null);
  assert.equal(antwort.phase,'antwort');assert.equal(antwort.fen,zug.after);assert.equal(antwort.text,b.text);
  assert.deepEqual(plan.zeitleiste.map(z=>z.nr),[7,7]);assert.equal(plan.zeitleiste[1].t0,5);
+ // Steht davor der Zug des Gegners auf dem Brett, zeigt die Frage ihn als blauen Pfeil (nicht die Antwort).
+ const c=new Chess();c.move('e4');const e5=c.move('e5'),sf3=c.move('Nf3');
+ const vorher={nr:6,k:'Plan',fen:e5.after,last:e5,h:[],a:[['d2','d4']],felder:[],m:'',text:'Schwarz stellt sich in die Mitte.',wert:{t:'0,0',p:50},weiss:true};
+ const q=drehplan([vorher,{...b,fen:sf3.after,zug:sf3,last:sf3,a:[['g1','f3']]}]).szenen[1];
+ assert.equal(q.phase,'frage');assert.equal(q.last,e5);assert.deepEqual(q.a,[['e7','e5',GEGNERPFEIL]]);
  assert.equal(plan.sekunden,10);
  assert.throws(()=>drehplan([{...b,zug:null}]),/Antwortbild/);
 });
@@ -130,8 +135,12 @@ for(const id of ['probe-e','probe-n']){
     const antwort=plan.szenen[i+1];
     // Die offene Frage verrät nichts: keine Bewertung, und die Zeile nennt den Zug davor, nicht die Antwort.
     assert.equal(b.wert,null);assert.notEqual(b.zeile,antwort.zeile);assert.equal(b.zeile,zugzeile(antwort.h.slice(0,-1)));
-    assert.equal(b.frage.nr,b.nr);assert.equal(b.frames,150);assert.equal(b.ton,null);assert.equal(b.last,null);
-    assert.deepEqual(b.a,[]);assert.deepEqual(b.felder,[]);assert.equal(b.m,'');
+    assert.equal(b.frage.nr,b.nr);assert.equal(b.frames,150);assert.equal(b.ton,null);
+    // Nur der letzte Zug des Gegners als blauer Pfeil, nie der Lösungszug.
+    const vor=antwort.h.at(-2);
+    if(vor){assert.equal(b.last.to,vor.to);assert.deepEqual(b.a,[[vor.from,vor.to,GEGNERPFEIL]]);assert.notEqual(vor.color,b.fen.split(' ')[1])}
+    else{assert.equal(b.last,null);assert.deepEqual(b.a,[])}
+    assert.deepEqual(b.felder,[]);assert.equal(b.m,'');
     assert.equal(antwort.phase,'antwort');assert.equal(b.nr,antwort.nr);
     assert.equal(b.fen,antwort.zug.before);assert.equal(antwort.fen,antwort.zug.after);
     assert.equal(antwort.text,P[i].frage.t);assert.equal(antwort.ton,antwort.text);
