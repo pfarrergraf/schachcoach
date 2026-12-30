@@ -8,8 +8,9 @@ import * as V from '../voice.js';
 const quelle=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
 const VOICE=quelle('voice.js'),SW=quelle('sw.js'),KURSTON=VOICE.match(/export const KURSTON='([^']*)'/)?.[1],KT=SW.match(/const KT='([^']*)'/)?.[1];
 
-test('Kurston-Adresse: genau eine Einstellung, voice.js KURSTON und sw.js KT gleich, Voreinstellung eigene Adresse',()=>{
- assert.equal(KURSTON,'audio/kurse/');assert.equal(KT,KURSTON,'sw.js KT wie voice.js KURSTON setzen');
+test('Kurston-Adresse: genau eine Einstellung, voice.js KURSTON und sw.js KT gleich, eigene oder absolute Adresse',()=>{
+ // heute die eigene Adresse; nach dem Umzug eine absolute Adresse mit / am Ende
+ assert.match(KURSTON,/^(audio\/kurse\/|https:\/\/[^/]+\/(?:[^/]+\/)*)$/);assert.equal(KT,KURSTON,'sw.js KT wie voice.js KURSTON setzen');
  assert.equal(VOICE.split(`'${KURSTON}'`).length,2,'die Adresse steht in voice.js nur einmal');assert.equal(SW.split(`'${KT}'`).length,2,'in sw.js nur einmal')});
 
 test('sw.js mit fremder Kurston-Adresse: speichert Index und Pakete, liefert sie offline, räumt nur Ordner derselben Adresse, lässt anderes Fremdes durch',async()=>{
@@ -92,4 +93,4 @@ test('Browser: Kurston von zweiter Adresse mit CORS geladen, gesprochen und offl
   modus='ohne';anB.length=0;
   await lauf('ohne',async({js,oeffne})=>{
    await oeffne();assert.deepEqual(await js(`window.__probe('n-a','${kurs}')`),[],'ohne CORS-Kopf stumm');assert.ok(anB.includes('/ton/index.json'))});
- }finally{A.closeAllConnections?.();B.closeAllConnections?.();A.close();B.close()}});
+ }finally{A.closeAllConnections?.();B.closeAllConnections?.();A.close();B.close();fs.rmSync(tmp,{recursive:true,force:true})}});
