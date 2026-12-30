@@ -117,7 +117,7 @@ Stand 30.12.2026 03:30 (Konto c1).
   Ende als reine Funktion `uebungEnde(u, c, n, m, cp?)`: matt, umwandlung, gewinn (Matt oder ≥ 3 Bauern nach `zuege`), remis (nach `zuege`, sonst 12; nicht unter −2,5),
   halten (`Ku.zielText` vorher, `Ku.haltenErgebnis` danach). Genau eine Bewertung, wenn fällig: `ctx.bewerte` = `rechne(fen,{ms:1500})`, auf Weiß gedreht; Endstellungen ohne Engine.
   Neue Sätze in `SAETZE` und mit Stimme. `format.md` (Abschnitt Übungen). 8 neue Tests in `tests/kurse-lauf.test.mjs` (Inline-Fixtures halten für Weiß und Schwarz).
-  Gate: 1739/1740 bei Last 47; der eine Fehler war der Zeittest `tests/kg-gegner.test.mjs` (1244 ms statt < 1 s, fremde Datei), einzeln 12/12 grün. `check` in Ordnung. Kein Browserbild in dieser Scheibe.
+  Gate: 1739/1740 bei Last 47; der eine Fehler war der Zeittest `tests/kg-gegner.test.mjs` (1244 ms statt < 1 s, fremde Datei), einzeln 12/12 grün. `check` in Ordnung. Browser (Rauchtest, Port 8990): probe-n `#kurs=probe-n&zug=99` → Selbst üben → a1-a7, h1-h8 → „Matt. Geschafft.“, Knöpfe Noch einmal / Zurück zum Kurs / Fertig, Beenden hängt nicht, keine Seitenfehler; Bilder `/tmp/kurse-sicht/ueben-{390-light,1280-dark}-{start,ende}.png` angesehen.
 
 ## Nächster Schritt
 
