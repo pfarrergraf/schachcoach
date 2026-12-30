@@ -104,6 +104,10 @@ Stand 30.12.2026 (Konto c1).
   n-reserve-tempo 27, n-schluesselfelder 48, n-sechste 41, n-turm-grundreihenmatt 16, n-turmmatt 45 (Probe: probe-e 31, probe-m 17, probe-n 15).
   Beobachtung für den Stimm-Agenten: 62 Kurssätze (z. B. „Wie setzt du matt?“, „Lauf sofort los.“) stehen nur in fremden Paketen, weil `kurs()` in `tools/stimme.mjs:122`
   nur aus `kurs-*`-Paketen kopiert; gesprochen werden sie trotzdem (globaler Index), der Kursordner steht dann aber nicht für sich. Volles Gate 1916/1916, `check` in Ordnung.
+- **KU.7b (3) Merkspruch auf der Wiederholungskarte** (Arbeit `2bc8f7cd`): `app.js` neu `kursMerk(k)` (lädt `kurse.js` und `kurse/merksprueche.json`, bei `probe-*` die Probedatei,
+  Text über `Ku.merkspruch({merksatz:k.merk})`, Fehler → ohne Spruch); `kursKarte` holt ihn beim Öffnen nebenher und zeigt ihn nach dem Lösungssatz als Blase `merk` (gesprochen über `say`),
+  richtig wie nach drei Fehlversuchen. Test in `tests/kurse-karten.test.mjs` (Attrappe: Reihenfolge, Fehlversuche, ohne Spruch keine Blase). Kein neuer fester Satz (der Merkspruch steht in `texte(K)`, Clip schon da).
+  Nicht im Browser gefahren (Planer wählt die Karte nicht gezielt). Gate 1918/1918 grün, check in Ordnung.
 
 ## Annahmen (selbst entschieden)
 
@@ -194,5 +198,5 @@ Stand 30.12.2026 (Konto c1).
 
 Wenn `grep "bedingungKurz\|besser" tools/stimme.mjs` trifft: in `uebe` Überschrift `SAETZE.fehlt='Bedingung: {t}'` mit `Ku.bedingungKurz(b)` und nach dem besseren Zug
 `SAETZE.besser` mit `Ku.zugWorte(…)`. Sonst Rest KU.7b: (1) Verweis „Das kennst du aus …“ im Abspieler (`b.muster` aus `bilder()`, Link nur über `Ku.inKurse`, wenn der
-Musterkurs existiert, sonst Text; Sprung in den Musterkurs und zurück an dieselbe Stelle), (2) Kennzeichen einer Falle (`b.falle`: wer stellt sie, gesund oder nicht), (3) Merkspruch auf der Wiederholungskarte (`app.js kursKarte` zeigt `k.merk` noch nicht; Text über `Ku.merkspruch`).
-Neue gesprochene Sätze erst nach Absprache mit dem Stimm-Agenten (Vorlage in `SAETZE`, dann unter `wiring` melden).
+Musterkurs existiert, sonst Text; Sprung in den Musterkurs und zurück an dieselbe Stelle), dann (2) Kennzeichen einer Falle (`b.falle`: wer stellt sie, gesund oder nicht).
+(3) Merkspruch auf der Karte ist erledigt (`2bc8f7cd`). Neue gesprochene Sätze nur als `SAETZE`-Vorlage und unter `wiring` für den Stimm-Agenten.
