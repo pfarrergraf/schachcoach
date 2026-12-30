@@ -1,3 +1,38 @@
+# Runde 2026-12-30 · x3 (codex): Merge-Gate ee710a1ef0 eingeordnet
+
+Die gemeldete Merge-Blockade betrifft ausschließlich die fremde Browserprobe
+`tests/kurse-ton-adresse.test.mjs:85`: erwartet `[Kurs., Fest.]`, tatsächlich
+`[Kurs.]`. Test, `voice.js` und `sw.js` sind gegenüber `main` unverändert
+(`git diff main --` für diese drei Dateien leer). Die Probe gehört zu KU;
+KN darf diese Dateien nicht ändern. Befund unter `wiring` an Integrator/KU
+übergeben. Keine Fachdateien geändert, keine Planpunkte abgehakt.
+
+## Prüfung
+
+- `node --test tests/kurs-plan-n*.mjs`: beide Testdateien grün.
+- Direkter Tablebase-Test: 83 bestanden, 0 Fehler, 3 bestehende Skips.
+- Direkter Plan-Test: 13 bestanden, 0 Fehler.
+- `node tools/check.mjs`: grün, 144 Lektionen, 3 vorhandene Hinweise.
+- `node --test tests/*.test.mjs`: 191 Testdateien, 175 grün, 16 rot.
+  Dieselben fremden Testdateien wie im zuvor dokumentierten Sandbox-Lauf;
+  keine KN-Fehler. Keine weitere Untersuchung fremder Tests.
+- Logs: `/tmp/kn-merge-gate-tests.log`, `/tmp/kn-merge-gate-check.log`,
+  `/tmp/kn-merge-own-tests.log`, `/tmp/kn-merge-own-tb-direct.log`,
+  `/tmp/kn-merge-own-plan-direct.log`.
+
+Erneute Bereitmeldung gemäß Spurregel für Befunde außerhalb der eigenen
+Grenzen, die bereits auf main bestehen. Das volle Gate muss der Runner
+außerhalb der Sandbox ausführen; der KU-Browserfehler ist weiterhin offen.
+
+## Nächster Schritt
+
+KN.6 Rang 29 n-ferne-opposition offline vollständig erzeugen; danach 30 und 31.
+KAI bestätigt Belege in kn-tb10. Bei fehlendem Lehrplan-Beleg FEN an
+/tmp/kn-fehlt-2.txt anhängen und sofort nächsten belegten Rang nehmen.
+Paket 5 und Größenentscheidung zu Rang 25 bleiben zurückgestellt.
+
+---
+
 # Runde 2026-12-30T12:40+01:00 · x3 (codex): KN.6 Rang 28 vollständig
 
 Genau eine Scheibe abgeschlossen: n-vierte-reihe-opposition (Rang 28).
