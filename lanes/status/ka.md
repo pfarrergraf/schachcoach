@@ -6,6 +6,7 @@
 - **ka-quellen1:** Die Zugfolge Lasker–Johann Bauer, Amsterdam 1889, ist jetzt an zwei weiteren Quellen bestätigt und in `quellen` eingetragen: chessfolio (gleiche Zugfolge) und playstockfish (Zugumstellung 6.Sf3 Lb7 7.Sc3, ab Zug 8 gleich), beide „abgerufen 2026-12-30“. Im Sprechtext steht davon nichts. Der Einstieg gibt Troja nicht mehr als Herkunft aus. Er lautet jetzt: „Woher der Name kommt, weiß niemand genau. Er erinnert an das Trojanische Pferd. In Vergils Aeneis heißt es dazu: …“. Greco fehlt im Sprechtext, steht aber in `quellen` (`name-herkunft`, Oxford Companion nach Wikipedia, Greek gift sacrifice). Der `waits_on`-Eintrag ist damit erledigt.
 - **ka-lucena3:** In n-lucena stehen jetzt „nach Td4“, „wählt aber Tf2“ und „droht weiter Ta8“; die Zugfelder sind unverändert. Ein neuer Test in `tests/kurse-pilot.test.mjs` prüft alle vier Kurse: Englische Figurenbuchstaben dürfen nur in Zuglisten und Zugfeldern stehen, nicht in Sätzen. Gegenprobe: Mit „Rd4“ wird der Test rot.
 - **Gate:** `node --test tests/*.test.mjs` 1729 von 1729 grün, `node tools/check.mjs` grün, `kurs-pruef m-griechisches-geschenk` „gut“.
+- **Filmdauer nachgemessen** (`kurs-film --plan`): m-griechisches-geschenk Kern 272 s, n-lucena Kern 268 s, n-lucena hochkant mit kurzfassung [1,2,3,5] 147 s. **Lücke:** m-griechisches-geschenk hat keine kurzfassung, deshalb bricht `--format hoch` ab („länger als drei Minuten“). Das bestand schon vor dieser Runde und kommt als nächster Punkt.
 
 ## Stand 30.12. (Musterkurs nach ka-muster2, ready c6feb721)
 
@@ -104,4 +105,4 @@ Alle Punkte aus ka-gegen1 sind in einem Durchgang berichtigt (Commits 2ccce197 u
 
 ## Nächster Schritt
 
-KA.3 (ka-muster2, ka-quellen1 und ka-lucena3 sind erledigt, ready 2e8a443e): Durchsicht am Brett. Testserver auf Port 8997, Playwright. Für jeden der vier Kurse jede Frage einmal richtig und einmal mit dem verlockenden Fehler beantworten. Bilder in den Status, Schwächen des Werkzeugs unter `wiring` (für KU, KF). Danach `ready`, dann KA.3 in TASKS.md abhaken.
+Zuerst die kurzfassung für m-griechisches-geschenk (Hochkant unter drei Minuten, nachmessen, Test, ready). Danach KA.3 (ka-muster2, ka-quellen1 und ka-lucena3 sind erledigt, ready 2e8a443e): Durchsicht am Brett. Testserver auf Port 8997, Playwright. Für jeden der vier Kurse jede Frage einmal richtig und einmal mit dem verlockenden Fehler beantworten. Bilder in den Status, Schwächen des Werkzeugs unter `wiring` (für KU, KF). Danach `ready`, dann KA.3 in TASKS.md abhaken.
