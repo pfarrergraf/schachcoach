@@ -186,6 +186,10 @@ nicht rebasen, jetzt auf 8e045d47).
 
 ## Sprüche
 
+- n-bauernrennen, Sachkern für den Integrator: Bei gleich vielen Schritten gewinnt, wer am Zug ist;
+  entschieden ist das Rennen, wenn die neue Dame Schach gibt oder das Umwandlungsfeld des Gegners bewacht.
+  Vorschlag: „Zähl die Schritte, schau aufs Feld: Wer zuerst ankommt, hält den andern fest.“
+
 - n-reserve-tempo, Sachkern für den Integrator: Den möglichen Doppelschritt in zwei Einzelzüge
   teilen; der aufgesparte Bauernzug zwingt den gegnerischen König, die Deckung aufzugeben.
 
@@ -259,15 +263,37 @@ der Remisstellung.
 
 ## Nächster Schritt
 
-`ke-fern1` (Umbau n-fern) wartet nur auf kn (kn-fern1): Belege für
-`8/8/3k2p1/8/P3K1P1/8/8/8 w` (folge, bisMatt, fehler, Baum in
-`kurse/plan/endspiele.json` auf main und `~/.local/share/schachcoach/kurse/tb/serie/n-fern.json`)
-sowie Remisbeispiel `8/8/2k5/8/1P1K3p/7P/8/8 w` und Zwilling
-`8/8/2k5/8/1P1K2p1/6P1/8/8 w`. Prüfen: `grep -c "3k2p1/8/P3K1P1" kurse/plan/endspiele.json`
-nach Rebase auf main. Liegt es vor: Abschnitt „Entwurf n-fern“ oben in
-`kurse/n-fern.json` umsetzen (Züge nur aus den Belegen), `.wert.json` neu,
-Tests in tests/kurse-serie-b.test.mjs, Gate, ready. Live bleibt verboten.
-`n-springergabel-turm` NICHT beginnen. Serienprozess nie stoppen/neu starten.
+Zuerst prüfen, ob kn die n-fern-Belege auf main gebracht hat:
+`grep -c "3k2p1/8/P3K1P1" kurse/plan/endspiele.json` (> 0). Dann geht `ke-fern1` vor: Abschnitt
+„Entwurf n-fern“ in `kurse/n-fern.json` umsetzen (Züge nur aus den Belegen, offline), `.wert.json`,
+Tests in tests/kurse-serie-b.test.mjs, Gate, ready. Sonst nach ke-weiter4 der nächste Kurs mit Belegen
+auf main: `n-koenigsdurchbruch` (Plan rang 11, folge 39 Halbzüge, bisMatt 10, Fehler Kd2 remis;
+Ablage tb/serie/n-koenigsdurchbruch.json), danach `n-philidor`. Je Kurs zuerst Absicht und Hoffnung des
+Verteidigers notieren. Live bleibt verboten. `n-springergabel-turm` NICHT beginnen.
+
+## Runde 27 · n-bauernrennen (ke-weiter4, 30.12. 07:25)
+
+Absicht für den Schüler: Bei zwei Freibauern die Schritte zählen (hier beide drei), wer am Zug ist, ist
+vorn; dann prüfen, was die neue Dame tut (Schach auf der achten Reihe, Wache über die lange Diagonale
+von a8 nach h1). Hoffnung von Schwarz: ein verschenktes Tempo, dann ist seine Dame zuerst da und
+bewacht von h1 aus a8. Die Startstellung zeigt genau das: nur a6 gewinnt, alle drei Königszüge verlieren.
+
+- `kurse/n-bauernrennen.json` (+ `.wert.json`, 31 Tablebase-Werte aus tb/serie/n-bauernrennen.json,
+  auf Weiß umgerechnet). Hauptfilm = KN.6-Folge (a6 Kg7 a7 Kf6 a8=Q), Bis zum Matt = bisMatt in zwei
+  Schritten mit Absicht und Schlusssatz. Zwei Fragen: Start (nur a6; Fehlzug Kb2 mit Widerlegung h3 der
+  Liste; übrige Königszüge verlieren laut Zugliste) und Umwandlung (nur Dame; Turm und Läufer remis,
+  Springer verliert, Königszüge gewinnen noch, `sonst` sagt das). Keine Szene (kein Beleg), kein
+  muster-Verweis (m-freibauer fehlt auf main). Übung ziel `umwandlung` mit dem Baum der Ablage
+  (wie n-quadrat; eine Unterverwandlung zählt dort ebenfalls als bestanden).
+- Formprüfung läuft automatisch über tests/kurse-serie-a.test.mjs (Liste von ka); neu in
+  tests/kurse-serie-b.test.mjs ein Test der Textaussagen am Brett (Schach und Wache über h1 nach a8=D,
+  schwarze Dame auf h1 bewacht a8 nach Kb2, Zugliste bei der Umwandlung, vor h3 nur der Bauernzug).
+- Gate: volles `node --test tests/*.test.mjs` 1892/1893, 0 Skip; einziger Fehler fremd
+  (tests/kg-warnung.test.mjs, „langsamste Warnung 308 ms“ bei Last 74), einzeln wiederholt grün 5/5.
+  `node tools/check.mjs` grün (144 Lektionen, 3 bekannte Hinweise). `kurs-pruef n-bauernrennen`: gut,
+  18 Schritte, 2 Fragen, nur Hinweis Merkspruch fehlt.
+- Keine Shared Files. Integrator: Merkspruch nach Sachkern unter Sprüche (1 Eintrag), dann
+  kurse/index.json als Entwurf (1 Eintrag). ka: n-bauernrennen ist gebaut, bitte nicht doppelt.
 
 ## Runde 26 · ke-tempo1 (30.12.)
 

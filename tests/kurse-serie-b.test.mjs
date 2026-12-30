@@ -152,3 +152,21 @@ test('Paket B: Textbausteine: keiner doppelt, ok und sonst mit Grund, Tablebase 
   assert.deepEqual(Ku.texte(K[id]).filter(t=>/Tablebase/i.test(t)),[],id);
   // ke-spruch1: nie zwei Felder mit Strich (e3–e4), sondern „von e3 nach e4“
   assert.deepEqual(Ku.texte(K[id]).filter(t=>/[a-h][1-8]\s*[–—-]\s*[a-h][1-8]/.test(t)),[],id+': Felder mit Strich')}});
+
+// ke-weiter4: n-bauernrennen (Kurs von ke, Formprüfung in tests/kurse-serie-a.test.mjs). Hier die Aussagen des Textes gegen Brett und Ablage:
+// gleich viele Schritte, nur a6 gewinnt; die neue Dame auf a8 gibt Schach und bewacht h1; nach Kb2 bewacht die schwarze Dame auf h1 das Feld a8;
+// bei der Umwandlung gewinnt nur die Dame (Turm und Läufer remis, Springer verliert, Königszüge gewinnen noch); vor h3 hat Schwarz nur den Bauernzug.
+test('n-bauernrennen: Rennen, lange Diagonale und Umwandlung wie im Text',{skip:!ablage('n-bauernrennen')&&'externe Tablebase-Ablage fehlt'},()=>{
+ const k=lies('kurse/n-bauernrennen.json'),S=ablage('n-bauernrennen').stellungen,zl=fen=>S[Ku.epd(fen)].zuege,sieg=fen=>zl(fen).filter(z=>z.tb=='loss').map(z=>z.san).sort();
+ assert.deepEqual(sieg(k.fen),['a6']);
+ const um='8/P7/5k2/8/7p/8/8/K7 w - - 0 1',tb=s=>zl(um).find(z=>z.san==s).tb;
+ assert.deepEqual(sieg(um),['Ka2','Kb1','Kb2','a8=Q']);assert.equal(tb('a8=R'),'draw');assert.equal(tb('a8=B'),'draw');assert.equal(tb('a8=N'),'win');
+ const Q=Ku.bilder(k).filter(b=>b.frage).map(b=>b.frage);assert.equal(Ku.epd(Q[1].fen),Ku.epd(um));assert.deepEqual(Object.keys(Q[1].w).sort(),['a8=B','a8=N','a8=R']);
+ const lauf=z=>{const c=new Chess(k.fen);for(const s of z)c.move(s);return c};
+ let c=lauf(['a6','h3','a7','h2','a8=Q+']);assert.ok(c.inCheck());assert.ok(c.isAttacked('h1','w'));
+ c=lauf(['a6','Kg7','a7','Kf6','a8=Q']);assert.ok(c.isAttacked('h1','w'));assert.ok(c.get('h4')?.type=='p');
+ c=lauf(['Kb2','h3','a6','h2','a7','h1=Q']);assert.ok(c.isAttacked('a8','b'));
+ c=new Chess('8/8/5K1k/5Q2/7p/8/8/8 b - - 0 1');assert.deepEqual(c.moves(),['h3']);c.move('h3');c.move('Qg6#');assert.ok(c.isCheckmate());
+ const A=[];for(const T of k.teile)for(const x of T.z){if(typeof x=='string')A.push(x);else if(Array.isArray(x))A.push(x[1]);else A.push(x.t,x.sonst,...Object.values(x.ok||{}),...Object.values(x.w||{}).map(w=>[].concat(w)[0]))}
+ const L=A.filter(Boolean);assert.deepEqual(L.filter((t,i)=>L.indexOf(t)!=i),[]);for(const q of Q)assert.ok(q.sonst.split(/\s+/).length>=8);
+ assert.deepEqual(Ku.texte(k).filter(t=>/Tablebase|\b(App|Video|Film)\b|[a-h][1-8]\s*[–—-]\s*[a-h][1-8]/.test(t)),[])});
