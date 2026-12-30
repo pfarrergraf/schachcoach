@@ -1204,4 +1204,13 @@ offene Fragen mit der sinnvollsten Annahme lösen und im Status nennen, dann den
   `node tools/kurs-pruef.mjs e-goering` ohne Fehler; Durchsicht am Brett bei 390×800, jede Frage richtig und mit Fehlzug.
 - [ ] GG.4 **Übungskapitel** `kapitel/goering.js` mit Baum und Folgen nach `docs/kapitel.md`: zuschauen, Fallen erkennen, mit beiden Farben gegen den Coach, Hauptwege, Vorausschauen, Prüfstellungen. Baum mit `tools/kapitel-baum.mjs`
   (Knotenzahl wie `vorstoss` oder mehr). Lässt sich ein Werkzeug nur für `vorstoss` nutzen: Kopie als `tools/goering-*.mjs`, nicht das Original ändern. Eigener Test mit den Forderungen aus `docs/kapitel.md`, Punkt 5.
+- [ ] GG.6 **Zwischendurch selbst üben, Meistern mit Nachweis (Eigentümer 30.12., geht vor GG.4 und gilt für GG.3 und GG.4).** Wortlaut: „zwischendurch will ich selbst üben. und ich meistere die eröffnung erst,
+  wenn ich keine fallen mehr übersehe und je nach zug die richtigen folgezüge spiele“.
+  (a) **Üben im Kurs:** Nach jedem Kapitel, spätestens nach zwei Minuten Zuschauen, spielt der Lernende das eben Gezeigte selbst: ab der Stellung vor dem Kapitel drei bis sechs eigene Züge, ohne Pfeile, Schwarz weicht dabei auch ab.
+  Nach einem Fehler: Grund und Widerlegung am Brett, dann dieselbe Stelle noch einmal. Lässt sich das mit Fragen und `ueben` im Format nicht ausdrücken, Daten in `kapitel/goering.js` ablegen und den nötigen Einbau unter `wiring` beschreiben.
+  (b) **Gemeistert** heißt beides zusammen, ohne Tipp und ohne Ankündigung gemischt: jede Falle (stellen und meiden) nach der Regel in `docs/kapitel.md` (drei Erfolge, zwei Wege, einmal schnell) **und** jeder Ast des Baums mit
+  mindestens 5 % Anteil (dazu 4…d5 und die ruhige Verteidigung) dreimal richtig weitergespielt, an mindestens zwei verschiedenen Tagen. Jeder gesunde Zug zählt als richtig (Verlust unter 5 Punkten), nicht nur der Hauptzug.
+  Ein Fehler setzt nur diesen Ast oder diese Falle zurück. Zuschauen allein zählt nie.
+  (c) **Anzeige als Daten:** Stand je Ast und Falle (neu, in Arbeit, sitzt) und was als Nächstes dran ist; Schwaches kommt zuerst, Gemeistertes nach den Abständen aus `PAUSEN` wieder. Reine Logik mit Tests in `kapitel/goering.js`
+  (erlaubt auch `kapitel/goering-stand.js`): Test mit einem Lernenden, der eine Falle übersieht (nicht gemeistert), einem, der einen Ast nicht kennt (nicht gemeistert), und einem, der alles kann (gemeistert).
 - [ ] GG.5 `docs/meisterkurse/goering.md`: ein Blatt „wenn er a, dann du b“, Quellen, Rechentiefe, was ungeprüft ist; im Status Sachkern für den Merkspruch und vollständige Verdrahtungsliste. Dann `done`.
