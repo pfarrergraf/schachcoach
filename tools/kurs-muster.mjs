@@ -722,6 +722,8 @@ Je Muster mindestens zwei Stellungen, in denen der Schlüsselzug geht, und zwei 
 aus mindestens drei Eröffnungen. Gleiche Schwellen und Rechnung wie im Pilot (Tiefe 26, MultiPV 3, Werte aus Weißsicht).
 Jedes Gegenbeispiel ändert genau eine Zugentscheidung seines Partners, ein Stein steht anders,
 und nennt die verletzte Bedingung; höchstens zwei Gegenbeispiele je Bedingung.
+Ein Gegenbeispiel verliert mindestens 1,50 gegenüber dem besten Zug und gewinnt selbst nicht mehr klar (unter 2,00 für die ziehende Seite).
+Setzt der Schlüsselzug sofort matt, bleibt die Rechnung nach dem Zug leer; Wert und Folge stammen aus der Rechnung davor.
 Der Mechanismus der Bedingung ist geprüft: am Brett nach dem Schlüsselzug oder als bester Gegenzug der Rechnung.
 In der JSON heißen die Felder \`zug\`, \`zugwert\` und \`zugwertAus\`; im Pilot \`opfer\`, \`opferwert\` und \`opferwertAus\`.
 Alle Beispiele sind konstruierte legale Übungsstellungen; keine Aussage über Häufigkeit.
