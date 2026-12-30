@@ -530,6 +530,21 @@ test('KN.6 Turm gegen verbundene Bauern: erst der König, jeder Turmzug verliert
  assert.ok(!b.isAttacked('d1','w'),'weder König noch Turm halten d1');
 });
 
+test('KN.6 Turm gegen Bauer: der Bauer fällt mit Schach, dann Turmmatt',()=>{
+ const e=liste.find(e=>e.id==='n-turm-bauer-mit-schach'),c=new Chess(e.fen);
+ assert.equal(e.urteil.tb,'win');assert.equal(e.urteil.dtm,25);
+ assert.equal(e.folge[0],'Rxc7+');assert.equal(e.ende,'matt');assert.equal(e.bisMatt,undefined);
+ c.move(e.folge[0]);assert.ok(c.isCheck(),'der Bauer fällt mit Schach');
+ assert.equal(c.board().flat().filter(p=>p?.type==='p').length,0);
+ for(const san of e.folge.slice(1))c.move(san);assert.ok(c.isCheckmate());
+ // Im Turmmatt kostet jeder Königszug, der den Turm allein lässt, den Gewinn.
+ assert.ok(e.fehler.length>=1&&e.fehler.length<=3);
+ for(const f of e.fehler){
+  const b=new Chess(f.fen);assert.equal(f.tb,'draw');b.move(f.m);
+  assert.match(f.widerlegung[0],/^Kx/);b.move(f.widerlegung[0]);assert.ok(b.isInsufficientMaterial());
+ }
+});
+
 test('KN.6 Ablage nach Inhalt: Name aus Kennung und sha256 des Eintrags',()=>{
  const e={id:'n-x',fen:'8/8/8/8/8/8/8/K6k w - - 0 1'};
  assert.match(serieName(e),/^n-x\.[0-9a-f]{8}\.json$/);
