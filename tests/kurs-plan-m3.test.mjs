@@ -352,7 +352,7 @@ test('MU Werkzeug: spätere Gegnerzüge jeder Folge sind gegen Alternativen gere
   assert.ok(pruefeMuster3(schlecht).some(e => /gabel-italienisch: Gegnerzug 4 .* verliert/.test(e)));
 });
 
-test('MU Werkzeug: Brettbehauptungen „ungedeckt“, „nur“, „frei“ gegen die Stellungen der Folge', () => {
+test('MU Werkzeug: Brettbehauptungen „ungedeckt“, „nur“, „frei“ beim Schlüsselzug', () => {
   for (const p of geliefert) for (const s of [...p.geht, ...p.gehtNicht]) assert.deepEqual(brett3(s), [], s.id);
   const z = (fen, m, warum) => brett3({fen, m, folge:[m], warum});
   const meldet = (fen, m, warum) => assert.equal(z(fen, m, warum).length, 1, warum);
@@ -369,10 +369,13 @@ test('MU Werkzeug: Brettbehauptungen „ungedeckt“, „nur“, „frei“ gege
   // Nur: ohne Feld ist die Figur des Schlüsselzugs gemeint.
   meldet('4k3/8/8/8/3n4/8/8/Q3K3 w - - 0 1', 'Qa4+', 'Die Dame greift nur den König an.');
   still('4k3/8/8/8/8/8/8/Q3K3 w - - 0 1', 'Qa4+', 'Die Dame greift nur den König an.');
-  // Deckungsaufgaben zählen nur angegriffene eigene Steine.
+  // Deckungsaufgaben zählen nur angegriffene eigene Steine, und nur vor dem Schlüsselzug.
+  const u = geliefert.find(p => p.id === 'm-ueberlastung'), aufgabe = 'Der Bauer auf d5 hat nur eine Deckungsaufgabe.';
+  assert.equal(brett3({...u.geht.find(s => s.id === 'ueberlastung-london'), warum:aufgabe}).length, 1);
+  assert.deepEqual(brett3({...u.gehtNicht.find(s => s.id === 'ueberlastung-london-nf4'), warum:aufgabe}), []);
   meldet('6k1/8/8/3p4/2r1n3/8/1N6/4R1K1 w - - 0 1', 'Kh1', 'Der Bauer auf d5 hat nur eine Deckungsaufgabe.');
   still('6k1/8/8/3p4/2r1n3/8/8/4R1K1 w - - 0 1', 'Kh1', 'Der Bauer auf d5 hat nur eine Deckungsaufgabe.');
-  // Feldbeziehungen aus kurse.js gelten in irgendeiner Stellung der Folge.
+  // Feldbeziehungen aus kurse.js dürfen in irgendeiner Stellung der Folge stimmen.
   meldet('4k3/8/8/8/3n4/8/8/Q3K3 w - - 0 1', 'Qa4+', 'Die Dame auf a4 greift den Springer auf c6 an.');
   still('4k3/8/8/8/3n4/8/8/Q3K3 w - - 0 1', 'Qa4+', 'Die Dame auf a4 greift den Springer auf d4 an.');
 });

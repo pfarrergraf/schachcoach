@@ -742,8 +742,9 @@ export function redaktion3(text) {
   return hinweise;
 }
 
-// Brettbehauptungen im gesprochenen Feld gegen die Stellungen der Folge (vor dem Schlüsselzug bis zum letzten Zug).
-// Eine Behauptung gilt, wenn sie in mindestens einer dieser Stellungen stimmt. Verneinte und bedingte Sätze zählen nicht.
+// Brettbehauptungen im gesprochenen Feld. Zustände („ungedeckt“, „nur“, „frei“) gelten beim Schlüsselzug, also vor oder
+// direkt nach ihm, Deckungsaufgaben nur davor: Die Taktik selbst macht sie später wahr. Feldbeziehungen aus kurse.js
+// dürfen in irgendeiner Stellung der Folge stimmen. Verneinte und bedingte Sätze zählen nicht.
 const FIGUR3 = {Bauer:'p', Springer:'n', Läufer:'b', Turm:'r', Dame:'q', König:'k'};
 const FIG3 = '(Bauer|Springer|Läufer|Turm|Dame|König)\\p{L}*';
 const REIHE3 = ['erste', 'zweite', 'dritte', 'vierte', 'fünfte', 'sechste', 'siebte', 'achte'];
@@ -753,22 +754,22 @@ export function brett3(x) {
   const c = spiele('', x.fen), P = [c.fen()];
   for (const san of x.folge ?? [x.m]) {c.move(san); P.push(c.fen());}
   const ziel = new Chess(x.fen).move(x.m).to;
-  const errors = [], irgendwo = test => P.some(fen => test(new Chess(fen)));
+  const errors = [], amZug = test => P.slice(0, 2).some(fen => test(new Chess(fen)));
   for (const s of (x.warum ?? '').split(/(?<=[.!?])\s+/)) {
     if (P.slice(1).every((fen, i) => aussagen(s, P[i], fen).length)) errors.push(aussagen(s, P[0], P[1])[0] ?? `„${s}“: Beziehung stimmt nicht`);
     if (VORBEHALT3.test(s)) continue;
     for (const [, fig, q] of s.matchAll(new RegExp(`ungedeckt\\p{L}*\\s+${FIG3}\\s+auf\\s+([a-h][1-8])`, 'gu')))
-      if (!irgendwo(b => b.get(q)?.type === FIGUR3[fig] && !b.attackers(q, b.get(q).color).length)) errors.push(`„${s}“: ${q} ist nie ungedeckt`);
+      if (!amZug(b => b.get(q)?.type === FIGUR3[fig] && !b.attackers(q, b.get(q).color).length)) errors.push(`„${s}“: ${q} ist beim Schlüsselzug gedeckt`);
     if (/(?<!\p{L})frei(?!\p{L})/u.test(s) && !/(?<!\p{L})(gibt|geben|gab)(?!\p{L})/u.test(s)) {
       const reihe = s.match(new RegExp(`(?<!\\p{L})(${REIHE3.join('|')})n?\\s+Reihe`, 'u')), linie = s.match(/(?<!\p{L})([a-h])-Linie/u);
       const linienfelder = reihe ? [...'abcdefgh'].map(f => f + (REIHE3.indexOf(reihe[1]) + 1)) : linie ? [...'12345678'].map(r => linie[1] + r) : null;
-      if (linienfelder && !irgendwo(b => linienfelder.every(q => !b.get(q)))) errors.push(`„${s}“: ${reihe ? reihe[0] : linie[0]} ist nie frei`);
+      if (linienfelder && !amZug(b => linienfelder.every(q => !b.get(q)))) errors.push(`„${s}“: ${reihe ? reihe[0] : linie[0]} ist beim Schlüsselzug nicht frei`);
     }
     const nur = s.match(new RegExp(`${FIG3}(?:\\s+auf\\s+([a-h][1-8]))?\\s+(greift|trifft|bedroht|deckt)\\p{L}*\\s+nur\\s+(?:den|die|das|einen|eine)?\\s*${FIG3}(?:\\s+auf\\s+([a-h][1-8]))?`, 'u'));
     if (nur) {
       const [, fig, feld, verb, zielfig, zielfeld] = nur;
       const von = feld ?? (new Chess(P[1]).get(ziel)?.type === FIGUR3[fig] ? ziel : null), art = verb === 'deckt' ? 'deckt' : 'greift';
-      if (von && !irgendwo(b => {
+      if (von && !amZug(b => {
         const f = b.get(von);
         if (f?.type !== FIGUR3[fig]) return false;
         const t = felder3().filter(q => b.get(q) && q !== von && beziehung(b, von, q, art));
@@ -778,10 +779,11 @@ export function brett3(x) {
     const aufgabe = s.match(new RegExp(`${FIG3}\\s+auf\\s+([a-h][1-8])\\s+hat\\s+nur\\s+eine\\s+Deckungsaufgabe`, 'u'));
     if (aufgabe) {
       const [, fig, von] = aufgabe;
-      if (!irgendwo(b => b.get(von)?.type === FIGUR3[fig] && felder3().filter(q => {
+      const b = new Chess(P[0]);
+      if (!(b.get(von)?.type === FIGUR3[fig] && felder3().filter(q => {
         const z = b.get(q);
         return z && q !== von && beziehung(b, von, q, 'deckt') && b.attackers(q, z.color === 'w' ? 'b' : 'w').length;
-      }).length === 1)) errors.push(`„${s}“: ${von} hat nie genau eine Deckungsaufgabe`);
+      }).length === 1)) errors.push(`„${s}“: ${von} hat vor dem Schlüsselzug nicht genau eine Deckungsaufgabe`);
     }
   }
   return errors;
@@ -999,7 +1001,8 @@ Setzt der Schlüsselzug sofort matt, bleibt die Rechnung nach dem Zug leer; Wert
 Der Mechanismus der Bedingung ist geprüft: am Brett nach dem Schlüsselzug oder als bester Gegenzug der Rechnung.
 Jede Folge endet beim belegten Motivgewinn. Jede spätere Entscheidung des Gegners in der Folge ist eigens gerechnet
 (\`rechnung.gegner\`, Tiefe 26, MultiPV 3; außerhalb der drei Varianten zusätzlich die Stellung nach dem Zug) und liegt höchstens 0,50 hinter seinem besten Zug.
-Brettbehauptungen in \`warum\` („ungedeckt … auf“, „nur“, „frei“, Feldbeziehungen) stimmen in mindestens einer Stellung der Folge.
+Brettbehauptungen in \`warum\` sind geprüft: „ungedeckt … auf“, „nur“ und „frei“ beim Schlüsselzug (davor oder direkt danach),
+„nur eine Deckungsaufgabe“ vor dem Schlüsselzug, Feldbeziehungen in einer Stellung der Folge.
 Bei Ablenkung werden sämtliche legalen Annahmen des Angebots sowie eine Ablehnung als eigene Zweige gerechnet
 (\`rechnung.zweige\`, jeweils Tiefe 26, MultiPV 3). Die Ablehnung ist die beste in den drei Hauptvarianten enthaltene;
 fehlt dort eine legale Ablehnung, muss die Suchvorlage sie ausdrücklich nennen. Die Hauptrechnung nach dem Angebot
