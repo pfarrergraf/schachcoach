@@ -5,7 +5,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';import {ENDSPIELE} from '../endspiele.js';import {TB_ABLAGE,serieDatei} from '../tools/kurs-tb.mjs';
 import {uebungEnde} from '../kurse-lauf.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer','n-turm-spiess','n-gedeckter-freibauer','n-turm-bauer','n-ungleiche-laeufer'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
+const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer','n-turm-spiess','n-gedeckter-freibauer','n-turm-bauer','n-ungleiche-laeufer','n-turm-abtausch-freibauer'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
 const P=id=>plan.find(e=>e.id==id),ohne=s=>s.replace(/[!?]+$/,'');
 const ablage=(id,dir='serie')=>{try{
@@ -369,4 +369,22 @@ test('n-ungleiche-laeufer: Blockade, sichere Diagonale und dreifache Wiederholun
  assert.equal(wiederholung,1);assert.ok(c.isThreefoldRepetition());
  assert.equal(c.isCheckmate(),false);assert.equal(c.isStalemate(),false);
  assert.equal(c.get('d1')?.type,'b');assert.equal(c.get('d4')?.type,'k');
+});
+
+// Der Tausch ist ein einfacher Lehrweg, kein einziger oder schnellster Gewinnzug.
+// Danach ist König f7 dagegen tatsächlich der einzige Gewinn; e7+ hält nur remis.
+test('n-turm-abtausch-freibauer: angegriffener Turm, erzwungenes Zurückschlagen und König vor dem Bauern',()=>{
+ const k=K['n-turm-abtausch-freibauer'],Q=Ku.bilder(k).filter(b=>b.frage).map(b=>b.frage),c=new Chess(k.fen);
+ assert.equal(Q.length,2);assert.equal(c.get('d1')?.type,'r');assert.equal(c.get('d8')?.type,'r');
+ assert.ok(c.isAttacked('d1','b'));assert.ok(c.isAttacked('d8','w'));
+ c.move('e7');assert.ok(c.moves().includes('Rxd1'));c.move('Rxd1');assert.equal(c.get('d1').color,'b');
+ const d=new Chess(k.fen);d.move(Q[0].m);assert.deepEqual(d.moves(),['Kxd8']);d.move('Kxd8');
+ assert.equal(Ku.epd(d.fen()),Ku.epd(Q[1].fen));d.move(Q[1].m);
+ for(const f of ['e7','e8'])assert.ok(d.isAttacked(f,'w'),f+' vom König gesichert');
+ assert.equal(k.ueben[0].ziel,'umwandlung');
+ const a=ablage(k.id);if(!a)return;
+ const gew=fen=>a.stellungen[Ku.epd(fen)].zuege.filter(z=>z.tb=='loss').map(z=>z.san).sort();
+ assert.deepEqual([Q[0].m,...Object.keys(Q[0].ok)].sort(),gew(k.fen));
+ assert.deepEqual(gew(Q[1].fen),['Kf7']);
+ assert.equal(a.stellungen[Ku.epd(Q[1].fen)].zuege.find(z=>z.san=='e7+').tb,'draw');
 });

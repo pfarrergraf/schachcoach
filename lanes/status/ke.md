@@ -280,7 +280,7 @@ der Remisstellung.
 
 ## Nächster Schritt
 
-n-ungleiche-laeufer zur Lesung übergeben; Integrator schreibt den Merkspruch und ergänzt den Index als Entwurf. Nächste Scheibe: n-turm-abtausch-freibauer offline aus kurse/plan/endspiele.json und passender versionierter Ablage (serieDatei(planEintrag)). Zuerst Absicht des Schülers und Hoffnung des Gegners im Status notieren. n-springergabel-turm NICHT beginnen; keine Live-Aufrufe.
+n-turm-abtausch-freibauer zur Lesung übergeben. Integrator schreibt Merkspruch und ergänzt Index als Entwurf. Lesebefunde zu den übergebenen Kursen bearbeiten; n-springergabel-turm bleibt ausdrücklich gesperrt. KE.6 deshalb noch nicht abhaken. Keine Live-Aufrufe.
 
 ## Runde 30 · n-koenigsdurchbruch (ke-weiter4, 30.12.)
 
@@ -767,3 +767,20 @@ Bereitmeldung nach Sandbox-/Fremdbefund-Regel. Runner bitte das vollständige
 Gate und die Browserdurchsicht außerhalb der Sandbox bestätigen. Der
 Commit-Auftrag enthält nur die zwei neuen Kursdateien, den eigenen Pakettest
 und die Spurübergabe. Kein eigener Commit, Merge, Push oder Veröffentlichung.
+
+## Runde 38 · n-turm-abtausch-freibauer (30.12., x3)
+
+- Absicht des Schülers: vor dem Vormarsch den ungedeckten Turm sichern, durch den Tausch vereinfachen und mit König f7 beide Felder vor dem Bauern kontrollieren.
+- Hoffnung des Gegners: sofort e7 erlaubt den Turmgewinn; nach dem Tausch hält voreiliges e7+ nur remis.
+
+- Fertig: 13 Schritte, zwei Kartenfragen, 28 Tablebase-Werte, 188 Verteidigungsstellungen. Folge und Mattteil unverändert aus KN.6. Kein Musterverweis auf einen fehlenden Musterkurs, keine unbelegte historische Szene.
+- Eigene Paketprüfung: 21/21, kein Skip (`/tmp/ke-eigen-direkt.log`); kurs-pruef gut, nur der erwartete fehlende Merkspruch.
+- Browserdurchsicht 390×800 blockiert: Socket 127.0.0.1:8995 zweimal PermissionError EPERM (`/tmp/ke-server.log`). Keine andere Adresse/kein anderer Port verwendet.
+
+### Sprüche
+
+- n-turm-abtausch-freibauer: Sachkern: Vor dem Bauernvormarsch den angegriffenen Turm tauschen; danach König f7 vor dem Bauern, erst dann umwandeln. Der Tausch ist ein einfacher Lehrweg, nicht der einzige oder schnellste Gewinnzug.
+
+- Spur-Gate exakt ausgeführt: `node --test tests/*.test.mjs` → 174/190 Testdateien grün, 16 fremde Testdateien rot; `node tools/check.mjs` → grün, 144 Lektionen, drei vorhandene Hinweise. Vollständige Protokolle `/tmp/ke-gate-tests.log`, `/tmp/ke-gate-check.log`.
+- Sandbox einzeln bestätigt: be-messung kann den uv-Cache nicht beschreiben (Read-only file system); kurs-film-bild scheitert an listen EPERM; kurse-london und syntax an spawnSync /usr/bin/node EPERM. profil und varianten bekommen aus spawnSync leere Ausgaben. Eigener Pakettest nach der letzten Textkorrektur erneut 21/21 ohne Skip (`/tmp/ke-final-eigen.log`). Die 16 roten Dateien sind unverändert; der neue Kurs ist noch nicht im Index. Bereit nach Sandbox-/Fremdbefund-Regel; Runner muss das volle Gate außerhalb der Sandbox ausführen. Ein versehentlich parallel gestarteter zweiter Gate-Lauf wurde abgebrochen, nicht als Ergebnis gewertet.
+- KE.6 bleibt offen: n-springergabel-turm ist ausdrücklich gesperrt. Kein Haken in TASKS.md geändert, keine Shared Files geändert.
