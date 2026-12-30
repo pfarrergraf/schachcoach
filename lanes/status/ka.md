@@ -2,6 +2,7 @@
 
 ## Sprüche
 
+- m-ablenkung (neu, fehlt noch in `kurse/merksprueche.json`): Sachkern: Eine Ablenkung lohnt sich nur, wenn allein der Wächter dein Angebot annehmen kann (am sichersten mit Schach) und danach dein nächster Zug sofort gewinnt. Vorschlag: „Lock den Wächter fort, dann triffst du seinen Ort.“ (8 Wörter). Der Kurs trägt ihn: „Der Wächter auf f8“, „Ein zweiter Verteidiger“ (nur der Wächter darf annehmen), Prüfliste.
 - m-zwischenzug (neu, fehlt noch in `kurse/merksprueche.json`): Sachkern: Vor dem Zurückschlagen lohnt ein Zwischenzug nur, wenn der Gegner sofort antworten muss (am sichersten ein Schach) und der Stein, den du schlagen wolltest, danach noch dasteht. Vorschlag: „Erst das Schach, dann schlag zurück, wenn das Ziel nicht fliehen kann.“ (12 Wörter). Der Kurs trägt ihn: Teil 1 („Die Dame auf b3 läuft dir nicht weg“), die Paare König g8/e7 (kein Schach, Matt auf d1) und Läufer d2/e3 (Ziel danach gedeckt), Prüfliste Punkt 2 und 3, Schlusssatz.
 - m-bauernhebel (neu, fehlt noch in `kurse/merksprueche.json`): Sachkern: Ein Bauernhebel lohnt sich nur, wenn du beide Schläge gerechnet hast (der hebelnde Bauer ist gedeckt) und die Linie, die der Tausch öffnet, deinen Figuren nützt. Vorschlag: „Wer hebelt, fragt zuvor: Wem öffnet sich das Tor?“ (8 Wörter). Der Kurs trägt ihn: Einstieg („Wichtig ist, wem sie danach nützt“), Paare Läufer e3/h6 (keine Linie für dich) und Springer f6/h6 (Bauer ungedeckt), Prüfliste Punkt 2 und 3, Schlusssatz („Wem nützt die Linie, die er öffnet?“).
 - m-abzug (neu, fehlt noch in `kurse/merksprueche.json`): Sachkern: Ein Abzug trifft zweimal, wenn hinter dem wegziehenden Stein eine Linie auf ein Ziel frei wird und der Stein selbst etwas schlägt, droht oder Schach gibt, ohne einfach zu fallen. Vorschlag: „Zieht der Vordere mit Drohung fort, trifft der Hintere dort.“ (10 Wörter). Der Kurs trägt ihn: Einstieg („Dann drohen beide auf einmal“), die Paare Bauer e4/e3 (Stein fällt) und Läufer e3/g5 (keine Linie), Prüfliste Punkt 1 und 2.
@@ -409,6 +410,12 @@ Alle Punkte aus ka-gegen1 sind in einem Durchgang berichtigt (Commits 2ccce197 u
 - **Fragen:** Jede Frage nennt die Lage. „Was spielst du?“ kommt nicht mehr vor. Der Test verlangt, dass jede Frage über alle drei Kurse nur einmal vorkommt.
 - **Gate:** `node --test tests/*.test.mjs` 1677 von 1677 grün und `node tools/check.mjs` grün (drei alte Hinweise), beide im Worktree. `kurs-pruef` gibt für jeden Kurs „gut“; als Hinweis bleibt nur m-zugzwang bei den Schlüsselfeldern.
 
+## Stand 30.12. (m-ablenkung, Kurs 7c5bef74)
+
+mu hat neue Stellungen geliefert (eede42ce). Geprüft nach dem Maßstab aus ka-ablenkung1: Alle drei geht-Stellungen zeigen dasselbe Bild, Damenschach auf g8, nur der Turm f8 darf nehmen, dann Matt mit dem Springer auf f7 (ersticktes Matt). Der Turm ist der einzige Wächter von f7, das ist eine echte Ablenkung; Schwarz hat vorher nichts hängen, das Weiß sonst gewinnt (beste Alternativen −4,4 / −0,4 / +1,7). gehtNicht-Paare nur zur Italienisch-Stellung, je genau ein Stein anders: Springer e3 statt h6 (zwang, König nimmt, −0,7 → −10,1, ??) und schwarzer Springer e7 statt b8 (ersatz, Springer nimmt, −5,0 → −11,3; kurs-pruef verlangt ?, weil Weiß schon klar schlechter stand).
+
+Kurs `kurse/m-ablenkung.json`: Der Wächter auf f8 (Frage, Fehlzüge Nf7+ Rxf7 Qxf7 und Qxc4 gxh6) · Ein Springer Unterschied · Ein zweiter Verteidiger · Erst das Matt, dann der Läufer (Caro-Vorstoß, Frage, Fehlzug Nf7+) · Was Schwarz vorher tut (abweichung, gxh6) · Die Prüfliste. London (aus „London-System mit Springer f6 und d5“, 1.d4 Sf6 2.Lf4 d5 trifft die Kernstellung nicht) nur in „Geht das hier?“. Ehrlich gesagt: Eine Stelle vor dem Opfer stand Schwarz in allen drei Stellungen klar besser (Tiefe 22: Italienisch Lxe6 +11,7, London S7e5 +9,3, Caro f5 +9,8; gxh6 +7,7 / +7,5 / +8,4); der Verteidigerteil zeigt gxh6 und sagt, dass Stockfish Stärkeres findet. Ein Satz nennt das erstickte Matt, ohne Verweis (m-ersticktes-matt hat noch keinen Kurs). Gate grün (1988 Tests), kurs-pruef gut (25 Schritte, 2 Fragen, nur Hinweis Merkspruch), ka-sicht 390x800 alles sichtbar.
+
 ## Offen
 
 - KA.4: KB.3 ist inzwischen abgehakt. Vor dem Abhaken prüfen, ob `e-london` auf main alles aus KA.4 enthält, was kb übernommen hat.
@@ -416,4 +423,4 @@ Alle Punkte aus ka-gegen1 sind in einem Durchgang berichtigt (Commits 2ccce197 u
 
 ## Nächster Schritt
 
-ka-ital7 ist fertig (zehn Abzweigungen). Weiter mit KA.6: m-ablenkung, sobald mu neue Stellungen auf main liefert (mu-ablenkung1; jede geht-Stellung prüfen: zeigt sie eine Ablenkung, hängt vorher nichts, gehtNicht-Paar mit einem Stein Unterschied), sonst das nächste Muster der Liste nach Rang, für das kurse/plan/muster.json Stellungen hat. Offen in e-italienisch (eigene Runde, wenn der Integrator die Frage im Beiblatt bejaht): w-Fehlzüge für die 11 älteren Fragen.
+m-ablenkung ist gebaut (Kurs 7c5bef74, ready ist der Statuscommit darüber). Weiter mit KA.6: das nächste Muster nach Rang mit Stellungen in kurse/plan/muster.json und ohne Kurs: m-koenig-im-zentrum (Rang 8, 3 geht / 2 gehtNicht, cea94e2d), danach m-freibauer (Rang 9, 4/2, 05763de7). Jede geht-Stellung vorher prüfen (zeigt sie das Muster, hängt vorher nichts, Paar mit einem Stein Unterschied). Offen in e-italienisch (eigene Runde, wenn der Integrator die Frage im Beiblatt bejaht): w-Fehlzüge für die 11 älteren Fragen.
