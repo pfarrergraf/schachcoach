@@ -1,6 +1,6 @@
 # Spur ku – Meisterkurse: Format, Prüfung, Abspieler (Abschnitt KU)
 
-Stand 30.12.2026 03:55 (Konto c1).
+Stand 30.12.2026 04:05 (Konto c1).
 
 ## Erledigt
 
@@ -126,8 +126,20 @@ Stand 30.12.2026 03:55 (Konto c1).
   Tests: `Ton: feste Sätze aus SAETZE nie nur als Schrift` (schlägt auf dem alten Stand fehl), Gegenbeispiele in `tests/kurse.test.mjs`.
   Gate schmal (Last 43–64): 561/561 in den 41 Testdateien, die geänderte Dateien lesen; `check` in Ordnung.
 
+- **Integrator ku-regeln1** (bereit `4129d9c`): neu `regeln(K, {plan, linien})` und `deutsch(t)` in `kurse.js`, Hinweise der Gegenlesung, **nie Fehler, auch nicht
+  bei `geprueft`, ändern den Stand im Index nicht** (sonst würden die geprüften Kurse und der Index-Test sofort rot). `kurs-pruef` zeigt sie als `Hinweis (Lesung)`.
+  (a) deutsche Kurznotation in Sätzen aus `texte(K)` mit Fundstelle (±30 Zeichen); (b) Bedingung ohne `fehlt` in einem `gehtNicht`; (c) `aus` als Kennung/Name aus
+  `kurse/plan/eroeffnungen.json` (sonst `linien.json` mit `vor`), Kernstellung muss auf dem Weg von `s` liegen (Zugumstellung zählt), sonst still; (d) „ungedeckt“ +
+  Feld mit gedeckter Figur; „niemand schlägt“ / „kann … nicht (zurück)schlagen“ + Feld, auf das vor **und** nach dem Schritt ein Schlagzug geht (Satzteil mit dem
+  Stichwort, sonst ganzer Satz); (e) gleiche `q` > 2. Heute auf main 16 Treffer: n-schluesselfelder 8× Notation (`Ke3`, `Ke5`, `Ke4`, `Ke6`, `Kf5`, `Kf7`),
+  n-lucena 4× (`Kc5`, `Td4`, `Tf2`, `Ta8`), m-griechisches-geschenk (b) `diagonale`, `springer` (beide „in jedem Beispiel erfüllt“), probe-e `Kh8`, probe-m (b) `laeufer`.
+  m-griechisches-geschenk hat keine deutsche Notation mehr; „Französisch“ steht in keiner der beiden Listen, (c) schweigt dort also. (d) trifft auf main nichts
+  (rund 20 Sätze mit den Stichwörtern, keiner gemeldet; ob (d) dort echte Fehler übersieht, ist nicht von Hand geprüft). Tests +6 in `tests/kurse-nachtrag.test.mjs` (je Regel ein Gegenbeispiel,
+  dazu „kein Wurf über alle Kurse“). Gate: volle Suite 1759/1760 bei Last 32; der eine Fehler `tests/profil.test.mjs` BE.29 (fremde Datei, Zeit) einzeln 29/29 grün; `check` in Ordnung.
+
 ## Nächster Schritt
 
-ku-regeln1 (answers 30.12. 03:12) als Hinweise in `kurse.js` (`hinweise`/`quer`): (a) deutsche Kurznotation in gesprochenen Sätzen (`Lxg5`, `Kg8`, `Dc2+`, `Ke3`) mit Fundstelle,
-englisch ist schon Fehler (`englisch(t)`); (b) Bedingung `k` ohne `gehtNicht` mit `fehlt`; (c) `aus` gegen `s`; (d) „niemand schlägt/ungedeckt“ gegen legale Schlagzüge;
-(e) gleiche `q` > 2. Danach ku-sicht1 (03:19), KU.5, KU.6, Rest von KU.7b. Einzelheiten im Beiblatt (`next`).
+ku-sicht1 (answers 03:19) zusammen mit ku-pilot1 (03:37): (1) `tests/kurse-sicht.mjs` robust bei m-griechisches-geschenk (Frage vor dem tiefer-Teil lösen
+oder Link auf den ersten tiefer-Schritt); (2) „Geht das hier?“ bei Nein: erst `warum` mit Feldern, dann „Besser ist …“ mit Pfeil, Bedingung nur als Überschrift,
+Knopf „Weiter“; (3) Tafel-Kopf „Punkte für Weiß/Schwarz“, Zeile antippen zeigt Pfeile, Kurstitel bei 390 zweizeilig; ku-pilot1: Merkspruch als Schlusskarte
+(gesprochen), Platz der Leiste bei Fragen leer reservieren (Brett springt nicht). Danach KU.5, KU.6, Rest KU.7b. Einzelheiten im Beiblatt (`next`).
