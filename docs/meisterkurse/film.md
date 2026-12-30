@@ -119,8 +119,8 @@ ganzen Kurses (Links und App spielen den ganzen Kurs).
 - **Offene Frage ohne Bewertungsleiste** (KF.7): Während der Denkpause ist die Leiste unsichtbar (sie verriete die
   Antwort), das Brett bleibt an seinem Platz; mit der Auflösung kommt sie zurück.
 - **Matt ohne Schachzeichen** (kf-film8): Die Leiste zeigt kein „+#8“ und kein nacktes „#“. Engine-Matt heißt dort
-  „M8“, und die Zugzeile ergänzt „Weiß setzt in 8 Zügen matt“. Ein Tablebase-Gewinn ohne bekannte Entfernung
-  zeigt „Sieg“ mit „Weiß gewinnt (Endspieldatenbank)“, Matt auf dem Brett „Matt“. Bei offener Frage fehlt der
+  „M8“, und die Zugzeile ergänzt „Matt in 8 für Weiß“. Ein Tablebase-Gewinn ohne bekannte Entfernung
+  zeigt „Sieg“ mit „Weiß gewinnt“, Matt auf dem Brett „Matt“. Bei offener Frage fehlt der
   Klartext wie die Leiste.
 - **Keine Notationszeile** (KF.7): Unter dem Kapitel steht nur der letzte Zug in Worten, z. B. „Weiß: Turm nach a6,
   Schach“, „Schwarz: Bauer schlägt auf d4“, „Weiß rochiert kurz“. Bei der Frage ist das der Zug davor, nie die Antwort.

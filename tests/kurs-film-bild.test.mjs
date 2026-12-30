@@ -79,7 +79,7 @@ test('Bildabnahme: drei KU-Bilder je Kurs und Format, ganzes Brett, lesbarer Tex
     assert.equal(l.t,wert.t);assert.ok(l.innen,format+' '+wert.t+' ragt aus der Leiste');
     assert.equal(l.zeile,[b.zeile,wert.klar].filter(Boolean).join(' · '));
    }
-   await js(`bild(${JSON.stringify({...frage,wert:null})},0.5)`);assert.ok(!(await js("document.querySelector('#zugzeile').textContent")).includes('matt'));
+   await js(`bild(${JSON.stringify({...frage,wert:null})},0.5)`);assert.ok(!/ · |Matt in|gewinnt/.test(await js("document.querySelector('#zugzeile').textContent")));
    // KF.6: Statistiktafel, Falle, Vertiefungshinweis und Merkspruch-Schlusstafel in beiden Formaten (aus dem Kern quer).
    if(id!=='probe-e')continue;
    const kern=drehplan(kursbilder(F,werte,kursdaten(F))).szenen;

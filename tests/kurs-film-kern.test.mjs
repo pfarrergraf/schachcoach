@@ -258,12 +258,12 @@ test('Tonprüfung: Tonspur, Ton- gleich Bildlänge, längste Stille, jede gespro
 
 test('kf-film8: Bewertung ohne Schachzeichen, „M8“ an der Leiste, Klartext für die Zugzeile, Tablebase-Gewinn ohne Zahl',()=>{
  const start='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',matt='rnb1kbnr/pppp1ppp/8/4p3/6Pq/5P2/PPPPP2P/RNBQKBNR w KQkq - 1 3';
- assert.deepEqual(filmwert(1e4-80,start),{t:'M8',p:100,klar:'Weiß setzt in 8 Zügen matt'});
- assert.deepEqual(filmwert(1e4-120,start),{t:'M12',p:100,klar:'Weiß setzt in 12 Zügen matt'});
- assert.deepEqual(filmwert(-(1e4-10),start),{t:'M1',p:0,klar:'Schwarz setzt in 1 Zug matt'});
+ assert.deepEqual(filmwert(1e4-80,start),{t:'M8',p:100,klar:'Matt in 8 für Weiß'});
+ assert.deepEqual(filmwert(1e4-120,start),{t:'M12',p:100,klar:'Matt in 12 für Weiß'});
+ assert.deepEqual(filmwert(-(1e4-10),start),{t:'M1',p:0,klar:'Matt in 1 für Schwarz'});
  assert.deepEqual(filmwert(-1e4,matt),{t:'Matt',p:0});
- assert.deepEqual(filmwert(1e4,start),{t:'Sieg',p:100,klar:'Weiß gewinnt (Endspieldatenbank)'});
- assert.deepEqual(filmwert(-1e4,start),{t:'Sieg',p:0,klar:'Schwarz gewinnt (Endspieldatenbank)'});
+ assert.deepEqual(filmwert(1e4,start),{t:'Sieg',p:100,klar:'Weiß gewinnt'});
+ assert.deepEqual(filmwert(-1e4,start),{t:'Sieg',p:0,klar:'Schwarz gewinnt'});
  assert.equal(filmwert(130,start).t,'+1,3');assert.equal(filmwert(130,start).klar,undefined);assert.equal(filmwert(0,start).t,'0,0');
  // Echte Kurse in beiden Formaten: nirgends „#“; London hat Engine-Matt, Lucena Tablebase-Gewinn; offene Fragen ohne Leiste und Klartext.
  const ids=JSON.parse(fs.readFileSync(new URL('../kurse/index.json',import.meta.url))).map(e=>e.id??e).filter(id=>fs.existsSync(new URL('../kurse/'+id+'.wert.json',import.meta.url)));

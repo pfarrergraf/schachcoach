@@ -46,14 +46,14 @@ export function zugzeile(h=[]){
  return `${wer}: ${NAME[m.piece]} ${m.captured?'schlägt auf':'nach'} ${m.to}${m.promotion?', wird '+NAME[m.promotion]:''}${ende}`;
 }
 // Bewertung ohne Schachzeichen für Einsteiger: kein „+#8“ und kein nacktes „#“. Engine-Matt (±(1e4−10·N), N Züge) heißt
-// an der Leiste „M8“ und in der Zugzeile „Weiß setzt in 8 Zügen matt“. Genau ±1e4 ist entweder Matt auf dem Brett (die Zugzeile
-// sagt schon „matt“) oder ein Tablebase-Gewinn, dessen Entfernung wertVon() nicht mitliefert: dort keine Zahl.
+// an der Leiste „M8“ und in der Zugzeile „Matt in 8 für Weiß“. Genau ±1e4 ist entweder Matt auf dem Brett (die Zugzeile
+// sagt schon „matt“) oder ein Tablebase-Gewinn, dessen Entfernung wertVon() nicht mitliefert: dort keine Zahl, nur „Weiß gewinnt“.
 export function filmwert(cp,fen){
  const l=leiste(cp);if(Math.abs(cp)<=9000)return l;
  const wer=cp>0?'Weiß':'Schwarz',n=Math.round((1e4-Math.abs(cp))/10);
- if(n>0)return {...l,t:'M'+n,klar:`${wer} setzt in ${n} ${n===1?'Zug':'Zügen'} matt`};
+ if(n>0)return {...l,t:'M'+n,klar:`Matt in ${n} für ${wer}`};
  if(new Chess(fen).isCheckmate())return {...l,t:'Matt'};
- return {...l,t:'Sieg',klar:`${wer} gewinnt (Endspieldatenbank)`};
+ return {...l,t:'Sieg',klar:`${wer} gewinnt`};
 }
 export function folgenbilder(F,werte){
  return bilder(F).map((b,nr)=>{
