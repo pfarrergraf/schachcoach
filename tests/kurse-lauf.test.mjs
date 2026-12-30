@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {Chess} from '../chess.js';import * as Ku from '../kurse.js';import {spiele,uebe,uebung as spieleUebung,uebungEnde,SAETZE,GEWINN,WEITER_MS,falleSaetze} from '../kurse-lauf.js';
+import {Chess} from '../chess.js';import * as Ku from '../kurse.js';import {spiele,uebe,uebung as spieleUebung,uebungEnde,SAETZE,GEWINN,WEITER_MS,falleSaetze,KOMMT_IN} from '../kurse-lauf.js';
 const lade=id=>JSON.parse(fs.readFileSync(new URL(`../kurse/${id}.json`,import.meta.url)));
 const w=()=>new Promise(r=>setImmediate(r));
 
@@ -352,7 +352,7 @@ test('Eröffnungen aus in: inVerweise, aufzaehlen, planNamen mit linien',()=>{co
  assert.deepEqual(Ku.inVerweise(M,[],null),[],'ohne Namen nichts');assert.deepEqual(Ku.inVerweise({...lade('probe-n'),in:['probe-e']},[{id:'probe-e',titel:'E'}]),[],'kein Musterkurs');
  assert.equal(Ku.aufzaehlen(['A']),'„A“');assert.equal(Ku.aufzaehlen(['A','B','C']),'„A“, „B“ und „C“');
  assert.deepEqual(Ku.planNamen({systeme:[{id:'colle',name:'Colle lang'},{id:'x',name:'X'}]},{kurse:[{id:'e-colle',name:'Colle'}]}),{'e-colle':'Colle','e-x':'X'},'Plan gewinnt vor linien')});
-const kommt=t=>SAETZE.kommtIn.replace('{t}',t),istKommt=t=>t.startsWith(SAETZE.kommtIn.split('{')[0]);
+const kommt=t=>KOMMT_IN.replace('{t}',t),istKommt=t=>t.startsWith(KOMMT_IN.split('{')[0]);
 // Lauf von M mit Index, Namen und ctx.verweis (Sprünge in q.sprung); drueck: Knopftext, der beim Satz satzDa gedrückt wird
 async function lauf(M,index,namen,{verweis=true,satzDa,drueck,zuege=['Bxh7+']}={}){const q=ctxFuer(zuege),acts=q.ctx.acts,say=q.ctx.say;q.alle=[];q.sprung=[];q.knopfDa=false;
  q.ctx.acts=l=>{q.alle.push(...l.filter(Boolean).map(k=>k[0]));acts(l)};if(index!==undefined)q.ctx.index=index;if(namen)q.ctx.namen=namen;if(verweis)q.ctx.verweis=(id,nr)=>q.sprung.push([id,nr]);

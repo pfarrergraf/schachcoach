@@ -14,7 +14,7 @@
 // In der Pause zusätzlich „Link zu dieser Stelle“ (nur mit ctx.link): ctx.link(nr) mit der Nummer des Schritts, der gerade steht (KU.3).
 // Verweis (KU.7b): Ku.verweisAm(K, P, n, ctx.index, ctx.namen) je Bild; beim ersten Auftreten im Teil „Das kennst du aus „…“.“ (SAETZE.kennst), solange das Bild steht
 // je Kurs aus dem Index ein Knopf (SAETZE.zumKurs) → ctx.verweis(id, nr) mit der Nummer des Schritts (Rückweg macht die App); ohne Kurs nur der Satz. Ohne ctx.index kein Verweis.
-// Musterkurs: am ersten Bild ohne Frage einmal „Dieses Muster kommt in diesen Eröffnungen vor: …“ (SAETZE.kommtIn, Ku.inVerweise(K, ctx.index, ctx.namen) aus K.in),
+// Musterkurs: am ersten Bild ohne Frage einmal „Dieses Muster kommt in diesen Eröffnungen vor: …“ (KOMMT_IN, Ku.inVerweise(K, ctx.index, ctx.namen) aus K.in),
 // solange es steht, je Eröffnung mit Kurs derselbe Knopf → ctx.verweis(id, nr); geplante Eröffnungen ohne Kurs nur im Satz.
 // Falle (KU.7b): am ersten Bild des Falle-Teils, das keine Frage ist, einmal je Teil falleSaetze(b.falle, K.seite) vor dem Satz des Bilds (wer stellt sie, gesund oder nicht).
 // ctx = {B, say, acts, bar, line, tick, alive, talk, hush, quiet, input, wert?(fen|null), engine?(fen), stelle?(nr), frage?(ergebnis), stufen?, tafel?(zeilen, {seite, ep}), tiefer?(nr, wahl?), link?(nr), index?, namen?, verweis?(id, nr)}.
@@ -36,9 +36,11 @@ export const SAETZE={richtig:'Richtig.',loesung:'Ich zeige dir die Lösung.',son
  ueMatt:'Matt. Geschafft.',ueMattGegner:'Matt. Diesmal gewinnt der Gegner. Versuch es noch einmal.',ueDurch:'Der Bauer ist durch. Geschafft.',ueGehalten:'Gehalten. Geschafft.',
  ueGewinn:'Geschafft. Du stehst auf Gewinn.',ueGewinnNicht:'Die Züge sind um, und du stehst noch nicht auf Gewinn. Versuch es noch einmal.',ueZuegeUm:'Die Züge sind um. Versuch es noch einmal.',
  ueZuEnde:'Die Partie ist zu Ende, aber das Ziel ist nicht erreicht. Versuch es noch einmal.',ueVerloren:'Die Stellung ist jetzt verloren. Versuch es noch einmal.',
- ohneWert:'Ich kann die Stellung gerade nicht bewerten. Versuch es später noch einmal.',kennst:'Das kennst du aus „{t}“.',zumKurs:'Zu „{t}“',kommtIn:'Dieses Muster kommt in diesen Eröffnungen vor: {t}.',
+ ohneWert:'Ich kann die Stellung gerade nicht bewerten. Versuch es später noch einmal.',kennst:'Das kennst du aus „{t}“.',zumKurs:'Zu „{t}“',
  falleDu:'Achtung, eine Falle: Du stellst sie.',falleGegner:'Achtung, eine Falle: Der Gegner stellt sie dir.',falleW:'Achtung, eine Falle: Weiß stellt sie.',falleS:'Achtung, eine Falle: Schwarz stellt sie.',
  falleGesund:'Die Falle ist gesund: Wer sie stellt, verliert nichts, auch wenn der andere richtig antwortet.',falleUngesund:'Die Falle ist nicht gesund: Wer richtig antwortet, steht danach besser als der, der sie stellt.'};
+// Vorlage mit Platzhalter außerhalb von SAETZE, damit tools/stimme.mjs (Spur st) sie nicht roh einsammelt; gefüllt je Musterkurs: KOMMT_IN mit Ku.aufzaehlen(Ku.inVerweise(…))
+export const KOMMT_IN='Dieses Muster kommt in diesen Eröffnungen vor: {t}.';
 // Kennzeichen einer Falle f = b.falle aus Sicht des Kurses (seite = K.seite; ohne Seite nach Farbe): wer sie stellt, dann gesund oder nicht
 export const falleSaetze=(f,seite)=>[seite?(f.fuer==seite?SAETZE.falleDu:SAETZE.falleGegner):f.fuer=='w'?SAETZE.falleW:SAETZE.falleS,f.gesund?SAETZE.falleGesund:SAETZE.falleUngesund];
 const UCI=/^[a-h][1-8][a-h][1-8][qrbn]?$/;
@@ -106,7 +108,7 @@ export async function spiele(ctx,K,{ab=1,warte=ms=>new Promise(r=>setTimeout(r,m
   if(b.text||T||fs.length){if(!behalte)talk.replaceChildren();if(b.m&&b.zug)say(`${de(b.zug.san)}${b.m}`,FARBE[b.m],null);for(const t of fs)say(t,'trap');if(b.text)say(b.text);if(T)ctx.tafel(T,{seite:K.seite||b.stat.split(' ')[1],ep:b.stat})}behalte=false;
   const va=ctx.index&&!b.frage?Ku.verweisAm(K,P,n,ctx.index,ctx.namen):[],vi=IV.length&&!b.frage&&id(n)==id(i0)?IV.filter(x=>!va.some(y=>y.id==x.id)):[],v=[...va,...vi];if(v.map(x=>x.id).join()!=vw.map(x=>x.id).join()){vw=v;knoepfe()}
   let vt=fs.map(t=>' '+t).join('');for(const x of va)if(!VG.has(b.teil+'|'+x.id)){VG.add(b.teil+'|'+x.id);const t=SAETZE.kennst.replace('{t}',x.titel);vt+=' '+t;say(t,'stat')}
-  if(vi.length&&!VG.has('|in')){VG.add('|in');const t=SAETZE.kommtIn.replace('{t}',Ku.aufzaehlen(vi.map(x=>x.titel)));vt+=' '+t;say(t,'stat')}
+  if(vi.length&&!VG.has('|in')){VG.add('|in');const t=KOMMT_IN.replace('{t}',Ku.aufzaehlen(vi.map(x=>x.titel)));vt+=' '+t;say(t,'stat')}
   if(b.frage){fest=true;const w=await frage(b,n);fest=false;if(w=='weiter'&&i==n)i++;knoepfe();continue}
   let w=await(b.text||vt?lese(b.text+vt,(b.antwort?2500:1000)+mehr):Promise.race([new Promise(r=>weck=r),warte(1300+mehr)]));alive();
   while(w!='sprung'&&aus){w=await new Promise(r=>weck=r);alive()}
