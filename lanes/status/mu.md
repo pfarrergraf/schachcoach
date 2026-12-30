@@ -27,13 +27,20 @@ Diese Runde hatte eine Scheibe: `m-f7-f2` vollständig. Es ist vorgezogen laut I
 
 ## Übergabe
 
-- Commit `2cbafe0b`.
-- `ready` ist `null`: db00ee5e ist schon auf main, und laut `mu-vorrang2` kommt `ready` erst nach `m-zugzwang`.
+- f7/f2 in 21e8a767 (vormals 2cbafe0b), Statusbericht in 3e8fc686.
+- `ready` = 3e8fc686 (mu-vorrang3: einzeln committen und ready setzen). Gate dort grün: 1841/1841, check ok.
 
 ## Nächster Schritt
 
-`m-zugzwang` vollständig machen (mu-vorrang2):
-- Stellungen mit höchstens sieben Steinen, das Urteil aus der Tablebase-Ablage von kn, nichts doppelt abfragen.
-- gehtNicht: Stellungen, in denen der Gegner ein Reservetempo hat.
-- Danach `ready` setzen.
-- Dann `mu-gabel1` (viertes Gabel-geht), dann MU.3 nach Rang (`m-bauernhebel`), dann `mu-patt1`.
+Runde 05:40: Gate auf 3e8fc686 grün (1841/1841, check ok), `ready` = 3e8fc686 (f7/f2), wie mu-vorrang3 verlangt. Keine weitere Scheibe, damit f7/f2 vor ka's 07:30 auf main kommt.
+
+`m-zugzwang` vollständig machen (mu-vorrang2/3):
+- **Drei geht, zwei gehtNicht**, je aus `e-caro-kann`, `e-slawisch`, `e-spanisch` (Test verlangt `aus ∈ in`, drei verschiedene). Spanisch hat keine Linie in linien.json: Präfix aus `e-spanisch.hauptfolge` in kurse/plan/eroeffnungen.json, dann Engine-Selbstspiel. Caro: carokl/caroabt als `e-caro-kann`.
+- **gehtNicht deckt beide Bedingungen ab:** `tempo` (Verteidiger hat einen freien Bauernzug) und `vollstaendig` (Verteidiger hat einen haltenden Wartezug ohne Bauern, etwa einen Königszug).
+- **Paar = eine geänderte Zugentscheidung nahe dem Ende von s** (etwa der letzte Bauernzug …h5 statt …h6), gleiches Inventar, genau zwei Felder anders, gleiches m.
+- **gehtNicht verliert echt:** m fällt eine Ergebnisklasse (Gewinn→Remis oder Remis→Verlust), `besser` hält sie. Beim Suchen gleich so filtern.
+- **Urteil aus der Tablebase**, offline prüfbar: Projektionen wie `projektion` in tools/kurs-tb.mjs (url, stand, sha256, volle Zugliste) in der Stellung speichern. Prüfen: vor m ist m bester Zug (geht) bzw. schlechter als besser (gehtNicht); nach m Verteidiger am Zug verloren, Zugliste = legale Züge (`vollstaendig`); dieselbe Stellung mit Zugrecht beim Angreifer (Nullzug) für den Verteidiger nicht verloren (eigentlicher Zugzwangbeweis). Folge kurz (bis ≤ 3), jede Verteidigerantwort unter den Tablebase-besten.
+- **Abfragen sparen:** Suche mit Stockfish (Nullzugvergleich), nur Finalisten an die Tablebase (etwa vier je Stellung), erst `Tablebase({offline:true})`, dann ein kurzer Lauf unter `flock ~/.local/share/schachcoach/kurse/tb/netz.lock`.
+- Format: Stockfish-`rechnung` zusätzlich behalten, wenn möglich; sonst vorher fremde Leser von `rechnung.motor`/`rechnung.vorher` suchen und unter `wiring` melden.
+
+Danach `ready`, dann `mu-gabel1` (viertes Gabel-geht nur anhängen), dann MU.3 nach Rang (`m-bauernhebel`), dann `mu-patt1`.
