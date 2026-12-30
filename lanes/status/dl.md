@@ -2,11 +2,42 @@
 
 ## Nächster Schritt
 
-DL.6 (Auftrag in `handoff/answers/dl.md`, 30.12. 10:40, steht noch nicht in TASKS.md): in `app.js` alle Abläufe suchen, die nach einem
-`await` das globale `alive()` rufen (`await analyse/need/lernen/import/baumHol …;alive()`), den eigenen Lauf am Anfang festhalten
-(`const a=alive`) und `a()` rufen wie `pause()` und `kursStart`. Dazu Browserprobe je Ablauf (Zeig mir, Lektion, Coach-Partie,
-Meisterkurs, Taktik, Kapitel, Blickschule): mitten im Reden verlassen, einen anderen öffnen, mit Ton; 15 s lang nichts vom alten.
-Danach DL.3 („Coach fragen“ als Knopf in der neuen Leiste neben Ton und Tempo, Blatt von unten).
+DL.3: „Coach fragen“ als Knopf in `#zgl` neben Ton und Tempo (Sprechblase), Blatt von unten mit den vier ganzen Sätzen
+(„Warum ist der Zug gut?“, „Was hätte der Gegner noch spielen können?“, „Einen anderen Zug ausprobieren“, „Ab hier allein spielen“).
+Die Angebote der Coach-Partie stehen heute in `coachpartie-lauf.js` (`coachKnopf`, Aufrufe von `acts`); die Partie läuft danach ohne „Weiter“.
+Nur nach Fehler oder verpasster Chance ein einzelner Vorschlag im Verlauf. Proben: `tests/dl-leiste-sicht.mjs`, Port 9002.
+Neue Abläufe in `app.js`: am Anfang `const lebt=alive;` und nach jedem `await` `lebt()`; `node tools/laeufe.mjs` muss 0 Stellen melden.
+
+## Stand 30.12. (DL.6 fertig)
+
+**Fehler:** Nach dem Verlassen gehört das globale `alive` dem neuen Lauf (`start`) oder ist `()=>true` (`tab`). Wer nach einem `await`
+`alive()` ruft, prüft also den falschen Lauf; der alte Ablauf redet und zieht weiter. Betroffen waren 268 Aufrufe in rund 80 async-Funktionen
+(alle großen Abläufe: Lektion, Taktik, Fehlerkarte, Partie, ernste Partie, Auswertung, Mattkurs, Kapitel, Zugkarten, Blickschule, Paare …).
+
+**Änderung (`app.js`):** Jede async-Funktion, die nach einem `await` prüft, hält am Anfang ihren Lauf fest (`const lebt=alive;`) und ruft `lebt()`
+(wo schon `const a=alive` stand: `a()`). Innere async-Funktionen (`kurz` in `widerlegt`, `folgeAb`, `look` und `hint` in `game`, `ev` in
+`ernstGame`, `merk` in `kursKarte`) nehmen den Lauf der äußeren statt neu festzuhalten. Dazu drei Stellen in inneren gewöhnlichen
+Funktionen: das Sekunden-Intervall in `matt` (lief nach dem Verlassen weiter), `.then` in `urteilErklaer`, `an` in `schnell`;
+`ruKarte` reicht `alive:lebt` an `ruHilfe`, der Kapitel-Schritt „zeig“ hält `a=lebt` statt `alive` nach einem `await`.
+Kein globaler `alive()`-Aufruf ist mehr übrig.
+
+**Wache:** `tools/laeufe.mjs` (maskiert Zeichenketten, Kommentare, Regex, Template-Text; findet Funktionen und ihre Körper) meldet
+`alive()` in einer async-Funktion mit eigenem `await` (auch vor dem ersten `await`, wegen Schleifen), `alive` als Wert, spätes Festhalten
+und Neu-Festhalten in einer inneren async-Funktion. `tests/dl-lauf.test.mjs`: `app.js` hat 0 Stellen, Kopf der großen Abläufe, je ein
+Beispiel jeder Regel und Gegenbeispiele (`a===alive`, Schlüssel `alive:`, Text in Zeichenketten und Regex).
+
+**Browserprobe** `tests/dl-lauf-sicht.mjs` (nicht im Gate, mit Ton: Clips werden geladen und gespielt; Service Worker gesperrt):
+je Ablauf öffnen, auf den ersten Satz oder Clip warten, 1,2 s weiterreden lassen, verlassen (Coach-Partie: zweimal Zurück, das erste
+beendet nur die Runde), Taktik öffnen (bei Taktik: Lektion), diese anhalten, 15 s lang Sätze, Aufgabe, Clips, Brett aufzeichnen.
+Ergebnis: alle sieben (Zeig mir, Lektion, Coach-Partie, Meisterkurs, Taktik, Kapitel mit Schwarz, Blickschule) **0 Ereignisse**.
+**Gegenprobe** mit `ALT=main` (app.js aus main): ebenfalls 0 Ereignisse. Die Probe trifft also das Leck nicht – an diesen Stellen
+(früh im Ablauf) fangen schon `pause`, `need`, `analyse` (halten selbst fest) und das Warten auf `choose`/`input` den alten Lauf ab.
+Echter Schutz ist der Quelltext-Test; die Probe zeigt, dass nichts kaputt ist und kein Satz des alten nachkommt.
+
+**Bekannte Grenze:** `ctxB()`, `ctxK()`, `ctxKap()` lesen beim Aufruf das globale `alive`; alle Aufrufe stehen synchron direkt nach einem `lebt()`.
+
+**Angepasste fremde Tests** (Quelltextmuster `…;alive()` → `…;lebt()` bzw. Kopf mit `const lebt=alive;`): `be.test.mjs`, `be-vorrat-folgen.test.mjs`
+(`a()`), `ma-einbau.test.mjs`, `ru4.test.mjs`, `ru5.test.mjs`, `te.test.mjs`, `zeigen-einbau.test.mjs`.
 
 ## Stand 30.12. (DL.2 fertig)
 

@@ -294,7 +294,7 @@ test('TE.4: pruef.json und kontrast.json im Paarformat, jede Stellung von kontra
  for(const [fen,u] of F)assert.deepEqual(u.sort(),['fehler','sicher'],fen)});
 test('TE.4: Prüfung und Kontrast als Ablauf in app.js, feste Sätze, Prüfung ohne Übungsprotokoll',()=>{const a=datei('app.js'),o=new Set(SZ.alle());
  assert.match(a,/const J=\{\},ladePaare=n=>J\[n\]\?\?=fetch\(n\)/,'erst bei Bedarf laden, einmal je Datei');
- assert.match(a,/const P=kmLade\(kmod\(\)\)\.offen\?\.\[komp\]\?\[\]:await ladePaare\('pruef\.json'\);alive\(\);if\(!P\)return weg\(\);const r=ziehe\(kmod\(\),komp,P\);/,'offene Prüfung geht auch ohne Netz weiter');
+ assert.match(a,/const P=kmLade\(kmod\(\)\)\.offen\?\.\[komp\]\?\[\]:await ladePaare\('pruef\.json'\);lebt\(\);if\(!P\)return weg\(\);const r=ziehe\(kmod\(\),komp,P\);/,'offene Prüfung geht auch ohne Netz weiter');
  const pr=a.slice(a.indexOf('async function pruefung('),a.indexOf('const pruefKnoepfe='));
  assert.match(pr,/return tab\('me'\)\}\n kspeichern\(r\.modell\);const A=\[\.\.\.r\.antworten\];say\(satz\(r\.fort\?'pruef_weiter':'pruef_start'\)\);/,'Modell gleich nach dem Ziehen gespeichert, vor dem ersten Warten');
  assert.match(pr,/const w=werte\(r\.paare,A,\{komp\}\);kspeichern\(mitPruefung\(kmod\(\),w\)\)/);

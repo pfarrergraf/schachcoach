@@ -147,18 +147,18 @@ test('MA.3 Sparring-Menü: Schalter „Laut mitdenken“ nur mit Angebot, gemerk
 test('MA.3 Haken in app.js: Start im Antippen vor dem ersten await, Züge, Ergebnis, Ende bei jedem Wechsel; Schalter auf den Seiten',()=>{
  const s=lies('app.js');
  assert.match(s,/import \* as Md from '\.\/mitdenken-lauf\.js';/);
- assert.match(s,/async function game\(\{side,fen,lvl=S\.lvl,ernst\}\)\{if\(ernst\)return ernstGame\(\{side,ernst,lvl\}\);const md=Md\.an\(\{art:'spiel',seite:side,fen\},MDO\);vtAn\(\);await lernen\(\);/,'Partie: Start vor dem ersten await');
- assert.match(s,/partie_start'\)\);await md;alive\(\);\n while\(!c\.isGameOver\(\)&&!quit\)/,'erster Zug erst nach der Freigabe');
+ assert.match(s,/async function game\(\{side,fen,lvl=S\.lvl,ernst\}\)\{const lebt=alive;if\(ernst\)return ernstGame\(\{side,ernst,lvl\}\);const md=Md\.an\(\{art:'spiel',seite:side,fen\},MDO\);vtAn\(\);await lernen\(\);/,'Partie: Start vor dem ersten await');
+ assert.match(s,/partie_start'\)\);await md;lebt\(\);\n while\(!c\.isGameOver\(\)&&!quit\)/,'erster Zug erst nach der Freigabe');
  assert.match(s,/const m=mv\(c,u\);Md\.zug\(\{san:m\.san,vor:m\.before\}\);/,'Gegnerzug');assert.match(s,/if\(a\.undo\)\{B\.set\(c\.fen\(\),\{last:last\(\)\}\);continue\}Md\.zug\(\{san:a\.m\.san,vor:f\}\);/,'eigener Zug gleich nach der Eingabe');
  assert.match(s,/Md\.aus\(quit\|\|c\.isCheckmate\(\)\?/,'Ergebnis am Partieende');
  // Ernstfall mit Uhr: gleiche Haken, Ergebnis aus erg (auch Zeit)
- assert.match(s,/async function ernstGame\(\{side,ernst:name,lvl=S\.lvl\}\)\{const md=Md\.an\(\{art:'spiel',seite:side\},MDO\);await lernen\(\);/);
- assert.match(s,/Keine Hinweise, keine Rücknahme\.`,'',null\);await md;alive\(\);\n/);
+ assert.match(s,/async function ernstGame\(\{side,ernst:name,lvl=S\.lvl\}\)\{const lebt=alive;const md=Md\.an\(\{art:'spiel',seite:side\},MDO\);await lernen\(\);/);
+ assert.match(s,/Keine Hinweise, keine Rücknahme\.`,'',null\);await md;lebt\(\);\n/);
  assert.match(s,/const m=mv\(c,uci\),z=Ln\.uhrZug\(u,Date\.now\(\)\);Md\.zug\(\{san:m\.san,vor:f\}\);/);assert.match(s,/const m=a\.m,z=Ln\.uhrZug\(u,Date\.now\(\)\);Md\.zug\(\{san:m\.san,vor:f\}\);c\.move/);
  assert.match(s,/erg=loser\?\(loser=='w'\?'0-1':'1-0'\):'1\/2-1\/2'[^\n]*\n[^\n]*\n const mdr=Md\.aus\(erg\);done\('game'\);/);
  assert.match(s,/function start\(title,fn\)\{[^\n]*zgWeck\(\);Md\.aus\(\);/,'start beendet die vorige Aufnahme');
  assert.match(s,/function tab\(t,f=1,keep=0\)\{[^\n]*hush\(\);Md\.aus\(\);/,'tab beendet die Aufnahme');
- assert.match(s,/function fallen\(f\)\{start\([^,]+,async\(\)=>\{Md\.an\(\{art:'coach'\},MDO\);await coLauf\(f\)/,'Coach-Partie: Vorstart im Antippen');
+ assert.match(s,/function fallen\(f\)\{start\([^,]+,async\(\)=>\{const lebt=alive;Md\.an\(\{art:'coach'\},MDO\);await coLauf\(f\)/,'Coach-Partie: Vorstart im Antippen');
  assert.match(s,/save\(\);if\(w\.modus=='sparring'\)Md\.an\(\{art:'sparring'\},MDO\);\n  fin\(false\);[^\n]*else if\(w\.modus=='sparring'\)\{await ruHol\(\)/,'Sparring: Vorstart im Antippen, vor dem Laden');
  assert.match(s,/const ctxB=\(\)=>\{[^\n]*md:Md\.einbau\(MDO\)/);assert.match(s,/V\.opt\.spricht=Md\.coach;Md\.vorab\(\)/);
  assert.match(s,/\$\{Md\.schalter\(\)\}<h3 class="sec">Neue Partie<\/h3>/);assert.match(s,/\$\{coachKnopf\(og,LZ\?kk\(og\):'',LZ\)\}\$\{Co\.systemDerGruppe\(og\)\?Md\.schalter\(\):''\}/);

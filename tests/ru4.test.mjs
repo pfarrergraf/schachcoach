@@ -99,10 +99,10 @@ test('Zugkarten (app.js): Repertoire-Stellung über ruKarte, Tipp über ruHilfe,
  assert.match(a,/const R=typeof ruKarte=='function'\?await ruKarte\(k\):null/);assert.match(a,/\['Tipp',\(\)=>\{tipp=true;if\(R\)R\.tipp\(\);else B\.hint/);
  assert.match(a,/const ruKarte=async k=>\{[^\n]*Ur\.hilfe\(U,T,k\.fen,k\.soll\)/);assert.match(a,/falsch:m=>hf\.falsch\(m,\{spielen:false\}\),richtig:\(\)=>hf\.richtig\(LZ,f\+' '\+Ur\.epd\(k\.fen\)\)/);
  assert.match(a,/const V=R&&!r\.text\?await R\.falsch\(m\):null/);assert.match(a,/const nw=!r\.text&&!V&&/,'Verwechslung vor warum.json und Engine');
- assert.match(a,/if\(R\)\{await R\.richtig\(\);alive\(\)\}break\}/);
+ assert.match(a,/if\(R\)\{await R\.richtig\(\);lebt\(\)\}break\}/);
  assert.match(a,/ru:D\.unterschied\|\|null,rb:D\.unterschied\?\{w:BM\.weiss\|\|RUB\.weiss,b:BM\.schwarz\|\|RUB\.schwarz\}:null/,'ctxK: Kofferpacken');
- assert.match(a,/function koffer\(g\)\{start\('Kofferpacken',async\(\)=>\{await lernen\(\);await lwert\(\);await ruHol\(\)/);
- assert.match(a,/else if\(w\.modus=='sparring'\)\{await ruHol\(\);alive\(\);await Bm\.baumSparring/);
+ assert.match(a,/function koffer\(g\)\{start\('Kofferpacken',async\(\)=>\{const lebt=alive;await lernen\(\);await lwert\(\);await ruHol\(\)/);
+ assert.match(a,/else if\(w\.modus=='sparring'\)\{await ruHol\(\);lebt\(\);await Bm\.baumSparring/);
  // offline ohne warum.js (nicht in sw.js, TE.10) scheitert der Import: dann wie bisher, die Übung läuft weiter
  assert.match(datei('kette.js'),/import\('\.\/baum\.js'\)\]\)\.catch\(\(\)=>\[null,null\]\)/);assert.match(datei('baum.js'),/Ur=D\?await import\('\.\/unterschied\.js'\)\.catch\(\(\)=>null\):null/);
  for(const n of new Set([...a.matchAll(/\bUr\.(\w+)/g)].map(m=>m[1])))assert.ok(n in Ur,'Ur.'+n)});
