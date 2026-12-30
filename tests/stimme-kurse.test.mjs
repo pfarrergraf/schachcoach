@@ -18,7 +18,7 @@ test('Stimme: jeder Text eines Kurses (Schritte, Fragen, Antworten, Karten, Übu
    T.push(F.h,F.sonst,...Object.values(F.ok||{}),...Object.values(F.w||{}).map(x=>[].concat(x)[0]));
    if(F.karte){if(F.h)T.push('Tipp: '+F.h);T.push(`${san}. ${F.t||'Richtig.'}`);for(const[s,t]of Object.entries(F.ok||{}))T.push(`${de(s)}. ${t}`);
     T.push(`${san} ist es nicht.`)}}
-  if(K.art=='muster')for(const S of Ku.mischung(K,undefined,()=>0))T.push(S.warum,S.bedingung&&'Dafür fehlt: '+S.bedingung.text);
+  if(K.art=='muster')for(const S of Ku.mischung(K,undefined,()=>0))T.push(S.warum,S.bedingung&&SAETZE.fehlt.replace('{t}',S.bedingung.text),S.bedingung&&'Bedingung: '+Ku.bedingungKurz(S.bedingung),S.besser&&'Besser ist: '+Ku.zugWorte(S.fen,S.besser)+'.');
   for(const t of T)if(t)pruefe(t,K.id)}});
 
 test('Stimme: auch alles, was der Abspieler tatsächlich mit Stimme sagt',async()=>{
