@@ -19,7 +19,7 @@
    "Beide Könige stehen weit weg von den Bauern. Hier entscheidet allein das Rennen.",
    ["","Zähl die Schritte. Dein Bauer braucht drei Züge bis a8, der schwarze ebenfalls drei bis h1.",{"f":"a6 a7 a8 h3 h2 h1"}],
    "Bei gleicher Zahl entscheidet, wer am Zug ist.",
-   ["","Ein Zug Vorsprung reicht aber nur, wenn die neue Dame den anderen Bauern sofort aufhält. Von a8 aus bewacht sie über die lange Diagonale das Feld h1.",{"f":"a8 b7 c6 d5 e4 f3 g2 h1"}],
+   ["","Ein Zug Vorsprung allein genügt nicht immer: Die neue Dame muss den anderen Bauern auch aufhalten können. Von a8 aus bewacht sie über die lange Diagonale das Feld h1.",{"f":"a8 b7 c6 d5 e4 f3 g2 h1"}],
    "Worauf hofft Schwarz? Dass seine Dame zuerst da ist. Von h1 aus bewacht sie dann dein Umwandlungsfeld a8.",
    {"q":"Beide Bauern brauchen drei Züge bis zur Umwandlung, und du bist am Zug. Womit gewinnst du das Rennen?","m":"a6","t":"Bauer nach a6, sofort los. Du bist am Zug, darum ist dein Bauer jetzt einen ganzen Zug voraus.","h":"Jeder Zug zählt.","w":{"Kb2":["Ein verschenktes Tempo. Schwarz zieht nach h3 und ist jetzt vorn. Seine Dame kommt zuerst auf h1 und bewacht von dort dein Umwandlungsfeld a8.","h3"]},"sonst":"Ein Königszug kostet dich das Tempo. Schwarz ist dann zuerst bei der Dame, und das Rennen ist verloren.","hk":"T","karte":true}
   ]},
@@ -30,12 +30,12 @@
    ["Kf6","Der schwarze König rückt näher an seinen Bauern heran. Der steht noch auf h4, drei Schritte vor h1.",{"h":"T","f":"h3 h2 h1"}]
   ]},
   {"k":"Die Dame auf der langen Diagonale", "z": [
-   {"q":"Dein Bauer steht vor der Umwandlung, der schwarze ist noch drei Schritte von h1 entfernt. Mit welcher neuen Figur hältst du ihn auf und gewinnst?","m":"a8=Q","t":"Eine Dame. Von a8 aus bewacht sie über die lange Diagonale das Feld h1, und mit ihr setzt du später matt.","h":"Schau auf die Diagonale von a8 nach h1.","w":{"a8=R":"Ein Turm bewacht von a8 aus nicht das Feld h1. Gegen König und Bauer zusammen reicht er hier nur zum Remis.","a8=B":"Der Läufer bewacht h1 zwar auch, aber gewinnen kannst du mit ihm hier nicht. Es bleibt remis.","a8=N":"Der Springer kommt nicht mehr an den h-Bauern heran. Schwarz bekommt eine neue Dame, und du verlierst."},"sonst":"Ein Königszug gewinnt noch, weil der schwarze Bauer drei Züge bis h1 braucht. Trotzdem ist jetzt der Moment für die Dame.","hk":"T","f":"a8 b7 c6 d5 e4 f3 g2 h1"},
+   {"q":"Dein Bauer steht vor der Umwandlung, der schwarze ist noch drei Schritte von h1 entfernt. Mit welcher neuen Figur hältst du ihn auf und gewinnst?","m":"a8=Q","t":"Eine Dame. Von a8 aus bewacht sie über die lange Diagonale das Feld h1, und mit ihr setzt du später matt.","h":"Schau auf die Diagonale von a8 nach h1.","w":{"a8=R":"Ein Turm bewacht von a8 aus nicht das Feld h1. Gegen König und Bauer zusammen reicht er hier nur zum Remis.","a8=B":"Der Läufer bewacht h1 zwar auch, aber gewinnen kannst du mit ihm hier nicht. Es bleibt remis.","a8=N":"Der Springer kommt nicht mehr an den h-Bauern heran. Schwarz bekommt eine neue Dame, und du verlierst."},"ok":{"Ka2":"Dein König rückt nach a2 vor. Der schwarze Bauer braucht noch drei Züge bis h1, deshalb kannst du die Dame danach holen.","Kb2":"Dein König geht nach b2 und kommt für das spätere Matt näher heran. Für die Umwandlung bleibt noch Zeit, weil der schwarze Bauer drei Züge braucht.","Kb1":"Auch über b1 bleibt Zeit für die Dame: Der schwarze Bauer steht noch auf h4 und braucht drei Züge bis h1."},"sonst":"Turm und Läufer halten hier nur remis, der Springer verliert. Mit der Dame kannst du dagegen gewinnen.","hk":"T","f":"a8 b7 c6 d5 e4 f3 g2 h1"},
    "Deine Dame steht auf a8 und sieht bis h1. Der schwarze Bauer hat sein Rennen verloren."
   ]},
   {"k":"Was du mitnimmst", "z": [
    "Haben beide Seiten einen Freibauern, zähl die Schritte bis zur Umwandlung. Bei gleicher Zahl ist vorn, wer am Zug ist.",
-   "Prüf dann, was die neue Dame als Erstes tut. Gibt sie Schach oder bewacht sie das Umwandlungsfeld des Gegners, ist das Rennen entschieden.",
+   "Prüf dann, was die neue Dame als Erstes tut. Kann sie den gegnerischen Bauern aufhalten, hast du das Rennen meist gewonnen.",
    "Hier kostet schon ein einziger Königszug am Anfang das Tempo, und Schwarz gewinnt das Rennen."
   ]},
   {"k":"Bis zum Matt","tiefer":true,"stufe":1600, "z": [

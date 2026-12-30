@@ -280,7 +280,7 @@ der Remisstellung.
 
 ## Nächster Schritt
 
-Antwort auf ke-abtausch13 prüfen: Der freigegebene Merge `825e631f` kollidiert nach main in `handoff/lanes/kn.json` und `lanes/status/kn.md`; wurde wie angeordnet abgebrochen. Integrator muss einen konfliktfreien Stand oder eine ausdrückliche Vorgabe für diese fremden Konfliktdateien liefern. Der Umbau von n-turm-abtausch-freibauer hat danach Vorrang. Unabhängig als nächste Scheibe den Lesebefund n-bauernrennen prüfen. n-turm-spiess und n-turm-bauer brauchen für die gewünschte Matt-Vertiefung erst KU/KN (wiring, Runde 53). n-turm-hinter-freibauer ist erledigt (MUSS, KANN a/b). Danach neue Kurse nach Rang, zuerst n-turm-aktiver-koenig. Keine Live-Aufrufe.
+Antwort auf ke-abtausch13 prüfen: Merge 825e631f kollidierte nach main in handoff/lanes/kn.json und lanes/status/kn.md und wurde abgebrochen; konfliktfreien Stand oder ausdrückliche Konfliktlösungsvorgabe abwarten, dann n-turm-abtausch-freibauer vorrangig umbauen. n-bauernrennen ist einschließlich aller MUSS-Lesebefunde erledigt. n-turm-spiess und n-turm-bauer brauchen für die Matt-Vertiefung erst KU/KN (wiring, Runde 53); vorher keine halbe Textscheibe. Ohne neue Freigabe mit n-turm-aktiver-koenig nach Rang weitermachen. Keine Live-Aufrufe.
 
 ## Runde 53 · Lesebefund n-turm-hinter-freibauer (30.12., Konto x2)
 
@@ -833,3 +833,17 @@ Absicht des Schülers: Ein Springerzug gibt Schach und greift zugleich den Turm 
 - Gate: `node --test tests/*.test.mjs` 1989 bestanden, 0 Fehler, 1 übersprungen; `node tools/check.mjs` grün (144 Lektionen, drei bekannte Hinweise).
 - KE.6 in TASKS.md abgehakt (alle zehn Kennungen liegen vor). Keine Shared Files sonst, keine Live-Aufrufe.
 - Nachbesserung nach Gegenlesen (eigener Commit): Tipp zu Frage 1 widersprach dem folgenden Schritt (Kg7 deckt den Turm); Teil 5 sprach vom Quadrat und vom Hinterherjagen, beides falsch begründet (Kg6 entfernt sich vom Bauern, entscheidend ist der König auf d6); Kf7-Schritt sagt jetzt, warum Schwarz nicht sofort schlägt (verliert schneller, f7 näher an a8); Randbauer-Satz auf den Fall ohne Springer beschränkt. Kurzfassung 407 Wörter (n-halten nach Kürzung 513), bleibt [1,2,3,6]. Gate danach erneut: 1990 bestanden, 0 Fehler; check grün.
+
+
+## Runde 54 · Lesebefund n-bauernrennen (30.12., Konto x2)
+
+Absicht des Schülers: Schritte bis zur Dame zählen und prüfen, ob sie den gegnerischen Bauern aufhalten kann. Hoffnung des Gegners: zuerst umwandeln oder trotz der weißen Dame mit dem h-Bauern durchkommen.
+
+- Genau eine Scheibe: alle MUSS aus ke-les-n-bauernrennen umgesetzt. Keine neue Antwort auf ke-abtausch13; der bereits abgebrochene fremde Merge-Konflikt bleibt offen, ohne diese unabhängige Scheibe zu blockieren.
+- Frage bei a7 gegen h4: Ka2, Kb2 und Kb1 als ok mit je eigenem Grund ergänzt. Die Offline-Ablage bestätigt alle drei als Gewinn; Ka2 und Kb2 haben wie a8=D DTM 22, Kb1 DTM 24. Keine Behauptung, sie seien alle langsamer. Drei zugehörige Stellungswerte aus der vorhandenen Ablage ergänzt (jetzt 34). sonst behandelt nur die bereits benannten Unterverwandlungen.
+- Zwei Lehrsätze berichtigt: Ein Zug Vorsprung genügt nicht immer; die Dame muss den anderen Bauern auch aufhalten können. In „Was du mitnimmst“ entscheidet kein beliebiges Schach mehr das Rennen; stattdessen wird das Aufhalten des Bauern geprüft. Hauptfolge, Kurzfassung [1,2,3,4], Übungsbaum und Mattteil unverändert.
+- KANN-Aufteilung des ersten Matt-Schritts nicht übernommen: Der Mattteil enthält bereits zwei Zugschritte plus Schlusssatz, also die in Paket A erlaubten drei Einträge. Keine Shared Files geändert. Geänderte feste Texte müssen vom Integrator nachvertont werden.
+- Regressionstest in tests/kurse-serie-b.test.mjs: m + ok entspricht genau allen Gewinnzügen der Ablage; jeder zusätzliche Zug besitzt einen Gewinnwert und einen eigenen Grund; m + ok + w deckt alle legalen Züge dieser Stellung ab.
+- Eigene Testdateien (Paket A und B) separat sowie im Gesamtgate grün, kein Skip. Kursprüfung: gut (18 Schritte, zwei Fragen). `node tools/check.mjs`: grün, 144 Lektionen, drei vorhandene Hinweise.
+- Genau vorgegebenes Vollgate `node --test tests/*.test.mjs`: 177/194 Testdateien grün, 17 fremde Dateien rot, kein Skip. Alle roten Testdateien gegenüber main unverändert. Separate Unterprozessprobe bestätigt `spawnSync /usr/bin/node EPERM`; keine fremden Fehler weiter untersucht. Bereit nach Sandbox-/Fremdbefund-Regel; Runner muss das volle Gate außerhalb der Sandbox bestätigen.
+- Logs: /tmp/ke-r54-eigen.log, /tmp/ke-r54-gate.log, /tmp/ke-r54-check.log, /tmp/ke-r54-kurs.log. Keine Live-Aufrufe, keine GPU, kein eigener Commit.
