@@ -1,7 +1,7 @@
 # Musterkatalog – MU.1 und Pilot MU.2
 
 34 Muster; Stichpunkte, Bedingungen und Schätzrechnung. Keine Lehrtexte oder Merksprüche.
-Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung, m-bauernhebel, m-zwischenzug, m-koenig-im-zentrum, m-freibauer, m-spiess, m-f7-f2, m-hinlenkung, m-springervorposten, m-doppelschach, m-zugzwang.
+Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung, m-bauernhebel, m-zwischenzug, m-koenig-im-zentrum, m-freibauer, m-spiess, m-f7-f2, m-hinlenkung, m-springervorposten, m-doppelschach, m-dauerschach, m-zugzwang.
 
 ## Rechnung und Grenzen
 
@@ -221,8 +221,9 @@ Zeichen: Offener gegnerischer König; Schachserie trotz Materialnachteil.
 
 - zyklus: Schachserie gegen alle Königsfluchten aufrechtzuerhalten
 - schutz: Kein Schachblock oder Damentausch beendet die Serie
+- notlage: Ohne die Schachserie ist die eigene Stellung verloren; ein ungedeckter Stein zum Schlagen gewinnt mehr als Remis
 
-Eröffnungen: e-koenigsgambit; e-schottisch; Sizilianisch: Alapin.
+Eröffnungen: e-koenigsgambit; e-schottisch; e-spanisch; e-wien.
 
 ### 16. Fesselung auf der e-Linie (m-fesselung-e-linie)
 
@@ -529,6 +530,19 @@ Die beste Verteidigung im positiven Rennbeispiel zieht stattdessen den König; d
 Die Umwandlungsvarianten sind Brettmerkmale, keine isolierten Gewinnbeweise. Das Urteil liefern die gespeicherten
 Stockfish-Rechnungen mit den unveränderten Gewinn- und Verlustschwellen, keine neu abgefragte Tablebase.
 
+Ausnahme Dauerschach: Das Muster rettet, es gewinnt nicht. Eine positive Stellung hält Remis:
+Zugwert und beste Antwort höchstens 0,50 von 0,00 entfernt, höchstens 0,30 hinter dem Bestzug,
+und der beste Zug ohne Schach unter den drei Varianten verliert mindestens 2,00 für die ziehende Seite.
+Weil die Varianten absteigend sortiert sind, verliert damit jeder Zug ohne Schach mindestens so viel.
+Am Brett: Nach dem Schlüsselzug hat der Gegner nur Königszüge, nach jedem bleibt ein Schach, dessen Geber nicht angegriffen ist.
+Jeder eigene Zug der Folge gibt Schach, und eine Stellung oder ein Schachzug kehrt wieder: Stockfish bricht die Variante oft vor der Stellungswiederholung ab.
+Die Gegenbeispiele nutzen die gewöhnlichen Schwellen (mindestens 1,50 hinter dem Bestzug); der bessere Zug ist kein anderes Remisschach.
+`schutz`: Ein Stein kann dazwischenziehen oder den Schachgeber schlagen. `notlage`: Vor dem Schach steht ein ungedeckter Stein
+ab Springerwert zum Schlagen; das Dauerschach verschenkt den Gewinn. `zyklus` prüft jede positive Stellung über das Motiv;
+ein Einzelstein-Gegenbeispiel mit Königsflucht fand die Suche nicht: Bricht dort die Serie, verliert fast immer auch jeder andere Zug,
+der Abstand von 1,50 kommt dann nicht zustande. Alle Stellungen stammen aus legalen Enginepartien mit Zufallszügen, keine historischen Partien.
+Drei der vier positiven Stellungen zeigen das Dauerschach mitten in einer schon laufenden Schachserie (Schottisch, Königsgambit, Wien).
+
 Ausnahme Zugzwang: drei positive Stellungen und zwei Gegenbeispiele, höchstens sieben Steine.
 Das Urteil stammt aus der Lichess-Tablebase und gilt aus Sicht der jeweils ziehenden Seite.
 Vor dem Schlüsselzug gewinnt der Angreifer; danach verliert der Verteidiger bei jedem legalen Zug.
@@ -687,6 +701,17 @@ Beim erneuten `--rechnen3` werden die Tablebase-Belege aus der vorhandenen JSON 
 | doppel-russisch | geht | e-russisch | Nxd6# | Matt 1 | 0 | – | – | – |
 | doppel-italienisch-be6 | geht nicht | e-italienisch | Nf6+ | -7.75 | 7.77 | doppelt | Neg5 | Schwarzer Läufer e6 statt f5. |
 | doppel-schottisch-dame-bd7 | geht nicht | e-schottisch | Nf6+ | 0.61 | 12.49 | koenig | Nxd6+ | Schwarzer Läufer d7 statt g4. |
+
+### 15. Dauerschach als Rettung (m-dauerschach)
+
+| Stellung | Urteil | Eröffnung | Zug | Wert | Abstand | Fehlt | Besser | Unterschied |
+| --- | --- | --- | --- | ---: | ---: | --- | --- | --- |
+| dauer-schottisch | geht | e-schottisch | Qh6+ | 0.00 | 0 | – | – | – |
+| dauer-spanisch | geht | e-spanisch | Qg5+ | 0.00 | 0 | – | – | – |
+| dauer-koenigsgambit | geht | e-koenigsgambit | Qe1+ | 0.00 | 0 | – | – | – |
+| dauer-wien | geht | e-wien | Bg7+ | 0.00 | 0 | – | – | – |
+| dauer-koenigsgambit-qe3 | geht nicht | e-koenigsgambit | Qe1+ | Matt 9 | 98.86 | schutz | Ne6 | Weiße Dame e3 statt h6. |
+| dauer-spanisch-qa4 | geht nicht | e-spanisch | Qg5+ | 0.00 | 8.94 | notlage | Qxa4 | Schwarze Dame a4 statt c5. |
 
 ### 31. Zugzwang (m-zugzwang)
 

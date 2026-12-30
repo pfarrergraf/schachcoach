@@ -90,8 +90,9 @@ export const AUSWAHL = [
     ['Sizilianisch: Drachenvariante', 'Französisch', 'Damengambit']),
   m('dauerschach', 'Dauerschach als Rettung', 'Verteidigung', 1600, [.18, .40, .85],
     ['Offener gegnerischer König', 'Schachserie trotz Materialnachteil'],
-    [['zyklus', 'Schachserie gegen alle Königsfluchten aufrechtzuerhalten'], ['schutz', 'Kein Schachblock oder Damentausch beendet die Serie']],
-    ['e-koenigsgambit', 'e-schottisch', 'Sizilianisch: Alapin']),
+    [['zyklus', 'Schachserie gegen alle Königsfluchten aufrechtzuerhalten'], ['schutz', 'Kein Schachblock oder Damentausch beendet die Serie'],
+      ['notlage', 'Ohne die Schachserie ist die eigene Stellung verloren; ein ungedeckter Stein zum Schlagen gewinnt mehr als Remis']],
+    ['e-koenigsgambit', 'e-schottisch', 'e-spanisch', 'e-wien']),
   m('laeuferpaar', 'Läuferpaar', 'Figurenqualität', 1600, [.40, .15, .9],
     ['Zwei Läufer gegen Läufer und Springer oder zwei Springer', 'Öffnungsfähiges Zentrum'],
     [['raum', 'Beide Läufer erhalten wirksame Diagonalen'], ['stabilitaet', 'Keine dauerhafte Blockade oder akute Taktik dagegen']],
@@ -533,6 +534,23 @@ export function doppelschach(c, zug) {
   return {geber:c.attackers(k, zug.color), haengt:c.attackers(zug.to, c.turn()).length > 0, flucht};
 }
 
+// Dauerschach: schutz = Antworten ohne Königszug (Dazwischenziehen, Schlagen des Schachgebers).
+// weiter je Königsantwort: sichere Schachs danach (der Schachgeber steht nicht angegriffen).
+export function dauerschach(c) {
+  if (!c.inCheck()) return null;
+  const antworten = c.moves({verbose:true});
+  const weiter = antworten.filter(a => a.piece === 'k').map(a => {
+    const d = new Chess(c.fen()); d.move(a.san);
+    const schachs = d.moves({verbose:true}).filter(n => {
+      const e = new Chess(d.fen()); e.move(n.san);
+      return e.inCheck() && !e.attackers(n.to, e.turn()).length;
+    }).map(n => n.san);
+    return {san:a.san, schachs};
+  });
+  return {schutz:antworten.filter(a => a.piece !== 'k').map(a => a.san), weiter,
+    flucht:weiter.filter(a => !a.schachs.length).map(a => a.san)};
+}
+
 // Strenge Teilmenge der Vorposten: ruhiger Springerzug auf die fünfte/sechste
 // (für Schwarz vierte/dritte) Reihe. Ein gegnerischer Nachbarbauer vor dem Feld
 // zählt bereits als möglicher Vertreiber, auch wenn sein Vorstoß noch Zeit kostet.
@@ -843,6 +861,45 @@ export const MUSTER3 = {
   },
   // Das Urteil folgt hier den Ergebnisklassen der Tablebase, nicht Centipawns.
   'm-zugzwang': {fehlt:{tempo:{}, vollstaendig:{}}},
+  // Rettung statt Gewinn: geht hält Remis, jeder Zug ohne Schach verliert klar.
+  'm-dauerschach': {
+    ziel: 'remis',
+    motiv: c => {const d = dauerschach(c); return !!d && !d.schutz.length && !d.flucht.length;},
+    // Jeder eigene Zug der Folge gibt Schach, und eine Stellung oder ein Schachzug kehrt wieder.
+    // Stockfish bricht die Hauptvariante oft vor der Stellungswiederholung ab; dann belegt der
+    // wiederholte Schachzug den Kreislauf.
+    folge: x => {
+      const c = spiele('', x.fen), seen = [epd(c.fen())];
+      let wieder = false;
+      for (let i = 0; i < x.folge.length; i++) {
+        c.move(x.folge[i]);
+        if (i % 2 === 0 && !c.inCheck()) return false;
+        wieder ||= seen.includes(epd(c.fen())) || (i % 2 === 0 && x.folge.slice(0, i).some((san, j) => j % 2 === 0 && san === x.folge[i]));
+        seen.push(epd(c.fen()));
+      }
+      return wieder;
+    },
+    fehlt: {
+      // Ein Stein zieht dazwischen oder schlägt den Schachgeber.
+      schutz: {
+        brett: c => !!dauerschach(c)?.schutz.length,
+        antwort: (san, zug) => new Chess(zug.after).move(san).piece !== 'k',
+      },
+      // Keine Notlage: Vor dem Schach steht ein ungedeckter Stein ab Springerwert zum Schlagen;
+      // das Dauerschach verschenkt den Gewinn.
+      notlage: {
+        brett: (c, zug) => {
+          const b = new Chess(zug.before);
+          return b.moves({verbose:true}).some(a => a.captured && WERT[a.captured] >= 3 && !b.attackers(a.to, c.turn()).length);
+        },
+      },
+      // Kein Block und kein Schlag, aber der König entkommt auf ein Feld ohne weiteres sicheres Schach.
+      zyklus: {
+        brett: c => {const d = dauerschach(c); return !!d && !d.schutz.length && d.flucht.length > 0;},
+        antwort: (san, zug) => dauerschach(new Chess(zug.after)).flucht.includes(san),
+      },
+    },
+  },
   'm-koenig-im-zentrum': {
     motiv: (c, zug) => zentrumschach(c, zug).length > 0,
     fehlt: {
@@ -944,6 +1001,12 @@ export const STELLEN3 = [
   {"muster": "m-doppelschach", "id": "doppel-russisch", "aus": "e-russisch", "s": "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 Nc3 Nxc3 dxc3 Nd7 Bd3 b6 O-O Bb7 Nd2 a6 Ne4 h6 Qe2 b5", "m": "Nxd6#", "bis": 1, "warum": "Der Springer schlägt auf d6 und gibt Schach. Die Dame e2 gibt zugleich Schach. Bauer c7 und Läufer f8 dürfen den Springer im Doppelschach nicht schlagen. Die Stellung ist matt."},
   {"muster": "m-doppelschach", "id": "doppel-italienisch-be6", "ja": "doppel-italienisch", "fehlt": "doppelt", "i": 17, "ersatz": "Be6", "bis": 2, "vergleich": "Schwarzer Läufer e6 statt f5.", "warum": "Der Läufer e6 sperrt die e-Linie. Der Springer gibt nur einfach Schach. Der Bauer g7 schlägt den Springer."},
   {"muster": "m-doppelschach", "id": "doppel-schottisch-dame-bd7", "ja": "doppel-schottisch-dame", "fehlt": "koenig", "i": 17, "ersatz": "Bd7", "bis": 2, "vergleich": "Schwarzer Läufer d7 statt g4.", "warum": "Der Läufer auf d7 deckt e8. Nach dem Königszug nach d8 ist der Turmzug nach e8 kein Matt. Besser schlägt der Springer die Dame auf d6."},
+  {"muster": "m-dauerschach", "id": "dauer-schottisch", "aus": "e-schottisch", "s": "e4 e5 Nf3 Nc6 d4 d6 Nc3 Nf6 Bb5 exd4 Nxd4 Bd7 Be3 g6 Qe2 h5 Nxc6 bxc6 e5 dxe5 Ba4 Bg7 Bc5 Nd5 O-O-O Qg5+ Kb1 Nxc3+ bxc3 Qxg2 Qa6 Bf8 Rhg1 Rb8+ Kc1 Qxh2 Be3 Ba3+ Kd2 Rd8 Bxc6 Bxc6+ Ke2 O-O Qxc6 Rd6 Qe4 Qh3 Rxd6 Bxd6 Rxg6+ fxg6 Qxg6+ Kh8", "m": "Qh6+", "bis": 5, "warum": "Weiß hat den Turm auf g6 gegeben und steht mit weniger Material. Die Dame pendelt zwischen h6 und g6 und gibt jedes Mal Schach. Der König kommt aus der Ecke nicht heraus."},
+  {"muster": "m-dauerschach", "id": "dauer-spanisch", "aus": "e-spanisch", "s": "e4 e5 Nf3 Nc6 Bb5 Bd6 Ba4 Nf6 Qe2 Bc5 d3 Qe7 Nbd2 d6 Nf1 O-O c3 Ng4 Ne3 Qd7 d4 exd4 cxd4 Nxe3 Bxe3 Bb4+ Nd2 d5 Rc1 dxe4 Bxc6 Bxd2+ Bxd2 bxc6 O-O Qe6 Rfd1 Qxa2 Qxe4 Qxb2 Bc3 Qb6 Ba1 a5 d5 Qb5 Rb1 Qc5 Qf4 cxd5 Bxg7 Kxg7", "m": "Qg5+", "bis": 5, "warum": "Weiß hat den Läufer auf g7 gegeben und steht mit weniger Material. Die Dame pendelt zwischen g5 und f6 und gibt jedes Mal Schach. Der König kommt aus der Ecke nicht heraus."},
+  {"muster": "m-dauerschach", "id": "dauer-koenigsgambit", "aus": "e-koenigsgambit", "s": "e4 e5 f4 exf4 Nc3 Qh4+ Ke2 Nf6 Nf3 Qh6 d4 c6 g3 g5 Qe1 Be7 h4 g4 Ne5 Nh5 gxf4 Qg7 Kd1 d6 Nd3 f5 d5 O-O e5 dxe5 fxe5 cxd5 Nxd5 Bd8 N5f4 Nxf4 Nxf4 b5 h5 Bb7 Bxb5 Qc7 Qf1 Bf3+ Be2 Qd7+ Ke1 Bxe2 Qxe2 Qc6 Rg1 Nd7 Rxg4+ fxg4 Qxg4+ Bg5 Qxg5+ Kh8 Ng6+ hxg6 Qh6+ Kg8 hxg6 Rf1+ Kxf1 Qf3+ Kg1 Qg3+ Kh1 Qe1+ Kg2 Qe2+ Kg1 Qg4+ Kh1 Qd1+ Kg2 Qg4+ Kh1 Qd1+ Kh2 Qe2+ Kg3 Qe1+ Kh3 Nf8 g7 Qh1+ Kg3", "m": "Qe1+", "bis": 5, "warum": "Schwarz hat weniger Material, und der weiße Bauer g7 steht kurz vor der Umwandlung. Die schwarze Dame gibt von e1 und e2 Schach. Der weiße König hat keine Bauern vor sich und findet kein sicheres Feld."},
+  {"muster": "m-dauerschach", "id": "dauer-wien", "aus": "e-wien", "s": "e4 e5 Nc3 Nf6 Nf3 d6 d4 exd4 Qxd4 Nc6 Qd3 a6 Be3 Be7 Nd4 Ne5 Qd1 O-O Be2 c5 Nf3 Bd7 a4 Nxf3+ gxf3 Bc6 Bc4 b5 axb5 Bxb5 Qe2 Bxc4 Qxc4 Qc8 h4 Qb7 O-O-O a5 Rhg1 Rfb8 b3 a4 Bh6 Ne8 Rxg7+ Nxg7 Rg1 d5 Bxg7 Bg5+ Rxg5 dxc4 Bh6+ Kh8", "m": "Bg7+", "bis": 5, "warum": "Weiß hat die Dame verloren. Der Läufer pendelt zwischen g7 und h6 und gibt Schach. Der Turm g5 deckt den Läufer auf g7. Der König bleibt zwischen g8 und h8 gefangen."},
+  {"muster": "m-dauerschach", "id": "dauer-koenigsgambit-qe3", "ja": "dauer-koenigsgambit", "fehlt": "schutz", "i": 60, "ersatz": "Qe3", "bis": 2, "vergleich": "Weiße Dame e3 statt h6.", "warum": "Die weiße Dame auf e3 deckt das Feld e1. Das Schach kostet die schwarze Dame."},
+  {"muster": "m-dauerschach", "id": "dauer-spanisch-qa4", "ja": "dauer-spanisch", "fehlt": "notlage", "i": 47, "ersatz": "Qa4", "bis": 2, "vergleich": "Schwarze Dame a4 statt c5.", "warum": "Die ungedeckte Dame auf a4 hängt. Weiß gewinnt sie mit der eigenen Dame. Das Dauerschach verschenkt diesen Gewinn."},
   {"muster": "m-hinlenkung", "id": "hin-caro", "aus": "e-caro-kann", "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Qd3 e5 dxe5 Qa5+ Bd2 Qxe5 O-O-O Nxe4 a3 a6 Re1 Nd6 Rd1 Ne4 Nf3 Qb5 Ng1 Qe5", "m": "Qd8+", "bis": 5, "warum": "Das Damenopfer lenkt den König auf die d-Linie. Der Läufer zieht mit Doppelschach ab. Danach setzt der Turm oder der Läufer matt."},
   {"muster": "m-hinlenkung", "id": "hin-mittelgambit", "aus": "e-mittelgambit", "s": "e4 e5 d4 d5 exd5 Qxd5 Nc3 Qe6 dxe5 Nf6 Ne4 Qxe5 Qd3 Nxe4 Bd2 a6 O-O-O h6", "m": "Qd8+", "bis": 5, "warum": "Der König nimmt die Dame auf d8. Der Läufer räumt die Turmlinie mit Doppelschach. Nach dem Königszug setzt der Turm matt."},
   {"muster": "m-hinlenkung", "id": "hin-russisch", "aus": "e-russisch", "s": "e4 e5 Nf3 Nf6 d4 d5 exd5 Qxd5 Nc3 Qe6 dxe5 a6 Ne4 Qxe5 Qd3 Nxe4 Ng1 h6 Bd2 a5 O-O-O b6", "m": "Qd8+", "bis": 5, "warum": "Das Damenopfer zieht den König auf die d-Linie. Das folgende Doppelschach erzwingt einen Königszug. Danach folgt Matt."},
@@ -1141,6 +1204,25 @@ function wertung3(fen, m, r) {
     verlustCp:Math.max(0, sign * (centi(r.vorher.varianten[0].wert) - centi(zugwert)))};
 }
 
+// Rettungsmuster (ziel 'remis'): geht hält Remis (Zug und beste Antwort höchstens 0,50 von 0,00,
+// höchstens 0,30 hinter dem Bestzug), und der beste Zug ohne Schach unter den Varianten verliert
+// mindestens 2,00; weil die Varianten absteigend sortiert sind, gilt das für jeden Zug ohne Schach.
+// gehtNicht wie üblich, zusätzlich ist "besser" kein anderes Remisschach.
+export function remis3(fen, m, r, gegenbeispiel) {
+  const w = wertung3(fen, m, r), errors = [];
+  const schach = san => {const c = new Chess(fen); c.move(san); return c.inCheck();};
+  if (gegenbeispiel) {
+    const b = r.vorher.varianten[0];
+    if (w.verlustCp < 150 || w.sign * centi(w.zugwert) >= 200) errors.push('Gegenbeispielschwelle');
+    if (schach(b.folge[0]) && Math.abs(centi(b.wert)) <= 50) errors.push('besser ist selbst ein Remisschach');
+    return errors;
+  }
+  if (Math.abs(centi(w.zugwert)) > 50 || Math.abs(centi(r.zug.varianten[0]?.wert ?? w.zugwert)) > 50 || w.verlustCp > 30) errors.push('Remisschwelle');
+  const ruhig = r.vorher.varianten.find(v => !schach(v.folge[0]));
+  if (!ruhig || w.sign * centi(ruhig.wert) > -200) errors.push('Zug ohne Schach verliert nicht klar');
+  return errors;
+}
+
 // Setzt m matt, bleibt die Rechnung nach dem Zug leer; Wert und Folge kommen dann aus "vorher".
 // Ein Gegenbeispiel verliert mindestens 1,5 Bauern zum besten Zug und gewinnt selbst nicht mehr klar.
 // Alle Stellungen in einem fortsetzbaren Lauf; verfehlte Schwellen werden protokolliert,
@@ -1204,7 +1286,7 @@ export async function rechneMuster3(ordner, stellen = STELLEN3, tablebase = gesp
       const besser = r.tablebase?.vorher.zuege.find(z => -tbWert3(z.tb) === tbWert3(r.tablebase.vorher.tb))?.san ?? vorher.varianten[0].folge[0];
       const stelle = {id:x.id, paar:x.ja ?? x.id, fen, s, aus, m, folge, warum:x.warum,
         ...(x.ja ? {fehlt:x.fehlt, besser, vergleich:x.vergleich} : {}), rechnung:r};
-      const ok = r.tablebase ? !pruefeZugzwang3(stelle, !!x.ja).length : x.ja ? w.verlustCp >= 150 && w.sign * centi(w.zugwert) < motor.klarGewinnCp
+      const ok = r.tablebase ? !pruefeZugzwang3(stelle, !!x.ja).length : MUSTER3[x.muster]?.ziel === 'remis' ? !remis3(fen, m, r, !!x.ja).length : x.ja ? w.verlustCp >= 150 && w.sign * centi(w.zugwert) < motor.klarGewinnCp
         : w.sign * centi(w.zugwert) >= motor.klarGewinnCp && w.sign * centi(r.zug.varianten[0]?.wert ?? w.zugwert) >= motor.klarGewinnCp && w.verlustCp <= 30;
       console.log(`${x.id}: Wert ${centi(w.zugwert)}, Verlust ${w.verlustCp}${ok ? '' : ' – verworfen'}`);
       if (!ok) {verworfen.push({id:x.id, wert:w.zugwert, verlustCp:w.verlustCp}); continue;}
@@ -1477,11 +1559,13 @@ export function pruefeMuster3(p, seen = new Set()) {
         if (x.paar !== x.id || x.fehlt || x.besser) fail(label + ': geht ohne Gegenbeispielfelder');
         if (!spec.motiv(c, zug)) fail(label + ': Motiv am Brett fehlt');
         if (spec.folge && !spec.folge(x)) fail(label + ': Folge zeigt das Motiv nicht');
-        if (w.sign * centi(w.zugwert) < 200 || w.sign * centi(r.zug.varianten[0]?.wert ?? w.zugwert) < 200 || w.verlustCp > 30) fail(label + ': Gewinnschwelle');
+        if (spec.ziel === 'remis') for (const e of remis3(x.fen, x.m, r, false)) fail(label + ': ' + e);
+        else if (w.sign * centi(w.zugwert) < 200 || w.sign * centi(r.zug.varianten[0]?.wert ?? w.zugwert) < 200 || w.verlustCp > 30) fail(label + ': Gewinnschwelle');
       } else {
         const b = spec.fehlt[x.fehlt];
         if (!b) {fail(label + ': unbekannte Bedingung ' + x.fehlt); continue;}
         if (w.verlustCp < 150 || w.sign * centi(w.zugwert) >= 200 || x.besser !== r.vorher.varianten[0].folge[0]) fail(label + ': Gegenbeispielschwelle');
+        if (spec.ziel === 'remis') for (const e of remis3(x.fen, x.m, r, true).filter(e => e !== 'Gegenbeispielschwelle')) fail(label + ': ' + e);
         if (b.brett && !b.brett(c, zug)) fail(label + ': Bedingung ' + x.fehlt + ' am Brett nicht verletzt');
         if (b.antwort && !b.antwort(r.zug.varianten[0].folge[0], zug)) fail(label + ': Widerlegung ' + x.fehlt + ' nicht bester Zug');
         const ja = p.geht?.find?.(y => y.id === x.paar);
@@ -1691,6 +1775,19 @@ Im Rennpaar steht der weiße König auf g2 beziehungsweise f2: Nur auf g2 kann e
 Die beste Verteidigung im positiven Rennbeispiel zieht stattdessen den König; die Folge endet bei der weißen Umwandlung.
 Die Umwandlungsvarianten sind Brettmerkmale, keine isolierten Gewinnbeweise. Das Urteil liefern die gespeicherten
 Stockfish-Rechnungen mit den unveränderten Gewinn- und Verlustschwellen, keine neu abgefragte Tablebase.
+
+Ausnahme Dauerschach: Das Muster rettet, es gewinnt nicht. Eine positive Stellung hält Remis:
+Zugwert und beste Antwort höchstens 0,50 von 0,00 entfernt, höchstens 0,30 hinter dem Bestzug,
+und der beste Zug ohne Schach unter den drei Varianten verliert mindestens 2,00 für die ziehende Seite.
+Weil die Varianten absteigend sortiert sind, verliert damit jeder Zug ohne Schach mindestens so viel.
+Am Brett: Nach dem Schlüsselzug hat der Gegner nur Königszüge, nach jedem bleibt ein Schach, dessen Geber nicht angegriffen ist.
+Jeder eigene Zug der Folge gibt Schach, und eine Stellung oder ein Schachzug kehrt wieder: Stockfish bricht die Variante oft vor der Stellungswiederholung ab.
+Die Gegenbeispiele nutzen die gewöhnlichen Schwellen (mindestens 1,50 hinter dem Bestzug); der bessere Zug ist kein anderes Remisschach.
+\`schutz\`: Ein Stein kann dazwischenziehen oder den Schachgeber schlagen. \`notlage\`: Vor dem Schach steht ein ungedeckter Stein
+ab Springerwert zum Schlagen; das Dauerschach verschenkt den Gewinn. \`zyklus\` prüft jede positive Stellung über das Motiv;
+ein Einzelstein-Gegenbeispiel mit Königsflucht fand die Suche nicht: Bricht dort die Serie, verliert fast immer auch jeder andere Zug,
+der Abstand von 1,50 kommt dann nicht zustande. Alle Stellungen stammen aus legalen Enginepartien mit Zufallszügen, keine historischen Partien.
+Drei der vier positiven Stellungen zeigen das Dauerschach mitten in einer schon laufenden Schachserie (Schottisch, Königsgambit, Wien).
 
 Ausnahme Zugzwang: drei positive Stellungen und zwei Gegenbeispiele, höchstens sieben Steine.
 Das Urteil stammt aus der Lichess-Tablebase und gilt aus Sicht der jeweils ziehenden Seite.
