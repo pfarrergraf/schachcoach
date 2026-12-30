@@ -96,7 +96,7 @@
     ],
     [
      "c4",
-     "Dein Bauer zieht zwei Felder weit nach c4. Der schwarze König ist zu weit weg, um ihn dort anzugreifen.",
+     "Dein Bauer zieht zwei Felder weit nach c4. Der schwarze König kommt nicht heran: c5 bewacht dein Läufer, d5 der Bauer.",
      {
       "h": "T"
      }
@@ -139,7 +139,7 @@
     ],
     [
      "Kc4",
-     "Dein König stellt sich neben den Bauern.",
+     "Dein König stellt sich direkt hinter den Bauern und deckt ihn zusätzlich.",
      {
       "h": "T"
      }
@@ -167,7 +167,7 @@
        "Kxc6"
       ]
      },
-     "sonst": "Das gewinnt noch, aber langsamer. Am schnellsten geht es, wenn dein König zuerst das Feld c6 deckt.",
+     "sonst": "Das gewinnt noch, aber langsamer. Am schnellsten geht es, wenn dein König nach d5 geht und von dort c6 deckt.",
      "hk": "T",
      "karte": true,
      "f": "c6"
@@ -225,7 +225,7 @@
     ],
     [
      "Kc5",
-     "Dein König macht sich auf den Weg nach d7. Von dort deckt er c7 und c8.",
+     "Dein König nimmt den Weg über c5 und d6 nach d7.",
      {
       "h": "T"
      }

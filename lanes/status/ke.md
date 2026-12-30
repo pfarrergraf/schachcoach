@@ -297,6 +297,7 @@ n-laeuferspiess-turm ist bereit (Runde 57). Nächste Scheibe: n-randbauer (Rang 
 - Hauptfilm = die ganze Folge (33 Halbzüge) bis c8=Q#; kein bisMatt im Plan, also kein Teil „Bis zum Matt“, „Was du mitnimmst“ steht zuletzt. Kurzfassung [1,4,5]. Übung ziel umwandlung, Baum unverändert aus der Ablage (207 Stellungen). 40 Werte aus derselben T-Map wie `tb()`.
 - Test: IDS um n-laeuferspiess-turm ergänzt, dazu ein eigener Test (jede Königsantwort auf das Schach verliert den Turm, nach Kf4 Rh1 hängt c1 und der Turm steht sicher, nach Ba3 Rh3+ fällt der Läufer immer, dunkler Läufer und helle Felder c6/c8, König d5 deckt c6, c6 Kxc6 bringt zu wenig Material, Kc7/Kc8 Patt, Wartezüge lassen nur Kb8 und bewachen a7, Matt am Ende, Gewinnlisten gegen die Ablage).
 - Kursprüfung: gut (37 Schritte, 3 Fragen, Hinweis nur Merkspruch). Spur-Gate: `node --test tests/*.test.mjs` 2119/2119 grün, 0 Skips; `node tools/check.mjs` grün (144 Lektionen, 3 Hinweise).
+- Nachbesserung nach Gegenlesen (eigener Commit): vier Sätze mit falscher Geometrie berichtigt (König c4 steht hinter dem Bauern, nicht daneben; nach c4 kommt der König nicht heran, weil der Läufer c5 und der Bauer d5 bewacht; „sonst“ bei Frage 2 nennt d5, denn König b5 deckt c6 auch, ist aber langsamer; Weg des Königs über c5 und d6 nach d7). Gate danach erneut 2119/2119, 0 Skips; check grün.
 
 ### Sprüche · Runde 57
 
