@@ -1,6 +1,6 @@
 {
   "lane": "mu",
-  "ready": "cea94e2d191696a9c548ca5742eb4aca93995314",
+  "ready": null,
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -29,13 +29,13 @@
     "SF: m-zwischenzug ergänzt fünf s-Stellungen bei Halbzug 40 (Slawisch und Gegenbeispiel), 33 (Caro-Vorstoß und Gegenbeispiel) und 33 (Caro-Kann). Beim nächsten ohnehin vorgesehenen Stufen-Neubau berücksichtigen; kein Neubau durch mu.",
     "KA/KU: m-koenig-im-zentrum (Rang 8) geliefert: drei geht (zentrum-caro, zentrum-hollaendisch, zentrum-spanisch), zwei Einzelstein-Gegenbeispiele (zentrum-caro-re2 fehlt opfer; zentrum-hollaendisch-g6 fehlt linien), T26/MultiPV 3. Normales Stelle-Format. Caro enthält ausdrücklich konstruierte Turm-/Springertempi, keine historische Partie. Spanischer Schlüsselzug von Schwarz; Werte aus Weißsicht. Keine Schnittstellenänderung, keine Shared Files.",
     "SF: m-koenig-im-zentrum ergänzt fünf s-Stellungen bei Halbzug 20 (Caro-Paar), 6 (Staunton-Paar) und 11 (Spanisch). Beim nächsten ohnehin vorgesehenen Stufen-Neubau berücksichtigen; kein Neubau durch mu.",
-    "Runner: MU-Schlussgate 173/187 Testdateien, 14 ausschließlich eingegrenzte Sandbox-Ausnahmen (uv-Cache RO, listen/spawnSync EPERM; fremde Tests unverändert zu main). Eigene MU.3-Datei 23/23, check 144 Lektionen grün. Details und alle betroffenen Dateien lanes/status/mu.md; bereit gemäß Sandbox-Regel, volles Gate außerhalb der Sandbox wiederholen."
+    "KA/KU: mu-ablenkung1 erledigt. Alle drei alten geht und beide alten gehtNicht von m-ablenkung ersetzt (ausdrücklich freigegeben). Positive IDs bleiben ablenkung-italienisch, ablenkung-london, ablenkung-caro-vorstoss; alle zeigen Qg8+ Rxg8 Nf7#, T26/MultiPV3, Matt in 2, Abstand 0. Der Turm f8 ist einziger Verteidiger von f7 und einzige legale Annahme. Der sofortige Springerzug Nf7+ scheitert jeweils an Rxf7 (Werte aus Weißsicht -4,53/-1,99/-5,55). Neues rechnung.ablenkung={verteidiger,ziel,sofort,ruecknahme,rechnung}; die beiden besten Alternativen zum Schlüsselzug gewinnen ebenfalls nicht klar. Neue Gegenbeispiele ablenkung-italienisch-ne3 (fehlt zwang: Springer e3 statt h6, nach Qg8+ Kxg8 fehlt die Mattfolge, besser Qxc4) und ablenkung-italienisch-ne7 (fehlt ersatz: schwarzer Springer e7 statt b8, Qg8+ Nxg8 erhält die Deckung f8-f7, besser Nf7+). Die Bedingungsschlüssel bleiben zwang/ersatz, ihre Texte sind präzisiert. Je Paar nur ein Stein versetzt, gleiches Inventar. Keine historischen Partien; London beginnt d4 Nf6 Bf4 d5. Alle übrigen 33 Muster vollständig unverändert. Keine Shared Files."
   ],
   "questions": [],
-  "next": "MU.3 nächste einzelne Scheibe: m-freibauer (Rang 9), danach m-spiess (10). Je drei geht aus drei Eröffnungen und zwei gehtNicht als Einzelsteinpaare mit gleichem Inventar, T26/MultiPV 3, Folge bis zum Motivgewinn. Zuerst Katalog-Bedingungsschlüssel lesen, Brettprädikat und MUSTER3/STELLEN3 ergänzen. rechneMuster3 auf das neue Muster filtern, Zwischenstände unter /tmp/schachcoach-kurse/muster/, dann --uebernehmen3. Vorhandene Stellungen unverändert lassen. Eine Scheibe je Runde; MU.4-Zweiquellenbelege bleiben offen.",
+  "next": "MU.3 nächste einzelne Scheibe: m-freibauer (Rang 9), danach m-spiess (10). Je drei geht aus drei Eröffnungen und zwei gehtNicht als Einzelsteinpaare mit gleichem Inventar, T26/MultiPV 3, Folge bis zum Motivgewinn. Zuerst neueste Antwortdatei lesen, dann Katalog-Bedingungsschlüssel, Brettprädikat und MUSTER3/STELLEN3 ergänzen. rechneMuster3 auf das neue Muster filtern, Zwischenstände unter /tmp/schachcoach-kurse/muster/, dann --uebernehmen3. Vorhandene Stellungen unverändert lassen. Eine Scheibe je Runde; MU.4-Zweiquellenbelege bleiben offen. mu-ablenkung1 ist mit dieser Runde abgeschlossen; Rechnung /tmp/schachcoach-kurse/muster/ablenkung-neu/t26/muster3.json.",
   "round": {
-    "turns": 60,
-    "minutes": 20,
-    "account": "x1"
+    "turns": 25,
+    "minutes": 15,
+    "account": "x2"
   }
 }

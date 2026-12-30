@@ -129,8 +129,8 @@ Eröffnungen: e-russisch; e-italienisch; e-caro-kann; e-caro-vorstoss; e-london.
 
 Zeichen: Ein Verteidiger hält ein wichtiges Feld; Schlagangebot entfernt den Verteidiger.
 
-- zwang: Ablehnung des Angebots ebenfalls geprüft
-- ersatz: Kein anderer Verteidiger übernimmt die Aufgabe
+- zwang: Nach jeder Annahme ist der geplante Folgeschritt möglich und gewinnt
+- ersatz: Keine zweite Annahme erhält die ursprüngliche Deckung
 
 Eröffnungen: e-italienisch; e-london; e-schottisch; e-caro-vorstoss.
 
@@ -462,11 +462,24 @@ Jede Folge endet beim belegten Motivgewinn. Jede spätere Entscheidung des Gegne
 (`rechnung.gegner`, Tiefe 26, MultiPV 3; außerhalb der drei Varianten zusätzlich die Stellung nach dem Zug) und liegt höchstens 0,50 hinter seinem besten Zug.
 Brettbehauptungen in `warum` sind geprüft: „ungedeckt … auf“, „nur“ und „frei“ beim Schlüsselzug (davor oder direkt danach),
 „nur eine Deckungsaufgabe“ vor dem Schlüsselzug, Feldbeziehungen in einer Stellung der Folge.
-Bei Ablenkung werden sämtliche legalen Annahmen des Angebots sowie eine Ablehnung als eigene Zweige gerechnet
+Bei Ablenkung werden sämtliche legalen Annahmen des Angebots sowie, falls legal, eine Ablehnung als eigene Zweige gerechnet
 (`rechnung.zweige`, jeweils Tiefe 26, MultiPV 3). Die Ablehnung ist die beste in den drei Hauptvarianten enthaltene;
 fehlt dort eine legale Ablehnung, muss die Suchvorlage sie ausdrücklich nennen. Die Hauptrechnung nach dem Angebot
-bleibt unbeschränkt und bestimmt die beste Verteidigung über alle Züge. Ersatzdeckung zählt nur mit legaler Rücknahme
-auf jeden billigeren Schlag des Ziels; die Zugfolge und der gerechnete Abstand entscheiden über das Urteil.
+bleibt unbeschränkt und bestimmt die beste Verteidigung über alle Züge. Eine zweite Annahme zählt als Ersatz,
+wenn der geplante Folgezug danach nicht mattsetzt; die Zugfolge und der gerechnete Abstand entscheiden über das Urteil.
+Die drei Ablenkungsbeispiele sind jetzt reine Mattfeld-Ablenkungen: Der Turm auf f8 hält f7,
+das Damenopfer auf g8 erzwingt seinen Wegzug, erst dann setzt der Springer matt.
+Der sofortige Springerzug wird separat bei Tiefe 26 gerechnet (`rechnung.ablenkung`):
+Der stehen gebliebene Turm schlägt ihn legal; der Zug liegt mindestens 1,50 hinter dem Opfer
+und unter der klaren Gewinnschwelle von +2,00 aus Sicht des Angreifers. Auch die beiden besten
+Alternativen zum Schlüsselzug bleiben darunter; das Opfer ist der einzige klare Gewinn in der Rechnung.
+Die alten Materialbeispiele entfielen nach Gegenlesung: London gewann bereits durch den sofortigen
+Springerschlag; Italienisch vermischte Abzug mit einem bereits angreifbaren Turm; im Caro-Beispiel
+war das angebliche Ziel doppelt angegriffen. Keine historischen Partien.
+Die Gegenbeispiele ändern ausschließlich einen Springer: Auf e3 fehlt Weiß der Folgeschritt;
+auf e7 kann Schwarz die Dame mit dem Springer nehmen und den Turm auf f8 stehen lassen.
+`zwang` prüft deshalb die Verfügbarkeit des erzwungenen Folgeschritts, `ersatz` eine zweite Annahme.
+Es gibt nach dem Schachangebot keine legale Ablehnung. Sämtliche Annahmen werden gerechnet.
 In der JSON heißen die Felder `zug`, `zugwert` und `zugwertAus`; im Pilot `opfer`, `opferwert` und `opferwertAus`.
 Die gezeigten Folgen enden beim Motivgewinn beziehungsweise seiner Widerlegung.
 Die vollständigen Enginevarianten bleiben als Rechnungsbelege erhalten; spätere Züge darin sind keine Lehrfolge.
@@ -538,11 +551,11 @@ Beim erneuten `--rechnen3` werden die Tablebase-Belege aus der vorhandenen JSON 
 
 | Stellung | Urteil | Eröffnung | Zug | Wert | Abstand | Fehlt | Besser | Unterschied |
 | --- | --- | --- | --- | ---: | ---: | --- | --- | --- |
-| ablenkung-london | geht | e-london | Rxe4 | 7.17 | 0.19 | – | – | – |
-| ablenkung-italienisch | geht | e-italienisch | Ng4 | 7.78 | 0 | – | – | – |
-| ablenkung-caro-vorstoss | geht | e-caro-vorstoss | Nxb5 | 8.45 | 0 | – | – | – |
-| ablenkung-italienisch-re2 | geht nicht | e-italienisch | Ng4 | 0.20 | 5.28 | zwang | Qxb6 | Weißer Turm e2 statt e1; die Dame erreicht c7 weiterhin über c2 und b3 |
-| ablenkung-london-qb5 | geht nicht | e-london | Rxe4 | 1.07 | 1.84 | ersatz | Nxc4 | Schwarze Dame b5 statt e8; der eingeschobene Turmzug Rd8 endet nach Rb8 auf demselben Feld |
+| ablenkung-italienisch | geht | e-italienisch | Qg8+ | Matt 2 | 0 | – | – | – |
+| ablenkung-london | geht | e-london | Qg8+ | Matt 2 | 0 | – | – | – |
+| ablenkung-caro-vorstoss | geht | e-caro-vorstoss | Qg8+ | Matt 2 | 0 | – | – | – |
+| ablenkung-italienisch-ne3 | geht nicht | e-italienisch | Qg8+ | -10.27 | 9.71 | zwang | Qxc4 | Weißer Springer e3 statt h6 |
+| ablenkung-italienisch-ne7 | geht nicht | e-italienisch | Qg8+ | -11.33 | 6.25 | ersatz | Nf7+ | Schwarzer Springer e7 statt b8 |
 
 ### 6. Bauernhebel (m-bauernhebel)
 

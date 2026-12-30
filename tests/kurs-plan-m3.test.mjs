@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {pruefeMuster3, gegnerabweichung3, brett3, zugfolge3, ziele, grundreihe, ueberlastet, abzug, ablenkung, hebel, hebellinie, zwischenzug, zentrumschach, spiele, MUSTER3, STELLEN3, redaktion3, paarinventar3} from '../tools/kurs-muster.mjs';
+import {pruefeMuster3, gegnerabweichung3, brett3, zugfolge3, ziele, grundreihe, ueberlastet, abzug, ablenkung, mattablenkung, hebel, hebellinie, zwischenzug, zentrumschach, spiele, MUSTER3, STELLEN3, redaktion3, paarinventar3} from '../tools/kurs-muster.mjs';
 
 const plan = JSON.parse(readFileSync(new URL('../kurse/plan/muster.json', import.meta.url), 'utf8'));
 const geliefert = plan.muster.filter(x => MUSTER3[x.id] && x.geht);
@@ -295,64 +295,86 @@ test('MU.3 Abzug: drei Eröffnungen, freie Linie und tragfähiges Tempo', () => 
   assert.ok(pruefeMuster3(vertauscht).length > 0);
 });
 
-test('MU.3 Ablenkung: drei Eröffnungen; Annahme, Ablehnung und Ersatzdeckung belegt', () => {
+test('MU.3 Ablenkung: erst der erzwungene Wegzug macht das Springerschach zum Matt', () => {
   const a = plan.muster.find(x => x.id === 'm-ablenkung');
   const spec = MUSTER3[a.id];
-  assert.ok(a.geht.length >= 3 && a.gehtNicht.length >= 2);
+  assert.equal(a.geht.length, 3);
+  assert.equal(a.gehtNicht.length, 2);
   assert.deepEqual(new Set(a.geht.map(s => s.aus)), new Set(['e-london', 'e-italienisch', 'e-caro-vorstoss']));
   assert.deepEqual(new Set(a.gehtNicht.map(s => s.fehlt)), new Set(['zwang', 'ersatz']));
-  const geht = id => a.geht.find(s => s.id === 'ablenkung-' + id);
-  const nach = s => {const c = spiele(s.s); return {c, zug:c.move(s.m)};};
-  for (const [id, von, ziel, annahme] of [
-    ['london', 'd5', 'c4', 'dxe4'], ['italienisch', 'f6', 'e4', 'Nxg4'], ['caro-vorstoss', 'b6', 'c7', 'Qxb5'],
-  ]) {
-    const s = geht(id), {c, zug} = nach(s);
+  for (const s of [...a.geht, ...a.gehtNicht]) assert.equal(spiele(s.s).history().join(' '), s.s, s.id + ': kanonisches SAN');
+  for (const s of a.geht) {
+    assert.deepEqual(s.folge, ['Qg8+', 'Rxg8', 'Nf7#']);
+    const c = spiele(s.s), zug = c.move(s.m);
     assert.ok(spec.motiv(c, zug), s.id);
-    assert.ok(ablenkung(c, zug).some(x => x.von === von && x.ziel === ziel && x.annahme === annahme && !x.ersatz.length));
-    assert.ok(s.rechnung.zweige.some(x => x.art === 'annahme' && x.s[1] === annahme));
-    assert.ok(s.rechnung.zweige.some(x => x.art === 'ablehnung'));
+    assert.deepEqual(c.moves(), ['Rxg8'], 'Annahme ist erzwungen; keine legale Ablehnung');
+    assert.deepEqual(mattablenkung(c, zug), [{art:'matt', von:'f8', annahme:'Rxg8', ziel:'f7',
+      ersatz:[], schlag:['Nf7#'], sofort:'Nf7+', ruecknahme:'Rxf7'}]);
+    assert.ok(spiele(s.folge, s.fen).isCheckmate());
+    // Der Folgezug allein ist kein Matt. Der nicht abgelenkte Turm schlägt den Springer legal.
+    const direkt = spiele('Nf7+', s.fen);
+    assert.ok(!direkt.isCheckmate());
+    assert.equal(direkt.move('Rxf7').from, 'f8');
+    assert.ok(!direkt.get('f7') || direkt.get('f7').type !== 'n');
+    const be = s.rechnung.ablenkung;
+    assert.equal(be.verteidiger, 'f8');
+    assert.equal(be.ziel, 'f7');
+    assert.equal(be.sofort, 'Nf7+');
+    assert.equal(be.ruecknahme, 'Rxf7');
+    assert.equal(be.rechnung.fen, spiele(be.sofort, s.fen).fen());
+    assert.equal(be.rechnung.t, 26);
+    assert.equal(be.rechnung.multi, 3);
+    assert.equal(be.rechnung.varianten[0].folge[0], 'Rxf7');
+    assert.ok(be.rechnung.varianten[0].wert.cp < 200, 'ohne Ablenkung kein klarer Gewinn');
+    assert.ok(s.rechnung.zweige.every(z => z.art === 'annahme'));
+    assert.equal(s.rechnung.zweige.length, 1);
+    assert.ok(s.rechnung.vorher.varianten.slice(1).every(v => v.wert.cp < 200), 'keine bereits gewinnende Alternative');
   }
-  // Die Hauptvariante muss die beste Verteidigung zeigen; die angebotene Figur kann auch stehen bleiben.
-  assert.ok(spiele('Rxe4 dxe4 Nxc4', geht('london').fen));
-  assert.ok(spiele('Ng4 Nxg4 Rxe4', geht('italienisch').fen));
-  assert.ok(spiele('Nxb5 Qxb5 Bxc7', geht('caro-vorstoss').fen));
-  const ersatz = a.gehtNicht.find(s => s.fehlt === 'ersatz');
-  const e = nach(ersatz);
-  assert.ok(spec.fehlt.ersatz.brett(e.c, e.zug));
-  assert.deepEqual(ablenkung(e.c, e.zug).find(x => x.ziel === 'c4').ersatz, ['b5']);
-  assert.ok(spiele('Rxe4 dxe4 Nxc4 Qxc4', ersatz.fen));
   const zwang = a.gehtNicht.find(s => s.fehlt === 'zwang');
-  const z = nach(zwang);
-  assert.ok(spec.fehlt.zwang.brett(z.c, z.zug));
-  assert.ok(spec.fehlt.zwang.antwort(zwang.folge[1], z.zug));
-  assert.ok(spiele('Ng4 Qxe2', zwang.fen));
-  assert.ok(!spiele('Ng4 Qxe2', zwang.fen).moves({verbose:true}).some(m => m.from === 'a1' && m.to === 'e2'));
-  for (const s of a.gehtNicht) {
-    const p = spiele(s.s), q = spiele(a.geht.find(x => x.id === s.paar).s), diff = [];
-    for (const f of 'abcdefgh') for (const r of '12345678') {
-      const sq = f + r;
-      if (JSON.stringify(p.get(sq)) !== JSON.stringify(q.get(sq))) diff.push(sq);
-    }
-    assert.equal(diff.length, 2);
-    const [u, v] = diff;
-    assert.deepEqual(p.get(u), q.get(v));
-    assert.deepEqual(p.get(v), q.get(u));
-    assert.ok(!p.get(u) || !p.get(v));
-  }
+  assert.equal(spiele(zwang.s).get('e3').type, 'n');
+  assert.throws(() => spiele('Nf7+', zwang.fen));
+  assert.equal(zwang.folge[0], 'Qg8+');
+  assert.ok(['Rxg8', 'Kxg8'].includes(zwang.folge[1]));
+  assert.ok(!spiele(zwang.folge, zwang.fen).isCheckmate());
+  const ersatz = a.gehtNicht.find(s => s.fehlt === 'ersatz');
+  const e = spiele(ersatz.s), z = e.move(ersatz.m);
+  assert.deepEqual(mattablenkung(e, z)[0].ersatz, ['e7']);
+  assert.deepEqual(new Set(e.moves()), new Set(['Rxg8', 'Nxg8']));
+  assert.deepEqual(ersatz.folge, ['Qg8+', 'Nxg8']);
+  assert.ok(spiele('Qg8+ Rxg8 Nf7#', ersatz.fen).isCheckmate(), 'falsche Annahme verliert weiterhin');
+  const gehalten = spiele('Qg8+ Nxg8 Nf7+ Rxf7', ersatz.fen);
+  assert.equal(gehalten.get('f7').type, 'r');
+  assert.ok(!gehalten.isCheckmate());
   const bad = change => {
     const p = structuredClone(a); change(p);
     assert.ok(pruefeMuster3(p).length, 'beschädigter Ablenkungsbeleg muss scheitern');
   };
+  bad(p => {delete p.geht[0].rechnung.ablenkung;});
+  bad(p => {p.geht[0].rechnung.vorher.varianten[1].wert = {cp:300};});
+  bad(p => {p.geht[0].rechnung.ablenkung.verteidiger = 'a8';});
+  bad(p => {p.geht[0].rechnung.ablenkung.ziel = 'g8';});
+  bad(p => {p.geht[0].rechnung.ablenkung.ruecknahme = 'Kg8';});
+  bad(p => {p.geht[0].rechnung.ablenkung.rechnung.t = 25;});
+  bad(p => {p.geht[0].rechnung.ablenkung.rechnung.varianten[0].wert = p.geht[0].rechnung.vorher.varianten[0].wert;});
   bad(p => {p.geht[0].rechnung.zweige = [];});
-  bad(p => {p.geht[0].rechnung.zweige = p.geht[0].rechnung.zweige.filter(x => x.art !== 'annahme');});
-  bad(p => {p.geht[0].rechnung.zweige = p.geht[0].rechnung.zweige.filter(x => x.art !== 'ablehnung');});
-  bad(p => {p.geht[0].rechnung.zweige[0].art = 'falsch';});
+  bad(p => {p.geht[0].rechnung.zweige[0].art = 'ablehnung';});
   bad(p => {p.geht[0].rechnung.zweige[0].rechnung.t = 25;});
   bad(p => {p.geht[0].rechnung.zweige[0].s = ['a3', 'a6'];});
   bad(p => {p.geht[0].rechnung.zweige.push(p.geht[0].rechnung.zweige[0]);});
+  bad(p => {p.gehtNicht.find(s => s.fehlt === 'ersatz').rechnung.zweige.pop();});
   bad(p => {for (const s of p.gehtNicht) s.fehlt = s.fehlt === 'zwang' ? 'ersatz' : 'zwang';});
 });
 
+test('MU.3 Ablenkung: die drei verworfenen Materialbeispiele erfüllen das neue Motiv nicht', () => {
+  const alt = [["1r2q1k1/1p3pp1/p3p2p/P2pN3/2rPn2Q/R1P1R2P/1P3PP1/6K1 w - - 21 37", "Rxe4"], ["6k1/2Q2pp1/1rn1rn1p/p3p3/P3q3/2P1NN1P/1P3PP1/R3R1K1 w - - 1 22", "Ng4"], ["3B1kr1/ppr2p2/1q2p3/1nbpP3/6PP/2N5/PP1Q1P2/3K1B1R w - - 1 20", "Nxb5"]];
+  for (const [fen, san] of alt) {
+    const c = spiele('', fen), zug = c.move(san);
+    // Legal angebotene Figuren genügen nicht: Ziel hing schon oder Abzug/Überlastung gewann.
+    assert.ok(ablenkung(c, zug).length > 0);
+    assert.deepEqual(mattablenkung(c, zug), []);
+    assert.ok(!MUSTER3['m-ablenkung'].motiv(c, zug));
+  }
+});
 
 test('MU.3 f7/f2: nur der König deckt, ein zweiter Stein stützt; deckung und angreifer im Gegenbeispiel', () => {
   const f = plan.muster.find(x => x.id === 'm-f7-f2');
