@@ -90,19 +90,33 @@ test('MU.3: beschädigte Belege werden abgewiesen', () => {
   bad(p => {p.gehtNicht[0] = {...structuredClone(p.geht[0]), fehlt:'sicherheit', besser:p.geht[0].m, vergleich:'x'};});
 });
 
-test('MU.3 Grundreihe (in Arbeit): Motiv am Brett und zugang im Gegenbeispiel', () => {
+test('MU.3 Grundreihe: Motiv am Brett, zugang und luft im Gegenbeispiel', () => {
   const spec = MUSTER3['m-grundreihe'];
-  const nach = x => {const c = spiele(zugfolge3(x)); const m = x.ja ? STELLEN3.find(y => y.id === x.ja).m : x.m; return {c, zug:c.move(m)};};
-  const g = STELLEN3.filter(x => x.muster === 'm-grundreihe');
-  for (const x of g.filter(x => !x.ja)) {
-    const {c, zug} = nach(x);
-    assert.ok(spec.motiv(c, zug), x.id);
-    assert.ok(!spec.fehlt.luft.brett(c, zug) && !spec.fehlt.zugang.brett(c, zug), x.id);
+  const gr = plan.muster.find(x => x.id === 'm-grundreihe');
+  assert.ok(gr.geht.length >= 4 && gr.gehtNicht.length >= 2);
+  assert.deepEqual(new Set(gr.gehtNicht.map(x => x.fehlt)), new Set(['luft', 'zugang']));
+  const nach = s => {const c = spiele(s.s); return {c, zug:c.move(s.m)};};
+  for (const s of gr.geht) {
+    const {c, zug} = nach(s);
+    assert.ok(spec.motiv(c, zug), s.id);
+    assert.ok(!spec.fehlt.luft.brett(c, zug) && !spec.fehlt.zugang.brett(c, zug), s.id);
   }
-  // Matt in einem Zug: keine Folge nach dem Schlüsselzug, das Motiv gilt trotzdem.
-  assert.ok(nach(g.find(x => x.id === 'grundreihe-drache')).c.isCheckmate());
-  const qa8 = g.find(x => x.id === 'grundreihe-slawisch-qa8');
-  const {c, zug} = nach(qa8);
-  assert.ok(spec.fehlt.zugang.brett(c, zug));
-  assert.deepEqual(grundreihe(c, zug), {schach:true, flucht:0});
+  // Matt in einem Zug: Folge nur der Schlüsselzug, Wert aus der Rechnung davor.
+  const drache = gr.geht.find(x => x.id === 'grundreihe-drache');
+  assert.ok(nach(drache).c.isCheckmate());
+  assert.deepEqual(drache.folge, ['Qxc1#']);
+  assert.equal(drache.rechnung.zugwertAus, 'vorher');
+  const qa8 = gr.gehtNicht.find(x => x.id === 'grundreihe-slawisch-qa8');
+  const q = nach(qa8);
+  assert.ok(spec.fehlt.zugang.brett(q.c, q.zug));
+  assert.deepEqual(grundreihe(q.c, q.zug), {schach:true, flucht:0});
+  // Opfer auf d1: Turm c2 sperrt die zweite Reihe; steht er auf b3, flieht der König nach dem Abtausch.
+  const zweite = gr.geht.find(x => x.id === 'grundreihe-drache-zweite');
+  assert.deepEqual(zweite.folge.slice(0, 3), ['Qd1+', 'Rxd1', 'Rxd1#']);
+  const rb3 = gr.gehtNicht.find(x => x.id === 'grundreihe-drache-zweite-rb3');
+  const l = nach(rb3);
+  assert.ok(spec.fehlt.luft.brett(l.c, l.zug));
+  assert.ok(spiele('Qd1+ Rxd1 Rxd1+', rb3.fen).moves().includes('Kf2'));
+  assert.equal(spiele('Qd1+ Rxd1 Rxd1#', zweite.fen).isCheckmate(), true);
+  assert.equal(rb3.folge[1], 'Rxd1');
 });

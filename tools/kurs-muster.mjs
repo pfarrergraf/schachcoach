@@ -500,10 +500,16 @@ export const STELLEN3 = [
     warum:'König g8 ohne Luft; c8 ungedeckt, die Zwischenzüge Qd8 und Ne8 halten die Grundreihe nicht'},
   {muster:'m-grundreihe', id:'grundreihe-drache', aus:'e-beschleunigter-drache',
     s:'e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nxc6 bxc6 Qd4 Nf6 e5 Nd5 Nc3 Bg7 Nxd5 cxd5 Qxd5 Rb8 Bc4 O-O O-O d6 exd6 Be6 dxe7 Qxe7 Qd3 Bxb2 Rb1 Bxc4 Qxc4 Rbc8 Qa6 Bxc1 Rfxc1 Rc3 Rb7 Qg5 Qf6', m:'Qxc1#',
-    warum:'Weiß droht Qg7 matt, doch König g1 hat hinter f2, g2, h2 keine Luft; Turm c1 ist ungedeckt'},
+    warum:'Die Dame f6 greift die Dame g5 an, doch König g1 hat hinter f2, g2, h2 keine Luft; Turm c1 ist ungedeckt'},
+  {muster:'m-grundreihe', id:'grundreihe-drache-zweite', aus:'e-beschleunigter-drache',
+    s:'e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nxc6 bxc6 Qd4 Nf6 e5 Nd5 Nc3 Bg7 Nxd5 cxd5 Qxd5 Rb8 Bc4 O-O O-O d6 exd6 Be6 dxe7 Qxe7 Qd3 Bxb2 Rb1 Bxc4 Qxc4 Rbc8 Qa6 Bxc1 Rfxc1 Rc3 Rb7 Qg5 Rd1 h5 Qxa7 Qg4 Rdb1 Qf4 g3 Qe4 h4 Rxc2 a4 Kg7 R7b4 Qd3 Qb6 Rd8 f3', m:'Qd1+',
+    warum:'Turm c2 sperrt f2, g2, h2; die Dame opfert sich auf d1, nach Rxd1 Rxd1 hat König g1 kein Feld'},
   {muster:'m-grundreihe', id:'grundreihe-slawisch-qa8', ja:'grundreihe-slawisch', fehlt:'zugang', i:35, ersatz:'Qa8',
     warum:'Dame a8 deckt c8 über die achte Reihe; Rxc8+ Qxc8 tauscht nur den Turm',
     vergleich:'Schwarze Dame a8 statt b6'},
+  {muster:'m-grundreihe', id:'grundreihe-drache-zweite-rb3', ja:'grundreihe-drache-zweite', fehlt:'luft', i:49, ersatz:'Rb3',
+    warum:'Turm b3 statt c2: die zweite Reihe ist frei; nach Qd1+ Rxd1 Rxd1+ flieht der König nach f2, Schwarz hat die Dame für einen Turm gegeben',
+    vergleich:'Schwarzer Turm b3 statt c2, weißer Bauer c2'},
 ];
 
 export function zugfolge3(x, stellen = STELLEN3) {

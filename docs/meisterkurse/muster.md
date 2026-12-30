@@ -1,7 +1,7 @@
 # Musterkatalog – MU.1 und Pilot MU.2
 
 32 Muster; Stichpunkte, Bedingungen und Schätzrechnung. Keine Lehrtexte oder Merksprüche.
-Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel.
+Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe.
 
 ## Rechnung und Grenzen
 
@@ -97,7 +97,7 @@ Zeichen: König hinter eigenen Bauern; Turm oder Dame mit Zugang zur letzten Rei
 - luft: Kein nutzbares Fluchtfeld
 - zugang: Eindringfeld erreichbar; Zwischenstellungen prüfen
 
-Eröffnungen: e-caro-kann; e-slawisch; e-spanisch.
+Eröffnungen: e-caro-kann; e-slawisch; e-spanisch; e-caro-vorstoss; e-beschleunigter-drache.
 
 ### 3. Überlastung (m-ueberlastung)
 
@@ -438,6 +438,17 @@ Alle Beispiele sind konstruierte legale Übungsstellungen; keine Aussage über H
 | gabel-damengambit | geht | Damengambit | Qa4+ | 4.57 | 0 | – | – | – |
 | gabel-london-d6 | geht nicht | e-london | Nc7+ | -7.01 | 5.9 | sicherheit | Na3 | Schwarzer d-Bauer d6 statt d5 |
 | gabel-damengambit-d4 | geht nicht | Damengambit | Qa4+ | -0.62 | 7.41 | ziele | Qxd4 | Schwarzer Springer d4 statt b4 |
+
+### 2. Grundreihe (m-grundreihe)
+
+| Stellung | Urteil | Eröffnung | Zug | Wert | Abstand | Fehlt | Besser | Unterschied |
+| --- | --- | --- | --- | ---: | ---: | --- | --- | --- |
+| grundreihe-caro-vorstoss | geht | e-caro-vorstoss | Rxd8+ | Matt 2 | 0 | – | – | – |
+| grundreihe-slawisch | geht | e-slawisch | Rxc8+ | Matt 3 | 0 | – | – | – |
+| grundreihe-drache | geht | e-beschleunigter-drache | Qxc1# | Matt -1 | 0 | – | – | – |
+| grundreihe-drache-zweite | geht | e-beschleunigter-drache | Qd1+ | Matt -2 | 0 | – | – | – |
+| grundreihe-slawisch-qa8 | geht nicht | e-slawisch | Rxc8+ | 0.22 | 4.25 | zugang | f3 | Schwarze Dame a8 statt b6 |
+| grundreihe-drache-zweite-rb3 | geht nicht | e-beschleunigter-drache | Qd1+ | 7.89 | 7.89 | luft | Qe2 | Schwarzer Turm b3 statt c2, weißer Bauer c2 |
 
 ## Noch offene Belege
 
