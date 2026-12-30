@@ -1,10 +1,8 @@
 {
   "lane": "ka",
-  "ready": "c6feb721",
+  "ready": "2e8a443e",
   "done": false,
-  "waits_on": [
-    "Integrator: zweite unabhängige Quelle für die Zugfolge Lasker–Bauer, Amsterdam 1889 (ka-muster2 Punkt 5; Spur ohne Netz, muster.md nennt nur dieselbe Wikipedia-Seite). Weicht sie ab, nenne ich die Unsicherheit oder nehme die Partie heraus."
-  ],
+  "waits_on": [],
   "wiring": [
     "kurse/index.json: n-turmmatt, n-schluesselfelder, n-lucena, m-griechisches-geschenk aufnehmen (node tools/kurs-pruef.mjs alle --index; nur Integrator). n-schluesselfelder bleibt entwurf bis m-zugzwang; m-griechisches-geschenk bleibt entwurf, bis e-london, e-colle und e-alapin als Kurse existieren (Hinweis „in: Kurs … gibt es nicht“). e-colle und e-alapin sind in kurse/plan/eroeffnungen.json nur Kandidaten; bleiben sie ungebaut, bitte über in entscheiden (mu nannte Colle-System und Alapin).",
     "Gate-Hinweis: tests/kurse-pilot.test.mjs prüft Werte, Fragen und Herkunft T gegen die externe Tablebase-Ablage von kn (TB_ABLAGE, ~/.local/share/schachcoach/kurse/tb, erzeugt mit node tools/kurs-tb.mjs --pilot); fehlt sie auf der Gate-Maschine, werden diese drei Tests übersprungen statt rot (wie kurs-plan-n-tb). Wunsch an KU bleibt: kurs-pruef --wert soll Endspielwerte aus dieser Ablage statt Stockfish-cp nehmen (ca. 10 Zeilen)",
@@ -14,10 +12,10 @@
     "Bitte an kf: n-schluesselfelder hat jetzt kurzfassung [1,2,3,5] (156 s hochkant, nicht bestellt, aber nötig: ganzer Kern 205 s). Der Kurzfilm endet mit dem aufgesparten Bauernzug e3, ohne Umwandlung. n-turmmatt [1,3,4,5,6] misst nach den längeren Texten 172 s statt 156 s, also nur 8 s Luft bis drei Minuten."
   ],
   "questions": [],
-  "next": "KA.3 Durchsicht am Brett: Testserver Port 8997, Playwright, Link #kurs=<id>&zug=<nr> für n-turmmatt, n-schluesselfelder, n-lucena, m-griechisches-geschenk bei 390x800, 412x790 und 1280x800; jede Frage einmal richtig und einmal mit dem verlockenden Fehler (w); beim Musterkurs auch die Prüfliste (letzter Teil) und danach die Übung „Geht das hier?“ (Kl.uebe, app.js:1300). Bilder in lanes/status/ka.md, Werkzeugschwächen unter wiring (KU, KF); dann ready und KA.3 in TASKS.md abhaken (nur - [ ] -> - [x]). Vorher handoff/answers/ka.md auf Einträge nach 02:34 prüfen (ka-muster2 ist erledigt in c6feb721). KA.4 erst abhaken, wenn kb e-london geliefert hat.",
+  "next": "KA.3 Durchsicht am Brett: Testserver Port 8997, Playwright, Link #kurs=<id>&zug=<nr> für n-turmmatt, n-schluesselfelder, n-lucena, m-griechisches-geschenk bei 390x800, 412x790 und 1280x800; jede Frage einmal richtig und einmal mit dem verlockenden Fehler (w); beim Musterkurs auch die Prüfliste (letzter Teil) und danach die Übung „Geht das hier?“ (Kl.uebe, app.js:1300). Bilder in lanes/status/ka.md, Werkzeugschwächen unter wiring (KU, KF); dann ready und KA.3 in TASKS.md abhaken (nur - [ ] -> - [x]). Vorher handoff/answers/ka.md auf Einträge nach 02:56 prüfen (ka-quellen1 und ka-lucena3 sind erledigt in 2e8a443e). KA.4 erst abhaken, wenn kb e-london geliefert hat.",
   "round": {
-    "turns": 30,
-    "minutes": 30,
+    "turns": 25,
+    "minutes": 20,
     "account": "c1"
   }
 }

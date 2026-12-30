@@ -1,5 +1,12 @@
 # Spur KA – Meisterkurse: Pilot
 
+## Stand 30.12. (Merge main, ka-quellen1 und ka-lucena3, ready 2e8a443e)
+
+- **Merge:** `git merge main` (1dc5e95b). Der Konflikt in `kurse/merksprueche.json` ist gelöst: Der Eintrag `e-london` von kb bleibt, für `m-griechisches-geschenk` gilt der neue Spruch der Prüfliste („Schach auf h7, Schach auf g5, Dame nach h5, g5 und f6 im Griff.“). Der alte Spruch „Erst g5 prüfen, dann h7 nehmen.“ entfällt.
+- **ka-quellen1:** Die Zugfolge Lasker–Johann Bauer, Amsterdam 1889, ist jetzt an zwei weiteren Quellen bestätigt und in `quellen` eingetragen: chessfolio (gleiche Zugfolge) und playstockfish (Zugumstellung 6.Sf3 Lb7 7.Sc3, ab Zug 8 gleich), beide „abgerufen 2026-12-30“. Im Sprechtext steht davon nichts. Der Einstieg gibt Troja nicht mehr als Herkunft aus. Er lautet jetzt: „Woher der Name kommt, weiß niemand genau. Er erinnert an das Trojanische Pferd. In Vergils Aeneis heißt es dazu: …“. Greco fehlt im Sprechtext, steht aber in `quellen` (`name-herkunft`, Oxford Companion nach Wikipedia, Greek gift sacrifice). Der `waits_on`-Eintrag ist damit erledigt.
+- **ka-lucena3:** In n-lucena stehen jetzt „nach Td4“, „wählt aber Tf2“ und „droht weiter Ta8“; die Zugfelder sind unverändert. Ein neuer Test in `tests/kurse-pilot.test.mjs` prüft alle vier Kurse: Englische Figurenbuchstaben dürfen nur in Zuglisten und Zugfeldern stehen, nicht in Sätzen. Gegenprobe: Mit „Rd4“ wird der Test rot.
+- **Gate:** `node --test tests/*.test.mjs` 1729 von 1729 grün, `node tools/check.mjs` grün, `kurs-pruef m-griechisches-geschenk` „gut“.
+
 ## Stand 30.12. (Musterkurs nach ka-muster2, ready c6feb721)
 
 Fünf Nacharbeiten aus ka-muster2 am Musterkurs `m-griechisches-geschenk`, Commits c78b032c und c6feb721. `kurs-pruef` gibt „gut“ (38 Schritte, 3 Fragen). Als Hinweise bleiben nur e-colle und e-alapin in `in`.
@@ -93,10 +100,8 @@ Alle Punkte aus ka-gegen1 sind in einem Durchgang berichtigt (Commits 2ccce197 u
 
 ## Offen
 
-- Optional (kein Blocker): Greco im Einstieg, nur wenn der Integrator eine Quelle mit Zugfolge liefert.
-
 - KA.3: Durchsicht am Brett per Link `#kurs=<id>&zug=<nr>` für n-turmmatt, n-schluesselfelder, n-lucena und m-griechisches-geschenk, bei 390×800, 412×790 und 1280×800. `e-london` baut seit 30.12. 01:15 die Spur kb.
 
 ## Nächster Schritt
 
-KA.3 (ka-muster2 ist in c6feb721 erledigt): Durchsicht am Brett. Testserver auf Port 8997, Playwright. Für jeden der vier Kurse jede Frage einmal richtig und einmal mit dem verlockenden Fehler beantworten. Bilder in den Status, Schwächen des Werkzeugs unter `wiring` (für KU, KF). Danach `ready`, dann KA.3 in TASKS.md abhaken.
+KA.3 (ka-muster2, ka-quellen1 und ka-lucena3 sind erledigt, ready 2e8a443e): Durchsicht am Brett. Testserver auf Port 8997, Playwright. Für jeden der vier Kurse jede Frage einmal richtig und einmal mit dem verlockenden Fehler beantworten. Bilder in den Status, Schwächen des Werkzeugs unter `wiring` (für KU, KF). Danach `ready`, dann KA.3 in TASKS.md abhaken.
