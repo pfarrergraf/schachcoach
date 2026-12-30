@@ -1,7 +1,7 @@
 # Musterkatalog – MU.1 und Pilot MU.2
 
 34 Muster; Stichpunkte, Bedingungen und Schätzrechnung. Keine Lehrtexte oder Merksprüche.
-Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung, m-bauernhebel, m-zwischenzug, m-koenig-im-zentrum, m-freibauer, m-spiess, m-f7-f2, m-hinlenkung, m-springervorposten, m-doppelschach, m-dauerschach, m-zugzwang.
+Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung, m-bauernhebel, m-zwischenzug, m-koenig-im-zentrum, m-freibauer, m-spiess, m-f7-f2, m-hinlenkung, m-springervorposten, m-doppelschach, m-dauerschach, m-fesselung-e-linie, m-zugzwang.
 
 ## Rechnung und Grenzen
 
@@ -229,10 +229,10 @@ Eröffnungen: e-koenigsgambit; e-schottisch; e-spanisch; e-wien.
 
 Zeichen: Turm oder Dame auf offener e-Linie; Figur vor König oder Dame auf der e-Linie.
 
-- bindung: Abzug öffnet Schach oder verliert das Ziel
-- druck: Zusätzlicher Angriff auf den gefesselten Stein möglich
+- bindung: Hinter dem Springer oder Läufer steht König oder wertvollerer Stein, Wegziehen öffnet die Linie
+- druck: Zusätzlicher Angriff gewinnt den Stein im Schlagabtausch
 
-Eröffnungen: e-russisch; e-italienisch; e-schottisch.
+Eröffnungen: e-russisch; e-philidor; e-vierspringer.
 
 ### 17. Turm auf der siebten Reihe (m-turm-siebte)
 
@@ -712,6 +712,17 @@ Beim erneuten `--rechnen3` werden die Tablebase-Belege aus der vorhandenen JSON 
 | dauer-wien | geht | e-wien | Bg7+ | 0.00 | 0 | – | – | – |
 | dauer-koenigsgambit-qe3 | geht nicht | e-koenigsgambit | Qe1+ | Matt 9 | 98.86 | schutz | Ne6 | Weiße Dame e3 statt h6. |
 | dauer-spanisch-qa4 | geht nicht | e-spanisch | Qg5+ | 0.00 | 8.94 | notlage | Qxa4 | Schwarze Dame a4 statt c5. |
+
+### 16. Fesselung auf der e-Linie (m-fesselung-e-linie)
+
+| Stellung | Urteil | Eröffnung | Zug | Wert | Abstand | Fehlt | Besser | Unterschied |
+| --- | --- | --- | --- | ---: | ---: | --- | --- | --- |
+| fessel-russisch | geht | e-russisch | d4 | 6.03 | 0 | – | – | – |
+| fessel-russisch-dame | geht | e-russisch | d5 | -4.85 | 0 | – | – | – |
+| fessel-vierspringer | geht | e-vierspringer | Re1 | 6.27 | 0 | – | – | – |
+| fessel-philidor | geht | e-philidor | Bf5 | -2.85 | 0 | – | – | – |
+| fessel-russisch-be6 | geht nicht | e-russisch | d4 | 0.04 | 4.05 | bindung | Ng5 | Schwarzer Läufer e6 statt g4. |
+| fessel-philidor-f3 | geht nicht | e-philidor | Bf5 | 5.13 | 5.13 | druck | d5 | Weißer Bauer f3 statt f4. |
 
 ### 31. Zugzwang (m-zugzwang)
 

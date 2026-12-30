@@ -82,8 +82,8 @@ export const AUSWAHL = [
     ['e-london', 'e-caro-kann', 'e-spanisch']),
   m('fesselung-e-linie', 'Fesselung auf der e-Linie', 'Linienmotiv', 1400, [.25, .28, .85],
     ['Turm oder Dame auf offener e-Linie', 'Figur vor König oder Dame auf der e-Linie'],
-    [['bindung', 'Abzug öffnet Schach oder verliert das Ziel'], ['druck', 'Zusätzlicher Angriff auf den gefesselten Stein möglich']],
-    ['e-russisch', 'e-italienisch', 'e-schottisch']),
+    [['bindung', 'Hinter dem Springer oder Läufer steht König oder wertvollerer Stein, Wegziehen öffnet die Linie'], ['druck', 'Zusätzlicher Angriff gewinnt den Stein im Schlagabtausch']],
+    ['e-russisch', 'e-philidor', 'e-vierspringer']),
   m('ungleiche-rochaden', 'Königsangriff bei ungleichen Rochaden', 'Königsangriff', 1600, [.24, .30, .8],
     ['Könige auf verschiedenen Flügeln', 'Bauernvorstöße mit Linienöffnung'],
     [['tempo', 'Eigener Angriff erreicht ein konkretes Ziel rechtzeitig'], ['zentrum', 'Gegnerische Öffnung im Zentrum geprüft']],
@@ -739,6 +739,57 @@ export function freibauernzug(c, zug) {
   return {frei, blockade, rennen};
 }
 
+// Schlagabtausch auf q mit legalen Zügen (Fesselungen und Röntgen zählen also mit):
+// Wer am Zug ist, schlägt mit dem billigsten Stein oder hört auf.
+export function tausch(fen, q) {
+  const c = new Chess(fen), z = c.moves({verbose:true}).filter(m => m.to === q && m.captured);
+  if (!z.length) return 0;
+  const m = z.reduce((a, b) => WERT[b.piece] < WERT[a.piece] ? b : a);
+  c.move(m.san);
+  return Math.max(0, WERT[m.captured] - tausch(c.fen(), q));
+}
+// Materialgewinn der ziehenden Seite über die Folge, abzüglich des besten sofortigen Rückschlags.
+export function reingewinn(fen, folge) {
+  const c = spiele(folge, fen), wer = new Chess(fen).turn();
+  const mat = (b, col) => b.board().flat().filter(t => t && t.color === col && t.type !== 'k').reduce((a, t) => a + WERT[t.type], 0);
+  const bilanz = b => mat(b, wer) - mat(b, wer === 'w' ? 'b' : 'w');
+  const zurueck = c.turn() === wer ? 0 : Math.max(0, ...[...new Set(c.moves({verbose:true}).filter(m => m.captured).map(m => m.to))].map(q => tausch(c.fen(), q)));
+  return bilanz(c) - bilanz(new Chess(fen)) - zurueck;
+}
+// Fesselung auf der e-Linie: eigener Turm oder eigene Dame auf der e-Linie, davor der erste
+// gegnerische Springer oder Läufer, dahinter (gefesselt) König oder ein wertvollerer Stein.
+// neu: Der Schlüsselzug stellt den Fessler auf die Linie oder greift den Stein an.
+// gewinn: Schlagabtausch auf dem Feld, als hätte der Fesselnde noch einmal den Zug.
+// vorher: Der Stein war schon vor dem Schlüsselzug mit Gewinn zu schlagen.
+export function eFesselung(c, zug) {
+  const out = [], feind = c.turn(), vorher = new Chess(zug.before);
+  let frei = null;
+  if (!c.inCheck()) {const f = c.fen().split(' '); f[1] = zug.color; f[3] = '-'; frei = f.join(' ');}
+  for (const rank of '12345678') {
+    const von = 'e' + rank, p = c.get(von);
+    if (!p || p.color !== zug.color || !'rq'.includes(p.type)) continue;
+    for (const dy of [1, -1]) {
+      let stein = null, hinter = null;
+      for (let y = +rank + dy; y >= 1 && y <= 8; y += dy) {
+        const q = 'e' + y, t = c.get(q);
+        if (!t) continue;
+        if (!stein) {if (t.color === feind && 'nb'.includes(t.type)) {stein = q; continue;} break;}
+        hinter = t.color === feind ? q : null;
+        break;
+      }
+      if (!stein) continue;
+      const h = hinter && c.get(hinter);
+      const gefesselt = !!h && (h.type === 'k' || WERT[h.type] > WERT[c.get(stein).type]);
+      const neu = zug.to === von || c.attackers(stein, zug.color).includes(zug.to);
+      const gewinn = frei ? tausch(frei, stein) : 0;
+      const alt = vorher.get(stein);
+      out.push({von, stein, hinter, gefesselt, neu, gewinn,
+        vorher:alt?.type === c.get(stein).type && alt.color === feind && tausch(zug.before, stein) >= 2});
+    }
+  }
+  return out;
+}
+
 // motiv: Brettbedingung jeder geht-Stellung nach dem Schlüsselzug.
 // fehlt[k].brett: gilt nach dem Schlüsselzug im Gegenbeispiel; fehlt[k].antwort: bester Gegenzug.
 const zwischen = (a, b) => {
@@ -897,6 +948,37 @@ export const MUSTER3 = {
       zyklus: {
         brett: c => {const d = dauerschach(c); return !!d && !d.schutz.length && d.flucht.length > 0;},
         antwort: (san, zug) => dauerschach(new Chess(zug.after)).flucht.includes(san),
+      },
+    },
+  },
+  // Gefesselter Springer oder Läufer auf der e-Linie fällt, weil er nicht wegziehen darf.
+  'm-fesselung-e-linie': {
+    motiv: (c, zug) => eFesselung(c, zug).some(x => x.gefesselt && x.neu && x.gewinn >= 2 && !x.vorher),
+    // Der gefesselte Stein bleibt stehen und wird auf seinem Feld geschlagen.
+    folge: x => {
+      const c = spiele('', x.fen), zug = c.move(x.m), h = spiele(x.folge, x.fen).history({verbose:true});
+      return eFesselung(c, zug).some(f => f.gefesselt && f.neu && f.gewinn >= 2 && !f.vorher &&
+        h.findIndex(a => a.from === f.stein) < 0 && h.some((a, i) => i % 2 === 0 && a.to === f.stein && a.captured) &&
+        h.at(-1).to === f.stein) && reingewinn(x.fen, x.folge) >= 2;
+    },
+    fehlt: {
+      // Ohne Fesselung zieht der angegriffene Stein einfach weg.
+      bindung: {
+        brett: (c, zug) => {
+          const f = eFesselung(c, zug);
+          return f.some(x => !x.gefesselt && x.neu && x.gewinn >= 2 && !x.vorher) && !f.some(x => x.gefesselt && x.gewinn >= 2);
+        },
+        antwort: (san, zug) => {
+          const c = new Chess(zug.after), a = c.move(san);
+          return eFesselung(new Chess(zug.after), zug).some(x => !x.gefesselt && x.stein === a.from);
+        },
+      },
+      // Gefesselt, aber der Schlagabtausch auf dem Feld gewinnt nichts.
+      druck: {
+        brett: (c, zug) => {
+          const f = eFesselung(c, zug);
+          return f.some(x => x.gefesselt && x.neu && !x.vorher) && !f.some(x => x.gewinn >= 2);
+        },
       },
     },
   },
@@ -1179,6 +1261,12 @@ export const STELLEN3 = [
   {muster:'m-zugzwang', id:'zugzwang-caro-kann-reserve', bis:2, ja:'zugzwang-caro-kann', fehlt:'tempo', i:131, ersatz:'a6',
     warum:'Der schwarze Bauer steht auf a6 statt auf a5. Sein Vorrücken nach a5 spart einen Königszug. Damit hält Schwarz die Stellung remis.',
     vergleich:'Schwarzer Bauer a6 statt a5'},
+  {"muster": "m-fesselung-e-linie", "id": "fessel-russisch", "aus": "e-russisch", "s": "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 c3 Nd7 g3 Nef6 Bg2 c6 d3 Ne5 O-O Bg4 a4 a5 Re1 Qd7", "m": "d4", "bis": 3, "warum": "Der weiße Turm steht auf der e-Linie. Davor steht der schwarze Springer, dahinter der König. Der Springer darf deshalb nicht wegziehen. Der Bauer greift ihn an und gewinnt ihn."},
+  {"muster": "m-fesselung-e-linie", "id": "fessel-russisch-dame", "aus": "e-russisch", "s": "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d3 Nf6 g3 h6 h3 c6 Nbd2 Qe7+ Ne4", "m": "d5", "bis": 3, "warum": "Die schwarze Dame steht auf der e-Linie. Davor steht der weiße Springer, dahinter der König. Der Springer darf deshalb nicht wegziehen. Der Bauer greift ihn an und gewinnt ihn."},
+  {"muster": "m-fesselung-e-linie", "id": "fessel-vierspringer", "aus": "e-vierspringer", "s": "e4 e5 Nf3 Nf6 Nc3 Nc6 Bb5 Bc5 Nxe5 a6 Bxc6 dxc6 O-O Bd4 Nf3 c5 Ne2 Nxe4 Nexd4 cxd4", "m": "Re1", "bis": 3, "warum": "Der Turm zieht auf die e-Linie. Davor steht der schwarze Springer, dahinter der König. Der Springer darf deshalb nicht wegziehen. Bis Schwarz den König in Sicherheit bringt, geht der Springer verloren."},
+  {"muster": "m-fesselung-e-linie", "id": "fessel-philidor", "aus": "e-philidor", "s": "e4 e5 Nf3 Nf6 Nc3 d6 d4 Nbd7 Bd3 g6 Bg5 exd4 Nxd4 a6 f4 Bg7 O-O O-O Qe1 h6 Bh4 Re8 Nd5 c6 Nxf6+ Nxf6 c3 Qa5 Nb3 Qb6+ Kh1 Nxe4 Bxe4", "m": "Bf5", "bis": 7, "warum": "Der schwarze Turm steht auf der e-Linie. Davor steht der weiße Läufer, dahinter die Dame. Der Läufer darf deshalb nicht wegziehen. Schwarz greift ihn zweimal an und holt die geopferte Figur zurück."},
+  {"muster": "m-fesselung-e-linie", "id": "fessel-russisch-be6", "ja": "fessel-russisch", "fehlt": "bindung", "i": 17, "ersatz": "Be6", "bis": 2, "vergleich": "Schwarzer Läufer e6 statt g4.", "warum": "Der schwarze Läufer steht zwischen Springer und König. Der Springer ist nicht gefesselt. Er zieht mit Schach weg."},
+  {"muster": "m-fesselung-e-linie", "id": "fessel-philidor-f3", "ja": "fessel-philidor", "fehlt": "druck", "i": 14, "ersatz": "f3", "bis": 2, "vergleich": "Weißer Bauer f3 statt f4.", "warum": "Der Bauer f3 deckt den gefesselten Läufer. Der Tausch bringt Schwarz die geopferte Figur nicht zurück."},
 ];
 
 export function zugfolge3(x, stellen = STELLEN3) {
