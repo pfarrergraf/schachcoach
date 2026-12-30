@@ -28,10 +28,10 @@
     "Falle 'Der Läufer auf g3' in e-beschleunigter-drache (fuer:'b', Köder 11…g5, Fehler 12.Lg3?? h4) hat kein haeufig: ab 8.e5 keine Stellung in human.json/kurse/stufen.json. kurs-pruef meldet dauerhaft den Hinweis 'Falle … ohne haeufig'; vor 'geprueft' braucht es eine Ausnahme (Falle aus Stockfish ohne Daten) oder Daten."
   ],
   "questions": [],
-  "next": "KB.5 e-beschleunigter-drache R6: Hauptfilm, Vertiefungen A–D (c4 mit Tafel und Partie, Sc3 mit Zugumstellung Le3, Lc4), Falle meiden 'Das Loch auf d6' liegen (R5, 3bb57d4c). Jetzt Abzweigungen S1 (4…g6 5.Lc4 Sxd4? 6.Dxd4; vorher 8–12 Halbzüge weiter mit Stockfish Tiefe 24 rechnen bis Material oder >= +300, sonst Ersatz 6.Le3 Db6? 7.Sd5 Da5+ 8.Ld2 Dd8 9.Lc3) und S2 (8…Sh5? 9.g4 Tb8 10.gxh5 Txb2; Tiefe 24 prüfen, w-Text Sh5 in 'Der Bauer kommt nach e5' angleichen) als tiefer:true, art:'abweichung' – Tabelle und Regeln in lanes/status/kb.md 'KB.5 Schritt 4' (kb-q-var1: Warnsignal, Plan, Durchführung, Widerlegung; keine Zahl ohne Daten). Werte: node tools/kurs-pruef.mjs e-beschleunigter-drache --wert; Stockfish: node /tmp/kbdr/ln.mjs 24 3 \"<Zeile>\" (fehlt /tmp/kbdr, Skript nach Muster neu schreiben). Takt danach R7 S3/W1, R8 W2/W3, R9 Übungen, Kurzfassung, Durchsicht 390x800, ready. e-italienisch und e-caro-kann nicht mehr ändern. KB.5 erst abhaken, wenn alle sieben Kurse liegen.",
+  "next": "KB.5 e-beschleunigter-drache R7: Hauptfilm, Vertiefungen A–D, beide Fallen, Abzweigungen S1 'Der Tausch auf d4' und S2 'Der Springer am Rand' liegen (R6, 539619cf). Jetzt S3 (10…Lxe5?? 11.Lxe5 Db6 12.Lxh8, Ratesatz an q 10…h5) und W1 (9.Lc4? Lxe5 10.0-0 d5 11.Te1 Lg7 12.Ld3 Sf6, q 9…Lxe5; Endkriterium Mehrbauer und <= -100) als tiefer:true, art:'abweichung', stufe 1600 – Tabelle und Regeln in lanes/status/kb.md 'KB.5 Schritt 4' (kb-q-var1: Warnsignal, Plan, Durchführung, Widerlegung; keine Zahl ohne Daten, Herkunft E). Muster: S1/S2-Teile und ihre Tests in tests/kurse-serie-e-beschleunigter-drache.test.mjs (ABZ-Liste ergänzen). Stockfish: node /tmp/kbdr/ln.mjs 24 3 \"<Zeile>\"; Werte: node tools/kurs-pruef.mjs e-beschleunigter-drache --wert, dann node /tmp/kbdr/v6.mjs (Teilnamen anpassen; fehlt /tmp/kbdr, Skripte nach Muster neu schreiben). Takt danach R8 W2/W3, R9 Übungen, Kurzfassung, Durchsicht 390x800, ready. e-italienisch und e-caro-kann nicht mehr ändern. KB.5 erst abhaken, wenn alle sieben Kurse liegen.",
   "round": {
-    "turns": 16,
-    "minutes": 15,
+    "turns": 30,
+    "minutes": 45,
     "account": "c3"
   }
 }

@@ -401,6 +401,18 @@ R8 W2, W3; R9 Übungen, Kurzfassung, wert.json, Durchsicht 390×800, `ready`.
 
 ## Nächster Schritt
 
+**e-beschleunigter-drache R6 fertig (30.12., Commit `539619cf`)**: Abzweigungen S1 und S2 (`tiefer`, `art:'abweichung'`, stufe 1600).
+- S1 „Der Tausch auf d4“ (hinter „Das Loch auf d6“): 5.Lc4 (5 % von n 1732, „etwa jeder zwanzigste“) Sxd4?? (5 % von n 295, „ebenso selten“; `??` laut kurs-pruef)
+  6.Dxd4 (greift h8 an) Sf6 7.Sc3 Lg7 8.e5 Sg8 9.Lf4 e6 10.Sb5 (Loch d6) d5 11.Dc5, **q 11…De7** (einziger Zug; w dxc4/Ld7/Se7 je Sc7+, Tiefe 24 +6,6 bis +8,0)
+  12.Sd6+ Kf8 13.0-0-0 (Satz: dxc4?? Sxc8, Dame e7 zweimal angegriffen; Tiefe 24 +12,55) Ld7 14.Ld3 f6 15.exf6 Sxf6 16.Sxb7 Dxc5 17.Sxc5: Weiß ein Bauer mehr, Tiefe 24 +3,62.
+  Linie ist Stockfish-PV (14…f6 Erster mit 3,46). Ersatz 6.Le3 Db6? entfällt.
+- S2 „Der Springer am Rand“ (hinter „Der Bauer kommt nach e5“): 8…Sh5?? 9.g4! Tb8 10.gxh5 Txb2 11.Sa4 Tb8 12.Lc3: Figur gegen **einen** Bauern, Tiefe 24 +4,31.
+  10…gxh5 statt Txb2 nicht unter den ersten drei (≥ +4,40) → Satz „noch schlechter“; 9…Lxe5 10.gxh5 +4,24 → Satz „nur einen Bauern“. w-Text Sh5 im Hauptteil stimmt so, unverändert.
+- Werte (wert.json, 3 s): S1 Ende +3,15, S2 Ende +3,74. Tests: zwei neue (Daten, Zeichen, Frage, Feldzählung, Material, Bilanz). Spur-Gate grün (2064 pass, check ok).
+**Nächster Schritt Drache R7**: S3 (Hauptweg bis 10.Lf4, 10…Lxe5?? 11.Lxe5 Db6 12.Lxh8 +8,34; hängt am Ratesatz bei q 10…h5, hinter „Wer deckt e5?“ oder „Erst h5, dann g5“)
+und W1 (Hauptweg bis 8…Sg8, 9.Lc4? Lxe5 10.0-0 d5 11.Te1 Lg7 12.Ld3 Sf6 −1,62; q 9…Lxe5, Endkriterium Mehrbauer und ≤ −100) laut Tabelle „KB.5 Schritt 4“, je Tiefe 24
+nachrechnen (Skript /tmp/kbdr/ln.mjs, Werte /tmp/kbdr/v6.mjs). Danach R8 W2/W3, R9 Übungen, Kurzfassung, Durchsicht 390×800, `ready`.
+
 **e-beschleunigter-drache R5 fertig (30.12., Commit `feat(kb): e-beschleunigter-drache R5 …`)**: Vertiefungen, Falle meiden, Tafel, Partie.
 - Vertiefung (D) „Der Bauer nach c4“ (`tiefer`, 1600): Tafel am Kern (`stat`, Stufen 1400/2500+; Kern im Film bei ~75–91 s < 120 s → Tafel nicht im Film),
   q 5…Sf6 (ok Lg7), Folge Sc3 d6 Be2 Sxd4 Dxd4 Lg7 Le3 0-0 Dd2, Weiß leicht vorn; Satz zur Partie Firouzja–Abdusattorov (London 2025, 0-1) und `quellen` art partie.
@@ -409,8 +421,7 @@ R8 W2, W3; R9 Übungen, Kurzfassung, wert.json, Durchsicht 390×800, `ready`.
 - Falle „Das Loch auf d6“ (`fuer:'w'`, im Film, gesund, haeufig n 506 / 0,21 / 1400): 6…e6?? 7.Sdb5 Kf8 8.Sd6 (+3,11), Satz e5-Loch, Satz Dd2 „mehr als jeder vierte“ (27 % von 131).
 - Test: zwei Testfehler der Vorrunde berichtigt (Turmangriff per `isAttacked`, Kernzeit am Schritt 4…g6 statt am Teil nach der Falle). Spur-Gate grün (2060 pass, check ok).
   Hinweise jetzt nur noch: Merkspruch, kein Muster-Verweis, Falle g3 ohne haeufig. `ready` null bis R9.
-**Nächster Schritt Drache R6**: Abzweigungen S1 und S2 laut Tabelle „KB.5 Schritt 4“ (S1 vorher 8–12 Halbzüge weiter rechnen, sonst Ersatz 6.Le3 Db6?; S2 9.g4 gxh5 mit Tiefe 24
-prüfen und den w-Text bei Sh5 in „Der Bauer kommt nach e5“ angleichen). Danach R7 S3/W1, R8 W2/W3, R9 Übungen, Kurzfassung, Durchsicht 390×800, `ready`.
+(R6 erledigt, siehe oben.)
 
 **e-beschleunigter-drache R4 fertig (30.12., Commit `feat(kb): e-beschleunigter-drache R4 …`)**: Hauptfilm bis Zug 30, Schluss.
 - „Der König geht in die Mitte“: 15…d6 … 18…Ke7 in einem Schritt (Läufer d7 deckt c6, e5 vertreibt Ld4, König deckt d6), 19.Lg5 … 21…Se8 (Fesselung, Läufertausch mit Schach,
