@@ -4,7 +4,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const LISTE=['m-gabel','m-grundreihe','m-zugzwang','m-f7-f2','m-ueberlastung','m-abzug','m-bauernhebel','m-zwischenzug','m-ablenkung','m-koenig-im-zentrum','m-freibauer','m-spiess','m-springervorposten'];
+const LISTE=['m-gabel','m-grundreihe','m-zugzwang','m-f7-f2','m-ueberlastung','m-abzug','m-bauernhebel','m-zwischenzug','m-ablenkung','m-koenig-im-zentrum','m-freibauer','m-spiess','m-springervorposten','m-doppelschach'];
 const IDS=LISTE.filter(id=>fs.existsSync(new URL(`../kurse/${id}.json`,import.meta.url)));
 const buch=lies('book.json'),sprueche=lies('kurse/merksprueche.json'),plan=lies('kurse/plan/muster.json').muster,linien=lies('linien.json'),eroeff=lies('kurse/plan/eroeffnungen.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
@@ -373,3 +373,30 @@ test('m-springervorposten: Loch auf e5 hinter d5/f5, Paare Bauer f5/f6 (halt) un
  const V=k.teile.find(T=>T.art=='abweichung'),u=new Chess();for(const m of ca.s.split(' ').slice(0,-1))u.move(m);assert.equal(u.fen(),V.fen);
  assert.equal(V.z[0][0],'Nf7');assert.ok(!new Chess(V.fen).isAttacked('e5','b')&&nach(V.fen,['Nf7']).isAttacked('e5','b'));assert.ok(Math.abs(wv(V.fen,['Nf7']))<100);
  const zug=T=>T.z.filter(Array.isArray)[0][0];assert.equal(zug(k.teile.find(T=>T.fen==ha.fen)),'Ne5??')});
+
+test('m-doppelschach: Springer und Linienfigur geben zugleich Schach, nur Königszüge; Paare Läufer f5/e6 (doppelt) und g4/d7 (koenig), Sd6 lässt Kd7, Russisch zwei Matts, Verteidiger sperrt mit Le7',{skip:!K['m-doppelschach']},()=>{
+ const k=K['m-doppelschach'],w=W['m-doppelschach'],N=x=>k.gehtNicht.find(S=>S.fehlt==x),nach=(f,L)=>{const c=new Chess(f);for(const m of L)c.move(m);return c},wv=(f,L)=>Ku.wertVon(w,nach(f,L).fen());
+ const [it,sc,sd,ru]=k.geht,dp=N('doppelt'),ko=N('koenig');
+ // echtes Doppelschach: nach dem Zug sind nur Königszüge legal, und zwei Steine greifen den König an
+ const angreifer=c=>{const K=c.board().flat().find(q=>q&&q.type=='k'&&q.color==c.turn()).square;return c.attackers(K,c.turn()=='w'?'b':'w').length};
+ for(const S of k.geht){const c=nach(S.fen,[S.m.replace('#','')]);assert.equal(angreifer(c),2,S.fen);assert.ok(c.moves({verbose:true}).every(m=>m.piece=='k'),S.fen)}
+ // doppelt: der Läufer e6 sperrt die Linie, nur ein Angreifer, der Bauer g7 darf schlagen
+ assert.deepEqual(unterschied(it.fen,dp.fen),['e6','f5']);const d=nach(dp.fen,['Nf6+']);assert.equal(angreifer(d),1);assert.ok(d.moves().includes('gxf6'));
+ assert.ok(Math.abs(Ku.wertVon(w,dp.fen))<100&&wv(dp.fen,['Nf6+','gxf6'])<-500);assert.equal(dp.besser,'Neg5');
+ // italienisch: nach Sf6 nur Kd8 und Matt; nach Sd6 (auch Doppelschach) entkommt der König nach d7
+ assert.deepEqual(nach(it.fen,['Nf6+']).moves(),['Kd8']);assert.ok(nach(it.fen,['Nf6+','Kd8','Re8#']).isCheckmate());assert.ok(nach(it.fen,['Nd6+']).moves().includes('Kd7'));
+ // koenig: Läufer d7 statt g4, nach Sf6 Kd8 deckt er e8; Sxd6 ist ebenfalls Doppelschach und gewinnt die Dame
+ assert.deepEqual(unterschied(sd.fen,ko.fen),['d7','g4']);assert.ok(nach(ko.fen,['Nf6+','Kd8']).moves().includes('Re8+'));assert.ok(nach(ko.fen,['Nf6+','Kd8','Re8+']).moves().includes('Bxe8'));
+ assert.equal(ko.besser,'Nxd6+');assert.equal(angreifer(nach(ko.fen,['Nxd6+'])),2);assert.ok(wv(ko.fen,['Nf6+'])<200&&wv(ko.fen,['Nxd6+'])>900);
+ // russisch: beide Sprünge setzen matt
+ for(const m of['Nxd6','Nf6'])assert.ok(nach(ru.fen,[m]).isCheckmate(),m);
+ // Fragen: Italienisch Sf6 (Sg5 nur Abzug, Le7 sperrt), Schottisch Sf6 (Sd6 Kd7), Ld7 Sxd6 (Sf6 Kd8), Russisch Sxd6# (Sf6# auch, Sg5 nur Abzug)
+ const F=Ku.bilder(k).filter(b=>b.frage).map(b=>b.frage);assert.equal(F.length,4);
+ assert.equal(F[0].m,'Nf6+');assert.equal(F[0].w['Neg5+'][1],'Be7');assert.ok(wv(it.fen,['Neg5+'])<0);
+ assert.equal(F[1].m,'Nf6+');assert.equal(F[1].w['Nd6+'][1],'Kd7');assert.ok(wv(sc.fen,['Nd6+'])<-200);
+ assert.equal(F[2].m,'Nxd6+');assert.equal(F[2].w['Nf6+'][1],'Kd8');
+ assert.equal(F[3].m,'Nxd6#');assert.ok(F[3].ok['Nf6#']);assert.equal(F[3].w['Ng5+'][1],'Be7');assert.ok(Math.abs(wv(ru.fen,['Ng5+']))<100);
+ // Verteidiger: eine Stelle vor Lf5 sperrt Schwarz mit Le7 die Linie, ausgeglichen
+ const V=k.teile.find(T=>T.art=='abweichung'),u=new Chess();for(const m of it.s.split(' ').slice(0,-1))u.move(m);assert.equal(u.fen(),V.fen);
+ assert.equal(V.z[0][0],'Be7');assert.ok(Math.abs(wv(V.fen,['Be7']))<100);
+ const zug=T=>T.z.filter(Array.isArray)[0][0];assert.equal(zug(k.teile.find(T=>T.fen==dp.fen)),'Nf6+??')});
