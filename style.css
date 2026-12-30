@@ -241,3 +241,10 @@ dialog.zg input[aria-invalid=true]{box-shadow:0 0 0 2px var(--red)}
 .zg-w{flex:none;min-height:44px;padding:0 14px;border-radius:10px;background:var(--fill);color:var(--tint);font-weight:600}
 .md-a{flex-wrap:wrap}.md-ak{display:flex;gap:8px;flex-wrap:wrap;width:100%}.md-ak button{min-height:40px;padding:0 14px;font-size:15px}
 .md-ak .md-sicher{background:var(--red);color:#fff}.md-ton{width:100%;height:40px}.md-nach{margin-top:12px}.md-mel:empty{display:none}
+/* KU.7b: Tafel des Statistik-Schritts im Meisterkurs (app.js kursTafel) */
+#talk .tafel{container-type:inline-size;flex:none;align-self:stretch;max-width:62ch;padding:7px 10px;border-radius:12px;background:var(--card);box-shadow:0 0 0 .5px var(--sep);color:var(--label);font-size:14px;line-height:1.3;font-variant-numeric:tabular-nums}
+#talk p:has(+.tafel){font-size:15px;line-height:1.35;padding:7px 12px}#talk:has(.tafel){gap:6px}
+.tafel .gr{display:flex;justify-content:space-between;gap:8px;margin-top:3px;padding-top:2px;border-top:.5px solid var(--sep);font-size:12px;font-weight:600;color:var(--sec)}.tafel .gr:first-child{margin-top:0;padding-top:0;border-top:0}.tafel .gr span+span{font-weight:400}
+.tafel .z{display:grid;grid-template-columns:3.3em 3.7em repeat(3,minmax(0,1fr));gap:0 6px;align-items:baseline}
+.tafel .z small{font-size:11px;color:var(--sec)}.tafel .z>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tafel .z .wenig{grid-column:3/-1;font-size:13px;color:var(--sec)}
+@container (max-width:470px){.tafel .z{grid-template-columns:3.3em 3.7em repeat(2,minmax(0,1fr))}.tafel .z>span:nth-of-type(3){display:none}}

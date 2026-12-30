@@ -107,3 +107,26 @@ test('Kurslauf: während einer Frage keine Bewertung und keine Notation, Widerle
  assert.ok(o.werte.some(f=>f),'sonst mit Bewertung');
  assert.ok(o.zeilen.some(z=>z.h==0),'an der Frage ohne Züge');
  assert.ok(o.arrows.some(a=>a.length==1&&a[0][0]=='e8'&&a[0][1]=='d7'),'Pfeil für Kd7')});
+
+// KU.7b: Statistik-Tafel
+const probeStufen=JSON.parse(fs.readFileSync(new URL('../kurse/probe-stufen.json',import.meta.url))),echteStufen=JSON.parse(fs.readFileSync(new URL('../kurse/stufen.json',import.meta.url)));
+test('Tafel: Stufen in Dateireihenfolge, alte und neue Zugform, unter 100 zu wenig, fehlende Stufe oder Stellung',()=>{
+ const S={stufen:[{k:'1400',art:'online'},{k:'2000',art:'online'},{k:'2500+',art:'online'},{k:'GM',art:'brett'}],
+  k:{x:{GM:[40],'1400':[520,[['b6',0.31,0.41],['cxd4',0.22,0.5],['h6',0.12,0.55],['a6',0.1,0.5]]],'2500+':[2410,[['h6',0.52,0.53,1253],['Qc7',0.07,null,60]]]},y:{}}};
+ assert.deepEqual(Ku.tafel(S,'x'),[
+  {k:'1400',art:'online',n:520,wenig:false,zuege:[{san:'b6',anteil:0.31,punkte:0.41,anzahl:null},{san:'cxd4',anteil:0.22,punkte:0.5,anzahl:null},{san:'h6',anteil:0.12,punkte:0.55,anzahl:null}]},
+  {k:'2500+',art:'online',n:2410,wenig:false,zuege:[{san:'h6',anteil:0.52,punkte:0.53,anzahl:1253},{san:'Qc7',anteil:0.07,punkte:null,anzahl:60}]},
+  {k:'GM',art:'brett',n:40,wenig:true,zuege:[]}]);
+ assert.equal(Ku.tafel(S,'y'),null);assert.equal(Ku.tafel(S,'z'),null);assert.equal(Ku.tafel(null,'x'),null);
+ assert.equal(Ku.tafel({k:{x:{GM:[150,[['e4',0.5,0.6]]]}}},'x')[0].art,'brett','ohne Stufenliste: GM ist Brett');
+ // Probekurse: echte Stufenliste zuerst, Probestellungen dazu; echte Kurse sehen keine Probedaten
+ const ep=Object.keys(probeStufen.k)[0],P=Ku.stufenFuer({probe:true},echteStufen,probeStufen);
+ assert.deepEqual(Ku.tafel(P,ep).map(r=>r.k),['1400','1600','1800','2000','2200','2500+','GM']);
+ assert.equal(Ku.stufenFuer({},echteStufen,probeStufen),echteStufen);assert.equal(Ku.tafel(Ku.stufenFuer({},echteStufen,probeStufen),ep),null)});
+
+test('Kurslauf: Statistik-Schritt zeigt die Tafel nach dem Satz; ohne Eintrag nur der Satz',async()=>{const K=lade('probe-e'),st=Ku.bilder(K).find(b=>b.stat);
+ const lauf=stufen=>new Promise(fertig=>{const o=ctxFuer([]),T=[];o.ctx.stufen=stufen;o.ctx.tafel=t=>T.push({t,nach:texte(o).at(-1)});
+  o.ctx.say=(t,c,v)=>{o.ges.push({t,c,v});if(o.ges.length>1&&t!=st.text)fertig({o,T})};spiele(o.ctx,K,{ab:st.nr,warte:w})});
+ const{T}=await lauf(Ku.stufenFuer(K,echteStufen,probeStufen));assert.equal(T.length,1);assert.equal(T[0].nach,st.text,'Tafel unter dem Satz');
+ assert.deepEqual(T[0].t,Ku.tafel(Ku.stufenFuer(K,echteStufen,probeStufen),st.stat));assert.ok(T[0].t.some(r=>r.wenig)&&T[0].t.some(r=>r.zuege.some(z=>z.punkte==null)));
+ const{o,T:T2}=await lauf({stufen:[],k:{}});assert.equal(T2.length,0);assert.ok(texte(o).includes(st.text))});

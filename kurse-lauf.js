@@ -5,7 +5,8 @@
 // Jederzeit „Selbst spielen“: ab der Stellung des aktuellen Bilds zieht der Lernende (ctx.input(K.seite)); der Gegner antwortet aus
 // K.ueben[].baum[epd], sonst mit ctx.engine(fen) (UCI oder SAN), ohne beides kommt ein Hinweis. „Zurück zum Film“ führt an dieselbe Stelle.
 // Während einer offenen Frage bleibt die Bewertungsleiste aus (ctx.wert(null)) und die Notationszeile leer; die Lösung steht erst nach der Antwort.
-// ctx = {B, say, acts, bar, line, tick, alive, talk, hush, quiet, input, wert?(fen|null), engine?(fen), stelle?(nr), frage?(ergebnis)}.
+// Statistik-Schritt: ctx.tafel(Ku.tafel(ctx.stufen, b.stat)) nach dem Satz, je Stufe 1,5 s mehr Lesezeit; ohne Eintrag oder ohne ctx.tafel nur der Satz.
+// ctx = {B, say, acts, bar, line, tick, alive, talk, hush, quiet, input, wert?(fen|null), engine?(fen), stelle?(nr), frage?(ergebnis), stufen?, tafel?(zeilen)}.
 // Liefert {fertig:true, fragen:[{nr, versuche, fehl, tipp, erst, geloest}]} (erst = richtig beim ersten Versuch ohne Tipp; für KU.4).
 import {Chess} from './chess.js';import {de} from './explain.js';import * as Ku from './kurse.js';
 
@@ -26,7 +27,7 @@ export async function spiele(ctx,K,{ab=1,warte=ms=>new Promise(r=>setTimeout(r,m
  const geh=n=>{hush();B.can=null;i=n;weck('sprung')},schlaf=ms=>Promise.race([warte(ms),new Promise(r=>weck=r)]);
  const zurueck=()=>geh(anf(Math.max(0,anf(i)-1))),vor=()=>{if(!P[i])return;let n=i<ende(i)?ende(i):i+1;if(aus&&n<P.length)n=ende(n);geh(n)};
  const selbstKnopf=['Selbst spielen',()=>{if(!P[i])return;wunsch=true;geh(i)}];
- const knoepfe=()=>acts([['Zurück',zurueck],aus?['Weiter',()=>{aus=false;knoepfe();weck('sprung')},1]:['Pause',()=>{aus=true;hush();knoepfe();weck('halt')}],['Vor',vor],selbstKnopf]);
+ const klein=l=>Object.assign(l,{art:'klein'}),knoepfe=()=>acts(klein([['Zurück',zurueck],aus?['Weiter',()=>{aus=false;knoepfe();weck('sprung')},1]:['Pause',()=>{aus=true;hush();knoepfe();weck('halt')}],['Vor',vor],selbstKnopf]));
  // Stumm oder ohne Clip: Zeit zum Lesen statt Zeit zum Hören
  const lese=(t,nach=1000)=>{const t0=Date.now();return Promise.race([new Promise(r=>weck=r),(async()=>{await quiet();const d=Date.now()-t0;if(d<t.length*25)await warte(Math.max(1800,t.length*62)-d);await warte(nach)})()])};
  const zeig=b=>{B.set(b.fen,{side:K.seite,last:b.last});if(b.a.length)B.arrows(b.a);if(b.m&&b.zug)B.badge(b.last.to,b.m,FARBE[b.m]);if(b.felder.length)B.hint(b.felder);ctx.wert?.(b.frage?null:b.fen)};
@@ -47,7 +48,7 @@ export async function spiele(ctx,K,{ab=1,warte=ms=>new Promise(r=>setTimeout(r,m
  async function frage(b,n){const F=b.frage,e=E.get(F.nr)||{nr:F.nr,versuche:0,fehl:0,tipp:false,erst:null,geloest:null},neu=e.erst==null;E.set(F.nr,e);let fehl=0;
   const tipp=()=>{if(!F.h)return;e.tipp=true;say(`${SAETZE.tipp}: ${F.h}`,'stat',F.h)};
   const schluss=ok=>{if(neu){e.erst=ok&&!fehl&&!e.tipp;e.geloest=ok;ctx.frage?.({...e})}behalte=true;return'weiter'};
-  for(;;){alive();zeig(b);acts([['Zurück',zurueck],F.h&&['Tipp',tipp],selbstKnopf,['Lösung',()=>{if(neu&&e.erst==null){e.erst=false;e.geloest=false;ctx.frage?.({...e})}behalte=true;geh(n+1)}]]);
+  for(;;){alive();zeig(b);acts(klein([['Zurück',zurueck],F.h&&['Tipp',tipp],selbstKnopf,['Lösung',()=>{if(neu&&e.erst==null){e.erst=false;e.geloest=false;ctx.frage?.({...e})}behalte=true;geh(n+1)}]]));
    const r=await Promise.race([new Promise(r=>weck=r),Promise.resolve(ctx.input(F.seite)).then(x=>({m:x?.m??null}))]);alive();B.can=null;
    if(i!=n||!r?.m)return'sprung';
    if(neu)e.versuche++;const s=r.m.san,ok=finde(F.ok,s),w=finde(F.w,s);
@@ -64,9 +65,10 @@ export async function spiele(ctx,K,{ab=1,warte=ms=>new Promise(r=>setTimeout(r,m
  knoepfe();
  while(i<P.length){alive();if(wunsch){wunsch=false;await selbst(P[i].fen);alive();i=anf(i);knoepfe();continue}
   const b=P[i],n=i;zeig(b);if(b.zug)tick();bar((i+1)/P.length);line(b.k,b.frage?null:{history:()=>b.h});ctx.stelle?.(b.nr);
-  if(b.text){if(!behalte)talk.replaceChildren();if(b.m&&b.zug)say(`${de(b.zug.san)}${b.m}`,FARBE[b.m],null);say(b.text)}behalte=false;
+  const T=b.stat&&ctx.tafel?Ku.tafel(ctx.stufen,b.stat):null,mehr=T?T.length*1500:0;
+  if(b.text||T){if(!behalte)talk.replaceChildren();if(b.m&&b.zug)say(`${de(b.zug.san)}${b.m}`,FARBE[b.m],null);if(b.text)say(b.text);if(T)ctx.tafel(T)}behalte=false;
   if(b.frage){const w=await frage(b,n);if(w=='weiter'&&i==n)i++;knoepfe();continue}
-  let w=await(b.text?lese(b.text,b.antwort?2500:1000):Promise.race([new Promise(r=>weck=r),warte(1300)]));alive();
+  let w=await(b.text?lese(b.text,(b.antwort?2500:1000)+mehr):Promise.race([new Promise(r=>weck=r),warte(1300+mehr)]));alive();
   while(w!='sprung'&&aus){w=await new Promise(r=>weck=r);alive()}
   if(w!='sprung'&&i==n)i++}
  hush();return{fertig:true,fragen:[...E.values()]}}

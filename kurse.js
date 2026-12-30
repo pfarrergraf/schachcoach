@@ -101,6 +101,17 @@ export function mischung(M,n,zufall=Math.random){const B=new Map((M.bedingungen|
   if(!C.length)C=frei.length?frei:rest;const S=C[Math.min(C.length-1,Math.floor(zufall()*C.length))];o.push(S);rest=rest.filter(x=>x!==S)}
  return o}
 
+// Tafel des Statistik-Schritts aus kurse/stufen.json S für die EPD ep: Zeilen in der Reihenfolge von S.stufen, je Stufe
+// {k, art:'online'|'brett', n, wenig, zuege:[{san, anteil, punkte, anzahl}]}. Zug alt [san, anteil, punkte], neu [san, anteil, punkte|null, anzahl];
+// wenig = unter 100 Besuchen (dann steht nur [n]). Fehlt die Stellung: null.
+export function tafel(S,ep,{zuege=3}={}){const e=S?.k?.[ep];if(!obj(e))return null;const A=new Map((S.stufen||[]).map(s=>[s.k,s]));
+ const o=[...new Set([...A.keys(),...Object.keys(e)])].filter(k=>Array.isArray(e[k])&&Number.isInteger(e[k][0])).map(k=>{const[n,z=[]]=e[k];
+  return{k,art:A.get(k)?.art||(k=='GM'?'brett':'online'),n,wenig:n<100||!z.length,
+   zuege:n<100?[]:z.slice(0,zuege).map(([san,anteil,punkte,anzahl])=>({san,anteil,punkte:punkte??null,anzahl:anzahl??null}))}});
+ return o.length?o:null}
+// Probekurse lesen zusätzlich kurse/probe-stufen.json (wie tools/kurs-pruef.mjs): Stufen und Stellungen dazu, echte zuerst
+export const stufenFuer=(K,echt,probe)=>!K?.probe||!probe?echt:{...echt,stufen:[...(echt?.stufen||[]),...(probe.stufen||[]).filter(s=>!(echt?.stufen||[]).some(t=>t.k==s.k))],k:{...echt?.k,...probe.k}};
+
 // Wert aus kurse/<id>.wert.json in Centipawns aus Sicht von Weiß; Matt in n = ±(10000-10n), Tablebase win/loss = ±10000, draw = 0.
 // Mattstellungen und Patt brauchen keinen Eintrag.
 export function wertVon(W,fen){const c=new Chess(fen);if(c.isCheckmate())return c.turn()=='w'?-1e4:1e4;if(c.isStalemate()||c.isInsufficientMaterial())return 0;
