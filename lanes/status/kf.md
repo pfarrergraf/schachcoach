@@ -1,4 +1,21 @@
-# Spur KF – Stand 30.12.2026 07:25 (London, Schlüsselfelder und Lucena aus aktuellem main mit Ton fertig; kf-film8 als Nächstes)
+# Spur KF – Stand 30.12.2026 (n-damenmatt, n-sechste, n-opposition mit Ton fertig; m-gabel, n-quadrat, n-turm-grundreihenmatt, n-halten als Nächstes)
+
+## Runde c3, 30.12.2026: n-damenmatt, n-sechste, n-opposition mit Ton (kf-serie9)
+
+Aufruf: `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-damenmatt n-sechste n-opposition` (Ton automatisch aus `~/.local/share/schachcoach/kurse/stimme/<id>/`), exit 0, Log `/tmp/kf-serie10.log`. Kursblob im Worktree = main (`git rev-parse HEAD:kurse/<id>.json` gegen `main:`), von `--serie` erneut geprüft und in `<id>.<format>.render.json` geschrieben. Renderer-Stand mit kf-film8 (Mattangaben „M8“/„Matt in 8“, geschützter Bindestrich).
+
+| Film | Kursblob | Dauer | Tonprüfung (render.json) |
+|---|---|---|---|
+| n-damenmatt quer | d9d878d4 | 195,3 s (3:15) | ok, Ton = Bild, längste Stille 8,1 s, keine stumme Szene |
+| n-damenmatt hoch | d9d878d4 | 171,2 s (2:51) | ok, längste Stille 8,1 s |
+| n-sechste quer | 8a1a3e65 | 159,3 s (2:39) | ok, längste Stille 7,9 s |
+| n-sechste hoch | 8a1a3e65 | 157,3 s (2:37) | ok, längste Stille 7,9 s |
+| n-opposition quer | fd303620 | 179,1 s (2:59) | ok, längste Stille 7,7 s |
+| n-opposition hoch | fd303620 | 139,9 s (2:20) | ok, längste Stille 7,7 s |
+
+Die längste Stille (7,7–8,1 s) ist jeweils die Denkpause einer Frage (5 s Pause plus Übergang). Hinweis des Werkzeugs bei allen Querfilmen: „kürzer als 8 Minuten“ (Endspielkurse sind kurz, kein Fehler). Standbilder unter `~/.local/share/schachcoach/kurse/film/standbilder/<id>.<format>.{einstieg,frage,antwort,merkspruch}.png`; angesehen: `n-damenmatt.quer.antwort.png` (Kasten e4–h8 grün, Pfeile der Dame, „Sieg“ an der Leiste, Text lesbar), `n-opposition.hoch.einstieg.png` (Titel einzeilig, Text vollständig).
+
+**n-halten hochkant, Vorschlag für `kurzfassung` an ke** (gerechnet mit dem echten Ton aus `stimme/n-halten/`, Lesezeit unverändert): jetzt `[1,2,3,4]` = 196,2 s (über drei Minuten). Vorschlag `[1,3,4]` (Gegenüber, Gerade zurück, Was du mitnimmst) = 140,0 s. Alternativen: `[1,2,4]` 137,4 s, `[1,3]` 115,8 s (ohne Merkteil). Steht unter `wiring`.
 
 ## Runde c3, 30.12.2026 07:12–07:25: n-lucena mit Ton gerendert
 
@@ -335,7 +352,7 @@ Zwölf tatsächlich angesehene Standbilder unter `/tmp/schachcoach-kurse/film/kf
 
 ## Nächster Schritt
 
-kf-film8 ist fertig (Punkt 1 und 2 umgesetzt, Punkt 3 geprüft: kein Satz fehlt, siehe unten). Jetzt rendern, weil `tools/kurs-film.html` sich geändert hat (Inhaltskennung aller Filme neu): zuerst Blob jedes Kurses gegen main (`--serie` prüft das selbst), dann quer und hoch mit Ton, höchstens zwei zugleich, GPU nur über `kai gpu run`: n-damenmatt, n-sechste, n-opposition; danach m-gabel, n-quadrat, n-turm-grundreihenmatt, n-halten (nur quer; hochkant zu lang, Kürzungsvorschlag für `kurzfassung` an ke über wiring), danach die schon gerenderten Filme mit Mattangaben und Titel neu (Liste unter „kf-film8 Punkt 1“).
+Querfilm und Hochkantfilm mit Ton für m-gabel, n-quadrat, n-turm-grundreihenmatt (Ton seit f0cc30b3 auf main, Ordner `stimme/<id>/` vorhanden) und n-halten nur quer (hochkant erst nach neuer `kurzfassung` von ke): `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie m-gabel n-quadrat n-turm-grundreihenmatt n-halten` (n-halten hochkant bricht dort mit „Hochkant länger als drei Minuten“ ab, ohne die übrigen Filme aufzuhalten; der Querfilm entsteht). Danach die schon gerenderten Filme mit dem neuen Renderer neu (n-schluesselfelder, n-turmmatt, n-lucena, e-london, m-griechisches-geschenk); `--serie` überspringt nichts, weil sich die Inhaltskennung geändert hat.
 
 ## Runde c3, 30.12.2026: kf-film8 Punkt 2 und 3
 
