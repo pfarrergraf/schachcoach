@@ -197,6 +197,79 @@ Stockfish Tiefe 26 (24 Fäden) für den d6-Teil, Tiefe 22 bis 24 für den Rest; 
 - e-caro-kann heute nicht begonnen (Annahmeschluss). Vorarbeit: der Plan in `kurse/plan/eroeffnungen.json` ist gelesen, die Regeln
   stehen unter „Nächster Schritt“.
 
+## KB.5 Schritt 3: e-caro-kann – Plan und Hauptweg (30.12. ab 07:55, Freigabe kb-weiter5)
+
+Quelle für alles: `kurse/plan/eroeffnungen.json`, Eintrag `e-caro-kann` (seite `b`, Hauptfolge „serie-ohne-meisterpartie“,
+60 Halbzüge, 40 Buch + 20 Stockfish). Zahlen nur aus `kurse/stufen.json`. Aus Sicht von Schwarz erzählen und fragen.
+
+**Hauptweg (Vorstoßvariante)**: 1.e4 c6 2.d4 d5 3.e5 Lf5 4.Sf3 e6 5.Ld3 Lxd3 6.Dxd3 Da5+ 7.Sbd2 c5 8.0-0 Sd7 9.dxc5 Se7
+10.Sb3 Da4 11.Sbd4 Sg6 12.b3 Da5 13.c3 Sxc5 14.De2 Se4 15.h4 h5 16.Sg5 Sxc3 17.Dc2 Se4 18.Sxe4 dxe4 19.Dxe4 Da6 20.a4 Tc8
+(Buchende) 21.Lg5 Le7 22.Lxe7 Sxe7 23.Td1 0-0 24.Df3 g6 25.Sb5 Sd5 26.Td3 Da5 27.Sd6 Tc3 28.Txc3 Sxc3 29.De3 Db4 30.g3 b6.
+Werte (Tiefe 22, aus Sicht von Weiß) bleiben zwischen +0,0 und +0,56; Ende +0,08 = ausgeglichen → wie bei Italienisch
+braucht es einen Schluss mit Verwertung, nicht „ausgeglichen“.
+
+**Roter Faden**: Der helle Läufer kommt vor e6 heraus (Unterschied zur Französischen), dann der Hebel c5 gegen die Kette
+d4/e5, später der Springer auf e4/c3 und die c-Linie. Zweites Motiv in beiden Abweichungen: der Läufer auf g4 tauscht auf f3,
+statt sich mit h5 jagen zu lassen.
+
+**Teile (Entwurf)**:
+1. Einstieg „Wer steht besser?“ (Schock, Ratesatz ohne q): Stellung nach 5.Sg5 h6 6.Sxf7 Kxf7 aus der Falle (Weiß hat auf f7
+   geschlagen, dein König steht offen auf f7, trotzdem steht Schwarz klar besser: Figur gegen Bauer, Tiefe 26 −2,73). Dann
+   „Wie es dazu kommt, zeige ich dir“; Hauptteil danach mit `s:''`.
+2. „Die Antwort auf e4“: q 1…c6 (Sinn: d5 vorbereiten, ohne den Läufer c8 einzusperren), q 2…d5. Tafel 1 erst hier nicht
+   (zu früh, t0 < 120), siehe Tafeln.
+3. „Der Läufer kommt vor e6 heraus“: 3.e5, q 3…Lf5 (Kernidee). Gegenzug c5 als ok mit Warum (auch gut, 32 % auf 1400).
+4. „Weiß tauscht den Läufer“: 4.Sf3 e6 5.Ld3, q 5…Lxd3 (der gute weiße Läufer verschwindet), 6.Dxd3.
+5. „Der Hebel gegen die Kette“: 6…Da5+ als Schritt (Satz: Schach, Weiß muss den Springer nach d2 stellen), 7.Sbd2, dann
+   q 7…c5 (m; Plan: die Basis d4 angreifen). Stockfish-Bester dort ist Da6 (c5 verliert 1,9): Da6 als ok mit Warum (bietet
+   den Damentausch an, ohne den hellen Läufer fehlt Weiß dann der Angriff). 8.0-0 Sd7 9.dxc5 Se7.
+6. „Den Bauern zurückholen“: 10.Sb3 Da4 11.Sbd4 Sg6 12.b3 Da5 13.c3, q 13…Sxc5; 14.De2 Se4 15.h4, q 15…h5 (h4–h5 aufhalten).
+7. „Das Feld e4“: 16.Sg5, q 16…Sxc3 (m, der Bauer c3 hängt; Stockfish-Bester Td8, Sxc3 verliert 1,1 → Td8 als ok mit Warum)
+   17.Dc2 Se4 18.Sxe4 dxe4 19.Dxe4 Da6 20.a4 Tc8. **Plan-Frage 2 (18…dxe4, Fehlzug Db6??) NICHT als Frage**: 18…dxe4 ist ein
+   Pflicht-Rückschlag (sonst fehlt eine Figur), Db6 ist nur „zweitbester“, weil alles andere eine Figur verliert – keine
+   verlockende Fehlantwort. dxe4 nur als Schritt. Alternative Kernfrage, falls 16…Sxc3 nicht trägt: 14…Se4 (Stockfish-Bester
+   Dxc3, Verlust 2,6) – in R2 mit Stockfish Tiefe 26 entscheiden.
+8.–9. Stockfish-Strecke ab Zug 21 in drei Etappen, je ein Gedanke: (a) 21.Lg5 Le7 22.Lxe7 Sxe7 23.Td1 0-0 – Läufer
+   tauschen, König in Sicherheit; (b) 24.Df3 g6 25.Sb5 Sd5 26.Td3 Da5 27.Sd6 Tc3 – Springer nach d5, Turm auf die offene
+   c-Linie; (c) 28.Txc3 Sxc3 29.De3 Db4 30.g3 b6 – der Springer auf c3 bindet Weiß, b6 sichert c5.
+10. „So gewinnst du daraus“: ein typischer weißer Fehler in dieser Struktur nach Zug 30 (noch zu suchen: Stockfish Tiefe 26,
+    Kandidaten durchrechnen, z. B. ein Bauer, der den Springer auf c3 vertreiben soll, oder ein Damenausflug, der e5/a4 hängen
+    lässt), bis zu klarem Vorteil, mit Frage. Beste Verteidigung zuerst. Gelingt das nicht in etwa 20 Minuten: ohne diesen
+    Teil `ready`, Punkt offen hier führen.
+11. „Was du mitnimmst“ (drei Vertiefungen nennen, Schlusssatz, der im Kopf bleibt; kein Wort über Film/App/Buch).
+
+**Vertiefungen (`tiefer:true`, `art:'abweichung'`)**: (A) „Der Abtausch auf d5“: 3.exd5 cxd5 4.Sc3 Sf6 5.Sf3 Sc6 6.Lb5 Lg4
+7.h3, **Frage 1 aus dem Plan** q 7…Lxf3 (m, −0,02), Fehlzug Lh5?? (w, +1,75; Widerlegung g4 Lg6 Se5 …: der Läufer wird
+abgeschnitten, c6 hängt), ok Ld7 (2,1) und Lf5 (2,8) mit Warum. **Falle `meiden` als eigener Teil** direkt danach (der Test
+der Vorlage verlangt je einen Teil `art:'falle'` für `fuer` 'b' und 'w', Fehlzug = `plan.fallen[].fehler`, Stellung =
+`gestellt.epd`): „Der Läufer läuft nach h5“, `art:'falle'`, `fuer:'w'`, `gesund:true` (h3 −0,02, besterAnderer 0-0),
+`haeufig` {n 198, anteil 0.40, stufe '1400'} aus human.json, `verteidigung` {s 'Bxf3', t 'Richtig ist …'}, s ab Startstellung
+wie „Der Springer nach g4“ in e-italienisch. Partiebezug in (A): Carlsen gegen Rapport, FIDE-Schnellschach-
+WM der Mannschaften, Almaty 2024, 0-1 (Abtausch mit 4.Ld3, Schwarz spielt den Hebel e5). (B) „Der Springer nach f3“
+(2.Sf3, 33 % auf 1400): d5 exd5 cxd5 d4 Sc6 Lb5 Sf6 0-0 Lg4 h3 Lxf3 Dxf3 – dasselbe Motiv wie in (A), darum kurz.
+(C) „Der Läufer nach c4“ (2.Lc4, 10 %): d5 exd5 cxd5 Lb3 Sf6 Sf3 Lg4 0-0 Sc6 h3 Lh5 d4 (Lh5 hier ohne g4-Problem, weil Weiß
+rochiert hat; prüfen oder nur kurz).
+
+**Falle `stellen`** (`fuer:'b'`, Weiß fehlt): 1.e4 c6 2.d4 d5 3.Sc3 dxe4 4.Sxe4 Sf6 5.Sg5 h6 6.Sxf7?? Kxf7; Häufigkeit aus
+human.json n 239, Anteil 98 % (Stellung nicht in stufen.json → nur in `quellen`, keine Tafel); h6 `gesund` (−0,06 gegen c5
+−0,22). Richtig für Weiß N5f3. Nur als Ratesatz (kurse.js:223, wie e-london) – der Einstieg nimmt die Stellung schon vorweg,
+der Teil zeigt dann den Weg dahin. Musterverweise (m-f7-f2, m-opfer-e6-f7) **nicht** setzen, die Kurse gibt es nicht.
+
+**Tafeln (höchstens zwei, erste t0 ≥ 120 s)**: (1) nach 1.e4 c6, in Vertiefung (B) oder später: Weiß im 2. Zug auf 1400 d4 39 %,
+Sf3 32 % (n 7556), bei GM d4 76 % (n 1050) – Pointe: je stärker, desto öfter d4; Vereinsspieler weichen fast jedes dritte Mal
+mit dem Springer aus. (2) nach 3.e5: Lf5 58 % auf 1400 (n 1579), c5 32 % – Pointe: beide Antworten sind gesund, die Mehrheit
+nimmt den Läufer heraus. (Keine Tafel zu h4 nach 3…Lf5: ein Satz „wird hier nicht behandelt“ wäre ein Satz über den Kurs selbst.)
+
+**Übungen (2)**: `kurse.js:262` verlangt, dass `seite` am Zug ist → Schwarz am Zug: (1) Planstellung nach 20.a4 (vor Tc8),
+`ziel:'remis'`, `zuege:15`, Wert |cp| < 60; (2) Falle nach 6.Sxf7 (Schwarz am Zug, Kxf7 gewinnt eine Figur), Wert aus Sicht
+Schwarz ≥ 150, wie die zweite Übung in e-italienisch (Test dort: `w(falle)>=150`, Vorzeichen für seite 'b' umdrehen). Beide
+Stellungen müssen im Kurs vorkommen (Test: `P.some(b=>epd==…)`).
+
+**Takt je Runde (ein Teil)**: R1 Gerüst `kurse/e-caro-kann.json` mit Teilen 1–4 + Test `tests/kurse-serie-e-caro-kann.test.mjs`
+(Vorlage e-italienisch, `b.frage.seite` = 'b', Hinweisfilter „kein Verweis auf ein Muster“); R2 Teile 5–7; R3 Etappen 8–9
+und Schluss 11; R4 Vertiefungen A–C und Falle; R5 „So gewinnst du daraus“ (Stockfish), wert.json, Durchsicht 390×800,
+`ready`.
+
 ### Sprüche
 
 - **e-italienisch** – Sachkern: Erst die ruhigen Bauern c3 und d3 und die Rochade, der Bauer nach d4 kommt erst, wenn alles steht;
@@ -204,23 +277,13 @@ Stockfish Tiefe 26 (24 Fäden) für den d6-Teil, Tiefe 22 bis 24 für den Rest; 
 
 ## Nächster Schritt
 
-**07:40 kb-ital4 umgesetzt (bc6605c5)**: Teil „Der Bauer auf d6“, Frage nach Dd7, Fehlzug Lxf7+: Folge jetzt Qxf7 Qxb7 Kd7
-Qxa8 Bxf3, Text: Dame schlägt zurück; holst du b7 und den Turm a8, steht die Dame in der Ecke im Abseits; König nach d7;
-Läufer schlägt auf f3 und reißt den Königsflügel auf; Stockfish sieht Schwarz vorn (Tiefe 24: nach Dxb7 −1,37, nach Lxf3
-−1,25 aus Sicht von Weiß). Pfeile a8/f3: trägt das Format nicht (Pfeile nur je Frage, `kurse.js:232`). wert.json ändert sich
-nicht (kurs-pruef rechnet w-Folgen nicht). Merge-Notiz 8fd4f97c50: einziger Fehler war `kg-gegner` (1608 ms unter Last),
-einzeln und im vollen Spur-Gate grün. Danach rot und nicht von kb: `kurs-plan-n-tb` „KN.6 n-fern … externe Belege“ – die
-gemeinsame Ablage `~/.local/share/schachcoach/kurse/tb/serie/` wurde um 07:38 von einer anderen Spur neu geschrieben und
-passt nicht mehr zu `kurse/n-fern.json` auf main.
+**07:55 Merge-Notiz 46dd04189b erledigt**: kn 397dd1b1 liegt auf main (7d508a3a); kb darauf rebased, Spur-Gate grün (1897 pass,
+check ok). `ready` = 0e1cfe2e (Inhalt e-italienisch nach kb-ital4, unverändert).
 
-**Merge-Notiz 46dd04189b (rot: unit)**: einziger Fehler ist wieder `KN.6 n-fern … externe Belege`. Ursache belegt: die
-externe Ablage `serie/n-fern.json` trägt den Eintrag aus dem noch nicht gemergten kn-Commit 397dd1b1 („n-fern auf neue
-Startstellung“, bisMatt Kd3 Ke5 Kc3 …); `kurse/plan/endspiele.json` auf main und in allen anderen Worktrees hat noch Kc4 Ke3
-Kc5 …. kb ändert weder Ablage noch Plan. Volles Spur-Gate auf a7a1616a: 1888 pass, 1 fail (nur dieser), check ok. `ready`
-bleibt `null`, bis kn 397dd1b1 auf main liegt; dann rebasen, Gate, `ready` 93bbd888-Nachfolger setzen.
-
-Danach: Erst die Antwort des Integrators auf den Stand lesen (e-italienisch). Ist nichts offen und gibt der Integrator e-caro-kann frei:
-KB.5 weiter mit `e-caro-kann` (Schwarz-Eröffnung, `seite:'b'`: aus Sicht von Schwarz erzählen und fragen), von Anfang an mit
-den Regeln aus kb-ital1 (Schockeinstieg mit Frage, Fehler nur wo es Fehler sind, ok-Texte mit Warum und ohne Doppel, Stockfish-
-Strecke in Etappen, Schlussteil „So gewinnst du daraus“ versuchen). Alles aus `kurse/plan/eroeffnungen.json`, Zahlen aus
-`kurse/stufen.json`; Durchsicht mit `KURS=e-caro-kann node tests/kurse-serie-e-sicht.mjs` (FEHLZUG-Liste ergänzen). Danach `ready`.
+**e-caro-kann (Freigabe kb-weiter5)**: Plan und Hauptweg stehen oben unter „KB.5 Schritt 3“. Nächste Runde R1: Gerüst
+`kurse/e-caro-kann.json` mit den Teilen 1–4 (Einstieg „Wer steht besser?“ nach Sxf7 Kxf7, „Die Antwort auf e4“, „Der Läufer
+kommt vor e6 heraus“, „Weiß tauscht den Läufer“) und `tests/kurse-serie-e-caro-kann.test.mjs` (Vorlage
+`tests/kurse-serie-e-italienisch.test.mjs`; was erst mit allen Teilen gilt – Fragenzahl, Fallen, Übungen, Dauer – vorerst als
+`todo` markieren oder weglassen und in R5 scharf schalten). `node tools/kurs-pruef.mjs e-caro-kann` darf nur bekannte
+Hinweise zur Unvollständigkeit zeigen; dann Spur-Gate. `ready` erst, wenn der Kurs ganz ist (R5); bis dahin bleibt `ready`
+auf dem letzten e-italienisch-Stand, solange er nicht gemergt ist.
