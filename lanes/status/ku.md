@@ -255,8 +255,6 @@ Stand 30.12.2026 (Konto c1).
 
 ## Nächster Schritt
 
-30.12.: Gate auf cb159dbcff war rot (tests/kurse-ton-adresse.test.mjs, Browserteil: nur 'Kurs.' statt 'Kurs.','Fest.'). Ursache: die Attrappe
-ließ das echte Audio-Element die Text-Clips laden; dessen error (Code 4) beendete in voice.js den Clip und widerrief die Blob-Adresse, bevor
-die Attrappe den Text las (nur unter Last). Behoben in 73f67347 (src wird nur gemerkt), Spur-Gate grün (1986/1986, check ok), ready.
-Offen: n-turm-abtausch-freibauer ohne Merkspruch und Indexeintrag (Sachkern in lanes/status/ke.md, 'Sprüche'), dann `node tools/kurs-pruef.mjs alle --index`,
-committen, Gate, ready.
+30.12.: Merkspruch für n-turm-abtausch-freibauer ('Erst den Turm sichern, dann deckt der König den Weg zur Dame.', nach dem Sachkern aus ke:
+Turm sichern statt voreilig vorrücken, der Tausch ist ein Weg, nicht der einzige) und Indexeintrag als Entwurf in b55d2ef7; Index neu erzeugt (30 Kurse,
+e-italienisch jetzt 149 Schritte). Spur-Gate grün (1988/1989, 1 Skip, check ok), ready. Offen: nichts in KU; neue Kurse auf main weiter mit Spruch und Index versorgen.
