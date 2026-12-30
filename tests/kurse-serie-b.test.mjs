@@ -168,6 +168,15 @@ test('n-bauernrennen: Rennen, lange Diagonale und Umwandlung wie im Text',{skip:
  const um='8/P7/5k2/8/7p/8/8/K7 w - - 0 1',tb=s=>zl(um).find(z=>z.san==s).tb;
  assert.deepEqual(sieg(um),['Ka2','Kb1','Kb2','a8=Q']);assert.equal(tb('a8=R'),'draw');assert.equal(tb('a8=B'),'draw');assert.equal(tb('a8=N'),'win');
  const Q=Ku.bilder(k).filter(b=>b.frage).map(b=>b.frage);assert.equal(Ku.epd(Q[1].fen),Ku.epd(um));assert.deepEqual(Object.keys(Q[1].w).sort(),['a8=B','a8=N','a8=R']);
+ // ke-les-n-bauernrennen: Gewinnende Königszüge dürfen nicht als Fehlversuch zählen.
+ assert.deepEqual([Q[1].m,...Object.keys(Q[1].ok||{})].sort(),sieg(um));
+ const W=lies('kurse/n-bauernrennen.wert.json');
+ for(const [san,text] of Object.entries(Q[1].ok)){
+  const c=new Chess(um);c.move(san);assert.equal(W.k[Ku.epd(c.fen())]?.tb,'win',san+': Gewinnwert für die Rückmeldung');
+  assert.ok(text.split(/\s+/).length>=8,san+': eigener Grund');
+ }
+ assert.equal(new Set(Object.values(Q[1].ok)).size,3);
+ assert.deepEqual([Q[1].m,...Object.keys(Q[1].ok),...Object.keys(Q[1].w)].sort(),new Chess(um).moves().sort());
  const lauf=z=>{const c=new Chess(k.fen);for(const s of z)c.move(s);return c};
  let c=lauf(['a6','h3','a7','h2','a8=Q+']);assert.ok(c.inCheck());assert.ok(c.isAttacked('h1','w'));
  c=lauf(['a6','Kg7','a7','Kf6','a8=Q']);assert.ok(c.isAttacked('h1','w'));assert.ok(c.get('h4')?.type=='p');
