@@ -1178,6 +1178,6 @@ Heute liegt die Leiste der Erklärung oben in der Kopfzeile (CO.10), unten stehe
 - [x] DL.3 Die vier Fragen als ein Knopf „Coach fragen“ (Sprechblase) neben Ton und Tempo; er öffnet ein Blatt von unten mit ganzen Sätzen: „Warum ist der Zug gut?“, „Was hätte der Gegner noch spielen können?“, „Einen anderen Zug ausprobieren“, „Ab hier allein spielen“. Die Partie läuft ohne „Weiter“ von selbst weiter.
   Nur wenn sich eine Frage wirklich lohnt (nach einem Fehler, bei einer verpassten Chance), steht sie als einzelner Vorschlag im Verlauf.
 - [x] DL.4 Wie viel der Coach redet: ausführlich, kurz, nur bei Fehlern; im selben Blatt, wird gemerkt. „Kurz“ sagt nur den ersten Satz, „nur bei Fehlern“ zeigt bei guten Zügen ein Häkchen am Feld und spielt sofort weiter. Fehler werden immer erklärt. Daumen rechts oder links als Wahl.
-- [ ] DL.5 Browserprobe über eine ganze Runde (zwölf Züge) mit und ohne Ton in beiden Maßen: Bilder ansehen, nichts verdeckt, kein Knopf springt zwischen zwei Schritten an eine andere Stelle; Zahl der Tipper für zwölf Züge vorher und nachher nennen.
+- [x] DL.5 Browserprobe über eine ganze Runde (zwölf Züge) mit und ohne Ton in beiden Maßen: Bilder ansehen, nichts verdeckt, kein Knopf springt zwischen zwei Schritten an eine andere Stelle; Zahl der Tipper für zwölf Züge vorher und nachher nennen.
 
 Welche der drei Bedienungen aus dem Modell der Eigentümer nimmt (Fernbedienung, Ein Knopf, Spielmodus mit Trefferserie und Raten des Gegnerzugs), sagt der Integrator über `handoff/answers/dl.md`; DL.1 bis DL.4 gelten für alle drei.

@@ -183,9 +183,10 @@ Eine feste Zeile unten im Daumenbereich (DL.2), in allen geführten Abläufen di
 Musterkarten, Fehlerkarte, Taktik-Folge, Blickschule, Coach-Partie). Links stehen Ton (an/aus mit einem Tipp), Tempo und „Mehr“, dann die
 Knöpfe des Ablaufs (eine rollbare Reihe), rechts der Hauptknopf (60 px hoch). Trägt der Ablauf einen Hauptknopf (`.p` in `#acts`), steht
 er dort; sonst heißt er **Weiterspielen**, solange eine Erklärung läuft: ein Ablauf wartet in `pause()`, eine Vorführung läuft oder ist
-angehalten (dann „Weiter“). Eine gesprochene Frage, während der Lernende dran ist, zählt nicht. Ohne Aufgabe bleibt der Platz leer; kein
+angehalten (dann „Weiter“). Eine gesprochene Frage, während der Lernende dran ist, zählt nicht. Ist er dran (das Brett nimmt seinen Zug),
+steht kein „Weiterspielen“ (DL.5: es verdeckte bei 390–412 px den Tipp); ein Tipp auf die eigene Figur beendet die Erklärung. Ohne Aufgabe bleibt der Platz leer; kein
 Knopf wechselt die Stelle. Passen die Knöpfe des Ablaufs nicht neben den Hauptplatz (Ende einer Lektion, Partie mit vier Knöpfen), stehen sie
-als volle Reihe darüber; der Hauptknopf bleibt unten rechts. Steht nur der Hauptknopf da, bricht seine Beschriftung um, die Zeile bleibt. Im Kinderzugang bleibt die Bühne wie vorher (Ton oben, Knopfzeile unten, keine
+als volle Reihe darüber; der Hauptknopf bleibt unten rechts, Ton, Tempo und Mehr bleiben auf ihrer Höhe (ihre Zeile ist immer 60 px hoch). Steht nur der Hauptknopf da, bricht seine Beschriftung um, die Zeile bleibt. Im Kinderzugang bleibt die Bühne wie vorher (Ton oben, Knopfzeile unten, keine
 Werkzeugzeile); dort erscheint „Weiter“ nur, wenn die Erklärung beim Verlassen der App angehalten wurde, und ein Tipp auf eine eigene Figur beendet sie. **Mehr** öffnet darüber eine zweite Reihe mit Satz zurück, Pause, Satz vor, „Das kann ich schon“ und den
 Ton-Einstellungen (Escape oder ein Tipp daneben schließt sie). Die Kopfzeile trägt auf der Bühne nur Zurück und Titel, darunter den
 Fortschritt. Die Zeile ist so hoch wie die frühere Knopfzeile: Brett und Verlauf behalten ihre Größe. Sie sitzt an einer Stelle: Alle Abläufe warten nur über `pause()`/`still()` (die Module

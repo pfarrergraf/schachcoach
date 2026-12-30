@@ -79,7 +79,7 @@ let VF=null,VQ=Promise.resolve(),vfN=0,vfQ=0,zgSegN=0;const zgSt=new Map;const v
 // ZG.8: zgP angehalten, zgSpr überspringt bis zum nächsten Schritt des Lernenden (nur in dieser Übung: alive), zgN wartende pause(),
 // zgTon spricht die Stimme (Rückruf beim Verstummen), zgL/zgLetzt laufende/letzte Vorführung. zgWarte: Tempo teilt die Zeit, zgWeck beendet sie, zgHalt hält bei Pause an.
 let zgP=false,zgSpr=null,zgBis=false,zgJ=null,zgN=0,zgTon=0,zgL=null,zgLetzt=null,zgD=null,zgMeld=()=>{};const zgW=new Set,zgT=ms=>ms/(S.rate||1),zgWeck=()=>{const l=[...zgW];zgW.clear();l.forEach(f=>f())};
-B.onwarte=()=>{zgSpr=null;zgJ=null};// wer auf einen Zug wartet (auch ohne input()), beendet das Überspringen (zgBis, zgJ: ZG.9 „Das kann ich schon“)
+B.onwarte=()=>{zgSpr=null;zgJ=null;zgMeld()};// wer auf einen Zug wartet (auch ohne input()), beendet das Überspringen (zgBis, zgJ: ZG.9 „Das kann ich schon“)
 const zgWarte=ms=>new Promise(r=>{const f=()=>{clearTimeout(t);zgW.delete(f);r()},t=setTimeout(f,zgSpr===alive?0:zgT(ms));zgW.add(f)});
 async function zgHalt(a){while(zgP&&a===alive)await new Promise(r=>zgW.add(r))}
 // Befund zg-tipp/zg-sicht: die neueste Blase und der laufende Satz der Vorführung stehen ganz im Bild von #talk, auch wenn Aufgabenkasten,
@@ -183,10 +183,11 @@ function zgTempo(){S.rate=Zg.naechstesTempo(S.rate);save();vo();zgMeld()}
 // DL.2: die Leiste ist die feste Zeile unten in #side (index.html): links Ton, Tempo und „Mehr“ (Satz zurück, Pause, Satz vor, „Das kann ich
 // schon“, Ton-Einstellungen), dann #acts (rollbar), rechts der Hauptknopf. Trägt der Ablauf einen Hauptknopf (.p in #acts), steht er dort (Klasse hk,
 // bleibt in #acts); sonst heißt er „Weiterspielen“, solange eine Erklärung läuft (zgN: Warten samt Stimme, zgL: Vorführung), angehalten „Weiter“.
-// Eine gesprochene Frage, während der Lernende dran ist, ist keine Erklärung: Tipp, Was droht? behalten ihren Platz.
+// Eine gesprochene Frage, während der Lernende dran ist, ist keine Erklärung: Tipp, Was droht? behalten ihren Platz. DL.5: Ist er dran (B.can),
+// steht kein „Weiterspielen“ (es verdeckte bei 390–412 px den Tipp); sein Tipp auf die eigene Figur beendet die Erklärung (pointerdown unten).
 // Er springt nie an eine andere Stelle; ohne Aufgabe bleibt der Platz leer.
 let zgZu;let zgHk=null;zgMeld=()=>{const e=$('#zgl');if(!e)return;const s=e.querySelector('[data-zg=s]');
- clearTimeout(zgZu);if(zgHk)s.hidden=true;else if(zgN||zgL||zgP)s.hidden=false;else zgZu=setTimeout(()=>s.hidden=true,600);s.textContent=zgP?'Weiter':'Weiterspielen';e.toggleAttribute('data-p',zgP);
+ clearTimeout(zgZu);if(zgHk||B.can&&!zgP)s.hidden=true;else if(zgN||zgL||zgP)s.hidden=false;else zgZu=setTimeout(()=>s.hidden=true,600);s.textContent=zgP?'Weiter':'Weiterspielen';e.toggleAttribute('data-p',zgP);
  const p=e.querySelector('[data-zg=p]');e.querySelector('[data-zg=k]').hidden=!(zgJ&&zgJ.a===alive);p.textContent=zgP?'▶︎':'⏸︎';p.ariaLabel=zgP?'Weiter':'Pause';e.querySelector('[data-zg=t]').textContent=String(S.rate||1).replace('.',',')+'×'};
 // Weiterspielen wie „Überspringen“; ist der Lernende schon dran, endet nur, was gerade läuft (sonst bliebe die Erklärung nach seinem Zug stumm)
 function zgWeiter(){if(zgP)zgPause();if(B._can){hush();zgWeck();zgMeld()}else zgSkip()}

@@ -2,12 +2,48 @@
 
 ## Nächster Schritt
 
-DL.5: Browserprobe über eine ganze Runde (zwölf Züge) mit und ohne Ton in 412×790 und 390×700, hell und dunkel: Bilder ansehen, nichts
-verdeckt, kein Knopf springt zwischen zwei Schritten; Zahl der Tipper für zwölf Züge vorher (Stand vor DL.2, z. B. Commit 28fccd3d in einem
-eigenen Worktree unter /tmp) und nachher nennen. Grundlage: `tests/dl-leiste-sicht.mjs` (zählt schon Tipper, ZUEGE hat zwölf Züge) und
-`tests/dl-rede-sicht.mjs` (Daumen links, „Nur bei Fehlern“). Mit Ton: Clips nicht abfangen (`ctx.route('**/audio/**')` weglassen), Ton im
-Blatt „Ton“ an. Auffällig aus DL.4: bei 390 px steht neben „Weiterspielen“ der Knopf „Tipp“ nur angeschnitten in der rollbaren Zeile
-(vor DL.4 genauso, rechts); in DL.5 prüfen und, wenn nötig, beheben.
+Alle Punkte DL.1–DL.6 erledigt. Offen ist nur die Wahl der Bedienung (Fernbedienung, Ein Knopf, Spielmodus), die der Integrator über
+`handoff/answers/dl.md` sagt; kommt sie, daraus neue Punkte machen. Bis dahin nichts zu tun.
+
+## Stand 30.12. (DL.5 fertig)
+
+**Probe** `tests/dl-runde-sicht.mjs` (nicht im Gate): eine Runde der Coach-Partie bis zwölf Züge (London, sonst ein Zug, der nichts einstellt;
+was der Coach zurücknehmen ließ, nicht noch einmal), in 412×790 und 390×700, hell und dunkel, mit Ton (Clips geladen, Knopf Ton an) und ohne.
+Getippt wird nur, wo der Ablauf wartet (Zug, „Zurücknehmen“, Hauptknopf einer Wahl, „Weiter“); mit `EILE=1` zusätzlich „Weiterspielen“/
+„Überspringen“ einmal je neuem Text. Geprüft je Schritt (300 ms): Ton, Tempo, Fragen, Mehr an einer Stelle, Hauptknopf rechts unten 60 px,
+kein Knopf angeschnitten oder außerhalb, Leiste nicht über dem Brett, Verlauf ≥ drei Zeilen. Der alte Stand kommt per `ctx.route` aus
+`git archive 28fccd3d` (ohne Tonordner und Tabu-Dateien), kein zweiter Server. Zufall per Saat fest, die Partien weichen trotzdem leicht ab
+(Gegnerzüge hängen am Takt); eine Runde endet teils vor zwölf Zügen („Noch eine Runde“), gezählt wird dann bis dorthin.
+
+**Zwei Befunde, behoben:**
+1. Ist der Lernende dran und läuft noch der Rest einer Erklärung, verdeckte „Weiterspielen“ den Knopf „Tipp“ zur Hälfte (412 und 390 px;
+   vor DL.4 genauso). Jetzt: `zgMeld` zeigt „Weiterspielen“ nicht, solange `B.can` (außer angehalten: „Weiter“); `B.onwarte` meldet die Leiste
+   neu. Ein Tipp auf die eigene Figur beendet die Erklärung (DL.2). Test in `tests/dl-leiste.test.mjs`; `tests/zeigen-kurz.test.mjs` (fremd)
+   prüfte `B.onwarte` wörtlich, angepasst.
+2. Am Ende der Runde („Fertig“ als volle Reihe oben, „Noch eine Runde“ unten rechts) rutschten Ton, Tempo, Fragen, Mehr 6 px tiefer und der
+   Hauptknopf berührte die Reihe darüber: die untere Zeile war nur 48 px hoch. Jetzt `#zgl>button:not([data-zg=s]){margin-block:6px}`
+   (Zeile immer 60 px, in der einzeiligen Leiste ändert sich nichts).
+
+**Tipper für eine Runde** (stumm; „Bedienung“ = alles außer Zügen und „Zurücknehmen“; Züge je 2 Tipper, mit Wiederholungen nach Zurücknehmen):
+
+| Stand | Maß | Züge | Tipper | Züge | Zurücknehmen | Bedienung |
+|---|---|---|---|---|---|---|
+| vorher (28fccd3d), nötig | 412×790 | 12 | 26 | 24 | 0 | 2 („Weiter“) |
+| vorher, nötig | 390×700 | 12 | 34 | 28 | 2 | 4 („Weiter“) |
+| nachher, nötig | 412×790 hell/dunkel | 11*/12 | 31/27 | 28/26 | 3/1 | 0/0 |
+| nachher, nötig | 390×700 hell/dunkel | 12/12 | 30/27 | 28/26 | 2/1 | 0/0 |
+| nachher mit Ton | 412 hell/dunkel, 390 hell/dunkel | 12/12/10*/11* | 34/31/33/38 | – | 3/2/4/5 | je 1 (Ton an) |
+| vorher, eilig | 412×790 / 390×700 | 12/12 | 47/43 | 28/26 | 2/1 | 17/16 |
+| nachher, eilig | 412×790 / 390×700 | 12/8* | 35/33 | 24/20 | 0/2 | 11/11 |
+
+(* Runde vorher zu Ende.) Ergebnis: Wer die Partie laufen lässt, tippt nachher außer seinen Zügen nichts mehr (vorher 2–4 × „Weiter“ je
+zwölf Züge); wer eilt, tippt etwa ein Drittel weniger, weil nach dem Zug die Fragen nicht mehr in der Zeile warten. Die Zahl der Rücknahmen hängt
+an der Partie, nicht an der Bedienung.
+
+**Bilder** (`/tmp/dl5`, angesehen: 412 hell bei Zug 3 vorher mit halbem Tipp, 390 dunkel Zug 7 am Zug, 412 dunkel mit Ton beim Reden,
+Rundenende 412 vor und nach der Korrektur): nichts verdeckt, Verlauf drei bis vier Zeilen, Häkchen und Fragenblatt aus DL.4 unverändert.
+Gegenprobe: `tests/dl-rede-sicht.mjs` (Daumen links, „Nur bei Fehlern“) und `tests/dl-leiste-sicht.mjs` grün. Am Rand: der Knopf „Zeig es mir“
+im Verlauf ist 28×20 px (ZG, nicht DL; `dl-leiste-sicht` nennt ihn), wie vorher.
 
 ## Stand 30.12. (DL.4 fertig)
 
