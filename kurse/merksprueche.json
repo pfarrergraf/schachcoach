@@ -27,5 +27,6 @@
  "n-turm-bauer": {"text": "Erst sperrt der Turm, dann kommt der König: Der Bauer fällt zuletzt.", "fuer": "n-turm-bauer"},
  "n-turm-spiess": {"text": "Schach auf der Linie: Weicht der König, fällt der Turm dahinter.", "fuer": "n-turm-spiess"},
  "n-turm-hinter-freibauer": {"text": "Der Turm gehört hinter den Freibauern, der König an seine Seite.", "fuer": "n-turm-hinter-freibauer"},
- "n-ungleiche-laeufer": {"text": "König hält den einen Bauern, Läufer den anderen – auf sicheren Feldern.", "fuer": "n-ungleiche-laeufer"}
+ "n-ungleiche-laeufer": {"text": "König hält den einen Bauern, Läufer den anderen – auf sicheren Feldern.", "fuer": "n-ungleiche-laeufer"},
+ "n-turm-abtausch-freibauer": {"text": "Erst den Turm sichern, dann deckt der König den Weg zur Dame.", "fuer": "n-turm-abtausch-freibauer"}
 }
