@@ -180,7 +180,18 @@ Stand 30.12.2026 (Konto c1).
   probe-m und m-griechisches-geschenk, 390/412/1280, hell und dunkel: 162 Ansichten ok, Bilder `/tmp/kurse-sicht/*-geht-weiter.png`.
   Gate: 1891/1892, der eine Fehler `tests/kg-warnung.test.mjs` (Zeit 365 ms unter Last, fremde Datei) einzeln 5/5 grün; `check` in Ordnung.
 
+- **KU.6 Stimme vorbereiten** (abgehakt, 34548a62): `kurse.js` neu `stimmLuecken(K, {sprueche})` = Texte aus `texte(K)`, die `voice.js segments()` mit genau den
+  Clips aus `tools/stimme.mjs` (je Satz zerlegt wie `zeigen.js saetze`, Züge aus `zuege`) nicht zerlegen kann; `kurs-pruef` zeigt sie als „Hinweis (Stimme)“, nie als
+  Fehler. Gegenbeispiel im Test: „Warte … Jetzt kommt Sf3.“ (zeigen.js trennt am „…“, voice.js nicht). Heute keine Lücke: Simulation mit dem echten `TEXTE` aus
+  `tools/stimme.mjs` über alle 19 Kurse, 1190 Sätze, alle zerlegbar. Sätze je Kurs (`--texte`): e-italienisch 182, e-london 177, m-f7-f2 50, m-gabel 55,
+  m-griechisches-geschenk 74, m-grundreihe 64, m-ueberlastung 63, m-zugzwang 79, n-damenmatt 52, n-fern 35, n-halten 40, n-lucena 67, n-opposition 38, n-quadrat 37,
+  n-reserve-tempo 27, n-schluesselfelder 48, n-sechste 41, n-turm-grundreihenmatt 16, n-turmmatt 45 (Probe: probe-e 31, probe-m 17, probe-n 15).
+  Beobachtung für den Stimm-Agenten: 62 Kurssätze (z. B. „Wie setzt du matt?“, „Lauf sofort los.“) stehen nur in fremden Paketen, weil `kurs()` in `tools/stimme.mjs:122`
+  nur aus `kurs-*`-Paketen kopiert; gesprochen werden sie trotzdem (globaler Index), der Kursordner steht dann aber nicht für sich. Volles Gate 1916/1916, `check` in Ordnung.
+
 ## Nächster Schritt
 
 Wenn `grep "bedingungKurz\|besser" tools/stimme.mjs` trifft: in `uebe` Überschrift `SAETZE.fehlt='Bedingung: {t}'` mit `Ku.bedingungKurz(b)` und nach dem besseren Zug
-`SAETZE.besser` mit `Ku.zugWorte(…)`. Sonst KU.6 (Stimme vorbereiten: `texte(K)` zerlegbar, `--texte` gibt es schon; Zahl der Sätze je Kurs unter `wiring`), dann Rest KU.7b.
+`SAETZE.besser` mit `Ku.zugWorte(…)`. Sonst Rest KU.7b: (1) Verweis „Das kennst du aus …“ im Abspieler (`b.muster` aus `bilder()`, Link nur über `Ku.inKurse`, wenn der
+Musterkurs existiert, sonst Text; Sprung in den Musterkurs und zurück an dieselbe Stelle), (2) Kennzeichen einer Falle (`b.falle`: wer stellt sie, gesund oder nicht).
+Neue gesprochene Sätze erst nach Absprache mit dem Stimm-Agenten (Vorlage in `SAETZE`, dann unter `wiring` melden).
