@@ -401,6 +401,17 @@ R8 W2, W3; R9 Übungen, Kurzfassung, wert.json, Durchsicht 390×800, `ready`.
 
 ## Nächster Schritt
 
+**e-beschleunigter-drache R5 fertig (30.12., Commit `feat(kb): e-beschleunigter-drache R5 …`)**: Vertiefungen, Falle meiden, Tafel, Partie.
+- Vertiefung (D) „Der Bauer nach c4“ (`tiefer`, 1600): Tafel am Kern (`stat`, Stufen 1400/2500+; Kern im Film bei ~75–91 s < 120 s → Tafel nicht im Film),
+  q 5…Sf6 (ok Lg7), Folge Sc3 d6 Be2 Sxd4 Dxd4 Lg7 Le3 0-0 Dd2, Weiß leicht vorn; Satz zur Partie Firouzja–Abdusattorov (London 2025, 0-1) und `quellen` art partie.
+- Vertiefung (A) „Der Springer nach c3“: 5.Sc3 Lg7 6.Le3, q 6…Sf6 (w e6 mit Ndb5 Kf8 Nd6 = Lehrstelle der Falle), Satz zur Zugumstellung (B) 5.Le3, Folge bis 11.g4, ausgeglichen.
+- Vertiefung (C) „Der Läufer nach c4“: 7.Lc4 d6 8.h3 Sf6 9.e5, q 9…Sd7 (ok dxe5, w Sd5: Sxd5 cxd5 Lxd5 greift a8 an, Tiefe 22 +0,77 nach Tb8), Ende ein Bauer weniger, ausgeglichen.
+- Falle „Das Loch auf d6“ (`fuer:'w'`, im Film, gesund, haeufig n 506 / 0,21 / 1400): 6…e6?? 7.Sdb5 Kf8 8.Sd6 (+3,11), Satz e5-Loch, Satz Dd2 „mehr als jeder vierte“ (27 % von 131).
+- Test: zwei Testfehler der Vorrunde berichtigt (Turmangriff per `isAttacked`, Kernzeit am Schritt 4…g6 statt am Teil nach der Falle). Spur-Gate grün (2060 pass, check ok).
+  Hinweise jetzt nur noch: Merkspruch, kein Muster-Verweis, Falle g3 ohne haeufig. `ready` null bis R9.
+**Nächster Schritt Drache R6**: Abzweigungen S1 und S2 laut Tabelle „KB.5 Schritt 4“ (S1 vorher 8–12 Halbzüge weiter rechnen, sonst Ersatz 6.Le3 Db6?; S2 9.g4 gxh5 mit Tiefe 24
+prüfen und den w-Text bei Sh5 in „Der Bauer kommt nach e5“ angleichen). Danach R7 S3/W1, R8 W2/W3, R9 Übungen, Kurzfassung, Durchsicht 390×800, `ready`.
+
 **e-beschleunigter-drache R4 fertig (30.12., Commit `feat(kb): e-beschleunigter-drache R4 …`)**: Hauptfilm bis Zug 30, Schluss.
 - „Der König geht in die Mitte“: 15…d6 … 18…Ke7 in einem Schritt (Läufer d7 deckt c6, e5 vertreibt Ld4, König deckt d6), 19.Lg5 … 21…Se8 (Fesselung, Läufertausch mit Schach,
   g5 ohne Bauerndeckung; h `BBBBEE`, Buchende nach 20…Lxg5+).
