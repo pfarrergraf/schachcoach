@@ -91,13 +91,15 @@ export const karteAus=(kat,stand,id)=>kat.karten.get(id)||(stand.karten[id]?.typ
 // darum trägt der Stand die Karte selbst (fen, san, Frage, Erklärung, ok, w). Gleiche Stellung nie doppelt: steht dort schon eine
 // Zugkarte mit demselben Zug (Katalog, auch ungeübt) oder eine Kurskarte eines anderen Kurses, zählt die Antwort für diese. Verlangt die
 // Zugkarte dort einen anderen Zug, entsteht keine Karte (die Frage zählt nur für den Fortschritt), sonst fragten zwei Karten widersprüchlich.
-// Fortschritt je Kurs in stand.ku[id] = {bis: gesehen bis Schritt nr, r: {nr: 1|0 richtig beim ersten Versuch im letzten Durchgang}, tiefer?: Wahl vor Vertiefungen}.
+// Fortschritt je Kurs in stand.ku[id] = {bis: gesehen bis Schritt nr, r: {nr: 1|0 richtig beim ersten Versuch im letzten Durchgang}, tiefer?: {nr: Wahl vor der Vertiefung je Teil}}.
 const KURS_FELD=['kurs','art','nr','fen','san','seite','q','t','h','merk','ok','w'];
 function kursAus(stand,id){const c=stand.karten[id];if(!c?.fen)return null;const k={id,typ:'kurs',seite:c.fen.split(' ')[1]};for(const f of KURS_FELD)if(c[f]!=null)k[f]=c[f];return k}
 const kursP=(stand,id)=>(stand.ku??={})[id]??={bis:0,r:{}};
 export function kursGesehen(stand,id,nr){const p=kursP(stand,id);if(!(nr>p.bis))return false;p.bis=nr;return true}
-// Wahl vor einer Vertiefung (tiefer-Teil) je Kurs: stand.ku[id].tiefer = true|false; ohne wahl die gemerkte Wahl oder null
-export function kursTiefer(stand,id,wahl){if(wahl===undefined)return stand?.ku?.[id]?.tiefer??null;kursP(stand,id).tiefer=!!wahl;return!!wahl}
+// Wahl vor einer Vertiefung je tiefer-Teil (KU.9c): stand.ku[id].tiefer = {nr: true|false}, nr = erste Schrittnummer des Teils (Ku.kapitel); ohne wahl die gemerkte
+// Wahl oder null. Die alte Form true|false (eine Wahl für den ganzen Kurs) gilt beim Lesen für jeden Teil und weicht beim ersten Schreiben der neuen.
+export function kursTiefer(stand,id,nr,wahl){const v=stand?.ku?.[id]?.tiefer;if(wahl===undefined)return typeof v=='boolean'?v:v?.[nr]??null;
+ const p=kursP(stand,id);if(!p.tiefer||typeof p.tiefer!='object')p.tiefer={};p.tiefer[nr]=!!wahl;return!!wahl}
 // Übung „Geht das hier?“ eines Musterkurses (Kl.uebe): e = {id, erst, …} je Stelle in stand.ku[id].g[e.id] = 1|0 (richtig: Ja/Nein und Zug ohne Hilfe);
 // ohne e die Kennungen, die zuletzt falsch waren – sie kommen in der nächsten Übung zuerst (Ku.mischung(M, n, zufall, vorn))
 export function kursMuster(stand,id,e){if(!e)return Object.entries(stand?.ku?.[id]?.g||{}).filter(([,r])=>!r).map(([k])=>k);(kursP(stand,id).g??={})[e.id]=e.erst?1:0;return!!e.erst}
