@@ -11,9 +11,6 @@
  "fen": "4k3/8/4K3/4P3/8/8/8/8 w - - 0 1",
  "ziel": "gewinn",
  "merksatz": "n-sechste",
- "muster": [
-  "m-zugzwang"
- ],
  "quellen": [
   {
    "k": "tb",
@@ -26,7 +23,7 @@
   {
    "k": "Zur Seite treten",
    "z": [
-    "Ein Bauer mehr, und dein König steht schon vor ihm auf der sechsten Reihe. Trotzdem gewinnen hier nur zwei deiner vier Züge.",
+    "Dein Bauer steht auf der fünften Reihe, dein König schon vor ihm auf der sechsten. Trotzdem gewinnen hier nur zwei deiner vier Züge.",
     {
      "q": "Dein König steht vor dem eigenen Bauern. Wohin geht er?",
      "m": "Kd6",
@@ -42,14 +39,14 @@
       ],
       "Kf5": "Auch nach f5 geht dein König zurück statt zur Seite. Das reicht nur noch zum Remis."
      },
-     "sonst": "Zur Seite, nicht zurück.",
+     "sonst": "Zur Seite, nicht zurück: Weicht dein König zurück, stellt sich der schwarze König vor den Bauern.",
      "hk": "T",
      "karte": true,
      "f": "d6 f6"
     },
     [
      "Kf7",
-     "Schwarz bleibt nah am Bauern und will sich vor ihn stellen.",
+     "Schwarz geht nach f7 und will an den Bauern heran.",
      {
       "h": "T"
      }
@@ -60,16 +57,16 @@
    "k": "Schach mit dem Bauern",
    "z": [
     {
-     "q": "Der schwarze König will vor deinen Bauern. Wie hältst du ihn fern?",
+     "q": "Der schwarze König will an deinen Bauern heran. Wie hältst du ihn fern?",
      "m": "e6+",
      "t": "Der Bauer zieht mit Schach nach e6. Dein König deckt ihn, und der schwarze König muss weichen.",
      "h": "Dein König deckt das Feld vor dem Bauern.",
      "ok": {
-      "Kd7": "Auch das gewinnt. Dein König bewacht dann von d7 aus die Felder vor dem Bauern."
+      "Kd7": "Das gewinnt ebenfalls: Von d7 aus bewacht dein König die Felder vor dem Bauern."
      },
      "w": {
       "Kc5": [
-       "Dein König lässt den Bauern im Stich. Der schwarze König kommt nach e6, und der Bauer fällt.",
+       "Dein König entfernt sich. Der schwarze König stellt sich auf e6 vor den Bauern, und mehr als Remis ist nicht mehr drin.",
        "Ke6"
       ]
      },
@@ -98,16 +95,13 @@
      "h": "Bewache mit dem König das Umwandlungsfeld.",
      "w": {
       "e7+": [
-       "Zu früh. Der schwarze König stellt sich auf e8 vor den Bauern. Dein König muss ziehen, und nur auf e6 deckt er den Bauern weiter: Das ist Patt.",
+       "Zu früh. Der schwarze König stellt sich auf e8 vor den Bauern, und dein König hat keinen guten Zug mehr. Auf e6 deckt er den Bauern, aber Schwarz ist patt. Geht er woandershin, schlägt Schwarz den Bauern.",
        "Ke8"
       ]
      },
      "sonst": "Das hält nur noch remis. Dein König verliert die Felder vor dem Bauern aus dem Blick.",
      "hk": "T",
      "karte": true,
-     "muster": [
-      "m-zugzwang"
-     ],
      "f": "e7 e8"
     },
     [
@@ -120,10 +114,57 @@
    ]
   },
   {
+   "k": "Am Rand",
+   "art": "abweichung",
+   "fen": "k7/8/K7/P7/8/8/8/8 w - - 0 1",
+   "z": [
+    "Jetzt dieselbe Stellung am Rand: Dein König steht auf a6 vor dem Bauern, der schwarze König in der Ecke auf a8. Schwarz hofft auf seine Ecke.",
+    {
+     "q": "Am Rand gibt es nur eine Seite. Wohin tritt dein König?",
+     "m": "Kb6",
+     "t": "Nach b6, so wie du es gelernt hast. Doch der schwarze König sitzt schon in seiner Ecke, und gewinnen kannst du hier nicht mehr.",
+     "h": "Links vom Bauern ist kein Feld mehr.",
+     "w": {
+      "Kb5": [
+       "Zurück statt zur Seite. Der schwarze König kommt nach b7 heraus.",
+       "Kb7"
+      ]
+     },
+     "sonst": "Zur Seite geht es nur nach b6, denn links vom Bauern endet das Brett.",
+     "hk": "T",
+     "f": "b6"
+    },
+    [
+     "Kb8",
+     "Schwarz geht nach b8 und bleibt dicht an der Ecke.",
+     {
+      "h": "T"
+     }
+    ],
+    [
+     "a6 Ka8",
+     "Der Bauer rückt nach a6. Schwarz geht zurück in die Ecke: Nur dort hält er remis.",
+     {
+      "h": "TT"
+     }
+    ],
+    [
+     "a7",
+     "Der Bauer geht nach a7, und Schwarz ist patt: Sein König hat kein Feld mehr, steht aber nicht im Schach.",
+     {
+      "h": "T",
+      "f": "b8 b7"
+     }
+    ],
+    "Geht dein König stattdessen weg, kommt Schwarz aus der Ecke heraus. Mit dem Randbauern bleibt es remis."
+   ]
+  },
+  {
    "k": "Was du mitnimmst",
    "z": [
     "Steht dein König vor dem Bauern, tritt er zur Seite und macht ihm Platz.",
-    "Den Bauern schiebst du erst, wenn dein König die Felder vor ihm bewacht. Zu früh, und es droht ein Patt."
+    "Den Bauern schiebst du erst, wenn dein König die Felder vor ihm bewacht. Zu früh, und es wird nur remis.",
+    "Am Rand gilt das nicht: Gegen den Randbauern hält der schwarze König in der Ecke remis."
    ]
   },
   {
@@ -154,7 +195,8 @@
   1,
   2,
   3,
-  4
+  4,
+  5
  ],
  "ueben": [
   {

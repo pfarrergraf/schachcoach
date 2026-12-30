@@ -1,50 +1,63 @@
-# Spur KE – Paket B: n-damenmatt und n-sechste fertig, wartet auf Lesung
+# Spur KE – Paket B berichtigt (ke-lesB1, ke-gegenB1), weiter mit n-halten
 
 ## Befund
 
-Nach ke-baeume1 (Integrator 30.12. 04:30) gingen n-damenmatt und n-sechste von ka
-an ke. Beide Kurse sind geschrieben, Commit 9bf84f54 (`stand` im Index: Entwurf,
-Eintrag macht der Integrator).
+Paket B ist nach den Lesungen von Integrator (ke-lesB1) und sonnet (ke-gegenB1) berichtigt, als
+eigener Commit vor n-halten. main ist hereingeholt (der Runner konnte wegen offener Änderungen
+nicht rebasen, jetzt auf 8e045d47).
 
-- **n-damenmatt** (Rang 4, Stufe 1400): Kasten mit dem Springersprung (Dame d3, Tipp aus
-  endspiele.js), König heran, Matt am Rand mit Dame g2. Abweichung „Die Pattfalle“: Die Dame jagt
-  allein (Vorlauf aus KN.6-Fehler), dann Frage in der Ecke, Fehlzug Dame f7 = Patt. Vier Fragen.
-  Der Hauptfilm endet selbst matt, deshalb gibt es wie beim Turmmatt keinen Teil „Bis zum Matt“.
-  Hochkant 156 s.
-- **n-sechste** (Rang 6, Stufe 1400): zur Seite treten (König d6), Schach mit dem Bauern (e6),
-  Umwandlungsfeld bewachen (König d7; Fehlzug e7+ → König e8, nur König e6 deckt noch, Patt;
-  mit chess.js bestätigt). Alle drei KN.6-Fehler (Kd5, Kc5, e7+) sind falsche Antworten mit
-  Widerlegung. „Bis zum Matt“ (Stufe 1600) besteht aus zwei Etappen aus bisMatt und einem Schlusssatz
-  (Regel 4 aus PILOT OK). Hochkant 90 s.
-- Werte nur aus der Tablebase-Ablage (`serie/<id>.json`), keine Stockfish-Lücken. Herkunft
-  durchgehend T. Die Ablage hat die vollen Zuglisten bis zum Matt.
-- Ehrlichkeit von `sonst`: Damenmatt Frage 1 sagt nicht „langsamer“, weil Kd2, Kf2 und Dame d7
-  schneller als Dame d3 gewinnen. Dame d7 steht in `ok` als „schnellster Weg“. Der Test prüft das.
+- **n-sechste**
+  - Fehlzug König c5: „der Bauer fällt“ ist ersetzt durch „Dein König entfernt sich. Der schwarze
+    König stellt sich auf e6 vor den Bauern, und mehr als Remis ist nicht mehr drin.“
+  - Fehlzug e7+: „hat keinen guten Zug mehr. Auf e6 deckt er den Bauern, aber Schwarz ist patt.
+    Geht er woandershin, schlägt Schwarz den Bauern.“ (Widerlegung König e8, wie KN.6.)
+  - Nach König f7: „Schwarz geht nach f7 und will an den Bauern heran“, Frage entsprechend.
+  - „Zu früh, und es wird nur remis.“
+  - Beide Verweise auf m-zugzwang sind entfernt (oben und in der Frage).
+  - Neuer Teil **„Am Rand“** (Abweichung, fen König a6, Bauer a5, König a8): Frage „Wohin tritt
+    dein König?“ (König b6, die einzige Seite; König b5 ist der Schritt zurück), dann König b8,
+    a6, König a8 („Nur dort hält er remis“: König c8 verliert laut Tablebase), a7 patt, dazu ein
+    Schlusssatz. „Was du mitnimmst“ hat einen dritten Satz zum Randbauern. Kurzfassung 1–5.
+  - Jeder `sonst`-Text nennt jetzt einen Grund.
+- **n-damenmatt**: (e) „nach dem ersten Schach immer einen Springersprung entfernt“. (f) „sitzt
+  im Kasten von e4 bis h8“, die Felder stehen mit `f` an der ersten Frage. (g) „dem schwarzen
+  König bleibt“ (zweimal). (h) Dame d7: „sogar ein paar Züge kürzer; leichter zu merken ist aber
+  der Kasten von d3 aus“. (i) „Zurück zur Stellung nach dem ersten Zug“. (j) Jede ok-Antwort hat
+  einen eigenen Grund (Dame f3 und Dame g4 gespiegelt, König e2/f2/d2 je eigener Weg), kein
+  „Auch gut“ mehr.
+  - Zusätzlich verschoben: „Das Matt“ steht jetzt nach „Die Pattfalle“. So endet der Kurs mit dem
+    Matt statt mit der Abweichung, und „Matt setzt sie erst mit deinem König“ führt direkt zum
+    Matt. Der Teil beginnt mit „Zurück zur Stellung am Rand: Der schwarze König steht auf h3,
+    deiner auf e4.“
+- **Tablebase-Belege außerhalb der KN.6-Folge** (der Rand-Teil) liegen in
+  `~/.local/share/schachcoach/kurse/tb/zusatz/n-sechste.json`, im selben Format wie
+  `serie/<id>.json`. Die Ablage von kn bleibt unberührt. Die Werte im Kurs stammen nur daraus.
+  Ein Abruf für n-damenmatt (13 Abfragen) lief versehentlich ohne flock auf netz.lock, wurde aber
+  nicht gebraucht und ist gelöscht.
 
 ## Prüfung
 
-- `node tools/kurs-pruef.mjs n-damenmatt` / `n-sechste`: gut, nur Hinweise (Merkspruch fehlt;
-  m-zugzwang ohne Musterkurs).
-- `tests/kurse-serie-b.test.mjs`: 8 von 8 grün.
-- Spur-Gate: `node --test tests/*.test.mjs` 1785/1785 grün, `node tools/check.mjs` in Ordnung.
-- Durchsicht 390×800 (headless Chromium, Port 8995): je Frage Fehlzug, Widerlegung und richtige
-  Antwort, dazu Anfang und Ende des Films. 34 Bilder, Brett, Blase und Knöpfe im Bild, kein
-  waagrechtes Scrollen, keine Seitenfehler. Bilder:
-  `~/.local/share/schachcoach/kurse/sicht/ke/<id>-390x800-*.png`.
-
-## Sprüche
-
-- n-damenmatt: Sachkern: Die Dame sperrt einen Springersprung entfernt, der König hilft, und das
-  letzte Feld nimmt erst das Matt. Fassung: „Springersprung sperrt, König hilft, und nie dem König
-  das letzte Feld.“
-- n-sechste: Sachkern: Der König tritt zur Seite und bewacht die Felder vor dem Bauern. Der Bauer
-  zieht erst, wenn der König das Umwandlungsfeld hält. Fassung: „Zur Seite treten, Feld bewachen,
-  dann erst läuft der Bauer.“
+- `tests/kurse-serie-b.test.mjs`: 10/10 grün. Neu:
+  - **„Bauer fällt“ gegen die Stellung** (für alle künftigen Kurse in IDS): Nach der beschriebenen
+    Folge ist der Bauer weg, oder jeder Zug seines Besitzers endet die Partie bzw. lässt ihn
+    schlagen. Gegenprobe: Die alte Fassung (Kc5 Ke6, Kd4 deckt) fällt durch.
+  - **Textbausteine**: kein Text doppelt, kein „Auch gut“, ok und sonst mit mindestens acht
+    Wörtern, das Wort Tablebase nur in quellen.
+  - **Muster** nur aus der Liste und nur auf Musterkurse, die im Repository liegen.
+  - **Fragen in Remisstellungen**: Die Antwort verdirbt nichts, und der Text sagt, dass es remis
+    bleibt.
+  - Die Zusatz-Ablage wird eingelesen. „Ende matt“ prüft jetzt den letzten Zug aller Teile.
+- `node tools/kurs-pruef.mjs`: n-sechste gut (20 Schritte, 4 Fragen), n-damenmatt gut (21, 4).
+- Durchsicht `tests/kurse-sicht.mjs` auf Port 8995, KURSE=n-sechste,n-damenmatt, hell, 390×800, 412×790
+  und 1280×800: 60 Prüfungen ok, alles sichtbar. Merkspruch steht auf der Schlusskarte.
+- `node tools/check.mjs`: in Ordnung. Die ganze Suite lief nicht, nach ke-liefern fährt sie der Runner.
+- Kurs-Tests (`tests/kurse*.test.mjs`, `tests/kurs-*.test.mjs`, stimme-kurse, stimme-kurston):
+  284/284 grün.
 
 ## Nächster Schritt
 
-Warten, bis der Integrator Paket B liest (Antwort in handoff/answers/ke.md). Danach n-halten.
-Dessen KN.6-Daten (folge, bisMatt, fehler, Baum in `serie/n-halten.json`) liegen schon vor.
-Für n-turm-grundreihenmatt und n-fern liegen seit 04:22 Ablagen unter `tb/serie/`, im Plan fehlt
-aber noch `folge`. Vor dem Schreiben prüfen. Paket 5 (Rechnung) wartet weiter nur auf
-e-caro-vorstoss.json. Serienprozess niemals stoppen oder neu starten.
+n-halten schreiben: KN.6-Daten in kurse/plan/endspiele.json, Baum in `tb/serie/n-halten.json`,
+Merkspruch „Gerade zurück, dann gegenüber: So rettest du das Remis hinüber.“ Danach
+n-turm-grundreihenmatt und n-fern (Bäume von kn auf main 80f5ee94), nach je zwei Kursen ready.
+Paket 5 der Rechnung wartet weiter nur auf e-caro-vorstoss.json. Serienprozess niemals stoppen
+oder neu starten.

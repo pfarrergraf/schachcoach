@@ -27,12 +27,12 @@
     {
      "q": "Die Dame steht noch auf der Grundreihe. Wohin stellst du sie, damit der König in einem Kasten sitzt?",
      "m": "Qd3",
-     "t": "Dame nach d3, einen Springersprung vom König entfernt. Sie sperrt die d-Linie und die dritte Reihe, und der König bleibt im Viereck rechts darüber.",
+     "t": "Dame nach d3, einen Springersprung vom König entfernt. Sie sperrt die d-Linie und die dritte Reihe, und der König sitzt im Kasten von e4 bis h8.",
      "h": "Stell die Dame einen Springersprung vom König entfernt auf.",
      "ok": {
-      "Qd7": "Auch ein Springersprung, nach der Tablebase sogar der schnellste Weg. Die Dame sperrt dann die siebte Reihe.",
-      "Qf3": "Auch ein Springersprung, genauso gut.",
-      "Qg4": "Auch ein Springersprung, genauso gut."
+      "Qd7": "Auch ein Springersprung, sogar ein paar Züge kürzer; leichter zu merken ist aber der Kasten von d3 aus.",
+      "Qf3": "Auch ein Springersprung, nur gespiegelt: Die Dame sperrt die f-Linie und die dritte Reihe, und der Kasten liegt links davon.",
+      "Qg4": "Auch von g4 aus ein Springersprung: Die Dame sperrt die vierte Reihe und die g-Linie, und der Kasten liegt links darüber."
      },
      "w": {
       "Qd4+": [
@@ -51,7 +51,8 @@
      "sonst": "Das gewinnt noch. Leichter ist es aber mit dem Springersprung: Dann sitzt der König sofort in einem Kasten.",
      "hk": "T",
      "karte": true,
-     "a": "d3d8 d3h3"
+     "a": "d3d8 d3h3",
+   "f": "e4 f4 g4 h4 e5 f5 g5 h5 e6 f6 g6 h6 e7 f7 g7 h7 e8 f8 g8 h8"
     },
     [
      "Ke6",
@@ -71,8 +72,8 @@
      "t": "Dein König. Die Dame allein kann nicht matt setzen. Sie hält den Kasten, und dein König kommt heran.",
      "h": "Die Dame allein setzt nie matt.",
      "ok": {
-      "Ke2": "Auch gut. Auch von e2 kommt dein König schnell nach vorn.",
-      "Kf2": "Auch gut. Hauptsache, dein König läuft los."
+      "Ke2": "Richtig gedacht: Über e2 und e3 läuft dein König geradewegs auf den Kasten zu.",
+      "Kf2": "Das geht auch: Dein König kommt über f2 heran, und die Dame hält den Kasten, bis er da ist."
      },
      "w": {
       "Qd5+": [
@@ -142,49 +143,14 @@
    ]
   },
   {
-   "k": "Das Matt",
-   "z": [
-    [
-     "Kf3",
-     "Dein König kommt nach f3, nah genug für das Matt. Dem schwarzen bleiben noch h2 und h4, also kein Patt.",
-     {
-      "h": "T",
-      "f": "h2 h4"
-     }
-    ],
-    [
-     "Kh2",
-     "Schwarz geht nach h2.",
-     {
-      "h": "T"
-     }
-    ],
-    {
-     "q": "Ein Zug setzt hier matt. Welcher?",
-     "m": "Qg2#",
-     "t": "Dame nach g2 ist matt. Dein König deckt sie, und dem schwarzen bleibt kein Feld.",
-     "w": {
-      "Qg1+": [
-       "Schach, aber auf g1 steht die Dame ungedeckt. Der König schlägt sie.",
-       "Kxg1"
-      ]
-     },
-     "sonst": "Das gewinnt noch, ist aber noch kein Matt. Gesucht ist das Schach, gegen das es kein freies Feld mehr gibt.",
-     "hk": "T",
-     "karte": true,
-     "f": "g1 h1 g3 h3"
-    }
-   ]
-  },
-  {
    "k": "Die Pattfalle",
    "art": "abweichung",
    "fen": "8/8/4k3/8/8/3Q4/8/4K3 w - - 2 2",
    "z": [
-    "Zurück zum Anfang, die Dame steht auf d3. Was geschieht, wenn nur die Dame jagt und dein König zu Hause bleibt?",
+    "Zurück zur Stellung nach dem ersten Zug: Die Dame steht auf d3. Was geschieht, wenn nur die Dame jagt und dein König zu Hause bleibt?",
     [
      "Qe4+ Kf6 Qd5 Kg6 Qe5 Kf7",
-     "Die Dame folgt ihm, immer einen Springersprung entfernt, und der Kasten wird kleiner.",
+     "Die Dame folgt ihm, nach dem ersten Schach immer einen Springersprung entfernt, und der Kasten wird kleiner.",
      {
       "h": "TTTTTT"
      }
@@ -204,8 +170,8 @@
      "t": "Jetzt kommt dein König. Die Dame hält die Ecke, und dein König läuft heran, bis er beim Matt helfen kann.",
      "h": "Nimm ihm nicht das letzte Feld.",
      "ok": {
-      "Kd2": "Auch gut. Hauptsache, dein König läuft los.",
-      "Ke2": "Auch gut. Auch von e2 kommt er rechtzeitig."
+      "Kd2": "Auch über d2 kommt er an. Solange die Dame auf e7 die siebte Reihe sperrt, kommt Schwarz nicht aus der Ecke.",
+      "Ke2": "Auch von e2 aus erreicht dein König die Ecke rechtzeitig, denn Schwarz pendelt nur zwischen g8 und h8."
      },
      "w": {
       "Qf7": "Patt! Der König hat kein Feld mehr, steht aber nicht im Schach. Die Partie endet remis.",
@@ -224,6 +190,42 @@
      "f": "g8"
     },
     "Die Dame allein treibt den König in die Ecke. Matt setzt sie erst mit deinem König."
+   ]
+  },
+  {
+   "k": "Das Matt",
+   "z": [
+    "Zurück zur Stellung am Rand: Der schwarze König steht auf h3, deiner auf e4.",
+    [
+     "Kf3",
+     "Dein König kommt nach f3, nah genug für das Matt. Dem schwarzen König bleiben noch h2 und h4, also kein Patt.",
+     {
+      "h": "T",
+      "f": "h2 h4"
+     }
+    ],
+    [
+     "Kh2",
+     "Schwarz geht nach h2.",
+     {
+      "h": "T"
+     }
+    ],
+    {
+     "q": "Ein Zug setzt hier matt. Welcher?",
+     "m": "Qg2#",
+     "t": "Dame nach g2 ist matt. Dein König deckt sie, und dem schwarzen König bleibt kein Feld.",
+     "w": {
+      "Qg1+": [
+       "Schach, aber auf g1 steht die Dame ungedeckt. Der König schlägt sie.",
+       "Kxg1"
+      ]
+     },
+     "sonst": "Das gewinnt noch, ist aber noch kein Matt. Gesucht ist das Schach, gegen das es kein freies Feld mehr gibt.",
+     "hk": "T",
+     "karte": true,
+     "f": "g1 h1 g3 h3"
+    }
    ]
   },
   {
