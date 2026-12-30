@@ -2,7 +2,9 @@
   "lane": "mu",
   "ready": null,
   "done": false,
-  "waits_on": [],
+  "waits_on": [
+    "Integrator: erneute Arbeitsfreigabe nach mu-schluss1 (Annahmeschluss; keine neue Scheibe beginnen)."
+  ],
   "wiring": [
     "KE/KA: London-Paar unter kurse/plan/muster.json → m-griechisches-geschenk verfügbar (london-ja/london-nein). Zusätzliche Abweichung, nicht Stellung des Hauptfilms; für den Pilotfilm eigenen Abweichungsteil verwenden. Kein Hash der Hauptfolge mehr (mu-hash1): die Prüfung 'außerhalb der Hauptfolge' rechnet aus den aktuellen Daten.",
     "KU/SF: Pilot liefert geht/gehtNicht im vereinbarten Stelle-Format mit s, fen, aus, m, folge, warum sowie fehlt/besser bei Gegenbeispielen; zusätzliche Felder id, paar, vergleich, rechnung (motor, vorher, opfer, zweige, opferwert, verlustCp). Werte aus Weißsicht, Tiefe 26. Griechisches Geschenk jetzt 6 geht / 8 gehtNicht; fehlt ∈ {g5, f6, flucht, dame}. Mehrere gehtNicht können denselben paar-Partner haben (colle, london).",
@@ -23,10 +25,10 @@
     "KA/KU: mu-gabel1 geliefert: viertes echtes Gabel-geht gabel-london-koenig-turm (e-london), Folge Nc7+ Kd7 Nxa8, T26/MultiPV3 +6,19 aus Weißsicht, Abstand 0. König und Turm haben vor der Gabel legale Züge. Nur angehängt; sämtliche bisherigen Kennungen, Stellungen, Folgen und Rechnungen unverändert (vollständiger JSON-Vergleich bei Übernahme). Keine Shared Files. SF: neue s-Stellung bei Halbzug 10 beim nächsten ohnehin vorgesehenen Stufen-Neubau berücksichtigen."
   ],
   "questions": [],
-  "next": "MU.3 m-bauernhebel als nächstes Muster nach Rang vollständig liefern. Danach mu-patt1: Patt und Unterverwandlung in die Auswahl aufnehmen; Häufigkeit des griechischen Geschenks prüfen. mu-gabel1 ist geliefert: viertes echtes Gabel-geht gabel-london-koenig-turm nur angehängt, keine vorhandenen Kennungen/Stellungen verändert. Eine Scheibe pro Runde. MU.3/MU.4/MU.5 bleiben insgesamt offen; deshalb kein Häkchen in TASKS.md.",
+  "next": "Anhalten gemäß mu-schluss1. Abschlussstand in lanes/status/mu.md: acht gelieferte Stellungsreihen (52 Stellungen), 24 offene in Rangfolge; MU.4-Zweiquellen-Belege offen. Nach erneuter Freigabe m-bauernhebel, danach mu-patt1. MU.3/MU.4/MU.5 bleiben offen; keine weiteren TASKS-Häkchen.",
   "round": {
-    "turns": 56,
-    "minutes": 15,
+    "turns": 57,
+    "minutes": 5,
     "account": "x2"
   }
 }
