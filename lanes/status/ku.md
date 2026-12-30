@@ -234,12 +234,12 @@ Stand 30.12.2026 (Konto c1).
 
 - **KU.7b (3) Eröffnungen aus `in` im Musterkurs** (`098411c7`, KU.7 damit `- [x]`): `kurse.js` `inVerweise(K, index, namen)` (`{id, titel, kurs}`; kurzer Name aus
   `planNamen` vor dem Indextitel; Link nur mit Kurs im Index; ohne Namen fällt die Eröffnung weg; kein Musterkurs → `[]`) und `aufzaehlen(titel)`; `planNamen` liest jetzt
-  auch `linien.json` `systeme` als `e-<id>` (Pläne gewinnen). `kurse-lauf.js` spricht am ersten Bild ohne Frage einmal `SAETZE.kommtIn` („Dieses Muster kommt in diesen
+  auch `linien.json` `systeme` als `e-<id>` (Pläne gewinnen). `kurse-lauf.js` spricht am ersten Bild ohne Frage einmal `KOMMT_IN` (Vorlage außerhalb von `SAETZE`, Fix `6156d72a`; „Dieses Muster kommt in diesen
   Eröffnungen vor: „Londoner System“, „Colle-System“ und „Alapin-Variante“.“) und zeigt je Eröffnung mit Kurs den Knopf `SAETZE.zumKurs` → `ctx.verweis(id, nr)`
   (Rückweg wie beim Verweis). `app.js` lädt dafür Index, `kurse/plan/*.json` und `linien.json` auch bei Musterkursen. Tests +2 (probe-m: Knopf, Sprung, Text ohne Kurs,
   ohne `ctx.verweis`, ohne `ctx.index`, kein Musterkurs, kein doppeltes „Das kennst du aus“). Browserprobe 390/412/1280 auf 8990 (`/tmp/ku-probe/in.mjs`,
   m-griechisches-geschenk): Satz und Knopf sichtbar, Brettbreite mit und ohne Knopf gleich, Sprung nach e-london, keine Konsolenfehler. Gate 1969/1969, `check` in Ordnung.
-  Neuer Satz `kommtIn` mit Platzhalter unter `wiring` für den Ton (STUMM, je Musterkurs gefüllt einsammeln).
+  Die Vorlage liegt nicht in `SAETZE` (tools/stimme.mjs gehört st und sammelt jede SAETZE-Zeile ohne STUMM roh ein); gefüllter Satz je Musterkurs unter `wiring`.
 
 ## Nächster Schritt
 
