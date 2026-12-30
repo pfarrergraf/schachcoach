@@ -925,7 +925,24 @@ aufnehmen kann oder eine eigene Website leichter ist.
    vorkommen, bleiben außerhalb des Repositorys. Videos nie im Repository. Kursdaten werden einzeln nachgeladen, die
    App startet am Handy so schnell wie bisher. Rechnen: Stockfish mit festen Tiefen, Zwischenstände fortsetzbar
    außerhalb des Repositorys.
-9. **Stand.** Wird am Ende der Nacht hier nachgetragen (fertige und geprüfte Kurse, offene mit Häkchen).
+9. **Stand am 30.12.2026, 07:30** (Ende der ersten Nacht; „gelesen“ heißt: von einem zweiten Leser ganz gelesen, Schach
+   nachgespielt oder nachgerechnet; maschinell geprüft sind alle Kurse im Index).
+    - [x] Format, Wächter, Abspieler mit Mitmachen, fester Link, Film quer und hochkant, Metadaten, Kursübersicht.
+    - [x] Listen: 20 Eröffnungen, 200 Endspiele (Tablebase), Musterkatalog, Stufenstatistik (`kurse/plan/`, `kurse/stufen.json`).
+    - [x] Eröffnungen 1 von 20 abgenommen: `e-london`.
+    - [ ] `e-italienisch`: auf main, gelesen, eine letzte Berichtigung offen; der Hauptweg endet bei Zug 30 ausgeglichen
+          (Ziel war Matt oder Verwertung). Im Index deshalb „entwurf“.
+    - [ ] Eröffnungen 18 von 20 offen, als Nächstes `e-caro-kann`, dann Beschleunigter Drache und Slawisch.
+    - [x] Endspiele 10 von 200 gelesen: `n-opposition`, `n-schluesselfelder`, `n-quadrat`, `n-damenmatt`, `n-turmmatt`,
+          `n-sechste`, `n-halten`, `n-turm-grundreihenmatt`, `n-lucena`, `n-reserve-tempo`.
+    - [ ] `n-fern`: auf main, wird umgebaut (neue Stellung mit Gegenbeispiel eine Linie daneben, Belege aus der Tablebase).
+    - [ ] Endspiele 189 von 200 offen (Reihenfolge nach Rang in `kurse/plan/endspiele.json`).
+    - [x] Muster 3 von 32 gelesen: `m-gabel`, `m-grundreihe`, `m-griechisches-geschenk`.
+    - [ ] Muster 29 offen; für 24 fehlen noch belegte Stellungsreihen (8 Reihen mit 52 Stellungen liegen vor).
+    - [x] Ton für sieben Kurse; Filme mit Ton für `e-london`, `n-schluesselfelder`, `n-lucena` (quer und hochkant).
+    - [ ] Filme mit Ton für die übrigen Kurse; die Endspielfilme sind mit drei bis fünf Minuten kürzer als die
+          Vorgabe von acht (für ein einzelnes Endspiel richtig, für YouTube zu Reihen bündeln).
+    - [ ] Stufenstatistik in den übrigen 18 Eröffnungskursen (eingebaut bisher in London und Italienisch).
 10. **Nachtrag des Eigentümers (29.12., gilt vorrangig für Auswahl und Drehbuch).** Wortlaut: „Wichtig ist, auf
     effiziente lerngewinne zu ziehen, zmj. Muster die [man] verfolgt und die man am verschieden stellen einbringen
     kann, schwäche f7,greek gift u.a. Ziel ist Aufbau zu elo 2500. Wir benötigen in den videos one auch fallen für

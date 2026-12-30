@@ -111,7 +111,8 @@ Gegenlesen und der Zeigen-Schicht im Abspieler. Fragen werden in der Stellung vo
 | `eroeffnungen(plan, linien)` · `inKurse(M, kurse)` · `eintrag(K, stand, sprueche, vorhanden?)` | Set der geplanten Eröffnungen · `[{id, kurs}]` für `in` (Link oder Text) · Eintrag in `kurse/index.json` |
 | `liste(index, endspiele)` · `GRUPPEN` | Liste „Meisterkurse“ der App: `[{art, titel, eintraege}]`, Gruppen Eröffnungen, Endspiele, Muster (dann jede andere Art), je nach `rang`; leere Gruppen fehlen. Hinter den Endspielkursen stehen die Übungen aus `endspiele.js` als `{alt, titel, kurz}` (`alt` = Stelle im Feld), außer ein Kurs ersetzt sie (`vorhanden`). |
 | `regeln(K, {plan, linien})` | Hinweise der Gegenlesung (Notation, Bedingungen ohne `fehlt`, `aus` gegen `s`, Schlag- und Deckungssätze, gleiche Fragen, Felder mit Strich; siehe Nachtrag), nie Fehler |
-| `quer(Ks, {sprueche})` | kursübergreifende Meldungen `{<id>: [Meldung]}` (Merkspruch doppelt, gleicher Spruchtext, Satzanfang in mehr als drei Kursen) |
+| `quer(Ks, {sprueche})` | kursübergreifende Meldungen `{<id>: [Meldung]}` (Merkspruch doppelt, gleicher Spruchtext) |
+| `anfaenge(Ks, {sprueche})` | gleicher Satzanfang (erste vier Wörter) als Info `{<id>: [Meldung]}`, nie Fehler, ohne Wirkung auf den Stand; nur wenn er in mehr als einem Drittel der Kurse (mindestens 5) oder mehr als dreimal im selben Kurs steht |
 | `zielText(u)` · `haltenErgebnis(u, cp, n, vorbei?)` | Satz zum Ziel einer Übung mit `ziel:'halten'` (sonst `null`) · nach dem `n`-ten eigenen Zug mit Bewertung `cp` (Centipawns aus Sicht von Weiß, wie `wertVon`): `null`, solange `n < zuege` und die Partie läuft, sonst `{bestanden, v, satz}` (`v` in Bauern aus Sicht der Übungsseite) |
 | `merkspruch(K, sprueche)` | Text des Merkspruchs: Kennung in `sprueche`, ein alter Satz in `merksatz` gilt weiter; `null`, wenn er fehlt |
 | `mischung(M, n, zufall)` | „Geht das hier?“ aus `geht` und `gehtNicht` eines Musterkurses: höchstens `n` Stellen (fehlt `n`: alle), nie zweimal hintereinander dieselbe Eröffnung (`aus`), solange es geht; `zufall()` wie `Math.random`. Jede Stelle `{…Stelle, id:'<muster>|geht|<i>'` bzw. `'<muster>|nicht|<i>', muster, geht, seite, bedingung}` (`bedingung` = die verletzte bei `gehtNicht`). Vierter Wert `vorn` (Kennungen, meist `Ln.kursMuster(stand, id)` = zuletzt falsch): diese Stellen kommen zuerst, soweit die Regel es erlaubt; bei kleinem `n` sind sie damit dabei |
@@ -169,7 +170,7 @@ Beleg oder mit falschen Zügen, Stelle mit falscher Folge oder falschem `fehlt`.
 besteht (auch `Rd4?!`), ist ein Zugfeld und zählt nicht; die Zugfelder selbst (`m`, Schlüssel von `ok` und `w`, `s`, `folge`) bleiben englisches SAN.
 
 **Hinweise** (`hinweise`, `quer`; Fehler bei Kursen, die `kurse/index.json` als `geprueft` führt): `stufe` fehlt; Merkspruch fehlt, gehört zu
-einem anderen Kurs, ist doppelt vergeben oder hat denselben Text wie ein anderer; derselbe Satzanfang (erste vier Wörter) in mehr als drei Kursen;
+einem anderen Kurs, ist doppelt vergeben oder hat denselben Text wie ein anderer;
 Eröffnungskurs ohne Falle, die die Seite des Kurses stellt, ohne Falle, in die sie tappen kann, ohne Verweis auf ein Muster, ohne Statistik-Schritt,
 ohne belegte Partie; Falle ohne `haeufig`; Falle mit `haeufig.n` ab 100 ohne `anteil`, obwohl `kurse/stufen.json` den Fehlzug dort ausweist (der Hinweis nennt den Anteil); Musterkurs mit weniger als zwei `geht` oder zwei `gehtNicht`, aus weniger als drei Eröffnungen, mit
 weniger als drei Eröffnungen in `in` oder einer Kennung in `in`, die es weder als Kurs noch in `kurse/plan/eroeffnungen.json` (Kurse und Kandidaten)

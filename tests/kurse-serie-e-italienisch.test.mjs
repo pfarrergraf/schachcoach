@@ -10,9 +10,9 @@ const anteil=(r,z)=>r?.[1]?.find(x=>x[0]==z)?.[1]??0;
 
 test('e-italienisch: Prüfung mit Werten und Buch ohne Fehler, nur die erwarteten Hinweise',()=>{
  assert.deepEqual(Ku.pruefe(K,{wert:W,buch}),[]);
- // Merkspruch schreibt der Integrator, den Musterkurs m-f7-f2 gibt es noch nicht
- assert.deepEqual(Ku.hinweise(K,{sprueche:lies('kurse/merksprueche.json'),stufen:S}).filter(h=>!/^Merkspruch e-italienisch fehlt/.test(h)),[]);
- assert.equal(K.stand,'entwurf');assert.equal(K.seite,'w');assert.deepEqual(K.muster,['m-f7-f2'])});
+ // Merkspruch schreibt der Integrator; den Verweis auf m-f7-f2 bekommt der Kurs erst, wenn der Musterkurs auf main liegt (kb-ital1)
+ assert.deepEqual(Ku.hinweise(K,{sprueche:lies('kurse/merksprueche.json'),stufen:S}).filter(h=>!/^(Merkspruch e-italienisch fehlt|kein Verweis auf ein Muster)/.test(h)),[]);
+ assert.equal(K.stand,'entwurf');assert.equal(K.seite,'w');assert.ok(!JSON.stringify(K).includes('m-f7-f2'))});
 
 test('e-italienisch: Hauptfilm ist die Hauptfolge von ke bis Zug 30, mit ihrer Herkunft',()=>{
  const z=plan.hauptfolge.z.split(' '),h=plan.hauptfolge.h;
@@ -32,9 +32,27 @@ test('e-italienisch: Sprechtext ohne Notation',()=>{
  assert.ok(T.length>60);
  for(const t of T){assert.doesNotMatch(t,/\b[KQRBN]x?[a-h]?[1-8]?x?[a-h][1-8]\b|\bO-O\b|\b\d+\.\s?[a-hKQRBNO]/,t);assert.deepEqual(Ku.deutsch(t),[],t)}});
 
-test('e-italienisch: Fragen aus dem Plan (h6: d4 statt c3, d6: Dame nach b3 statt d4) mit Fehlzug und Widerlegung',()=>{
+// kb-ital1: Fehler heißen nur Fehler, wenn sie welche sind. d4 nach dem Läufer auf g4 (Plan: w) ist gut und der häufigste Zug,
+// darum steht er unter ok mit Abwägung; der verlockende Fehler dort ist der Springer auf e5 (e5 doppelt gedeckt).
+test('e-italienisch: Fragen aus dem Plan (h6: d4 statt c3, d6: Dame nach b3, d4 nur schwächer) mit Fehlzug und Widerlegung',()=>{
  for(const F of plan.fragen){const b=fragen.find(x=>Ku.epd(x.frage.fen)==F.epd);assert.ok(b,`Frage ${F.nr} fehlt`);
-  assert.equal(b.frage.m,F.m);assert.ok(b.frage.w?.[F.w],`Fehlzug ${F.w} fehlt`);assert.equal(b.tiefer,true)}});
+  assert.equal(b.frage.m,F.m);assert.equal(b.tiefer,true);
+  if(F.w=='d4'&&F.m=='Qb3'){assert.match(b.frage.ok.d4,/gut.*deutlich stärker/);assert.match(b.frage.sonst,/d3 sind spielbar/);assert.deepEqual(Object.keys(b.frage.w),['Nxe5'])}
+  else assert.ok(b.frage.w?.[F.w],`Fehlzug ${F.w} fehlt`)}});
+
+// kb-ital1 (6): kein ok- oder sonst-Text ohne Warum, keiner wörtlich doppelt, nicht jede Antwort mit 'Auch gut'
+test('e-italienisch: ok- und sonst-Texte begründen, keiner doppelt, kaum ein Auch gut',()=>{
+ const ts=fragen.flatMap(b=>[b.frage.sonst,...Object.values(b.frage.ok||{})]);
+ assert.equal(new Set(ts).size,ts.length);assert.ok(ts.filter(t=>/^Auch gut/.test(t)).length<=2);
+ for(const b of fragen)for(const t of Object.values(b.frage.ok||{}))assert.ok(t.split(/\s+/).length>=8,t);
+ const hs=fragen.map(b=>b.frage.h).filter(Boolean);assert.equal(new Set(hs).size,hs.length)});
+
+// kb-ital1 (8): Einstieg mit der Stellung aus der Falle (Dame schlägt auf f7, König nach d8) und der Frage, wer besser steht
+test('e-italienisch: Einstieg mit Schockmoment aus der Falle, danach die Grundstellung',()=>{
+ const T0=K.teile[0],T1=K.teile[1],fa=K.teile.find(T=>T.art=='falle'&&T.fuer=='b');
+ const c=new Chess();for(const m of T0.s.split(' '))c.move(m);assert.ok(c.inCheck()===false&&c.history().at(-1)=='Kd8');
+ assert.ok(T0.s.startsWith(fa.s));assert.match(T0.z[0][1],/Wer steht besser\?$/);assert.match(T0.z[1][1],/^Schwarz\..*zeige ich dir\.$/);
+ assert.equal(T1.s,'');assert.ok(!P.filter(b=>b.teil==0).some(b=>b.zug))});
 
 // PILOT OK (KAI 30.12. 03:37): höchstens zwei Tafeln, die erste im Film nicht vor Minute zwei, je Tafel ein überraschender Satz aus kurse/stufen.json
 test('e-italienisch: zwei Tafeln, jeder Satz folgt aus kurse/stufen.json',()=>{

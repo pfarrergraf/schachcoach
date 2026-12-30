@@ -40,8 +40,10 @@ for(const[w,h]of GROESSEN)for(const cs of SCHEMA){const ctx=await br.newContext(
  const mt=await bild('tiefer');pruef(/Vertiefung für Stufe 1600/.test(mt.letzt)&&mt.knoepfe.includes('Nein, weiter'),'Frage vor der Vertiefung fehlt: '+mt.letzt);
  if(cs=='light'){await p.getByRole('button',{name:'Ja, zeigen',exact:true}).click();await p.waitForFunction(t=>document.querySelector('#talk').textContent.includes(t),erstT.text.slice(0,40),{timeout:20000}).catch(()=>{});
   await p.waitForTimeout(500);const m=await bild('tiefer-ja');pruef(m.zeile.startsWith(P[ti].k),`nach Ja nicht im Teil „${P[ti].k}“: ${m.zeile}`)}
- else{await p.getByRole('button',{name:'Nein, weiter',exact:true}).click();await p.waitForFunction(t=>document.querySelector('#talk').textContent.includes(t),nachT.text.slice(0,40),{timeout:20000}).catch(()=>{});
-  await p.waitForTimeout(500);const m=await bild('tiefer-nein');pruef(m.zeile.startsWith(nach.k),`nach Nein nicht bei „${nach.k}“: ${m.zeile}`)}
+ else{await p.getByRole('button',{name:'Nein, weiter',exact:true}).click();await p.waitForFunction(t=>document.querySelector('#talk').textContent.includes(t),P.slice(ti).find(x=>x.teil!==P[ti].teil).tiefer?'Vertiefung für Stufe':nachT.text.slice(0,40),{timeout:20000}).catch(()=>{});
+  // Die Wahl gilt je Teil: Folgt gleich die nächste Vertiefung, fragt die App dort erneut (dann deren Titel in der Frage)
+  const nt=P.slice(ti).find(x=>x.teil!==P[ti].teil),ziel=nt.tiefer?nt:nach;
+  await p.waitForTimeout(500);const m=await bild('tiefer-nein');pruef(m.zeile.startsWith(ziel.k)&&(!nt.tiefer||m.letzt.includes(`„${nt.k}“`)),`nach Nein nicht bei „${ziel.k}“: ${m.zeile}`)}
  for(const b of FR){const F=b.frage,n=`f${b.nr}`;
   await geh(b.nr);await p.getByRole('button',{name:'Lösung',exact:true}).waitFor({timeout:20000});await p.waitForTimeout(700);await bild(n+'-frage');
   // verlockender Fehlzug

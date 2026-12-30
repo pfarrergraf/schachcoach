@@ -111,7 +111,7 @@
   - Formatlücke für die Serie: `pruefe` verlangt, dass bei einer Frage die Kursseite am Zug ist (`kurse.js:223`). Eine Frage „aus Sicht der
     Seite, die fehlgreift“ ist darum nur möglich, wenn die Kursseite selbst fehlgreift; sonst bleibt der Ratesatz wie am Wendepunkt (unter `wiring`).
 
-## KB.5 Schritt 2: e-italienisch (30.12., Commit 5891a8bd, stand entwurf)
+## KB.5 Schritt 2: e-italienisch (30.12., Commit a50574da, stand entwurf)
 
 - `kurse/e-italienisch.json`: 15 Teile, 90 Schritte, 17 Fragen (11 im Hauptfilm, 9 mit `karte`). Hauptfilm = Hauptfolge von ke
   (`kurse/plan/eroeffnungen.json`, 60 Halbzüge bis Zug 31, Herkunft 40 × B, 20 × E wie im Plan); die Hauptfolge bleibt

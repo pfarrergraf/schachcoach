@@ -150,13 +150,27 @@ test('Hinweise: Merkspruch, Verweise, Statistik, Eröffnung ohne Falle, Fragen v
  K=kopie(N);K.teile.unshift({k:'Zwei Fragen',fen:N.fen,z:['Schau genau hin.',kopie(N.teile[0].z[1]),{q:'Und jetzt?',m:'Rh8#',t:'Matt.',sonst:'Nein.',hk:'E'}]});
  hat(hw(K),/Kapitel „Zwei Fragen“: 2 Fragen vor dem ersten Zug/)});
 
-test('quer: Merkspruch doppelt, gleicher Text, Satzanfang in mehr als drei Kursen',()=>{const Q=Ku.quer([E,N,M],{sprueche});assert.deepEqual(Q,{'probe-e':[],'probe-n':[],'probe-m':[]});
+test('quer: Merkspruch doppelt, gleicher Text',()=>{const Q=Ku.quer([E,N,M],{sprueche});assert.deepEqual(Q,{'probe-e':[],'probe-n':[],'probe-m':[]});
  const n2={...kopie(N),id:'probe-n2'};let q=Ku.quer([E,N,n2],{sprueche});hat(q['probe-n'],/Merkspruch probe-n doppelt: probe-n, probe-n2/);assert.deepEqual(q['probe-e'],[]);
  const s2={...sprueche,'probe-x':{text:sprueche['probe-n'].text.toUpperCase(),fuer:'probe-x'}},x={...kopie(N),id:'probe-x',merksatz:'probe-x'};
  q=Ku.quer([N,x],{sprueche:s2});hat(q['probe-x'],/gleichem Text unter probe-n, probe-x/);
  const satz=i=>({...kopie(N),id:'probe-s'+i,merksatz:'probe-s'+i,teile:[{...kopie(N.teile[0]),z:['Zwei Türme gegen den König, hier ganz neu '+i+'.',...N.teile[0].z.slice(1)]}]});
- q=Ku.quer([satz(1),satz(2),satz(3)]);assert.ok(!Object.values(q).flat().some(h=>/Satzanfang/.test(h)));
- q=Ku.quer([satz(1),satz(2),satz(3),satz(4)]);hat(q['probe-s1'],/Satzanfang „zwei türme gegen den“ in 4 Kursen/)});
+ q=Ku.quer([1,2,3,4,5,6].map(satz));assert.ok(!Object.values(q).flat().some(h=>/Satzanfang/.test(h)),'Satzanfang ist keine Meldung von quer mehr')});
+
+// ku-index1: gleiche Satzanfänge sind Info (anfaenge), erst ab mehr als einem Drittel der Kurse und mindestens 5, oder mehr als dreimal in einem Kurs
+test('anfaenge: Schwelle Drittel und mindestens 5 Kurse, mehr als dreimal im selben Kurs',()=>{
+ const satz=(i,z=['Zwei Türme gegen den König, hier ganz neu '+i+'.'])=>({...kopie(N),id:'probe-s'+i,merksatz:'probe-s'+i,teile:[{...kopie(N.teile[0]),z:[...z,...N.teile[0].z.slice(1)]}]});
+ const anderer=i=>satz(i,['Ganz anderer Satz Nummer '+i+' hier.']),info=A=>Object.values(A).flat().filter(h=>/Satzanfang „zwei türme gegen den“/.test(h));
+ assert.deepEqual(Ku.anfaenge([E,N,M],{sprueche}),{'probe-e':[],'probe-n':[],'probe-m':[]});
+ assert.deepEqual(info(Ku.anfaenge([1,2,3,4].map(i=>satz(i)))),[],'4 von 4: unter 5 Kursen');
+ let A=Ku.anfaenge([1,2,3,4,5].map(i=>satz(i)));hat(A['probe-s5'],/Satzanfang „zwei türme gegen den“ in 5 von 5 Kursen/);assert.equal(info(A).length,5);
+ const viele=[...[1,2,3,4,5].map(i=>satz(i)),...[6,7,8,9,10,11,12,13,14,15].map(anderer)];
+ assert.deepEqual(info(Ku.anfaenge(viele)),[],'5 von 15 ist ein Drittel, nicht mehr');
+ A=Ku.anfaenge([...viele.slice(0,5),satz(16),...viele.slice(5)]);assert.equal(info(A).length,6,'6 von 16');
+ const oft=n=>satz(1,Array.from({length:n},(_,i)=>'Zwei Türme gegen den König, Fall '+i+'.'));
+ assert.deepEqual(Ku.anfaenge([oft(3),anderer(2)])['probe-s1'],[]);
+ hat(Ku.anfaenge([oft(4),anderer(2)])['probe-s1'],/Satzanfang „zwei türme gegen den“ 4-mal in diesem Kurs/);
+ assert.deepEqual(Ku.anfaenge([oft(4),anderer(2)])['probe-s2'],[])});
 
 test('mischung: „Geht das hier?“ nie zweimal hintereinander dieselbe Eröffnung, stabile Kennungen',()=>{const alle=new Set;
  for(let s=1;s<60;s++){const L=Ku.mischung(M,4,zufall(s));assert.equal(L.length,4);for(let i=1;i<L.length;i++)assert.notEqual(L[i].aus,L[i-1].aus,`Startwert ${s}`);alle.add(L.map(x=>x.id).join());

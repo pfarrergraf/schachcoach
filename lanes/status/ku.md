@@ -139,6 +139,5 @@ Stand 30.12.2026 04:05 (Konto c1).
 
 ## Nächster Schritt
 
-ku-ton2 fertig, ready 7843e0dc: Wiederholungskarte aus einem Kurs (app.js kursKarte) ruft `V.kursTon?.(k.kurs)` vor dem ersten Satz; Test mit Attrappe in tests/kurse-karten.test.mjs
-(schlägt ohne Änderung fehl). Browserprobe 412x790: n-turmmatt holt eigenen und festen Kurston-Index (200), Kurs ohne Tonordner wird nicht angefragt, kein Konsolenfehler.
-Schmales Gate 827 grün, check ok. Weiter mit aria-label der leeren Leiste ('Bewertung ausgeblendet'), dann Rest ku-sicht1, KU.5, KU.6, Rest KU.7b. Einzelheiten im Beiblatt (`next`).
+ku-aria1 fertig, ready aba38668: leere Bewertungsleiste trägt aria-label 'Bewertung ausgeblendet'; tests/kurse-sicht.mjs prüft das Label (probe-e, n-turmmatt: 128 Ansichten ok).
+Schmales Gate 839 grün, check ok. Weiter mit Rest ku-sicht1, dann KU.5, KU.6, Rest KU.7b. Einzelheiten im Beiblatt (`next`).

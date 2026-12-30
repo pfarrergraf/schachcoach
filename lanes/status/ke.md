@@ -1,4 +1,4 @@
-# Spur KE – n-reserve-tempo übergeben; weiter mit n-springergabel-turm
+# Spur KE – ke-tempo1 berichtigt; ke-fern1 wartet auf Offline-Belege
 
 ## Gate-Fix (30.12., aed088d0)
 
@@ -198,8 +198,55 @@ nicht rebasen, jetzt auf 8e045d47).
 
 ## Nächster Schritt
 
-n-springergabel-turm als nächste einzelne Scheibe schreiben. KN.6-Plan mit 17 Halbzügen und
-einem Fehler sowie `tb/serie/n-springergabel-turm.json` mit Übungsbaum liegen vor.
-Regeln ke-gegenB1/ke-szene1 weiter anwenden; Spruch und Index nur als wiring an den Integrator.
-Neue Kurse bis 07:30, nach jedem fertigen Kurs ready im Commit-Auftrag. Paket 5 weiterhin erst
-einsammeln, wenn e-caro-vorstoss.json fertig vorliegt; Serienprozess niemals stoppen oder neu starten.
+`ke-fern1` bleibt vorrangig: Für die neue Stellung
+`8/8/3k2p1/8/P3K1P1/8/8/8 w` fehlen lokal die Tablebase-Belege,
+eine geprüfte Vorführfolge samt Übungsbaum und das verlangte Remis-Gegenbeispiel.
+Sowohl die reguläre Rohablage unter `~/.local/share/schachcoach/kurse/tb/roh`
+als auch die Sandbox-Ablage `/tmp/schachcoach-kurse/tb/roh` wurden nur offline
+abgefragt; beide melden für diese Stellung „Fehlender Offline-Beleg“.
+Keine Live-Aufrufe laut aktuellem Spurauftrag. Integrator/kn muss die Belege
+lokal bereitstellen. `n-fern` und der KN-Plan sind unverändert.
+
+`ke-tempo1` wurde als unabhängige Scheibe vorgezogen und ist vollständig.
+Danach gemäß ke-tempo1 keine neue Scheibe: `n-springergabel-turm` NICHT beginnen.
+Serienprozess niemals stoppen oder neu starten.
+
+
+## Runde 26 · ke-tempo1 (30.12.)
+
+Eine Scheibe: die zehn Berichtigungen aus `ke-tempo1` an `n-reserve-tempo`.
+`ke-fern1` wäre zuerst dran, ist aber unter dem aktuellen Live-Verbot ohne neue
+lokale Belege nicht ausführbar. Die unabhängige Tempo-Berichtigung wurde deshalb
+vorgezogen; keine neue Kurskennung begonnen, keine Shared Files geändert.
+KE.6 bleibt offen; kein Haken in TASKS.md.
+
+- Einstieg und erste Frage verraten den Einzelzug nicht mehr. Die Auflösung erklärt,
+  dass Schwarz noch einen Bauernzug hat; Fehlzugtext sagt „Spielt Schwarz genau …“.
+- Rückmeldung erklärt die Deckung von d4. Nach h5 wird der letzte Bauernzug benannt;
+  h4 wird ohne wiederholende Frage vorgespielt und als Zugzwang erklärt.
+- Zwei Fragen bleiben erhalten: die zweite steht jetzt beim angegriffenen Freibauern
+  auf d4. Nur d5 und König c5 gewinnen (lokale KN.6-Zugliste); alle anderen Königszüge
+  lassen König schlägt d4 zu. Der Wert nach König c5 wurde aus genau dieser lokalen
+  Zugliste übernommen (auf Weiß umgerechnet: Gewinn, DTZ 2, DTM 26).
+- König d6 nimmt e5 und e6; Schwarz greift von e4 aus d4 an. Nach der Umwandlung
+  kommt der schwarze h-Bauer zu spät. Schluss benennt den entschiedenen Zugzwang.
+- Übungsziel ist `umwandlung`. Der vorhandene Baum bleibt vollständig erhalten.
+  Der Regressionstest spielt die Hauptfolge mit `uebungEnde` durch: vorher läuft
+  die Übung weiter, bei der Umwandlung besteht sie ohne vorheriges Matt.
+- Eigene Paket-B-Prüfung direkt: **11/11 bestanden, 0 Skip**
+  (`/tmp/ke-tempo-direkt.log`); Tablebase-Urteile und Texte gegen lokale Belege geprüft.
+
+### Gate Runde 26
+
+- `node --test tests/*.test.mjs`: **1882/1882 grün, 0 Skip**, Exit 0,
+  nach Ausführung mit erweiterter Berechtigung (`/tmp/ke-tempo-gate-frei.log`, 178 s).
+- `node tools/check.mjs`: **grün**, 144 Lektionen, drei vorhandene erlaubte
+  Gambit-Hinweise (`/tmp/ke-tempo-check.log`), Exit 0.
+- `git diff --check`: grün.
+- Erster Vollsuite-Versuch innerhalb der Sandbox nach mehreren Minuten ohne
+  Fortschritt abgebrochen; vorher fremder Dateifehler. Kontrolllauf der Syntaxprüfung
+  bestätigt `spawnSync /usr/bin/node EPERM` (`/tmp/ke-tempo-sandbox.log`).
+  Der vollständige Lauf mit erweiterter Berechtigung löst das vollständig auf.
+
+Runner-Auftrag: `handoff/lanes/ke.commit.json` mit `ready:true`.
+Keine Commit-SHA selbst als ready eingetragen; der Runner committet und trägt sie ein.

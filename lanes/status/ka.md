@@ -3,8 +3,34 @@
 ## Sprüche
 
 - m-gabel: Spruch aus `kurse/merksprueche.json` („Zwei Ziele, ein Zug: Für beide ist selten Zeit genug.“). Der Kurs trägt ihn: „Für den Turm war keine Zeit mehr“, „Für den Springer blieb keine Zeit“, Prüfliste Punkt 2 „Dann die Zeit“.
+- m-grundreihe: Spruch aus `kurse/merksprueche.json` („Ein Luftloch zur rechten Zeit, und das Matt ist weit.“). Der Kurs trägt ihn: verlockender Fehler h3 in „Dazwischen hilft nicht“ (Luftloch, aber jetzt fehlt die Zeit), „Die zweite Reihe“ (Luftloch hilft nur, wenn der Gegner es nicht beherrscht), Schlusssatz der Prüfliste.
 - n-opposition und n-quadrat: freigegeben in `kurse/merksprueche.json` (KAI), keine eigene Fassung mehr.
 - n-quadrat: Tritt der König ins Quadrat, kommt der Bauer nicht zur Tat. Sachkern: Kann der König am Zug ins Quadrat vom Bauern bis zur letzten Reihe treten, holt er ihn ein, sonst nicht. Der Kurstext sagt genau das („Was du mitnimmst“, Satz 1).
+
+## Stand 30.12. 07:25 (ka-grund1: Berichtigung m-grundreihe)
+
+- **(1) Raten vor der Auflösung:** „Ein Stein Unterschied“ beginnt mit „… Geht der Schlag auf c8 auch hier?“, erst dann der Schlag und die Widerlegung. Neuer kleiner Teil „Den Springer fangen“ direkt danach (dieselbe fen): Frage „Die Dame auf a8 deckt c8. Welche schwarze Figur kannst du stattdessen fangen?“, Antwort f3 (Karte), verlockender Fehler Rxc8+ mit Qxc8. „Die zweite Reihe“: neuer Schritt „Vor deinem König sind drei Felder frei: f2, g2 und h2. Steht er damit sicher?“ (Felder markiert), danach „Nein. Der schwarze Turm auf c2 …“. „Ein Bauer Unterschied“: „… Geht das Damenopfer auch hier?“ vor dem Opfer. Als echte Zugfrage geht das in beiden Drache-Teilen nicht: Schwarz ist am Zug (kurs-pruef verlangt Fragen für die Seite des Kurses), und nach dem Schach ist Kh2 der einzige legale Zug.
+- **(2) f3:** Stockfish Tiefe 20, MultiPV 5: f3 +4,41, alle anderen höchstens +0,61. Nach f3 hat der Springer e4 sieben Felder (c3, c5, d2, d6, f2, g3, g5), jedes gedeckt (Db2/Tc1, d4, Db2, Lf4, Kg1/Db2, h2/Lf4, Lf4), mit chess.js nachgezählt; markiert im neuen Teil. Beste Gegenwehr laut Stockfish g5 Le5 bzw. erst Txc1, Springer bleibt verloren (+4,7 in wert.json).
+- **(3) „??“ bleibt:** kurs-pruef misst den Verlust in Gewinnchance: Rxc8+ kostet 32,5 Punkte (von +4,5 auf etwa 0); „?“ ist dort nur bis 18 erlaubt, mit „?“ ist das Gate rot. Der Text sagt weiter nur „Statt Matt hast du nur die Türme getauscht“, nichts von Verlust.
+- **(4) geprüft:** Nach Rxd8+ ist Rxd8 der einzige legale Zug (chess.js), „Einen anderen Zug hat er nicht“ bleibt.
+- **Für KAI zum Nachsprechen (m-grundreihe, alt → neu):**
+  - Ein Stein Unterschied, Satz 1: „Dieselbe Stellung, nur steht die schwarze Dame auf a8 statt auf b6. Von dort sieht sie das Feld c8.“ → „Fast dieselbe Stellung, nur steht die schwarze Dame auf a8 statt auf b6. Geht der Schlag auf c8 auch hier?“
+  - Ein Stein Unterschied, Schluss: „… Besser zieht der Bauer nach f3 und greift den Springer e4 an.“ → „… Besser gewinnt Weiß hier eine Figur.“
+  - neu: ganzer Teil „Den Springer fangen“ (Frage, Antwort, Tipp, Fehler- und sonst-Text, zwei Sätze danach).
+  - Die zweite Reihe, Satz 1: „… Vor deinem König sind die Felder f2, g2 und h2 frei.“ → „Jetzt geht es um deinen eigenen König. Beschleunigter Drache, Schwarz ist am Zug.“; neu „Vor deinem König sind drei Felder frei: f2, g2 und h2. Steht er damit sicher?“; „Doch der schwarze Turm auf c2 …“ → „Nein. Der schwarze Turm auf c2 beherrscht die ganze zweite Reihe.“
+  - Ein Bauer Unterschied, Satz 1: „Dieselbe Stellung, nur … statt auf g3. Er versperrt dem Turm c2 den Weg nach h2.“ → „Fast dieselbe Stellung, nur steht dein Bauer noch auf g2 statt auf g3. Geht das Damenopfer auch hier?“
+- kurzfassung [1,2,3,8] (Prüfliste ist jetzt Teil 8), hochkant 169 s. Durchsicht 390×800 hell: alles sichtbar, Frage f3 richtig und mit Rxc8+.
+- **Gate:** `node --test tests/*.test.mjs` 1892 von 1892 grün, `node tools/check.mjs` grün; kurs-pruef m-grundreihe „gut“ (38 Schritte, 4 Fragen).
+
+## Stand 30.12. 07:05 (KA.6 m-grundreihe, ready 7781c771)
+
+- **Kurs `m-grundreihe`** (neu: kurse/m-grundreihe.json, .wert.json; 7 Teile, 34 Schritte, 3 Fragen). Stellungen nur aus kurse/plan/muster.json: Caro-Vorstoß (Turm schlägt auf d8, Dame setzt matt), Slawisch (Dame und Springer stellen sich dazwischen, Matt in drei), Paar Dame b6/a8 (fehlt zugang, Rxc8+ tauscht nur, besser f3, +4,55 → +0,19), Verteidigerteil (art abweichung, Stellung vor 20…Sdf6 aus s: 20…Txc1+ hält etwa 0,0; h6 verliert dort −7,8, Stockfish Tiefe 20), „Die zweite Reihe“ (Drache, Schwarz opfert auf d1, Turm c2 beherrscht f2, g2, h2), neues Paar von mu (aa1650cc) Bauer g3/g2: geprüft als reine Steinversetzung (nur g2/g3 verschieden; mit g2 flieht der König nach h2, Schwarz hat die Dame für einen Turm gegeben, +10,75), Prüfliste (Fluchtfeld, Wächter zählen, Dazwischenstellen). grundreihe-drache-zweite-rb3 nicht verwendet (steht nicht mehr in der Liste). Kein Partiebezug: keine belegte Szene gefunden, darum weggelassen.
+- **Bedingungen:** luft (f g2 h2, Gegenbeispiel Drache g2), zugang (f a8 c8, Gegenbeispiel Slawisch Dame a8). Nur Felder, keine Pfeile (Pfeile in „Geht das hier?“ immer grün).
+- **Fragen:** Turm schlägt auf d8 (Caro), Turm schlägt auf c8 mit verlockendem Fehler h3 (Widerlegung: Dame nach d8 deckt die Grundreihe, +1,71 statt Matt), Turm schlägt auch die Dame auf d8. kurzfassung [1,2,3,7], hochkant 171 s.
+- **Test:** tests/kurse-serie-m.test.mjs rechnet die Listenwerte jetzt aus Sicht der Seite am Zug (Matt und Schwarz am Zug); Gegenbeispiel: Musterzug unter +2 und Spitzenzug (= besser) mindestens 1,5 Bauern besser. Neuer Test m-grundreihe (beide Paare, Turm c2 und Feld h2, Verteidiger, h3 zu spät). tests/ka-sicht.mjs: Fehlzug h3 für Fragen mit Rxd8+.
+- **Durchsicht:** KURS=m-grundreihe GROESSEN=390x800 SCHEMA=light VOLL=1 node tests/ka-sicht.mjs: alles sichtbar (Bilder in /tmp/ka/sicht, nicht aufgehoben).
+- **Für KAI zum Ton:** m-grundreihe ganz (neu).
+- **Gate:** `node --test tests/*.test.mjs` 1882 von 1882 grün, `node tools/check.mjs` grün; kurs-pruef m-grundreihe „gut“.
 
 ## Stand 30.12. 06:30 (n-quadrat nach ka-gegenA2 und ka-quadrat3 (1), ready)
 
@@ -210,4 +236,4 @@ Alle Punkte aus ka-gegen1 sind in einem Durchgang berichtigt (Commits 2ccce197 u
 
 ## Nächster Schritt
 
-KA.6 `m-grundreihe` (mu aa1650cc: neues Grundreihenpaar als reine Steinversetzung, prüfen, grundreihe-drache-zweite-rb3 nicht nehmen; Spruch „Ein Luftloch zur rechten Zeit, und das Matt ist weit.“), ready; dann `m-zugzwang` und `m-f7-f2`, sobald mu Stellungen hat, sonst `m-ueberlastung` (28…Txd4 ist ein weiterer Fehler von Schwarz). Ab 07:30 keinen neuen Kurs mehr anfangen.
+Ab 07:30 nichts Neues (ka-grund1): kein neuer Kurs, m-ueberlastung nicht begonnen. Nur noch Antworten in handoff/answers/ka.md nach 07:06 abarbeiten (kleine Berichtigungen an fertigen Kursen), je ready.

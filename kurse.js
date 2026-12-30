@@ -380,13 +380,21 @@ export function liste(index,E=[]){const I=(Array.isArray(index)?index:[]).filter
  return arten.map(art=>({art,titel:GRUPPEN[art]||art,eintraege:[...I.filter(e=>e.art==art).sort(nach),
   ...art=='endspiel'?E.flatMap((x,alt)=>weg.has(x.id)?[]:[{alt,titel:x.titel,kurz:x.text}]):[]]})).filter(g=>g.eintraege.length)}
 
-// Kursübergreifende Meldungen (bei „alle“): derselbe Merkspruch für mehrere Kurse, derselbe Spruchtext unter zwei Kennungen,
-// derselbe Satzanfang (erste vier Wörter) in mehr als drei Kursen. Liefert {<id>: [Meldung]}.
+// Kursübergreifende Meldungen (bei „alle“): derselbe Merkspruch für mehrere Kurse, derselbe Spruchtext unter zwei Kennungen.
+// Liefert {<id>: [Meldung]}. Gleiche Satzanfänge meldet anfaenge (Info, ohne Wirkung auf den Stand).
+const normW=t=>t.toLowerCase().replace(/[^\p{L}\d\s]/gu,' ').trim().split(/\s+/);
 export function quer(Ks,{sprueche}={}){const o=Object.fromEntries(Ks.map(K=>[K.id,[]])),gruppe=(m,k,id)=>(m.get(k)||m.set(k,new Set).get(k)).add(id);
- const kenn=new Map,text=new Map,anf=new Map,norm=t=>t.toLowerCase().replace(/[^\p{L}\d\s]/gu,' ').trim().split(/\s+/);
- for(const K of Ks){if(istKennung(K.merksatz))gruppe(kenn,K.merksatz,K.id);const t=merkspruch(K,sprueche);if(t)gruppe(text,norm(t).join(' '),K.merksatz);
-  for(const s of texte(K,{sprueche}).flatMap(t=>t.split(/(?<=[.!?…:])\s+/))){const w=norm(s);if(w.length>=4)gruppe(anf,w.slice(0,4).join(' '),K.id)}}
+ const kenn=new Map,text=new Map;
+ for(const K of Ks){if(istKennung(K.merksatz))gruppe(kenn,K.merksatz,K.id);const t=merkspruch(K,sprueche);if(t)gruppe(text,normW(t).join(' '),K.merksatz)}
  for(const[k,ids]of kenn)if(ids.size>1)for(const id of ids)o[id].push(`Merkspruch ${k} doppelt: ${[...ids].join(', ')}`);
  for(const[,ms]of text)if(ms.size>1)for(const K of Ks)if(ms.has(K.merksatz))o[K.id].push(`Merkspruch mit gleichem Text unter ${[...ms].join(', ')}`);
- for(const[a,ids]of anf)if(ids.size>3)for(const id of ids)o[id].push(`Satzanfang „${a}“ in ${ids.size} Kursen`);
+ return o}
+// Gleicher Satzanfang (erste vier Wörter, gesprochene Sätze aus texte): Info {<id>: [Meldung]}, nie Fehler, kein Einfluss auf den Stand.
+// Gemeldet nur, wenn der Anfang in mehr als einem Drittel der Kurse steht (mindestens 5 Kurse) oder mehr als dreimal im selben Kurs.
+export function anfaenge(Ks,{sprueche}={}){const o=Object.fromEntries(Ks.map(K=>[K.id,[]])),kurse=new Map,je={};
+ for(const K of Ks){const z=je[K.id]=new Map;
+  for(const s of texte(K,{sprueche}).flatMap(t=>t.split(/(?<=[.!?…:])\s+/))){const w=normW(s);if(w.length<4)continue;const a=w.slice(0,4).join(' ');
+   z.set(a,(z.get(a)||0)+1);(kurse.get(a)||kurse.set(a,new Set).get(a)).add(K.id)}}
+ for(const[a,ids]of kurse)if(ids.size>=5&&ids.size>Ks.length/3)for(const id of ids)o[id].push(`Satzanfang „${a}“ in ${ids.size} von ${Ks.length} Kursen`);
+ for(const K of Ks)for(const[a,n]of je[K.id])if(n>3)o[K.id].push(`Satzanfang „${a}“ ${n}-mal in diesem Kurs`);
  return o}
