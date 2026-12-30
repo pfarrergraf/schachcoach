@@ -288,7 +288,7 @@ bitten, die Zeitgrenze lastfester zu machen (be.test.mjs gehört nicht ke).
 
 ## Nächster Schritt
 
-n-ferne-opposition (Rang 29) ist in Runde 59 gebaut. Neue Lesebefunde in /mnt/c/ai/Schachcoach/handoff/answers/ke.md gehen vor; sonst n-dame-spiess (Rang 32) als nächste einzelne Scheibe. Vorher prüfen, ob der Integrator die Remis-/Kurzfolgen-Annahmen in tests/kurse-serie-a.test.mjs korrigiert hat; dann n-randbauer (Rang 26) nachholen. Keine fremden Tests ändern. Absicht und Gegnerhoffnung zuerst notieren; ausschließlich vorhandene KN.6-Belege nutzen. n-turm-spiess/n-turm-bauer warten weiterhin auf die Matt-Vertiefung von KU/KN (wiring Runde 53). Keine Live-Aufrufe.
+Neue Lesebefunde in /mnt/c/ai/Schachcoach/handoff/answers/ke.md gehen vor. Sonst n-kurze-seite (Rang 35), genau eine Scheibe. Ränge 33/34 haben noch keine KN.6-Folge. Vorher Serie-A-Test auf Remis-/Kurzfolgen-Korrektur prüfen; dann n-randbauer (26) nachholen. Keine fremden Tests ändern. Absicht und Gegnerhoffnung vor dem Schreiben notieren; ausschließlich vorhandene KN.6-Belege via serieDatei(planEintrag). n-dame-spiess ist gebaut, freiwilliger Mattteil wartet wie n-turm-spiess/n-turm-bauer auf KN/KU (wiring Runde 60). Keine Live-Aufrufe.
 
 ## Runde 58 · Absicht vor dem Schreiben (Konto x1)
 
@@ -958,3 +958,24 @@ n-ferne-opposition: Sachkern: Auch mit drei Zwischenfeldern zwingt die Oppositio
 
 - Abschluss Vollgate auf endgültigem Stand: 178/196 Testdateien bestanden, 18 fehlgeschlagen (Datei-Isolationsbericht, keine Behauptung über 196 Einzeltests). Eigene Paket-B-Datei darin grün. Die 18 fehlgeschlagenen Dateien sind exakt dieselben wie in Runde 58, keine davon in dieser Runde geändert. Deren einzeln bestätigte Sandboxbefunde sind im vorigen Rundeneintrag dokumentiert; in dieser Runde Kindprozess-EPERM und schreibgeschützter uv-Cache nochmals separat bestätigt. Log `/tmp/ke-r59/gate-tests-final.log`. Keine fremden Tests nachgebessert. Bereitmeldung nach ausdrücklicher Sandbox-Ausnahme; der Runner muss das volle Gate und die Browserdurchsicht außerhalb der Sandbox durchführen.
 - Runner-Auftrag: `feat(ke): Kurs zur entfernten Opposition ergänzen`. Beiblatt `ready:null`, Commit-Auftrag `ready:true`; ausschließlich der Runner setzt die SHA. Keine neuen Abhängigkeiten.
+
+## Runde 60 · Absicht vor dem Schreiben (Konto x1)
+
+- Schülerabsicht: König und Dame auf derselben Diagonale erkennen. Erst mit der Dame Schach geben, dann die dahinter stehende Dame schlagen. Beide Gewinnzüge, Dame b2 und Dame c3, gelten; der Bauer wartet.
+- Gegnerhoffnung: Schwarz hofft auf den verlockenden Bauernzug nach g7. Dann schlägt seine Dame den Bauern, und der Gewinn ist weg. Nach dem Damengewinn darf der Bauer fallen: Dame und König setzen auch ohne ihn matt.
+- n-randbauer weiterhin blockiert durch unveränderte Gewinn-/Mindestlängen-Annahmen im fremden Serie-A-Test. Keine fremden Tests ändern. Für n-dame-spiess liegen Folge, Fehlzug und 225 Baumstellungen offline vor; keine Live-Abfragen.
+
+
+### Sprüche · Runde 60
+
+n-dame-spiess: Sachkern: Ein Damenschach auf der Diagonale zwingt den König vor seiner Dame zum Weichen. Danach fällt die Dame; ein Bauernzug davor verpasst den Gewinn. Vorschlag: Erst den König jagen, dann die Dame schlagen.
+
+- Ergebnis Runde 60: neuer Entwurf n-dame-spiess, vier Teile, elf Schritte, zwei Kartenfragen, 24 Werte und 225 Verteidigungsstellungen. Folge und Übungsbaum unverändert aus KN.6; Kurzfassung [1,2,4]. Beide gewinnenden Schachs der ersten Frage zugelassen, nur der Damenschlag gewinnt bei der zweiten Frage. Der Kurs nennt keine unbelegte historische Herkunft.
+- Zwei neue Tests: Beide Spieße gewinnen gegen jede legale Antwort des Königs die Dame; der Fehlzug g7 lässt beide Damen auf dem Brett. Der verlorene eigene Bauer hindert das abschließende Matt nicht; die Übung läuft bis Matt. Zweiter Test gleicht jeden Wert einschließlich DTZ/DTM, alle Gewinnantworten, Herkunft T, Widerlegungspräfix und Baum mit der Offline-Ablage ab. Beide ohne Skip bestanden.
+- Eigene Datei direkt: 28 bestanden, 0 Fehler, vier bestehende Sammelprüfungen wegen unvollständiger externer Belege übersprungen; node --test tests/kurse-serie-b.test.mjs ebenfalls grün. Logs /tmp/ke-r60/eigene-direkt.log und eigene.log. Kursprüfung gut, nur fehlender Merkspruch (/tmp/ke-r60/kurs.log). node tools/check.mjs grün, 144 Lektionen und drei bestehende Hinweise (/tmp/ke-r60/gate-check.log).
+- Browser auf Port 8995 zweimal schon beim Server-Socket mit PermissionError EPERM blockiert (/tmp/ke-r60/server.log und server-wiederholung.log). Runner/Integrator: bei 390×800 jede Frage einmal richtig und falsch prüfen. Kindprozessprobe bestätigt separat spawnSync EPERM.
+- Grenze KN/KU: Die gegebene Folge enthält das gesamte Damenmatt, bisMatt fehlt. Hauptfilm deshalb unverändert alle 21 Halbzüge, keine erfundene Trennung. Für freiwilliges Matt nach dem Damengewinn muss KN folge/bisMatt trennen und KU belegten Materialgewinn als Kern-Ende zulassen (bestehender Befund wie n-turm-spiess/n-turm-bauer). Bis dahin ist die abweichende Form ausdrücklich Entwurf und unter wiring gemeldet. Keine Shared Files, keine TASKS-Haken geändert; KE.6 ist bereits abgehakt. Alle Texte neu für Nachvertonung.
+
+- Exaktes Spur-Gate Runde 60: `node --test tests/*.test.mjs` abgeschlossen, 179/197 Testdateien bestanden, 18 fehlgeschlagen, 148,0 s, kein Skip im Datei-Isolationsbericht. Eigene Paket-B-Datei darin grün. Log `/tmp/ke-r60/gate-tests.log`. Die 18 fremden Fehlerdateien entsprechen der Liste aus Runde 59; keine davon in dieser Runde geändert. Fremde Fehler gemäß Integratoranweisung nicht erneut untersucht. `node tools/check.mjs` separat grün. Bereitmeldung nach Sandbox-/Fremdbefund-Regel; Runner muss das volle Gate und die Browserdurchsicht außerhalb der Sandbox bestätigen.
+- Fremde rote Dateien: be-messung.test.mjs, kurs-film-bild.test.mjs, kurs-film-kern.test.mjs, kurs-film-meta.test.mjs, kurs-film-reihe.test.mjs, kurs-film.test.mjs, kurs-seite-browser.test.mjs, kurse-london.test.mjs, kurse-nachtrag.test.mjs, kurse-pilot-muster.test.mjs, kurse-serie-e-beschleunigter-drache.test.mjs, kurse-serie-e-caro-kann.test.mjs, kurse-serie-e-italienisch.test.mjs, kurse-serie-m.test.mjs, kurse-ton-adresse.test.mjs, profil.test.mjs, syntax.test.mjs, varianten.test.mjs.
+- Runner-Auftrag: `feat(ke): Endspielkurs zum Damenspieß ergänzen`. Keine eigenen Commits, kein Merge, keine Veröffentlichung. Keine neuen Abhängigkeiten.
