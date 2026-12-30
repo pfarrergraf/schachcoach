@@ -1003,7 +1003,7 @@ nach ihrem üblichen Namen heißen (Lucena, Philidor, Vancura, Réti-Studie …)
 je `<id>.wert.json` (erzeugt), `tests/kurse-pilot*.mjs`. Nur lesen: alles andere, vor allem `kurse/plan/*.json`, `folgen.js` (Ton der vorhandenen Folgen), `lessons/`, `endspiele.js`.
 Nichts aus dem Netz. Stockfish höchstens 4 Fäden. Maßstab für Texte: Schnittstelle oben, samt Nachtrag (letzter Punkt).
 
-- [ ] KA.1 `e-london`: Hauptfilm aus der Folge von KE bis Matt oder Zug 30+: Absicht der Eröffnung, Plan beider Seiten, Mittelspiel, Übergang, Verwertung bis zum Ende; Kapitel so, dass jedes für sich
+- [ ] KA.1 **(seit 30.12. 01:15 bei der Spur kb, Abschnitt KB; ka baut `e-london` nicht)** `e-london`: Hauptfilm aus der Folge von KE bis Matt oder Zug 30+: Absicht der Eröffnung, Plan beider Seiten, Mittelspiel, Übergang, Verwertung bis zum Ende; Kapitel so, dass jedes für sich
   verständlich ist; mindestens sechs Fragen an Entscheidungen (davon vier mit `karte`), zwei bis drei Abweichungen (`art:'abweichung'`) mit Strafe oder Antwort; `kurzfassung` (ein Gedanke, höchstens drei
   Minuten); zwei Übungen (Selberspielen ab der Planstellung und ab der Gewinnstellung). `node tools/kurs-pruef.mjs e-london` ohne Fehler.
 - [ ] KA.2 Drei Endspiele: je Ziel, Merksatz, Vorführung bis Matt, Umwandlung oder Remis mit der zähesten Verteidigung, zwei bis vier Fragen, ein bis zwei verlockende Fehlzüge mit Widerlegung,
@@ -1017,6 +1017,26 @@ Nichts aus dem Netz. Stockfish höchstens 4 Fäden. Maßstab für Texte: Schnitt
   `m-griechisches-geschenk` (Erkennungszeichen, Bedingungen am Brett, je mindestens drei `geht` und `gehtNicht` aus mindestens drei Eröffnungen, Merkspruch, belegte Partie, gemischte Übung).
   Die drei Endspiele verweisen auf Muster, wo es passt, und tragen je einen Merkspruch. Fünf Sprüche in `kurse/merksprueche.json`. Fehlen Daten von sf, mu oder ke noch: mit dem bauen, was auf
   main liegt, die Lücke unter `wiring` nennen, nichts erfinden (keine Zahl, keine Partie ohne Quelle).
+
+## KB – Meisterkurse: Pilot-Hauptfilm London (aus KA herausgelöst 30.12. 01:15, damit ka und kb gleichzeitig schreiben)
+
+**Ziel:** `e-london` als Maßstab für die 20 Eröffnungsfilme. KB übernimmt KA.1 und den London-Teil von KA.4; ka behält die drei Endspiele, den Musterkurs und KA.3.
+**Grenzen:** neu `kurse/e-london.json`, `kurse/e-london.wert.json` (erzeugt), `tests/kurse-london*.mjs`; in `kurse/merksprueche.json` genau **einen** Eintrag `e-london` ergänzen (sonst
+nichts in dieser Datei, sie gehört ka; Konflikt beim Rebase: beide Einträge behalten). Nur lesen: alles andere, vor allem `kurse/plan/eroeffnungen.json` (Hauptfolge, Rechnung, Abweichungen,
+Fallen, Fragen von ke), `kurse/plan/muster.json` (Paar london-ja/london-nein von mu), `kurse/stufen.json`, `kurse/n-*.json` (Ton und Form der abgenommenen Endspiele), `docs/meisterkurse/format.md`,
+`folgen.js`. Nichts aus dem Netz. Stockfish höchstens 4 Fäden. Maßstab für Texte: Schnittstelle oben samt Nachtrag. Tests lauschen auf Port 0 und prüfen Eigenschaften, keine Hashes fremder Dateien.
+
+- [ ] KB.1 Gerüst und Kern: Einstieg mit Frage oder Schockmoment (erste 15 Sekunden), Absicht der Eröffnung, Plan beider Seiten, Mittelspiel, Übergang, Verwertung bis zum Ende (Partie von ke bis
+  44.Df7, danach Drohung und beste Verteidigung bis Matt mit Herkunft S; Fehler heißen Fehler, die Wendepunkte von ke nennen). **Kern für 1400: höchstens 8 bis 12 Haltepunkte**, der Rest läuft zügig
+  mit je einem Satz zum Plan; der Lernende nimmt den Plan mit, nicht 44 Züge. Nach dem Buch jeweils sagen, was Spieler auf 1400 bis 2000 hier häufig anders machen und was dann gut ist (nur Zahlen
+  aus `kurse/stufen.json`, mit n). Kapitel von ein bis zwei Minuten, ein Hauptgedanke je Kapitel, Kern 8 bis 15 Minuten. Mindestens sechs Fragen (vier mit `karte`); jede Frage nennt die Lage, nie
+  nur „Was spielst du?“; jeder verlockende Fehlzug bekommt Grund und Widerlegung am Brett (Felder, Pfeile). `node tools/kurs-pruef.mjs e-london` ohne Fehler, dann `ready` (Zwischenstand genügt).
+- [ ] KB.2 Nachtrag vollständig: Muster „griechisches Geschenk“ einmal, wo es geht, einmal, wo es nicht geht (im Gegenbeispiel zuerst der gedachte Zug Sg5+ und warum er scheitert, dann die
+  Bilanz), Verweis `muster:['m-griechisches-geschenk']`; zwei bis drei Abweichungen (`art:'abweichung'`); je eine Falle für jede Seite (`art:'falle'`, Häufigkeit nur aus Daten, sonst ehrlich
+  „nicht erfasst“, richtige Verteidigung, `gesund`); mindestens zwei `{stat}`-Schritte; der belegte Partiebezug mit Quelle; genau ein Merkspruch; ein bis zwei Vertiefungen (`tiefer:true`, ab 1800);
+  `kurzfassung` (ein Gedanke, höchstens drei Minuten); zwei Übungen (ab der Planstellung, ab der Gewinnstellung). Trockener Humor erlaubt, nie albern, nie auf Kosten des Lernenden.
+- [ ] KB.3 Durchsicht am Brett wie KA.3 (Playwright, 390×800, 412×790, 1280×800, hell und dunkel; jede Frage einmal richtig, einmal mit dem verlockenden Fehler), Bilder im Status, Schwächen des
+  Werkzeugs unter `wiring`. Dann `ready` und `done`.
 
 ## MU – Meisterkurse: Musterkatalog (Nachtrag des Eigentümers 29.12.)
 
