@@ -54,7 +54,7 @@
      "h": "Wieder gegenüber, ein Feld dazwischen.",
      "ok": {
       "Ke6": "Das hält ebenfalls remis: Auf e6 steht dein König direkt vor dem Bauern und versperrt ihm den Weg.",
-      "Kd8": "Auch der Rückzug nach d8 hält remis, denn der Bauer ist noch weit weg und dein König rechtzeitig zurück.",
+      "Kd8": "Auch der Rückzug nach d8 hält remis, denn der Bauer steht noch auf e4, und dein König kommt rechtzeitig wieder nach vorn.",
       "Ke8": "Nach e8 zurück hält ebenso remis. Dein König bleibt auf der Linie des Bauern und vor ihm."
      },
      "w": {
@@ -151,7 +151,7 @@
     ],
     [
      "e7+ Ke8",
-     "Der Bauer gibt auf e7 Schach. Wieder gerade zurück, nach e8.",
+     "Der Bauer gibt auf e7 Schach. Dein König geht nach e8, auf das Feld vor dem Bauern.",
      {
       "h": "TT"
      }
