@@ -413,8 +413,34 @@ Rang und liefert `segmente` mit Herkunft, `kapitel` ab Ansagebeginn mit abgerund
 YouTube-Marken und `zeitleiste` mit verschobenen Szenen einschließlich Ansagen.
 Alle Kapitel sind mindestens zehn Sekunden lang. Die Eingaben bleiben unverändert.
 
-Die Funktion prüft gelieferte Werte, keine Dateien: Der spätere Zusammenbau muss unmittelbar
-vorher SHA256 und Kennung neu berechnen, Dauer und Codec-Kompatibilität aus den Dateien
-prüfen und die fertigen Segmente abhören. Dieser Aufrufer, die Trenner und der echte
-Zusammenschnitt sind noch offen. Tests: `tests/kurs-film-reihe.test.mjs`, mit Probedaten
-für fehlende und veraltete Quellen, Rangfolge, Kapitelzeiten und verschobene Denkpausen.
+Die reine Funktion prüft gelieferte Werte. Der Dateiaufrufer `reihendateien(...)` liest
+Film, Zeitleiste und Renderbericht frisch ein, berechnet SHA256 speichersparend aus den
+Film-/Ansagedateien und die aktuelle `serienkennung` aus Kurs, Renderer und Stimme-B-Export.
+Er vergleicht den Kursstand mit main sowie Film-/Zeitleistendateistand mit dem erfolgreichen
+Renderbericht. ffprobe misst Container- und Spurdauern; genau eine Bild- und eine Tonspur
+sind erforderlich, mit höchstens 0,1 Sekunden Abweichung. Änderungen während der Vorprüfung
+werden über erneute Kennung und Dateistand erkannt. Die Vorprüfung erzeugt keine Filme.
+
+Aufruf (JSON auf stdout; Ausgabe bei Bedarf außerhalb des Repos umleiten):
+
+```sh
+node tools/kurs-film.mjs --reihenplan \
+  --film-dir /tmp/schachcoach-kurse/film \
+  --stimme-dir /pfad/zum/externen/stimme-export \
+  --ansagen /pfad/zu/ansagen/index.json
+```
+
+Der Ansagen-Index hat die Form `{"v":1,"stimme":"B","segmente":{"n-opposition":"n-opposition.mp4",…}}`.
+Er muss alle geprüften Bauernendspiele enthalten. Die Dateinamen zeigen auf bereits fertige
+Bild-/Tonsegmente einschließlich Atempause, relativ zum Index oder absolut. Reine Tonclips
+reichen hier nicht. Der Index erklärt die Herkunft als Stimme B; eine Stimmerkennung findet
+nicht statt. Fehlende Segmente führen zum Abbruch. Jeder ausgegebene Planabschnitt enthält
+den absoluten Dateipfad, frische SHA256 und gemessene Dauer.
+
+Die Ausgabe trägt ausdrücklich `codecGeprueft:false`. Codec-Kompatibilität, Schlüsselbildanfang,
+Trennererzeugung, Anhören der Ansagen und echter Zusammenschnitt sind weiterhin offen.
+Unmittelbar vor dem späteren Zusammenbau erneut prüfen; der Plan ist keine Freigabe und
+kein Nachweis eines fertigen Reihenfilms. Tests: `tests/kurs-film-reihe.test.mjs`, einschließlich
+Dateien aus temporären Probedaten, veränderter Quellen und simulierter ffprobe-Messwerte.
+Ein echter Segment-/Codec-Test steht noch aus. ffprobe wird zusätzlich zum bestehenden
+Node.js-/Filmwerkzeug benötigt; keine neuen npm-Pakete.
