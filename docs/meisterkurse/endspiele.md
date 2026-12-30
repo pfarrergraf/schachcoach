@@ -637,3 +637,20 @@ und Übungsbaum liegen extern unter `serie/n-zwei-gegen-einen.a2164431.json`
 (in dieser Sandbox unter `/tmp/schachcoach-kurse/tb/`). Zwei Erzeugungsläufe
 sind bytegleich, neue Tablebase-Abfragen: 0. Die Plan-Datei umfasst nun
 206970 Bytes; die Größenentscheidung bleibt beim Integrator.
+
+## KN.6: Dauerschach mit der Dame (Rang 43)
+
+`n-dame-dauerschach` ist vollständig offline belegt. Nur `Qe6+` und
+`Qe8+` halten das Remis; jeder ruhige Zug verliert, weil Schwarz den
+a-Bauern umwandelt. Die Folge beginnt mit `Qe6+`: Der schwarze König
+flieht über f8, e8, d8 und c7 bis zu seinem Bauern nach a3, die Dame
+gibt in jedem weißen Zug Schach. Nach 27 Halbzügen steht die dreimalige
+Wiederholung (`Qa5+ Kb3 Qb5+ Ka3`). Der belegte Fehlzug `Kf1` lässt
+`a1=Q` zu (Tablebase: Verlust).
+
+Die Nebenwege mit `Kh7` und die verlockenderen Damenzüge `Qd1`, `Qf1`,
+`Qa5` (Bauern aufhalten statt Schach geben) sind noch nicht im Rohcache;
+die FENs stehen in `/tmp/kn-fehlt-2.txt`. 35 Stellungsbelege liegen unter
+`serie/n-dame-dauerschach.577794fe.json`. Zwei Erzeugungsläufe sind
+bytegleich, neue Tablebase-Abfragen: 0. Die Plan-Datei umfasst nun
+207968 Bytes.

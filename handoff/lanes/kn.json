@@ -1,6 +1,6 @@
 {
   "lane": "kn",
-  "ready": null,
+  "ready": "7ab7b90fd30405801cc1ee982ec4cc3a18cd86f2",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -31,13 +31,15 @@
     "ka/kb: Rang 41 n-bauernrennen-schach vollständig: d8=Q+ gewinnt das Umwandlungstempo, 22 weitere Halbzüge bis Qh4#. Ka2 hält nach g1=Q nur noch remis; auch die anschließende weiße Umwandlung mit Schach gewinnt dann nicht. 271 Stellungsbelege samt auch/baum unter /tmp/schachcoach-kurse/tb/serie/n-bauernrennen-schach.3b0d27fa.json. Zwei Offline-Läufe bytegleich, 0 Netzabfragen. Plan-Datei jetzt 204469 Bytes; Größenentscheidung weiter beim Integrator.",
     "Gate Rang 41: beide KN-Testdateien unter node --test grün; direkt 98 Tablebase-Tests + 13 Plan-Tests bestanden, 3 bestehende Skips. node tools/check.mjs grün (144 Lektionen, 3 vorhandene Hinweise). Volle Suite 176/192 Testdateien grün, exakt dieselben 16 fremden roten Testdateien wie im Rang-40-Lauf; keine neuen Fehler, kein KN-Fehler. Keine fremden Tests geändert. Logs /tmp/kn-41-own-tests.log, /tmp/kn-41-own-tb-direct.log, /tmp/kn-41-own-plan-direct.log, /tmp/kn-41-gate-tests.log, /tmp/kn-41-gate-check.log. Runner fährt volles Gate außerhalb der Sandbox vor dem Merge.",
     "ka/kb: Rang 42 n-zwei-gegen-einen vollständig: Lehrweg Kf2 Ke5 Ke3 Kd5 f4, g-Bauer als Reservetempo; 35 Halbzüge bis g8=Q und weitere 18 bis Qd1#. Drei Fehlzüge f4/f4+/g4 halten nur remis. 323 Belege samt auch/baum unter /tmp/schachcoach-kurse/tb/serie/n-zwei-gegen-einen.a2164431.json. Zwei Offline-Läufe bytegleich, 0 Netzabfragen. Plan-Datei 206970 Bytes; Größenentscheidung weiter beim Integrator.",
-    "Gate Rang 42: beide KN-Testdateien unter node --test grün; direkt 101 Tablebase-Tests + 13 Plan-Tests bestanden, 3 bestehende Skips. node tools/check.mjs grün (144 Lektionen, 3 vorhandene Hinweise). Volle Suite 176/192 Testdateien grün, exakt dieselben 16 fremden roten Testdateien wie im Rang-41-Lauf; keine neuen Fehler, kein KN-Fehler. Keine fremden Tests geändert. Logs /tmp/kn-42-own-tests.log, /tmp/kn-42-own-direct.log, /tmp/kn-42-plan-direct.log, /tmp/kn-42-gate-tests.log, /tmp/kn-42-gate-check.log. Runner fährt volles Gate außerhalb der Sandbox vor dem Merge."
+    "Gate Rang 42: beide KN-Testdateien unter node --test grün; direkt 101 Tablebase-Tests + 13 Plan-Tests bestanden, 3 bestehende Skips. node tools/check.mjs grün (144 Lektionen, 3 vorhandene Hinweise). Volle Suite 176/192 Testdateien grün, exakt dieselben 16 fremden roten Testdateien wie im Rang-41-Lauf; keine neuen Fehler, kein KN-Fehler. Keine fremden Tests geändert. Logs /tmp/kn-42-own-tests.log, /tmp/kn-42-own-direct.log, /tmp/kn-42-plan-direct.log, /tmp/kn-42-gate-tests.log, /tmp/kn-42-gate-check.log. Runner fährt volles Gate außerhalb der Sandbox vor dem Merge.",
+    "ka/kb: Rang 43 n-dame-dauerschach vollständig (Remis): Folge ab Qe6+, König flieht bis a3, jede weiße Zeit Schach, nach 27 Halbzügen dreimalige Wiederholung. Nur Qe6+ und Qe8+ halten. Fehlzug Kf1 (loss, a1=Q). 35 Belege in ~/.local/share/schachcoach/kurse/tb/serie/n-dame-dauerschach.577794fe.json. Ablage für Rang 27 bis 42 liegt jetzt ebenfalls in der echten Ablage (vorher nur /tmp). Plan-Datei 207968 Bytes; Größenentscheidung beim Integrator. Gate: 2033/2033 Tests, check grün.",
+    "KAI: Für Rang 43 fehlen im Rohcache die Kh7-Nebenwege und die Widerlegungen der verlockenden Damenzüge Qd1/Qf1/Qa5 (Bauern aufhalten statt Schach); 6 FENs an /tmp/kn-fehlt-2.txt angehängt. Rang 43 ist trotzdem fertig; Anreicherung optional."
   ],
   "questions": [],
-  "next": "KN.6 Rang 43 (n-dame-dauerschach) als nächste einzelne Scheibe offline erzeugen; danach weiter nach Rang. Rang 30/31, 33/34, 37 und 39 bleiben bis zu ergänzten Lehrplan-/Nebenweg-Belegen zurückgestellt (FENs in /tmp/kn-fehlt-2.txt); Rang 38 hat bereits Engine-Belege. Rohcache /home/benjamin_graf/.local/share/schachcoach/kurse/tb/roh ausdrücklich setzen; fehlende FENs anhängen und sofort nächsten belegten Rang nehmen. Keine Live-Abfragen bei gesperrtem Netz. Paket 5 und Größenentscheidung zu Rang 25 bleiben zurückgestellt.",
+  "next": "KN.6 Rang 44 (n-damentausch-freibauer) als nächste einzelne Scheibe offline erzeugen; danach weiter nach Rang. Lauf: node tools/kurs-tb.mjs --serie --offline --cache /home/benjamin_graf/.local/share/schachcoach/kurse/tb/roh (zweimal, bytegleich, nur neuer Abschnitt in endspiele.json). Rang 30/31, 33/34, 37 und 39 bleiben bis zu ergänzten Belegen zurückgestellt (FENs in /tmp/kn-fehlt-2.txt). Fehlende FENs anhängen und sofort nächsten belegten Rang nehmen. Paket 5 und Größenentscheidung zu Rang 25 bleiben zurückgestellt.",
   "round": {
     "turns": 1,
-    "minutes": 8,
-    "account": "x3 (codex)"
+    "minutes": 20,
+    "account": "c1 (claude)"
   }
 }

@@ -6482,7 +6482,58 @@
         "stand": "2026-12-30T01:37:35.669Z",
         "sha256": "485fbb166299a3aa9884ed34c9233dfe5157b8c634479cf8c270fda210be2bbf"
       }
-    }
+    },
+    "plan": [
+      "Qe6+"
+    ],
+    "folge": [
+      "Qe6+",
+      "Kf8",
+      "Qd6+",
+      "Ke8",
+      "Qc6+",
+      "Kd8",
+      "Qd5+",
+      "Kc7",
+      "Qc4+",
+      "Kb6",
+      "Qe6+",
+      "Ka5",
+      "Qd5+",
+      "Ka4",
+      "Qa8+",
+      "Kb3",
+      "Qd5+",
+      "Ka3",
+      "Qa5+",
+      "Kb3",
+      "Qb5+",
+      "Ka3",
+      "Qa5+",
+      "Kb3",
+      "Qb5+",
+      "Ka3",
+      "Qa5+"
+    ],
+    "ende": "tablebase",
+    "fehler": [
+      {
+        "fen": "6k1/6p1/8/8/8/8/pq6/4Q1K1 w - - 0 1",
+        "vor": [],
+        "m": "Kf1",
+        "tb": "loss",
+        "widerlegung": [
+          "a1=Q"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=6k1%2F6p1%2F8%2F8%2F8%2F8%2F1q6%2Fq3QK2%20w%20-%20-%200%201",
+          "stand": "2026-12-30T11:28:42.474Z",
+          "sha256": "09911d3b1eef90bfaf35f6a92810415a6f98c137487cce508cd91a0a046494d3"
+        }
+      }
+    ]
   },
   {
     "id": "n-damentausch-freibauer",
