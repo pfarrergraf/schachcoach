@@ -160,6 +160,16 @@ Meldung nennt Datei und beide Hashes, danach `git merge main` und neu starten. D
 ebenso. Die Blob-Hashes stehen in `render.json` unter `blobs` (die drei Pfade, dazu `ton`: Git-Blob-Hash der
 `index.json` des Tonexports oder `null` bei stumm), nachprüfbar mit `git hash-object`.
 
+Prüfung nach dem Render: Für jeden Film (auch übersprungene) misst die Serie mit ffprobe je Stream die Bild- und
+Tonlänge und mit `silencedetect=noise=-40dB:d=0.5` die stillen Strecken. Gesprochene Szenen tragen in der
+Zeitleiste `ton` (Sprechdauer in Sekunden ab `t0`; stumme Filme haben das Feld nicht). Ergebnis in `render.json`
+unter `pruefung`: `ok`, `tonspur`, `bild`, `ton` (Sekunden), `laengsteStille` (Sekunden, `null` ohne Tonspur),
+`stilleSchwelle`, `szenen` (Zahl der gesprochenen Szenen), `stummeSzenen` (Nummern ohne hörbaren Ton, d. h. weniger
+als 0,3 s bzw. die halbe Sprechdauer über der Schwelle) und `fehler`. Rot ist: Film mit Ton ohne Tonspur, Ton und
+Bild weichen um mehr als 0,1 s ab, keine gesprochene Szene in der Zeitleiste, eine gesprochene Szene stumm, oder ein
+`--stumm`-Film mit Tonspur. Dann meldet die Serie `Tonprüfung: …` als Fehler (Exit 1); der Film bleibt liegen.
+Lange Stille ist nur ein Messwert: Denkpause (5 s) und Tafeln (2 bzw. 3 s) sind absichtlich ohne Ton.
+
 Übersicht: Am Ende schreibt die Serie die Metadaten aller vorhandenen Filme des ganzen Index neu (auch bei einer
 Serie mit genannten Kennungen; die eben geschriebenen werden nicht doppelt erzeugt) und `<Filmordner>/uebersicht.json`:
 je Kurs und Format `video`, `sekunden` (Ende der Zeitleiste), `ton` (Audiospur laut ffprobe: `true`/`false`, `null`
