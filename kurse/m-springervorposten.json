@@ -1,0 +1,350 @@
+{
+ "v": 1,
+ "id": "m-springervorposten",
+ "art": "muster",
+ "rang": 13,
+ "stufe": 1600,
+ "titel": "Der Springervorposten",
+ "kurz": "Wann ein Springer im gegnerischen Lager fest steht und wann ein Bauer ihn vertreibt oder ein Läufer ihn ohne Rücknahme schlägt",
+ "seite": "w",
+ "gruppe": "Figurenqualität",
+ "merksatz": "m-springervorposten",
+ "quellen": [
+  {
+   "k": "sf",
+   "art": "engine",
+   "text": "Stockfish (Entwicklungsstand Dezember 2026): Rechnungen der Musterliste (Tiefe 26, drei Varianten) und Werte in m-springervorposten.wert.json; Nachprüfung mit Tiefe 22: London einen Zug vor dem Turmzug nach f7 Weiß knapp vorn (am besten der Bauernzug nach g5 oder der Springer nach f7), danach Weiß gut zwei Bauern besser mit dem Springer nach e5, gut anderthalb mit dem Läufertausch auf h6; Caro-Kann einen Zug vor dem Turmzug nach f7 Weiß gut einen halben Bauern besser nach dem Springerzug nach f7, danach knapp drei mit dem Springer nach e5; mit dem Bauern auf f6 Läufertausch auf h6 gut anderthalb Bauern für Weiß, Springer nach e5 gut vier für Schwarz; mit dem Bauern auf d3 Bauernzug nach d4 knapp zwei Bauern für Weiß, Läufertausch auf h6 gut anderthalb, Springer nach e5 knapp vier für Schwarz; London mit dem Bauern auf c4 Springer nach e5, Läufertausch auf h6 und Bauernzug nach c5 gleich stark"
+  }
+ ],
+ "zeichen": [
+  "Im gegnerischen Lager gibt es ein Feld, das kein gegnerischer Bauer mehr angreifen kann.",
+  "Ein eigener Bauer deckt dieses Feld.",
+  "Dein Springer erreicht es mit einem Zug."
+ ],
+ "bedingungen": [
+  {
+   "k": "halt",
+   "text": "Die gegnerischen Bauern kommen nicht mehr an das Feld heran: Die auf den beiden Nachbarlinien sind schon vorbeigezogen. Steht einer noch dahinter, schlägt er deinen Springer.",
+   "f": "d6 f6 f5"
+  },
+  {
+   "k": "deckung",
+   "text": "Ein eigener Bauer deckt das Feld. Tauscht der Gegner deinen Springer ab, schlägt der Bauer zurück und steht selbst dort. Fehlt der Bauer, verlierst du den Springer.",
+   "f": "d4 d3 e5"
+  }
+ ],
+ "in": [
+  "e-london",
+  "e-caro-kann",
+  "e-spanisch",
+  "e-slawisch"
+ ],
+ "geht": [
+  {
+   "fen": "rnbq2k1/ppp1brpp/4p2n/3p1p2/3P1B2/3BPN2/PPPN1PPP/R2Q1RK1 w - - 6 8",
+   "s": "d4 d5 Bf4 f5 e3 Nh6 Nf3 e6 Bd3 Be7 O-O O-O Nbd2 Rf7",
+   "aus": "e-london",
+   "m": "Ne5",
+   "folge": [
+    "Rf6",
+    "Bg5"
+   ],
+   "warum": "Die schwarzen Bauern stehen auf d5 und f5 und können e5 nie mehr angreifen. Dein Bauer d4 deckt den Springer dort."
+  },
+  {
+   "fen": "rnbq2k1/pp2brpp/2p1p2n/3p1p2/2PP1B2/3BPN2/PP1N1PPP/R2Q1RK1 w - - 6 9",
+   "s": "d4 d5 c4 c6 Nf3 f5 Bf4 Nh6 e3 e6 Bd3 Be7 O-O O-O Nbd2 Rf7",
+   "aus": "e-slawisch",
+   "m": "Ne5",
+   "folge": [
+    "Rf8",
+    "Bxh6"
+   ],
+   "warum": "Wieder sind die Bauern d5 und f5 an e5 vorbei, und der Bauer d4 deckt das Feld. Der Springer steht dort fest."
+  },
+  {
+   "fen": "rnbq2k1/pp2brpp/4p2n/3p1p2/3P1B2/3B1N2/PPPN1PPP/R2QR1K1 w - - 6 10",
+   "s": "e4 c6 d4 d5 exd5 cxd5 Nf3 f5 Bf4 Nh6 Bd3 e6 O-O Be7 Nbd2 O-O Re1 Rf7",
+   "aus": "e-caro-kann",
+   "m": "Ne5",
+   "folge": [
+    "Rf6",
+    "Bg5"
+   ],
+   "warum": "Kein schwarzer Bauer kommt mehr nach d6 oder f6. Gedeckt vom Bauern d4 steht der Springer auf e5 sicher."
+  },
+  {
+   "fen": "rnb1q1k1/1pp2rpp/p2bp2n/3p1pB1/2PP4/4PN2/PP1NBPPP/R2Q1RK1 w - - 1 10",
+   "s": "d4 d5 Bf4 f5 e3 Nh6 Nf3 e6 Be2 Bd6 O-O O-O Nbd2 Qe8 Bg5 a6 c4 Rf7",
+   "aus": "e-london",
+   "m": "Ne5",
+   "folge": [
+    "Bxe5",
+    "dxe5"
+   ],
+   "warum": "Der Läufer d6 tauscht den Springer ab, doch der Bauer d4 schlägt zurück. Du behältst beide Läufer."
+  }
+ ],
+ "gehtNicht": [
+  {
+   "fen": "rnbq2k1/ppp1brpp/4pp1n/3p4/3P1B2/3BPN2/PPPN1PPP/R2Q1RK1 w - - 6 8",
+   "s": "d4 d5 Bf4 f6 e3 Nh6 Nf3 e6 Bd3 Be7 O-O O-O Nbd2 Rf7",
+   "aus": "e-london",
+   "m": "Ne5",
+   "folge": [
+    "fxe5",
+    "dxe5"
+   ],
+   "warum": "Mit dem Bauern auf f6 schlägt Schwarz den Springer. Ein Feld, das ein Bauer noch angreifen kann, ist kein Vorposten.",
+   "fehlt": "halt",
+   "besser": "Bxh6"
+  },
+  {
+   "fen": "rnb1q1k1/1pp2rpp/p2bp2n/3p1pB1/2P5/3PPN2/PP1NBPPP/R2Q1RK1 w - - 1 10",
+   "s": "d3 d5 Bf4 f5 e3 Nh6 Nf3 e6 Be2 Bd6 O-O O-O Nbd2 Qe8 Bg5 a6 c4 Rf7",
+   "aus": "Mieses-Eröffnung mit Läufer f4",
+   "m": "Ne5",
+   "folge": [
+    "Bxe5"
+   ],
+   "warum": "Hier steht dein Bauer auf d3 statt auf d4. Der Läufer d6 schlägt den Springer, und kein Bauer schlägt zurück.",
+   "fehlt": "deckung",
+   "besser": "d4"
+  }
+ ],
+ "teile": [
+  {
+   "k": "Ein Loch auf e5",
+   "fen": "rnbq2k1/ppp1brpp/4p2n/3p1p2/3P1B2/3BPN2/PPPN1PPP/R2Q1RK1 w - - 6 8",
+   "z": [
+    "Ein Vorposten ist ein Feld im gegnerischen Lager, das kein gegnerischer Bauer mehr angreifen kann. Steht dort dein Springer, gedeckt von einem eigenen Bauern, bleibt er lange stehen.",
+    "London-System, achter Zug. Die schwarzen Bauern stehen auf d5, e6 und f5. Keiner von ihnen kommt mehr nach d6 oder f6, von wo er e5 angreifen könnte.",
+    {
+     "q": "Kein schwarzer Bauer kann das Feld e5 noch angreifen. Wohin gehört dein Springer?",
+     "m": "Ne5",
+     "t": "Richtig, nach e5. Dort deckt ihn dein Bauer d4, und kein schwarzer Bauer vertreibt ihn. Nebenbei greift er den Turm f7 an, doch auch danach bleibt der Springer stehen.",
+     "h": "Welche Bauern könnten e5 angreifen? Schau auf d6 und f6.",
+     "ok": {
+      "Bxh6": "Auch gut: Dein Läufer nimmt den Springer h6 und reißt die Bauern vor dem schwarzen König auseinander. Stockfish hält das für fast ebenso stark."
+     },
+     "w": {
+      "Ng5": [
+       "Auch von g5 aus greift dein Springer den Turm f7 an, doch der Läufer e7 schlägt ihn. Nimmst du mit dem Läufer zurück, schlägt die Dame, und dir fehlt eine Figur.",
+       "Bxg5 Bxg5 Qxg5"
+      ]
+     },
+     "sonst": "Such ein Feld im schwarzen Lager, das dein Bauer deckt und das kein schwarzer Bauer angreifen kann.",
+     "hk": "E",
+     "karte": true,
+     "a": "f3e5",
+     "f": "e5 d4"
+    },
+    [
+     "Rf6",
+     "Der Turm weicht nach f6.",
+     {
+      "h": "E",
+      "a": "f7f6"
+     }
+    ],
+    [
+     "Bg5",
+     "Dein Läufer greift ihn gleich wieder an.",
+     {
+      "h": "E",
+      "a": "f4g5"
+     }
+    ],
+    "Dort bleibt der Springer stehen. Tauscht ihn eine schwarze Figur ab, schlägt dein Bauer d4 zurück und steht dann selbst auf e5."
+   ]
+  },
+  {
+   "k": "Ein Bauernfeld Unterschied",
+   "fen": "rnbq2k1/ppp1brpp/4pp1n/3p4/3P1B2/3BPN2/PPPN1PPP/R2Q1RK1 w - - 6 8",
+   "z": [
+    "Fast dieselbe Stellung, doch der schwarze Bauer steht auf f6 statt auf f5. Lohnt der Sprung nach e5 auch hier?",
+    [
+     "Ne5??",
+     "Wieder springt dein Springer nach e5.",
+     {
+      "h": "E",
+      "a": "f3e5"
+     }
+    ],
+    [
+     "fxe5",
+     "Der Bauer f6 schlägt ihn.",
+     {
+      "h": "E",
+      "a": "f6e5r",
+      "f": "f6"
+     }
+    ],
+    [
+     "dxe5",
+     "Dein Bauer nimmt zurück, doch für den Springer hast du nur einen Bauern.",
+     {
+      "h": "E",
+      "a": "d4e5"
+     }
+    ],
+    "Bevor dein Springer sprang, stand Weiß laut Stockfish gut anderthalb Bauern besser, jetzt Schwarz gut vier. Besser nimmt dein Läufer den Springer h6. Ein Feld, das ein gegnerischer Bauer noch angreifen kann, ist kein Vorposten."
+   ]
+  },
+  {
+   "k": "Getauscht und doch gut",
+   "fen": "rnb1q1k1/1pp2rpp/p2bp2n/3p1pB1/2PP4/4PN2/PP1NBPPP/R2Q1RK1 w - - 1 10",
+   "z": [
+    "London-System, zehnter Zug, diesmal mit dem Bauern auf c4. Auf d6 steht ein schwarzer Läufer, der das Feld e5 bewacht.",
+    [
+     "Ne5",
+     "Trotzdem springt dein Springer nach e5.",
+     {
+      "h": "E",
+      "a": "f3e5",
+      "f": "d6"
+     }
+    ],
+    [
+     "Bxe5",
+     "Der Läufer tauscht ihn ab.",
+     {
+      "h": "E",
+      "a": "d6e5"
+     }
+    ],
+    [
+     "dxe5",
+     "Dein Bauer d4 schlägt zurück und steht jetzt selbst auf e5.",
+     {
+      "h": "E",
+      "a": "d4e5",
+      "f": "e5"
+     }
+    ],
+    "Du behältst beide Läufer, Schwarz hat nur noch einen. Laut Stockfish sind hier der Bauernzug nach c5 und der Läufertausch auf h6 ebenso gut. Der Sprung kostete nichts, weil ein Bauer zurückschlagen konnte."
+   ]
+  },
+  {
+   "k": "Der Bauer steht auf d3",
+   "fen": "rnb1q1k1/1pp2rpp/p2bp2n/3p1pB1/2P5/3PPN2/PP1NBPPP/R2Q1RK1 w - - 1 10",
+   "z": [
+    "Noch einmal die Stellung mit dem Bauern auf c4, doch dein Bauer steht auf d3 statt auf d4.",
+    {
+     "q": "Lohnt der Sprung nach e5 auch ohne den Bauern auf d4, oder gibt es Besseres?",
+     "m": "d4",
+     "t": "Zieh zuerst den Bauern nach d4. Dann deckt er das Feld e5, und dein Springer kann später dorthin. Sofort nach e5 zu springen kostet eine Figur.",
+     "h": "Wer schlägt zurück, wenn der Läufer d6 auf e5 nimmt?",
+     "ok": {
+      "Bxh6": "Auch gut: Der Läufertausch auf h6 zerreißt die schwarzen Bauern am Königsflügel. Stockfish sieht das nur wenig dahinter."
+     },
+     "w": {
+      "Ne5": [
+       "Der Läufer d6 schlägt deinen Springer, und kein Bauer schlägt zurück. Dir fehlt eine Figur.",
+       "Bxe5"
+      ]
+     },
+     "sonst": "Stockfish findet Stärkeres. Schau zuerst, ob ein eigener Bauer das Feld e5 deckt.",
+     "hk": "E",
+     "karte": true,
+     "a": "d3d4",
+     "f": "d3 e5 d6"
+    },
+    [
+     "Nd7",
+     "Der schwarze Springer kommt nach d7.",
+     {
+      "h": "E",
+      "a": "b8d7"
+     }
+    ],
+    "Ein Vorposten braucht einen Bauern, der ihn deckt. Fehlt er, schlägt der Gegner deinen Springer einfach."
+   ]
+  },
+  {
+   "k": "Dasselbe Loch in Caro-Kann",
+   "fen": "rnbq2k1/pp2brpp/4p2n/3p1p2/3P1B2/3B1N2/PPPN1PPP/R2QR1K1 w - - 6 10",
+   "z": [
+    "Caro-Kann, Abtauschvariante, zehnter Zug. Wieder stehen die schwarzen Bauern auf d5, e6 und f5, und wieder deckt dein Bauer d4 das Feld e5.",
+    [
+     "Ne5",
+     "Dein Springer besetzt den Vorposten.",
+     {
+      "h": "E",
+      "a": "f3e5",
+      "f": "e5"
+     }
+    ],
+    [
+     "Rf6",
+     "Der Turm weicht nach f6.",
+     {
+      "h": "E",
+      "a": "f7f6"
+     }
+    ],
+    [
+     "Bg5",
+     "Und dein Läufer greift ihn an.",
+     {
+      "h": "E",
+      "a": "f4g5"
+     }
+    ],
+    "Laut Stockfish ist der Springerzug hier am stärksten, knapp vor dem Springerzug nach b3 und dem Bauernzug nach c4."
+   ]
+  },
+  {
+   "k": "Was Schwarz vorher tut",
+   "art": "abweichung",
+   "fen": "rnbq1rk1/pp2b1pp/4p2n/3p1p2/3P1B2/3B1N2/PPPN1PPP/R2QR1K1 b - - 5 9",
+   "z": [
+    [
+     "Nf7",
+     "Statt den Turm nach f7 zu ziehen, stellt Schwarz den Springer dorthin. Von f7 aus bewacht er das Feld e5, und Weiß steht laut Stockfish nur noch leicht besser.",
+     {
+      "h": "E",
+      "a": "h6f7",
+      "f": "e5"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Die Prüfliste",
+   "fen": "rnbq2k1/ppp1brpp/4p2n/3p1p2/3P1B2/3BPN2/PPPN1PPP/R2Q1RK1 w - - 6 8",
+   "z": [
+    "Bevor du deinen Springer auf einen Vorposten stellst, prüfst du drei Dinge.",
+    [
+     "",
+     "Erstens: Kann ein gegnerischer Bauer das Feld noch angreifen? Schau auf die beiden Nachbarlinien.",
+     {
+      "f": "d6 f6"
+     }
+    ],
+    [
+     "",
+     "Zweitens: Deckt ein eigener Bauer das Feld?",
+     {
+      "a": "d4e5",
+      "f": "d4"
+     }
+    ],
+    [
+     "",
+     "Drittens: Tauscht der Gegner deinen Springer ab, schlägt dann ein Bauer zurück?",
+     {
+      "f": "e5"
+     }
+    ],
+    "Bei einem Nein bereitest du das Feld erst vor, etwa mit einem Bauernzug. Umgekehrt gilt: Lass vor deinen Bauern kein Loch, in das ein Springer springen kann."
+   ]
+  }
+ ],
+ "ueben": [],
+ "kurzfassung": [
+  1,
+  2,
+  7
+ ]
+}

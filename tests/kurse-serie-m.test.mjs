@@ -4,7 +4,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const LISTE=['m-gabel','m-grundreihe','m-zugzwang','m-f7-f2','m-ueberlastung','m-abzug','m-bauernhebel','m-zwischenzug','m-ablenkung','m-koenig-im-zentrum','m-freibauer','m-spiess'];
+const LISTE=['m-gabel','m-grundreihe','m-zugzwang','m-f7-f2','m-ueberlastung','m-abzug','m-bauernhebel','m-zwischenzug','m-ablenkung','m-koenig-im-zentrum','m-freibauer','m-spiess','m-springervorposten'];
 const IDS=LISTE.filter(id=>fs.existsSync(new URL(`../kurse/${id}.json`,import.meta.url)));
 const buch=lies('book.json'),sprueche=lies('kurse/merksprueche.json'),plan=lies('kurse/plan/muster.json').muster,linien=lies('linien.json'),eroeff=lies('kurse/plan/eroeffnungen.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
@@ -353,3 +353,23 @@ test('m-spiess: Paare Läufer a6/c8 und Dame c8/g8, Kxg2 gewinnt ebenso, Txe5+ u
  const V=k.teile.find(T=>T.art=='abweichung'),u=new Chess();for(const m of sp.s.split(' ').slice(0,-1))u.move(m);assert.equal(u.fen(),V.fen);
  assert.equal(V.z[0][0],'Ke7');assert.equal(brett(V.fen).b7,'bb');assert.ok(wv(V.fen,['Ke7'])<-300);
  const zug=T=>T.z.filter(Array.isArray)[0][0];assert.equal(zug(k.teile.find(T=>T.fen==hi.fen)),'Rh8+??')});
+test('m-springervorposten: Loch auf e5 hinter d5/f5, Paare Bauer f5/f6 (halt) und d4/d3 (deckung), Tausch mit Bauernrücknahme, Verteidiger deckt e5 mit Sf7',{skip:!K['m-springervorposten']},()=>{
+ const k=K['m-springervorposten'],w=W['m-springervorposten'],N=x=>k.gehtNicht.find(S=>S.fehlt==x),nach=(f,L)=>{const c=new Chess(f);for(const m of L)c.move(m);return c},wv=(f,L)=>Ku.wertVon(w,nach(f,L).fen());
+ const [lo,,ca,ta]=k.geht,ha=N('halt'),de=N('deckung');
+ assert.ok(k.geht.every(S=>S.m=='Ne5'&&brett(S.fen).d4=='wp'&&brett(S.fen).d5=='bp'));
+ // halt: in den geht-Stellungen kein schwarzer Bauer auf d6/f6 oder dahinter auf d7/f7, der e5 je angreifen könnte
+ for(const S of k.geht){const b=brett(S.fen);assert.ok(['d6','d7','f6','f7'].every(q=>b[q]!='bp'),S.fen)}
+ assert.deepEqual(unterschied(lo.fen,ha.fen),['f5','f6']);assert.ok(nach(ha.fen,['Ne5']).moves().includes('fxe5'));
+ assert.ok(Ku.wertVon(w,ha.fen)>100&&wv(ha.fen,['Ne5','fxe5','dxe5'])<-300);assert.equal(ha.besser,'Bxh6');
+ // deckung: nur der weiße Bauer steht anders; ohne d4 schlägt der Läufer d6 den Springer ohne Rücknahme
+ assert.deepEqual(unterschied(ta.fen,de.fen),['d3','d4']);assert.ok(wv(ta.fen,['Ne5','Bxe5','dxe5'])>150);
+ assert.ok(!nach(de.fen,['Ne5','Bxe5']).moves().some(m=>m.endsWith('xe5')));assert.ok(wv(de.fen,['Ne5'])<-300);assert.equal(de.besser,'d4');
+ // Fragen: London Se5 (Lxh6 auch), d3: erst d4 (Lxh6 auch), Se5 verliert eine Figur
+ const F=Ku.bilder(k).filter(b=>b.frage).map(b=>b.frage);assert.equal(F.length,2);
+ assert.equal(F[0].m,'Ne5');assert.equal(F[0].w.Ng5[1],'Bxg5 Bxg5 Qxg5');assert.ok(wv(lo.fen,['Ng5'])<-300);assert.ok(F[0].ok.Bxh6&&wv(lo.fen,['Ne5'])>200&&wv(lo.fen,['Bxh6'])>100);
+ assert.equal(F[1].m,'d4');assert.ok(F[1].ok.Bxh6&&wv(de.fen,['d4'])>150&&wv(de.fen,['Bxh6'])>100);assert.equal(F[1].w.Ne5[1],'Bxe5');
+ assert.ok(wv(ca.fen,['Ne5'])>200);
+ // Verteidiger: eine Stelle vor Tf7 stellt Schwarz den Springer nach f7, der deckt e5; Weiß nur leicht besser
+ const V=k.teile.find(T=>T.art=='abweichung'),u=new Chess();for(const m of ca.s.split(' ').slice(0,-1))u.move(m);assert.equal(u.fen(),V.fen);
+ assert.equal(V.z[0][0],'Nf7');assert.ok(!new Chess(V.fen).isAttacked('e5','b')&&nach(V.fen,['Nf7']).isAttacked('e5','b'));assert.ok(Math.abs(wv(V.fen,['Nf7']))<100);
+ const zug=T=>T.z.filter(Array.isArray)[0][0];assert.equal(zug(k.teile.find(T=>T.fen==ha.fen)),'Ne5??')});
