@@ -255,9 +255,8 @@ Stand 30.12.2026 (Konto c1).
 
 ## Nächster Schritt
 
-30.12.: Zwei neue Kurse auf main hatten keinen Merkspruch und keinen Index-Eintrag.
-- m-spiess (ka): Vorschlag von ka übernommen: „Vorne muss weichen, hinten deckt keiner – dann trifft der Spieß.“ (10 Wörter).
-- e-beschleunigter-drache (kb): kb schlug „Läufer nach g7, Dame nach c7 – erst h5, dann g5, dann fällt e5.“ vor. Das sind 13 Wörter und es beginnt wie „Läufer raus“ (e-caro-kann). Eingetragen: „Dame c7 und Läufer g7 gegen e5 – g5 verjagt seinen Verteidiger.“ (11 Wörter; Sachkern laut Kurs: g5 greift den Läufer f4 an, schlägt er, fehlt e5 ein Verteidiger; kein König im Spruch).
-- Index neu erzeugt (40 Kurse, beide entwurf; Drache 135 Schritte, Spieß 36).
-- tests/kurse-serie-e-beschleunigter-drache.test.mjs (kb): Diese Datei erwartete wörtlich die Meldung „Merkspruch … fehlt“. Nur diese eine Zeile ist aus UNFERTIG.hinweise gestrichen, sonst nichts. Hinweis an kb: Den Spruch nicht in einen Test schreiben, der ihn als fehlend erwartet.
-Bereit ist 75fdf6e6. Das Spur-Gate ist grün (2114 Tests, 0 fail; check ok). Offen in KU: nichts. Neue Kurse auf main bekommen weiter einen Spruch und einen Index-Eintrag.
+30.12.: Neuer Kurs auf main ohne Merkspruch und Index-Eintrag: n-turm-siebte-reihe (ke, Rang 19).
+- ke hat keinen Sachkern-Vorschlag hinterlegt; abgeleitet aus dem Kurs (kurz: „Der Turm sperrt den König auf der Grundreihe ein, während deine Bauern laufen“) und ke Runde 55 (Turm auf der Siebten sperrt f7/g7/h7, Bauern laufen).
+- Eingetragen: „Von der Siebten sperrt dein Turm seinen König ein: Deine Bauern laufen.“ (12 Wörter; neuer Anfang, „seinen König“ = der gegnerische).
+- Index neu erzeugt (41 Kurse; nur die eine Zeile neu, Stand entwurf, 32 Schritte). Kein Test erwartete den Spruch als fehlend.
+Bereit ist c83b72b0. Das Spur-Gate ist grün (2121 Tests, 0 fail; check ok). Offen in KU: nichts. Neue Kurse auf main bekommen weiter einen Spruch und einen Index-Eintrag.
