@@ -19,13 +19,14 @@ Die Stellungen von mu für m-zwischenzug (Rang 7) zuerst geprüft wie bei m-able
 - „Erst das Schach“ (Slawisch, Abtausch): Frage Txc8+ (Karte), Fehlzug Dxb3?? mit Widerlegung Txc1+ Dd1 Txd1# (Tiefe 22: Matt in 2), dazu axb3 als w („gewinnt auch die Dame, aber nicht mehr“, +9,16 statt Matt). Nach Txc8+ ist Sf8 der einzige Zug (Test).
 - „Ein König Unterschied“: König e7, Txc8?? ist kein Schach, Dd1#; Bilanz mit Stockfish und „Besser schlägt dein Bauer auf a2 sofort die Dame“.
 - „Schwarz schiebt ein Schach ein“ (Caro-Kann Vorstoß, gegen dich): 17…Sxd4+ 18.Sxd4 Sxc5 19.Sxc5 Lxc5, Schwarz Turm gegen Springer (−4,06); sofortiger Rückschlag höchstens leicht besser für Schwarz.
-- „Ein Läufer Unterschied“: Läufer e3, Sxd4+?? Lxd4 deckt c5 (+5,64 statt −1,16); besser Lxc5.
+- „Ein Läufer Unterschied“: Läufer e3, Sxd4+?? Lxd4 deckt c5 (+5,64 statt −1,16, Schwarz vorher gut einen Bauern besser); besser Lxc5.
 - „Vor dem Schlag die Dame“ (Caro-Kann Abtausch, eine Stelle vor der Liste, Weiß am Zug nach 16…Sf4): Frage Df3 (Karte, −0,39), Fehlzug Lxf4?? mit Widerlegung Txe2+ Kxe2 Lxf4 (Läufer e3 gibt beim Schlag die e-Linie frei). Df1 verliert laut kurs-pruef 7,2 Prozentpunkte, darum kein ok.
 - Verteidiger: eine Stelle vor dem Damenschlag in Slawisch tauscht Schwarz zuerst die Türme (Txc1+, Tiefe 22 −0,11).
 - Prüfliste (drei Punkte) an der Slawisch-Stellung, Kurzfassung [1, 2, 7].
 - `aus` genauer als die Liste: `e-slawisch-abtausch` (3.cxd5) und `e-caro-abtausch` (3.exd5), beide in der Eröffnungsliste; `in` wie die Liste von mu (e-russisch ohne eigene Stellung).
 - `kurs-pruef --wert`: gut (31 Schritte, 2 Fragen), einziger Hinweis: Merkspruch fehlt. Test `m-zwischenzug` in `tests/kurse-serie-m.test.mjs` (Paare, einziger Zug Sf8, Matt auf d1, Läufer d4 deckt c5, kein Bauer mehr auf d4, Linie e4–e2 vor dem Läuferschlag zu, Fehlzug-Werte, Verteidiger, Bilanzen).
 - Durchsicht 390x800 hell, VOLL=1: alles sichtbar (28 Bilder, beide Fragen mit Fehlzug und Widerlegung, „Geht das hier?“ 5 von 5).
+- Nach der Selbstdurchsicht berichtigt (zweiter Commit): Df3-Antwort sagt jetzt richtig, dass der Läufer e3 die e-Linie vor dem König sperrt (die Dame steht nicht mehr auf e2); Satzanfänge, die wörtlich in anderen Kursen stehen („Fehlt einer der drei Punkte“, „Vorher stand es laut Stockfish …“, „Diesmal steht …“, „alles andere ist gleich“ u. a.), umformuliert; −1,16 heißt „gut einen Bauern besser“. Gate und Durchsicht danach erneut grün.
 - Gate grün: 1987 bestanden, 0 Fehler, 0 übersprungen; check.mjs in Ordnung (3 alte Hinweise).
 - Für KAI zum Sprechen: m-zwischenzug ganz.
 

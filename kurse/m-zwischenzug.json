@@ -71,7 +71,7 @@
     "Kxe2",
     "Bxf4"
    ],
-   "warum": "Der weiße Läufer hat den Springer auf f4 geschlagen. Der Turm schlägt zuerst die Dame auf e2 mit Schach. Danach schlägt der Läufer auf f4 zurück."
+   "warum": "Der weiße Läufer hat den Springer auf f4 geschlagen. Der Turm schlägt zuerst die Dame auf e2 mit Schach. Erst dann nimmt der Läufer auf f4 zurück."
   }
  ],
  "gehtNicht": [
@@ -83,7 +83,7 @@
    "folge": [
     "Qd1#"
    ],
-   "warum": "Der schwarze König steht auf e7 statt auf g8. Der Turmschlag auf c8 ist kein Schach, und die schwarze Dame setzt auf d1 matt.",
+   "warum": "Hier steht der schwarze König auf e7, nicht auf g8. Der Turmschlag auf c8 ist kein Schach, und die schwarze Dame setzt auf d1 matt.",
    "fehlt": "tempo",
    "besser": "axb3"
   },
@@ -110,11 +110,11 @@
     {
      "q": "Dein Bauer auf a2 und deine Dame können auf b3 zurückschlagen. Gibt es vorher einen Zug, den Schwarz sofort beantworten muss?",
      "m": "Rxc8+",
-     "t": "Dein Turm schlägt den Turm auf c8 mit Schach. Die Dame auf b3 läuft dir nicht weg, denn Schwarz muss zuerst das Schach abwehren.",
+     "t": "Dein Turm nimmt den Turm auf c8, mit Schach. Die Dame auf b3 läuft dir nicht weg, denn Schwarz muss zuerst das Schach abwehren.",
      "h": "Welcher schwarze Stein steht ungedeckt vor deinem Turm?",
      "w": {
       "Qxb3": [
-       "Deine Dame schlägt zurück, doch jetzt deckt niemand mehr deinen Turm auf c1. Schwarz schlägt ihn mit Schach und setzt auf der ersten Reihe matt.",
+       "Deine Dame schlägt zurück, doch jetzt deckt niemand mehr deinen Turm auf c1. Der schwarze Turm nimmt ihn mit Schach, und auf der ersten Reihe folgt Matt.",
        "Rxc1+ Qd1 Rxd1#"
       ],
       "axb3": [
@@ -122,7 +122,7 @@
        "Re8"
       ]
      },
-     "sonst": "Damit lässt du die Dame auf b3 stehen und gibst Schwarz Zeit. Schlag zuerst mit Schach, dann zurück.",
+     "sonst": "So bekommt Schwarz Zeit, seine Dame von b3 zu retten. Schlag zuerst mit Schach, dann zurück.",
      "hk": "E",
      "karte": true,
      "a": "c1c8",
@@ -130,7 +130,7 @@
     },
     [
      "Nf8",
-     "Der Springer stellt sich dazwischen. Einen anderen Zug hat Schwarz nicht.",
+     "Der Springer stellt sich dazwischen, die einzige Antwort auf das Schach.",
      {
       "h": "E",
       "a": "d7f8"
@@ -151,10 +151,10 @@
    "k": "Ein König Unterschied",
    "fen": "2r5/1p1nkppp/p3p3/8/3PnB2/1q2P3/PQ3PPP/2R3K1 w - - 0 21",
    "z": [
-    "Jetzt steht der schwarze König auf e7 statt auf g8, alles andere ist gleich. Geht der Schlag auf c8 auch hier?",
+    "Nur der schwarze König ist umgezogen: Er steht auf e7 statt auf g8. Trifft der Turmschlag auf c8 hier genauso?",
     [
      "Rxc8??",
-     "Dein Turm schlägt wie eben den Turm auf c8. Doch diesmal ist es kein Schach.",
+     "Wie eben nimmt dein Turm den Turm auf c8. Doch diesmal ist es kein Schach.",
      {
       "h": "E",
       "a": "c1c8"
@@ -162,14 +162,14 @@
     ],
     [
      "Qd1#",
-     "Die Dame zieht nach d1 und setzt matt. Dein Turm hat die erste Reihe verlassen, und Schwarz musste auf nichts antworten.",
+     "Die Dame geht nach d1 und setzt matt. Dein Turm hat die erste Reihe verlassen, und Schwarz musste auf nichts antworten.",
      {
       "h": "E",
       "a": "b3d1r",
       "f": "e7"
      }
     ],
-    "Vorher stand es laut Stockfish auf Gewinn für dich, jetzt bist du matt. Besser schlägt dein Bauer auf a2 sofort die Dame. Ohne Schach ist ein Zwischenzug nur ein Zug, und der Gegner zieht zuerst."
+    "Eben hattest du laut Stockfish eine Gewinnstellung, nun ist die Partie verloren. Besser schlägt dein Bauer auf a2 sofort die Dame. Ohne Schach ist ein Zwischenzug nur ein Zug, und der Gegner zieht zuerst."
    ]
   },
   {
@@ -232,10 +232,10 @@
    "k": "Ein Läufer Unterschied",
    "fen": "r3kb1r/1p1n1pp1/p1n1p1p1/2R1P3/P2PN3/4BN1P/1P2KPP1/7R b kq - 0 17",
    "z": [
-    "Diesmal steht dein Läufer auf e3 statt auf d2. Geht das Schach auf d4 auch hier?",
+    "Dein Läufer hat das Feld gewechselt: e3 statt d2. Lohnt sich das Schach auf d4 jetzt noch?",
     [
      "Nxd4+??",
-     "Der Springer schlägt wie eben den Bauern auf d4 mit Schach.",
+     "Wie eben nimmt der Springer den Bauern auf d4, mit Schach.",
      {
       "h": "E",
       "a": "c6d4"
@@ -250,7 +250,7 @@
       "f": "c5"
      }
     ],
-    "Vorher stand Schwarz laut Stockfish leicht besser, jetzt steht Weiß klar besser: Schwarz hat für den Springer nur einen Bauern. Besser schlägt der Läufer von f8 sofort den Turm auf c5."
+    "Vor dem Schach stand Schwarz laut Stockfish gut einen Bauern besser, nun steht Weiß klar besser: Schwarz hat für den Springer nur einen Bauern. Besser schlägt der Läufer von f8 sofort den Turm auf c5."
    ]
   },
   {
@@ -261,11 +261,11 @@
     {
      "q": "Dein Läufer kann den Springer auf f4 schlagen. Ist das jetzt dran?",
      "m": "Qf3",
-     "t": "Erst die Dame in Sicherheit. Auf f3 steht sie gedeckt und greift den Turm auf e4 an, und dein Läufer auf e3 sperrt weiter die Linie des Turms zu deiner Dame.",
+     "t": "Erst die Dame in Sicherheit. Auf f3 steht sie gedeckt und greift den Turm auf e4 an, und dein Läufer auf e3 sperrt weiter die e-Linie vor deinem König.",
      "h": "Was steht hinter deinem Läufer auf e3, wenn er wegzieht?",
      "w": {
       "Bxf4": [
-       "Dein Läufer schlägt den Springer und gibt dabei die Linie frei. Schwarz schlägt nicht zurück: Zuerst nimmt der Turm deine Dame mit Schach, danach der Läufer auf f4.",
+       "Der Läufer nimmt den Springer und öffnet damit die e-Linie. Schwarz schlägt nicht zurück: Zuerst nimmt der Turm deine Dame mit Schach, danach der Läufer auf f4.",
        "Rxe2+ Kxe2 Bxf4"
       ]
      },
@@ -275,7 +275,7 @@
      "a": "e2f3",
      "f": "e3 e4"
     },
-    "Laut Stockfish steht Schwarz jetzt nur leicht besser. Wer schlägt, muss vorher fragen, welches Schach der Gegner einschieben kann."
+    "Stockfish sieht Schwarz danach nur leicht vorn. Wer schlägt, muss vorher fragen, welches Schach der Gegner einschieben kann."
    ]
   },
   {
@@ -285,7 +285,7 @@
    "z": [
     [
      "Rxc1+",
-     "Schwarz lässt deinen Läufer auf b3 in Ruhe und tauscht zuerst die Türme. Danach steht auf c8 kein Turm mehr, den ein Schach treffen könnte. Laut Stockfish ist die Stellung ausgeglichen.",
+     "Schwarz lässt deinen Läufer auf b3 in Ruhe und tauscht zuerst die Türme. Danach steht auf c8 kein Turm mehr, den ein Schach treffen könnte. Stockfish bewertet das als ausgeglichen.",
      {
       "h": "E",
       "a": "c8c1",
@@ -322,7 +322,7 @@
       "f": "b3"
      }
     ],
-    "Fehlt einer der drei Punkte, schlag sofort zurück. Und wenn du selbst schlägst, frag dich, welches Schach der Gegner vorher einschieben kann."
+    "Ist eine der drei Antworten Nein, schlag sofort zurück. Und wenn du selbst schlägst, frag dich, welches Schach der Gegner vorher einschieben kann."
    ]
   }
  ],
