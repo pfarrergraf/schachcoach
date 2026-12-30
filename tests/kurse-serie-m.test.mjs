@@ -145,3 +145,26 @@ test('m-f7-f2: Paare Springer f6/h6 und Läufer c4/b5, Légal endet matt, Vertei
  const z=new Chess();for(const m of zw.s.split(' ').slice(0,7))z.move(m);assert.equal(z.fen(),V.fen,'Abweichung eine Stelle vor h6');
  // Bilanzen mit dem richtigen Vorzeichen: vor dem Fehlschlag kein Verlust für Weiß über einen Bauern, danach Figur oder Dame weg
  for(const S of k.gehtNicht){const x=new Chess(S.fen);x.move(S.m);x.move(S.folge[0]);assert.ok(Ku.wertVon(w,S.fen)>-100&&Ku.wertVon(w,x.fen())<-400,S.m)}});
+
+test('m-ueberlastung: Paare Springer e5/f4 und Turm f1/f5, Bauer d5 mit zwei Aufgaben, Matt auf c8, Zwischenschach, Verteidiger zieht den Turm zurück',{skip:!K['m-ueberlastung']},()=>{
+ const k=K['m-ueberlastung'],w=W['m-ueberlastung'],N=x=>k.gehtNicht.find(S=>S.fehlt==x),G=m=>k.geht.find(S=>S.m==m);
+ const greift=(f,von,nach)=>new Chess(f.replace(/ [wb] /,' '+brett(f)[von][0]+' ')).moves({verbose:true}).some(m=>m.from==von&&m.to==nach);
+ const nach=(f,L)=>{const c=new Chess(f);for(const m of L)c.move(m);return c};
+ // aufgaben: nur der Springer steht anders; von e5 greift er den Turm c4 an, von f4 nicht; der Bauer d5 deckt c4 und e4
+ const ja=G('Rxe4'),au=N('aufgaben');assert.deepEqual(unterschied(ja.fen,au.fen),['e5','f4']);
+ assert.ok(greift(ja.fen,'e5','c4'));assert.ok(!greift(au.fen,'f4','c4'));
+ const d5=f=>{const c=new Chess(f.replace(' w ',' b '));return['c4','e4'].every(q=>{const x=new Chess(c.fen());x.remove(q);x.put({type:'n',color:'w'},q);return x.moves({verbose:true}).some(m=>m.from=='d5'&&m.to==q)})};
+ assert.ok(d5(ja.fen));assert.ok(greift(ja.fen,'e3','e4'));
+ // Slawisch: nimmt der Turm a8 den Läufer, ist der Turm auf c8 ungedeckt und es ist matt
+ const sl=G('Bxa5'),m=nach(sl.fen,['Bxa5','Rxa5','Rxc8+']);assert.ok(m.isCheckmate());
+ // reihenfolge: nur der weiße Turm steht anders; von f5 schlägt er nach dem Turmtausch zuerst e5 mit Schach
+ const ca=G('Rxa5'),re=N('reihenfolge');assert.deepEqual(unterschied(ca.fen,re.fen),['f1','f5']);
+ const z=nach(re.fen,['Rxa5','Rxe5+']);assert.ok(z.inCheck());assert.ok(!nach(ca.fen,['Rxa5']).moves().some(x=>x.startsWith('Rxe5')));
+ // Verteidiger: eine Stelle vor dem Turmzug nach d8 geht der Turm von c4 nach c7 zurück, danach etwa ausgeglichen
+ const V=k.teile.find(T=>T.art=='abweichung'),s=new Chess();for(const x of ja.s.split(' ').slice(0,-1))s.move(x);assert.equal(s.fen(),V.fen);
+ assert.equal(V.z[0][0],'R4c7');assert.ok(Math.abs(Ku.wertVon(w,nach(V.fen,['R4c7']).fen()))<100);
+ // Bilanzen: London vorher ausgeglichen, nach dem Schlag Weiß über vier Bauern zurück; Caro vorher Schwarz klar besser, nach dem Zwischenschach ausgeglichen
+ assert.ok(Math.abs(Ku.wertVon(w,au.fen))<100&&Ku.wertVon(w,nach(au.fen,['Rxe4','dxe4']).fen())<-400);
+ assert.ok(Ku.wertVon(w,re.fen)<-500&&Math.abs(Ku.wertVon(w,nach(re.fen,['Rxa5',...re.folge]).fen()))<100);
+ // ok in der London-Frage: auch der Springerschlag auf c4 gewinnt etwa gleich viel
+ const F=Ku.bilder(k).find(b=>b.frage?.m=='Rxe4').frage;assert.ok(F.ok.Nxc4);assert.ok(Ku.wertVon(w,nach(ja.fen,['Nxc4']).fen())>600)});
