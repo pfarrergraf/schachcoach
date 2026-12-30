@@ -160,7 +160,7 @@
    "k": "Der Bauer auf d5",
    "fen": "3rq1k1/1p3pp1/p3p2p/P2pN3/2rPn2Q/R1P1R2P/1P3PP1/6K1 w - - 21 37",
    "z": [
-    "London-System, siebenunddreißigster Zug. Dein Springer ist eben nach e5 gesprungen und greift den Turm auf c4 an. Dein Turm auf e3 zielt auf den Springer auf e4.",
+    "London-System, siebenunddreißigster Zug. Dein Springer ist nach e5 gesprungen und greift den Turm auf c4 an. Dein Turm auf e3 zielt auf den Springer auf e4. Schwarz hat darauf den Turm nach d8 gestellt.",
     {
      "q": "Turm und Springer von Schwarz stehen beide angegriffen auf der vierten Reihe. Wer deckt sie?",
      "m": "Rxe4",
@@ -197,7 +197,7 @@
       "a": "e5c4"
      }
     ],
-    "Für deinen Turm hast du einen Springer und einen Turm bekommen. Schlägt der Bauer nicht zurück, fehlt Schwarz eben der Springer."
+    "Für deinen Turm hast du einen Springer und einen Turm bekommen. Schlägt der Bauer nicht zurück, fehlt Schwarz eben der Springer. Der Fehler war der Turmzug nach d8. Richtig zieht Schwarz vorher den Turm von c4 nach c7 zurück."
    ]
   },
   {
@@ -237,7 +237,7 @@
      "h": "Welche Aufgaben hätte der Turm auf a8?",
      "w": {
       "Bb6": [
-       "Der Läufer räumt zwar die c-Linie, aber er schlägt nichts. Der Turm auf a8 muss dann nur c8 decken, und Schwarz tauscht die Springer.",
+       "Der Läufer räumt zwar die c-Linie, aber er schlägt nichts. Schwarz tauscht zuerst die Springer und dann die Türme auf c3. Danach rettet sich der Springer von a5 nach b3.",
        "Nxg3"
       ]
      },
@@ -396,7 +396,7 @@
       "f": "e4"
      }
     ],
-    "Fehlt ein Punkt, such einen anderen Zug. Und frag dich bei deinen eigenen Steinen genauso, wer gerade zwei Aufgaben hat."
+    "Stimmt ein Punkt nicht, lass den Schlag. Und frag dich bei deinen eigenen Steinen genauso, wer gerade zwei Aufgaben hat."
    ]
   }
  ],
