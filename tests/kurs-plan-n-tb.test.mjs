@@ -423,6 +423,24 @@ test('KN.6 Dame gegen Bauer: König erst nach Blockade vor dem Bauern heranführ
  assert.ok(c.isCheckmate());assert.equal(e.ende,'matt');assert.equal(e.bisMatt,undefined);
 });
 
+test('KN.6 Läuferdiagonale: Umwandlungsfeld aus der Ferne bewachen',()=>{
+ const e=liste.find(e=>e.id==='n-laeufer-diagonale'),c=new Chess(e.fen);
+ assert.equal(e.ziel,'remis');assert.equal(e.urteil.tb,'draw');
+ assert.deepEqual(e.folge,['Ba3','e2','Bb4','e1=Q+','Bxe1']);
+ for(const san of e.folge.slice(0,3))c.move(san);
+ assert.equal(c.get('b4')?.type,'b');assert.ok(c.isAttacked('e1','w'));
+ assert.equal(c.get('a1')?.type,'k','der König bleibt weit vom Bauern entfernt');
+ c.move('e1=Q+');assert.ok(c.isCheck());c.move('Bxe1');
+ assert.ok(c.isInsufficientMaterial());assert.equal(e.ende,'materialremis');
+ assert.equal(e.bisMatt,undefined);
+ assert.deepEqual(e.fehler.map(f=>[f.vor,f.m,f.tb]),[[['Ba3','e2'],'Ka2','loss']]);
+ const f=e.fehler[0],a=new Chess(e.fen);for(const san of f.vor)a.move(san);
+ assert.equal(a.fen(),f.fen);a.move(f.m);a.move(f.widerlegung[0]);
+ assert.equal(a.get('e1')?.type,'q');assert.ok(!a.isAttacked('e1','w'));
+ for(const san of f.widerlegung.slice(1))a.move(san);
+ assert.equal(a.board().flat().filter(p=>p?.color==='w'&&p.type==='b').length,0);
+});
+
 test('KN.6 Ablage nach Inhalt: Name aus Kennung und sha256 des Eintrags',()=>{
  const e={id:'n-x',fen:'8/8/8/8/8/8/8/K6k w - - 0 1'};
  assert.match(serieName(e),/^n-x\.[0-9a-f]{8}\.json$/);

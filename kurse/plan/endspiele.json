@@ -6979,7 +6979,44 @@
         "stand": "2026-12-30T01:42:19.567Z",
         "sha256": "deb9c2e862a33925325276771bd220f53f5da7611e2d1d6d2167c974ef43f074"
       }
-    }
+    },
+    "plan": [
+      "Ba3",
+      "Bb4",
+      "Bxe1"
+    ],
+    "folge": [
+      "Ba3",
+      "e2",
+      "Bb4",
+      "e1=Q+",
+      "Bxe1"
+    ],
+    "ende": "materialremis",
+    "fehler": [
+      {
+        "fen": "8/7k/8/8/8/B7/4p3/K7 w - - 0 2",
+        "vor": [
+          "Ba3",
+          "e2"
+        ],
+        "m": "Ka2",
+        "tb": "loss",
+        "widerlegung": [
+          "e1=Q",
+          "Bb4",
+          "Qxb4",
+          "Ka1"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F7k%2F8%2F8%2F1q6%2F8%2F8%2FK7%20b%20-%20-%200%201",
+          "stand": "2026-12-30T11:40:17.620Z",
+          "sha256": "2e5fb3d816e629df600e58e26264d3739e6c3a5112434793b54411e974ab3806"
+        }
+      }
+    ]
   },
   {
     "id": "n-turm-frontal",
