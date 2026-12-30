@@ -1,35 +1,34 @@
-# Spur kn – Rang 45 abgeschlossen
+# Spur kn – KN.6 wartet auf Rohbelege
 
-KN.6: `n-springer-bauer-gabel` mit Vorführfolge bis Materialremis,
-zwei motivbezogenen Fehlern samt Vorlauf und Widerlegung ergänzt.
-`Ka2 h4 Ka1 h3 Nf6+ Kg6 Ng4 h2 Nxh2`: Das Schach gewinnt ein Tempo;
-auf dieser Linie steht der Bauer bereits auf h3, also keine Gabel behaupten.
-Die Fehler lassen den Bauern auf h1 umwandeln; beide Endstellungen verloren.
+Kein weiterer Kurs abgeschlossen. Produktdateien und TASKS.md unverändert.
+Rang 45 bleibt abgeschlossen; diese Runde prüft die verbliebenen Kandidaten.
 
-38 Stellungsbelege samt Alternativen und Gegenwehr:
-`/tmp/schachcoach-kurse/tb/serie/n-springer-bauer-gabel.f50ec0d4.json`.
-Integrator muss diese Datei in die gemeinsame externe Ablage übernehmen.
-Zwei Offline-Läufe bytegleich, null neue Tablebase-Abfragen.
-Nur der Eintrag Rang 45 im Plan verändert, keine Shared Files.
+Rang 60: Beide Fehlerstellungen fehlen weiterhin im gemeinsamen Rohcache
+und in der externen Ersatzablage unter /tmp. Rang 31 mit Ra6+ scheitert
+sowohl nach Kd5 als auch nach Kf5 an fehlenden Antworten. Rang 49 mit
+Rd6+ braucht weiter den Beleg nach Kc3. Rang 25 braucht den Beleg nach a5.
+Rang 33/34 liefern auf den belegten direkten Umwandlungswegen keine
+motivbezogene Fehlerfrage. Rang 39 fehlt weiter die lehrreiche Nebenlinie.
+Neun priorisierte FENs stehen in /tmp/kn-fehlt.txt; vorhandene Einträge
+wurden erhalten. Weitere ältere Anfragen: /tmp/kn-fehlt-2.txt.
 
-Prüfung: `node --test tests/kurs-plan-n*.mjs` grün.
-Direkter Tablebase-Test: 143 bestanden, 12 bestehende externe Altbeleg-Skips;
-die neue Ablage samt 38 Belegen ausdrücklich vorhanden und geprüft.
-Direkter Plan-Test grün. `node tools/check.mjs`: 144 Lektionen grün,
-drei bestehende Gambit-Hinweise. `git diff --check` grün.
-Vorgeschriebener Gesamtlauf `node --test tests/*.test.mjs` gestartet,
-nach Fehler in der gegenüber main unveränderten tests/be-messung.test.mjs
-und Stillstand gemäß Antwort kn-gate beendet (Exit 130, kein vollständiges
-Ergebnis). Vollständiges Gate beim Runner. Logs `/tmp/kn-45-*.log`.
-Commit-Auftrag ready:true gemäß Regel für fremde Befunde auf main;
-kein eigener Commit und keine selbst eingetragene ready-SHA.
+Rang 37: Die Standardfolge Rxa4 ist offline vollständig, führt aber nur
+zum allgemeinen Turmmatt. Nach Rb1 a3 verliert Rb2 unmittelbar gegen axb2:
+Das ist ein Turmeinsteller und keine geeignete Motivfrage. Nicht übernommen.
+
+Ein lesender Tablebase-Versuch scheitert mit
+getaddrinfo EAI_AGAIN tablebase.lichess.ovh. Keine Umgehung der Netzsperre.
+Keine neuen Tablebase-Abfragen erfolgreich, keine Belege erzeugt.
+
+Keine Bereitmeldung. Nur Beiblatt und Status geändert; keine Code- oder
+Datenänderung, deshalb kein erneuter Testlauf. Das Spur-Gate ist vor einer
+späteren Bereitmeldung auszuführen. Commit-Auftrag enthält nur diese beiden
+Dateien und kein ready:true. Der Runner committet.
 
 ## Nächster Schritt
 
-Rang 60: Beide Fehlerstellungen nach `a6 Ke7 a7 Kd6 Ka6 Kc7 Ka5`
-bzw. `Kb5` fehlen weiterhin. Rang 31 mit `Ra6+` und Rang 49 mit
-`Rd6+` prüfen. Ihre Standardfolgen sind offline vollständig, tragen aber
-das Thema schwächer (Ra1 bzw. Kd8). FEN-Listen: `/tmp/kn-fehlt-2.txt`,
-`/tmp/kn-cache-fehlt.tsv`. Weitere Kandidaten: 25,33,34,37,39.
-Rang 37 ist mit sofort Rxa4 offline vollständig, aber ohne Bauern-Fehlerfrage.
-Rang 38,45,59 fertig. Turmtausch-Patch nur gemeinsam mit KE übernehmen.
+Auf KAI-Cachefüllung anhand /tmp/kn-fehlt.txt prüfen; dann zuerst Rang 60,
+anschließend Rang 31 (Ra6+) oder Rang 49 (Rd6+) abschließen. Nicht dieselben
+fehlenden Rohbelege ohne Cacheänderung erneut prüfen. Weitere offene
+Kandidaten: 25,33,34,37,39. KN.1-Paket 5 bleibt zurückgestellt.
+Turmtausch-Patch weiterhin nur gemeinsam mit KE übernehmen.
