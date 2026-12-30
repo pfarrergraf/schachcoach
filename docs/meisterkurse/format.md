@@ -49,6 +49,17 @@ ab `fen` selbst (`seite` muss am Zug sein); der Gegner antwortet aus `baum` (Sch
   Sätze für den Lernenden in Klartext, ohne Notation und ohne das Wort Remis: `zielText(u)` vor der Übung („Halte die Stellung 15 Züge lang. Danach darfst du höchstens
   einen halben Bauern schlechter stehen.“, gehört zu `texte(K)`), `haltenErgebnis(u, cp, n, vorbei)` danach.
 
+**Im Abspieler** (`kurse-lauf.js`): nach dem Film bietet die App „Selbst üben“ an (nur mit `ueben`), die Übungen laufen der Reihe nach (`uebung(ctx, u, {nr, von})`,
+Knöpfe „Neu beginnen“ und „Beenden“, Leiste aus, keine Notation). Das Ende entscheidet die reine Funktion `uebungEnde(u, c, n, m, cp?)`:
+
+- `matt`: Matt gesetzt. `umwandlung`: ein eigener Zug wandelt um. Bei beiden ist `zuege` die Höchstzahl eigener Züge (ohne: bis die Partie endet).
+- `gewinn`: Matt, oder nach `zuege` eigenen Zügen eine Bewertung von mindestens `GEWINN` (3 Bauern) aus Sicht der Übungsseite; ohne Bewertung zählt nur Matt.
+- `remis`: nach `zuege` (ohne: 12) eigenen Zügen oder bei Spielende bestanden, solange der Lernende nicht matt ist und die Bewertung nicht unter `VERLOREN` (−2,5 Bauern) liegt.
+- `halten`: `haltenErgebnis` nach `zuege` eigenen Zügen oder bei Spielende.
+- Matt des Gegners ist immer nicht bestanden. Endstellungen werden ohne Engine bewertet (Matt ±10000, Patt und Remis 0); sonst holt der Abspieler genau eine Bewertung,
+  wenn sie fällig ist, über `ctx.bewerte(fen)` → cp aus Sicht von Weiß (in `app.js` eine eigene Rechnung von 1,5 s, nicht `<id>.wert.json`).
+- Der Gegner antwortet aus `u.baum[epd]`, sonst mit `ctx.engine(fen)`; ohne beides endet die Übung mit einem Hinweis. Ergebnis `{ziel, bestanden: true|false|null, n, v?}`.
+
 ## Herkunft `h` / `hk`
 
 `B` Buch/Theorie, `M` Meisterpartie (verlangt eine Quelle `art:'partie'`), `S` Statistik (`human.json`, `elite.json`), `E` Stockfish,

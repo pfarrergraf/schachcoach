@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {Chess} from '../chess.js';import * as Ku from '../kurse.js';import {spiele,uebe,SAETZE} from '../kurse-lauf.js';
+import {Chess} from '../chess.js';import * as Ku from '../kurse.js';import {spiele,uebe,uebung as spieleUebung,uebungEnde,SAETZE,GEWINN} from '../kurse-lauf.js';
 const lade=id=>JSON.parse(fs.readFileSync(new URL(`../kurse/${id}.json`,import.meta.url)));
 const w=()=>new Promise(r=>setImmediate(r));
 
@@ -200,3 +200,50 @@ test('Kurslauf: Link zu dieser Stelle in der Pause',async()=>{const K=lade('prob
  o.druck('Weiter');await q;
  const o2=ctxFuer(['Ra7','Rh8#'],{aktion:o=>{if(o.ges.length==1)o.druck('Pause')}}),q2=spiele(o2.ctx,K,{warte:w});for(let k=0;k<20;k++)await w();
  assert.equal(o2.kn.some(k=>k[0]==L),false,'ohne ctx.link kein Knopf');o2.druck('Weiter');await q2});
+
+// Übungen nach dem Film (uebung, uebungEnde)
+const START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+const stellung=(fen,...z)=>{const c=new Chess(fen);let m;for(const x of z)m=c.move(x);return{c,m}};
+function ctxUeb(zuege,{engine,bewerte}={}){const o=ctxFuer(zuege);o.bew=0;if(engine)o.ctx.engine=engine;if(bewerte)o.ctx.bewerte=f=>{o.bew++;return bewerte(f)};return o}
+
+test('Übung matt (probe-n): Gegner aus baum, Matt vor zuege, ohne Bewertung',async()=>{const u=lade('probe-n').ueben[0],o=ctxUeb(['Ra7','Rh8#'],{bewerte:()=>0});
+ const r=await spieleUebung(o.ctx,u);assert.deepEqual(r,{ziel:'matt',bestanden:true,n:2});assert.equal(o.bew,0);
+ const T=texte(o);assert.ok(T.includes(u.text));assert.ok(T.includes(SAETZE.hoechstens.replace('{n}',u.zuege)));assert.equal(T.at(-1),SAETZE.ueMatt);
+ assert.equal(stellung(u.fen,'Ra7','Kf8').c.fen(),o.sets.at(-2),'Kf8 aus baum');assert.ok(o.werte.every(f=>f==null),'Leiste aus');assert.ok(o.zeilen.every(z=>!z.h),'keine Notation')});
+
+test('Übung matt: Züge um ohne Matt',async()=>{const u={...lade('probe-n').ueben[0],zuege:1},o=ctxUeb(['Ra7']);
+ const r=await spieleUebung(o.ctx,u);assert.equal(r.bestanden,false);assert.equal(texte(o).at(-1),SAETZE.ueZuegeUm)});
+
+test('Übung halten (Weiß): zielText vorher, genau eine Bewertung nach zuege eigenen Zügen, Gegner von der Engine',async()=>{
+ const u={fen:START,seite:'w',ziel:'halten',zuege:2,schwelle:-.5,text:'Spiel den Plan.'},gef=[],o=ctxUeb(['e4','Nf3'],{engine:f=>{gef.push(f);return new Chess(f).turn()=='b'&&gef.length==1?'e5':'Nc6'},bewerte:()=>-30});
+ const r=await spieleUebung(o.ctx,u);assert.equal(o.bew,1);assert.equal(gef.length,1,'nach dem letzten eigenen Zug kein Gegenzug mehr');
+ assert.deepEqual(r,{ziel:'halten',bestanden:true,n:2,v:-.3});const T=texte(o);assert.ok(T.includes(Ku.zielText(u)));assert.ok(T.at(-1).startsWith('Geschafft.'))});
+
+test('Übung halten (Schwarz): Vorzeichen aus Sicht der Übungsseite',async()=>{const f=stellung(START,'e4').c.fen(),u={fen:f,seite:'b',ziel:'halten',zuege:1,schwelle:-.5,text:'Halte.'};
+ const o=ctxUeb(['e5'],{bewerte:()=>80});const r=await spieleUebung(o.ctx,u);assert.equal(r.bestanden,false);assert.equal(r.v,-.8);assert.ok(texte(o).at(-1).startsWith('Noch nicht.'));
+ const o2=ctxUeb(['e5'],{bewerte:()=>-80});assert.equal((await spieleUebung(o2.ctx,u)).bestanden,true)});
+
+test('Übung halten: Matt vor zuege beendet ohne Engine',async()=>{const f=stellung(START,'f3','e5','g4').c.fen(),u={fen:f,seite:'b',ziel:'halten',zuege:15,schwelle:0,text:'Halte.'};
+ const o=ctxUeb(['Qh4#'],{bewerte:()=>{throw new Error('nicht rufen')}});const r=await spieleUebung(o.ctx,u);assert.equal(r.bestanden,true);assert.equal(o.bew,0);assert.equal(r.n,1)});
+
+test('Übung: ohne Bewertung bleibt halten offen, ohne Gegner endet sie mit Hinweis',async()=>{const u={fen:START,seite:'w',ziel:'halten',zuege:1,schwelle:0,text:'Halte.'};
+ const o=ctxUeb(['e4']);const r=await spieleUebung(o.ctx,u);assert.equal(r.bestanden,null);assert.equal(texte(o).at(-1),SAETZE.ohneWert);
+ const o2=ctxUeb(['e4']);const r2=await spieleUebung(o2.ctx,{...u,zuege:3});assert.equal(r2.bestanden,null);assert.equal(texte(o2).at(-1),SAETZE.ohneGegner)});
+
+test('Übung: Beenden und Neu beginnen',async()=>{const u=lade('probe-n').ueben[0],o=ctxUeb([]);const q=spieleUebung(o.ctx,u);for(let k=0;k<5;k++)await w();
+ o.druck(SAETZE.beenden);assert.deepEqual(await q,{ziel:'matt',bestanden:null,n:0});
+ const o2=ctxUeb(['Ra7']);const q2=spieleUebung(o2.ctx,u);for(let k=0;k<10;k++)await w();const vorher=o2.sets.filter(f=>f==u.fen).length;
+ o2.druck(SAETZE.neu);for(let k=0;k<5;k++)await w();assert.equal(o2.sets.filter(f=>f==u.fen).length,vorher+1,'Stellung von vorn');
+ o2.druck(SAETZE.beenden);assert.equal((await q2).n,0)});
+
+test('uebungEnde: Ziele',()=>{const ich={seite:'w'};
+ let x=stellung('7k/4P3/8/8/8/8/8/K7 w - - 0 1','e8=Q+');assert.equal(uebungEnde({...ich,ziel:'umwandlung'},x.c,1,x.m).bestanden,true);
+ x=stellung(START,'f3','e5','g4','Qh4#');assert.deepEqual(uebungEnde({...ich,ziel:'matt'},x.c,2,x.m),{bestanden:false,satz:SAETZE.ueMattGegner});
+ assert.deepEqual(uebungEnde({...ich,ziel:'remis'},x.c,2,x.m),{bestanden:false,satz:SAETZE.ueMattGegner});
+ x=stellung(START,'e4');const g={...ich,ziel:'gewinn',zuege:1};assert.deepEqual(uebungEnde(g,x.c,1,x.m),{bewerten:true});
+ assert.equal(uebungEnde(g,x.c,1,x.m,GEWINN*100).bestanden,true);assert.equal(uebungEnde(g,x.c,1,x.m,100).bestanden,false);assert.equal(uebungEnde(g,x.c,1,x.m,null).bestanden,false);
+ assert.equal(uebungEnde({...g,zuege:2},x.c,1,x.m),null,'vor zuege weiter');
+ const r={...ich,ziel:'remis'};assert.equal(uebungEnde(r,x.c,11,x.m),null,'remis ohne zuege: 12');assert.equal(uebungEnde(r,x.c,12,x.m,-100).bestanden,true);
+ assert.equal(uebungEnde(r,x.c,12,x.m,-300).bestanden,false);assert.equal(uebungEnde(r,x.c,12,x.m,null).bestanden,true);
+ x=stellung('k7/8/2Q5/8/8/8/8/K7 w - - 0 1','Qb6');assert.equal(x.c.isStalemate(),true);assert.equal(uebungEnde({...ich,ziel:'matt'},x.c,1,x.m).satz,SAETZE.ueZuEnde);
+ assert.equal(uebungEnde({...ich,ziel:'remis'},x.c,1,x.m).bestanden,true)});
