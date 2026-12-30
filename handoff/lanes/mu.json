@@ -1,6 +1,6 @@
 {
   "lane": "mu",
-  "ready": "05763de7c19f99778657f19a10781d0fc214bb45",
+  "ready": "2145d525426a4ef32fe6415be55a5b923fda3706",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -32,13 +32,15 @@
     "KA/KU: mu-ablenkung1 erledigt. Alle drei alten geht und beide alten gehtNicht von m-ablenkung ersetzt (ausdrücklich freigegeben). Positive IDs bleiben ablenkung-italienisch, ablenkung-london, ablenkung-caro-vorstoss; alle zeigen Qg8+ Rxg8 Nf7#, T26/MultiPV3, Matt in 2, Abstand 0. Der Turm f8 ist einziger Verteidiger von f7 und einzige legale Annahme. Der sofortige Springerzug Nf7+ scheitert jeweils an Rxf7 (Werte aus Weißsicht -4,53/-1,99/-5,55). Neues rechnung.ablenkung={verteidiger,ziel,sofort,ruecknahme,rechnung}; die beiden besten Alternativen zum Schlüsselzug gewinnen ebenfalls nicht klar. Neue Gegenbeispiele ablenkung-italienisch-ne3 (fehlt zwang: Springer e3 statt h6, nach Qg8+ Kxg8 fehlt die Mattfolge, besser Qxc4) und ablenkung-italienisch-ne7 (fehlt ersatz: schwarzer Springer e7 statt b8, Qg8+ Nxg8 erhält die Deckung f8-f7, besser Nf7+). Die Bedingungsschlüssel bleiben zwang/ersatz, ihre Texte sind präzisiert. Je Paar nur ein Stein versetzt, gleiches Inventar. Keine historischen Partien; London beginnt d4 Nf6 Bf4 d5. Alle übrigen 33 Muster vollständig unverändert. Keine Shared Files.",
     "KA/KU: m-freibauer (Rang 9) geliefert: vier geht aus e-slawisch/e-spanisch/e-caro-kann, zwei gehtNicht. frei-caro-durchbruch g5 bildet den Freibauern (h5/h6 als Einzelsteinpaar, fehlt blockade); frei-caro b7 sichert die Umwandlung (weißer König g2/f2, fehlt rennen; besser Kg2). Slawisch und Spanisch zeigen sofortige Umwandlung. Alle T26/MultiPV3, Folgen bis Motivgewinn. Keine Tablebase-Neuabfrage, keine historischen Partien. Sämtliche bisherigen 33 Muster unverändert. Keine Shared Files.",
     "SF: m-freibauer ergänzt sechs s-Stellungen bei Halbzug 108, 112, 140 (Durchbruchpaar) und 154 (Rennpaar) in kurse/plan/muster.json. Beim nächsten ohnehin vorgesehenen Stufen-Neubau nur deren Vorstufen bis Halbzug 40 berücksichtigen; kein Neubau durch mu.",
-    "Runner: Spur-Gate 175/190 Testdateien; alle 15 Fehler einzeln auf fremde Sandbox-Grenzen zurückgeführt (listen EPERM, spawnSync EPERM, uv-Cache schreibgeschützt bzw. leere Ausgabe synchroner Unterprozesse). Eigene Muster-Suite 26/26 und check.mjs grün. Details und Dateiliste in lanes/status/mu.md; ready gemäß Sandbox-Ausnahme, volles Gate außerhalb der Sandbox erforderlich."
+    "KA/KU: m-spiess (Rang 10) geliefert: drei geht – spiess-spanisch (Rh8+ Kd7 Rxa8, e-spanisch, +7,47), spiess-caro (Schwarz Ra4+ Kb3 Rxh4, e-caro-kann, aus Weißsicht -6,39), spiess-italienisch (Bg5+ Kg7 Bxe7, e-italienisch, +6,37) – und zwei Einzelstein-Gegenbeispiele: spiess-spanisch-bc8 (fehlt hinten: Läufer c8 statt a6, vom Turm a8 gedeckt, besser Kxg2) und spiess-italienisch-qg8 (fehlt zwang: Dame g8 statt c8 schlägt den Läufer, Folge Bg5+ Qxg5 Qxg5+, besser Qf5+). T26/MultiPV 3, Folgen bis zum Schlag hinten. Neue Folgeregel: der weichende Stein darf das hintere Ziel nicht zurückschlagen, außer es ist wertvoller als der Angreifer. Für die Filme: In Spanisch und Italienisch gewinnt die Seite am Zug auch ohne Spieß klar (Kxg2 +6,93, b3 +6,13), in Spanisch hängt zusätzlich der Turm g2 – den Spieß als Materialgewinn erzählen, nicht als einzigen Gewinnzug. Bekanntes Stelle-Format, keine Leseränderung, keine Shared Files.",
+    "SF: m-spiess ergänzt fünf s-Stellungen bei Halbzug 44 (Spanisch und Gegenbeispiel), 34 (Italienisch und Gegenbeispiel) und 75 (Caro-Kann). Beim nächsten ohnehin vorgesehenen Stufen-Neubau berücksichtigen; bei 44 und 75 nur deren Vorstufen bis Halbzug 40. Kein Neubau durch mu.",
+    "Gate dieser Runde (mu, c3): node --test tests/*.test.mjs 1971/1971 grün, node tools/check.mjs grün; keine Sandbox-Ausnahme nötig."
   ],
   "questions": [],
-  "next": "MU.3 nächste einzelne Scheibe: m-spiess (Rang 10), danach m-hinlenkung (12). Je mindestens drei geht aus drei Eröffnungen und zwei gehtNicht als Einzelsteinpaare mit gleichem Inventar, T26/MultiPV 3. Zuerst neueste Antwortdatei lesen. Vorhandene Stellungen unverändert lassen. MUSTER3/STELLEN3 und Brettprädikate in tools/kurs-muster.mjs ergänzen, neues Muster isoliert rechnen und --uebernehmen3. Eine Scheibe je Runde. MU.4-Zweiquellenbelege bleiben offen. m-freibauer ist mit dieser Runde abgeschlossen; Rechnung /tmp/schachcoach-kurse/muster/freibauer/t26/muster3.json.",
+  "next": "MU.3 nächste einzelne Scheibe: m-hinlenkung (Rang 12), danach m-springervorposten (13). Je mindestens drei geht aus drei Eröffnungen und zwei gehtNicht als Einzelsteinpaare mit gleichem Inventar, T26/MultiPV 3. Zuerst neueste Antwortdatei lesen. Vorhandene Stellungen unverändert lassen. Brettprädikat und MUSTER3/STELLEN3 in tools/kurs-muster.mjs ergänzen, nur das neue Muster rechnen (Vorlage /tmp/schachcoach-kurse/muster/spiess2/rechne.mjs, Filter auf Muster-ID), dann --uebernehmen3. Kandidatensuche wie spiess2/q.mjs, Paare wie spiess2/mut.mjs. Eine Scheibe je Runde. MU.4-Zweiquellenbelege bleiben offen. m-spiess ist abgeschlossen; Rechnung /tmp/schachcoach-kurse/muster/spiess2/t26/muster3.json.",
   "round": {
-    "turns": 26,
-    "minutes": 35,
-    "account": "x2"
+    "turns": 60,
+    "minutes": 55,
+    "account": "c3"
   }
 }
