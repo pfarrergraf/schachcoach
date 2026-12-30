@@ -1,0 +1,104 @@
+// Serie Eröffnungen (Spur kb, TASKS.md KB.5): e-italienisch nach der Form von e-london. Eigenschaften, keine Hashes fremder Dateien.
+// Alle Züge aus kurse/plan/eroeffnungen.json (ke), Zahlen im Sprechtext aus kurse/stufen.json, Häufigkeit der Fallen aus human.json (wie der Plan).
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+import {Chess} from '../chess.js';import * as Ku from '../kurse.js';import {spiele} from '../kurse-lauf.js';
+const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
+const K=lies('kurse/e-italienisch.json'),W=lies('kurse/e-italienisch.wert.json'),buch=lies('book.json'),S=lies('kurse/stufen.json');
+const plan=lies('kurse/plan/eroeffnungen.json').kurse.find(k=>k.id=='e-italienisch');
+const P=Ku.bilder(K),fragen=P.filter(b=>b.frage),haupt=P.filter(b=>b.haupt),T=Ku.texte(K,{sprueche:{}});
+const anteil=(r,z)=>r?.[1]?.find(x=>x[0]==z)?.[1]??0;
+
+test('e-italienisch: Prüfung mit Werten und Buch ohne Fehler, nur die erwarteten Hinweise',()=>{
+ assert.deepEqual(Ku.pruefe(K,{wert:W,buch}),[]);
+ // Merkspruch schreibt der Integrator, den Musterkurs m-f7-f2 gibt es noch nicht
+ assert.deepEqual(Ku.hinweise(K,{sprueche:lies('kurse/merksprueche.json'),stufen:S}).filter(h=>!/^Merkspruch e-italienisch fehlt/.test(h)),[]);
+ assert.equal(K.stand,'entwurf');assert.equal(K.seite,'w');assert.deepEqual(K.muster,['m-f7-f2'])});
+
+test('e-italienisch: Hauptfilm ist die Hauptfolge von ke bis Zug 30, mit ihrer Herkunft',()=>{
+ const z=plan.hauptfolge.z.split(' '),h=plan.hauptfolge.h;
+ const film=haupt.filter(b=>b.zug);assert.deepEqual(film.map(b=>b.zug.san),z);
+ // Herkunft je Halbzug wie im Plan: 40 Buch, dann Stockfish
+ const her=film.map(b=>b.hk);assert.equal(her.join(''),h);
+ assert.ok(+haupt.at(-1).fen.split(' ')[5]>=30)});
+
+test('e-italienisch: Kern mit 6 bis 12 Haltepunkten, mindestens vier Karten, jede Frage nennt die Lage',()=>{
+ const kern=fragen.filter(b=>b.haupt);assert.ok(kern.length>=6&&kern.length<=12,`${kern.length} Fragen im Hauptfilm`);
+ assert.ok(fragen.filter(b=>b.frage.karte).length>=4);
+ for(const b of fragen){const q=b.frage.q;assert.ok(q.split(/\s+/).length>=8,q);assert.doesNotMatch(q,/^(Was spielst du( jetzt)?\?)$/);
+  assert.equal(b.frage.seite,'w');
+  for(const[s,w]of Object.entries(b.frage.w||{})){const [t,fo]=[].concat(w);assert.ok(t&&fo,`Fehlzug ${s} ohne Widerlegung`)}}});
+
+test('e-italienisch: Sprechtext ohne Notation',()=>{
+ assert.ok(T.length>60);
+ for(const t of T){assert.doesNotMatch(t,/\b[KQRBN]x?[a-h]?[1-8]?x?[a-h][1-8]\b|\bO-O\b|\b\d+\.\s?[a-hKQRBNO]/,t);assert.deepEqual(Ku.deutsch(t),[],t)}});
+
+test('e-italienisch: Fragen aus dem Plan (h6: d4 statt c3, d6: Dame nach b3 statt d4) mit Fehlzug und Widerlegung',()=>{
+ for(const F of plan.fragen){const b=fragen.find(x=>Ku.epd(x.frage.fen)==F.epd);assert.ok(b,`Frage ${F.nr} fehlt`);
+  assert.equal(b.frage.m,F.m);assert.ok(b.frage.w?.[F.w],`Fehlzug ${F.w} fehlt`);assert.equal(b.tiefer,true)}});
+
+// PILOT OK (KAI 30.12. 03:37): höchstens zwei Tafeln, die erste im Film nicht vor Minute zwei, je Tafel ein überraschender Satz aus kurse/stufen.json
+test('e-italienisch: zwei Tafeln, jeder Satz folgt aus kurse/stufen.json',()=>{
+ const stat=P.filter(b=>b.stat);assert.equal(stat.length,2);for(const b of stat)assert.ok(S.k[b.stat],b.stat);
+ // Tafel 1 (Film): nach dem Springer auf f6 kommt d3 mit jeder Stufe öfter, Großmeister fast neun von zehn Mal
+ const f6='r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq -',t1=stat.find(b=>b.stat==f6);assert.ok(t1&&t1.haupt);
+ assert.match(t1.text,/^Je stärker die Spieler, desto öfter kommt hier der ruhige Bauer nach d3\. Großmeister spielen ihn fast neun von zehn Mal\.$/);
+ const d3=['1400','1600','1800','2000','2200','2500+','GM'].map(k=>{const r=S.k[f6][k];assert.ok(r[0]>=100,k);return anteil(r,'d3')});
+ assert.ok(d3.every((a,i)=>!i||a>d3[i-1]),`d3 nach Stufe: ${d3}`);assert.ok(d3.at(-1)>=0.85&&d3.at(-1)<0.9);
+ // Tafel 2 (Vertiefung h6): auf 1400 mehr als jeder Sechste h6, Großmeister fast nur Springer f6 oder Läufer c5
+ const kern=plan.kern,t2=stat.find(b=>b.stat==kern);assert.ok(t2&&t2.tiefer);
+ const r14=S.k[kern]['1400'],gm=S.k[kern].GM;assert.ok(r14[0]>=100&&anteil(r14,'h6')>1/6&&anteil(r14,'h6')<0.2);
+ assert.ok(gm[0]>=100&&anteil(gm,'Nf6')+anteil(gm,'Bc5')>=0.9&&!gm[1].some(x=>x[0]=='h6'));
+ assert.match(t2.text,/mehr als jeder sechste Spieler hier den Bauern nach h6.*fast nur den Springer nach f6 oder den Läufer nach c5/);
+ // Prozente oder Zählungen im Sprechtext gibt es sonst nicht
+ assert.doesNotMatch(T.join(' '),/\d+ (Prozent|Mal)\b/)});
+
+test('e-italienisch: erste Tafel im Film nicht vor Minute zwei, Film höchstens 16 Minuten, Kurzfassung höchstens drei',async()=>{
+ const {execFileSync}=await import('node:child_process'),film=new URL('../tools/kurs-film.mjs',import.meta.url).pathname;
+ const quer=JSON.parse(execFileSync(process.execPath,[film,'e-italienisch','--plan'],{encoding:'utf8'}));
+ const t=quer.zeitleiste.find(z=>z.stat);assert.ok(t&&t.t0>=120,`erste Tafel bei ${t?.t0} s`);assert.ok(quer.sekunden<=960,`${quer.sekunden} s`);
+ const hoch=JSON.parse(execFileSync(process.execPath,[film,'e-italienisch','--plan','--format','hoch'],{encoding:'utf8'}));assert.ok(hoch.sekunden<=180,`${hoch.sekunden} s`)});
+
+test('e-italienisch: Fallen aus dem Plan, beide Seiten, Häufigkeit aus human.json, gesund wie gerechnet und gesagt',()=>{
+ const H=lies('human.json'),Fa=K.teile.filter(T=>T.art=='falle');assert.deepEqual(Fa.map(T=>T.fuer).sort(),['b','w']);
+ for(const T of Fa){const pf=plan.fallen.find(f=>f.seite==T.fuer);assert.ok(pf,T.k);
+  const b=P.find(x=>x.falle?.verteidigung===T.verteidigung&&x.falle.fehlzug);
+  assert.equal(b.falle.fehlzug.san,pf.fehler);assert.equal(Ku.epd(b.falle.fehlzug.fen),pf.gestellt.epd);
+  assert.equal(T.verteidigung.s.split(' ')[0],pf.verteidigung.z[0]);assert.equal(T.gesund,pf.gesund.erfuellt);
+  const h=H[pf.gestellt.epd];assert.equal(T.haeufig.n,h[0]);assert.equal(T.haeufig.n,pf.haeufigkeit.n);assert.equal(T.haeufig.stufe,'1400');
+  assert.equal(Math.round(T.haeufig.anteil*100),Math.round(h[1].find(x=>x[0]==pf.fehler)[1]*100));
+  const satz=T.z.filter(x=>typeof x=='string').join(' ');assert.match(satz,T.gesund?/Falle ist gesund/:/nicht gesund/,T.k)}
+ // die Lehrstelle der Seite, die in die Falle tappt (Weiß), kommt als Frage
+ const lehr=fragen.find(b=>b.frage.w?.Qf3);assert.ok(lehr);assert.equal(lehr.frage.m,'d4')});
+
+test('e-italienisch: Abweichungen als Vertiefung, Kern im Video mit beiden Fallen und dem Schluss',()=>{
+ const Ab=K.teile.filter(T=>T.art=='abweichung');assert.equal(Ab.length,3);
+ for(const T of Ab){assert.equal(T.tiefer,true,T.k);assert.ok(T.stufe>K.stufe,T.k)}
+ assert.deepEqual(Ab.map(T=>T.z.find(Array.isArray)[0].split(' ')[0]),plan.abweichungen.map(a=>a.zug));
+ const Ke=Ku.kern(K);assert.ok(!Ke.teile.some(T=>T.art=='abweichung'||T.tiefer));
+ assert.deepEqual(Ke.teile.filter(T=>T.art=='falle').map(T=>T.fuer).sort(),['b','w']);assert.equal(Ke.teile.at(-1).k,'Was du mitnimmst')});
+
+test('e-italienisch: belegte Partie aus dem Plan, regelgerecht, gleiche Züge wie die Hauptfolge bis zum Abzweig',()=>{
+ const q=K.quellen.find(q=>q.art=='partie'),p=plan.partie;
+ assert.equal(q.url,p.adresse);assert.equal(q.zuege,p.z);assert.equal(q.ergebnis,p.ergebnis);assert.equal(q.jahr,p.jahr);
+ const g=new Chess();for(const z of q.zuege.split(' '))g.move(z);assert.equal(g.history().length,p.halbzuege);
+ const zz=g.history(),hz=plan.hauptfolge.z.split(' ');assert.deepEqual(zz.slice(0,p.hauptfolgeGemeinsamBis),hz.slice(0,p.hauptfolgeGemeinsamBis));
+ assert.ok(T.some(t=>/Fabiano Caruana im Schnellschach 2023 gegen Magnus Carlsen/.test(t)))});
+
+test('e-italienisch: mit allen richtigen Antworten läuft der Film bis zum Ende',async()=>{
+ let fen=null;const zuege=fragen.map(b=>b.frage.m.replace(/[!?]+$/,''));
+ const ctx={B:{set(f){fen=f},arrows(){},badge(){},hint(){},can:null},say(){},acts(){},bar(){},line(){},wert(){},tick(){},alive(){},talk:{replaceChildren(){}},hush(){},quiet:()=>Promise.resolve(),
+  input:()=>{const s=zuege.shift();if(s==null)return new Promise(()=>{});return Promise.resolve({m:new Chess(fen).move(s)})},frage(){},stelle(){}};
+ const r=await spiele(ctx,K,{warte:()=>new Promise(r=>setImmediate(r))});
+ assert.equal(r.fertig,true);assert.ok(r.fragen.every(f=>f.erst&&f.geloest))});
+
+test('e-italienisch: Übungen ab der Planstellung und nach dem Springer auf g4, beide aus dem Film',()=>{
+ const [plan1,falle]=K.ueben,w=u=>W.k[Ku.epd(u.fen)].cp;assert.equal(K.ueben.length,2);
+ // ziel 'remis' wie e-london: die Ergebnissätze von 'halten' hat die Stimme noch nicht (tools/stimme.mjs, wiring)
+ for(const u of K.ueben){assert.equal(u.ziel,'remis');assert.ok(P.some(b=>Ku.epd(b.fen)==Ku.epd(u.fen)),u.text);assert.doesNotMatch(u.text,/Remis|\b[KQRBN][a-h][1-8]/);assert.ok(w(u)>-50)}
+ assert.ok(Math.abs(w(plan1))<60);assert.ok(w(falle)>=150)});
+
+// PILOT OK: kein Personenbezug, kein Satz über Datenlücken (steht in quellen), Schluss mit einem Satz
+test('e-italienisch: Regeln aus PILOT OK',()=>{
+ const t=T.join(' ');assert.doesNotMatch(t,/nicht erfasst|in den Daten|nur \d+ Mal|in deinen Partien|Beschreibung|Links?\b/);
+ assert.ok(K.quellen.find(q=>q.art=='statistik').text.includes('Datenlücken'));
+ assert.equal(typeof K.teile.at(-1).z.at(-1),'string')});
