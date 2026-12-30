@@ -38,7 +38,7 @@ export const AUSWAHL = [
     ['e-russisch', 'e-italienisch', 'e-caro-kann']),
   m('ablenkung', 'Ablenkung', 'Verteidiger', 1600, [.28, .34, .9],
     ['Ein Verteidiger hält ein wichtiges Feld', 'Schlagangebot entfernt den Verteidiger'],
-    [['zwang', 'Ablehnung des Angebots ebenfalls geprüft'], ['ersatz', 'Kein anderer Verteidiger übernimmt die Aufgabe']],
+    [['zwang', 'Nach jeder Annahme ist der geplante Folgeschritt möglich und gewinnt'], ['ersatz', 'Keine zweite Annahme erhält die ursprüngliche Deckung']],
     ['e-italienisch', 'e-london', 'e-schottisch']),
   m('zwischenzug', 'Zwischenzug', 'Zugfolge', 1600, [.30, .30, .95],
     ['Erwartetes Zurückschlagen', 'Schach oder stärkere Drohung verfügbar'],
@@ -516,6 +516,36 @@ export function abzug(c, zug) {
   return treffer;
 }
 
+// Ablenkung von einem Mattfeld: Nach der erzwungenen Annahme wird ein zuvor
+// legal abwehrbares Schach zum Matt. Der vorherige Verteidiger muss den sofortigen
+// Folgezug legal schlagen können. Andere Annahmen bleiben als Ersatz sichtbar.
+export function mattablenkung(c, zug) {
+  const out = [], enemy = c.turn();
+  if (!c.inCheck()) return out;
+  const vorher = new Chess(zug.before);
+  const annahmen = c.moves({verbose:true}).filter(a => a.captured && a.to === zug.to);
+  for (const a of annahmen) {
+    const d = new Chess(c.fen()); d.move(a.san);
+    for (const m of d.moves({verbose:true}).filter(m => m.san.endsWith('#'))) {
+      const deckung = vorher.attackers(m.to, enemy);
+      if (deckung.length !== 1 || deckung[0] !== a.from) continue;
+      const sofort = vorher.moves({verbose:true}).find(z => z.from === m.from && z.to === m.to);
+      if (!sofort || sofort.san.endsWith('#')) continue;
+      const b = new Chess(vorher.fen()); b.move(sofort.san);
+      const ruecknahme = b.moves({verbose:true}).find(z => z.from === a.from && z.to === m.to && z.captured);
+      if (!ruecknahme) continue;
+      const ersatz = annahmen.filter(z => z.from !== a.from).filter(z => {
+        const e = new Chess(c.fen()); e.move(z.san);
+        const folge = e.moves({verbose:true}).find(y => y.from === m.from && y.to === m.to);
+        return !folge?.san.endsWith('#');
+      }).map(z => z.from).sort();
+      out.push({art:'matt', von:a.from, annahme:a.san, ziel:m.to, ersatz,
+        schlag:[m.san], sofort:sofort.san, ruecknahme:ruecknahme.san});
+    }
+  }
+  return out;
+}
+
 // Ablenkung einer Schwerfigurendeckung: Ein legaler Schlag des Angebots entfernt
 // einen Verteidiger; danach kann eine billigere Figur das bisher gedeckte Ziel schlagen.
 // Auch Fälle mit Ersatzverteidiger bleiben sichtbar, damit Gegenbeispiele prüfbar sind.
@@ -638,13 +668,13 @@ export const MUSTER3 = {
     },
   },
   'm-ablenkung': {
-    motiv: (c, zug) => ablenkung(c, zug).some(x => !x.ersatz.length),
+    motiv: (c, zug) => mattablenkung(c, zug).some(x => !x.ersatz.length),
     fehlt: {
       zwang: {
-        brett: (c, zug) => ablenkung(c, zug).some(x => !x.ersatz.length),
-        antwort: (san, zug) => /x([a-h][1-8])/.exec(san)?.[1] !== zug.to,
+        brett: (c, zug) => c.inCheck() && !mattablenkung(c, zug).length,
+        antwort: (san, zug) => /x([a-h][1-8])/.exec(san)?.[1] === zug.to,
       },
-      ersatz: {brett: (c, zug) => ablenkung(c, zug).some(x => x.ersatz.length > 0)},
+      ersatz: {brett: (c, zug) => mattablenkung(c, zug).some(x => x.ersatz.length > 0)},
     },
   },
   'm-bauernhebel': {
@@ -762,21 +792,21 @@ export const STELLEN3 = [
   {muster:'m-abzug', id:'abzug-italienisch-e3', bis:2, ja:'abzug-italienisch', fehlt:'tempo', i:0, ersatz:'e3',
     warum:'Der Bauer auf e3 verstellt die Deckung des Springers durch den Läufer. Die Dame schlägt den abziehenden Springer und deckt dabei den Springer auf h5.',
     vergleich:'Weißer Bauer e3 statt e4'},
-  {muster:'m-ablenkung', id:'ablenkung-london', bis:3, aus:'e-london',
-    s:'d4 Nf6 Bf4 d5 e3 c5 Nf3 Nc6 Nbd2 cxd4 exd4 Bf5 c3 e6 Bg3 Bd6 a4 O-O Bb5 a6 Bxd6 Qxd6 Be2 Rfc8 h3 h6 O-O Qd8 Qb3 Ne4 Qd1 Qb6 Qb3 Qd8 Qd1 Nd6 Ne5 Qb6 Nxc6 Rxc6 Nb3 Ne4 a5 Qa7 Nc1 Nd6 Bd3 Qb8 Ra2 Bxd3 Nxd3 Ne4 Qg4 Rc7 Re1 Re7 Qf3 Qd6 Qf4 Qc6 Re3 Qb5 Ra3 Rc8 Qh4 Rec7 Qg4 Rc4 Qh4 Qe8 Ne5 Rb8', m:'Rxe4',
-    warum:'Der Turm schlägt den Springer auf e4. Nimmt der Bauer zurück, verliert der Turm auf c4 seine Deckung. Der weiße Springer schlägt ihn.'},
   {muster:'m-ablenkung', id:'ablenkung-italienisch', bis:3, aus:'e-italienisch',
-    s:'e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 d6 O-O a5 Re1 O-O h3 h6 Nbd2 Be6 a4 Ba7 Bb3 Qd7 Nc4 Rad8 Be3 Bxe3 Nxe3 Rfe8 Bxe6 Rxe6 Qb1 d5 Qc2 dxe4 dxe4 Qd3 Qb3 Qxe4 Qxb7 Rb8 Qxc7 Rb6', m:'Ng4',
-    warum:'Der Springer räumt die e-Linie und bietet sich auf g4 an. Nimmt der schwarze Springer das Angebot an, verliert die Dame auf e4 ihre Deckung. Der Turm schlägt sie.'},
-  {muster:'m-ablenkung', id:'ablenkung-caro-vorstoss', bis:2, aus:'e-caro-vorstoss',
-    s:'e4 c6 d4 d5 e5 Bf5 Nc3 e6 g4 Bg6 Nge2 c5 h4 h5 Nf4 Bh7 Nxh5 Nc6 dxc5 Bxc5 Bg5 Qb6 Qd2 Nd4 O-O-O Bxc2 Nxg7+ Kf8 Nh5 Rc8 Nf6 Rc7 Nxg8 Rxg8 Bd8 Bxd1 Kxd1 Nb5', m:'Nxb5',
-    warum:'Der Springer schlägt den Springer auf b5. Nimmt die Dame zurück, verliert der Turm auf c7 seine einzige Deckung. Der Läufer schlägt ihn.'},
-  {muster:'m-ablenkung', id:'ablenkung-italienisch-re2', bis:2, ja:'ablenkung-italienisch', fehlt:'zwang', i:30, ersatz:'Re2',
-    warum:'Der Turm steht auf e2 statt auf e1. Die Dame lehnt das Angebot ab und schlägt ihn. Der andere Turm kann auf e2 nicht zurückschlagen.',
-    vergleich:'Weißer Turm e2 statt e1; die Dame erreicht c7 weiterhin über c2 und b3'},
-  {muster:'m-ablenkung', id:'ablenkung-london-qb5', bis:4, ja:'ablenkung-london', fehlt:'ersatz', i:69, ersatz:'Rd8',
-    warum:'Die Dame steht auf b5 statt auf e8. Nach dem Schlagabtausch auf e4 schlägt der Springer den Turm auf c4. Die Dame nimmt dort zurück. Den Turm sofort mit dem Springer zu schlagen ist besser.',
-    vergleich:'Schwarze Dame b5 statt e8; der eingeschobene Turmzug Rd8 endet nach Rb8 auf demselben Feld'},
+    s:'e4 e5 Nf3 Nc6 Bc4 Bc5 d3 Nf6 O-O O-O Nc3 d6 Nh4 Nd7 Nf5 Kh8 Nh6 f6 Qh5 Nb6 Qf7 Nxc4 Qe6 Nb8', m:'Qg8+',
+    warum:'Der Turm deckt f7. Das Damenopfer zwingt ihn nach g8. Jetzt setzt der Springer auf f7 matt.'},
+  {muster:'m-ablenkung', id:'ablenkung-london', bis:3, aus:'e-london',
+    s:'d4 Nf6 Bf4 d5 e3 e6 Nf3 Be7 Bd3 O-O O-O Nc6 Nbd2 a6 Nh4 Nd7 Nf5 Kh8 Nh6 f6 Qh5 Nb4 Qf7 Nxd3 Qxe6 b5', m:'Qg8+',
+    warum:'Der Turm hält das Mattfeld f7. Er muss die Dame auf g8 schlagen. Danach setzt der Springer matt.'},
+  {muster:'m-ablenkung', id:'ablenkung-caro-vorstoss', bis:3, aus:'e-caro-vorstoss',
+    s:'e4 c6 d4 d5 e5 Bf5 Nf3 e6 Bc4 Na6 O-O Nf6 Nc3 Be7 Be3 O-O Nh4 Bg6 Nf5 Nd7 Nh6+ Kh8 h3 f6 Qg4 Nb6 Qxe6 Nxc4 a3 Bd3', m:'Qg8+',
+    warum:'Die Dame bietet sich mit Schach an. Nur der Turm kann sie schlagen. Damit gibt er die Deckung von f7 auf. Dort setzt der Springer matt.'},
+  {muster:'m-ablenkung', id:'ablenkung-italienisch-ne3', bis:2, ja:'ablenkung-italienisch', fehlt:'zwang', i:16, ersatz:'Ne3',
+    warum:'Der Springer steht auf e3 statt auf h6. Nach dem Damenopfer erreicht er f7 nicht. Der Gegner nimmt die Dame ohne Mattfolge.',
+    vergleich:'Weißer Springer e3 statt h6'},
+  {muster:'m-ablenkung', id:'ablenkung-italienisch-ne7', bis:2, ja:'ablenkung-italienisch', fehlt:'ersatz', i:23, ersatz:'Ne7',
+    warum:'Der schwarze Springer steht auf e7 statt auf b8. Er schlägt die angebotene Dame. Der Turm bleibt auf f8 und deckt f7 weiter.',
+    vergleich:'Schwarzer Springer e7 statt b8'},
   {muster:'m-bauernhebel', id:'hebel-spanisch', bis:3, aus:'e-spanisch',
     s:'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O a4 b4 g4', m:'d5',
     warum:'Der Bauer greift den Bauern auf e4 an. Er räumt die Diagonale des Läufers. Der Läufer schlägt den Bauern auf g4. Er fesselt den Springer auf f3 an die Dame.'},
@@ -882,6 +912,13 @@ export async function rechneMuster3(ordner, stellen = STELLEN3, tablebase = gesp
         const ablehnung = r.zug.varianten.map(v => v.folge[0]).find(san => !annahmen.includes(san)) ?? x.ablehnung;
         if (legal.some(a => !annahmen.includes(a.san)) && !ablehnung) throw new Error(x.id + ': explizite Ablehnung erforderlich');
         r.zweige = [];
+        if (!x.ja) {
+          const motiv = mattablenkung(c, zug).find(y => !y.ersatz.length);
+          if (!motiv) throw Error(x.id + ': keine reine Mattfeld-Ablenkung');
+          const direkt = new Chess(fen); direkt.move(motiv.sofort);
+          r.ablenkung = {verteidiger:motiv.von, ziel:motiv.ziel, sofort:motiv.sofort,
+            ruecknahme:motiv.ruecknahme, rechnung:await rechnung(direkt.fen())};
+        }
         for (const san of [...annahmen, ...(ablehnung ? [ablehnung] : [])]) {
           const d = new Chess(c.fen()); d.move(san);
           r.zweige.push({art:annahmen.includes(san) ? 'annahme' : 'ablehnung', s:[m, san], rechnung:await rechnung(d.fen())});
@@ -1148,6 +1185,21 @@ export function pruefeMuster3(p, seen = new Set()) {
         if (legal.some(a => !annahmen.includes(a.san)) && !zweige.some(z => z.art === 'ablehnung')) fail(label + ': Ablehnung nicht berechnet');
         const besteAblehnung = r.zug.varianten.map(v => v.folge[0]).find(san => !annahmen.includes(san));
         if (besteAblehnung && !zugesehen.has(besteAblehnung)) fail(label + ': beste MultiPV-Ablehnung fehlt');
+        if (group === 'geht') {
+          if (!spiele(x.folge, x.fen).isCheckmate() || !w.zugwert.matt || w.sign * w.zugwert.matt <= 0) fail(label + ': kein erzwungenes Matt durch Ablenkung');
+          if (r.vorher.varianten[0].folge[0] !== x.m || r.vorher.varianten.slice(1).some(v => w.sign * centi(v.wert) >= 200)) fail(label + ': klarer Gewinn schon ohne Schlüsselzug');
+          const be = r.ablenkung;
+          const motiv = mattablenkung(c, zug).find(y => !y.ersatz.length && y.von === be?.verteidiger && y.ziel === be?.ziel);
+          if (!motiv || be.sofort !== motiv.sofort || be.ruecknahme !== motiv.ruecknahme) fail(label + ': Ablenkungsursache fehlt');
+          else {
+            const direkt = spiele(be.sofort, x.fen);
+            errors.push(...pruefeRechnung(be.rechnung, direkt.fen(), label + ' sofortiger Folgezug'));
+            const v = be.rechnung?.varianten?.[0];
+            if (v?.folge?.[0] !== be.ruecknahme || w.sign * centi(v?.wert ?? {cp:200}) >= 200 ||
+                w.sign * (centi(r.vorher.varianten[0].wert) - centi(v?.wert ?? r.vorher.varianten[0].wert)) < 150)
+              fail(label + ': Gewinn bereits ohne Ablenkung oder Verteidiger nicht nötig');
+          }
+        }
       }
       if (group === 'geht') {
         if (x.paar !== x.id || x.fehlt || x.besser) fail(label + ': geht ohne Gegenbeispielfelder');
@@ -1300,11 +1352,24 @@ Jede Folge endet beim belegten Motivgewinn. Jede spätere Entscheidung des Gegne
 (\`rechnung.gegner\`, Tiefe 26, MultiPV 3; außerhalb der drei Varianten zusätzlich die Stellung nach dem Zug) und liegt höchstens 0,50 hinter seinem besten Zug.
 Brettbehauptungen in \`warum\` sind geprüft: „ungedeckt … auf“, „nur“ und „frei“ beim Schlüsselzug (davor oder direkt danach),
 „nur eine Deckungsaufgabe“ vor dem Schlüsselzug, Feldbeziehungen in einer Stellung der Folge.
-Bei Ablenkung werden sämtliche legalen Annahmen des Angebots sowie eine Ablehnung als eigene Zweige gerechnet
+Bei Ablenkung werden sämtliche legalen Annahmen des Angebots sowie, falls legal, eine Ablehnung als eigene Zweige gerechnet
 (\`rechnung.zweige\`, jeweils Tiefe 26, MultiPV 3). Die Ablehnung ist die beste in den drei Hauptvarianten enthaltene;
 fehlt dort eine legale Ablehnung, muss die Suchvorlage sie ausdrücklich nennen. Die Hauptrechnung nach dem Angebot
-bleibt unbeschränkt und bestimmt die beste Verteidigung über alle Züge. Ersatzdeckung zählt nur mit legaler Rücknahme
-auf jeden billigeren Schlag des Ziels; die Zugfolge und der gerechnete Abstand entscheiden über das Urteil.
+bleibt unbeschränkt und bestimmt die beste Verteidigung über alle Züge. Eine zweite Annahme zählt als Ersatz,
+wenn der geplante Folgezug danach nicht mattsetzt; die Zugfolge und der gerechnete Abstand entscheiden über das Urteil.
+Die drei Ablenkungsbeispiele sind jetzt reine Mattfeld-Ablenkungen: Der Turm auf f8 hält f7,
+das Damenopfer auf g8 erzwingt seinen Wegzug, erst dann setzt der Springer matt.
+Der sofortige Springerzug wird separat bei Tiefe 26 gerechnet (\`rechnung.ablenkung\`):
+Der stehen gebliebene Turm schlägt ihn legal; der Zug liegt mindestens 1,50 hinter dem Opfer
+und unter der klaren Gewinnschwelle von +2,00 aus Sicht des Angreifers. Auch die beiden besten
+Alternativen zum Schlüsselzug bleiben darunter; das Opfer ist der einzige klare Gewinn in der Rechnung.
+Die alten Materialbeispiele entfielen nach Gegenlesung: London gewann bereits durch den sofortigen
+Springerschlag; Italienisch vermischte Abzug mit einem bereits angreifbaren Turm; im Caro-Beispiel
+war das angebliche Ziel doppelt angegriffen. Keine historischen Partien.
+Die Gegenbeispiele ändern ausschließlich einen Springer: Auf e3 fehlt Weiß der Folgeschritt;
+auf e7 kann Schwarz die Dame mit dem Springer nehmen und den Turm auf f8 stehen lassen.
+\`zwang\` prüft deshalb die Verfügbarkeit des erzwungenen Folgeschritts, \`ersatz\` eine zweite Annahme.
+Es gibt nach dem Schachangebot keine legale Ablehnung. Sämtliche Annahmen werden gerechnet.
 In der JSON heißen die Felder \`zug\`, \`zugwert\` und \`zugwertAus\`; im Pilot \`opfer\`, \`opferwert\` und \`opferwertAus\`.
 Die gezeigten Folgen enden beim Motivgewinn beziehungsweise seiner Widerlegung.
 Die vollständigen Enginevarianten bleiben als Rechnungsbelege erhalten; spätere Züge darin sind keine Lehrfolge.
