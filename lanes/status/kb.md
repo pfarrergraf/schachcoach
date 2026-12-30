@@ -304,19 +304,33 @@ Kursdateien, darum bleibt das Gate mit dem halben Kurs grün. Der Kurs steht nic
 - Test: `UNFERTIG.hinweise` nur noch „Merkspruch fehlt“; neue Tests Fallen (wie e-italienisch), Vertiefungen gegen `plan.abweichungen`, Tafeln und Film-Zeit.
   wert.json neu (133 Stellungen). Spur-Gate grün (1924 pass, check ok). `ready` bleibt null bis R5.
 
-**R5 fertig (30.12., Commit `feat(kb): e-caro-kann R5 …`, Kurs ganz, `stand` entwurf, `ready`)**:
+**R5 fertig (30.12., Commits `feat(kb): e-caro-kann R5 …`, `stand` entwurf; `ready` bewusst null wegen kb-varianten8, siehe unten)**:
 - Neuer Teil „So gewinnst du daraus“ (Nr. 16, `art:'abweichung'`, nicht tiefer, also im Film; `fen` = Stellung nach 30…b6) vor „Was du mitnimmst“:
   beste Verteidigung zuerst (ruhig, etwa 31.Kf1; Dame bleibt auf e3 und hält e2 im Blick; Stockfish Tiefe 26: Kf1/Df3/Kh2/Tc1 alle ±0,1),
   dann der Fehler 31.Dh6? (droht nichts, Nullzug-Probe Tiefe 20: +0,2 für Weiß; Herkunft `E`, weil die Rechnung von Stockfish stammt,
   Daten zur Stellung gibt es nicht, darum kein „viele“), Frage 31…Se2+ (karte; w Dxb3 mit Dd2: Chance vorbei, −0,16), 32.Kg2 Dd4 (einziger Zug,
   Alternativen ≤ −0,5) 33.Ta2 Dd5+ 34.f3 Dxe5. Tiefe 26: nach 32.Kg2 −2,29, nach 34…Dxe5 −1,24; wert.json (5 s je Stellung) −1,15.
   Bilanz darum ohne „klar“/„deutlich“: „Du hast einen Bauern mehr …, und Stockfish bewertet die Stellung mit gut einem Bauern für dich.“
+  Fehlantwort Dxb3 nennt den Mehrbauern („trotz deines Mehrbauern fast ausgeglichen“); der Ruhe-Schritt verrät e2 nicht mehr (Feld und Satz gestrichen).
+  Zur Stellung nach 30…b6 gibt es weder in human.json noch in kurse/stufen.json Daten (geprüft). Film-Tafel nach 2…d5: exd5 steht in der zweiten
+  Spalte, bei 390 px also sichtbar.
 - Übungen (Schwarz am Zug, `ziel:'remis'`): (1) Planstellung nach 20.a4, `zuege` 15, Wert +0,32; (2) nach 6.Sxf7, `zuege` 10, Wert aus Sicht Schwarz +2,45.
 - `kurzfassung` [2, 8, 10] („Die Antwort auf e4“, „Der Läufer kommt vor e6 heraus“, „Der Hebel gegen die Kette“): hochkant 150,9 s. Film quer 783,3 s.
 - Test: `UNFERTIG` entfernt, Merkspruch-Hinweis herausgefiltert wie bei e-italienisch; neue Tests Schlussteil, Übungen, Kurzfassung. `kurs-pruef --wert`: gut
   (94 Schritte, 12 Fragen). Durchsicht 390×800 hell und dunkel (`KURS=e-caro-kann GROESSEN=390x800 node tests/kurse-serie-e-sicht.mjs`, FEHLZUG für
   e-caro-kann ergänzt): 88 Messungen, „alles sichtbar“; Bilder `/tmp/kurse-serie-e-sicht/e-caro-kann/`. Spur-Gate grün (1930 pass, check ok).
 
-**Nächste Runde**: Zuerst `handoff/answers/kb.md` auf eine Antwort zu e-caro-kann prüfen und Befunde in einer Runde umsetzen (dann Werte neu, Gate, `ready`).
-Ohne Antwort: KB.5 Schritt 4 `e-beschleunigter-drache` planen wie Schritt 3 (Plan aus `kurse/plan/eroeffnungen.json`, Plan und Hauptweg erst hier im
-Status notieren, dann je Runde ein Teil). Offener Punkt e-italienisch: Schlussteil „So gewinnst du daraus“ (Eigentümer entscheidet).
+**kb-varianten8 (Eigentümer, 10:12, während R5 eingegangen)**: Für alle Eröffnungskurse, für e-caro-kann „von Anfang an“: ein ausgeglichenes Ende
+ist in Ordnung, aber ab Zug 8 bis 15 gehören sechs bis zehn Abzweigungen hinein, etwa halb für Weiß, halb für Schwarz, nach Häufigkeit ausgewählt,
+jede mit Warnzeichen, Plan, Durchführung bis Gewinn oder Matt und Widerlegung bzw. Gegenspiel bei richtiger Antwort, Stockfish ab Tiefe 24, als
+überspringbare Teile (`tiefer:true`). Darum ist `ready` null: nach dem Merge wäre der Wortlaut eingefroren und Schrittnummern verschöben sich für die Stimmen.
+Bestand: Vertiefungen Abtausch, Sf3, Lc4 setzen früh ein (Zug 2–3), Fallen Sxf7 (Weiß, Zug 6) und Lh5 (Schwarz, Zug 7), Schluss Dh6 (Weiß, Zug 31).
+Ab Zug 8 bis 15 gibt es noch keine Abzweigung.
+
+**Nächste Runde R6**: Abzweigungen planen (nur Plan, im Status unter „KB.5 Schritt 3“ als „Abzweigungen R6“): je Stellung der Hauptfolge von
+Halbzug 14 bis 30 (Zug 8–15) die Häufigkeit in human.json (n, Anteile) lesen; Kandidaten = häufige Abweichungen bzw. häufige Fehlzüge mit Verlust
+(beide Seiten), je Kandidat Stockfish Tiefe 24 (`/tmp/kbsf/sf.mjs Zeile von bis 24 4`, nicht im Repo; Zeile = Hauptfolge mit Abweichung) bis
+Gewinn/Matt bzw. Gegenspiel; sechs bis zehn auswählen, etwa halb Weiß, halb Schwarz (die drei Vertiefungen und zwei Fallen zählen mit, falls der
+Integrator das so sieht – sonst sechs neue). Dann R7ff je Runde zwei Abzweigungen bauen (Teile `tiefer:true`, `art:'abweichung'` bzw. `falle`), Test je
+Abzweigung (Häufigkeit aus human.json, Verlust aus wert.json, Durchführung endet mit |Wert| ≥ 300 oder Matt bzw. Widerlegung), Werte, Gate, Durchsicht,
+erst dann `ready`. Offener Punkt e-italienisch: ergänzt ka, dort nichts mehr ändern.
