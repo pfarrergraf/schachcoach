@@ -560,3 +560,18 @@ Stellungsbelegen in der externen, nach Inhalt benannten Serienablage
 `serie/n-vierte-reihe-opposition.d9a62643.json`. Zwei Erzeugungsläufe sind
 bytegleich; neue Tablebase-Abfragen: 0. Die Plan-Datei umfasst danach
 198737 Bytes; vollständige Antworttabellen bleiben außerhalb des Repos.
+
+## KN.6: Ferne Opposition (Rang 29)
+
+`n-ferne-opposition` ist vollständig offline belegt. Nur `Kd4` hält den
+Gewinn in der Startstellung. Der Lehrweg führt über `Ke5` und `Kxf5` zur
+Umwandlung nach 29 Halbzügen; acht weitere Halbzüge zeigen das Matt gegen
+zäheste Gegenwehr. Drei Fehler mit Remisurteil und bester Gegenwehr sind
+enthalten: der Rückzug `Kd2` am Anfang und zwei verfrühte Bauernvorstöße
+(`f7+`, `f7`) im weiteren Verlauf.
+
+258 Stellungsbelege samt Alternativen und Übungsbaum liegen extern unter
+`serie/n-ferne-opposition.6a595f59.json`. Zwei Erzeugungsläufe sind bytegleich,
+neue Tablebase-Abfragen: 0. Die Plan-Datei umfasst nun 201041 Bytes und
+überschreitet damit die bisherige Zielmarke von 200 KB; die Entscheidung
+über eine weitere Verlagerung der kompakten Folgen bleibt beim Integrator.

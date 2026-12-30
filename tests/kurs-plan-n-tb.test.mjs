@@ -132,6 +132,19 @@ for(const id of SERIE)test(`KN.6 ${id}: kompakte Folge bis Matt oder gesichertes
  assert.equal(new Set(e.fehler.map(f=>f.m)).size,e.fehler.length);
 });
 
+test('KN.6 ferne Opposition: König aktivieren und Bauern nicht voreilig vorziehen',()=>{
+ const e=liste.find(e=>e.id==='n-ferne-opposition');
+ assert.deepEqual(e.plan,['Kd4','Ke5','Kxf5']);
+ assert.deepEqual(e.folge.slice(0,5),['Kd4','Kd7','Ke5','Ke7','Kxf5']);
+ assert.equal(e.urteil.tb,'win');
+ assert.equal(e.ende,'umwandlung');
+ assert.equal(e.folge.at(-1),'f8=Q');
+ assert.equal(e.bisMatt.at(-1),'Qa8#');
+ assert.deepEqual(e.fehler.map(f=>[f.m,f.tb]),[['f7+','draw'],['f7','draw'],['Kd2','draw']]);
+ assert.equal(e.fehler[2].fen,e.fen,'Königsrückzug gibt schon am Anfang den Gewinn auf');
+ assert.deepEqual(e.fehler[0].widerlegung,['Kf8','Kf5','Kxf7','Ke4']);
+});
+
 test('KN.6 vierte Reihe: Opposition halten und die Umwandlung abfangen',()=>{
  const e=liste.find(e=>e.id==='n-vierte-reihe-opposition');
  assert.equal(e.seite,'b');

@@ -130,7 +130,7 @@ export const SERIE=['n-opposition','n-quadrat','n-damenmatt','n-sechste','n-halt
  'n-koenigsdurchbruch','n-turm-aktiver-koenig',
  'n-turm-abschneiden','n-turm-siebte-reihe','n-turm-spiess',
  'n-gedeckter-freibauer','n-laeuferspiess-turm','n-turm-bauer',
- 'n-ungleiche-laeufer','n-randbauer','n-turm-abtausch-freibauer','n-vierte-reihe-opposition'];
+ 'n-ungleiche-laeufer','n-randbauer','n-turm-abtausch-freibauer','n-vierte-reihe-opposition','n-ferne-opposition'];
 // Vorrang haben die übertragbaren Lehrzüge; die Tablebase darf sie ablehnen.
 export const SERIENPLAN={
  'n-opposition':['Kd4'],
@@ -174,7 +174,9 @@ export const SERIENPLAN={
  // Erst die Türme tauschen, damit der Freibauer ungehindert durchläuft.
  'n-turm-abtausch-freibauer':['Rxd8+','Kf7','e7','e8=Q'],
  // Opposition halten; nach dem Bauernvorstoß auf die Umwandlungslinie zurück.
- 'n-vierte-reihe-opposition':['Kc6']
+ 'n-vierte-reihe-opposition':['Kc6'],
+ // Nur Kd4 gewinnt: König aktivieren, bevor die Bauern vorgehen.
+ 'n-ferne-opposition':['Kd4','Ke5','Kxf5']
 };
 const SERIENFEHLER={
  // Nach Ra7 genügt h6: Luft, das Matt ist weg, Schwarz behält zwei Mehrbauern.
