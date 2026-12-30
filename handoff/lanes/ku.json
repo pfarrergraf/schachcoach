@@ -1,6 +1,6 @@
 {
  "lane": "ku",
- "ready": "715d47af",
+ "ready": "bac68ce1",
  "done": false,
  "waits_on": [],
  "wiring": [
@@ -41,10 +41,10 @@
   "tools/stimme.mjs (Ton-Spur st, 2 Zeilen): je Musterkurs den gefüllten Satz einsammeln: import {KOMMT_IN} from '../kurse-lauf.js' und {inVerweise, aufzaehlen, planNamen} from '../kurse.js'; const L=inVerweise(C, json('kurse/index.json'), planNamen(json('linien.json'), json('kurse/plan/muster.json'), json('kurse/plan/eroeffnungen.json'))); if(L.length) kurs('kurs-'+C.id, KOMMT_IN.replace('{t}', aufzaehlen(L.map(x=>x.titel)))). Die Vorlage steht bewusst nicht in SAETZE (kein STUMM-Eintrag nötig). TASKS.md Schnittstelle (1 Zeile): kurse.js inVerweise(K,index,namen), aufzaehlen(titel); planNamen liest auch linien.json systeme; kurse-lauf.js KOMMT_IN."
  ],
  "questions": [],
- "next": "Index in 715d47af neu erzeugt (nur e-italienisch schritte 164->189 nach weiteren ka-Abzweigungen); Spur-Gate grün (2008 Tests, 0 fail, 6 Skips; check ok), ready. Alle KU-Punkte abgehakt, alle kurse/[emn]-*.json haben Merkspruch und Indexeintrag. Nächste Runde: Prüfskript laufen lassen (je kurse/[emn]-*.json ohne .wert: merksatz in kurse/merksprueche.json, id in kurse/index.json), dann node tools/kurs-pruef.mjs alle --index und git diff kurse/index.json; bei neuen Kursen auf main Sachkern unter 'Sprüche' in lanes/status/ke.md bzw. ka.md (Haupt-Checkout /mnt/c/ai/Schachcoach) lesen, Spruch eintragen (kurz, sachlich wahr, höchstens zwölf Wörter, keine Notation, fuer=<id>), committen, Gate, ready. Neue Einträge in handoff/answers/ku.md nach 10:12 (ku-ton8) prüfen. Ist nichts offen: Beiblatt unverändert lassen und aufhören.",
+ "next": "e-caro-kann (kb) in bac68ce1 mit Merkspruch 'Läufer raus vor e6, dann packt c5 die Kette an der Wurzel.' und Indexeintrag (entwurf, 154 Schritte) versorgt; Spur-Gate grün (2030 Tests, 0 fail; check ok), ready. Hinweis: tests/kurs-film-kern 'Stand auf main' schlägt fehl, solange kurse/merksprueche.json uncommittet ist – erst committen, dann Gate. Nächste Runde: Prüfskript (je kurse/[emn]-*.json ohne .wert: id als Schlüssel in kurse/merksprueche.json, id in kurse/index.json), dann node tools/kurs-pruef.mjs alle --index und git diff kurse/index.json; bei neuen Kursen Sachkern unter 'Sprüche' in lanes/status/ke.md, ka.md bzw. kb.md (Haupt-Checkout /mnt/c/ai/Schachcoach) lesen, Spruch eintragen (kurz, sachlich wahr, höchstens zwölf Wörter, fuer=<id>), committen, Gate, ready. Neue Einträge in handoff/answers/ku.md nach 10:12 (ku-ton8) prüfen. Ist nichts offen: Beiblatt unverändert lassen und aufhören.",
  "round": {
-  "turns": 7,
-  "minutes": 6,
+  "turns": 10,
+  "minutes": 12,
   "account": "c1"
  }
 }
