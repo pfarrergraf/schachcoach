@@ -1,0 +1,263 @@
+diff --git a/docs/meisterkurse/endspiele.md b/docs/meisterkurse/endspiele.md
+index 2a634528..ff4f6d65 100644
+--- a/docs/meisterkurse/endspiele.md
++++ b/docs/meisterkurse/endspiele.md
+@@ -61,13 +61,16 @@ Ra7 lenkt auf die siebte Reihe ab und verpasst den zwingenden Gewinn;
+ die Widerlegung ist nur h6 (Luft): Gegen Turm und zwei Mehrbauern fällt
+ das Tablebase-Urteil auf Verlust, nicht bloß auf Remis.
+ Kuratierte Fehlzugfragen ersetzen die automatisch gesammelten Königstempi.
+-Beim Turmtausch vor der Umwandlung lautet der belegte Lehrweg
+-`Rxd8+ Kxd8 Kf7 Kc7 e7 Kb6 e8=Q`: Nach dem Tausch muss der König zuerst
+-vor den Bauern. Sofortiges `e7+` nach dem Tausch hält nur remis.
+-Das verfrühte `e7` in der Startstellung verliert dagegen nach `Rxd1`
+-und `Kxe7`. Die Vorführung umfasst sieben Halbzüge bis zur Umwandlung und
+-14 weitere bis Matt; 206 Stellungen sind offline belegt. Zwei bytegleiche
+-Erzeugungsläufe benötigten jeweils null neue Tablebase-Abfragen.
++Beim Turmtausch vor der Umwandlung (neue Startstellung
++`3r4/4k3/8/2K5/1P6/8/8/3R4 w`, Matt in 31) gewinnen nur `Rxd8`, `Re1+` und
++`Rb1`; der Tausch ist der schnellste Weg. Nach `Rxd8 Kxd8` gewinnen nur die
++Königszüge `Kb6`, `Kc6`, `Kb5` und `Kd6`, der Bauernzug `b5` hält nur remis.
++Belegter Lehrweg: `Rxd8 Kxd8 Kb6 Kd7 b5 … b8=Q` (13 Halbzüge, 18 weitere bis
++Matt): erst tauschen, dann der König vor den Bauern, erst danach zieht er.
++Fehlzüge: das verfrühte `b5` nach dem Tausch (`Kc7` stellt sich vor den
++Bauern) und `Rh1` statt des Tauschs (`Rc8+` treibt den König weg), beide
++remis. 291 Stellungen sind offline belegt; der zweite Erzeugungslauf war
++bytegleich und brauchte null neue Tablebase-Abfragen.
+ Beim Reservetempo gewinnt nur h3: Nach h4 h5 hat Weiß kein Tempo mehr und
+ steht selbst im Zugzwang (Verlust). Bei der Springergabel lässt a4 das
+ Schach Sf6+ aus und hält nur remis. Beim Turm hinter dem Freibauern sind
+diff --git a/kurse/plan/endspiele.json b/kurse/plan/endspiele.json
+index b881850a..f98240a4 100644
+--- a/kurse/plan/endspiele.json
++++ b/kurse/plan/endspiele.json
+@@ -5100,7 +5100,7 @@
+     "rang": 27,
+     "gruppe": "turmendspiele",
+     "titel": "Turmtausch vor der Umwandlung",
+-    "fen": "3rk3/8/4PK2/8/8/8/8/3R4 w - - 0 1",
++    "fen": "3r4/4k3/8/2K5/1P6/8/8/3R4 w - - 0 1",
+     "seite": "w",
+     "ziel": "gewinn",
+     "lerngewinn": {
+@@ -5118,65 +5118,95 @@
+     "urteil": {
+       "tb": "win",
+       "dtz": 1,
+-      "dtm": 3,
++      "dtm": 31,
+       "sicht": "am-zug",
+       "quelle": {
+         "art": "tablebase",
+-        "url": "https://tablebase.lichess.ovh/standard?fen=3rk3%2F8%2F4PK2%2F8%2F8%2F8%2F8%2F3R4%20w%20-%20-%200%201",
+-        "stand": "2026-12-30T01:42:12.041Z",
+-        "sha256": "1d60ef84e51a6c04bfc03fc706c18f319ea407deadc721a20ea2b93883dcff7c"
++        "url": "https://tablebase.lichess.ovh/standard?fen=3r4%2F4k3%2F8%2F2K5%2F1P6%2F8%2F8%2F3R4%20w%20-%20-%200%201",
++        "stand": "2026-12-30T14:02:14.916Z",
++        "sha256": "207c8f8c8d2f337f236fa32367870105d566e242bbb9f4bf419d6c8968553909"
+       }
+     },
+     "plan": [
+-      "Rxd8+",
+-      "Kf7",
+-      "e7",
+-      "e8=Q"
++      "Rxd8",
++      "Kb6"
+     ],
+     "folge": [
+-      "Rxd8+",
++      "Rxd8",
+       "Kxd8",
+-      "Kf7",
+-      "Kc7",
+-      "e7",
+       "Kb6",
+-      "e8=Q"
++      "Kd7",
++      "b5",
++      "Kd6",
++      "Ka7",
++      "Kc5",
++      "b6",
++      "Kc4",
++      "b7",
++      "Kd3",
++      "b8=Q"
+     ],
+     "ende": "umwandlung",
+     "bisMatt": [
+-      "Kc5",
+-      "Qa4",
+-      "Kd5",
+-      "Kf6",
+-      "Kc5",
+-      "Ke5",
+-      "Kb6",
+-      "Kd6",
+-      "Kb7",
+-      "Qa5",
+-      "Kb8",
+-      "Kc6",
+-      "Kc8",
+-      "Qa8#"
++      "Ke3",
++      "Ka6",
++      "Kf2",
++      "Qf4+",
++      "Kg1",
++      "Kb5",
++      "Kh1",
++      "Kc4",
++      "Kg1",
++      "Kd3",
++      "Kh1",
++      "Ke2",
++      "Kg1",
++      "Kf3",
++      "Kh1",
++      "Kg3",
++      "Kg1",
++      "Qc1#"
+     ],
+     "fehler": [
+       {
+-        "fen": "3rk3/8/4PK2/8/8/8/8/3R4 w - - 0 1",
++        "fen": "3k4/8/8/2K5/1P6/8/8/8 w - - 0 2",
++        "vor": [
++          "Rxd8",
++          "Kxd8"
++        ],
++        "m": "b5",
++        "tb": "draw",
++        "widerlegung": [
++          "Kc7",
++          "b6+",
++          "Kb7",
++          "Kb4"
++        ],
++        "ende": "tablebase",
++        "quelle": {
++          "art": "tablebase",
++          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F1k6%2F1P6%2F8%2F1K6%2F8%2F8%2F8%20b%20-%20-%200%201",
++          "stand": "2026-12-30T14:05:48.976Z",
++          "sha256": "060fe3729e188ccc0ccd7b5fdcb0a91409958ac032aadc9a346aa9f1fe1b2a4f"
++        }
++      },
++      {
++        "fen": "3r4/4k3/8/2K5/1P6/8/8/3R4 w - - 0 1",
+         "vor": [],
+-        "m": "e7",
+-        "tb": "loss",
++        "m": "Rh1",
++        "tb": "draw",
+         "widerlegung": [
+-          "Rxd1",
+-          "Kg7",
+-          "Kxe7",
+-          "Kh8"
++          "Rc8+",
++          "Kb5",
++          "Rb8+",
++          "Ka4"
+         ],
+         "ende": "tablebase",
+         "quelle": {
+           "art": "tablebase",
+-          "url": "https://tablebase.lichess.ovh/standard?fen=7K%2F4k3%2F8%2F8%2F8%2F8%2F8%2F3r4%20b%20-%20-%200%201",
+-          "stand": "2026-12-30T10:46:27.781Z",
+-          "sha256": "597af5e7570f7c4f1bc16ed766afff2f16cd1608127ec5c4e636d4209515f77f"
++          "url": "https://tablebase.lichess.ovh/standard?fen=1r6%2F4k3%2F8%2F8%2FKP6%2F8%2F8%2F7R%20b%20-%20-%200%201",
++          "stand": "2026-12-30T14:05:31.699Z",
++          "sha256": "4c3b1554a228f7f4d1a60903914a5bf41f31e5353409631b5a9f04ef0a129bd6"
+         }
+       }
+     ]
+diff --git a/tests/kurs-plan-n-tb.test.mjs b/tests/kurs-plan-n-tb.test.mjs
+index d06323e4..781d5efa 100644
+--- a/tests/kurs-plan-n-tb.test.mjs
++++ b/tests/kurs-plan-n-tb.test.mjs
+@@ -275,16 +275,22 @@ test('KN.6 vierte Reihe: Opposition halten und die Umwandlung abfangen',()=>{
+  assert.deepEqual(e.fehler[0].widerlegung,['Kc5','Kf5','d5','Ke4']);
+ });
+ 
+-test('KN.6 Turmtausch: König vor den Bauern führen und verfrühtes e7 widerlegen',()=>{
++test('KN.6 Turmtausch: erst tauschen, dann der König vor den b-Bauern, verfrühtes b5 und Ausweichen widerlegt',async()=>{
+  const e=liste.find(e=>e.id==='n-turm-abtausch-freibauer');
+- assert.deepEqual(e.plan,['Rxd8+','Kf7','e7','e8=Q']);
+- assert.deepEqual(e.folge,['Rxd8+','Kxd8','Kf7','Kc7','e7','Kb6','e8=Q']);
+- assert.equal(e.ende,'umwandlung');
+- assert.equal(e.fehler.length,1);
+- assert.deepEqual(e.fehler[0].vor,[]);
+- assert.equal(e.fehler[0].m,'e7');
+- assert.equal(e.fehler[0].tb,'loss');
+- assert.deepEqual(e.fehler[0].widerlegung,['Rxd1','Kg7','Kxe7','Kh8']);
++ assert.equal(e.fen,'3r4/4k3/8/2K5/1P6/8/8/3R4 w - - 0 1');
++ assert.equal(e.urteil.tb,'win');assert.equal(e.urteil.dtm,31);
++ assert.deepEqual(e.plan,['Rxd8','Kb6']);
++ assert.deepEqual(e.folge.slice(0,5),['Rxd8','Kxd8','Kb6','Kd7','b5'],'König vor dem Bauern, erst dann zieht er');
++ assert.equal(e.folge.at(-1),'b8=Q');assert.equal(e.ende,'umwandlung');
++ const c=new Chess(e.fen);for(const san of [...e.folge,...e.bisMatt])c.move(san);
++ assert.ok(c.isCheckmate());
++ assert.deepEqual(e.fehler.map(f=>[f.vor,f.m,f.tb]),[[['Rxd8','Kxd8'],'b5','draw'],[[],'Rh1','draw']]);
++ assert.deepEqual(e.fehler[0].widerlegung.slice(0,1),['Kc7'],'Der schwarze König stellt sich vor den Bauern');
++ assert.deepEqual(e.fehler[1].widerlegung.slice(0,1),['Rc8+'],'Der Turm schacht den König vom Bauern weg');
++ // Alle übrigen Gewinnzüge stehen in der Ablage als gleichwertig (auch).
++ const r=await fs.readFile(serieDatei(e),'utf8').then(JSON.parse,()=>null);if(!r)return;
++ const d=new Chess(e.fen);assert.deepEqual([...r.auch[epd(d.fen())]].sort(),['Rb1','Re1+']);
++ d.move('Rxd8');d.move('Kxd8');assert.deepEqual([...r.auch[epd(d.fen())]].sort(),['Kb5','Kc6','Kd6']);
+ });
+ 
+ test('KN.6 Grundreihenmatt: Matt erzwingen statt auf die siebte Reihe wechseln',()=>{
+diff --git a/tests/kurs-plan-n.test.mjs b/tests/kurs-plan-n.test.mjs
+index 7fdfb22d..07e3ac17 100644
+--- a/tests/kurs-plan-n.test.mjs
++++ b/tests/kurs-plan-n.test.mjs
+@@ -201,11 +201,16 @@ test('KN.1 drittes Paket: Umwandlungsfeld gedeckt und Abtausch ins Bauernendspie
+   assert.ok(c.isAttacked('d8','w'),id);
+   c.move('d8=Q+');assert.ok(c.isCheck(),id);
+  }
+- for(const [id,zug] of [['turm-abtausch-freibauer','Rxd8+'],['damentausch-freibauer','Qxd8+']]){
+-  const c=new Chess(plan.find(e=>e.id===`n-${id}`).fen);
+-  c.move(zug);c.move('Kxd8');c.move('e7+');
+-  assert.ok(c.isCheck(),id);
+-  assert.deepEqual(c.board().flat().filter(Boolean).map(p=>p.type).sort(),['k','k','p'],id);
++ {const c=new Chess(plan.find(e=>e.id==='n-damentausch-freibauer').fen);
++  c.move('Qxd8+');c.move('Kxd8');c.move('e7+');
++  assert.ok(c.isCheck());
++  assert.deepEqual(c.board().flat().filter(Boolean).map(p=>p.type).sort(),['k','k','p']);
++ }
++ // Turmtausch ohne Schach; danach König gegen König und b-Bauer.
++ {const c=new Chess(plan.find(e=>e.id==='n-turm-abtausch-freibauer').fen);
++  c.move('Rxd8');assert.ok(!c.isCheck());c.move('Kxd8');
++  assert.deepEqual(c.board().flat().filter(Boolean).map(p=>p.type).sort(),['k','k','p']);
++  assert.ok(c.moves().includes('b5'));
+  }
+ });
+ 
+diff --git a/tools/kurs-tb.mjs b/tools/kurs-tb.mjs
+index ab1483ea..7a63b9b5 100644
+--- a/tools/kurs-tb.mjs
++++ b/tools/kurs-tb.mjs
+@@ -173,8 +173,8 @@ export const SERIENPLAN={
+  'n-ungleiche-laeufer':['Bf3','Bg4','Bd1','Bc2'],
+  // Remis: Der König bleibt auf der c-Linie und sperrt den anderen in die Ecke.
+  'n-randbauer':['Kc2','Kc1','Kc2'],
+- // Erst die Türme tauschen, damit der Freibauer ungehindert durchläuft.
+- 'n-turm-abtausch-freibauer':['Rxd8+','Kf7','e7','e8=Q'],
++ // Erst die Türme tauschen (kein Schach), dann der König vor den Bauern, erst danach zieht der Bauer.
++ 'n-turm-abtausch-freibauer':['Rxd8','Kb6'],
+  // Opposition halten; nach dem Bauernvorstoß auf die Umwandlungslinie zurück.
+  'n-vierte-reihe-opposition':['Kc6'],
+  // Nur Kd4 gewinnt: König aktivieren, bevor die Bauern vorgehen.
+@@ -239,8 +239,9 @@ const SERIENFEHLER={
+  'n-ungleiche-laeufer':[{vor:[],m:'Ka4',n:1},{vor:['Bf3','d3'],m:'Bd5',n:1}],
+  // Der König verlässt die c-Linie: Kb2 befreit den schwarzen König.
+  'n-randbauer':[{vor:[],m:'Kd2'}],
+- // Vor dem Turmtausch verliert Weiß nach Rxd1 erst den Turm, dann den Bauern.
+- 'n-turm-abtausch-freibauer':[{vor:[],m:'e7'}],
++ // Nach dem Tausch zu früh b5: Kc7 kommt vor den Bauern, nur remis.
++ // Der Turm weicht dem Tausch aus: Rc8+ treibt den König vom Bauern weg, nur remis.
++ 'n-turm-abtausch-freibauer':[{vor:['Rxd8','Kxd8'],m:'b5'},{vor:[],m:'Rh1'}],
+  // Der verfrühte Bauernvorstoß erlaubt der Dame, den Bauern zu nehmen.
+  'n-dame-spiess':[{vor:[],m:'g7'}],
+  // Ein Königszug lässt die Dame auf der offenen d-Linie ungedeckt.

@@ -1,12 +1,11 @@
 {
   "lane": "kn",
-  "ready": "825e631f853c7d9ba104d1564322f05ccd7bed0f",
+  "ready": null,
   "done": false,
-  "waits_on": [
-    "Integrator: zusammen mit dem Umbau durch ke landen (tests/kurse-serie-b.test.mjs ist rot, bis kurse/n-turm-abtausch-freibauer.json und .wert.json auf die neue Startstellung umgebaut sind), wie bei n-fern."
-  ],
+  "waits_on": [],
   "wiring": [
-    "ke (KAI-Vorrang 14:59): n-turm-abtausch-freibauer steht jetzt auf 3r4/4k3/8/2K5/1P6/8/8/3R4 w - - 0 1 (Gewinn, Matt in 31). Rxd8 ist KEIN Schach, das Zurückschlagen Kxd8 ist nicht erzwungen (nur zäheste Abwehr; Ke6/Kf6/Kf7 verlieren schneller). Gewinnzüge am Start nur Rxd8 (schnellster), Re1+, Rb1 (alle in auch); nach Rxd8 Kxd8 nur Kb6 (Lehrzug), Kc6, Kb5, Kd6; b5 hält nur remis. folge Rxd8 Kxd8 Kb6 Kd7 b5 Kd6 Ka7 Kc5 b6 Kc4 b7 Kd3 b8=Q, bisMatt 18 Halbzüge bis Qc1#. fehler: [Rxd8 Kxd8] b5 (draw, Kc7 b6+ Kb7 Kb4) und am Start Rh1 (draw, Rc8+ Kb5 Rb8+ Ka4). 291 Belege samt auch/baum in serie/n-turm-abtausch-freibauer.5fb49e1b.json (alte 8242c98b bleibt liegen). Zwei Läufe bytegleich (2. offline, 0 Abfragen). Bis zum Umbau rot in kurse-serie-b: Paket B Wert/Fragen/Herkunft/Plan (Tests 22–25) und der Einzeltest n-turm-abtausch-freibauer (TypeError, alte k.fen fehlt in der neuen Ablage; d.moves()==['Kxd8'] gilt nicht mehr).",
+    "Integrator/ke: Gate 19fef3c385 repariert, indem die noch nicht gemeinsam landbare Turmtausch-Umstellung aus den fünf KN-Dateien auf main zurückgestellt wurde. Vollständige neue Umsetzung einschließlich Regressionstests liegt verlustfrei in handoff/lanes/kn-abtausch.patch; git apply --check ist grün. Patch erst gemeinsam mit dem Umbau von kurse/n-turm-abtausch-freibauer.json, .wert.json und tests/kurse-serie-b.test.mjs durch ke übernehmen. Neue Ablage serie/n-turm-abtausch-freibauer.5fb49e1b.json bleibt erhalten; aktueller Plan verwendet wieder die zur alten Kursfassung gehörende Ablage. Das bewahrt die neue fachlich geprüfte Stellung, ohne fremde Dateien zu ändern oder Tests abzuschwächen.",
+    "Spur-Gate Reparaturrunde x2: check grün (144 Lektionen, 3 bestehende Hinweise); vollständige unit 177/194 Testdateien, 17 ausschließlich Sandbox-Sperren in gegenüber main unveränderten Tests (listen/spawnSync EPERM, schreibgeschützter UV-Cache). Betroffene Paket-B- und beide KN-Dateien grün, direkt 142 bestanden/6 externe Beleg-Skips. Diagnose aller 17 Dateien in /tmp/kn-sandbox-diagnosis.log. Runner muss das volle Gate außerhalb der Sandbox bestätigen.",
     "ku: Merkspruch n-turm-abtausch-freibauer („Erst den Turm sichern, dann deckt der König den Weg zur Dame.“) gegen die neue Lehre prüfen: erst tauschen, dann der König vor den b-Bauern, erst danach zieht der Bauer.",
     "kurse/index.json: rang n-turmmatt 5, n-schluesselfelder 2, n-lucena 12 (unverändert).",
     "endspiele.js:13 (Integrator): Eintrag fern auf die neue n-fern-Startstellung 8/8/3k2p1/8/P3K1P1/8/8/8 w - - 0 1 umstellen, Text/Tipps passend (a-Bauer als Köder, König holt g6). 1 Zeile. Danach nimmt kn die Ausnahme in tests/kurs-plan-n.test.mjs:87 wieder heraus.",
@@ -31,14 +30,13 @@
     "KAI: Für Rang 43 fehlen im Rohcache die Kh7-Nebenwege und die Widerlegungen der verlockenden Damenzüge Qd1/Qf1/Qa5 (Bauern aufhalten statt Schach); 6 FENs an /tmp/kn-fehlt-2.txt angehängt. Rang 43 ist trotzdem fertig; Anreicherung optional.",
     "ka/kb: Rang 44 n-damentausch-freibauer vollständig: Weiß steht zu Beginn im Schach (Qd8 gegen Kf6); nur Qxd8+ gewinnt. Folge Qxd8+ Kxd8 Kf7 Kc7 e7 Kb6 e8=Q, dann 14 Halbzüge bis Qa8#. Fehlzüge: e7 (Schach mit dem Bauern abdecken) verliert nach Qxd1; nach dem Tausch hält das voreilige e7+ nur remis (Ke8 Ke5 Kxe7, Materialremis). 202 Belege unter ~/.local/share/schachcoach/kurse/tb/serie/n-damentausch-freibauer.a54a6181.json. Zwei Offline-Läufe bytegleich, 0 Netzabfragen. Plan-Datei 209514 Bytes; Größenentscheidung beim Integrator. Gate: 2036/2036 Tests, check grün.",
     "ka/kb: Rang 46 n-turm-bauern-viertere vollständig: g5 Ra4+ Rd4 (Turm deckt das Seitenschach), Bauern gemeinsam vor, Spieß Rh8+ Kd7 Rxc8, f8=Q nach 31 Halbzügen, 14 weitere bis Qfa3#. Fehlzüge g6 (Kxf6, remis) und f7 (Turm e7 hängt, Kxe7). 457 Belege unter ~/.local/share/schachcoach/kurse/tb/serie/n-turm-bauern-viertere.f58c7787.json. Zwei Offline-Läufe bytegleich, 0 Abfragen. Plan-Datei 211898 Bytes. Gate: eigene Tests 126/126, kurse-serie-a/b und kurse-pilot 41/41, check grün.",
-    "KAI: Rang 45 n-springer-bauer-gabel zurückgestellt: Rohcache hat nur die Pendellinie Ka2 h4 Ka1 h3 Nf6+ Kg6 Ng4. Für die Lehrlinie Nf6+ (Gabel Kh7/h5) Nxh5 fehlen 108 Stellungen (alle Antworten auf Nf6+, deren Kinder, Enkel nach Kg6), an /tmp/kn-fehlt-2.txt angehängt. Für Rang 46 optional 3 FENs (Kd4/Kd5 Rd8+ Spieß, Kd5 Rxf4 nach Ra4+) angehängt.",
-    "Gate 825e631f: node tools/check.mjs grün (144 Lektionen, 3 vorhandene Hinweise); node --test tests/*.test.mjs 2041/2046, rot nur die 5 ke-Tests in kurse-serie-b (s. o.), eigene Tests 126/126. Logs /tmp/kn-s/gate-tests.log, /tmp/kn-s/gate-check.log. Gegenprobe: Stand main (bb14d3aa) gegen die jetzige Ablage 167/167 grün (kurse-serie-a/b, kurse-pilot, eigene), main bleibt also heil; die fünf roten Tests stammen allein aus abtausch."
+    "KAI: Rang 45 n-springer-bauer-gabel zurückgestellt: Rohcache hat nur die Pendellinie Ka2 h4 Ka1 h3 Nf6+ Kg6 Ng4. Für die Lehrlinie Nf6+ (Gabel Kh7/h5) Nxh5 fehlen 108 Stellungen (alle Antworten auf Nf6+, deren Kinder, Enkel nach Kg6), an /tmp/kn-fehlt-2.txt angehängt. Für Rang 46 optional 3 FENs (Kd4/Kd5 Rd8+ Spieß, Kd5 Rxf4 nach Ra4+) angehängt."
   ],
   "questions": [],
-  "next": "Sofort, unabhängig vom Merge: KN.6 Rang 47 n-dame-bauer (Gewinn, 8/8/8/3K4/8/8/3pk3/7Q w): Rohcache deckt die Standardfolge (Qe4+ Kf1 Qd3+ Ke1 Qe3+ Kd1 Kd4 Kc2 Qc3+ Kd1 Ke3 Ke1 Qxd2+ Kf1 Qf2#) samt Fehlern Kc4/Kd4/Ke4 (je d1=Q, remis); SERIENPLAN/SERIENFEHLER in tools/kurs-tb.mjs, SERIE ergänzen, node tools/kurs-tb.mjs --serie --offline --cache /home/benjamin_graf/.local/share/schachcoach/kurse/tb/roh zweimal bytegleich, nur neuer Abschnitt in endspiele.json, Test in tests/kurs-plan-n-tb.test.mjs, Absatz in docs/meisterkurse/endspiele.md. Danach 48 n-laeufer-diagonale (Remis, Ba3 e2 Bb4 e1=Q+ Bxe1 belegt). Zurückgestellt bis Belege: Rang 45 (108 FENs), 30/31, 33/34, 37, 39 (/tmp/kn-fehlt-2.txt); Rang 25 (Größe), Paket 5. Hinweis: Jeder spätere kn-Commit trägt die abtausch-Umstellung mit und braucht daher dieselbe gemeinsame Landung mit ke; ready bleibt 825e631f bis Rang 47 eigenen ready-Commit hat.",
+  "next": "KN.6 Rang 47 n-dame-bauer wie zuvor vorbereiten (Standardfolge und Fehler Kc4/Kd4/Ke4 im Rohcache belegt), danach Rang 48 n-laeufer-diagonale. Turmtausch-Patch handoff/lanes/kn-abtausch.patch NICHT allein wieder anwenden: erst zusammen mit ke-Kurs, Wertdatei und Paket-B-Tests übernehmen, sonst kehren die fünf Merge-Gate-Fehler zurück. Die fertigen neuen Belege bleiben extern unverändert erhalten. Zurückgestellt bis Belege: Rang 45, 30/31, 33/34, 37, 39; Rang 25 (Größe), Paket 5.",
   "round": {
     "turns": 1,
-    "minutes": 30,
-    "account": "c1 (claude)"
+    "minutes": 12,
+    "account": "x2 (codex)"
   }
 }

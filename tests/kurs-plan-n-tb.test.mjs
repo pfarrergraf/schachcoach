@@ -275,22 +275,16 @@ test('KN.6 vierte Reihe: Opposition halten und die Umwandlung abfangen',()=>{
  assert.deepEqual(e.fehler[0].widerlegung,['Kc5','Kf5','d5','Ke4']);
 });
 
-test('KN.6 Turmtausch: erst tauschen, dann der König vor den b-Bauern, verfrühtes b5 und Ausweichen widerlegt',async()=>{
+test('KN.6 Turmtausch: König vor den Bauern führen und verfrühtes e7 widerlegen',()=>{
  const e=liste.find(e=>e.id==='n-turm-abtausch-freibauer');
- assert.equal(e.fen,'3r4/4k3/8/2K5/1P6/8/8/3R4 w - - 0 1');
- assert.equal(e.urteil.tb,'win');assert.equal(e.urteil.dtm,31);
- assert.deepEqual(e.plan,['Rxd8','Kb6']);
- assert.deepEqual(e.folge.slice(0,5),['Rxd8','Kxd8','Kb6','Kd7','b5'],'König vor dem Bauern, erst dann zieht er');
- assert.equal(e.folge.at(-1),'b8=Q');assert.equal(e.ende,'umwandlung');
- const c=new Chess(e.fen);for(const san of [...e.folge,...e.bisMatt])c.move(san);
- assert.ok(c.isCheckmate());
- assert.deepEqual(e.fehler.map(f=>[f.vor,f.m,f.tb]),[[['Rxd8','Kxd8'],'b5','draw'],[[],'Rh1','draw']]);
- assert.deepEqual(e.fehler[0].widerlegung.slice(0,1),['Kc7'],'Der schwarze König stellt sich vor den Bauern');
- assert.deepEqual(e.fehler[1].widerlegung.slice(0,1),['Rc8+'],'Der Turm schacht den König vom Bauern weg');
- // Alle übrigen Gewinnzüge stehen in der Ablage als gleichwertig (auch).
- const r=await fs.readFile(serieDatei(e),'utf8').then(JSON.parse,()=>null);if(!r)return;
- const d=new Chess(e.fen);assert.deepEqual([...r.auch[epd(d.fen())]].sort(),['Rb1','Re1+']);
- d.move('Rxd8');d.move('Kxd8');assert.deepEqual([...r.auch[epd(d.fen())]].sort(),['Kb5','Kc6','Kd6']);
+ assert.deepEqual(e.plan,['Rxd8+','Kf7','e7','e8=Q']);
+ assert.deepEqual(e.folge,['Rxd8+','Kxd8','Kf7','Kc7','e7','Kb6','e8=Q']);
+ assert.equal(e.ende,'umwandlung');
+ assert.equal(e.fehler.length,1);
+ assert.deepEqual(e.fehler[0].vor,[]);
+ assert.equal(e.fehler[0].m,'e7');
+ assert.equal(e.fehler[0].tb,'loss');
+ assert.deepEqual(e.fehler[0].widerlegung,['Rxd1','Kg7','Kxe7','Kh8']);
 });
 
 test('KN.6 Grundreihenmatt: Matt erzwingen statt auf die siebte Reihe wechseln',()=>{
