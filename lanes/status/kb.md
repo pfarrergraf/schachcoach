@@ -401,6 +401,21 @@ R8 W2, W3; R9 Übungen, Kurzfassung, wert.json, Durchsicht 390×800, `ready`.
 
 ## Nächster Schritt
 
+**e-beschleunigter-drache R3 fertig (30.12., Commit `feat(kb): e-beschleunigter-drache R3 …`)**: Teile 5–7 und die Falle `stellen`.
+- „Wer deckt e5?“: 9.De2, q 9…Dc7 (ok f6 +0,15; w Lxe5 Dxe5 +6,75, Dame greift h8 an), 10.Lf4 („zwei greifen an, zwei decken“).
+- „Erst h5, dann g5“: q 10…h5 (ok Tb8 +0,27; w g5 Lg3 +0,94 – als ok verlor g5 8,6 Punkte, darum Fehlzug mit Text „Läufer deckt von g3 weiter e5, h-Bauer bräuchte
+  zwei Züge“; w Lxe5 Lxe5 Db6 Lxh8 +7,93), 11.0-0-0, q 11…g5 (ok Tb8 +0,27).
+- Falle „Der Läufer auf g3“ (`art:'falle'`, `fuer:'b'`, gesund, **ohne haeufig**, im Film): s bis 11.0-0-0, Köder g5, Ratesatz, 12.Lg3?? (h `E`), h4 (−4,83 wert.json;
+  Tiefe 24 −5,13), Satz zu De4 gxf4, Bilanz (Figur für einen Bauern, „Stellung vom Anfang“), „Die Falle ist gesund“; verteidigung Lxg5 (0,00). Endet in der EPD des Einstiegs (getestet).
+  Hinweis „Falle … ohne haeufig“ bleibt (keine Daten ab 8.e5) → steht in UNFERTIG, Integrator per wiring.
+- „Die Dame auf e5“: Wiedereinstieg „Zurück zur Stellung nach deinem Bauern auf g5“, 12.Lxg5 Dxe5 13.Le3 Sf6 14.Ld4 Dxe2 15.Lxe2 (−0,06, „ohne Damen zählt jetzt der Plan“).
+- Stockfish Tiefe 24 (MultiPV 3, /tmp/kbdr/r3a.out): nach 12.Lxg5 Dxe5 bester 13.Le3 0,00 (danach Sh6 statt Sf6, beides 0,00); nach 11…g5 Lxg5 0,00, Le3 −0,33, Ld2 −0,49, De4?? −6,83.
+- Test: UNFERTIG Zug 15, Hinweis „keine Falle, die die Seite des Kurses stellt“ weg, „ohne haeufig“ dazu; neue Tests Fragen gegen e5 und Falle auf g3. Spur-Gate grün (2047 pass, check ok).
+**Nächster Schritt Drache R4**: Teil 8 Endspiel in zwei Schritten (15…d6 16.Lf3 Ld7 17.The1 e5 18.Le3 Ke7 – König in die Mitte, e5 sperrt; 19.Lg5 Lh6 20.h4 Lxg5+
+21.hxg5 Se8 – Läufer tauschen, g5 wird schwach), danach Stockfish-Strecke 22.Se4 … 30.Txh4 Sd6 höchstens ein Schritt (Hauptfilm muss Zug 30 erreichen;
+Herkunft der Hauptfolge `plan.hauptfolge.h`, ab Halbzug 41 `E`), Teil 9 „Was du mitnimmst“ (Motiv e5 mit Lg7+Dc7, h5/g5 gegen den Läufer, Loch d6; kein Wort über Film/App/Buch).
+Dann UNFERTIG.fehler leer. Takt danach R5–R9 laut „KB.5 Schritt 4“.
+
 **e-beschleunigter-drache R2 fertig (30.12., Commit `feat(kb): e-beschleunigter-drache R2 …`)**: Gerüst `kurse/e-beschleunigter-drache.json` mit Teilen 1–4
 (Einstieg „Wer steht besser?“ nach 12.Lg3?? h4, „Die Antwort auf e4“ q c5/g6, „Weiß tauscht auf c6“ q bxc6 (ok dxc6), „Der Bauer kommt nach e5“ q Sg8
 (ok Sd5 +0,15; w Sg4 Dxg4 +4,99, Se4 Sxe4 +5,41, Sh5 g4 Tb8 gxh5 Txb2 +4,1), wert.json (25 Stellungen), Test `tests/kurse-serie-e-beschleunigter-drache.test.mjs`

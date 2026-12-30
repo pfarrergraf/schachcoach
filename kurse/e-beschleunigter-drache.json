@@ -59,6 +59,50 @@
     ["e5", "Weiß stößt mit dem Bauern nach e5 vor und greift deinen Springer an.", {"h": "B", "a": "e5f6"}],
     {"q": "Dein Springer auf f6 wird vom Bauern angegriffen. Wohin ziehst du ihn, ohne dass er verloren gehen kann?", "m": "Ng8", "t": "Der Springer geht zurück nach g8. Das sieht passiv aus, aber er ist sicher. Der Bauer auf e5 steht dagegen weit vorn und braucht Deckung, und genau gegen ihn spielst du jetzt.", "h": "Such ein Feld, das kein weißer Stein angreift und auf dem ihn kein Bauernzug einsperren kann.", "ok": {"Nd5": "Der Springer nach d5 hält die Stellung ebenfalls. Schlägt der weiße Springer dort, nimmst du mit dem Bauern von c6 zurück und hast einen Bauern in der Mitte."}, "w": {"Ng4": ["Der Springer nach g4 hängt: Die weiße Dame schlägt ihn von d1 aus. Du holst dir dafür nur den Bauern auf e5.", "Qxg4 Bxe5"], "Ne4": ["Der Springer nach e4 hängt: Der Springer von c3 schlägt ihn. Du bekommst dafür nur den Bauern auf e5.", "Nxe4 Bxe5"], "Nh5": ["Am Rand hat der Springer kein Feld mehr, sobald der weiße Bauer nach g4 kommt: Auf g7 steht dein Läufer, f4 deckt der Läufer auf d2, f6 der Bauer auf e5, g3 die Bauern auf f2 und h2. Du verlierst den Springer und bekommst nur den Bauern auf b2 dafür.", "g4 Rb8 gxh5 Rxb2"]}, "sonst": "Zieh den Springer zurück nach g8. Dort ist er sicher, und danach greifst du den Bauern auf e5 an.", "hk": "B", "karte": true, "a": "g7e5", "f": "e5"}
    ]
+  },
+  {
+   "k": "Wer deckt e5?",
+   "z": [
+    ["Qe2", "Weiß deckt den Bauern auf e5 mit der Dame von e2. Dein Läufer auf g7 greift ihn schon an.", {"h": "B", "a": "e2e5", "f": "e5"}],
+    {"q": "Dein Läufer auf g7 greift den Bauern auf e5 an, die weiße Dame deckt ihn. Mit welcher Figur greifst du ihn ein zweites Mal an?", "m": "Qc7", "t": "Die Dame geht nach c7. Jetzt greifen zwei deiner Figuren den Bauern auf e5 an, und nur die weiße Dame deckt ihn. Weiß braucht einen zweiten Verteidiger.", "h": "Deine Dame zieht nur ein Feld schräg und schaut dann über d6 auf e5.", "ok": {"f6": "Der Bauer nach f6 greift den Bauern auf e5 ebenfalls an und ist fast gleich gut. Mit der Dame nach c7 bleibt dein Königsflügel aber geschlossen."}, "w": {"Bxe5": ["Schlägst du sofort auf e5, schlägt die weiße Dame deinen Läufer und greift gleich deinen Turm auf h8 an. Ein Angreifer gegen einen Verteidiger: Du hast den Läufer für einen Bauern gegeben.", "Qxe5"]}, "sonst": "Bring die Dame nach c7. Dann greifen zwei Figuren den Bauern auf e5 an, und Weiß braucht eine zweite Deckung.", "hk": "B", "karte": true, "a": "c7e5 g7e5", "f": "e5"},
+    ["Bf4", "Weiß deckt den Bauern ein zweites Mal, mit dem Läufer von f4. Zwei greifen an, zwei decken: Schlagen bringt dir jetzt nichts.", {"h": "B", "a": "f4e5", "f": "e5"}]
+   ]
+  },
+  {
+   "k": "Erst h5, dann g5",
+   "z": [
+    {"q": "Der Läufer auf f4 deckt den Bauern auf e5. Du willst ihn mit dem Bauern nach g5 vertreiben, aber danach soll er kein sicheres Feld mehr haben. Welchen Bauernzug spielst du vorher?", "m": "h5", "t": "Der Bauer geht nach h5. Von dort kommt er in einem Zug nach h4. Weicht der Läufer später nach g3 aus, sperrst du ihn dort ein.", "h": "Der Randbauer vor deinem Turm auf h8 zieht zwei Felder weit.", "ok": {"Rb8": "Der Turm nach b8 hält die Stellung ebenfalls und schaut über die offene Linie auf den Bauern b2. Den Läufer auf f4 lässt er aber in Ruhe."}, "w": {"g5": ["Der Bauer sofort nach g5 ist schwächer. Der Läufer weicht nach g3 aus und deckt von dort weiter den Bauern auf e5. Dein Bauer auf h7 bräuchte noch zwei Züge bis h4, und dein Bauer auf g5 ist nur noch ein Ziel.", "Bg3"], "Bxe5": ["Schlägst du jetzt auf e5, schlägt der Läufer zurück und greift deine Dame auf c7 und deinen Turm auf h8 an. Die Dame muss weichen, und der Turm geht verloren. Zwei gegen zwei: Wer zuerst schlägt, verliert.", "Bxe5 Qb6 Bxh8"]}, "sonst": "Zieh den Bauern nach h5. Erst danach kommt der Bauer nach g5, und dann hat der Läufer kein sicheres Feld mehr.", "hk": "B", "karte": true, "a": "h5h4", "f": "g3 h4"},
+    ["O-O-O", "Weiß rochiert lang. Der König steht jetzt auf c1.", {"h": "B", "f": "c1"}],
+    {"q": "Der Läufer auf f4 ist der zweite Verteidiger des Bauern auf e5. Mit welchem Bauernzug greifst du ihn an?", "m": "g5", "t": "Der Bauer geht nach g5 und greift den Läufer an. Schlägt Weiß den Bauern, fehlt dem Bauern auf e5 ein Verteidiger.", "h": "Dein g-Bauer steht auf g6. Ein Feld weiter greift er den Läufer an.", "ok": {"Rb8": "Der Turm nach b8 ist ebenso gut und zielt auf den Bauern b2 vor dem weißen König. Der Läufer auf f4 deckt dann aber weiter den Bauern auf e5."}, "sonst": "Stoß den Bauern nach g5. Er greift den Läufer an, der den Bauern auf e5 deckt.", "hk": "B", "karte": true, "a": "g5f4", "f": "f4 e5"}
+   ]
+  },
+  {
+   "k": "Der Läufer auf g3",
+   "art": "falle",
+   "fuer": "b",
+   "gesund": true,
+   "s": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nxc6 bxc6 Nc3 Bg7 Bd2 Nf6 e5 Ng8 Qe2 Qc7 Bf4 h5 O-O-O",
+   "verteidigung": {"s": "Bxg5", "t": "Richtig ist, den Bauern auf g5 zu schlagen. Dann holt sich deine Dame den Bauern auf e5, und die Stellung ist ausgeglichen."},
+   "z": [
+    ["", "Noch einmal die Stellung nach der langen Rochade. Jetzt stellst du Weiß eine Falle.", {"f": "f4 e5"}],
+    ["g5", "Dein Bauer geht nach g5 und greift den Läufer an. Das ist der Köder.", {"h": "B", "a": "g5f4"}],
+    "Der Läufer könnte nach g3 ausweichen. Dort deckt er weiter den Bauern auf e5, und Weiß gibt nichts her. Klingt vernünftig, oder?",
+    ["Bg3", "Der Läufer zieht nach g3. Das ist der Fehler.", {"h": "E", "m": "??", "f": "g3"}],
+    ["h4", "Dein Bauer rückt nach h4 vor und greift den Läufer an. Er hat kein freies Feld mehr: Auf f4 schlägt ihn dein Bauer von g5, und auf f2 und h2 stehen weiße Bauern.", {"h": "E", "a": "h4g3", "f": "f2 f4 h2"}],
+    "Auch die weiße Dame nach e4 hätte nicht geholfen: Dann schlägt dein Bauer von g5 einfach den Läufer auf f4.",
+    "Die Bilanz: Weiß kann den Läufer nur noch gegen deinen Bauern auf h4 hergeben. Dann hast du eine Figur für einen Bauern, und Stockfish sieht dich klar vorn. Das ist die Stellung vom Anfang.",
+    "Die Falle ist gesund: Der Bauer nach g5 ist auch gegen die beste Antwort ein guter Zug. Weiß sollte den Bauern auf g5 schlagen, und dann holst du dir den Bauern auf e5."
+   ]
+  },
+  {
+   "k": "Die Dame auf e5",
+   "z": [
+    ["Bxg5 Qxe5", "Zurück zur Stellung nach deinem Bauern auf g5. Weiß macht es richtig und schlägt ihn mit dem Läufer. Jetzt deckt nichts mehr den Bauern auf e5, und deine Dame holt ihn sich.", {"h": "BB", "f": "e5"}],
+    ["Be3", "Deine Dame greift die weiße Dame auf e2 und den Läufer auf g5 an. Weiß zieht den Läufer nach e3: Dort ist er sicher und stellt sich zwischen die beiden Damen.", {"h": "B", "f": "e3"}],
+    ["Nf6", "Dein Springer kommt endlich nach f6 ins Spiel.", {"h": "B", "f": "f6"}],
+    ["Bd4", "Der Läufer greift deine Dame an.", {"h": "B", "a": "d4e5r"}],
+    ["Qxe2 Bxe2", "Du tauschst die Damen auf e2, und der Läufer schlägt zurück. Der Bauer auf e5 ist weg, die Stellung ist ausgeglichen, und ohne Damen zählt jetzt der Plan.", {"h": "BB"}]
+   ]
   }
  ]
 }

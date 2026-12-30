@@ -8,10 +8,11 @@ const K=lies('kurse/e-beschleunigter-drache.json'),W=lies('kurse/e-beschleunigte
 const plan=lies('kurse/plan/eroeffnungen.json').kurse.find(k=>k.id=='e-beschleunigter-drache');
 const P=Ku.bilder(K),fragen=P.filter(b=>b.frage),haupt=P.filter(b=>b.haupt),T=Ku.texte(K,{sprueche:{}});
 
-// R2: Teile 1 bis 4 (Einstieg, Antwort auf e4, Tausch auf c6, Bauer nach e5); der Hauptfilm endet nach dem Springer zurück nach g8
-const UNFERTIG={fehler:['Hauptfilm endet vor Zug 30 ohne Matt (Zug 9)'],
- hinweise:['Merkspruch e-beschleunigter-drache fehlt in kurse/merksprueche.json','keine Falle, die die Seite des Kurses stellt','keine Falle, in die die Seite des Kurses tappen kann',
-  'kein Verweis auf ein Muster','kein Statistik-Schritt {stat}','keine belegte Partie in quellen']};
+// R3: Teile 1 bis 7 und die Falle auf g3; der Hauptfilm endet nach dem Damentausch auf e2 (Zug 15).
+// Die Falle auf g3 bleibt ohne haeufig: ab dem Bauern nach e5 gibt es keine Stellung mehr in human.json (wiring).
+const UNFERTIG={fehler:['Hauptfilm endet vor Zug 30 ohne Matt (Zug 15)'],
+ hinweise:['Merkspruch e-beschleunigter-drache fehlt in kurse/merksprueche.json','keine Falle, in die die Seite des Kurses tappen kann',
+  'kein Verweis auf ein Muster','kein Statistik-Schritt {stat}','keine belegte Partie in quellen','Falle „Der Läufer auf g3“ ohne haeufig']};
 
 test('e-beschleunigter-drache: Prüfung mit Werten und Buch, nur die Meldungen des unfertigen Kurses',()=>{
  assert.deepEqual(Ku.pruefe(K,{wert:W,buch}),UNFERTIG.fehler);
@@ -50,7 +51,7 @@ test('e-beschleunigter-drache: ok- und sonst-Texte begründen, keiner doppelt, k
  const hs=fragen.map(b=>b.frage.h).filter(Boolean);assert.equal(new Set(hs).size,hs.length)});
 
 // Einstieg: die Stellung aus der Falle, die Schwarz im Hauptweg stellt (Bauer nach g5 als Köder, der Läufer zieht nach g3, der Bauer nach h4 sperrt ihn ein).
-// Nicht plan.fallen: dort ist die schwarze Falle laut Plan nicht gesund (Abweichung, wiring). Ab R3 muss die Falle stellen in genau dieser Stellung enden.
+// Nicht plan.fallen: dort ist die schwarze Falle laut Plan nicht gesund (Abweichung, wiring). Die Falle stellen endet in genau dieser Stellung (Test unten).
 test('e-beschleunigter-drache: Einstieg mit Schockmoment aus der Falle, danach die Grundstellung',()=>{
  const T0=K.teile[0],T1=K.teile[1],c=new Chess();for(const m of T0.s.split(' '))c.move(m);
  assert.deepEqual(c.history().slice(-3),['g5','Bg3','h4']);assert.equal(c.turn(),'w');
@@ -67,3 +68,25 @@ test('e-beschleunigter-drache: mit allen richtigen Antworten läuft der Film bis
   input:()=>{const s=zuege.shift();if(s==null)return new Promise(()=>{});return Promise.resolve({m:new Chess(fen).move(s)})},frage(){},stelle(){}};
  const r=await spiele(ctx,K,{warte:()=>new Promise(r=>setImmediate(r))});
  assert.equal(r.fertig,true);assert.ok(r.fragen.every(f=>f.erst&&f.geloest))});
+
+// R3: Plan gegen e5 – die Dame als zweiter Angreifer, erst h5, dann g5; wer zuerst auf e5 schlägt, verliert (Stockfish Tiefe 24: +6,7 und +8,3)
+test('e-beschleunigter-drache: Fragen gegen den Bauern auf e5, Schlagen zu früh kostet',()=>{
+ assert.deepEqual(fragen.filter(b=>b.haupt).slice(4,7).map(b=>b.frage.m),['Qc7','h5','g5']);
+ const q=s=>fragen.find(b=>b.haupt&&b.frage.m==s),nach=(b,s)=>{const c=new Chess(b.fen);c.move(s);return W.k[Ku.epd(c.fen())].cp};
+ for(const s of['Qc7','h5'])assert.ok(nach(q(s),'Bxe5')>=300,'Läufer auf e5 geht verloren ('+s+')');
+ // der Bauer sofort nach g5 lässt den Läufer nach g3 ausweichen: schwächer, darum Fehlzug mit Widerlegung und nicht ok
+ assert.deepEqual(q('h5').frage.w.g5[1],'Bg3');assert.ok(nach(q('h5'),'g5')>nach(q('h5'),'h5')+50);
+ // nach dem Damentausch ist es ausgeglichen
+ const ende=haupt.at(-1);assert.equal(ende.zug.san,'Bxe2');assert.ok(Math.abs(W.k[Ku.epd(ende.fen)].cp)<60)});
+
+// Falle stellen (fuer:'b'): Köder g5, Fehler Läufer nach g3, der Bauer nach h4 sperrt ihn ein; endet in der Stellung des Einstiegs. Nicht plan.fallen (siehe oben).
+test('e-beschleunigter-drache: Falle auf g3 im Film, gesund, endet in der Stellung des Einstiegs',()=>{
+ const T=K.teile.find(T=>T.art=='falle'&&T.fuer=='b');assert.ok(T&&!T.tiefer);assert.equal(T.gesund,true);assert.equal(T.haeufig,undefined);
+ const fb=P.filter(b=>b.falle?.fuer=='b'),fz=fb.find(b=>b.falle.fehlzug).falle.fehlzug;
+ assert.equal(fz.san,'Bg3');assert.equal(T.verteidigung.s,'Bxg5');
+ assert.ok(T.s.startsWith(plan.hauptfolge.z.split(' ').slice(0,21).join(' ')));
+ assert.deepEqual(fb.filter(b=>b.zug).map(b=>[b.zug.san,b.m]),[['g5',''],['Bg3','??'],['h4','']]);
+ const ein=P.find(b=>b.teil==0);assert.equal(Ku.epd(fb.at(-1).fen),Ku.epd(ein.fen));
+ // richtig verteidigt ist es ausgeglichen, nach dem Fehler steht Schwarz klar besser
+ const c=new Chess(fz.fen);c.move('Bxg5');assert.ok(Math.abs(W.k[Ku.epd(c.fen())].cp)<60);assert.ok(W.k[Ku.epd(fb.at(-1).fen)].cp<=-300);
+ const satz=T.z.filter(x=>typeof x=='string').join(' ');assert.match(satz,/Falle ist gesund/);assert.doesNotMatch(satz,/[Vv]iele/)});
