@@ -25,7 +25,10 @@ function pruefeEingesammelt(k) {
     assert.match(m.zug, new RegExp(regeln.find(r => r.id === m.id).san));
     const c = new Chess(m.fen); c.move(m.zug); assert.equal(m.epd, epd(new Chess(m.fen)));
   }
-  assert.equal(k.partie, null); assert.match(k.partieGrund, /Elite-Auszug/);
+  assert.equal(k.partie.ergebnis, k.seite === 'w' ? '1-0' : '0-1'); assert.match(k.partieGrund, /lokalen Auszug geprüft/);
+  const hf = k.hauptfolge.z.split(' '), pz = k.partie.z.split(' ');
+  assert.deepEqual(pz.slice(0, k.partie.hauptfolgeGemeinsamBis), hf.slice(0, k.partie.hauptfolgeGemeinsamBis));
+  if (k.partie.hauptfolgeGemeinsamBis < Math.min(pz.length, hf.length)) assert.notEqual(pz[k.partie.hauptfolgeGemeinsamBis], hf[k.partie.hauptfolgeGemeinsamBis]);
 }
 
 test('KE-Einsammeln: Stub-Ergebnisse einmalig übernehmen, London nur Fallen ergänzen', async () => {
