@@ -120,6 +120,17 @@ Stand 30.12.2026 (Konto c1).
   n-bauernrennen, n-koenigsdurchbruch, n-philidor, m-ueberlastung, m-abzug, m-bauernhebel, m-f7-f2, m-zugzwang; die 16 alten unverändert bis auf `schritte`
   (n-fern 27, e-italienisch 90, m-grundreihe 38). Test in tests/kurse-nachtrag.test.mjs. Volles Gate auf dem Commit 1935/1935, 0 Skip; `check` in Ordnung
   (vor dem Commit schlägt nur kurs-film-kern fehl, weil es die Arbeitskopie mit HEAD vergleicht).
+- **ku-ton8 (2)** (Arbeit in `9dc1c4ff`): Kurston auf zweite Adresse **vorbereitet**, nichts angelegt oder veröffentlicht. Für Laden, Offline-Speicher und
+  Fehlerfall braucht `voice.js` keine Änderung; **Vorladen fehlt** (auf beiden Adressen, nur in voice.js lösbar, als wiring an st/Integrator): `preload('kurs-'+id)`
+  sucht nur im Hauptindex, `tools/pakete.mjs` überspringt `kurs-`, `kursTon` holt nur die Indizes. `fetch` läuft quer über Adressen ohnehin im CORS-Modus, `holen`/`pack` fangen Fehler ab, Paketpfade sind relativ zum Index. `sw.js` (kleiner Haken, Nummer und
+  Startliste unverändert): `KT` gleich `KURSTON` (wie FASSUNG/C, der Test prüft die Gleichheit), Anfragen unter `KT` werden auch auf fremder Adresse gespeichert
+  (Index im App-Speicher, Pakete in `sc-ton-b`), Aufräumen vergleicht Adresse und Ordner (vorher nur den Pfad), anderes Fremdes bleibt ungefiltert.
+  `tests/kurse-ton-adresse.test.mjs`: Gleichheit, sw.js-Attrappe mit fremder Adresse, Chromium mit zwei Testservern auf Wegwerf-Ports (zwei Ursprünge; 8990 wird
+  im Gate nicht belegt, damit parallele Gates nicht kollidieren): Kurs- und fester Satz von B geladen und gesprochen, Pakete in `sc-ton-b`, Kurs ohne Ordner nicht
+  angefragt, B aus → offline aus dem Speicher, B ohne CORS-Kopf → stumm, kein Seitenfehler. Gegenprobe mit altem sw.js: zwei Tests rot. Gate 1941/1941, check in Ordnung.
+  Umzug später: beide Konstanten setzen (absolute Adresse mit `/` am Ende; der Test erlaubt das), Server mit `Access-Control-Allow-Origin`. Grenzen: Die Zeile des
+  Browsers zu einem CORS- oder Netzfehler in der Konsole lässt sich aus JavaScript nicht unterdrücken; bis das Vorladen da ist, liegen Kurspakete offline nur vor,
+  wenn sie schon gesprochen wurden.
 
 ## Annahmen (selbst entschieden)
 
@@ -218,11 +229,7 @@ Stand 30.12.2026 (Konto c1).
 
 ## Nächster Schritt
 
-ku-ton8 (2) Kurston auf zweite Adresse **vorbereiten** (nichts anlegen, nichts veröffentlichen): Die Konstante gibt es schon, `voice.js:55 KURSTON='audio/kurse/'`
-(Stimm-Agent), Laden in `voice.js:59 kursTon`, Offline-Speicher in `sw.js` (Cache-Nummer/FASSUNG nicht ändern). Zuerst klären, was davon in KU-Dateien gehen kann;
-was in voice.js/sw.js nötig ist (absolute Basis, `fetch` mit `mode:'cors'`, Cache-Schlüssel über fremde Adresse, Fehlerfall ohne Konsolenfehler), als `wiring` beschreiben.
-Test mit zwei Ursprüngen auf **einem** Port (`http://localhost:8990` und `http://127.0.0.1:8990` sind verschiedene Ursprünge; CORS-Kopf vom Testserver), Test ins Gate.
-Danach KU.7b (2): Wenn `grep "bedingungKurz\|SAETZE.besser\|KURS.besser" tools/stimme.mjs` trifft: in `uebe` Überschrift `SAETZE.fehlt='Bedingung: {t}'` mit `Ku.bedingungKurz(b)`
+KU.7b (2): Wenn `grep "bedingungKurz\|SAETZE.besser\|KURS.besser" tools/stimme.mjs` trifft: in `uebe` Überschrift `SAETZE.fehlt='Bedingung: {t}'` mit `Ku.bedingungKurz(b)`
 und nach dem besseren Zug `SAETZE.besser` mit `Ku.zugWorte(…)` (der Integrator gibt beide an die Stimme weiter, nicht darauf warten). Sonst Kennzeichen einer Falle im
 Abspieler aus `b.falle` (`fuer`: wer stellt sie, `gesund`: ist der Köderzug gesund oder nicht; Satz als `SAETZE`-Vorlage, einmal je Teil wie `kennst`, nicht an einer
 Frage), Test in tests/kurse-lauf.test.mjs (probe-e hat eine Falle); dann (3) im Musterkurs die Eröffnungen aus `in` als Link (Kurs im Index) oder Text (Name über
