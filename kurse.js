@@ -307,6 +307,42 @@ export function hinweise(K,{sprueche,stufen,kurse,eroeffnungen}={}){const H=[],h
  for(const T of K.teile){let n=0;for(const x of T.z||[]){if(Array.isArray(x)&&String(x[0]).trim())break;if(istFrage(x))n++}if(n>1)h(`Kapitel „${T.k}“: ${n} Fragen vor dem ersten Zug`)}
  return H}
 
+// Regeln aus der Gegenlesung (Integrator ku-regeln1, 30.12.): nur Hinweise, nie Fehler, ändern den Stand im Index nicht.
+// (a) deutsche Kurznotation in gesprochenen Sätzen ('Lxg5', 'Ke3', 'Dc2+'); (b) Musterkurs: Bedingung, die in keinem gehtNicht fehlt;
+// (c) Musterkurs: aus einer Stelle passt nicht zu s (Kennung oder Name aus kurse/plan/eroeffnungen.json, sonst linien.json mit vor; Kernstellung auf dem Weg von s,
+// Zugumstellung zählt; nicht auffindbar = still); (d) 'ungedeckt' mit Feld, auf dem eine gedeckte Figur steht; 'niemand schlägt' / 'kann nicht schlagen'
+// mit Feld, auf das vor und nach dem Schritt ein Schlagzug geht; (e) dieselbe Frage q mehr als zweimal. opt: {plan: kurse/plan/eroeffnungen.json, linien: linien.json}.
+const DEUTSCH=/(?<![\p{L}\d])(?:[KDTLS][a-h1-8]?x?[a-h][1-8]|[a-h]x?[a-h]?[18]=[DTLS])[+#]?(?![\p{L}\d])/gu;
+export const deutsch=t=>typeof t!='string'||/^\s*\S+\s*$/.test(t)?[]:t.match(DEUTSCH)||[];
+const auszug=t=>`„${t.length>70?t.slice(0,67)+'…':t}“`,FELD=/(?<![\p{L}\d])[a-h][1-8](?![\p{L}\d])/g;
+const DECKUNG=/ungedeckt|niemand\s+deckt|deckt\s+niemand|nicht\s+gedeckt/iu,SCHLAG=/niemand\s+schlägt|schlägt\s+niemand|kann\s+(?:\p{L}+\s+|[a-h][1-8]\s+){0,5}?nicht\s+(?:zurück)?schlagen/iu;
+const schlaege=(fen,q)=>{try{return new Chess(fen).moves({verbose:true}).filter(m=>m.to==q&&m.captured)}catch{return[]}};
+// Sätze gegen die Stellungen vor und nach dem Schritt; Felder aus dem Satzteil mit dem Stichwort (zwischen Kommas), sonst aus dem ganzen Satz
+function schlagSaetze(text,vor,nach){const o=[];
+ for(const s of text.split(/(?<=[.!?…])\s+/)){const d=DECKUNG.test(s),k=SCHLAG.test(s);if(!d&&!k)continue;
+  const teil=s.split(/[,;:–]/).find(x=>DECKUNG.test(x)||SCHLAG.test(x)),Q=[...new Set((teil.match(FELD)||[]).length?teil.match(FELD):s.match(FELD)||[])];
+  for(const q of Q){if(d){const c=new Chess(nach),p=c.get(q);if(p&&c.isAttacked(q,p.color))o.push(`${auszug(s)}: ${q} ist gedeckt`)}
+   if(k&&schlaege(vor,q).length&&schlaege(nach,q).length)o.push(`${auszug(s)}: auf ${q} geht ein Schlagzug (${schlaege(nach,q)[0].san})`)}}
+ return o}
+export function regeln(K,{plan,linien}={}){const H=[],h=t=>H.push(t);if(!obj(K)||!Array.isArray(K.teile))return H;
+ for(const t of texte(K))if(deutsch(t).length)for(const m of t.matchAll(DEUTSCH)){const a=Math.max(0,m.index-30),e=m.index+m[0].length+30;h(`Notation ${m[0]} in „${a?'…':''}${t.slice(a,e)}${e<t.length?'…':''}“ (in Worten sagen)`)}
+ const Q=new Map;for(const T of K.teile)for(const x of T.z||[])if(istFrage(x)&&str(x.q)){const q=x.q.trim().replace(/\s+/g,' ');Q.set(q,(Q.get(q)||0)+1)}
+ for(const[q,n]of Q)if(n>2)h(`Frage ${auszug(q)} ${n}-mal`);
+ let P=null;try{P=bilder(K)}catch{}
+ if(P){for(const b of P)if(b.text)for(const e of schlagSaetze(b.text,b.frage?b.fen:b.vor,b.fen))h(`Schritt ${b.nr}: ${e}`);
+  for(const b of P.filter(x=>x.frage))for(const[s,t]of[...Object.entries(b.frage.ok||{}),...Object.entries(b.frage.w||{}).map(([s,w])=>[s,[].concat(w)[0]])]){const a=zug(b.fen,ohne(s));
+   if(a&&typeof t=='string')for(const e of schlagSaetze(t,b.fen,a.after))h(`Frage ${b.nr}, ${s}: ${e}`)}}
+ if(K.art=='muster'){const N=K.gehtNicht||[];for(const b of K.bedingungen||[])if(str(b?.k)&&!N.some(S=>S.fehlt==b.k))h(`Bedingung ${b.k}: in keinem gehtNicht als fehlt`);
+  const E=[...plan?.kurse||[],...plan?.auswahl?.kandidaten||[]].map(k=>({id:k.id,name:k.name,f:k.kern,z:k.z})).concat((linien?.systeme||[]).map(s=>({id:'e-'+s.id,name:s.name,z:s.vor})));
+  const kern=e=>{if(e.f)return e.f.split(' ').slice(0,3).join(' ');const L=typeof e.z=='string'&&folge(ANFANG,e.z);return L?.length?epd(L.at(-1).after).split(' ').slice(0,3).join(' '):null};
+  for(const[art,L]of[['geht',K.geht||[]],['gehtNicht',N]])for(const[i,S]of L.entries()){if(!str(S?.aus)||typeof S.s!='string')continue;const a=S.aus.trim().toLowerCase();
+   const T=E.filter(e=>e.id==S.aus||e.name?.toLowerCase()==a||e.name?.toLowerCase().startsWith(a+':')),C=(T.some(e=>e.f)?T.filter(e=>e.f):T).map(kern).filter(Boolean);if(!C.length)continue;
+   const W=folge(ANFANG,S.s);if(!W)continue;const weg=new Set([ANFANG,...W.map(m=>m.after)].map(f=>f.split(' ').slice(0,3).join(' ')));
+   if(!C.some(k=>weg.has(k)))h(`${art} ${i+1}: aus ${S.aus} passt nicht zu s`)}
+  for(const[art,L]of[['geht',K.geht||[]],['gehtNicht',N]])for(const[i,S]of L.entries())if(str(S?.warum)){try{new Chess(S.fen)}catch{continue}
+   for(const e of schlagSaetze(S.warum,S.fen,S.fen))h(`${art} ${i+1}: ${e}`)}}
+ return H}
+
 // Kennungen der Eröffnungen, die ein Musterkurs in `in` nennen darf, auch ohne Kurs: Kurse und Kandidaten aus kurse/plan/eroeffnungen.json,
 // Systeme aus linien.json als e-<id>.
 export const eroeffnungen=(plan,linien)=>new Set([...plan?.kurse||[],...plan?.auswahl?.kandidaten||[]].map(k=>k.id).concat((linien?.systeme||[]).map(s=>'e-'+s.id)));
