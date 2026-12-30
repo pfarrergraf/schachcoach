@@ -1,0 +1,409 @@
+{
+ "v": 1,
+ "id": "m-ueberlastung",
+ "art": "muster",
+ "rang": 3,
+ "stufe": 1600,
+ "titel": "Die Überlastung",
+ "kurz": "Ein Verteidiger, zwei Aufgaben: wann du ihn ausnutzt und wann ein Zwischenzug alles umdreht",
+ "seite": "w",
+ "gruppe": "Verteidiger",
+ "merksatz": "m-ueberlastung",
+ "quellen": [
+  {
+   "k": "sf",
+   "art": "engine",
+   "text": "Stockfish (Entwicklungsstand Dezember 2026): Rechnungen der Musterliste (Tiefe 26) und Werte in m-ueberlastung.wert.json; Nachprüfung der London-Stellung vor dem Turmzug nach d8 mit Tiefe 22 (Turm nach c7 zurück: ausgeglichen)"
+  }
+ ],
+ "zeichen": [
+  "Ein gegnerischer Stein deckt zwei Steine zugleich.",
+  "Beide gedeckten Steine sind angegriffen.",
+  "Schlägt der Verteidiger zurück, verlässt er seinen zweiten Posten."
+ ],
+ "bedingungen": [
+  {
+   "k": "aufgaben",
+   "text": "Zwei Aufgaben: Der Verteidiger deckt zwei Steine, und du greifst beide an.",
+   "f": "d5 c4 e4"
+  },
+  {
+   "k": "reihenfolge",
+   "text": "Keine Antwort dazwischen: Der Gegner kann nicht zuerst mit Schach oder einem eigenen Schlag antworten.",
+   "f": "f5 e5"
+  }
+ ],
+ "in": [
+  "e-italienisch",
+  "e-london",
+  "e-slawisch",
+  "e-caro-kann"
+ ],
+ "geht": [
+  {
+   "fen": "r3k2r/1pp2p2/2npbnq1/p3p1Qp/P1B1P3/2PP1N2/1P3PP1/R3RNK1 w kq - 2 17",
+   "s": "e4 e5 Nf3 Nc6 Bc4 h6 O-O Nf6 d3 d6 c3 g5 Nbd2 Bg7 a4 a5 h3 g4 hxg4 Nxg4 Re1 Qf6 Nf1 h5 Bg5 Qg6 Qd2 Bf6 Bxf6 Nxf6 Qg5 Be6",
+   "aus": "e-italienisch",
+   "m": "Qxg6",
+   "folge": [
+    "fxg6",
+    "Bxe6"
+   ],
+   "warum": "Der Bauer auf f7 deckt die Dame und den Läufer. Schlägt er die Dame zurück, fällt der Läufer."
+  },
+  {
+   "fen": "3rq1k1/1p3pp1/p3p2p/P2pN3/2rPn2Q/R1P1R2P/1P3PP1/6K1 w - - 21 37",
+   "s": "d4 Nf6 Bf4 d5 e3 c5 Nf3 Nc6 Nbd2 cxd4 exd4 Bf5 c3 e6 Bg3 Bd6 a4 O-O Bb5 a6 Bxd6 Qxd6 Be2 Rfc8 h3 h6 O-O Qd8 Qb3 Ne4 Qd1 Qb6 Qb3 Qd8 Qd1 Nd6 Ne5 Qb6 Nxc6 Rxc6 Nb3 Ne4 a5 Qa7 Nc1 Nd6 Bd3 Qb8 Ra2 Bxd3 Nxd3 Ne4 Qg4 Rc7 Re1 Re7 Qf3 Qd6 Qf4 Qc6 Re3 Qb5 Ra3 Rc8 Qh4 Rec7 Qg4 Rc4 Qh4 Qe8 Ne5 Rd8",
+   "aus": "London-System mit Springer f6 und d5",
+   "m": "Rxe4",
+   "folge": [
+    "dxe4",
+    "Nxc4"
+   ],
+   "warum": "Der Bauer auf d5 deckt den Springer und den Turm. Schlägt er den Turm auf e4 zurück, fällt sein eigener Turm auf c4."
+  },
+  {
+   "fen": "r1r3k1/1pB2ppp/4p3/np1p2Pn/3P4/P1R1PPN1/1P5P/1b2KB1R w K - 0 18",
+   "s": "d4 d5 c4 c6 cxd5 cxd5 Bf4 Nf6 e3 Bf5 Qb3 Qb6 Qxb6 axb6 Nc3 e6 Rc1 Bb4 a3 Bxc3+ Rxc3 Nc6 f3 O-O Ne2 Na5 g4 Bb1 g5 Nh5 Bc7 Rfc8 Ng3 b5",
+   "aus": "e-slawisch",
+   "m": "Bxa5",
+   "folge": [
+    "Nxg3",
+    "hxg3"
+   ],
+   "warum": "Der Läufer räumt die c-Linie. Jetzt ist der schwarze Turm auf c8 angegriffen. Der Turm auf a8 kann nicht zugleich den Läufer schlagen und ihn decken. Schwarz lässt den Läufer stehen und bleibt eine Figur zurück."
+  },
+  {
+   "fen": "r1r1k3/1p6/1Pp4p/R1P1p2P/3Pp1p1/2B1b1P1/6K1/5R2 b - - 1 38",
+   "s": "e4 c6 Nc3 d5 Nf3 Bg4 h3 Bxf3 Qxf3 Nf6 Be2 dxe4 Nxe4 Nbd7 Nxf6+ Nxf6 O-O e6 Rd1 Be7 d4 Qd5 Qe3 Qe4 c4 O-O Bf3 Qxe3 fxe3 h6 Bd2 Nh7 b4 a6 Be1 Ng5 Be2 f5 c5 Ne4 Kf1 Bg5 Bc4 Kf7 Bf2 Rad8 g3 g6 h4 Be7 a4 Ra8 Kg2 Rg8 Bd3 g5 Bxe4 fxe4 h5 g4 b5 Rgb8 Rf1 axb5 axb5 Bg5 Be1+ Ke8 Ba5 Rc8 b6 Bxe3 Bc3 e5 Ra5",
+   "aus": "e-caro-kann",
+   "m": "Rxa5",
+   "folge": [
+    "Bxa5",
+    "exd4"
+   ],
+   "warum": "Der weiße Läufer deckt den Turm und den Bauern auf d4. Schlägt er den Turm zurück, fällt der Bauer. Schwarz erhält zwei verbundene Freibauern."
+  }
+ ],
+ "gehtNicht": [
+  {
+   "fen": "3rq1k1/1p3pp1/p3p2p/P2p4/2rPnN1Q/R1P1R2P/1P3PP1/6K1 w - - 21 37",
+   "s": "d4 Nf6 Bf4 d5 e3 c5 Nf3 Nc6 Nbd2 cxd4 exd4 Bf5 c3 e6 Bg3 Bd6 a4 O-O Bb5 a6 Bxd6 Qxd6 Be2 Rfc8 h3 h6 O-O Qd8 Qb3 Ne4 Qd1 Qb6 Qb3 Qd8 Qd1 Nd6 Ne5 Qb6 Nxc6 Rxc6 Nb3 Ne4 a5 Qa7 Nc1 Nd6 Bd3 Qb8 Ra2 Bxd3 Nxd3 Ne4 Qg4 Rc7 Re1 Re7 Qf3 Qd6 Qf4 Qc6 Re3 Qb5 Ra3 Rc8 Qh4 Rec7 Qg4 Rc4 Qh4 Qe8 Nf4 Rd8",
+   "aus": "London-System mit Springer f6 und d5",
+   "m": "Rxe4",
+   "folge": [
+    "dxe4"
+   ],
+   "warum": "Der Springer auf f4 greift den Turm auf c4 nicht an. Der Bauer auf d5 hat nur eine Aufgabe. Er schlägt den Turm auf e4, und Weiß hat einen Turm für einen Springer gegeben.",
+   "fehlt": "aufgaben",
+   "besser": "Nh5"
+  },
+  {
+   "fen": "r1r1k3/1p6/1Pp4p/R1P1pR1P/3Pp1p1/2B1b1P1/6K1/8 b - - 1 38",
+   "s": "e4 c6 Nc3 d5 Nf3 Bg4 h3 Bxf3 Qxf3 Nf6 Be2 dxe4 Nxe4 Nbd7 Nxf6+ Nxf6 O-O e6 Rd1 Be7 d4 Qd5 Qe3 Qe4 c4 O-O Bf3 Qxe3 fxe3 h6 Bd2 Nh7 b4 a6 Be1 Ng5 Be2 f5 c5 Ne4 Kf1 Bg5 Bc4 Kf7 Bf2 Rad8 g3 g6 h4 Be7 a4 Ra8 Kg2 Rg8 Bd3 g5 Bxe4 fxe4 h5 g4 b5 Rgb8 Rf1 axb5 axb5 Bg5 Be1+ Ke8 Rf5 Rc8 b6 Bxe3 Bc3 e5 Ra5",
+   "aus": "e-caro-kann",
+   "m": "Rxa5",
+   "folge": [
+    "Rxe5+",
+    "Kf7",
+    "Bxa5"
+   ],
+   "warum": "Der weiße Turm auf f5 schlägt zuerst den Bauern auf e5, mit Schach. Danach schlägt der Läufer den Turm auf a5 zurück, und der Bauer, der auf d4 schlagen sollte, ist weg.",
+   "fehlt": "reihenfolge",
+   "besser": "exd4"
+  }
+ ],
+ "teile": [
+  {
+   "k": "Ein Bauer, zwei Aufgaben",
+   "fen": "r3k2r/1pp2p2/2npbnq1/p3p1Qp/P1B1P3/2PP1N2/1P3PP1/R3RNK1 w kq - 2 17",
+   "z": [
+    "Ein Verteidiger kann nicht an zwei Orten zugleich sein. Deckt ein Stein zwei angegriffene Steine, ist er überlastet.",
+    "Italienisch, siebzehnter Zug. Die Damen stehen sich auf g5 und g6 gegenüber. Schwarz hat eben den Läufer nach e6 gestellt und greift deinen Läufer an.",
+    {
+     "q": "Zwei schwarze Steine verlassen sich auf denselben Bauern. Welcher Schlag kommt zuerst?",
+     "m": "Qxg6",
+     "t": "Die Dame schlägt auf g6. Schlägt der Bauer von f7 zurück, lässt er den Läufer auf e6 allein.",
+     "h": "Welche Steine deckt der Bauer auf f7?",
+     "w": {
+      "Bxe6": [
+       "Schlägt zuerst dein Läufer, nimmt Schwarz deine Dame auf g5. Nach den Rückschlägen bleibt dir nur ein Bauer mehr.",
+       "Qxg5"
+      ]
+     },
+     "sonst": "Damit lässt du den Bauern auf f7 in Ruhe. Er deckt Dame und Läufer, und das hält er nur aus, solange du keinen der beiden schlägst.",
+     "hk": "E",
+     "karte": true,
+     "a": "f7g6 f7e6",
+     "f": "f7"
+    },
+    [
+     "fxg6",
+     "Der Bauer schlägt die Dame zurück.",
+     {
+      "h": "E",
+      "a": "f7g6"
+     }
+    ],
+    [
+     "Bxe6",
+     "Jetzt deckt niemand mehr den Läufer auf e6. Dein Läufer schlägt ihn.",
+     {
+      "h": "E",
+      "a": "c4e6"
+     }
+    ],
+    "Du hast eine Figur mehr. Der Bauer konnte nur eine seiner beiden Aufgaben erfüllen."
+   ]
+  },
+  {
+   "k": "Der Bauer auf d5",
+   "fen": "3rq1k1/1p3pp1/p3p2p/P2pN3/2rPn2Q/R1P1R2P/1P3PP1/6K1 w - - 21 37",
+   "z": [
+    "London-System, siebenunddreißigster Zug. Dein Springer ist nach e5 gesprungen und greift den Turm auf c4 an. Dein Turm auf e3 zielt auf den Springer auf e4. Schwarz hat darauf den Turm nach d8 gestellt.",
+    {
+     "q": "Turm und Springer von Schwarz stehen beide angegriffen auf der vierten Reihe. Wer deckt sie?",
+     "m": "Rxe4",
+     "t": "Beide deckt nur der Bauer auf d5. Dein Turm schlägt den Springer auf e4.",
+     "h": "Zähle, welche Steine der Bauer auf d5 deckt.",
+     "ok": {
+      "Nxc4": "Auch das gewinnt. Schlägt der Bauer deinen Springer auf c4, steht der Springer auf e4 ohne Deckung."
+     },
+     "w": {
+      "Qxe4": [
+       "Die Dame schlägt den Springer, doch der Bauer auf d5 schlägt die Dame.",
+       "dxe4"
+      ]
+     },
+     "sonst": "Damit verpasst du eine Figur. Der Bauer auf d5 deckt den Turm auf c4 und den Springer auf e4, und beide sind angegriffen.",
+     "hk": "E",
+     "karte": true,
+     "a": "d5c4 d5e4",
+     "f": "d5"
+    },
+    [
+     "dxe4",
+     "Schwarz schlägt zurück, der Bauer verlässt d5.",
+     {
+      "h": "E",
+      "a": "d5e4"
+     }
+    ],
+    [
+     "Nxc4",
+     "Jetzt deckt niemand mehr den Turm auf c4. Dein Springer schlägt ihn.",
+     {
+      "h": "E",
+      "a": "e5c4"
+     }
+    ],
+    "Für deinen Turm hast du einen Springer und einen Turm bekommen. Schlägt der Bauer nicht zurück, fehlt Schwarz eben der Springer. Der Fehler war der Turmzug nach d8. Richtig zieht Schwarz vorher den Turm von c4 nach c7 zurück."
+   ]
+  },
+  {
+   "k": "Ein Springer Unterschied",
+   "fen": "3rq1k1/1p3pp1/p3p2p/P2p4/2rPnN1Q/R1P1R2P/1P3PP1/6K1 w - - 21 37",
+   "z": [
+    "Nur ein Stein ist anders: Dein Springer steht auf f4 statt auf e5. Geht der Turmschlag auf e4 auch hier?",
+    [
+     "Rxe4??",
+     "Dein Turm schlägt wie eben den Springer.",
+     {
+      "h": "E",
+      "a": "e3e4"
+     }
+    ],
+    [
+     "dxe4",
+     "Der Bauer schlägt zurück. Von f4 aus greift dein Springer den Turm auf c4 nicht an, der Bauer hatte nur eine Aufgabe.",
+     {
+      "h": "E",
+      "a": "d5e4r",
+      "f": "f4"
+     }
+    ],
+    "Vor dem Schlag stand es laut Stockfish ausgeglichen, danach hast du einen Turm für einen Springer gegeben. Besser springt der Springer nach h5."
+   ]
+  },
+  {
+   "k": "Der Turm auf a8",
+   "fen": "r1r3k1/1pB2ppp/4p3/np1p2Pn/3P4/P1R1PPN1/1P5P/1b2KB1R w K - 0 18",
+   "z": [
+    "Slawisch, achtzehnter Zug. Dein Läufer auf c7 steht tief im schwarzen Lager und greift den Springer auf a5 an. Zugleich versperrt er deinem Turm die c-Linie.",
+    {
+     "q": "Dein Läufer steht deinem Turm im Weg. Wie räumst du die c-Linie mit Gewinn?",
+     "m": "Bxa5",
+     "t": "Der Läufer schlägt den Springer auf a5. Jetzt greift dein Turm den Turm auf c8 an.",
+     "h": "Welche Aufgaben hätte der Turm auf a8?",
+     "w": {
+      "Bb6": [
+       "Der Läufer räumt zwar die c-Linie, aber er schlägt nichts. Schwarz tauscht zuerst die Springer und dann die Türme auf c3. Danach rettet sich der Springer von a5 nach b3.",
+       "Nxg3"
+      ]
+     },
+     "sonst": "Der Läuferschlag auf a5 gewinnt am meisten: Er räumt die c-Linie, und der Turm auf a8 kann nicht zwei Dinge zugleich.",
+     "hk": "E",
+     "karte": true,
+     "a": "a8a5 a8c8",
+     "f": "a8"
+    },
+    [
+     "",
+     "Der Turm auf a8 soll jetzt den Läufer schlagen und zugleich c8 decken. Schlägt er den Läufer, setzt dein Turm auf c8 matt.",
+     {
+      "a": "c3c8",
+      "f": "c8 a8"
+     }
+    ],
+    [
+     "Nxg3",
+     "Schwarz lässt den Läufer stehen und tauscht die Springer.",
+     {
+      "h": "E",
+      "a": "h5g3"
+     }
+    ],
+    [
+     "hxg3",
+     "Dein Bauer schlägt zurück.",
+     {
+      "h": "E"
+     }
+    ],
+    "Du bleibst eine Figur voraus. Der Turm auf a8 durfte den Läufer nicht nehmen, denn er hält die Grundreihe."
+   ]
+  },
+  {
+   "k": "Dein Läufer hat zwei Aufgaben",
+   "fen": "r1r1k3/1p6/1Pp4p/R1P1p2P/3Pp1p1/2B1b1P1/6K1/5R2 b - - 1 38",
+   "z": [
+    "Jetzt geht es um deine eigenen Steine. Caro-Kann, achtunddreißigster Zug, Schwarz ist am Zug.",
+    [
+     "",
+     "Dein Läufer auf c3 deckt zwei Dinge: den Turm auf a5 und den Bauern auf d4.",
+     {
+      "a": "c3a5 c3d4",
+      "f": "c3"
+     }
+    ],
+    [
+     "Rxa5",
+     "Schwarz schlägt deinen Turm.",
+     {
+      "h": "E",
+      "a": "a8a5"
+     }
+    ],
+    [
+     "Bxa5",
+     "Dein Läufer schlägt zurück und verlässt dabei den Bauern auf d4.",
+     {
+      "h": "E",
+      "a": "c3a5"
+     }
+    ],
+    [
+     "exd4",
+     "Der schwarze Bauer schlägt auf d4.",
+     {
+      "h": "E",
+      "a": "e5d4"
+     }
+    ],
+    "Schwarz hat zwei verbundene Freibauern auf d4 und e4. Laut Stockfish entscheiden sie die Partie."
+   ]
+  },
+  {
+   "k": "Ein Turm Unterschied",
+   "fen": "r1r1k3/1p6/1Pp4p/R1P1pR1P/3Pp1p1/2B1b1P1/6K1/8 b - - 1 38",
+   "z": [
+    "Wieder ist nur ein Stein anders: Dein Turm steht auf f5 statt auf f1. Geht der Tausch für Schwarz auch hier?",
+    [
+     "Rxa5??",
+     "Schwarz schlägt wie eben deinen Turm.",
+     {
+      "h": "E",
+      "a": "a8a5"
+     }
+    ],
+    [
+     "Rxe5+",
+     "Doch zuerst schlägt dein Turm den Bauern auf e5, mit Schach.",
+     {
+      "h": "E",
+      "a": "f5e5r",
+      "f": "e5"
+     }
+    ],
+    [
+     "Kf7",
+     "Der König weicht aus.",
+     {
+      "h": "E"
+     }
+    ],
+    [
+     "Bxa5",
+     "Erst jetzt schlägt dein Läufer den Turm zurück. Der Bauer, der auf d4 schlagen sollte, ist weg.",
+     {
+      "h": "E",
+      "a": "c3a5"
+     }
+    ],
+    "Vorher stand Schwarz laut Stockfish etwa acht Bauern besser, jetzt ist es ausgeglichen. Besser schlägt der schwarze Bauer zuerst auf d4, dann kommt dein Turm zu spät."
+   ]
+  },
+  {
+   "k": "Was Schwarz vorher tut",
+   "art": "abweichung",
+   "fen": "2r1q1k1/1p3pp1/p3p2p/P2pN3/2rPn2Q/R1P1R2P/1P3PP1/6K1 b - - 20 36",
+   "z": [
+    [
+     "R4c7",
+     "Schwarz hätte dem Bauern eine Aufgabe abnehmen können: Der Turm geht von c4 nach c7 zurück. Dann deckt der Bauer auf d5 nur noch den Springer, und der Schlag auf e4 bringt dir nichts.",
+     {
+      "h": "E",
+      "a": "c4c7",
+      "f": "d5"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Die Prüfliste",
+   "fen": "3rq1k1/1p3pp1/p3p2p/P2pN3/2rPn2Q/R1P1R2P/1P3PP1/6K1 w - - 21 37",
+   "z": [
+    "Ehe du einen überlasteten Stein angreifst, prüfst du drei Dinge.",
+    [
+     "",
+     "Zuerst die Aufgaben: Welche zwei Steine deckt der Verteidiger? Hier deckt der Bauer auf d5 den Turm auf c4 und den Springer auf e4.",
+     {
+      "a": "d5c4 d5e4",
+      "f": "d5"
+     }
+    ],
+    [
+     "",
+     "Dann der Angriff: Beide müssen angegriffen sein. Dein Springer greift den Turm an, dein Turm den Springer.",
+     {
+      "a": "e5c4 e3e4"
+     }
+    ],
+    [
+     "",
+     "Zuletzt die Antworten: Kann der Gegner ablehnen oder zuerst mit Schach dazwischenkommen? Lehnt Schwarz hier ab, fehlt ihm trotzdem der Springer.",
+     {
+      "f": "e4"
+     }
+    ],
+    "Stimmt ein Punkt nicht, lass den Schlag. Und frag dich bei deinen eigenen Steinen genauso, wer gerade zwei Aufgaben hat."
+   ]
+  }
+ ],
+ "ueben": [],
+ "kurzfassung": [
+  2,
+  3,
+  8
+ ]
+}
