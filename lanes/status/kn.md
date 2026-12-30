@@ -1,34 +1,28 @@
-# Spur kn – KN.6 wartet auf Rohbelege
+# Spur kn – KN.6 weiterhin durch Rohbelege blockiert
 
-Kein weiterer Kurs abgeschlossen. Produktdateien und TASKS.md unverändert.
-Rang 45 bleibt abgeschlossen; diese Runde prüft die verbliebenen Kandidaten.
+Keine Produktdateien geändert, kein neuer Kurs abgeschlossen.
+Die Offline-Existenzprüfung der 16 FENs aus /tmp/kn-fehlt.txt ergibt:
+13 fehlen sowohl im gemeinsamen Rohcache als auch in der Ersatzablage
+/tmp/schachcoach-kurse/tb/roh. Darunter sind beide priorisierten
+Fehlerstellungen für Rang 60 sowie die offenen Stellungen für Rang 31
+und Rang 49. Die drei vorhandenen Belege für Rang 33/34/39 stammen von
+14:30 und waren bereits vor der letzten Runde verfügbar; sie allein
+beseitigen die dort dokumentierten Lücken nicht.
 
-Rang 60: Beide Fehlerstellungen fehlen weiterhin im gemeinsamen Rohcache
-und in der externen Ersatzablage unter /tmp. Rang 31 mit Ra6+ scheitert
-sowohl nach Kd5 als auch nach Kf5 an fehlenden Antworten. Rang 49 mit
-Rd6+ braucht weiter den Beleg nach Kc3. Rang 25 braucht den Beleg nach a5.
-Rang 33/34 liefern auf den belegten direkten Umwandlungswegen keine
-motivbezogene Fehlerfrage. Rang 39 fehlt weiter die lehrreiche Nebenlinie.
-Neun priorisierte FENs stehen in /tmp/kn-fehlt.txt; vorhandene Einträge
-wurden erhalten. Weitere ältere Anfragen: /tmp/kn-fehlt-2.txt.
-
-Rang 37: Die Standardfolge Rxa4 ist offline vollständig, führt aber nur
-zum allgemeinen Turmmatt. Nach Rb1 a3 verliert Rb2 unmittelbar gegen axb2:
-Das ist ein Turmeinsteller und keine geeignete Motivfrage. Nicht übernommen.
-
-Ein lesender Tablebase-Versuch scheitert mit
-getaddrinfo EAI_AGAIN tablebase.lichess.ovh. Keine Umgehung der Netzsperre.
-Keine neuen Tablebase-Abfragen erfolgreich, keine Belege erzeugt.
+Keine erneuten Serienläufe ohne neue Belege, keine Netzabfragen,
+keine Änderung am Turmtausch-Eintrag. KN.1-Paket 5 bleibt laut
+Integrator zurückgestellt. Es ist kein weiterer nicht blockierter
+KN.6-Punkt bekannt.
 
 Keine Bereitmeldung. Nur Beiblatt und Status geändert; keine Code- oder
 Datenänderung, deshalb kein erneuter Testlauf. Das Spur-Gate ist vor einer
-späteren Bereitmeldung auszuführen. Commit-Auftrag enthält nur diese beiden
-Dateien und kein ready:true. Der Runner committet.
+späteren Bereitmeldung mit genau den vorgegebenen Befehlen auszuführen.
+Der Commit-Auftrag enthält nur diese beiden Übergabedateien, ohne ready.
 
 ## Nächster Schritt
 
-Auf KAI-Cachefüllung anhand /tmp/kn-fehlt.txt prüfen; dann zuerst Rang 60,
-anschließend Rang 31 (Ra6+) oder Rang 49 (Rd6+) abschließen. Nicht dieselben
-fehlenden Rohbelege ohne Cacheänderung erneut prüfen. Weitere offene
-Kandidaten: 25,33,34,37,39. KN.1-Paket 5 bleibt zurückgestellt.
-Turmtausch-Patch weiterhin nur gemeinsam mit KE übernehmen.
+Nach KAI-Cachefüllung zuerst Rang 60 abschließen, danach Rang 31
+(Ra6+) oder Rang 49 (Rd6+). Weitere offene Kandidaten: 25/33/34/37/39.
+Die 13 fehlenden Rohbelege aus /tmp/kn-fehlt.txt nicht ohne Hinweis auf
+Cacheänderung erneut prüfen. Turmtausch-Patch nur gemeinsam mit KE
+übernehmen; KN.1-Paket 5 bleibt zurückgestellt.
