@@ -8,8 +8,8 @@ const K=lies('kurse/e-caro-kann.json'),W=lies('kurse/e-caro-kann.wert.json'),buc
 const plan=lies('kurse/plan/eroeffnungen.json').kurse.find(k=>k.id=='e-caro-kann');
 const P=Ku.bilder(K),fragen=P.filter(b=>b.frage),haupt=P.filter(b=>b.haupt),T=Ku.texte(K,{sprueche:{}});
 
-// R2: Teile 1 bis 7 (bis Hebel c5, Bauer zurück, Feld e4); der Hauptfilm endet nach dem Turmzug nach c8 im 20. Zug
-const UNFERTIG={fehler:['Hauptfilm endet vor Zug 30 ohne Matt (Zug 21)'],
+// R3: Hauptfilm bis 30...b6 (Etappen ab Zug 21) und Schluss; offen sind Vertiefungen, Fallen, Partie, Tafeln, Übungen (R4, R5)
+const UNFERTIG={fehler:[],
  hinweise:['Merkspruch e-caro-kann fehlt in kurse/merksprueche.json','keine Falle, die die Seite des Kurses stellt','keine Falle, in die die Seite des Kurses tappen kann',
   'kein Verweis auf ein Muster','kein Statistik-Schritt {stat}','keine belegte Partie in quellen']};
 
@@ -35,6 +35,10 @@ test('e-caro-kann: jede Frage aus Sicht von Schwarz, nennt die Lage, Fehlzüge m
  // Plan-Frage 2 (Rückschlag auf e4, Fehlzug Dame nach b6) bewusst nur als Schritt: Pflicht-Rückschlag, keine verlockende Fehlantwort
  const p2=plan.fragen.find(f=>f.nr==2);assert.ok(!fragen.some(b=>Ku.epd(b.fen)==p2.epd));assert.ok(haupt.some(b=>b.zug?.san==p2.m&&Ku.epd(b.zug.before)==p2.epd));
  // Bauer zurück: der Läufer schlägt falsch, der Bauer nach b4 gabelt Dame und Läufer
+ // Etappe ab Zug 21: der Turm dringt nach c3 ein; nach c5 gabelt der Springer auf b7, das Schach auf c1 kostet den Turm
+ const fr=fragen.find(b=>b.frage.m=='Rc3');assert.equal(fr.frage.hk,'E');assert.deepEqual(Object.keys(fr.frage.w).sort(),['Rc1+','Rc5']);
+ for(const s of['Rc5','Rc1+']){const c=new Chess(fr.fen);c.move(s);assert.ok(W.k[Ku.epd(c.fen())].cp>=300,s+' verliert Material')}
+ const film=haupt.filter(b=>b.zug);assert.equal(film.at(-1).zug.san,'b6');assert.equal(film.length,60);
  const fc5=fragen.find(b=>b.frage.m=='Nxc5');assert.deepEqual(Object.keys(fc5.frage.w),['Bxc5']);const nb=new Chess(fc5.fen);nb.move('Bxc5');assert.ok(W.k[Ku.epd(nb.fen())].cp>=300,'Weiß gewinnt eine Figur')});
 
 test('e-caro-kann: Sprechtext ohne Notation und ohne Wörter über Film, App oder Buch',()=>{

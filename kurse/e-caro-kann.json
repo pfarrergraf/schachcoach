@@ -97,6 +97,42 @@
     ["a4 Rc8", "Weiß zieht den Bauern nach a4. Dein Turm geht nach c8 auf die offene c-Linie.", {"h": "BB", "f": "c8"}],
     "Das Material ist gleich, und dein Turm steht auf der offenen Linie. Stockfish sieht Weiß nur einen Hauch vorn."
    ]
+  },
+  {
+   "k": "Der König geht in Sicherheit",
+   "z": [
+    ["Bg5 Be7", "Weiß bringt seinen letzten Läufer nach g5. Dein König steht noch in der Mitte, darum stellt sich dein Läufer auf e7 dagegen und bietet den Tausch an.", {"h": "EE", "a": "e7g5"}],
+    ["Bxe7 Nxe7 Rfd1 O-O", "Weiß tauscht, und dein Springer schlägt zurück. Der weiße Turm geht auf die offene d-Linie, und du rochierst: Dein König ist in Sicherheit.", {"h": "EEEE", "f": "g8"}]
+   ]
+  },
+  {
+   "k": "Der Turm dringt ein",
+   "z": [
+    ["Qf3 g6", "Die weiße Dame geht nach f3 und greift den Bauern auf h5 an. Dein Bauer geht nach g6 und deckt ihn.", {"h": "EE", "a": "f3h5"}],
+    ["Nb5 Nd5", "Der weiße Springer springt nach b5 und will weiter nach d6. Dein Springer geht nach d5 ins Zentrum, wo ihn kein weißer Bauer angreifen kann.", {"h": "EE", "f": "d5"}],
+    ["Rd3 Qa5", "Weiß stellt den Turm nach d3. Deine Dame geht nach a5 und greift den Springer auf b5 an.", {"h": "EE", "a": "a5b5"}],
+    ["Nd6", "Der Springer springt weiter nach d6 und greift deinen Turm auf c8 an.", {"h": "E", "a": "d6c8"}],
+    {"q": "Der weiße Springer auf d6 greift deinen Turm auf c8 an. Wohin ziehst du den Turm, so dass er selbst etwas angreift?", "m": "Rc3", "t": "Der Turm dringt nach c3 vor. Er greift den Turm auf d3 und den Bauern auf b3 an, und dein Springer und deine Dame decken ihn dort.", "h": "Such ein Feld auf der c-Linie, das dein Springer und deine Dame zugleich decken.", "ok": {"Rc7": "Der Turm nach c7 deckt den Bauern auf b7 und bleibt auf der offenen Linie. Stockfish hält das für genauso gut.", "Rc6": "Der Turm nach c6 greift den Springer auf d6 an, aber den deckt der Bauer auf e5. Ebenfalls gut, nur gewinnt der Turm dort nichts.", "Rc2": "Der Turm nach c2 geht noch tiefer und greift den Bauern auf f2 an. Den decken aber König und Dame, und gewinnen kannst du ihn nicht."}, "w": {"Rc5": ["Der Turm nach c5 sieht aktiv aus, aber der Springer schlägt auf b7 und greift zugleich deine Dame und deinen Turm auf c5 an. Du verlierst den Turm gegen den Springer.", "Nxb7 Qb4 Nxc5"], "Rc1+": ["Der Turm gibt zwar Schach, aber der weiße Turm auf a1 schlägt ihn einfach. Dein Turm ist weg.", "Rxc1"]}, "sonst": "Lässt du den Turm stehen, schlägt ihn der Springer. Ziehst du ihn von der c-Linie weg, gibst du die offene Linie auf, und Stockfish sieht Weiß dann über einen Bauern vorn.", "hk": "E", "a": "c8c3", "f": "d3 b3"},
+    ["Rxc3 Nxc3", "Weiß tauscht die Türme. Dein Springer schlägt zurück und steht jetzt tief im weißen Lager.", {"h": "EE", "f": "c3"}]
+   ]
+  },
+  {
+   "k": "Der Springer auf c3",
+   "z": [
+    ["Qe3 Qb4", "Die weiße Dame geht nach e3 und greift deinen Springer an. Deine Dame deckt ihn von b4 aus und greift dazu den Bauern auf h4 an.", {"h": "EE", "a": "b4h4"}],
+    ["g3 b6", "Weiß deckt den Bauern auf h4 mit dem Bauern nach g3. Dein Bauer geht nach b6: Dort greift ihn der Springer auf d6 nicht mehr an, und er versperrt der weißen Dame den Weg zum Bauern auf a7.", {"h": "EE", "f": "b6 a7"}],
+    "Dein Springer steht tief im weißen Lager, deine Dame deckt ihn, und er greift den Bauern auf a4 an. Das Material ist gleich, und Stockfish sieht die Stellung ausgeglichen."
+   ]
+  },
+  {
+   "k": "Was du mitnimmst",
+   "z": [
+    "Gegen den Königsbauern antwortest du mit dem Bauern nach c6 und danach nach d5.",
+    "Rückt Weiß nach e5 vor, kommt dein heller Läufer nach f5 heraus, bevor der Bauer nach e6 seine Diagonale schließt. Bietet Weiß den Läufertausch an, schlägst du.",
+    "Dann greifst du mit dem Bauern nach c5 die Basis der weißen Kette an, holst den Bauern mit dem Springer zurück und stellst den Turm auf die offene c-Linie.",
+    "Spielt Weiß anders, helfen dir drei Vertiefungen: gegen den Abtausch auf d5, gegen den Springer nach f3 und gegen den Läufer nach c4.",
+    "Caro-Kann ist fest, aber nicht passiv: erst der Läufer heraus, dann der Hebel gegen die Kette."
+   ]
   }
  ],
  "ueben": []
