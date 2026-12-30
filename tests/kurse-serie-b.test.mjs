@@ -5,7 +5,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';import {ENDSPIELE} from '../endspiele.js';import {TB_ABLAGE,serieDatei} from '../tools/kurs-tb.mjs';
 import {uebungEnde} from '../kurse-lauf.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer','n-turm-spiess','n-gedeckter-freibauer','n-turm-bauer','n-ungleiche-laeufer','n-turm-abtausch-freibauer','n-springergabel-turm'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
+const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer','n-turm-spiess','n-gedeckter-freibauer','n-turm-bauer','n-ungleiche-laeufer','n-turm-abtausch-freibauer','n-springergabel-turm','n-turm-aktiver-koenig'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
 const P=id=>plan.find(e=>e.id==id),ohne=s=>s.replace(/[!?]+$/,'');
 const ablage=(id,dir='serie')=>{try{
@@ -413,4 +413,21 @@ test('n-springergabel-turm: Gabel mit Schach, der Springer darf fallen, der Kön
  assert.deepEqual(z(k.fen).filter(x=>x.tb=='loss').map(x=>x.san),['Nf6+']);
  assert.deepEqual(z(Q[1].fen).filter(x=>x.tb!='loss').map(x=>x.san),['Ne7']);
  assert.ok(z(Q[1].fen).filter(x=>x.san!='Ke5').every(x=>x.tb!='loss'||Math.abs(x.dtm)>Math.abs(z(Q[1].fen).find(y=>y.san=='Ke5').dtm)),'Ke5 ist der kürzeste Weg');
+});
+
+// Der König begleitet den Bauern: Der erste Schritt ist kein einziger Gewinnzug,
+// die zweite Frage prüft das Ausweichen aus einem echten Schach.
+test('Aktiver König: Bauernzug als gleichwertige Alternative, Schachabwehr beim Bauern, Umwandlung mit Rücktausch',()=>{
+ const k=K['n-turm-aktiver-koenig'],B=Ku.bilder(k),F=B.filter(b=>b.frage).map(b=>b.frage);
+ assert.equal(F.length,2);assert.equal(F[0].m,'Kf6');assert.deepEqual(Object.keys(F[0].ok),['f5']);
+ const c=new Chess(F[0].fen);c.move(F[0].m);
+ assert.ok(c.isAttacked('f5','w'),'der König deckt den nächsten Bauernschritt');
+ const q=F[1],d=new Chess(q.fen);assert.equal(d.get('g6')?.type,'k');assert.ok(d.isCheck());
+ assert.equal(q.m,'Kf7');assert.deepEqual(Object.keys(q.ok),['Kf5']);
+ for(const san of [q.m,...Object.keys(q.ok)]){const e=new Chess(q.fen);e.move(san);
+  assert.ok(e.isAttacked('f6','w'),'der König bleibt beim Bauern');assert.ok(!e.isCheck());}
+ const u=B.find(b=>b.haupt&&b.zug?.san=='f8=Q+');assert.ok(u);assert.ok(new Chess(u.zug.after).isCheck());
+ const r=new Chess(u.zug.after);assert.equal(r.move('Rxf8').captured,'q');assert.equal(r.move('Kxf8').captured,'r');
+ assert.equal(r.board().flat().filter(p=>p?.type=='r'&&p.color=='w').length,1);
+ assert.equal(k.ueben[0].ziel,'umwandlung');
 });
