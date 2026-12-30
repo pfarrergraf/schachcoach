@@ -137,6 +137,36 @@
   Ja/Nein. Bilder unter `/tmp/kurse-serie-e-sicht/e-italienisch/`. Befund: Tafel h6 zeigt bei 390 px nur zwei Spalten, h6 steht
   dort an dritter Stelle (bekannter style.css-Punkt, wiring).
 
+## KB.5 Schritt 2b: e-italienisch nach kb-ital1 (30.12., Commit 18aad6c9, stand entwurf)
+
+- (8) Einstieg: neuer erster Teil „Wer steht besser?“ mit der Stellung nach 8.Dxf7+ Kd8 aus der Falle „Zu früh auf f7“
+  (Stockfish −2,09): „Weiß hat gerade mit Schach auf f7 geschlagen und hat einen Bauern mehr. Wer steht besser?“, dann
+  „Schwarz. … Wie es dazu kommt und wie du es vermeidest, zeige ich dir.“ Der Hauptfilm beginnt danach mit `s:''` in der
+  Grundstellung; in der Falle verweist „Das ist die Stellung vom Anfang.“ zurück. Kurzfassung [2, 9, 10] (ohne Einstieg,
+  weil dort die Auflösung fehlt), hochkant 160 s, quer 660 s, erste Tafel bei 177 s.
+- (1) Frage nach 4…Lg4: d4 steht unter `ok` („gut und der häufigste Zug; die Dame nach b3 ist deutlich stärker, weil b7 und
+  f7 zugleich hängen“), h3 ebenfalls; d3 verliert 6,8 Punkte und darf darum nicht `ok` sein (`kurse.js:250`, Schwelle 6,5),
+  der `sonst`-Satz nennt ihn „spielbar“. Fehlzug ist jetzt Sxe5 (e5 doppelt gedeckt, Sxe5 −6). Der Plan von ke führt d4 als
+  `w`; der Test weicht für diese Frage bewusst ab.
+- (2) Falle Springer g4: Rochade hält +0,73 (d4 +2,17, Verlust 11,9) und darf nicht `ok` sein; kein `w`, weil sie kein Fehler
+  ist. Der `sonst`-Satz sagt: Rochade hält einen kleinen Vorteil (Turm und Bauer für Springer und Läufer kein Geschäft für
+  Schwarz, nach 6.O-O Sxf2 +2,38), aber erst der Bauernzug bestraft den Ausflug.
+- (3) „ohne Nachbarn“ stand schon nicht mehr drin. (4) b8 heißt jetzt „Ausgangsfeld“ bzw. „von b8 zurück“.
+- (5) h6/c3 (Stockfish −0,36): „Du bekommst dafür etwas Spiel, mehr nicht: Dein Vorsprung in der Entwicklung ist weg.“
+- (6) Kein „Auch gut“ mehr, kein `ok`/`sonst`/Tipp doppelt, jedes `ok` mit Warum (Test).
+- (7) Verweis `m-f7-f2` herausgenommen (Kurs, Falle, Vertiefung). Wieder eintragen, sobald der Musterkurs auf main liegt.
+- (9) Züge 22 bis 30 in drei Etappen mit je einem Gedanken (Springer jagen den hellen Läufer; Turm weicht aus, Läufer deckt
+  g5; a-Linie offen, Läufer kommt ins Spiel), Fragen b6 und Sxg6 bleiben. **Offen: Schlussteil „So gewinnst du daraus“.**
+  Gesucht entlang der besten Folge ab der Endstellung (Stockfish 16–24, Fehler ab 1,5 Bauern): der naheliegendste Fehler
+  ist 32…Lxb4 oder Sxb4 (der Bauer b4 ist vergiftet, +5,6 bzw. +5,0), der Vorteil entsteht aber nur über Turm gegen
+  Läufer und Springer bei gleichem Material und lässt sich in einem Satz nicht ehrlich erklären. Nach rund 20 Minuten
+  abgebrochen wie verlangt; der Kurs endet weiter mit „Was du mitnimmst“.
+- Sicht 390×800 hell und dunkel (`KURS=e-italienisch GROESSEN=390x800 node tests/kurse-serie-e-sicht.mjs`): alle 17 Fragen
+  mit Fehlzug und richtig, alles sichtbar. Ein Befund war das Skript selbst: Die App fragt jetzt vor jeder Vertiefung
+  (Wahl je Teil), nach „Nein“ kommt die Frage zu „Der Bauer auf h6“; Skript angepasst, danach grün.
+- Spur-Gate zweimal: je 1864/1865, rot nur `kg-warnung` „in Kinderpartien … schnell“ (langsamste Warnung 300 bzw. 342 ms gegen
+  die Grenze 300 ms, Last 40–68 auf 32 Kernen); einzeln 5/5 grün, nicht meine Dateien. `check.mjs` in Ordnung.
+
 ### Sprüche
 
 - **e-italienisch** – Sachkern: Erst die ruhigen Bauern c3 und d3 und die Rochade, der Bauer nach d4 kommt erst, wenn alles steht;
@@ -144,6 +174,7 @@
 
 ## Nächster Schritt
 
-KB.5 weiter mit `e-caro-kann` (Schwarz-Eröffnung, `seite:'b'`: aus Sicht von Schwarz erzählen und fragen): alles aus
-`kurse/plan/eroeffnungen.json`, Zahlen aus `kurse/stufen.json`, Form wie `e-italienisch`; Durchsicht mit
-`KURS=e-caro-kann node tests/kurse-serie-e-sicht.mjs` (FEHLZUG-Liste für den Kurs dort ergänzen). Danach `ready`.
+KB.5 weiter mit `e-caro-kann` (Schwarz-Eröffnung, `seite:'b'`: aus Sicht von Schwarz erzählen und fragen), von Anfang an mit
+den Regeln aus kb-ital1 (Schockeinstieg mit Frage, Fehler nur wo es Fehler sind, ok-Texte mit Warum und ohne Doppel, Stockfish-
+Strecke in Etappen, Schlussteil „So gewinnst du daraus“ versuchen). Alles aus `kurse/plan/eroeffnungen.json`, Zahlen aus
+`kurse/stufen.json`; Durchsicht mit `KURS=e-caro-kann node tests/kurse-serie-e-sicht.mjs` (FEHLZUG-Liste ergänzen). Danach `ready`.
