@@ -1,6 +1,6 @@
 {
   "lane": "kf",
-  "ready": null,
+  "ready": "5ab0a798884c0bf73b943202e27b1ec7e7ba31f1",
   "done": false,
   "waits_on": [
     "ke: kurzfassung in kurse/n-halten.json kürzen (Vorschlag [1,3,4]), erst dann n-halten hochkant; blockiert nicht n-reserve-tempo"
