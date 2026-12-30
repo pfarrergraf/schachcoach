@@ -45,10 +45,20 @@ export function zugzeile(h=[]){
  const ende=m.san?.endsWith('#')?', matt':m.san?.endsWith('+')?', Schach':'';
  return `${wer}: ${NAME[m.piece]} ${m.captured?'schlägt auf':'nach'} ${m.to}${m.promotion?', wird '+NAME[m.promotion]:''}${ende}`;
 }
+// Bewertung ohne Schachzeichen für Einsteiger: kein „+#8“ und kein nacktes „#“. Engine-Matt (±(1e4−10·N), N Züge) heißt
+// an der Leiste „M8“ und in der Zugzeile „Matt in 8 für Weiß“. Genau ±1e4 ist entweder Matt auf dem Brett (die Zugzeile
+// sagt schon „matt“) oder ein Tablebase-Gewinn, dessen Entfernung wertVon() nicht mitliefert: dort keine Zahl, nur „Weiß gewinnt“.
+export function filmwert(cp,fen){
+ const l=leiste(cp);if(Math.abs(cp)<=9000)return l;
+ const wer=cp>0?'Weiß':'Schwarz',n=Math.round((1e4-Math.abs(cp))/10);
+ if(n>0)return {...l,t:'M'+n,klar:`Matt in ${n} für ${wer}`};
+ if(new Chess(fen).isCheckmate())return {...l,t:'Matt'};
+ return {...l,t:'Sieg',klar:`${wer} gewinnt`};
+}
 export function folgenbilder(F,werte){
  return bilder(F).map((b,nr)=>{
   const cp=werte[b.fen]?.[0];if(!Number.isFinite(cp))throw Error('Bewertung fehlt für Bild '+nr);
-  return {...b,nr,zeile:zugzeile(b.h),wert:leiste(cp),weiss:cp>=0,felder:[]};
+  return {...b,nr,zeile:zugzeile(b.h),wert:filmwert(cp,b.fen),weiss:cp>=0,felder:[]};
  });
 }
 // KU liefert Fragen und Antworten bereits getrennt. Das Video zeigt den Kern (kern(K), ohne tiefer-Teile); hochkant davon die Kurzfassung.
@@ -101,7 +111,7 @@ export function kursbilder(K,W,{format='quer',stufen=null,sprueche=null,musterTi
   // Kursweite Verweise gehören in Übersicht und Metadaten; im Film nur den konkreten Bezug zeigen.
   const mz=[...new Set([...(b.muster||[]),...(b.frage?.muster||[]),...(K.teile[teil].muster||[])])];
   if(!je.has(teil))je.set(teil,[]);
-  je.get(teil).push({...b,nr,teil,frage:b.frage?{...b.frage,nr}:null,zeile:zugzeile(b.h),wert:leiste(cp),weiss:cp>=0,
+  je.get(teil).push({...b,nr,teil,frage:b.frage?{...b.frage,nr}:null,zeile:zugzeile(b.h),wert:filmwert(cp,b.fen),weiss:cp>=0,
    statTafel:tafel,...tafel?{a:statpfeile(tafel,b.stat,b.fen)}:{},marke:b.falle?`Falle · ${SEITE[b.falle.fuer]} stellt sie`:'',
    musterZeile:mz.length?'Muster: '+mz.map(id=>musterName(id,musterTitel)).join(', '):''});
  }
