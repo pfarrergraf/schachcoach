@@ -1,6 +1,6 @@
 {
   "lane": "kb",
-  "ready": "def7d0e2",
+  "ready": "009d894e",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -28,12 +28,13 @@
     "Falle 'Der Läufer auf g3' in e-beschleunigter-drache (fuer:'b', Köder 11…g5, Fehler 12.Lg3?? h4) hat kein haeufig: ab 8.e5 keine Stellung in human.json/kurse/stufen.json. kurs-pruef meldet dauerhaft den Hinweis 'Falle … ohne haeufig'; vor 'geprueft' braucht es eine Ausnahme (Falle aus Stockfish ohne Daten) oder Daten.",
     "e-beschleunigter-drache ist ready (09d045e4, stand entwurf): kurse/index.json eintragen; kurse/merksprueche.json Merkspruch (Sachkern und Vorschlag im Status unter 'Sprüche'); kf: Stimmen und Probefilm (21 Teile, kurzfassung [12, 14, 16], hochkant 122,4 s, quer 647,4 s; zwei Übungen mit neuem Text); Codex-Gegenlesung, danach stand geprueft. Muster-Verweis: kein passender Musterkurs vorhanden (Hinweis 'kein Verweis auf ein Muster' bleibt).",
     "Plan e-slawisch (Integrator): fallen[0] 'stellen' (Köder 3…Lf5 nach 3.Sc3, Fehler 4.e3) ist laut Plan gesund.erfuellt:false (der Köder verliert selbst gegen 4.Db3). Ersatz im Kurs: Köder 5…b5 im Hauptweg, Fehler 6.Lxc4? bxc4 7.Da4 (kein Schach, Doppelangriff c4/c6; Stockfish Tiefe 24 −5,01, Schwarz einen Läufer mehr), ohne haeufig (ab 5…b5 keine Daten). kurs-pruef wird 'Falle … ohne haeufig' melden wie bei Drache. Bitte bestätigen oder anders entscheiden; Details lanes/status/kb.md 'KB.5 Schritt 5'.",
-    "Plan e-slawisch (Integrator, Hinweis): Die Hauptfolge folgt ab 5.e4 dem Geller-Gambit (linien.json slaw-v5, 55 % von n 161 auf 1400), nicht der Theorie-Hauptlinie 5.a4; 5.a4 kommt als Vertiefung D. Ab 20…Sbd5 hat Weiß einen Bauern mehr bei Stockfish 0,0 bis +0,2; der Kurs nennt das offen und endet bei 24…Dxd7."
+    "Plan e-slawisch (Integrator, Hinweis): Die Hauptfolge folgt ab 5.e4 dem Geller-Gambit (linien.json slaw-v5, 55 % von n 161 auf 1400), nicht der Theorie-Hauptlinie 5.a4; 5.a4 kommt als Vertiefung D. Ab 20…Sbd5 hat Weiß einen Bauern mehr bei Stockfish 0,0 bis +0,2; der Kurs nennt das offen und endet bei 24…Dxd7.",
+    "Falle 'Der Läufer schlägt auf c4' in e-slawisch (fuer:'b', Köder 5…b5, Fehler 6.Lxc4?? bxc4 7.Da4) hat kein haeufig: ab 5…b5 keine Stellung in human.json. kurs-pruef meldet dauerhaft 'Falle … ohne haeufig' (wie Drache); vor 'geprueft' Ausnahme oder Daten nötig."
   ],
   "questions": [],
-  "next": "KB.5 e-slawisch R3: Teile 5–7 laut lanes/status/kb.md 'KB.5 Schritt 5' und 'Nächster Schritt': Falle stellen (art:'falle', fuer:'b', Köder 5…b5, Fehler 6.Lxc4? bxc4 7.Da4 – KEIN Schach – muss genau in der Einstiegsstellung von Teil 1 enden; verteidigung 6.Le2), dann 6.Le2 e6 7.0-0, q 7…Lb4 (w Ld6), 8.Dc2 Sbd7 9.a4, q 9…Lb7, 10.axb5 cxb5, 11.e5, q 11…Sd5 (w 0-0, Se4, Sg8), 12.Sxb5 S7b6. ok-/w-Werte vorher mit Tiefe 24 nachrechnen (node /tmp/kbdr/ln.mjs 24 3 \"<Zeile>\"; fehlt /tmp/kbdr: nach Muster neu schreiben), dann node tools/kurs-pruef.mjs e-slawisch --wert, UNFERTIG in tests/kurse-serie-e-slawisch.test.mjs aus der echten Ausgabe übernehmen, Falle-Test wie Drache. Spur-Gate, ready. e-italienisch, e-caro-kann und e-beschleunigter-drache nicht mehr ändern (außer auf Antwort in handoff/answers/kb.md). KB.5 erst abhaken, wenn alle sieben Kurse liegen.",
+  "next": "KB.5 e-slawisch R4: Teile 8–11 laut lanes/status/kb.md 'KB.5 Schritt 5' und 'Nächster Schritt': 13.b3, q 13…c3 (ok cxb3), 14.Sd6+ Lxd6 15.exd6 0-0; 'Wer deckt h7?' 16.Sg5 q 16…Sf6 (w Dxd6?? Dxh7#, Dxg5?? Lxg5), 17.La3 a5 18.d7 q 18…h6 (w Dxd7? Lxf8); 'Der Bauer d7 fällt' 19.Sf3 … 24.Dxb4 Dxd7 in zwei Schritten, Stockfish-Strecke 25–30 als ein Schritt bis Zug 30 (h ab Halbzug 41 'E'), Bilanz Minusbauer offen; 'Was du mitnimmst'. Werte vorher Tiefe 24 (node /tmp/kbdr/ln.mjs 24 3 \"<Zeile>\"), dann node tools/kurs-pruef.mjs e-slawisch --wert, UNFERTIG in tests/kurse-serie-e-slawisch.test.mjs aus der echten Ausgabe (fehler leer). Spur-Gate, ready. e-italienisch, e-caro-kann und e-beschleunigter-drache nicht mehr ändern (außer auf Antwort in handoff/answers/kb.md). KB.5 erst abhaken, wenn alle sieben Kurse liegen.",
   "round": {
-    "turns": 25,
+    "turns": 20,
     "minutes": 30,
     "account": "c3"
   }
