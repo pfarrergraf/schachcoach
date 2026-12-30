@@ -27,6 +27,11 @@ Ein Kurs `kurse/n-bauernrennen.json` existiert noch nicht (auch nicht auf main).
 
 ## Nächster Schritt
 
-Angehalten (Vorgabe 30.12. 04:10): wartet auf „Integrator: x1 sparen“. Danach
-KN.1 (Liste 121 bis 200) bzw. was der Integrator in `handoff/answers/kn.md` vorgibt.
-KN.6 ohne TASKS-Haken (die Serie geht weiter, sobald freigegeben).
+Angehalten gemäß Integrator 30.12. 04:10: wartet auf „Integrator: x1 sparen“.
+Stand in dieser Runde geprüft: alle zehn angeforderten KN.6-Endspiele sind in
+der Serie vorhanden; die Antwort vom 04:13 ist bereits abgearbeitet. Keine
+spätere Freigabe in der Antwortdatei. Erst nach neuer Freigabe weiterarbeiten.
+KN.6 bleibt offen; weitere Serien-Endspiele und KN.1 sind noch nicht freigegeben.
+
+Diese Runde: nur Übergabe präzisiert, keine Fachdaten oder Werkzeuge geändert.
+Kein erneutes Gate und kein ready angefordert.
