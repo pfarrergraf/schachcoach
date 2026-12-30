@@ -255,5 +255,5 @@ Stand 30.12.2026 (Konto c1).
 
 ## Nächster Schritt
 
-30.12.: n-springergabel-turm (Spur ke, neu auf main) mit Merkspruch „Nach der Gabel zählt die Ecke: Sperr seinem König den Weg dorthin.“ versorgt (Sachkern aus ke.md Runde 50: nach der Gabel entscheidet die Ecke vor dem Randbauern, dein König sperrt den Weg; neuer Satzanfang „Nach“, elf Wörter) und Indexeintrag (entwurf, 18 Schritte, Rang 14); kurs-pruef n-springergabel-turm: gut, kein Hinweis; Index sonst unverändert.
-In 7367c1e5, Spur-Gate grün (2038 Tests, 0 fail; check ok), ready. Offen: nichts in KU; neue Kurse auf main weiter mit Spruch und Index versorgen.
+30.12.: Index nachgezogen: e-italienisch hat nach der Berichtigung durch ka (758f2002) 213 statt 189 Schritte; Merkspruch passt weiter (Plan c3, d3, Rochade, dann d4 unverändert). Sonst kein Kurs ohne Spruch oder Indexeintrag.
+In 883e408f, Spur-Gate grün (2046 Tests, 0 fail; check ok), ready. Offen: nichts in KU; neue Kurse auf main weiter mit Spruch und Index versorgen.
