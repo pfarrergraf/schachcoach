@@ -4,7 +4,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const LISTE=['m-gabel','m-grundreihe','m-zugzwang','m-f7-f2','m-ueberlastung','m-abzug','m-bauernhebel','m-zwischenzug','m-ablenkung','m-koenig-im-zentrum'];
+const LISTE=['m-gabel','m-grundreihe','m-zugzwang','m-f7-f2','m-ueberlastung','m-abzug','m-bauernhebel','m-zwischenzug','m-ablenkung','m-koenig-im-zentrum','m-freibauer'];
 const IDS=LISTE.filter(id=>fs.existsSync(new URL(`../kurse/${id}.json`,import.meta.url)));
 const buch=lies('book.json'),sprueche=lies('kurse/merksprueche.json'),plan=lies('kurse/plan/muster.json').muster,linien=lies('linien.json'),eroeff=lies('kurse/plan/eroeffnungen.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
@@ -304,3 +304,28 @@ test('m-koenig-im-zentrum: Paare Turm d1/e2 und Bauer g5/g6, Doppelschach setzt 
  // Zeichen nach kurs-pruef: beide Gegenbeispiele verschenken eine Gewinnstellung (??)
  const zug=T=>T.z.filter(Array.isArray)[0][0];assert.equal(zug(k.teile.find(T=>T.fen==op.fen)),'Qd8+??');assert.equal(zug(k.teile.find(T=>T.fen==li.fen)),'Qh5??');
  assert.ok(!k.in.includes('Holländisch: Staunton-Gambit'))});
+
+test('m-freibauer: Paare Bauer h5/h6 und König g2/f2, Vorbeizug nach g5, König deckt h1, Slawisch mit Kd6 nur remis, Verteidiger geht nach f7',{skip:!K['m-freibauer']},()=>{
+ const k=K['m-freibauer'],w=W['m-freibauer'],N=x=>k.gehtNicht.find(S=>S.fehlt==x),nach=(f,L)=>{const c=new Chess(f);for(const m of L)c.move(m);return c},wv=(f,L)=>Ku.wertVon(w,nach(f,L).fen());
+ const du=k.geht.find(S=>S.m=='g5'),ca=k.geht.find(S=>S.m=='b7'),sl=k.geht.find(S=>S.m=='g8=Q+'),bl=N('blockade'),re=N('rennen');
+ // ehrlich eingeordnet: klassisches Caro-Kann und Slawisch-Abtausch
+ assert.ok(du.s.startsWith('e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5')&&ca.s.startsWith('e4 c6 d4 d5 Nc3 dxe4 Nxe4 Bf5')&&du.aus=='e-caro-klassisch'&&ca.aus=='e-caro-kann');
+ assert.ok(sl.s.startsWith('d4 d5 c4 c6 cxd5 cxd5')&&sl.aus=='e-slawisch-abtausch');
+ // blockade: nur der schwarze Bauer steht anders; von h5 aus erreicht er g5 nicht, von h6 aus schlägt er, dann remis; besser holt der König den Bauern
+ assert.deepEqual(unterschied(du.fen,bl.fen),['h5','h6']);assert.ok(!nach(du.fen,['g5']).moves().some(m=>/xg5/.test(m)));
+ assert.ok(nach(bl.fen,['g5']).moves().includes('hxg5'));assert.ok(Ku.wertVon(w,bl.fen)>300&&Math.abs(wv(bl.fen,['g5','hxg5']))<100);
+ // Frage 1: Schlag auf h5 gewinnt auch, der Königszug nach g3 nur remis
+ const F=Ku.bilder(k).filter(b=>b.frage).map(b=>b.frage);assert.equal(F.length,3);
+ assert.ok(F[0].ok.gxh5&&wv(du.fen,['gxh5'])>300);assert.equal(F[0].w.Kg3[1],'hxg4 Kxg4');assert.ok(Math.abs(wv(du.fen,['Kg3']))<100);
+ // rennen: nur der weiße König steht anders; von g2 aus schlägt er die neue Dame, von f2 aus nicht, dann ausgeglichen
+ assert.deepEqual(unterschied(ca.fen,re.fen),['f2','g2']);assert.ok(nach(ca.fen,['b7','h1=Q+']).moves().includes('Kxh1'));
+ assert.ok(!nach(re.fen,['b7','h1=Q']).moves().includes('Kxh1'));assert.ok(Ku.wertVon(w,re.fen)>300&&Math.abs(wv(re.fen,['b7']))<100);
+ // Frage 2: der König nimmt h2 zuerst (auch gut), der Königszug nach f2 verliert
+ assert.ok(F[1].ok.Kxh2&&wv(ca.fen,['Kxh2'])>300);assert.ok(F[1].w.Kf2[1].startsWith('h1=Q'));assert.ok(wv(ca.fen,['Kf2'])<-500);
+ // Frage 3: Umwandlung mit Schach, die neue Dame ist nicht zu schlagen; Kd6 lässt den König nach f7, remis
+ assert.ok(nach(sl.fen,['g8=Q+']).inCheck()&&!nach(sl.fen,['g8=Q+']).moves().includes('Kxg8'));assert.ok(Math.abs(wv(sl.fen,['Kd6']))<100);
+ // Verteidiger: eine Stelle vorher geht der König nach f7 und hält remis
+ const V=k.teile.find(T=>T.art=='abweichung'),v=new Chess();for(const m of sl.s.split(' ').slice(0,-1))v.move(m);assert.equal(v.fen(),V.fen);
+ assert.equal(V.z[0][0],'Kf7');assert.ok(Math.abs(wv(V.fen,['Kf7']))<100);
+ // Zeichen nach kurs-pruef: beide Gegenbeispiele verschenken eine Gewinnstellung (??)
+ const zug=T=>T.z.filter(Array.isArray)[0][0];assert.equal(zug(k.teile.find(T=>T.fen==bl.fen)),'g5??');assert.equal(zug(k.teile.find(T=>T.fen==re.fen)),'b7??')});
