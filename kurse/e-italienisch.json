@@ -205,6 +205,25 @@
    "Die Bilanz: Du hast einen Bauern mehr, und Schwarz hat zwei Bauern hintereinander auf der e-Linie. Stockfish sieht Weiß klar vorn. Besser nimmt Schwarz nicht auf d5 zurück, sondern zieht den Springer nach e7. Dann schlägt dein Springer auf e5, und auch so behältst du einen Bauern mehr.",
    "Die Falle ist gesund: Dein letzter Zug war die Rochade. Mit dem Bauern nach d6 hätte Schwarz e5 gedeckt und danach rochiert."
   ]},
+  {"k":"Der Bauer rückt nach b5", "art":"falle", "fuer":"b", "gesund":true, "haeufig":{"n":103,"anteil":0.146,"stufe":"1400"}, "tiefer":true, "stufe":1600, "s":"e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 O-O b4 Bb6", "verteidigung":{"s":"a4","t":"Richtig ist der Bauer nach a4. Er droht, mit dem Zug nach a5 den Läufer zu vertreiben, und dein Bauer auf b4 bewacht weiter das Feld a5."}, "z": [
+   ["","Du hast den Bauern nach b4 gestellt, und der Läufer ist nach b6 ausgewichen. Dein Bauer auf b4 bewacht die Felder a5 und c5.",{"f":"a5 c5","a":"b4a5 b4c5"}],
+   ["","Das Warnzeichen: Der Springer auf c6 möchte nach a5 und von dort deinen Läufer auf c4 angreifen. Nur dein Bauer auf b4 verbietet ihm das.",{"f":"c4","a":"c6a5r"}],
+   ["b5","Manche stoßen den Bauern weiter nach b5 und greifen den Springer an. Das ist der Fehler.",{"h":"S","m":"?","a":"b5c6"}],
+   ["Na5","Der Springer springt nach a5. Dieses Feld bewacht jetzt niemand mehr, und er greift deinen Läufer an.",{"h":"E","f":"a5","a":"a5c4r"}],
+   ["Bb3 d5","Dein Läufer weicht nach b3 aus. Schwarz stößt den Bauern nach d5 und greift deinen Bauern auf e4 an.",{"h":"EE","a":"d5e4r"}],
+   ["exd5 Nxb3","Du schlägst auf d5, und der Springer tauscht deinen Läufer ab.",{"h":"EE"}],
+   ["axb3 Nxd5","Du nimmst zurück, und der andere Springer holt den Bauern auf d5. Das Material ist wieder gleich. Aber Schwarz hat beide Läufer, und deine Bauern auf b3 und b5 stehen hintereinander.",{"h":"EE","f":"b3 b5"}],
+   ["O-O Re8","Du rochierst, und Schwarz stellt den Turm hinter seinen Bauern auf e5.",{"h":"EE"}],
+   ["c4 Nb4","Dein Bauer geht nach c4 und vertreibt den Springer. Der springt nach b4 und greift deinen Bauern auf d3 an.",{"h":"EE","f":"d3","a":"b4d3r"}],
+   ["Be3 Nxd3","Den Bauern auf d3 deckt nur noch deine Dame, angegriffen ist er vom Springer und von der Dame auf d8. Der Springer schlägt ihn.",{"h":"EE","f":"d3","a":"d8d3r"}],
+   "Die Bilanz: Schwarz hat einen Bauern mehr und dazu beide Läufer. Stockfish sieht Schwarz klar vorn. Der Bauer nach b5 hat das Feld a5 freigegeben, und von dort tauschte der Springer deinen Läufer ab.",
+   "Die Falle ist gesund: Der Läufer nach b6 ist ein guter Zug. Er weicht dem Bauern aus und bleibt auf der Diagonale nach f2."
+  ]},
+  {"k":"Erst der Bauer nach a4", "tiefer":true, "stufe":1600, "s":"e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 O-O b4 Bb6", "z": [
+   ["","Noch einmal die Stellung vor dem Fehler: Dein Bauer auf b4 hält den Springer vom Feld a5 fern.",{"f":"a5"}],
+   {"q":"Der Läufer steht auf b6. Mit welchem Bauernzug machst du Druck, ohne das Feld a5 freizugeben?","m":"a4","t":"Der Bauer geht nach a4. Er droht, auf a5 den Läufer anzugreifen, und dein Bauer auf b4 bewacht weiter das Feld a5.","h":"Auch der Bauer neben dem b-Bauern darf zwei Felder weit ziehen.","w":{"b5":["Der Bauer greift den Springer an, aber das Feld a5 wird frei. Der Springer springt dorthin und greift deinen Läufer an. Nach dem Bauern nach d5 tauscht er ihn ab.","Na5 Bb3 d5 exd5 Nxb3 axb3 Nxd5"]},"sonst":"Am stärksten ist der Bauer nach a4. Er droht a5 und lässt den Bauern auf b4 als Wächter von a5 stehen.","hk":"E","karte":true,"a":"a4a5","f":"b6"},
+   "Merke: Ein Bauer, der vorrückt, bewacht die Felder hinter sich nicht mehr."
+  ]},
   {"k":"Was du mitnimmst", "z": [
    "Der Läufer kommt nach c4 und zielt auf f7. Dann folgen die ruhigen Bauern nach d3 und c3, die Rochade und der Turm nach e1.",
    "Erst wenn alles steht, gewinnst du am Damenflügel Raum und gehst mit dem Bauern nach d4.",
