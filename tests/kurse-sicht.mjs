@@ -1,5 +1,5 @@
 // KU.2/KU.5 Browserprüfung (nicht im Gate): beide Probekurse über den festen Link, je Breite und Farbschema ein frischer Besuch
-// (#kurs=<id>&zug=1 → Film; mit Statistik-Schritt dessen Tafel; mit Vertiefung die Frage davor), dann bei offener App ein neuer Link an die erste Frage (hashchange → Frage), bei probe-n dazu ein bekannter
+// (#kurs=<id>&zug=1 → Film; bei Musterkursen nach dem Film „Geht das hier?“ mit Ja/Nein und Erklärung; mit Statistik-Schritt dessen Tafel; mit Vertiefung die Frage davor), dann bei offener App ein neuer Link an die erste Frage (hashchange → Frage), bei probe-n dazu ein bekannter
 // Fehler (Ra8+ → Grund und Widerlegung), dann an der Frage „Selbst spielen“ (ein Zug, Gegenzug) und „Zurück zum Film“. Misst: Brett ganz im Bild, letzte Blase sichtbar, Knöpfe sichtbar, kein waagrechtes Scrollen.
 // Server vorher: python3 -m http.server 8990 --bind 127.0.0.1. Aufruf: node tests/kurse-sicht.mjs (PW, CHROME, PORT; Bilder nach /tmp/kurse-sicht)
 import {mkdirSync,readFileSync} from 'node:fs';import * as Ku from '../kurse.js';import {Chess} from '../chess.js';
@@ -30,5 +30,10 @@ for(const id of KURSE){const K=JSON.parse(readFileSync(new URL(`../kurse/${id}.j
   const lz=new Chess(q1.fen).move(q1.frage.m.replace(/[!?]+$/,''));await p.getByRole('button',{name:'Selbst spielen',exact:true}).click();await p.waitForTimeout(800);
   await zieh(p,lz.from,lz.to,K.seite);await p.waitForTimeout(2500);await bild('selbst');
   await p.getByRole('button',{name:'Zurück zum Film',exact:true}).click();await p.getByRole('button',{name:'Lösung',exact:true}).waitFor({timeout:15000});await p.waitForTimeout(600);await bild('zurueck');
+  // KU.7b: Musterkurs – nach dem Film „Geht das hier?“: Frage mit Ja/Nein, dann nach Ja die Erklärung (Bedingung mit Feldern oder Zugaufforderung)
+  if(K.art=='muster'){await p.evaluate(h=>location.hash=h,Ku.link(K,Ku.anzahl(K)));await p.getByRole('button',{name:'Geht das hier?',exact:true}).click({timeout:30000});
+   await p.getByRole('button',{name:'Ja',exact:true}).waitFor({timeout:15000});await p.waitForTimeout(600);await bild('geht');
+   await p.getByRole('button',{name:'Ja',exact:true}).click();await p.waitForTimeout(2500);await bild('geht-antwort');
+   await p.getByRole('button',{name:'Beenden',exact:true}).click();await p.getByRole('button',{name:'Noch einmal üben',exact:true}).click({timeout:15000});await p.getByRole('button',{name:'Ja',exact:true}).waitFor({timeout:15000});await p.waitForTimeout(400);await bild('geht-wieder')}
   await ctx.close()}}
 await br.close();console.log(fehler?`${fehler} Fehler`:'alles sichtbar');process.exit(fehler?1:0);

@@ -122,3 +122,9 @@ test('Sätze und Karten: Statistik, Verteidigung, Musterkurs, Merkspruch',()=>{c
 test('Werkzeug: Probekurse ohne Fehler, Hinweise sichtbar',()=>{const lauf=id=>execFileSync(process.execPath,[new URL('../tools/kurs-pruef.mjs',import.meta.url).pathname,id],{encoding:'utf8'});
  const e=lauf('probe-e');assert.match(e,/^probe-e: gut .*2 Hinweise$/m);assert.match(e,/Hinweis: keine belegte Partie/);
  assert.match(lauf('probe-m'),/^probe-m: gut .*1 Hinweise$/m);assert.match(lauf('probe-n'),/^probe-n: gut \(4 Schritte, 2 Fragen\)$/m)});
+
+test('mischung: vorn (zuletzt falsch) kommt zuerst, die Regel gegen Wiederholung bleibt',()=>{
+ for(let s=1;s<30;s++){const L=Ku.mischung(M,4,zufall(s),['probe-m|nicht|2']);assert.equal(L[0].id,'probe-m|nicht|2');for(let i=1;i<L.length;i++)assert.notEqual(L[i].aus,L[i-1].aus);
+  assert.ok(Ku.mischung(M,2,zufall(s),['probe-m|geht|2']).some(x=>x.id=='probe-m|geht|2'),'bei kleinem n dabei');
+  const D=Ku.mischung(M,4,zufall(s),['probe-m|geht|1','probe-m|nicht|1']);assert.ok(['probe-m|geht|1','probe-m|nicht|1'].includes(D[0].id));for(let i=1;i<D.length;i++)assert.notEqual(D[i].aus,D[i-1].aus)}
+ assert.deepEqual(Ku.mischung(M,4,zufall(7),[]),Ku.mischung(M,4,zufall(7)))});

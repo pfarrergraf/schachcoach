@@ -21,6 +21,9 @@ export const SAETZE={richtig:'Richtig.',loesung:'Ich zeige dir die Lösung.',son
  selbst:'Ab hier spielst du selbst. Mit „Zurück zum Film“ geht es an derselben Stelle weiter.',
  ohneGegner:'Für diese Stellung kenne ich keinen Gegenzug. Geh zurück zum Film.',
  tiefer:'Jetzt kommt eine Vertiefung für Stufe {stufe}: „{k}“. Willst du sie sehen?',ja:'Ja, zeigen',nein:'Nein, weiter',
+ geht:'Geht „{name}“ hier?',gehtZeile:'Geht das hier? {i} von {n}',ja1:'Ja',nein1:'Nein',beenden:'Beenden',
+ gehtJa:'Richtig, hier geht es.',gehtDoch:'Doch, hier geht es.',nichtJa:'Richtig, hier geht es nicht.',nichtDoch:'Hier geht es nicht.',fehlt:'Dafür fehlt: {t}',
+ spielZug:'Dann spiel den Zug.',stattdessen:'Was spielst du stattdessen?',zugTipp:'Die Figur, die zieht, steht auf {f}.',
  gewonnen:'Matt. Du hast gewonnen.',verloren:'Matt. Diesmal gewinnt der Gegner.',patt:'Patt. Die Partie endet remis.',remis:'Remis. Die Partie ist zu Ende.'};
 const UCI=/^[a-h][1-8][a-h][1-8][qrbn]?$/;
 const mache=(c,s)=>{try{return typeof s!='string'?null:UCI.test(s)?c.move({from:s.slice(0,2),to:s.slice(2,4),promotion:s[4]}):c.move(s.replace(/[!?]+$/,''))}catch{return null}};
@@ -85,3 +88,38 @@ export async function spiele(ctx,K,{ab=1,warte=ms=>new Promise(r=>setTimeout(r,m
   while(w!='sprung'&&aus){w=await new Promise(r=>weck=r);alive()}
   if(w!='sprung'&&i==n)i++}
  hush();return{fertig:true,fragen:[...E.values()]}}
+
+// Übung „Geht das hier?“ eines Musterkurses M (KU.7b) über L = Ku.mischung(M, n, zufall, vorn). Je Stelle erst Ja/Nein (das Brett nimmt noch keinen Zug),
+// dann der Zug: bei geht der Schlüsselzug m, bei gehtNicht der bessere Zug besser (fehlt er, endet die Stelle nach der Erklärung). gehtNicht: die verletzte
+// Bedingung mit ihren Feldern und Pfeilen, dann warum zur Widerlegung (m und folge, rote Pfeile); geht: nach dem Zug warum mit der folge. Falsche Züge wie
+// an einer Frage des Films: sonst, nach zwei Fehlversuchen der Tipp (Startfeld markiert), nach dem dritten oder mit „Lösung“ die Lösung. Bewertungsleiste aus,
+// keine Notation. ctx.muster?(e) je Stelle; „Beenden“ hört auf. Liefert {fertig, stellen:[{id, muster, geht, jaNein, zug, erst}]}
+// (zug = richtiger Zug ohne Hilfe, null ohne Zugfrage; erst = Ja/Nein richtig und Zug ohne Hilfe, für Ln.kursMuster).
+export async function uebe(ctx,M,L,{warte=ms=>new Promise(r=>setTimeout(r,ms))}={}){const{B,say,acts,line,tick,alive,talk,hush,quiet}=ctx,R=[],name=String(M.titel||'').replace(/^Probe:\s*/,'');
+ let weck=()=>{},aus=false;const warten=()=>new Promise(r=>weck=r),halt=[SAETZE.beenden,()=>{aus=true;hush();B.can=null;weck('aus')}],klein=l=>Object.assign(l,{art:'klein'});
+ const lese=(t,nach=1000)=>{const t0=Date.now();return Promise.race([warten(),(async()=>{await quiet();const d=Date.now()-t0;if(d<t.length*25)await warte(Math.max(1800,t.length*62)-d);await warte(nach)})()])};
+ const vorspielen=async(S,zuege,farbe)=>{const c=new Chess(S.fen);for(const z of zuege){const m=mache(c,z);if(!m)break;B.set(c.fen(),{side:S.seite,last:m});B.arrows([[m.from,m.to,farbe]]);tick();if(await Promise.race([warten(),warte(1100)])=='aus')return}};
+ // Zug ziel in der Stellung S: true = richtig ohne Hilfe, false = mit Tipp, Fehlversuch oder Lösung, null = beendet
+ async function zug(S,ziel){const z=mache(new Chess(S.fen),ziel);let fehl=0,tipp=false;
+  for(;;){alive();B.set(S.fen,{side:S.seite});if(tipp)B.hint([z.from]);acts(klein([['Lösung',()=>weck('loesung')],halt]));
+   const r=await Promise.race([warten(),Promise.resolve(ctx.input(S.seite)).then(x=>({m:x?.m??null}))]);alive();B.can=null;
+   if(aus||!r)return null;if(r=='loesung'){say(SAETZE.loesung,'stat',null);return false}if(!r.m)return null;
+   if(san(r.m.san)==san(ziel)){say(SAETZE.richtig,'good',null);return!fehl&&!tipp}
+   fehl++;say(SAETZE.sonst,'trap',null);if(await lese(SAETZE.sonst,400)=='aus')return null;
+   if(fehl>=3){say(SAETZE.loesung,'stat',null);return false}
+   if(fehl==2){tipp=true;say(`${SAETZE.tipp}: ${SAETZE.zugTipp.replace('{f}',z.from)}`,'stat',null)}}}
+ for(const[x,S]of L.entries()){alive();if(aus)break;hush();talk.replaceChildren();ctx.wert?.(null);B.can=null;B.set(S.fen,{side:S.seite});ctx.bar?.(x/L.length);
+  line(SAETZE.gehtZeile.replace('{i}',x+1).replace('{n}',L.length),null);say(SAETZE.geht.replace('{name}',name),'stat',null);
+  acts(klein([[SAETZE.ja1,()=>weck('ja'),1],[SAETZE.nein1,()=>weck('nein')],halt]));const a=await warten();alive();if(aus)break;acts(klein([halt]));
+  const jaNein=(a=='ja')==S.geht,ziel=S.geht?S.m:S.besser;
+  if(S.geht)say(jaNein?SAETZE.gehtJa:SAETZE.gehtDoch,jaNein?'good':'trap',null);
+  else{say(jaNein?SAETZE.nichtJa:SAETZE.nichtDoch,jaNein?'good':'trap',null);const b=S.bedingung;
+   if(b){const t=SAETZE.fehlt.replace('{t}',b.text),f=b.f?.trim().split(/\s+/)||[],p=b.a?.trim().split(/\s+/).map(q=>[q.slice(0,2),q.slice(2,4),'#15781b'])||[];
+    say(t,'stat');if(f.length)B.hint(f);if(p.length)B.arrows(p);if(await lese(t)=='aus')break}
+   if(S.warum){say(S.warum,'trap');await vorspielen(S,[S.m,...S.folge||[]],'#d62b1f');if(aus||await lese(S.warum,800)=='aus')break}}
+  let r=null;
+  if(ziel){say(S.geht?SAETZE.spielZug:SAETZE.stattdessen,'stat',null);r=await zug(S,ziel);if(r===null)break;
+   if(S.geht){if(S.warum)say(S.warum,'good');await vorspielen(S,[S.m,...S.folge||[]],'#15781b');if(aus||await lese(S.warum||'',1200)=='aus')break}
+   else{await vorspielen(S,[ziel],'#15781b');if(aus||await Promise.race([warten(),warte(1600)])=='aus')break}}
+  const e={id:S.id,muster:S.muster??M.id,geht:S.geht,jaNein,zug:ziel?r:null,erst:jaNein&&r!==false};R.push(e);ctx.muster?.(e)}
+ hush();ctx.bar?.(1);return{fertig:!aus,stellen:R}}
