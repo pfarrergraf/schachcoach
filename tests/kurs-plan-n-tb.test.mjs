@@ -561,6 +561,21 @@ test('KN.6 Opposition nach f6+: tauschen, dann nimmt nur Kf5 die Opposition',()=
  assert.equal(e.fehler[1].widerlegung[0],'Kf7','nach fxg5 hat Schwarz die Opposition');
 });
 
+test('KN.6 Passiv gegen den Läuferbauern: nach f6 verliert jeder schwarze Zug',()=>{
+ const e=liste.find(e=>e.id==='n-passiv-laeuferbauer'),c=new Chess(e.fen);
+ assert.equal(e.urteil.tb,'win');assert.equal(e.urteil.dtm,29);
+ assert.equal(e.folge[0],'f6');assert.equal(e.ende,'umwandlung');
+ for(const san of e.folge)c.move(san);assert.equal(c.history({verbose:true}).at(-1).promotion,'q');
+ for(const san of e.bisMatt)c.move(san);assert.ok(c.isCheckmate());
+ // Kf6 verstellt dem Bauern f6; f7+ zu früh lässt den König nach f8 vor den Bauern.
+ assert.deepEqual(e.fehler.map(f=>[f.vor,f.m,f.tb]),[[[],'Kf6','draw'],[['f6','Rd8'],'f7+','draw']]);
+ for(const f of e.fehler){
+  const a=new Chess(e.fen);for(const san of f.vor)a.move(san);assert.equal(a.fen(),f.fen);
+  a.move(f.m);assert.equal(a.moves({verbose:true}).some(m=>m.san===f.widerlegung[0]),true);
+ }
+ assert.equal(e.fehler[1].widerlegung[0],'Kf8','der König stellt sich vor den Bauern');
+});
+
 test('KN.6 Ablage nach Inhalt: Name aus Kennung und sha256 des Eintrags',()=>{
  const e={id:'n-x',fen:'8/8/8/8/8/8/8/K6k w - - 0 1'};
  assert.match(serieName(e),/^n-x\.[0-9a-f]{8}\.json$/);

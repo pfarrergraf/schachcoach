@@ -7891,7 +7891,87 @@
         "stand": "2026-12-30T01:42:24.075Z",
         "sha256": "c7c2c3484526faf1a5ee5d507498c46265b5dd5a9432f44efac5f08b14fa9f55"
       }
-    }
+    },
+    "plan": [
+      "f6"
+    ],
+    "folge": [
+      "f6",
+      "Rd8",
+      "Ra7",
+      "Rc8",
+      "Rd7",
+      "Kf8",
+      "Rh7",
+      "Ke8",
+      "Rh8+",
+      "Kd7",
+      "Rxc8",
+      "Kxc8",
+      "f7",
+      "Kb7",
+      "f8=Q"
+    ],
+    "ende": "umwandlung",
+    "bisMatt": [
+      "Kb6",
+      "Qb4+",
+      "Kc6",
+      "Kf5",
+      "Kd5",
+      "Kf6",
+      "Kc6",
+      "Ke6",
+      "Kc7",
+      "Qb5",
+      "Kc8",
+      "Kd6",
+      "Kd8",
+      "Qb8#"
+    ],
+    "fehler": [
+      {
+        "fen": "r5k1/1R6/6K1/5P2/8/8/8/8 w - - 0 1",
+        "vor": [],
+        "m": "Kf6",
+        "tb": "draw",
+        "widerlegung": [
+          "Ra1",
+          "Ke5",
+          "Rc1",
+          "f6"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=6k1%2F1R6%2F5P2%2F4K3%2F8%2F8%2F8%2F2r5%20b%20-%20-%200%201",
+          "stand": "2026-12-30T16:28:58.857Z",
+          "sha256": "7acdf889d4973a93234392322e24503e2304567ebd8363b4b4a1fc74b8e98024"
+        }
+      },
+      {
+        "fen": "3r2k1/1R6/5PK1/8/8/8/8/8 w - - 1 2",
+        "vor": [
+          "f6",
+          "Rd8"
+        ],
+        "m": "f7+",
+        "tb": "draw",
+        "widerlegung": [
+          "Kf8",
+          "Kf5",
+          "Rd1",
+          "Ke4"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=5k2%2F1R3P2%2F8%2F8%2F4K3%2F8%2F8%2F3r4%20b%20-%20-%200%201",
+          "stand": "2026-12-30T12:13:01.113Z",
+          "sha256": "77daa2db1071b9da6bfd2bbb3fda20de7e1975da66abc5e35d2e438b4e6acdc2"
+        }
+      }
+    ]
   },
   {
     "id": "n-turm-randbauer-g7",
