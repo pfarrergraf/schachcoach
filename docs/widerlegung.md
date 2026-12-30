@@ -84,7 +84,7 @@ jeden Baustein gegen das Brett; `bausteine(fen, san, weiter, vor)` liefert sie i
 | `umwandlung` | der Bauer wird umgewandelt; Figur aus dem Zug | `umwandlung` |
 | `drohtMatt` | nach dem Zug wäre `z` Matt, wenn die andere Seite aussetzte (Nullzug); nicht bei Schach und nicht, wenn derselbe Zug schon vorher Matt war | `drohtMatt` |
 | `drohtUmwandlung` | nach dem Zug wäre die Umwandlung `z` möglich (Nullzug); nicht bei Schach, nicht neben `drohtMatt`, nicht, wenn sie vorher schon möglich war | `drohtUmwandlung` |
-| `fesselt` | der gezogene Läufer, Turm oder die Dame auf `f` fesselt die Einheit auf `z` an den König oder eine wertvollere Figur auf `h`, dazwischen nichts | `fesselt` |
+| `fesselt` | der gezogene Läufer, Turm oder die Dame auf `f` fesselt die Einheit auf `z` an den König oder eine wertvollere Figur auf `h`, dazwischen nichts; `h` ist mehr wert als die Figur auf `f` oder ungedeckt, sobald `z` die Linie verlässt; ein Bauer auf `z` nur vor König oder Dame (DL.1: nach 1.d4 Sf6 2.Lf4 ist c7 nicht an b8 gefesselt) | `fesselt` |
 | `sperrt` | stiller Turm- oder Damenzug (kein Schach, kein Schlagen, keine Umwandlung) auf Linie oder Reihe `l`; der gegnerische König steht daneben, und jedes Feld von `l` neben ihm ist angegriffen | `sperrt`, `sperrtReihe` |
 | `greift` | die Figur auf `f` greift die Einheit auf `z` neu an (Regel aus `begleiter.js`: gleich- oder höherwertige Figur oder zu wenig gedeckte Einheit; auch Abzug); nie der König; Bauern nur, wenn sonst nichts zu sagen ist; Figuren nach Wert | `greift`, `abzug` |
 | `vor` | bereitet den eigenen nächsten Zug `z` der Folge vor (`begleiter.js`: erst jetzt möglich oder jetzt gestützt); nur beim Angreifer und nur, wenn kein anderer Baustein stimmt | `vor` |
@@ -332,7 +332,7 @@ Schlagabtauschs.“ (Verweis `blick`/`kontrolle`).
 
 An den 40 Stellungen aus WL.2 (`bwerte`, Lösung als bester Zug): kein Denkimpuls und kein Merksatz nennt die Lösung.
 Lage des Denkimpulses in den 40 Stellungen: `chance` 13, `angriff` 12, `drohung` 5, `ruhig` 4, `schach` 4, `matt` 2.
-Merksatz ohne Pointe in den 40 Stellungen: `gegen` 11, `drohung` 7, `haengt` 4, `schach` 4, `gabel` 3, `abzug` 2, `fesselung` 2, `kann` 2, `matt` 2, `umwandlung` 2, `retten` 1.
+Merksatz ohne Pointe in den 40 Stellungen: `gegen` 11, `drohung` 7, `haengt` 5, `schach` 4, `gabel` 3, `abzug` 2, `kann` 2, `matt` 2, `umwandlung` 2, `fesselung` 1, `retten` 1.
 
 ## Konstanten (`K`)
 

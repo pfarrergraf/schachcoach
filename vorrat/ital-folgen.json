@@ -420,138 +420,6 @@
    "id": "vr-ital-4",
    "gruppe": "Italienisch und Evans-Gambit (Weiß)",
    "side": "w",
-   "art": "verwerten",
-   "titel": "Italienische Partie: Mit dem Schlag auf d5 einen Bauern gewinnen",
-   "kurz": "Du gewinnst einen Bauern",
-   "teile": [
-    {
-     "k": "Die Lage",
-     "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 Nxd4 Nxd4",
-     "z": [
-      "Das ist die Italienische Partie.",
-      [
-       "Qxd4",
-       "Dein Zug: Dxd4 schlägt den Springer auf d4."
-      ],
-      "Dein Gegner ist am Zug."
-     ]
-    },
-    {
-     "k": "Der Fehler des Gegners",
-     "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 Nxd4 Nxd4 Qxd4",
-     "z": [
-      [
-       "c5",
-       "Das ist ein grober Fehler. Der Zug übersieht Dd3. Etwa jeder siebte Spieler auf deiner Stufe zieht hier so.",
-       {
-        "m": "??"
-       }
-      ]
-     ]
-    },
-    {
-     "k": "So nutzt du den Fehler",
-     "z": [
-      [
-       "Qd3",
-       "Dein Zug: Dd3 bringt die Dame von d4 in Sicherheit.",
-       {
-        "m": "!"
-       }
-      ],
-      [
-       "d5",
-       "Dein Gegner: d5 greift den Läufer auf c4 an."
-      ],
-      [
-       "Bxd5",
-       "Dein Zug: Lxd5 schlägt den Bauern auf d5. Du gewinnst einen Bauern. Danach stehst du deutlich besser."
-      ]
-     ]
-    },
-    {
-     "k": "Hier darfst du nicht hineintappen",
-     "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 Nxd4 Nxd4 Qxd4 c5",
-     "z": [
-      [
-       "Qe5+",
-       "Das ist ein Fehler. Damit lässt du die Chance aus.",
-       {
-        "m": "?"
-       }
-      ]
-     ]
-    },
-    {
-     "k": "Der Fehler des Gegners",
-     "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4 exd4 Nxd4 Nxd4 Qxd4",
-     "z": [
-      [
-       "b6",
-       "Auch dieser Zug ist ein grober Fehler. Der Zug übersieht Dd5. Etwa jeder zwanzigste Spieler auf deiner Stufe zieht hier so.",
-       {
-        "m": "??"
-       }
-      ]
-     ]
-    },
-    {
-     "k": "So nutzt du den Fehler",
-     "z": [
-      [
-       "Qd5",
-       "Dein Zug: Dd5 droht Matt mit Dxf7#.",
-       {
-        "m": "!"
-       }
-      ],
-      [
-       "Bb4+",
-       "Dein Gegner: Lb4+ gibt Schach."
-      ],
-      [
-       "Bd2",
-       "Dein Zug: Ld2 droht Matt mit Dxf7# und greift den Läufer auf b4 an."
-      ],
-      [
-       "Qf6",
-       "Dein Gegner: Df6 verhindert Dxf7#."
-      ],
-      [
-       "Bxb4",
-       "Dein Zug: Lxb4 schlägt den Läufer auf b4. Du gewinnst einen Läufer. Danach stehst du deutlich besser."
-      ]
-     ]
-    }
-   ],
-   "q": {
-    "e": "r1bqkbnr/pppp1pp1/7p/8/2BQP3/8/PPP2PPP/RNB1K2R b KQkq -",
-    "w": [
-     134,
-     30
-    ],
-    "z": [
-     {
-      "m": "c5",
-      "d": 202,
-      "t": 24,
-      "a": 0.1427,
-      "n": 243
-     },
-     {
-      "m": "b6",
-      "d": 610,
-      "t": 24,
-      "a": 0.0552,
-      "n": 94
-     }
-    ]
-   }
-  },
-  {
-   "id": "vr-ital-5",
-   "gruppe": "Italienisch und Evans-Gambit (Weiß)",
-   "side": "w",
    "art": "fehler",
    "titel": "Italienische Partie: Der Schlag auf c6 kostet einen Springer",
    "kurz": "Dein Gegner gewinnt einen Springer",
@@ -693,7 +561,7 @@
    }
   },
   {
-   "id": "vr-ital-6",
+   "id": "vr-ital-5",
    "gruppe": "Italienisch und Evans-Gambit (Weiß)",
    "side": "w",
    "art": "verwerten",
@@ -769,7 +637,7 @@
    }
   },
   {
-   "id": "vr-ital-7",
+   "id": "vr-ital-6",
    "gruppe": "Italienisch und Evans-Gambit (Weiß)",
    "side": "w",
    "art": "verwerten",
@@ -934,7 +802,7 @@
    }
   },
   {
-   "id": "vr-ital-8",
+   "id": "vr-ital-7",
    "gruppe": "Italienisch und Evans-Gambit (Weiß)",
    "side": "w",
    "art": "verwerten",
@@ -1013,6 +881,108 @@
       "t": 24,
       "a": 0.2082,
       "n": 91
+     }
+    ]
+   }
+  },
+  {
+   "id": "vr-ital-8",
+   "gruppe": "Italienisch und Evans-Gambit (Weiß)",
+   "side": "w",
+   "art": "verwerten",
+   "titel": "Italienische Partie: Mit dem Schlag auf d4 einen Springer und zwei Bauern gewinnen",
+   "kurz": "Du gewinnst einen Springer und zwei Bauern",
+   "teile": [
+    {
+     "k": "Die Lage",
+     "s": "e4 e5 Nf3 Nc6 Bc4 h6",
+     "z": [
+      "Das ist die Italienische Partie.",
+      [
+       "d4",
+       "Dein Zug: d4 greift den Bauern auf e5 an."
+      ],
+      "Du drohst Sxe5.",
+      "Dein Gegner ist am Zug."
+     ]
+    },
+    {
+     "k": "Der Fehler des Gegners",
+     "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4",
+     "z": [
+      [
+       "Nxd4",
+       "Das ist ein grober Fehler. Auf d4 ist der Springer nicht sicher. Etwa jeder fünfzigste Spieler auf deiner Stufe zieht hier so.",
+       {
+        "m": "??"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "So nutzt du den Fehler",
+     "z": [
+      [
+       "Nxe5",
+       "Dein Zug: Sxe5 schlägt den Bauern auf e5.",
+       {
+        "m": "!"
+       }
+      ],
+      [
+       "d5",
+       "Dein Gegner: d5 greift den Läufer auf c4 an."
+      ],
+      [
+       "Qxd4",
+       "Dein Zug: Dxd4 schlägt den Springer auf d4."
+      ],
+      [
+       "c6 exd5",
+       "Dein Zug: exd5 schlägt den Bauern auf d5. Du gewinnst einen Springer und zwei Bauern. Danach stehst du deutlich besser."
+      ]
+     ]
+    },
+    {
+     "k": "Hier darfst du nicht hineintappen",
+     "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4 Nxd4",
+     "z": [
+      [
+       "Nxd4",
+       "Das ist ein grober Fehler. Damit lässt du die Chance aus.",
+       {
+        "m": "??"
+       }
+      ]
+     ]
+    },
+    {
+     "k": "Merksatz",
+     "s": "e4 e5 Nf3 Nc6 Bc4 h6 d4 Nxd4",
+     "z": [
+      [
+       "",
+       "Schau vor jedem Zug, welche Figur des Gegners ungedeckt ist.",
+       {
+        "a": "f3e5"
+       }
+      ]
+     ]
+    }
+   ],
+   "q": {
+    "e": "r1bqkbnr/pppp1pp1/2n4p/4p3/2BPP3/5N2/PPP2PPP/RNBQK2R b KQkq -",
+    "w": [
+     49,
+     30
+    ],
+    "z": [
+     {
+      "m": "Nxd4",
+      "d": 677,
+      "t": 24,
+      "a": 0.0223,
+      "n": 102
      }
     ]
    }

@@ -89,7 +89,8 @@ async function werte(rechne,fen,alle){let r;try{r=await rechne(fen,{alle})}catch
 // {t:'drohtUmwandlung', z}   nach dem Zug wäre die Umwandlung z (SAN) möglich, wenn die andere Seite nichts täte; nicht bei
 //                            Schach und nicht, wenn dieselbe Umwandlung schon vor dem Zug möglich war
 // {t:'fesselt', f, z, h}     der gezogene Läufer, Turm oder die Dame auf f fesselt die Einheit auf z an den König oder eine
-//                            wertvollere Figur auf h (z und h stehen auf einer Linie der Figur, dazwischen nichts)
+//                            wertvollere Figur auf h (z und h stehen auf einer Linie der Figur, dazwischen nichts), die mehr wert ist
+//                            als die Figur auf f oder ungedeckt; ein Bauer auf z nur vor König oder Dame (fesselbar, DL.1)
 // {t:'sperrt', l}            stiller Zug (kein Schach, kein Schlagen, keine Umwandlung): der gezogene Turm oder die Dame steht auf der Linie l (a–h) oder Reihe l (1–8), der gegnerische
 //                            König steht auf der Nachbarlinie, und jedes Feld von l neben dem König ist von der Figur angegriffen
 // {t:'greift', f, z}         die Figur auf f greift die Einheit auf z neu an (Regel aus begleiter.js: gleich- oder höherwertige
@@ -111,8 +112,13 @@ function fesselungen(x){const s=x.N[x.m.to],o=[];if(!RICHT[s.t])return o;const [
  for(const [dx,dy] of RICHT[s.t]){let i=1,f,erst=null;
   while((f=feld(x0+dx*i,y0+dy*i))){const e=x.N[f];i++;if(!e)continue;
    if(!erst){if(e.c!=x.er||e.t=='k')break;erst=f;continue}
-   if(e.c==x.er&&(e.t=='k'||W[e.t]>W[x.N[erst].t]))o.push({t:'fesselt',f:x.m.to,z:erst,h:f});break}}
+   if(e.c==x.er&&fesselbar(x,erst,f))o.push({t:'fesselt',f:x.m.to,z:erst,h:f});break}}
  return o}
+// DL.1: Fesselung nur, wenn hinter der Einheit z der König steht oder das Schlagen der Figur h wirklich Material gewinnt: h ist
+// mehr wert als z und (mehr wert als die fesselnde Figur oder ungedeckt, sobald z die Linie verlässt). Ein Bauer als vordere
+// Einheit nur vor König oder Dame. (1.d4 Sf6 2.Lf4: c7 ist nicht an b8 gefesselt, Turm a8 deckt den Springer.)
+function fesselbar(x,z,h){const v=x.N[z].t,t=x.N[h].t;if(t=='k')return true;if(v=='p'&&t!='q'||W[t]<=W[v])return false;
+ if(W[t]>W[x.N[x.m.to].t])return true;const c=new Chess(x.m.after);c.remove(z);return!c.attackers(h,x.er).length}
 function sperren(x){const s=x.N[x.m.to],o=[];if(!'rq'.includes(s.t)||/[+#]/.test(x.m.san)||x.m.captured||x.m.promotion)return o;
  const k=Object.keys(x.N).find(q=>x.N[q].t=='k'&&x.N[q].c==x.er),[kx,ky]=xy(k),[x0,y0]=xy(x.m.to),an=new Set(Bg.angriffe(x.N,x.m.to));
  if(Math.abs(kx-x0)==1){const F=[-1,0,1].map(d=>feld(x0,ky+d)).filter(Boolean);if(F.every(f=>f!=x.m.to&&an.has(f)))o.push({t:'sperrt',l:x.m.to[0]})}

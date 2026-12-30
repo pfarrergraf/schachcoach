@@ -69,7 +69,7 @@
       ],
       [
        "Rc8",
-       "Du gewinnst einen Turm für einen Bauern. Danach stehst du deutlich besser."
+       "Dein Zug: Tc8 greift den Bauern auf c2 an. Du gewinnst einen Turm für einen Bauern. Danach stehst du deutlich besser."
       ]
      ]
     }
@@ -136,7 +136,7 @@
       ],
       [
        "Qxd5",
-       "Dein Gegner: Dxd5 schlägt den Bauern auf d5."
+       "Dein Gegner: Dxd5 schlägt den Bauern auf d5 und greift den Springer auf e5 an."
       ],
       [
        "Nc6",
@@ -572,7 +572,7 @@
       ],
       [
        "Bc4",
-       "Dein Gegner: Lc4. Dein Gegner entwickelt den Läufer."
+       "Dein Gegner: Lc4 greift den Bauern auf f7 an."
       ],
       [
        "e6",
