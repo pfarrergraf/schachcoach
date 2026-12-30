@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {bilder} from '../kurse.js';
 import {kapitelmarken} from '../tools/kurs-meta.mjs';
-import {kursbilder,drehplan,stattafel,statpfeile,STATFARBEN,dauerHinweis,kursdaten,argumente,serienauftraege,serie,standbildzeiten,serienkennung} from '../tools/kurs-film.mjs';
+import {kursbilder,drehplan,stattafel,statpfeile,STATFARBEN,dauerHinweis,kursdaten,argumente,serienauftraege,serie,standbildzeiten,serienkennung,filmuebersicht} from '../tools/kurs-film.mjs';
 
 const lies=n=>JSON.parse(fs.readFileSync(new URL('../kurse/'+n,import.meta.url)));
 const K=lies('probe-e.json'),W=lies('probe-e.wert.json'),daten=kursdaten(K);
@@ -121,15 +121,17 @@ test('Serie: Kurse aus dem Index nacheinander auf dem Spurport, ein Fehler hält
  const fs2=await import('node:fs'),os=await import('node:os'),path=await import('node:path');
  const tmp=fs2.mkdtempSync(path.join(os.tmpdir(),'kf-serie-'));let laufen=0,hoechst=0;const meta=[];
  try{
-  const r=await serie(['n-turmmatt','n-lucena','--stumm'],{kennung:null,
+  const r=await serie(['n-turmmatt','n-lucena','--stumm'],{kennung:null,index:()=>['n-x','n-lucena'],
    einzeln:async args=>{laufen++;hoechst=Math.max(hoechst,laufen);await new Promise(r=>setTimeout(r,20));laufen--;
     if(args[0]==='n-lucena'&&args[2]==='hoch')throw Error('Hochkant länger als drei Minuten.');
     const z=path.join(tmp,args[0]+'.'+args[2]+'.json');fs2.writeFileSync(z,JSON.stringify([{nr:0,k:'A',t0:0,t1:5,frage:true},{nr:0,k:'A',t0:5,t1:9},{nr:1,k:'A',t0:9,t1:12,tafel:'merkspruch'}]));
     return {video:z.replace('.json','.mp4'),zeitleiste:z,sekunden:12,meldungen:[]}},
-   meta:async args=>{meta.push(args.join(' '))},bilder:(video,zeit)=>standbildzeiten(zeit).map(([n])=>n)});
+   meta:async args=>{meta.push(args.join(' '))},bilder:(video,zeit)=>standbildzeiten(zeit).map(([n])=>n),
+   uebersicht:async(out,ids,schon)=>{meta.push('uebersicht '+ids.join(',')+' '+[...schon].join(','))}});
   assert.equal(hoechst,1);
   assert.deepEqual(r.map(x=>x.fehler?'Fehler':x.standbilder.join('+')),['einstieg+frage+antwort+merkspruch','einstieg+frage+antwort+merkspruch','einstieg+frage+antwort+merkspruch','Fehler']);
-  assert.match(r[3].fehler,/drei Minuten/);assert.equal(meta.length,3);assert.ok(meta.includes('n-lucena --format quer'));
+  assert.match(r[3].fehler,/drei Minuten/);assert.equal(meta.length,4);assert.ok(meta.includes('n-lucena --format quer'));
+  assert.equal(meta[3],'uebersicht n-x,n-lucena,n-turmmatt n-turmmatt.quer,n-turmmatt.hoch,n-lucena.quer');
  }finally{fs2.rmSync(tmp,{recursive:true,force:true})}
  assert.deepEqual(standbildzeiten([{nr:0,k:'A',t0:0,t1:5,frage:true},{nr:0,k:'A',t0:5,t1:9},{nr:1,k:'A',t0:9,t1:12,tafel:'merkspruch'}]),[['einstieg',2.5],['frage',2.5],['antwort',6],['merkspruch',10.5]]);
  assert.deepEqual(standbildzeiten([{nr:0,k:'A',t0:0,t1:4},{nr:1,k:'A',t0:4,t1:10,stat:true},{nr:2,k:'B',t0:10,t1:12,stat:true}]),[['einstieg',2],['statistik',7]]);
@@ -148,7 +150,7 @@ test('Serie: Kurston je Kurs automatisch, unveränderte Filme werden übersprung
   assert.ok(serienauftraege(['--stumm'],()=>['n-a'],{stimmeDir:stimme}).every(x=>!x.args.includes('--clips-dir')));
   assert.throws(()=>serienauftraege(['../x'],()=>[],{stimmeDir:stimme}),/Aufruf/);
   let k='v1';const gerendert=[];
-  const lauf=()=>serie(['n-a','--stumm','--film-dir',film],{kennung:()=>k,meta:async()=>{},bilder:()=>[],
+  const lauf=()=>serie(['n-a','--stumm','--film-dir',film],{kennung:()=>k,meta:async()=>{},bilder:()=>[],uebersicht:async()=>[],
    einzeln:async args=>{gerendert.push(args[2]);const z=path.join(film,args[0]+'.'+args[2]);
     fs2.writeFileSync(z+'.mp4','film');fs2.writeFileSync(z+'.json','[]');return {video:z+'.mp4',zeitleiste:z+'.json',sekunden:3,meldungen:[]}}});
   let r=await lauf();assert.deepEqual(gerendert,['quer','hoch']);assert.ok(r.every(x=>!x.uebersprungen&&!x.fehler));
@@ -158,4 +160,29 @@ test('Serie: Kurston je Kurs automatisch, unveränderte Filme werden übersprung
   k='v2';r=await lauf();assert.equal(gerendert.length,5);
   await assert.rejects(serie(['n-a','--stumm'],{parallel:2}),/nacheinander/);
  }finally{fs2.rmSync(tmp,{recursive:true,force:true});fs2.rmSync(film,{recursive:true,force:true})}
+});
+
+test('Serie: danach Metadaten aller vorhandenen Filme und Filmübersicht neu',async()=>{
+ const fs2=await import('node:fs'),path=await import('node:path');
+ fs2.mkdirSync('/tmp/schachcoach-kurse/film',{recursive:true});const film=fs2.mkdtempSync('/tmp/schachcoach-kurse/film/kf-uebersicht-');
+ try{
+  for(const f of ['quer','hoch']){fs2.writeFileSync(path.join(film,'n-a.'+f+'.mp4'),'film');
+   fs2.writeFileSync(path.join(film,'n-a.'+f+'.json'),JSON.stringify([{nr:0,k:'A',t0:0,t1:4},{nr:1,k:'A',t0:4,t1:f==='quer'?61.5:30}]))}
+  fs2.writeFileSync(path.join(film,'n-c.quer.json'),'[]');// Zeitleiste ohne Film zählt nicht
+  fs2.mkdirSync(path.join(film,'standbilder'));
+  for(const n of ['n-a.quer.einstieg.png','n-a.quer.frage.png','n-a.hoch.einstieg.png','n-ab.quer.einstieg.png'])fs2.writeFileSync(path.join(film,'standbilder',n),'');
+  const meta=[];
+  const r=await filmuebersicht(film,['n-a','n-b','n-c'],{schon:new Set(['n-a.quer']),meta:async args=>{meta.push(args.join(' '))},
+   tonspur:v=>v.endsWith('quer.mp4')});
+  assert.deepEqual(meta,['n-a --format hoch --film-dir '+film]);
+  const datei=JSON.parse(fs2.readFileSync(path.join(film,'uebersicht.json'),'utf8'));
+  assert.deepEqual(datei,r);
+  assert.deepEqual(r.map(x=>x.id+'.'+x.format+(x.fehlt?' fehlt':'')),['n-a.quer','n-a.hoch','n-b.quer fehlt','n-b.hoch fehlt','n-c.quer fehlt','n-c.hoch fehlt']);
+  assert.deepEqual(r[0],{id:'n-a',format:'quer',video:'n-a.quer.mp4',sekunden:61.5,ton:true,meta:'meta/n-a.quer.txt',standbilder:['standbilder/n-a.quer.einstieg.png','standbilder/n-a.quer.frage.png']});
+  assert.equal(r[1].ton,false);assert.equal(r[1].sekunden,30);assert.deepEqual(r[1].standbilder,['standbilder/n-a.hoch.einstieg.png']);
+  // Fehler beim Metadatenlauf eines Films bricht die Übersicht nicht ab, sondern steht am Eintrag.
+  const r2=await filmuebersicht(film,['n-a'],{meta:async()=>{throw Error('Merkspruch fehlt')},tonspur:()=>null});
+  assert.equal(r2[0].metaFehler,'Merkspruch fehlt');assert.equal(r2[0].ton,null);
+  await assert.rejects(filmuebersicht(film,['../x']),/Aufruf/);
+ }finally{fs2.rmSync(film,{recursive:true,force:true})}
 });
