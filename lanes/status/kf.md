@@ -1,6 +1,57 @@
-# Spur KF – Stand 30.12.2026 (KF.7, zweite Scheibe: e-london quer)
+# Spur KF – Stand 30.12.2026 (KF.7 abgehakt: sechs Endspielfilme; e-london als Probe)
 
-## Diese Runde: Statistiktafel, 16 Minuten, zügige Folgen (kf-stat1, kf-laenge1)
+## Diese Runde: sechs Endspielfilme, Renderfehler behoben (kf-weiter2)
+
+main hereingeholt (fast-forward auf `4be8d7f`, Kurzfassungen von ka `3db1dac6`). **KF.7 abgehakt:** alle drei Endspiele quer (Kern) und hochkant (`kurzfassung`), stumm, mit Zeitleiste, Metadaten und Standbildern.
+
+- **Fehler im eigenen Werkzeug behoben** (`b57eb34`): `render()` las seit `ba02ff0` die Kursart aus einem undefinierten `K` („K is not defined“); `--plan` und die Unit-Tests rechnen ohne `render()` und sahen es nicht. Neuer Test im Bildtest rendert `probe-n` hochkant ganz (ffmpeg, ffprobe, Chrome; 23 s), ohne Fix rot, mit Fix grün.
+- Aufruf: `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-turmmatt n-schluesselfelder n-lucena --stumm` (zwei Läufe zugleich), exit 0.
+
+### Pilotfilme der Endspiele (stumm, libx264)
+
+Unter `~/.local/share/schachcoach/kurse/film/`, je mit `.json`-Zeitleiste; Metadaten `meta/<id>.<format>.{json,txt}`; Standbilder `standbilder/<id>.<format>.<einstieg|frage|antwort|merkspruch>.png`.
+
+| Film | Dauer | Bytes |
+| --- | ---: | ---: |
+| `n-turmmatt.quer.mp4` | 184,0 s (3:04) | 2.335.509 |
+| `n-turmmatt.hoch.mp4` (kurzfassung 1,3,4,5,6) | 159,8 s (2:40) | 1.986.536 |
+| `n-schluesselfelder.quer.mp4` | 187,0 s (3:07) | 2.532.364 |
+| `n-schluesselfelder.hoch.mp4` (1,2,3,5) | 152,6 s (2:33) | 2.103.015 |
+| `n-lucena.quer.mp4` | 267,6 s (4:28) | 3.763.110 |
+| `n-lucena.hoch.mp4` (1,2,3,5) | 146,6 s (2:27) | 1.965.451 |
+
+Kern quer je unter acht Minuten (bei Endspielen erwartet, CLI meldet es als Hinweis); n-lucena wuchs mit der Nacharbeit von ka von 3:53 auf 4:28. Hochkant alle unter drei Minuten.
+
+**Standbilder (alle 18 angesehen**, je Film Frage, Auflösung, Merkspruch): Frage ohne Leiste mit „Was spielst du? · Weiß am Zug“, letzter Gegnerzug als blauer Pfeil, wo es einen gibt (n-turmmatt; n-lucena und n-schluesselfelder fragen in der Ausgangsstellung); Auflösung mit grünem Pfeil, Leiste, Satz und Zug in Worten („Weiß: Turm nach d1, Schach“); Merkspruch-Tafel quer neben, hochkant unter dem Schlussbrett. Die Schlussbretter der Kurzfassungen passen zum letzten gezeigten Teil. Nichts abgeschnitten.
+**Am Kurs (an ka, nur Hinweis):** n-lucena endet mit Dame gegen König (nach Umwandlung, Turm weg); der Merkspruch „Erst Schach, dann Brücke: Der Turm baut deinem König den Weg.“ steht damit neben einem Brett ohne Turm. Falls gewollt: Schluss auf der Brücken-Stellung enden lassen.
+
+**Prüfung:** `node --test tests/kurs-film*.test.mjs tests/kurs-seite*.test.mjs` **32/32 grün**; `node tools/check.mjs` grün (144 Lektionen, drei bestehende Gambit-Hinweise); `git diff --check` sauber.
+
+### e-london aus main (kb `6aab4ee9`, Abweichungen als Vertiefung)
+
+Zuerst als Probe aus `57bacaa0` gerendert (quer 18:01, über der Grenze; an kb gemeldet). Inzwischen lag kb `6aab4ee9` auf main: main hereingeholt (`53fda1e`), neu gerendert über `kai gpu run` (wartete etwa 25 Minuten auf das Kanzelclips-Gate).
+
+| Film | Dauer | Bytes | Fragen |
+| --- | ---: | ---: | ---: |
+| `e-london.quer.mp4` (Kern) | 903,7 s (**15:04**, Grenze 16:00) | 16.714.704 | 9 |
+| `e-london.hoch.mp4` (kurzfassung 1,2,4) | 154,4 s (2:34) | 3.067.743 | – |
+
+Quer mit vier Tafeln „Vertiefung für Stufe …“ und Merkspruch. Metadaten `meta/e-london.<quer|hoch>.{json,txt}`. **Standbilder (angesehen):** quer Einstieg (Schlussstellung der WM-Partie, Leiste +#8), Frage („Welcher Läufer …?“, blauer Pfeil g8–f6, ohne Leiste, „Weiß am Zug“), Auflösung (grüner Pfeil c1–f4, „Weiß: Läufer nach f4“), Merkspruch neben dem Mattbild; quer und hoch Statistik (drei Zeilen 1400 / 2000 / Großmeister mit Herkunft, Farbfelder, Pfeile d5 kräftig, g6/e6 blass, „Weiß holt … %“); hoch Merkspruch unter dem Schlussbrett. Nichts abgeschnitten.
+
+Nebenbei: Bei Schritten ohne eigenes Muster zeigt die Musterzeile das Kursmuster („Muster: Das griechische Geschenk“ schon beim Einstieg und beim zweiten Zug). So in KF.6 abgenommen; falls störend, nur Schritte mit eigenem Muster beschriften.
+
+### m-griechisches-geschenk (Musterkurs. Stand main nach ka `2e8a443e`)
+
+| Film | Dauer | Bytes |
+| --- | ---: | ---: |
+| `m-griechisches-geschenk.quer.mp4` (Kern) | 271,6 s (4:32) | 4.728.302 |
+| `m-griechisches-geschenk.hoch.mp4` | **fehlt**: ohne `kurzfassung` 4:32, über drei Minuten | – |
+
+Metadaten `meta/m-griechisches-geschenk.quer.{json,txt}`. **Standbilder (angesehen):** Einstieg (Vergil-Satz, Leiste +3,4), Frage „Wie greifst du an?“ ohne Leiste, Auflösung (grüner Pfeil d3–h7, „Weiß: Läufer schlägt auf h7, Schach“, +4,3), Merkspruch „Schach auf h7, Schach auf g5, Dame nach h5, g5 und f6 im Griff.“ neben der Ausgangsstellung (Prüfliste endet dort). Nichts abgeschnitten.
+
+**An ka (über Integrator): `kurzfassung` für m-griechisches-geschenk**, gerechnet ohne Änderung der Kursdatei: `[1,2,3,6]` = 176,6 s (Opfer, Annahme, Zurück nach g8, Erst vorbereiten) oder `[1,2,4,8]` = 180,0 s mit Prüfliste (genau an der Grenze, besser einen Schritt kürzen). Danach `--serie m-griechisches-geschenk --stumm`.
+
+## Vorrunde: Statistiktafel, 16 Minuten, zügige Folgen (kf-stat1, kf-laenge1)
 
 - **Tafel im Film höchstens drei Zeilen:** Stufen des Schritts (`statStufen`, sobald `kurse.js` es durchreicht, siehe wiring), sonst 1400, 2000, Großmeister; fehlt eine oder hat sie unter 100 Partien, rückt die nächste Stufe mit Zahlen nach. Reihenfolge wie `stufen[]`.
 - **Punkte aus Sicht des Lernenden:** „Weiß holt 52 %“ bzw. „Schwarz holt …“ nach `K.seite`; zieht der Gegner, 1 − Punkte des Ziehenden.
@@ -109,4 +160,4 @@ Zwölf tatsächlich angesehene Standbilder unter `/tmp/schachcoach-kurse/film/kf
 
 ## Nächster Schritt
 
-ka-Kurzfassungen liegen auf main (3db1dac6); wartet noch auf kb b017c67e (Merkspruch e-london, Fallen). Sobald auf main: main hereinholen, `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie --stumm` (alle Kurse quer und hochkant samt Metadaten und Standbildern, jetzt mit Drei-Zeilen-Tafel, Pfeilen und zügigen Folgen), Standbilder ansehen, Tabelle hier ergänzen, KF.7 abhaken, wenn alle Filme da sind.
+KF.1–KF.7 abgehakt; Endspiele, e-london und m-griechisches-geschenk quer gerendert. Offen: `m-griechisches-geschenk` hochkant, sobald ka eine `kurzfassung` auf main hat (`kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie m-griechisches-geschenk --stumm`, rendert beide Formate samt Metadaten und Standbildern), Standbilder ansehen, Tabelle ergänzen. Ändert sich eine Kursdatei später, genügt derselbe Aufruf mit der Kennung.

@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {Chess} from '../chess.js';
-import {FORMATE,kursbilder,drehplan,filmserver,filmbrowser,kursdaten,GEGNERPFEIL,STATFARBEN} from '../tools/kurs-film.mjs';
+import {FORMATE,kursbilder,drehplan,filmserver,filmbrowser,kursdaten,GEGNERPFEIL,STATFARBEN,film} from '../tools/kurs-film.mjs';
 
 test('Bildabnahme: drei KU-Bilder je Kurs und Format, ganzes Brett, lesbarer Text und Frage ohne Lösung',async t=>{
  try{execFileSync('ffmpeg',['-version'],{stdio:'ignore'})}catch(e){if(e.code==='ENOENT'){t.skip('ffmpeg fehlt: Browser-Bildabnahme übersprungen');return}throw e}
@@ -104,4 +104,17 @@ test('Bildabnahme: drei KU-Bilder je Kurs und Format, ganzes Brett, lesbarer Tex
   if(ch)await ch.close();if(srv)await new Promise(r=>srv.close(r));
   fs.rmSync(tmp,{recursive:true,force:true,maxRetries:3,retryDelay:100});
  }
+});
+
+test('render: ganzer stummer Film eines Probekurses (fängt Fehler im Renderpfad, die --plan nicht sieht)',async t=>{
+ try{execFileSync('ffmpeg',['-version'],{stdio:'ignore'});execFileSync('ffprobe',['-version'],{stdio:'ignore'})}catch(e){if(e.code==='ENOENT'){t.skip('ffmpeg/ffprobe fehlen: Renderprobe übersprungen');return}throw e}
+ if(!process.env.CHROME&&!['/usr/bin/chromium','/usr/bin/google-chrome','/home/benjamin_graf/.local/bin/chromium'].some(p=>fs.existsSync(p))){t.skip('Chrome/Chromium fehlt: Renderprobe übersprungen');return}
+ const base='/tmp/schachcoach-kurse/film';fs.mkdirSync(base,{recursive:true});
+ const out=fs.mkdtempSync(path.join(base,'kf-render-'));
+ try{
+  const r=await film(['probe-n','--format','hoch','--stumm','--film-dir',out]);
+  assert.ok(fs.statSync(r.video).size>0);
+  assert.ok(JSON.parse(fs.readFileSync(r.zeitleiste,'utf8')).length>0);
+  assert.ok(r.sekunden>0);
+ }finally{fs.rmSync(out,{recursive:true,force:true,maxRetries:3,retryDelay:100})}
 });
