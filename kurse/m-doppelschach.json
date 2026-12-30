@@ -1,0 +1,331 @@
+{
+ "v": 1,
+ "id": "m-doppelschach",
+ "art": "muster",
+ "rang": 14,
+ "stufe": 1600,
+ "titel": "Das Doppelschach",
+ "kurz": "Wann zwei Steine zugleich Schach geben, warum dann nur der König ziehen darf und wann ein Stein auf der Linie oder ein gedecktes Feld das Doppelschach entwertet",
+ "seite": "w",
+ "gruppe": "Doppelangriff",
+ "merksatz": "m-doppelschach",
+ "quellen": [
+  {
+   "k": "sf",
+   "art": "engine",
+   "text": "Stockfish (Entwicklungsstand Dezember 2026): Rechnungen der Musterliste (Tiefe 26, drei Varianten) und Werte in m-doppelschach.wert.json; Nachprüfung mit Tiefe 22: Italienisch einen Zug vor dem Läuferzug nach f5 ausgeglichen (am besten der Läufer nach e7 oder e6); Schottisch mit der Dame auf d6 stand Schwarz schon vorher klar schlechter, weil der Springer die Dame angriff; Russisch einen Zug vor dem Bauernzug nach b5 ausgeglichen nach dem Läufer nach e7; Doppelschach auf d6 in Schottisch mit der Dame auf h5: nach dem Königszug nach d7 gut drei Bauern für Schwarz; mit dem Läufer auf d7: nach dem Doppelschach auf f6 und dem Königszug nach d8 Weiß nur leicht besser; nur ein Schach durch Abzug nach g5 und Läufer nach e7: in Italienisch Schwarz etwas besser, in Russisch ausgeglichen"
+  }
+ ],
+ "zeichen": [
+  "Hinter einem deiner Steine steht eine Linienfigur, und auf derselben Linie steht der gegnerische König.",
+  "Der vordere Stein kann so ziehen, dass er selbst Schach gibt.",
+  "Der König hat noch nicht rochiert und wenig freie Felder."
+ ],
+ "bedingungen": [
+  {
+   "k": "doppelt",
+   "text": "Nach dem Zug geben zwei Steine Schach: der Stein, der zieht, und die Linienfigur dahinter. Steht ein Stein auf der Linie dazwischen, bleibt es ein einfaches Schach, und der Gegner schlägt deinen Springer.",
+   "f": "e1 e6 f6"
+  },
+  {
+   "k": "koenig",
+   "text": "Du hast jeden Königszug geprüft: Wohin kann der König, und ist danach das Feld frei, auf dem dein nächster Zug treffen soll? Entkommt der König oder deckt ein Stein dieses Feld, war das Doppelschach umsonst.",
+   "f": "d7 d8 e8"
+  }
+ ],
+ "in": [
+  "e-italienisch",
+  "e-russisch",
+  "e-koenigsgambit",
+  "e-schottisch"
+ ],
+ "geht": [
+  {
+   "fen": "r3kb1r/ppp2ppp/2n5/q4b2/3pN3/5N2/PPP2PPP/R1BQR1K1 w kq - 1 10",
+   "s": "e4 e5 Nf3 Nc6 Bc4 Nf6 d4 exd4 O-O Nxe4 Re1 d5 Bxd5 Qxd5 Nc3 Qa5 Nxe4 Bf5",
+   "aus": "e-italienisch",
+   "m": "Nf6+",
+   "folge": [
+    "Kd8",
+    "Re8#"
+   ],
+   "warum": "Springer und Turm geben zugleich Schach. Der König hat nur noch d8, dann setzt der Turm auf e8 matt."
+  },
+  {
+   "fen": "r3kb1r/ppp2ppp/2n5/7q/3pN1b1/5N2/PPP2PPP/R1BQR1K1 w kq - 1 10",
+   "s": "e4 e5 Nf3 Nc6 d4 exd4 Bc4 Nf6 O-O Nxe4 Re1 d5 Bxd5 Qxd5 Nc3 Qh5 Nxe4 Bg4",
+   "aus": "e-schottisch",
+   "m": "Nf6+",
+   "folge": [
+    "Kd8",
+    "Re8#"
+   ],
+   "warum": "Dasselbe Bild wie in der italienischen Partie: Nach dem Doppelschach auf f6 bleibt dem König nur d8, und der Turm setzt auf e8 matt."
+  },
+  {
+   "fen": "r3kb1r/ppp2ppp/2nq4/8/3pN1b1/5N2/PPP2PPP/R1BQR1K1 w kq - 1 10",
+   "s": "e4 e5 Nf3 Nc6 d4 exd4 Bc4 Nf6 O-O Nxe4 Re1 d5 Bxd5 Qxd5 Nc3 Qd6 Nxe4 Bg4",
+   "aus": "e-schottisch",
+   "m": "Nf6+",
+   "folge": [
+    "Kd8",
+    "Re8#"
+   ],
+   "warum": "Der Sprung nach f6 gibt Doppelschach. Dem König bleibt nur d8, und der Turm setzt auf e8 matt. Das ist noch stärker als der Damengewinn auf d6."
+  },
+  {
+   "fen": "r2qkb1r/1bpn1pp1/p2p3p/1p6/4N3/2PB4/PPP1QPPP/R1B2RK1 w kq - 0 12",
+   "s": "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 Nc3 Nxc3 dxc3 Nd7 Bd3 b6 O-O Bb7 Nd2 a6 Ne4 h6 Qe2 b5",
+   "aus": "e-russisch",
+   "m": "Nxd6#",
+   "folge": [],
+   "warum": "Springer d6 und Dame e2 geben zugleich Schach. Kein Feld bleibt dem König, das ist sofort matt."
+  }
+ ],
+ "gehtNicht": [
+  {
+   "fen": "r3kb1r/ppp2ppp/2n1b3/q7/3pN3/5N2/PPP2PPP/R1BQR1K1 w kq - 1 10",
+   "s": "e4 e5 Nf3 Nc6 Bc4 Nf6 d4 exd4 O-O Nxe4 Re1 d5 Bxd5 Qxd5 Nc3 Qa5 Nxe4 Be6",
+   "aus": "e-italienisch",
+   "m": "Nf6+",
+   "folge": [
+    "gxf6"
+   ],
+   "warum": "Der Läufer e6 sperrt die e-Linie. Nur der Springer gibt Schach, und der Bauer g7 schlägt ihn.",
+   "fehlt": "doppelt",
+   "besser": "Neg5"
+  },
+  {
+   "fen": "r3kb1r/pppb1ppp/2nq4/8/3pN3/5N2/PPP2PPP/R1BQR1K1 w kq - 1 10",
+   "s": "e4 e5 Nf3 Nc6 d4 exd4 Bc4 Nf6 O-O Nxe4 Re1 d5 Bxd5 Qxd5 Nc3 Qd6 Nxe4 Bd7",
+   "aus": "e-schottisch",
+   "m": "Nf6+",
+   "folge": [
+    "Kd8"
+   ],
+   "warum": "Nach dem Königszug nach d8 deckt der Läufer d7 das Feld e8, ein Matt gibt es nicht. Stärker ist der Schlag auf d6: Der Springer nimmt die Dame, ebenfalls mit Doppelschach.",
+   "fehlt": "koenig",
+   "besser": "Nxd6+"
+  }
+ ],
+ "teile": [
+  {
+   "k": "Zwei Schachs auf einmal",
+   "fen": "r3kb1r/ppp2ppp/2n5/q4b2/3pN3/5N2/PPP2PPP/R1BQR1K1 w kq - 1 10",
+   "z": [
+    "Beim Doppelschach geben zwei Steine zugleich Schach: der Stein, der zieht, und die Linienfigur, die er dabei freigibt. Dann hilft weder Schlagen noch Dazwischenziehen, nur ein Königszug.",
+    "Italienisch, zehnter Zug. Dein Springer e4 steht vor dem Turm e1, und am Ende derselben Linie steht der schwarze König. Rochiert hat Schwarz noch nicht.",
+    {
+     "q": "Dein Springer kann mit Schach ziehen und dabei die Linie für den Turm öffnen. Nach welchem Sprung bleibt dem König nur ein Feld?",
+     "m": "Nf6+",
+     "t": "Richtig, nach f6. Springer und Turm geben zugleich Schach. Der Bauer g7 darf den Springer nicht schlagen, denn der Turm gäbe weiter Schach. Der Springer bewacht auch d7, also bleibt dem König nur d8.",
+     "h": "Gesucht ist ein Feld, von dem aus der Springer den König angreift und zugleich d7 bewacht.",
+     "w": {
+      "Neg5+": [
+       "Jetzt gibt nur der Turm Schach. Der Läufer stellt sich nach e7 dazwischen, und Schwarz steht laut Stockfish etwas besser.",
+       "Be7"
+      ]
+     },
+     "sonst": "Stockfish findet Stärkeres. Dein Springer braucht ein Feld, von dem aus er Schach gibt und dem König nur eines lässt.",
+     "hk": "E",
+     "karte": true,
+     "a": "e4f6",
+     "f": "e1 e8"
+    },
+    [
+     "Kd8",
+     "Nur d8 bleibt dem König, also geht er dorthin.",
+     {
+      "h": "E",
+      "a": "e8d8"
+     }
+    ],
+    [
+     "Re8#",
+     "Auf e8 deckt der Springer f6 deinen Turm, und der König ist matt.",
+     {
+      "h": "E",
+      "a": "e1e8"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Ein Läufer dazwischen",
+   "fen": "r3kb1r/ppp2ppp/2n1b3/q7/3pN3/5N2/PPP2PPP/R1BQR1K1 w kq - 1 10",
+   "z": [
+    "Beinahe dieselbe Stellung, nur steht der schwarze Läufer auf e6 statt auf f5. Gibt der Sprung nach f6 auch hier zwei Schachs?",
+    [
+     "Nf6+??",
+     "Erneut springst du nach f6.",
+     {
+      "h": "E",
+      "a": "e4f6"
+     }
+    ],
+    [
+     "gxf6",
+     "Der Bauer g7 schlägt ihn.",
+     {
+      "h": "E",
+      "a": "g7f6r",
+      "f": "e6"
+     }
+    ],
+    "Laut Stockfish stand es vor dem Sprung ausgeglichen, jetzt steht Schwarz gut sieben Bauern besser. Der Läufer e6 sperrt die Linie, also gab nur der Springer Schach. Besser zieht der Springer e4 nach g5 und greift den Läufer e6 an."
+   ]
+  },
+  {
+   "k": "Der König entkommt",
+   "fen": "r3kb1r/ppp2ppp/2n5/7q/3pN1b1/5N2/PPP2PPP/R1BQR1K1 w kq - 1 10",
+   "z": [
+    "Schottisch, zehnter Zug. Über eine andere Zugfolge entsteht fast dieselbe Stellung wie eben in der italienischen Partie. Nur die schwarze Dame steht auf h5 und der Läufer auf g4.",
+    {
+     "q": "Zwei Sprünge geben hier Doppelschach. Nach welchem findet der König kein gutes Feld?",
+     "m": "Nf6+",
+     "t": "Richtig, nach f6. Dort bewacht er auch das Feld d7. Dem König bleibt nur d8, und der Turm setzt auf e8 matt.",
+     "h": "Prüf für jeden Sprung die Felder neben dem König, vor allem d7.",
+     "w": {
+      "Nd6+": [
+       "Auch das ist Doppelschach, doch der König geht nach d7. Dort greift ihn nichts mehr an, der Bauer c7 bedroht deinen Springer, und Schwarz steht laut Stockfish drei Bauern besser.",
+       "Kd7"
+      ]
+     },
+     "sonst": "Stockfish findet Stärkeres. Such das Doppelschach, nach dem der König nur noch ein Feld hat.",
+     "hk": "E",
+     "karte": true,
+     "a": "e4f6",
+     "f": "d7 d8"
+    },
+    [
+     "Kd8",
+     "Nur nach d8 kann der König.",
+     {
+      "h": "E",
+      "a": "e8d8"
+     }
+    ],
+    [
+     "Re8#",
+     "Und der Turm setzt auf e8 matt.",
+     {
+      "h": "E",
+      "a": "e1e8"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Welches Doppelschach?",
+   "fen": "r3kb1r/pppb1ppp/2nq4/8/3pN3/5N2/PPP2PPP/R1BQR1K1 w kq - 1 10",
+   "z": [
+    "Noch einmal Schottisch, doch die schwarze Dame steht auf d6 und der Läufer auf d7. Die Dame steht im Angriff deines Springers.",
+    {
+     "q": "Wieder geben zwei Sprünge Doppelschach. Welcher gewinnt hier am meisten?",
+     "m": "Nxd6+",
+     "t": "Richtig. Der Springer schlägt die Dame und gibt Schach, zugleich gibt der Turm Schach. Der Bauer c7 darf nicht zurückschlagen, der König muss ziehen, und die Dame ist weg.",
+     "h": "Welcher Sprung nimmt etwas mit?",
+     "w": {
+      "Nf6+": [
+       "Nach dem Königszug nach d8 deckt der Läufer d7 das Feld e8, ein Matt gibt es nicht. Die schwarze Dame steht nicht mehr im Angriff, und Weiß ist laut Stockfish nur noch leicht besser.",
+       "Kd8"
+      ]
+     },
+     "sonst": "Stockfish findet Stärkeres. Schau, welches Doppelschach zugleich etwas schlägt.",
+     "hk": "E",
+     "karte": true,
+     "a": "e4d6",
+     "f": "d6 d7"
+    },
+    [
+     "Kd8",
+     "Also zieht der König nach d8.",
+     {
+      "h": "E",
+      "a": "e8d8"
+     }
+    ],
+    "Vor einem Doppelschach prüfst du, wohin der König kann und ob dein nächster Zug dann noch trifft. Hier deckt der Läufer d7 das Feld e8, also nimmst du lieber die Dame mit."
+   ]
+  },
+  {
+   "k": "Die Dame hinter dem Springer",
+   "fen": "r2qkb1r/1bpn1pp1/p2p3p/1p6/4N3/2PB4/PPP1QPPP/R1B2RK1 w kq - 0 12",
+   "z": [
+    "Russisch, zwölfter Zug. Diesmal steht deine Dame e2 hinter dem Springer e4, und bis zum schwarzen König ist die Linie frei.",
+    {
+     "q": "Ein Sprung setzt hier sofort matt. Welcher?",
+     "m": "Nxd6#",
+     "t": "Richtig. Mit dem Schlag auf d6 gibt der Springer Schach, zugleich die Dame e2. Weder der Bauer c7 noch der Läufer f8 darf den Springer schlagen, und der König hat kein Feld. Matt.",
+     "h": "Welcher Sprung gibt Schach und öffnet zugleich die Linie der Dame?",
+     "ok": {
+      "Nf6#": "Auch matt: Auf f6 gibt der Springer ebenfalls Doppelschach, und der Bauer g7 darf ihn nicht schlagen."
+     },
+     "w": {
+      "Ng5+": [
+       "Jetzt gibt nur die Dame Schach. Der Läufer stellt sich nach e7 dazwischen, und die Stellung ist laut Stockfish ausgeglichen.",
+       "Be7"
+      ]
+     },
+     "sonst": "Such einen Sprung, nach dem Springer und Dame zugleich Schach geben.",
+     "hk": "E",
+     "karte": true,
+     "a": "e4d6",
+     "f": "e2 e8"
+    },
+    "Dieses Matt drohte schon, bevor Schwarz den Bauern nach b5 zog. Mit dem Läufer auf e7 hätte Schwarz die Linie gesperrt."
+   ]
+  },
+  {
+   "k": "Was Schwarz vorher tut",
+   "art": "abweichung",
+   "fen": "r1b1kb1r/ppp2ppp/2n5/q7/3pN3/5N2/PPP2PPP/R1BQR1K1 b kq - 0 9",
+   "z": [
+    [
+     "Be7",
+     "Schwarz stellt den Läufer nicht nach f5, sondern zieht den anderen Läufer nach e7. So ist die Linie gesperrt, Schwarz kann rochieren, und laut Stockfish steht es ausgeglichen.",
+     {
+      "h": "E",
+      "a": "f8e7",
+      "f": "e7"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Die Prüfliste",
+   "fen": "r3kb1r/ppp2ppp/2n5/q4b2/3pN3/5N2/PPP2PPP/R1BQR1K1 w kq - 1 10",
+   "z": [
+    "Bevor du ein Doppelschach gibst, prüfst du drei Dinge.",
+    [
+     "",
+     "Erstens: Gibt der Stein, der zieht, selbst Schach?",
+     {
+      "a": "e4f6"
+     }
+    ],
+    [
+     "",
+     "Zweitens: Ist die Linie dahinter frei, so dass auch die Linienfigur Schach gibt?",
+     {
+      "a": "e1e8"
+     }
+    ],
+    [
+     "",
+     "Drittens: Wohin kann der König, und trifft dein nächster Zug dann noch?",
+     {
+      "f": "d7 d8"
+     }
+    ],
+    "Fehlt die freie Linie, schlägt der Gegner deinen Springer einfach. Umgekehrt gilt: Wenn dein König auf einer offenen Linie hinter einem gegnerischen Stein steht, sperr sie rechtzeitig."
+   ]
+  }
+ ],
+ "ueben": [],
+ "kurzfassung": [
+  1,
+  2,
+  7
+ ]
+}
