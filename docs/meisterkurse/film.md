@@ -130,7 +130,8 @@ node tools/kurs-film.mjs --serie n-lucena e-london --stumm     # nur die genannt
 ```
 
 Ohne Kennungen nimmt die Serie jede Kennung aus `kurse/index.json`, je quer (Kern) und hochkant (`kurz`), höchstens
-zwei Renderläufe zugleich (jeder Lauf auf einem freien Loopback-Port). Je fertigem Film danach `tools/kurs-meta.mjs
+ein Renderlauf zugleich auf dem Spurport 8992. Browsertests verwenden ausdrücklich freie Loopback-Ports
+und die Renderprobe übergibt dafür `film(args, {port:0})`. Je fertigem Film danach `tools/kurs-meta.mjs
 <id> --format <f>` (nach `<Filmordner>/meta/`) und Standbilder nach `<Filmordner>/standbilder/<id>.<f>.<name>.png`:
 `einstieg` (erstes Bild), `frage` (mitten in der ersten Denkpause), `antwort` (ihre Auflösung), `statistik` (erste
 Statistiktafel, falls vorhanden), `merkspruch` (Schlusstafel, falls vorhanden). Ein Fehler, etwa

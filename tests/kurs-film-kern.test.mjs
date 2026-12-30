@@ -110,7 +110,7 @@ test('Dauer: Kern quer unter 8 oder über 15 Minuten wird gemeldet, hochkant nic
  assert.equal(argumente(['probe-e','--plan']).plan,true);
 });
 
-test('Serie: Kurse aus dem Index je quer und hochkant, höchstens zwei zugleich, ein Fehler hält die anderen nicht auf',async()=>{
+test('Serie: Kurse aus dem Index nacheinander auf dem Spurport, ein Fehler hält die anderen nicht auf',async()=>{
  const a=serienauftraege(['--stumm'],()=>['n-a','n-b']);
  assert.deepEqual(a.map(x=>x.id+'.'+x.format),['n-a.quer','n-a.hoch','n-b.quer','n-b.hoch']);
  assert.deepEqual(a[1].args,['n-a','--format','hoch','--stumm']);
@@ -121,13 +121,13 @@ test('Serie: Kurse aus dem Index je quer und hochkant, höchstens zwei zugleich,
  const fs2=await import('node:fs'),os=await import('node:os'),path=await import('node:path');
  const tmp=fs2.mkdtempSync(path.join(os.tmpdir(),'kf-serie-'));let laufen=0,hoechst=0;const meta=[];
  try{
-  const r=await serie(['n-turmmatt','n-lucena','--stumm'],{parallel:2,
+  const r=await serie(['n-turmmatt','n-lucena','--stumm'],{
    einzeln:async args=>{laufen++;hoechst=Math.max(hoechst,laufen);await new Promise(r=>setTimeout(r,20));laufen--;
     if(args[0]==='n-lucena'&&args[2]==='hoch')throw Error('Hochkant länger als drei Minuten.');
     const z=path.join(tmp,args[0]+'.'+args[2]+'.json');fs2.writeFileSync(z,JSON.stringify([{nr:0,k:'A',t0:0,t1:5,frage:true},{nr:0,k:'A',t0:5,t1:9},{nr:1,k:'A',t0:9,t1:12,tafel:'merkspruch'}]));
     return {video:z.replace('.json','.mp4'),zeitleiste:z,sekunden:12,meldungen:[]}},
    meta:async args=>{meta.push(args.join(' '))},bilder:(video,zeit)=>standbildzeiten(zeit).map(([n])=>n)});
-  assert.equal(hoechst,2);
+  assert.equal(hoechst,1);
   assert.deepEqual(r.map(x=>x.fehler?'Fehler':x.standbilder.join('+')),['einstieg+frage+antwort+merkspruch','einstieg+frage+antwort+merkspruch','einstieg+frage+antwort+merkspruch','Fehler']);
   assert.match(r[3].fehler,/drei Minuten/);assert.equal(meta.length,3);assert.ok(meta.includes('n-lucena --format quer'));
  }finally{fs2.rmSync(tmp,{recursive:true,force:true})}
