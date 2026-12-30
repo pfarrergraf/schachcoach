@@ -1,9 +1,9 @@
 {
  "lane": "ku",
- "ready": "685df09e",
+ "ready": "723d7881",
  "done": false,
  "waits_on": [
-  "Integrator/kn: KN.6 n-fern (tests/kurs-plan-n-tb.test.mjs) ist in jedem vollen Gate rot, auch auf main ohne KU: die externe Ablage ~/.local/share/schachcoach/kurse/tb/serie/n-fern.json gehört zu kn 397dd1b1 (bisMatt Kd3 Ke5 …, nur auf Zweig kn), main hat kurse/plan/endspiele.json aus 70f9bdd3 (bisMatt Kc4 Ke3 …). Abhilfe: kn 397dd1b1 nach main oder Ablage aus main neu erzeugen. KU berührt keine dieser Dateien (git diff main...685df09e -- kurse/plan tools/kurs-tb.mjs tests/kurs-plan-n-tb.test.mjs leer). kg-gegner #484 im Gate e69c0fa5b1 (langsamster Zug 1048 ms bei Grenze 1000 ms) ist ein Lastausreißer, lokal dreimal grün."
+  "Stimm-Agent: SAETZE.fehlt mit Ku.bedingungKurz und neu SAETZE.besser in tools/stimme.mjs einsammeln (siehe wiring, ku-sicht1); bis dahin bleiben die zwei Sätze in uebe unverändert."
  ],
  "wiring": [
   "kurse/index.json einmal neu erzeugen (node tools/kurs-pruef.mjs alle --index): Einträge tragen jetzt stufe, merkspruch, schritte (Ku.anzahl) und vorhanden (Kennung in endspiele.js aus kurse/plan/endspiele.json); m-griechisches-geschenk wird geprueft, weil in: e-colle/e-alapin als geplante Eröffnungen gelten. Ohne Neuerzeugung zeigt die Liste 'Meisterkurse' Matt mit dem Turm, Lucena und Schlüsselfelder doppelt (Kurs und alte Übung) und keinen Anteil. TASKS.md Schnittstelle (nur Text, 1–2 Zeilen): index.json-Eintrag zusätzlich stufe?, merkspruch?, schritte, vorhanden?; Musterkurs-in darf geplante Eröffnungen ohne Kurs nennen; kurse.js liste(index, endspiele); kurse-lauf.js ctx.link?(nr) ('Link zu dieser Stelle' in der Pause). Volltext format.md.",
@@ -36,10 +36,10 @@
   "TASKS.md Schnittstelle (nur Text, 1 Zeile, ku-sicht1 (3) in ceaceba6): kurse.js tafel(S,ep,{zuege,seite}) – punkte aus Sicht von seite (1 − p, wenn die andere Seite zieht), je Zug von/nach für Pfeile; ctx.tafel(zeilen,{seite,ep}); app.js kursTafel: Kopf 'Punkte für Weiß/Schwarz', Zeilen als Knöpfe (aria-pressed) zeigen ihre sichtbaren Züge als Pfeile, solange das Brett ep zeigt; Kurstitel im Kurs zweizeilig (#title.zwei, style.css). Cache-Nummer bleibt beim Integrator. Volltext format.md."
  ],
  "questions": [],
- "next": "ku-sicht1 fertig (685df09e) bis auf die zwei Sätze in uebe, die auf den Stimm-Agenten warten: wenn grep \"bedingungKurz\\|besser\" tools/stimme.mjs trifft, in kurse-lauf.js uebe SAETZE.fehlt='Bedingung: {t}' mit Ku.bedingungKurz(b) und nach dem besseren Zug say(SAETZE.besser mit Ku.zugWorte) – Test in tests/kurse-lauf.test.mjs anpassen. Sonst KU.5 (TASKS.md Zeile ~889, Browserprüfung; tests/kurse-sicht.mjs deckt das meiste schon ab – prüfen, was fehlt, dann abhaken), KU.6, Rest KU.7b. Sichttest: KURSE=probe-n,probe-e,probe-m,n-turmmatt SCHEMA=light OHNE_LISTE=1 node tests/kurse-sicht.mjs > Datei (≈15 min, im Hintergrund; Server python3 -m http.server 8990 --bind 127.0.0.1). Gate schmal: T=$(grep -lE 'kurse-lauf|kurse\\.js|app\\.js|lernen|merksprueche|kurs-pruef' tests/*.test.mjs); node --test $T; node tools/check.mjs. KN.6 rot ist extern (waits_on). Achtung: tests/stimme-kurse.test.mjs verlangt für jeden gesprochenen Kurssatz eine Sammlung in tools/stimme.mjs – neue gesprochene Sätze erst nach Absprache mit dem Stimm-Agenten.",
+ "next": "KU.5 abgehakt (723d7881). Wenn grep \"bedingungKurz\\|besser\" tools/stimme.mjs trifft: in kurse-lauf.js uebe SAETZE.fehlt='Bedingung: {t}' mit Ku.bedingungKurz(b) und nach dem besseren Zug say(SAETZE.besser mit Ku.zugWorte), Test in tests/kurse-lauf.test.mjs anpassen. Sonst KU.6 (TASKS.md Zeile ~891): tools/kurs-pruef.mjs <id> --texte gibt es schon; prüfen, ob jeder Satz aus texte(K) für voice.js zerlegbar ist (Zug am Satzanfang oder nach Doppelpunkt), ggf. Prüfung als Hinweis in kurse.js, Zahl der Sätze je Kurs unter wiring; dann Rest KU.7b. Sichttest: KURSE=probe-n,probe-e node tests/kurse-sicht.mjs > Datei (≈12 min, Hintergrund; Server python3 -m http.server 8990 --bind 127.0.0.1). Achtung: neue gesprochene Sätze erst nach Absprache mit dem Stimm-Agenten (tests/stimme-kurse.test.mjs).",
  "round": {
-  "turns": 60,
-  "minutes": 75,
+  "turns": 25,
+  "minutes": 25,
   "account": "c1"
  }
 }
