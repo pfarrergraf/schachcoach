@@ -30,10 +30,10 @@ E-Züge ohne dreifache Wiederholung (Stockfish sieht die Partiegeschichte nicht)
 
 ## Lauf
 
-- London-Fallen mit Häufigkeit: unter der Regel kein Kandidat (Hauptfilm ab Halbzug 3
-  und drei Abweichungslinien; kein Zug mit Anteil ≥ 5 % verliert 10 Punkte).
-  Vorschlag: Suche auf den human.json-Teilbaum ab Kern ausweiten.
-- Neustart 30.12. 01:18 mit 5638fcb (zuerst 01:12), pid in `~/.local/share/schachcoach/kurse/serie/serie.pid`,
+- Fallen: Linien zuerst; fehlt einer Seite eine Falle, Ersatzsuche im human.json-Teilbaum
+  ab dem Kern (Paare n ≥ 100, Anteil ≥ 5 %, nach Besuchen, Abbruch beim ersten Verlust ab 10,
+  höchstens 400 Paare; Weg als B/S, Umfang in fallenSuche.baum), af93dd1. Fragen bleiben auf den Linien.
+- Neustart 30.12. 01:25 mit af93dd1, pid in `~/.local/share/schachcoach/kurse/serie/serie.pid`,
   Log `serie.log`, je Kurs `<id>.cache.json` und fertig `<id>.json`.
   8 Fäden, Hash 512, nice 15. Reihenfolge: London (nur Fallen), dann Rang 2–20.
 - Fortsetzen nach Abbruch: derselbe Befehl (siehe Beiblatt next); fertige Kurse
@@ -41,11 +41,15 @@ E-Züge ohne dreifache Wiederholung (Stockfish sieht die Partiegeschichte nicht)
 
 ## Prüfung
 
-- node --test tests/kurs-plan-e*.test.mjs: 28/28 grün (neu: kurs-plan-e-serie, Ersatz-Engine).
+- node --test tests/kurs-plan-e*.test.mjs: 29/29 grün (neu: Baumsuche gleich voller Suche, Ersatz-Engine).
 - node tools/check.mjs: Exit 0, 144 Lektionen, drei bekannte Hinweise.
 - node tools/kurs-linien.mjs --check: Exit 0.
 
 ## Offen
+
+- ke-q1 beantwortet (30.12. 01:22): Meisterpartie nur, wenn die Masters-Partie im lokalen Auszug
+  ~/.local/share/schachcoach/roh/elite/ mit denselben Zügen steht (sonst eine Wikipedia-Abfrage je Partie);
+  sonst partie = null. Noch nicht gebaut.
 
 - Einsammeln (Generator übernimmt fertige `<id>.json` nach kurse[i], prüft offline),
   muster per SAN-Regel aus muster.json, abschnitte/stufe, stat gegen stufen.json.
@@ -53,5 +57,5 @@ E-Züge ohne dreifache Wiederholung (Stockfish sieht die Partiegeschichte nicht)
 
 ## Nächster Schritt
 
-Lauf prüfen (pid, Log), fertige Kurse einsammeln: zuerst Paket 1 (Italienisch,
-Caro-Kann, Beschleunigter Drache, Slawisch) plus London-Fallen; dann ready.
+Lauf prüfen (pid, Log); --einsammeln bauen; Paket 1 (Italienisch, Caro-Kann,
+Beschleunigter Drache, Slawisch) plus London-Fallen einsammeln, Gate, ready.

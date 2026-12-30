@@ -3,22 +3,16 @@
   "ready": null,
   "done": false,
   "waits_on": [],
-  "questions": [
-    {
-      "id": "ke-q1",
-      "text": "Meisterpartie als Rahmen der Hauptfolge: ke-serie1 verlangt die Zugfolge an zwei unabhängigen Quellen, TASKS KE erlaubt als Netz nur explorer.lichess.ovh/masters. Welche zweite Quelle ist erlaubt (z. B. lichess.org-Partieexport oder eine bestimmte Seite)? Bis dahin: Hauptfolge B/S/E ohne Meisterpartie, partie = null.",
-      "since": "2026-12-30T01:15"
-    }
-  ],
+  "questions": [],
   "wiring": [
     "Keine Shared Files geändert. TASKS.md KE.2–KE.5 bleiben offen bis alle 20 Eröffnungen fertig sind.",
     "sf: Nach dem Einsammeln jedes Pakets stehen neue stat-EPDs (Kern, Weggabelung, Fallen) in kurse/plan/eroeffnungen.json; bitte in kurse/stufen.json zählen. Bis dahin status stellung-nicht-erfasst, keine Zahl.",
     "mu: Die London-Musterstellen (MU_LONDON) bleiben unverändert."
   ],
-  "next": "Serienlauf läuft seit 30.12. 01:18 mit Stand 5638fcb (pid: cat ~/.local/share/schachcoach/kurse/serie/serie.pid; Log serie.log daneben). Cache hängt nur an v/engine/threads (Eingaben dürfen sich ändern), Fallen/Fragen erst ab Kern bzw. nach der Abweichung, E-Züge meiden dreifache Wiederholung. 1) Lauf prüfen: kill -0 $(cat …/serie.pid); grep -E 'fertig|FEHLER' …/serie.log. Bei FEHLER: Ursache beheben, Test ergänzen, <id>.json des Kurses löschen falls falsch, neu starten (fertige Kurse werden übersprungen, Suchen aus dem Cache): cd Worktree && STOCKFISH=$HOME/.local/bin/stockfish setsid nohup nice -n 15 node tools/kurs-linien.mjs --serie $HOME/.local/share/schachcoach/kurse/serie >> …/serie.log 2>&1 < /dev/null &. 2) London-Fallen: Regel (n ≥ 100, Anteil ≥ 5 %, Verlust ab 10 bei Tiefe 22) findet auf Hauptfilm ab Halbzug 3 und den drei Abweichungslinien KEINEN Kandidaten (e-london.json, fallenSuche). Vorschlag: Suche auf den ganzen human.json-Teilbaum ab Kern ausweiten (alle Knoten n ≥ 100, über Züge mit Anteil ≥ 5 % erreichbar), für alle Kurse gleich; dann betroffene <id>.json löschen und neu laufen lassen (Cache trägt). 3) Einsammeln bauen (offline): Option --einsammeln <ordner> übernimmt fertige <id>.json einmalig in kurse[i] von kurse/plan/eroeffnungen.json (hauptfolge, rechnung, abweichungen, fallen, fallenSuche, fragen, stat, partie=null mit Grund); erstelle()/--check übernimmt die Felder danach aus der Datei wie bei London, nie neu ableiten. London: fallen nur ergänzen. Dazu muster (SAN-Regel aus muster.json mit Halbzug), abschnitte (Kern/Buch 1400, bis Halbzug 30 1400, 30–60 1800, danach 2200, als Vorschlag markiert), stat gegen stufen.json (sonst stellung-nicht-erfasst), Doku-Abschnitt in docs/meisterkurse/eroeffnungen.md, Prüfung der eingesammelten Daten im Test (pruefeKurs wiederverwenden; Hauptfolge ≥ 60 Halbzüge oder Matt). 4) Paket 1 = e-italienisch, e-caro-kann, e-beschleunigter-drache, e-slawisch: Gate (node --test tests/kurs-plan-e*.test.mjs; node tools/check.mjs; node tools/kurs-linien.mjs --check), Commit, ready. Danach Pakete zu vier in Rangfolge. Keine ganze Suite, kein Warten mit sleep.",
+  "next": "Serienlauf läuft seit 30.12. 01:25 mit Stand af93dd1 (Fallen: Linien zuerst, sonst Teilbaum ab Kern nach Besuchen, höchstens 400 Paare). 1) Lauf prüfen: D=~/.local/share/schachcoach/kurse/serie; kill -0 $(cat $D/serie.pid); grep -E 'fertig|FEHLER' $D/serie.log. Bei FEHLER: Ursache beheben, Test ergänzen, <id>.json löschen, neu starten (fertige Kurse übersprungen, Suchen aus Cache): cd Worktree && STOCKFISH=$HOME/.local/bin/stockfish setsid nohup nice -n 15 node tools/kurs-linien.mjs --serie $D >> $D/serie.log 2>&1 < /dev/null &. 2) Einsammeln bauen (offline): Option --einsammeln <ordner> übernimmt fertige <id>.json einmalig in kurse[i] von kurse/plan/eroeffnungen.json (hauptfolge, rechnung, abweichungen, fallen, fallenSuche, fragen, stat, partie=null mit Grund); erstelle()/--check übernimmt die Felder danach aus der Datei wie bei London, nie neu ableiten. London: nur fallen/fallenSuche ergänzen (e-london.json nurFallen). Dazu muster (SAN-Regel aus muster.json mit Halbzug), abschnitte (Kern/Buch 1400, bis Halbzug 30 1400, 30–60 1800, danach 2200, als Vorschlag markiert), stat gegen kurse/stufen.json (sonst status stellung-nicht-erfasst und unter wiring an sf melden), Doku-Abschnitt in docs/meisterkurse/eroeffnungen.md (inkl. Fallenregel mit Teilbaum-Ersatz und Deckel), Prüfung der eingesammelten Daten im Test (pruefeKurs/pruefeBaumweg aus tests/kurs-plan-e-serie.test.mjs wiederverwenden; Hauptfolge ≥ 60 Halbzüge oder Matt). 3) Paket 1 = e-italienisch, e-caro-kann, e-beschleunigter-drache, e-slawisch (+ London-Fallen): Gate (node --test tests/kurs-plan-e*.test.mjs; node tools/check.mjs; node tools/kurs-linien.mjs --check), Commit, ready. Danach Pakete zu vier in Rangfolge. 4) ke-q1 beantwortet: Meisterpartie nur, wenn Masters-Partie im lokalen Auszug ~/.local/share/schachcoach/roh/elite/ (PGN, nur lesen) mit denselben Zügen steht, sonst höchstens eine de/en.wikipedia-Abfrage je Partie, sonst partie=null; als eigene spätere Scheibe nach den Paketen. Keine ganze Suite, kein Warten mit sleep.",
   "round": {
-    "turns": 30,
-    "minutes": 35,
+    "turns": 20,
+    "minutes": 20,
     "account": "c3"
   }
 }
