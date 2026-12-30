@@ -332,6 +332,13 @@ section = "DL"
 port = 9002
 budget = { rounds_per_day = 100 }
 
+# 30.12. (Eigentümer): Göring-Gambit in voller Tiefe, nur eigene Dateien, läuft neben allen anderen.
+[lanes.gg]
+role = "kurs"
+section = "GG"
+port = 9003
+budget = { rounds_per_day = 100 }
+
 [schedule]
 safety_net = "3h"
 poll = "5m"

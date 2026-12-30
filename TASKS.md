@@ -1181,3 +1181,27 @@ Heute liegt die Leiste der Erklärung oben in der Kopfzeile (CO.10), unten stehe
 - [x] DL.5 Browserprobe über eine ganze Runde (zwölf Züge) mit und ohne Ton in beiden Maßen: Bilder ansehen, nichts verdeckt, kein Knopf springt zwischen zwei Schritten an eine andere Stelle; Zahl der Tipper für zwölf Züge vorher und nachher nennen.
 
 Welche der drei Bedienungen aus dem Modell der Eigentümer nimmt (Fernbedienung, Ein Knopf, Spielmodus mit Trefferserie und Raten des Gegnerzugs), sagt der Integrator über `handoff/answers/dl.md`; DL.1 bis DL.4 gelten für alle drei.
+
+## GG – Göring-Gambit in voller Tiefe (Eigentümer 30.12.)
+
+**Wunsch des Eigentümers:** Das Göring-Gambit (1.e4 e5 2.Sf3 Sc6 3.d4 exd4 4.c3) kommt mit großer Tiefe in die App. Bisher gibt es nur den Namen in `openings.json` und einen Halbsatz in `lessons/weiss-e4.js`.
+Anlass: In einem Eröffnungsvergleich sind drei unabhängige Entwürfe bei diesem Gambit gelandet. **Belegt überlegen ist es nicht** (+1,39 Punkte je 100 Partien, Bereich −1,32 bis 4,69); das steht ehrlich im Kurs.
+**Material (nur lesen, WSL2):** `$HOME/.local/share/schachcoach/goering/`: `BERICHT.md` (gemeinsamer Kern, Zahlen, gefährlichste Antwort), `goering.json`, `a|b|c.json` und `.md` (Bäume). Werte dort sind Hinweise, jede Zahl selbst nachrechnen.
+Rohpartien für Zählungen: `$HOME/.local/share/schachcoach/roh/`. Fehlt etwas davon, aus `human.json`, `elite.json` und Stockfish arbeiten und es im Status nennen.
+**Grenzen:** neu nur `kurse/plan/goering.json`, `kurse/e-goering.json`, `kurse/e-goering.wert.json` (erzeugt), `kapitel/goering.js`, `kapitel/goering.json`, `kapitel/goering-folgen.json`, `tools/goering*.mjs`, `tests/goering*.test.mjs`,
+`docs/meisterkurse/goering.md`. Alles andere nur lesen; Verdrahtung (`app.js`, `sw.js`, `kapitel.js`, `tools/stimme.mjs`, `kurse/index.json`, `kurse/merksprueche.json`, `kurse/stufen.json`) unter `wiring` nennen, das macht KAI.
+Es gelten die Schnittstelle Meisterkurse samt Nachtrag, KB.1, KB.2, die Regeln aus `PILOT OK` (KB.5) und `docs/kapitel.md`. Vorbilder: `kurse/e-london.json`, `kurse/e-italienisch.json`, `kapitel/vorstoss.js`.
+Stockfish: `STOCKFISH=$HOME/.local/bin/stockfish`, `nice -n 15`, höchstens 12 Fäden, Zwischenstand fortsetzbar in `$HOME/.local/share/schachcoach/goering/arbeit/`. Nichts aus dem Netz, kein Push, kein Ton. Auf niemanden warten:
+offene Fragen mit der sinnvollsten Annahme lösen und im Status nennen, dann den nächsten Punkt nehmen. `ready` nach jedem Punkt.
+
+- [ ] GG.1 **Tiefer Baum** `kurse/plan/goering.json`. Weiß: 4…dxc3 5.Sxc3 mit 5…Lb4, 5…Lc5, 5…d6, 5…Sf6 und seltenen Zügen; abgelehnt mit 4…d5 (wichtigste Antwort), 4…Sf6, 4…d3, 4…Lc5, 4…d6, 4…Sge7, 4…De7.
+  Auch 5.Lc4 mit zweitem Bauernopfer (5…cxb2 6.Lxb2) rechnen und abwägen, Empfehlung bleibt 5.Sxc3, wenn die Rechnung nichts anderes zeigt. Hauptwege bis mindestens Zug 15, je Antwort mit mindestens 5 % Anteil ein Ast; Hauptfolge bis Matt oder Zug 30+.
+  Jede Stellung Tiefe 24, Schlüsselstellungen (Weggabelung, Opfer, einziger Zug, gefährlichste Antwort) Tiefe 30 mit drei Varianten. Häufigkeit nur aus Daten mit n; unter n = 100 kein Anteil. Test: alles legal, jede Stellung mit Wert und Tiefe.
+- [ ] GG.2 **Gefährlichste Antworten und Fallen:** Was tun gegen die ruhige Verteidigung (4…dxc3 5.Sxc3 Lc5 oder …d6, 6.Lc4 d6 7.0-0 Sf6) und gegen 4…d5 5.exd5 Dxd5 6.cxd4? Je ein Plan, der auch ohne Fehler des Gegners trägt.
+  Mindestens vier Fallen für Weiß (Themen: Db3 gegen f7, Lxf7+, e5, offene Linien) und zwei, in die Weiß tappt; `gesund` und Strafe gerechnet, richtige Verteidigung als Folge.
+- [ ] GG.3 **Meisterkurs** `kurse/e-goering.json` (`seite:'w'`, `stand:'entwurf'`) nach KB.1 und KB.2: Einstieg, wofür der Bauer gegeben wird, Kern für 1400 mit 8 bis 12 Haltepunkten, angenommen und abgelehnt, Mittelspielpläne,
+  was tun, wenn der Angriff versandet (Bauer weniger, trotzdem spielbar), Vertiefungen `tiefer:true`, Musterverweise (`m-f7-f2`, `m-koenig-im-zentrum`), zwei Übungen, Partiebezug nur wenn belegt. Ehrlicher Satz zu Chancen und Preis.
+  `node tools/kurs-pruef.mjs e-goering` ohne Fehler; Durchsicht am Brett bei 390×800, jede Frage richtig und mit Fehlzug.
+- [ ] GG.4 **Übungskapitel** `kapitel/goering.js` mit Baum und Folgen nach `docs/kapitel.md`: zuschauen, Fallen erkennen, mit beiden Farben gegen den Coach, Hauptwege, Vorausschauen, Prüfstellungen. Baum mit `tools/kapitel-baum.mjs`
+  (Knotenzahl wie `vorstoss` oder mehr). Lässt sich ein Werkzeug nur für `vorstoss` nutzen: Kopie als `tools/goering-*.mjs`, nicht das Original ändern. Eigener Test mit den Forderungen aus `docs/kapitel.md`, Punkt 5.
+- [ ] GG.5 `docs/meisterkurse/goering.md`: ein Blatt „wenn er a, dann du b“, Quellen, Rechentiefe, was ungeprüft ist; im Status Sachkern für den Merkspruch und vollständige Verdrahtungsliste. Dann `done`.
