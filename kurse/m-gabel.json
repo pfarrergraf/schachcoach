@@ -25,14 +25,12 @@
   {
    "k": "ziele",
    "text": "Deine Figur greift zwei lohnende Ziele zugleich an: den König, die Dame, einen Turm oder eine Figur ohne Schutz.",
-   "f": "e8 a8",
-   "a": "c7e8 c7a8"
+   "f": "d4"
   },
   {
    "k": "sicherheit",
    "text": "Das Gabelfeld ist sicher: Wer deine Figur dort schlägt, verliert mehr, als er gewinnt. Und kein Zug des Gegners rettet beide Ziele.",
-   "f": "c7",
-   "a": "f4c7"
+   "f": "d6 c7"
   }
  ],
  "in": [
@@ -98,7 +96,7 @@
     "b5",
     "Qd1"
    ],
-   "warum": "Das Damenschach von a4 greift den Springer auf d4 nicht an, es bleibt bei einem Ziel. Dafür steht der Springer ohne Schutz: Deine Dame schlägt ihn sofort.",
+   "warum": "Das Damenschach von a4 greift den Springer auf d4 nicht an. Außer dem König trifft die Dame nur Bauern, kein zweites lohnendes Ziel. Dafür steht der Springer ohne Schutz: Deine Dame schlägt ihn sofort.",
    "fehlt": "ziele",
    "besser": "Qxd4"
   }
@@ -215,7 +213,7 @@
      "karte": true,
      "f": "d4"
     },
-    "Erst die Ziele zählen, dann gabeln. Mit nur einem Ziel ist ein Schach bloß ein Schach."
+    "Erst die Ziele zählen, dann gabeln. Mit nur einem lohnenden Ziel ist ein Schach bloß ein Schach."
    ]
   },
   {

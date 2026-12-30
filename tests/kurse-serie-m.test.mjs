@@ -74,6 +74,8 @@ test('m-gabel: London-Paar d5/d6, Italienisch nennt den Springerfehler, Lxg5 sta
  assert.ok(Ku.wertVon(w,V.fen)<-300&&Ku.wertVon(w,nachV)<-300,'vor h6 steht Schwarz nach Lxg5 klar besser');
  // Damengambit d4: das Damenschach trifft den Springer nicht, die Dame schlägt ihn direkt; Text sagt nie „nur den König“
  const D=k.gehtNicht.find(S=>S.fehlt=='ziele'),c=new Chess(D.fen);c.move('Qa4+');assert.ok(!c.moves({verbose:true}).length||!new Chess(c.fen().replace(' b ',' w ')).moves({verbose:true}).some(m=>m.from=='a4'&&m.to=='d4'));
- assert.ok(new Chess(D.fen).moves().includes('Qxd4'));assert.ok(!JSON.stringify(k).includes('nur den König'));
+ assert.ok(new Chess(D.fen).moves().includes('Qxd4'));assert.ok(!JSON.stringify(k).includes('nur den König'));assert.match(D.warum,/nur Bauern/);assert.doesNotMatch(D.warum,/einem Ziel|bleibt bei/);
+ // Marken der Bedingungen passen auf die Gegenbeispiele, auf denen „Geht das hier?“ sie zeigt (Pfeile dort immer grün): keine Pfeile, Felder mit Stein oder Sperre
+ for(const S of k.gehtNicht){const bd=k.bedingungen.find(b=>b.k==S.fehlt),A=brett(S.fen);assert.ok(!bd.a,bd.k);assert.ok(bd.f.split(' ').some(q=>A[q]),bd.k)}
  // 1.d4 d5 2.c4 dxc4: angenommenes Damengambit, so heißt es auch in aus
  for(const S of[k.geht.find(S=>S.m=='Qa4+'),D]){assert.ok(S.s.startsWith('d4 d5 c4 dxc4'));assert.equal(S.aus,'Angenommenes Damengambit')}});
