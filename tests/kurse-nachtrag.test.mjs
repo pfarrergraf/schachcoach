@@ -83,6 +83,19 @@ test('Prüfung: Musterkurs',()=>{let K=kopie(M);K.id='m-laeuferopfer';delete K.p
  K=kopie(M);K.geht.pop();K.gehtNicht.forEach(S=>S.aus='probe-e');const H=hw(K);hat(H,/weniger als zwei geht/);hat(H,/weniger als drei Eröffnungen/);
  K=kopie(M);K.in=['probe-e','e-london','e-caro'];hat(hw(K),/in: Kurs e-london gibt es nicht/)});
 
+test('in: geplante Eröffnung ohne Kurs ist kein Hinweis, unbekannte Kennung bleibt einer; Index-Eintrag mit stufe und merkspruch',()=>{
+ const plan={kurse:[{id:'e-a'}],auswahl:{kandidaten:[{id:'e-b'}]}},linien={systeme:[{id:'c'}]},er=Ku.eroeffnungen(plan,linien);
+ assert.deepEqual([...er].sort(),['e-a','e-b','e-c']);assert.equal(Ku.eroeffnungen(null,null).size,0);
+ const K=kopie(M);K.in=['probe-e','e-a','e-b','e-c'];const H=Ku.hinweise(K,{sprueche,stufen,kurse,eroeffnungen:er});
+ assert.ok(!H.some(h=>/^in:/.test(h)),JSON.stringify(H));
+ K.in.push('e-x');const H2=Ku.hinweise(K,{sprueche,stufen,kurse,eroeffnungen:er});assert.deepEqual(H2.filter(h=>/^in:/.test(h)),['in: e-x gibt es weder als Kurs noch in kurse/plan/eroeffnungen.json oder linien.json']);
+ // ohne Liste wie bisher: jede Kennung ohne Kurs ist ein Hinweis
+ assert.equal(Ku.hinweise(K,{sprueche,stufen,kurse}).filter(h=>/^in: Kurs/.test(h)).length,4);
+ assert.deepEqual(Ku.inKurse(K,kurse).map(r=>r.kurs),[true,false,false,false,false]);assert.deepEqual(Ku.inKurse({},kurse),[]);
+ for(const X of[E,N,M]){const e=Ku.eintrag(X,'entwurf',sprueche);assert.equal(e.id,X.id);assert.equal(e.stand,'entwurf');assert.equal(e.stufe,X.stufe);
+  assert.equal(e.merkspruch,Ku.merkspruch(X,sprueche)??undefined);assert.ok(Object.keys(e).at(-1)=='stand')}
+ const Y=kopie(E);delete Y.stufe;Y.merksatz='probe-x';const e=Ku.eintrag(Y,'geprueft',sprueche);assert.ok(!('stufe' in e)&&!('merkspruch' in e))});
+
 test('Hinweise: Merkspruch, Verweise, Statistik, Eröffnung ohne Falle, Fragen vor dem ersten Zug',()=>{let K=kopie(E);K.merksatz='Ein Satz statt einer Kennung.';hat(hw(K),/merksatz ist keine Kennung/);
  assert.equal(Ku.merkspruch(K),'Ein Satz statt einer Kennung.');assert.ok(Ku.texte(K).includes(K.merksatz),'alter Satz bleibt ein Satz für die Stimme');assert.equal(Ku.merkspruch(E,sprueche),sprueche['probe-e'].text);assert.equal(Ku.merkspruch(E),null);
  K=kopie(E);K.merksatz='probe-x';hat(hw(K),/Merkspruch probe-x fehlt/);K.merksatz='probe-n';hat(hw(K),/Merkspruch probe-n gehört zu probe-n/);

@@ -104,4 +104,6 @@ test('Index: jeder Eintrag hat eine gültige Datei',()=>{const p=new URL('../kur
   if(e.stand=='geprueft'){assert.deepEqual(Ku.pruefe(K,{wert:JSON.parse(fs.readFileSync(wp,'utf8')),buch}),[],e.id);
    // geprüft heißt auch: keine Hinweise des Nachtrags (Merkspruch, Fallen, Muster, Statistik, Partie)
    const kann=f=>fs.existsSync(new URL('../kurse/'+f,import.meta.url))?lies('kurse/'+f):undefined,kurse=Object.fromEntries(I.map(x=>[x.id,lies(`kurse/${x.id}.json`)]));
-   assert.deepEqual(Ku.hinweise(K,{sprueche:kann('merksprueche.json'),stufen:kann('stufen.json'),kurse}),[],e.id)}}});
+   assert.deepEqual(Ku.hinweise(K,{sprueche:kann('merksprueche.json'),stufen:kann('stufen.json'),kurse,eroeffnungen:Ku.eroeffnungen(kann('plan/eroeffnungen.json'),lies('linien.json'))}),[],e.id)}
+  // stufe und merkspruch (seit 30.12.) wie im Kurs; ältere Indexe ohne die Felder gehen weiter
+  if('stufe' in e)assert.equal(e.stufe,K.stufe,e.id);if('merkspruch' in e)assert.equal(e.merkspruch,Ku.merkspruch(K,lies('kurse/merksprueche.json')),e.id)}});

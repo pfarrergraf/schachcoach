@@ -266,8 +266,9 @@ function muster(K,f){
    else if(S.fehlt!=null||S.besser!=null)f(`${wo}: fehlt und besser nur bei gehtNicht`)}}}
 
 // Zusätzliche Meldungen des Nachtrags für einen Kurs (Fehler nur bei stand:'geprueft', sonst Hinweise).
-// opt: {sprueche: kurse/merksprueche.json, stufen: kurse/stufen.json, kurse: {<id>: Kurs} aller bekannten Kurse}. Fehlt sprueche oder stufen, fehlt der Eintrag.
-export function hinweise(K,{sprueche,stufen,kurse}={}){const H=[],h=t=>H.push(t);if(!obj(K)||!Array.isArray(K.teile))return H;
+// opt: {sprueche: kurse/merksprueche.json, stufen: kurse/stufen.json, kurse: {<id>: Kurs} aller bekannten Kurse,
+// eroeffnungen: Kennungen der geplanten Eröffnungen (eroeffnungen(plan, linien))}. Fehlt sprueche oder stufen, fehlt der Eintrag.
+export function hinweise(K,{sprueche,stufen,kurse,eroeffnungen}={}){const H=[],h=t=>H.push(t);if(!obj(K)||!Array.isArray(K.teile))return H;
  if(K.stufe==null)h('stufe fehlt');
  if(!istKennung(K.merksatz))h('merksatz ist keine Kennung in kurse/merksprueche.json');
  else{const e=sprueche?.[K.merksatz];if(!str(e?.text))h(`Merkspruch ${K.merksatz} fehlt in kurse/merksprueche.json`);else if(e.fuer!=K.id)h(`Merkspruch ${K.merksatz} gehört zu ${e.fuer}`)}
@@ -280,11 +281,20 @@ export function hinweise(K,{sprueche,stufen,kurse}={}){const H=[],h=t=>H.push(t)
  for(const T of K.teile)if(T.art=='falle'&&T.haeufig==null)h(`Falle „${T.k}“ ohne haeufig`);
  if(K.art=='muster'){const S=[...(K.geht||[]),...(K.gehtNicht||[])];if((K.geht||[]).length<2)h('weniger als zwei geht');if((K.gehtNicht||[]).length<2)h('weniger als zwei gehtNicht');
   if(new Set(S.map(x=>x.aus)).size<3)h('Stellen aus weniger als drei Eröffnungen');if((K.in||[]).length<3)h('in: weniger als drei Kurse');
-  if(kurse)for(const r of K.in||[])if(!kurse[r])h(`in: Kurs ${r} gibt es nicht`)}
+  if(kurse)for(const r of K.in||[])if(!kurse[r]&&!eroeffnungen?.has(r))h(eroeffnungen?`in: ${r} gibt es weder als Kurs noch in kurse/plan/eroeffnungen.json oder linien.json`:`in: Kurs ${r} gibt es nicht`)}
  let P=null;try{P=bilder(K)}catch{}
  if(P)for(const b of P)if(b.stat&&!stufen?.k?.[b.stat])h(`Schritt ${b.nr}: stat ${b.stat} ohne Eintrag in kurse/stufen.json`);
  for(const T of K.teile){let n=0;for(const x of T.z||[]){if(Array.isArray(x)&&String(x[0]).trim())break;if(istFrage(x))n++}if(n>1)h(`Kapitel „${T.k}“: ${n} Fragen vor dem ersten Zug`)}
  return H}
+
+// Kennungen der Eröffnungen, die ein Musterkurs in `in` nennen darf, auch ohne Kurs: Kurse und Kandidaten aus kurse/plan/eroeffnungen.json,
+// Systeme aus linien.json als e-<id>.
+export const eroeffnungen=(plan,linien)=>new Set([...plan?.kurse||[],...plan?.auswahl?.kandidaten||[]].map(k=>k.id).concat((linien?.systeme||[]).map(s=>'e-'+s.id)));
+// Eröffnungen in `in` eines Musterkurses: {id, kurs:true} mit Kurs (Verweis als Link), {id, kurs:false} nur geplant (Verweis als Text).
+export const inKurse=(M,kurse)=>(M.in||[]).map(id=>({id,kurs:!!kurse?.[id]}));
+// Eintrag in kurse/index.json; merkspruch = Text aus kurse/merksprueche.json, fehlt ohne Text
+export function eintrag(K,stand,sprueche){const t=merkspruch(K,sprueche);
+ return{id:K.id,art:K.art,rang:K.rang,titel:K.titel,kurz:K.kurz,seite:K.seite,gruppe:K.gruppe,...K.stufe!=null?{stufe:K.stufe}:{},...t?{merkspruch:t}:{},stand}}
 
 // Kursübergreifende Meldungen (bei „alle“): derselbe Merkspruch für mehrere Kurse, derselbe Spruchtext unter zwei Kennungen,
 // derselbe Satzanfang (erste vier Wörter) in mehr als drei Kursen. Liefert {<id>: [Meldung]}.
