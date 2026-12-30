@@ -139,7 +139,7 @@ Stand 30.12.2026 04:05 (Konto c1).
 
 ## Nächster Schritt
 
-KU.9 (c) Wahl vor einer Vertiefung je Teil fertig, ready e5e213a4: lernen.js kursTiefer(stand,id,nr,wahl?) mit stand.ku[id].tiefer = {nr: bool} (alte Form true/false wird gelesen),
-Frage vor jedem tiefer-Teil ohne gemerkte Wahl, „Vertiefung ansehen“ startet am ersten ausgelassenen Teil. Tests: kurse-lauf/kurse-karten 769 grün, check ok; Sichttest probe-e mit eigenem
-Besuch „Nein“ → Schlusskarte mit „Vertiefung ansehen“ → Teil läuft → Knopf weg (390 hell, 1280 dunkel, alles sichtbar).
-Weiter mit KU.9 (d)–(f), dazu ku-ton2 und ku-strich1, dann Rest ku-sicht1, KU.5, KU.6, Rest KU.7b. Einzelheiten im Beiblatt (`next`).
+KU.9 (d) fertig, ready cb171f21: haeufig.anteil ab n = 100 optional, wenn kurse/stufen.json den Fehlzug nicht ausweist (Zählschwelle); hinweise meldet „haeufig ohne anteil“,
+wenn stufen.json ihn doch mit Anteil führt (Kursstufe 2500 liest 2500+). Test mit Gegenbeispiel (probe-e, 1400 führt b6 mit 31 %), format.md nachgezogen.
+Tests kurse-*/lernen/app/kurs-pruef 771 grün, check ok, kurs-pruef alle ohne neue Meldung.
+Weiter mit KU.9 (e)–(f), dazu ku-ton2 und ku-strich1, dann Rest ku-sicht1, KU.5, KU.6, Rest KU.7b. Einzelheiten im Beiblatt (`next`).
