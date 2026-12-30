@@ -5,7 +5,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';import {ENDSPIELE} from '../endspiele.js';import {TB_ABLAGE,serieDatei} from '../tools/kurs-tb.mjs';
 import {uebungEnde} from '../kurse-lauf.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer','n-turm-spiess','n-gedeckter-freibauer','n-turm-bauer','n-ungleiche-laeufer','n-turm-abtausch-freibauer','n-springergabel-turm','n-turm-aktiver-koenig','n-turm-abschneiden','n-turm-siebte-reihe','n-laeuferspiess-turm','n-vierte-reihe-opposition'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
+const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer','n-turm-spiess','n-gedeckter-freibauer','n-turm-bauer','n-ungleiche-laeufer','n-turm-abtausch-freibauer','n-springergabel-turm','n-turm-aktiver-koenig','n-turm-abschneiden','n-turm-siebte-reihe','n-laeuferspiess-turm','n-vierte-reihe-opposition','n-ferne-opposition'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
 const P=id=>plan.find(e=>e.id==id),ohne=s=>s.replace(/[!?]+$/,'');
 const ablage=(id,dir='serie')=>{try{
@@ -540,4 +540,46 @@ test('n-vierte-reihe-opposition: jeder haltende Königszug ist als Antwort zugel
  const id='n-vierte-reihe-opposition',F=Ku.bilder(K[id]).filter(b=>b.frage).map(b=>b.frage),Z=TB[id].Z;
  assert.deepEqual(F.map(q=>Z[Ku.epd(q.fen)].filter(z=>z.tb=='draw').map(z=>z.san).sort()),[['Kc6'],['Kc6'],['Kc7','Kxd7']]);
  for(const q of F)assert.deepEqual([q.m,...Object.keys(q.ok||{})].sort(),Z[Ku.epd(q.fen)].filter(z=>z.tb=='draw').map(z=>z.san).sort());
+});
+
+// Entfernte Opposition: erst drei freie Felder, dann seitlich zum Bauern; zwei Freibauern statt verfrühtem f-Vorstoß.
+test('n-ferne-opposition: Opposition, Bauerngewinn, Deckung und zweiter Freibauer wie im Text',()=>{
+ const k=K['n-ferne-opposition'],B=Ku.bilder(k),Q=B.filter(b=>b.frage).map(b=>b.frage);
+ assert.equal(Q.length,4);assert.deepEqual(Q.map(q=>q.m),['Kd4','Ke5','Kxh5','h5']);
+ const c=new Chess(k.fen);assert.ok(c.moves().every(s=>s.startsWith('K')),'Bauern blockiert');
+ c.move(Q[0].m);assert.equal(c.get('d4')?.color,'w');assert.equal(c.get('d8')?.color,'b');
+ for(const f of ['d5','d6','d7'])assert.equal(c.get(f),undefined,'dazwischen frei');assert.equal(c.turn(),'b');
+ c.move('Kd7');c.move('Ke5');assert.ok(c.isAttacked('f5','w'));assert.ok(!c.isAttacked('f5','b'));
+ c.move('Ke7');assert.equal(c.move('Kxf5').captured,'p');assert.ok(c.isAttacked('f4','w'));
+ const q3=new Chess(Q[2].fen);assert.ok(q3.isAttacked('f6','w'));assert.ok(!q3.isAttacked('h5','b'));
+ q3.move('Kxh5');assert.equal(q3.board().flat().filter(p=>p?.color=='b'&&p.type=='p').length,0);
+ const falsch=new Chess(Q[2].fen);falsch.move('f7+');assert.ok(falsch.isCheck());falsch.move('Kf8');
+ assert.equal(falsch.get('f8')?.type,'k');assert.equal(falsch.get('h5')?.color,'b');assert.equal(falsch.get('h4')?.color,'w');
+ const q4=new Chess(Q[3].fen);assert.ok(q4.isAttacked('f6','b'));assert.ok(q4.isAttacked('f6','w'));
+ q4.move('h5');assert.ok(q4.isAttacked('f6','w'),'h-Bauernzug lässt f6 gedeckt');
+ const frueh=new Chess(Q[3].fen);frueh.move('f7');assert.ok(!frueh.isAttacked('f7','w'));assert.equal(frueh.move('Kxf7').captured,'p');
+ const vor=B.find(b=>b.haupt&&b.zug?.san=='f7+');assert.ok(vor);
+ const r=new Chess(vor.zug.before);assert.ok(r.isAttacked('g8','w'),'h7 nimmt g8');r.move('f7+');assert.ok(r.isCheck());assert.ok(r.moves().includes('Kxf7'));r.move('Kxf7');assert.ok(r.moves().includes('h8=Q'));
+ r.move('h8=Q');assert.equal(r.get('h8')?.type,'q');
+ const schluss=B.filter(b=>b.zug).at(-1),m=new Chess(schluss.zug.after);assert.ok(m.isCheckmate());
+ assert.equal(m.board().flat().filter(p=>p?.type=='q'&&p.color=='w').length,2);
+ const u=new Chess(k.fen);let n=0;
+ for(const b of B.filter(b=>b.haupt&&b.zug)){const zug=u.move(b.zug.san);if(zug.color==k.seite)n++;
+  const ende=uebungEnde(k.ueben[0],u,n,zug);if(zug.promotion)assert.equal(ende.bestanden,true);else assert.equal(ende,null)}
+});
+
+test('n-ferne-opposition: alle Gewinnzüge zugelassen, Werte, Herkunft, Fehler und Baum aus KN.6',{skip:!TB['n-ferne-opposition']&&'externe Tablebase-Ablage fehlt'},()=>{
+ const id='n-ferne-opposition',k=K[id],p=P(id),A=ablage(id),{T,Z}=TB[id],B=Ku.bilder(k);
+ assert.deepEqual(B.filter(b=>b.haupt&&b.zug).map(b=>b.zug.san),p.folge);
+ assert.deepEqual(B.filter(b=>b.tiefer&&b.zug).map(b=>b.zug.san),p.bisMatt);
+ assert.deepEqual(k.ueben[0].baum,A.baum);
+ for(const f of Ku.stellungen(k)){const e=Ku.epd(f),t=T[e];assert.ok(t,e+' ohne Beleg');const s=f.split(' ')[1]=='w'?1:-1;
+  assert.deepEqual(W[id].k[e],{tb:weiss(f,t),dtz:s*(t.dtz??0)||0,dtm:s*(t.dtm??0)||0},e)}
+ for(const q of B.filter(b=>b.frage).map(b=>b.frage)){
+  assert.deepEqual([q.m,...Object.keys(q.ok||{})].sort(),Z[Ku.epd(q.fen)].filter(z=>z.tb=='loss').map(z=>z.san).sort(),q.q);
+  for(const w of Object.keys(q.w||{}))assert.equal(Z[Ku.epd(q.fen)].find(z=>z.san==w)?.tb,'draw',w);
+ }
+ for(const f of p.fehler){const q=B.find(b=>b.frage&&Ku.epd(b.frage.fen)==Ku.epd(f.fen))?.frage;
+  assert.ok(q?.w[f.m]);assert.deepEqual(q.w[f.m][1].split(' '),f.widerlegung.slice(0,q.w[f.m][1].split(' ').length))}
+ for(const b of B.filter(b=>b.zug)){assert.equal(b.hk,'T');assert.ok(Z[Ku.epd(b.zug.before)]?.some(z=>z.san==b.zug.san),b.zug.san)}
 });

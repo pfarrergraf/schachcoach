@@ -288,7 +288,7 @@ bitten, die Zeitgrenze lastfester zu machen (be.test.mjs gehört nicht ke).
 
 ## Nächster Schritt
 
-n-vierte-reihe-opposition (Rang 28) ist in Runde 58 gebaut. Danach n-ferne-opposition (29), n-dame-spiess (32), sofern neue Lesebefunde nicht vorgehen. Zuvor prüfen, ob der Integrator den Serie-A-Test für Remis und kurze Folgen angepasst hat; dann n-randbauer (26) nachholen. Keine fremden Tests ändern. Absicht und Gegnerhoffnung zuerst notieren; ausschließlich vorhandene KN.6-Belege nutzen. n-turm-spiess/n-turm-bauer warten weiterhin auf die Matt-Vertiefung von KU/KN (wiring Runde 53). Keine Live-Aufrufe.
+n-ferne-opposition (Rang 29) ist in Runde 59 gebaut. Neue Lesebefunde in /mnt/c/ai/Schachcoach/handoff/answers/ke.md gehen vor; sonst n-dame-spiess (Rang 32) als nächste einzelne Scheibe. Vorher prüfen, ob der Integrator die Remis-/Kurzfolgen-Annahmen in tests/kurse-serie-a.test.mjs korrigiert hat; dann n-randbauer (Rang 26) nachholen. Keine fremden Tests ändern. Absicht und Gegnerhoffnung zuerst notieren; ausschließlich vorhandene KN.6-Belege nutzen. n-turm-spiess/n-turm-bauer warten weiterhin auf die Matt-Vertiefung von KU/KN (wiring Runde 53). Keine Live-Aufrufe.
 
 ## Runde 58 · Absicht vor dem Schreiben (Konto x1)
 
@@ -939,3 +939,22 @@ n-turm-aktiver-koenig: Sachkern: Der König begleitet den Freibauern und bleibt 
 
 - Rote fremde Testdateien im vollen Gate: be-messung.test.mjs, kurs-film-bild.test.mjs, kurs-film-kern.test.mjs, kurs-film-meta.test.mjs, kurs-film-reihe.test.mjs, kurs-film.test.mjs, kurs-seite-browser.test.mjs, kurse-london.test.mjs, kurse-nachtrag.test.mjs, kurse-pilot-muster.test.mjs, kurse-serie-e-caro-kann.test.mjs, kurse-serie-e-italienisch.test.mjs, kurse-serie-m.test.mjs, kurse-ton-adresse.test.mjs, profil.test.mjs, syntax.test.mjs, varianten.test.mjs.
 - Runner-Auftrag: `handoff/lanes/ke.commit.json` mit `ready:true`; keine eigene SHA gesetzt, kein eigener Commit/Merge, keine Veröffentlichung. TASKS.md unverändert, KE.6 ist bereits abgehakt.
+
+## Runde 59 · Absicht vor dem Schreiben (Konto x1)
+
+- Schülerabsicht: Mit dem König über d4 und e5 an die blockierten Bauern gelangen. Die entfernte Opposition auf der d-Linie zwingt Schwarz zuerst zum Ziehen; nach dem Bauerngewinn den f-Bauern decken und mit dem h-Bauern einen zweiten Freibauern schaffen.
+- Gegnerhoffnung: Schwarz hofft auf einen Königsschritt zurück oder einen zu frühen Vorstoß des f-Bauern. Dann kommt sein König vor den Bauern oder schlägt ihn, und der Gewinn ist weg. Nur vorhandene KN.6-Belege, keine neuen Abfragen.
+- n-randbauer weiterhin zurückgestellt: tests/kurse-serie-a.test.mjs verlangt unverändert mindestens 25 Werte und zehn T-Halbzüge; der Befund ist bereits beim Integrator.
+
+- Ergebnis Runde 59: `kurse/n-ferne-opposition.json` und `.wert.json`, fünf Teile, 24 Schritte, vier Kartenfragen. Hauptfolge 29 Halbzüge bis Umwandlung, Matt-Vertiefung acht Halbzüge und zwei Sätze mit Schlusssatz, Kurzfassung [1,2,4]. Alle drei KN.6-Fehlzüge mit belegtem Widerlegungspräfix; alle gewinnenden Alternativen in ok. Übungsbaum mit 220 Verteidigungsstellungen unverändert aus `serieDatei(planEintrag)` übernommen; 46 Werte ausschließlich aus der vorhandenen Ablage auf Weiß umgerechnet (Erzeuger `/tmp/ke-r59/bauen.mjs`). Kein noch fehlender Musterkurs verlinkt; keine unbelegte historische Szene.
+- Zwei neue Tests: entfernte Opposition mit drei freien Zwischenfeldern, seitlicher Bauerngewinn, Deckung von f4/f6, zweiter Freibauer, früher f-Vorstoß nur remis, spätes Schach erlaubt das Schlagen mit anschließender Umwandlung des anderen Bauern, zwei Damen und Matt; Übung endet mit der ersten Umwandlung. Eigener Offline-Abgleich prüft alle Gewinnzüge, jeden Wert inklusive DTZ/DTM, alle drei Fehlzüge, Folge, Mattfolge, Herkunft T und den ganzen Baum gegen KN.6. Beide neuen Tests ohne Skip bestanden. Paket-B-Datei direkt 26 bestanden, 0 Fehler, vier bestehende Sammelprüfungen wegen unvollständiger externer Ablage übersprungen; `node --test tests/kurse-serie-b.test.mjs` auf korrigiertem Stand grün (Datei-Isolationsbericht 1/1; `/tmp/ke-r59/eigene-final.log`).
+- Kursprüfung grün, einziger Hinweis fehlender Merkspruch (`/tmp/ke-r59/kurs-final.log`). `node tools/check.mjs` grün: 144 Lektionen, drei bestehende Hinweise (`/tmp/ke-r59/gate-check.log`). `git diff --check` ohne Befund. Keine Shared Files und keine TASKS-Haken geändert: KE.6 ist bereits abgehakt.
+- Browserdurchsicht 390×800 auf Port 8995 blockiert: lokaler HTTP-Server zweimal mit `PermissionError: [Errno 1] Operation not permitted` am Server-Socket gescheitert. Logs `/tmp/ke-r59/server.log` und `server-wiederholung.log`. Integrator/Runner: jede Frage einmal richtig und falsch außerhalb der Sandbox prüfen.
+- Erster Vollgate-Lauf noch mit dem inzwischen korrigierten neuen Bretttest: 177/196 Testdateien bestanden; deshalb auf endgültigem Stand erneut gestartet (`/tmp/ke-r59/gate-tests-final.log`). Eigene Datei separat bereits grün. Unabhängiger Sandbox-Beleg `/tmp/ke-r59/sandbox-beleg.log`: `spawnSync node/git` liefert `error.code EPERM`; `be-messung-direkt.log` bestätigt schreibgeschützten uv-Cache. Keine fremden Tests geändert.
+
+### Sprüche · Runde 59
+
+n-ferne-opposition: Sachkern: Auch mit drei Zwischenfeldern zwingt die Opposition den anderen König zum Ziehen; nach dem Eindringen beide Freibauern nutzen und den vorgerückten Bauern gedeckt lassen. Vorschlag: König voraus, Bauern gedeckt: Zwei Freibauern bringen den Sieg.
+
+- Abschluss Vollgate auf endgültigem Stand: 178/196 Testdateien bestanden, 18 fehlgeschlagen (Datei-Isolationsbericht, keine Behauptung über 196 Einzeltests). Eigene Paket-B-Datei darin grün. Die 18 fehlgeschlagenen Dateien sind exakt dieselben wie in Runde 58, keine davon in dieser Runde geändert. Deren einzeln bestätigte Sandboxbefunde sind im vorigen Rundeneintrag dokumentiert; in dieser Runde Kindprozess-EPERM und schreibgeschützter uv-Cache nochmals separat bestätigt. Log `/tmp/ke-r59/gate-tests-final.log`. Keine fremden Tests nachgebessert. Bereitmeldung nach ausdrücklicher Sandbox-Ausnahme; der Runner muss das volle Gate und die Browserdurchsicht außerhalb der Sandbox durchführen.
+- Runner-Auftrag: `feat(ke): Kurs zur entfernten Opposition ergänzen`. Beiblatt `ready:null`, Commit-Auftrag `ready:true`; ausschließlich der Runner setzt die SHA. Keine neuen Abhängigkeiten.
