@@ -1,0 +1,439 @@
+{
+ "v": 1,
+ "id": "m-dauerschach",
+ "art": "muster",
+ "rang": 15,
+ "stufe": 1600,
+ "titel": "Das Dauerschach",
+ "kurz": "Wie du eine verlorene Stellung mit Schach um Schach rettest, wann ein gedecktes Feld oder ein Stein dazwischen die Serie beendet und wann du lieber auf Gewinn spielst",
+ "seite": "w",
+ "gruppe": "Verteidigung",
+ "merksatz": "m-dauerschach",
+ "quellen": [
+  {
+   "k": "sf",
+   "art": "engine",
+   "text": "Stockfish (Entwicklungsstand Dezember 2026): Rechnungen der Musterliste (Tiefe 26, drei Varianten) und Werte in m-dauerschach.wert.json; Nachprüfung mit Tiefe 22 und 24: Spanisch mit dem Damenschach auf e5 und dem Bauern nach f6 Schwarz gut sieben Bauern besser; Schottisch mit dem Schlag auf h5 setzt Schwarz bald matt; Wien mit dem Turmschach auf g8 gewinnt Schwarz leicht; Wien einen Zug vor dem Bauernzug nach d5: mit dem Läufer nach f8 Schwarz gut sieben Bauern besser; Königsgambit mit der weißen Dame auf e3: vor dem Damenschach ausgeglichen nach dem Springerzug nach e6"
+  }
+ ],
+ "zeichen": [
+  "Du stehst mit weniger Material, und ohne Schachs verlierst du.",
+  "Vor dem gegnerischen König steht kein Bauer mehr, der ihn schützt.",
+  "Deine Dame kann zwischen zwei Feldern pendeln, und von beiden gibt sie Schach."
+ ],
+ "bedingungen": [
+  {
+   "k": "schutz",
+   "text": "Kein Stein darf das Schach beenden: Das Feld, auf das deine Dame zieht, ist nicht gedeckt, und nichts kann sich dazwischenstellen.",
+   "f": "e1 e3"
+  },
+  {
+   "k": "notlage",
+   "text": "Ohne die Schachs stehst du auf Verlust. Kannst du stattdessen eine ungedeckte Figur schlagen, spielst du auf Gewinn statt auf Remis.",
+   "f": "a4"
+  }
+ ],
+ "in": [
+  "e-spanisch",
+  "e-schottisch",
+  "e-wien",
+  "e-koenigsgambit"
+ ],
+ "geht": [
+  {
+   "fen": "r1b2r2/2p2pkp/8/p1qp4/5Q2/8/5PPP/1R1R2K1 w - - 0 27",
+   "s": "e4 e5 Nf3 Nc6 Bb5 Bd6 Ba4 Nf6 Qe2 Bc5 d3 Qe7 Nbd2 d6 Nf1 O-O c3 Ng4 Ne3 Qd7 d4 exd4 cxd4 Nxe3 Bxe3 Bb4+ Nd2 d5 Rc1 dxe4 Bxc6 Bxd2+ Bxd2 bxc6 O-O Qe6 Rfd1 Qxa2 Qxe4 Qxb2 Bc3 Qb6 Ba1 a5 d5 Qb5 Rb1 Qc5 Qf4 cxd5 Bxg7 Kxg7",
+   "aus": "e-spanisch",
+   "m": "Qg5+",
+   "folge": [
+    "Kh8",
+    "Qf6+",
+    "Kg8",
+    "Qg5+"
+   ],
+   "warum": "Du hast eine Figur und zwei Bauern weniger. Die Dame pendelt zwischen g5 und f6, und der König kommt aus der Ecke nicht heraus. Remis."
+  },
+  {
+   "fen": "5r1k/p1p5/3b2Q1/4p2p/8/2P1B2q/P1P1KP2/8 w - - 1 28",
+   "s": "e4 e5 Nf3 Nc6 d4 d6 Nc3 Nf6 Bb5 exd4 Nxd4 Bd7 Be3 g6 Qe2 h5 Nxc6 bxc6 e5 dxe5 Ba4 Bg7 Bc5 Nd5 O-O-O Qg5+ Kb1 Nxc3+ bxc3 Qxg2 Qa6 Bf8 Rhg1 Rb8+ Kc1 Qxh2 Be3 Ba3+ Kd2 Rd8 Bxc6 Bxc6+ Ke2 O-O Qxc6 Rd6 Qe4 Qh3 Rxd6 Bxd6 Rxg6+ fxg6 Qxg6+ Kh8",
+   "aus": "e-schottisch",
+   "m": "Qh6+",
+   "folge": [
+    "Kg8",
+    "Qg6+",
+    "Kh8",
+    "Qh6+"
+   ],
+   "warum": "Schwarz hat einen Turm mehr. Die Dame pendelt zwischen h6 und g6, und der König bleibt zwischen h8 und g8 gefangen. Remis."
+  },
+  {
+   "fen": "rr5k/1q3p1p/7B/2p3R1/p1p1P2P/1PN2P2/2P2P2/2K5 w - - 2 28",
+   "s": "e4 e5 Nc3 Nf6 Nf3 d6 d4 exd4 Qxd4 Nc6 Qd3 a6 Be3 Be7 Nd4 Ne5 Qd1 O-O Be2 c5 Nf3 Bd7 a4 Nxf3+ gxf3 Bc6 Bc4 b5 axb5 Bxb5 Qe2 Bxc4 Qxc4 Qc8 h4 Qb7 O-O-O a5 Rhg1 Rfb8 b3 a4 Bh6 Ne8 Rxg7+ Nxg7 Rg1 d5 Bxg7 Bg5+ Rxg5 dxc4 Bh6+ Kh8",
+   "aus": "e-wien",
+   "m": "Bg7+",
+   "folge": [
+    "Kg8",
+    "Bh6+",
+    "Kh8",
+    "Bg7+"
+   ],
+   "warum": "Deine Dame ist weg. Der Läufer zieht zwischen g7 und h6 hin und her: Auf g7 gibt er selbst Schach, auf h6 gibt der Turm g5 Schach. Remis."
+  },
+  {
+   "fen": "r4nk1/p5P1/7Q/4P3/8/6K1/PPP5/R1B4q b - - 2 45",
+   "s": "e4 e5 f4 exf4 Nc3 Qh4+ Ke2 Nf6 Nf3 Qh6 d4 c6 g3 g5 Qe1 Be7 h4 g4 Ne5 Nh5 gxf4 Qg7 Kd1 d6 Nd3 f5 d5 O-O e5 dxe5 fxe5 cxd5 Nxd5 Bd8 N5f4 Nxf4 Nxf4 b5 h5 Bb7 Bxb5 Qc7 Qf1 Bf3+ Be2 Qd7+ Ke1 Bxe2 Qxe2 Qc6 Rg1 Nd7 Rxg4+ fxg4 Qxg4+ Bg5 Qxg5+ Kh8 Ng6+ hxg6 Qh6+ Kg8 hxg6 Rf1+ Kxf1 Qf3+ Kg1 Qg3+ Kh1 Qe1+ Kg2 Qe2+ Kg1 Qg4+ Kh1 Qd1+ Kg2 Qg4+ Kh1 Qd1+ Kh2 Qe2+ Kg3 Qe1+ Kh3 Nf8 g7 Qh1+ Kg3",
+   "aus": "e-koenigsgambit",
+   "m": "Qe1+",
+   "folge": [
+    "Kg2",
+    "Qe2+",
+    "Kg3",
+    "Qe1+"
+   ],
+   "warum": "Schwarz hat vier Bauern weniger, und der Bauer g7 will sich umwandeln. Die schwarze Dame gibt von e1 und e2 Schach, und der weiße König findet keinen Schutz. Remis."
+  }
+ ],
+ "gehtNicht": [
+  {
+   "fen": "r1b2r2/2p2pkp/8/p2p4/q4Q2/8/5PPP/1R1R2K1 w - - 0 27",
+   "s": "e4 e5 Nf3 Nc6 Bb5 Bd6 Ba4 Nf6 Qe2 Bc5 d3 Qe7 Nbd2 d6 Nf1 O-O c3 Ng4 Ne3 Qd7 d4 exd4 cxd4 Nxe3 Bxe3 Bb4+ Nd2 d5 Rc1 dxe4 Bxc6 Bxd2+ Bxd2 bxc6 O-O Qe6 Rfd1 Qxa2 Qxe4 Qxb2 Bc3 Qb6 Ba1 a5 d5 Qb5 Rb1 Qa4 Qf4 cxd5 Bxg7 Kxg7",
+   "aus": "e-spanisch",
+   "m": "Qg5+",
+   "folge": [
+    "Kh8"
+   ],
+   "warum": "Die schwarze Dame auf a4 hat keinen Schutz. Deine Dame schlägt sie, und du gewinnst. Das Dauerschach verschenkt diesen Gewinn.",
+   "fehlt": "notlage",
+   "besser": "Qxa4"
+  },
+  {
+   "fen": "r4nk1/p5P1/8/4P3/8/4Q1K1/PPP5/R1B4q b - - 2 45",
+   "s": "e4 e5 f4 exf4 Nc3 Qh4+ Ke2 Nf6 Nf3 Qh6 d4 c6 g3 g5 Qe1 Be7 h4 g4 Ne5 Nh5 gxf4 Qg7 Kd1 d6 Nd3 f5 d5 O-O e5 dxe5 fxe5 cxd5 Nxd5 Bd8 N5f4 Nxf4 Nxf4 b5 h5 Bb7 Bxb5 Qc7 Qf1 Bf3+ Be2 Qd7+ Ke1 Bxe2 Qxe2 Qc6 Rg1 Nd7 Rxg4+ fxg4 Qxg4+ Bg5 Qxg5+ Kh8 Ng6+ hxg6 Qe3 Kg8 hxg6 Rf1+ Kxf1 Qf3+ Kg1 Qg3+ Kh1 Qe1+ Kg2 Qe2+ Kg1 Qg4+ Kh1 Qd1+ Kg2 Qg4+ Kh1 Qd1+ Kh2 Qe2+ Kg3 Qe1+ Kh3 Nf8 g7 Qh1+ Kg3",
+   "aus": "e-koenigsgambit",
+   "m": "Qe1+",
+   "folge": [
+    "Qxe1"
+   ],
+   "warum": "Die weiße Dame auf e3 deckt das Feld e1. Das Schach kostet die schwarze Dame.",
+   "fehlt": "schutz",
+   "besser": "Ne6"
+  }
+ ],
+ "teile": [
+  {
+   "k": "Schach um Schach",
+   "fen": "r1b2r2/2p2pkp/8/p1qp4/5Q2/8/5PPP/1R1R2K1 w - - 0 27",
+   "z": [
+    "Beim Dauerschach gibst du Schach um Schach, und der König findet kein Feld, auf dem die Schachs aufhören. Dann ist die Partie remis. Das rettet dich, wenn du sonst verlierst.",
+    "Spanisch, siebenundzwanzigster Zug. Du hast deinen Läufer auf g7 gegeben, Schwarz hat eine Figur und zwei Bauern mehr. Doch vor dem schwarzen König steht kein Bauer mehr.",
+    {
+     "q": "Ohne Schach verlierst du. Welches Schach lässt den König nicht mehr los?",
+     "m": "Qg5+",
+     "t": "Richtig, nach g5. Deine Dame bewacht g6, h6 und f6, also muss der König in die Ecke nach h8.",
+     "h": "Such ein Feld, von dem aus die Dame Schach gibt und dem König nur die Ecke lässt.",
+     "w": {
+      "Qe5+": [
+       "Auch das ist Schach, doch Schwarz stellt den Bauern nach f6 dazwischen. Die Schachs sind vorbei, und Schwarz steht laut Stockfish gut sieben Bauern besser.",
+       "f6"
+      ]
+     },
+     "sonst": "Ohne Schach gewinnt Schwarz mit seiner Mehrfigur. Such ein Schach, nach dem du gleich wieder Schach geben kannst.",
+     "hk": "E",
+     "karte": true,
+     "a": "f4g5",
+     "f": "g8 h8"
+    },
+    [
+     "Kh8",
+     "Nur h8 bleibt dem König.",
+     {
+      "h": "E",
+      "a": "g7h8"
+     }
+    ],
+    [
+     "Qf6+",
+     "Von f6 aus gibst du wieder Schach.",
+     {
+      "h": "E",
+      "a": "g5f6"
+     }
+    ],
+    [
+     "Kg8",
+     "Jetzt bleibt ihm nur g8.",
+     {
+      "h": "E",
+      "a": "h8g8"
+     }
+    ],
+    [
+     "Qg5+",
+     "Und wieder Schach von g5. So geht es immer weiter, die Partie ist remis.",
+     {
+      "h": "E",
+      "a": "f6g5",
+      "f": "g8 h8"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Eine Dame ohne Schutz",
+   "fen": "r1b2r2/2p2pkp/8/p2p4/q4Q2/8/5PPP/1R1R2K1 w - - 0 27",
+   "z": [
+    "Fast dieselbe Stellung, nur steht die schwarze Dame auf a4 statt auf c5. Ist das Dauerschach auch hier der beste Zug?",
+    [
+     "Qg5+??",
+     "Wieder gibst du Schach auf g5.",
+     {
+      "h": "E",
+      "a": "f4g5"
+     }
+    ],
+    [
+     "Kh8",
+     "Der König geht in die Ecke, und du gibst Schach um Schach.",
+     {
+      "h": "E",
+      "a": "g7h8r",
+      "f": "a4"
+     }
+    ],
+    "Laut Stockfish ist es damit remis. Vorher standest du fast neun Bauern besser, denn die schwarze Dame auf a4 hatte keinen Schutz. Besser schlägt deine Dame sie, und du gewinnst."
+   ]
+  },
+  {
+   "k": "Die Dame pendelt",
+   "fen": "5r1k/p1p5/3b2Q1/4p2p/8/2P1B2q/P1P1KP2/8 w - - 1 28",
+   "z": [
+    "Schottisch, achtundzwanzigster Zug. Du hast deinen Turm auf g6 gegeben, um den König aufzureißen. Jetzt hat Schwarz einen Turm mehr.",
+    {
+     "q": "Mit welchem Schach hältst du den König in der Ecke fest?",
+     "m": "Qh6+",
+     "t": "Richtig, nach h6. Der König muss nach g8, dann gibst du von g6 wieder Schach, und er muss zurück nach h8.",
+     "h": "Die Dame braucht zwei Felder, von denen sie abwechselnd Schach gibt.",
+     "w": {
+      "Qxh5+": [
+       "Auch ein Schach, und dazu ein Bauer. Doch die Dame h3 deckt h5 und schlägt deine Dame. Laut Stockfish setzt Schwarz danach bald matt.",
+       "Qxh5"
+      ]
+     },
+     "sonst": "Ohne Schach verlierst du, Schwarz hat einen Turm mehr. Such ein Schach, nach dem der König nur zurück in die Ecke kann.",
+     "hk": "E",
+     "karte": true,
+     "a": "g6h6",
+     "f": "g8 h8"
+    },
+    [
+     "Kg8",
+     "Der König geht nach g8.",
+     {
+      "h": "E",
+      "a": "h8g8"
+     }
+    ],
+    [
+     "Qg6+",
+     "Deine Dame gibt von g6 Schach.",
+     {
+      "h": "E",
+      "a": "h6g6"
+     }
+    ],
+    [
+     "Kh8",
+     "Und der König muss zurück nach h8.",
+     {
+      "h": "E",
+      "a": "g8h8"
+     }
+    ],
+    [
+     "Qh6+",
+     "Wieder Schach von h6. Remis.",
+     {
+      "h": "E",
+      "a": "g6h6"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Läufer und Turm",
+   "fen": "rr5k/1q3p1p/7B/2p3R1/p1p1P2P/1PN2P2/2P2P2/2K5 w - - 2 28",
+   "z": [
+    "Wien, achtundzwanzigster Zug. Deine Dame ist weg. Schwarz hat Dame und zwei Türme, du hast Turm, Läufer und Springer.",
+    {
+     "q": "Auch ohne Dame kannst du Schach um Schach geben. Womit fängst du an?",
+     "m": "Bg7+",
+     "t": "Richtig, der Läufer nach g7. Der Turm g5 deckt ihn, also muss der König nach g8.",
+     "h": "Dein Turm steht auf der g-Linie. Welcher Stein kann vor ihm mit Schach ziehen?",
+     "w": {
+      "Rg8+": [
+       "Auch ein Schach, doch der schwarze Turm schlägt deinen Turm. Dein Läufer allein hält den König nicht fest, und Schwarz gewinnt laut Stockfish leicht.",
+       "Rxg8"
+      ]
+     },
+     "sonst": "Ohne Schach verlierst du ohne Dame sofort. Such ein Schach, das dein Turm auf der g-Linie stützt.",
+     "hk": "E",
+     "karte": true,
+     "a": "h6g7",
+     "f": "g5 g8"
+    },
+    [
+     "Kg8",
+     "Der König geht nach g8.",
+     {
+      "h": "E",
+      "a": "h8g8"
+     }
+    ],
+    [
+     "Bh6+",
+     "Jetzt zieht der Läufer zurück nach h6, und der Turm g5 gibt Schach. Der Läufer bewacht dabei f8.",
+     {
+      "h": "E",
+      "a": "g7h6",
+      "f": "g5 g8"
+     }
+    ],
+    [
+     "Kh8",
+     "Dem König bleibt nur h8.",
+     {
+      "h": "E",
+      "a": "g8h8"
+     }
+    ],
+    "Dann gibt der Läufer auf g7 wieder Schach. So geht es immer weiter, die Partie ist remis."
+   ]
+  },
+  {
+   "k": "Das Dauerschach gegen dich",
+   "fen": "r4nk1/p5P1/7Q/4P3/8/6K1/PPP5/R1B4q b - - 2 45",
+   "z": [
+    "Königsgambit, fünfundvierzigster Zug. Diesmal rettet das Dauerschach deinen Gegner. Du hast vier Bauern mehr, und dein Bauer g7 steht kurz vor der Umwandlung. Doch Schwarz ist am Zug.",
+    [
+     "Qe1+",
+     "Die schwarze Dame gibt auf e1 Schach.",
+     {
+      "h": "E",
+      "a": "h1e1"
+     }
+    ],
+    [
+     "Kg2",
+     "Dein König geht nach g2.",
+     {
+      "h": "E",
+      "a": "g3g2"
+     }
+    ],
+    [
+     "Qe2+",
+     "Wieder Schach, jetzt von e2.",
+     {
+      "h": "E",
+      "a": "e1e2"
+     }
+    ],
+    [
+     "Kg3",
+     "Dein König geht zurück nach g3.",
+     {
+      "h": "E",
+      "a": "g2g3"
+     }
+    ],
+    [
+     "Qe1+",
+     "Und wieder Schach von e1.",
+     {
+      "h": "E",
+      "a": "e2e1",
+      "f": "g3"
+     }
+    ],
+    "Vor deinem König steht kein Bauer, also findet die Dame immer ein neues Schach. Laut Stockfish ist es remis, obwohl du vier Bauern mehr hast."
+   ]
+  },
+  {
+   "k": "Deine Dame deckt e1",
+   "fen": "r4nk1/p5P1/8/4P3/8/4Q1K1/PPP5/R1B4q b - - 2 45",
+   "z": [
+    "Fast dieselbe Stellung, nur steht deine Dame auf e3 statt auf h6. Schwarz versucht dasselbe Schach.",
+    [
+     "Qe1+??",
+     "Die schwarze Dame zieht nach e1 und gibt Schach.",
+     {
+      "h": "E",
+      "a": "h1e1"
+     }
+    ],
+    [
+     "Qxe1",
+     "Deine Dame schlägt sie.",
+     {
+      "h": "E",
+      "a": "e3e1r",
+      "f": "e1"
+     }
+    ],
+    "Vorher stand es laut Stockfish ausgeglichen, jetzt gewinnst du. Das Feld e1 war von deiner Dame gedeckt, also endet die Schachserie sofort. Besser stellt Schwarz den Springer nach e6."
+   ]
+  },
+  {
+   "k": "Was Schwarz vorher tut",
+   "art": "abweichung",
+   "fen": "rr4k1/1q2bpnp/3p3B/2p5/p1Q1P2P/1PN2P2/2P2P2/2K3R1 b - - 1 24",
+   "z": [
+    [
+     "Bf8",
+     "Schwarz zieht den Läufer nach f8 und deckt den Springer g7. Dann bekommt Weiß das Pendel von Läufer und Turm nicht, und Schwarz bleibt laut Stockfish klar im Vorteil.",
+     {
+      "h": "E",
+      "a": "e7f8",
+      "f": "g7"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Die Prüfliste",
+   "fen": "r1b2r2/2p2pkp/8/p1qp4/5Q2/8/5PPP/1R1R2K1 w - - 0 27",
+   "z": [
+    "Bevor du auf Dauerschach spielst, prüfst du drei Dinge.",
+    [
+     "",
+     "Erstens: Kommt der König nach jedem Schach nur auf Felder, auf denen dein nächstes Schach wartet?",
+     {
+      "f": "g8 h8"
+     }
+    ],
+    [
+     "",
+     "Zweitens: Kann kein Stein dein Schach schlagen oder sich dazwischenstellen?",
+     {
+      "a": "f4g5",
+      "f": "f6"
+     }
+    ],
+    [
+     "",
+     "Drittens: Stehst du ohne die Schachs auf Verlust? Kannst du eine ungedeckte Figur schlagen, spiel lieber auf Gewinn.",
+     {
+      "f": "c5"
+     }
+    ],
+    "Umgekehrt gilt: Hast du mehr Material, halte eine Figur nah bei deinem König, damit der Gegner keine Schachserie bekommt."
+   ]
+  }
+ ],
+ "ueben": [],
+ "kurzfassung": [
+  1,
+  2,
+  8
+ ]
+}

@@ -4,7 +4,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const LISTE=['m-gabel','m-grundreihe','m-zugzwang','m-f7-f2','m-ueberlastung','m-abzug','m-bauernhebel','m-zwischenzug','m-ablenkung','m-koenig-im-zentrum','m-freibauer','m-spiess','m-springervorposten','m-doppelschach'];
+const LISTE=['m-gabel','m-grundreihe','m-zugzwang','m-f7-f2','m-ueberlastung','m-abzug','m-bauernhebel','m-zwischenzug','m-ablenkung','m-koenig-im-zentrum','m-freibauer','m-spiess','m-springervorposten','m-doppelschach','m-dauerschach'];
 const IDS=LISTE.filter(id=>fs.existsSync(new URL(`../kurse/${id}.json`,import.meta.url)));
 const buch=lies('book.json'),sprueche=lies('kurse/merksprueche.json'),plan=lies('kurse/plan/muster.json').muster,linien=lies('linien.json'),eroeff=lies('kurse/plan/eroeffnungen.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
@@ -33,7 +33,11 @@ test('Serie M: Stellen aus der Liste von mu, Folge wie die Rechnung, ehrliche Ei
    const cp=v=>v.matt!=null?Math.sign(v.matt)*(1e4-10*Math.abs(v.matt)):v.cp,s=S.fen.split(' ')[1]=='w'?1:-1,w=s*cp(q.rechnung.zugwert);
    // besser: eine der Varianten der Liste, mindestens 150 Punkte über dem Zug (zugzwang-caro-kann-reserve: b4 544 ist dritte Variante hinter Kb7 545, Kd8 0)
    if(nicht){assert.equal(S.fehlt,q.fehlt);assert.equal(S.besser,q.besser);const v=q.rechnung.vorher.varianten.find(v=>v.folge[0]==q.besser);
-    assert.ok(v,`${q.id}: ${q.besser} nicht unter den Varianten`);const b=s*cp(v.wert);assert.ok(w<200&&b-w>=150,`${q.id}: ${w} gegen ${b}`)}else assert.ok(w>=200,`${q.id}: ${w}`);
+    assert.ok(v,`${q.id}: ${q.besser} nicht unter den Varianten`);const b=s*cp(v.wert);assert.ok(w<200&&b-w>=150,`${q.id}: ${w} gegen ${b}`)}
+   // Rettung (Bedingung notlage, m-dauerschach): Maßstab von mu, der Zug hält remis, und ohne Schach ist die Stellung verloren
+   else if(p.bedingungen.some(b=>b.k=='notlage')){assert.ok(Math.abs(w)<=50,`${q.id}: Rettung ${w}`);
+    const ruhig=q.rechnung.vorher.varianten.find(v=>{const c=new Chess(S.fen);c.move(v.folge[0]);return!c.inCheck()});assert.ok(ruhig&&s*cp(ruhig.wert)<=-200,`${q.id}: ohne Schach verloren`)}
+   else assert.ok(w>=200,`${q.id}: ${w}`);
    assert.ok(!/Französisch/.test(S.aus)||S.s.startsWith('e4 e6 d4 d5'),S.s)}
   for(const b of k.bedingungen){assert.ok(b.f||b.a,`${id}: Bedingung ${b.k} ohne Felder`);assert.ok(k.gehtNicht.some(S=>S.fehlt==b.k)||/^Voraussetzung/.test(b.text),`${id}: Bedingung ${b.k} ohne Gegenbeispiel`)}}});
 
@@ -400,3 +404,28 @@ test('m-doppelschach: Springer und Linienfigur geben zugleich Schach, nur König
  const V=k.teile.find(T=>T.art=='abweichung'),u=new Chess();for(const m of it.s.split(' ').slice(0,-1))u.move(m);assert.equal(u.fen(),V.fen);
  assert.equal(V.z[0][0],'Be7');assert.ok(Math.abs(wv(V.fen,['Be7']))<100);
  const zug=T=>T.z.filter(Array.isArray)[0][0];assert.equal(zug(k.teile.find(T=>T.fen==dp.fen)),'Nf6+??')});
+
+test('m-dauerschach: nur Königszüge gegen jedes Schach, Paare Dame c5/a4 (notlage) und Dame h6/e3 (schutz), Le5+ endet mit f6, Dxh5+ kostet die Dame, Abzug des Turms g5, Verteidiger deckt g7 mit Lf8',{skip:!K['m-dauerschach']},()=>{
+ const k=K['m-dauerschach'],w=W['m-dauerschach'],N=x=>k.gehtNicht.find(S=>S.fehlt==x),nach=(f,L)=>{const c=new Chess(f);for(const m of L)c.move(m);return c},wv=(f,L)=>Ku.wertVon(w,nach(f,L).fen());
+ const G=a=>k.geht.find(S=>S.aus==a),sp=G('e-spanisch'),sc=G('e-schottisch'),wi=G('e-wien'),kg=G('e-koenigsgambit'),no=N('notlage'),sz=N('schutz');
+ // Schach um Schach: in jeder Stellung der Folge steht der Verteidiger im Schach, hat nur Königszüge, und der Wert bleibt remis
+ for(const S of k.geht){const L=[S.m,...S.folge];for(let i=0;i<L.length;i+=2){const c=nach(S.fen,L.slice(0,i+1));assert.ok(c.inCheck(),S.fen+' '+L[i]);
+  assert.ok(c.moves({verbose:true}).every(m=>m.piece=='k'),`${S.aus}: nach ${L[i]} nur Königszüge`);const v=Ku.wertVon(w,c.fen());assert.ok(v!=null&&Math.abs(v)<=50,`${S.aus}: ${v}`)}
+  assert.ok(Math.abs(Ku.wertVon(w,S.fen))<=50)}
+ // notlage: nur die Dame steht woanders, auf a4 ohne Schutz; Dxa4 gewinnt, das Schach hält nur remis
+ assert.deepEqual(unterschied(sp.fen,no.fen),['a4','c5']);assert.equal(new Chess(no.fen).attackers('a4','b').length,0);assert.equal(new Chess(no.fen).move(no.besser).captured,'q');
+ assert.ok(Ku.wertVon(w,no.fen)>500&&Math.abs(wv(no.fen,['Qg5+']))<=50);
+ // schutz: weiße Dame e3 statt h6 deckt e1, ausgeglichen vor dem Schach, danach gewinnt Weiß
+ assert.deepEqual(unterschied(kg.fen,sz.fen),['e3','h6']);assert.ok(new Chess(sz.fen).attackers('e1','w').includes('e3'));assert.ok(nach(sz.fen,['Qe1+']).moves().includes('Qxe1'));
+ assert.ok(Math.abs(Ku.wertVon(w,sz.fen))<100&&wv(sz.fen,['Qe1+'])>500);assert.equal(sz.besser,'Ne6');
+ // Fehlzüge: Spanisch De5+ f6 sperrt, Schottisch Dxh5+ Dxh5 (h3 deckt h5), Wien Tg8+ Txg8
+ const F=Ku.bilder(k).filter(b=>b.frage).map(b=>b.frage);assert.equal(F.length,3);
+ assert.equal(F[0].m,'Qg5+');assert.equal(F[0].w['Qe5+'][1],'f6');assert.ok(wv(sp.fen,['Qe5+'])<-500);
+ assert.equal(F[1].m,'Qh6+');assert.equal(F[1].w['Qxh5+'][1],'Qxh5');assert.ok(new Chess(sc.fen).attackers('h5','b').includes('h3'));assert.ok(wv(sc.fen,['Qxh5+'])<-500);
+ assert.equal(F[2].m,'Bg7+');assert.equal(F[2].w['Rg8+'][1],'Rxg8');assert.ok(wv(wi.fen,['Rg8+'])<-500);
+ // Wien: auf h6 gibt nicht der Läufer, sondern der Turm g5 Schach (Abzug), und der Läufer bewacht f8
+ const h=nach(wi.fen,['Bg7+','Kg8','Bh6+']);assert.deepEqual(h.attackers('g8','w'),['g5']);assert.ok(h.attackers('f8','w').includes('h6'));
+ // Verteidiger: in Wien eine Stelle vor dem Bauernzug nach d5 deckt Schwarz mit Lf8 den Springer g7 und bleibt klar im Vorteil
+ const V=k.teile.find(T=>T.art=='abweichung'),u=new Chess();for(const m of wi.s.split(' ').slice(0,-7))u.move(m);assert.equal(u.fen(),V.fen);
+ assert.equal(V.z[0][0],'Bf8');assert.ok(nach(V.fen,['Bf8']).attackers('g7','b').includes('f8'));assert.ok(wv(V.fen,['Bf8'])<-500);
+ const zug=T=>T.z.filter(Array.isArray)[0][0];assert.equal(zug(k.teile.find(T=>T.fen==no.fen)),'Qg5+??');assert.equal(zug(k.teile.find(T=>T.fen==sz.fen)),'Qe1+??')});
