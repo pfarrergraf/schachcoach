@@ -1,6 +1,6 @@
 {
   "lane": "ka",
-  "ready": "713121cc",
+  "ready": "5c6247ea",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -10,13 +10,13 @@
     "Hinweis an sf (bleibt): tools/stufen.mjs schluessel() spielt jedes Teil-s ab der Grundstellung; ka nutzt in Endspielkursen fen statt relativem s.",
     "Bitte an kf: n-schluesselfelder hat jetzt kurzfassung [1,2,3,5] (156 s hochkant, nicht bestellt, aber nötig: ganzer Kern 205 s). Der Kurzfilm endet mit dem aufgesparten Bauernzug e3, ohne Umwandlung. n-turmmatt [1,3,4,5,6] misst nach den längeren Texten 172 s statt 156 s, also nur 8 s Luft bis drei Minuten.",
     "Wunsch an mu (kurse/plan/muster.json, nicht ka): (1) franz-h4-ja und franz-h4-nein sind keine Französische Verteidigung (e4 e6 d4 Nf6, ohne d5); ka führt sie als aus „1.e4 e6 ohne d5“, die Liste sagt noch „Französisch“. (2) Bei franz-h4-ja ist Kh8 die beste Verteidigung (d22 +6,35 gegen Kxh7 +9,9), die folge zeigt Kxh7; ka nennt Kh8 im warum zuerst. (3) Für die Bedingungen diagonale und springer gibt es kein Gegenbeispiel; ka kennzeichnet sie als Voraussetzung. Mit je einer Stelle (fehlt diagonale/springer) aus dem Suchskript würden sie zu echten Prüfpunkten.",
-    "Hinweis an kf: m-griechisches-geschenk hat jetzt kurzfassung [1,5] (hochkant 168 s): Opfer bis Damengewinn, dann das Gegenbeispiel h3 statt h4, am Ende die Merkspruch-Tafel, die die Prüfliste trägt. Die gesprochene Prüfliste (Teil 8, 39 s) passt nicht mehr hinein. Der Kern ist nach ka-gegen2 auf 319 s gewachsen."
+    "Wunsch an KU (kurse-lauf.js uebe, ca. 3 Zeilen): In „Geht das hier?“ sind die Pfeile der Bedingung fest grün (#15781b), auch der Schlagzug des schwarzen Läufers e7–g5 bei der Bedingung g5 (Stellen gehtNicht 2 und 7 im Musterkurs). Im Film (Prüfliste) ist derselbe Pfeil rot. Vorschlag: Die Farbe in bedingungen[].a erlauben, oder Pfeile, die von einer Figur der Gegenseite ausgehen, rot zeichnen. Bilder: ~/.local/share/schachcoach/kurse/sicht/ka/m-griechisches-geschenk-390x800-*-geht7-richtig.png und -geht8-falsch.png. Für KF ist bei KA.3 nichts aufgefallen."
   ],
   "questions": [],
-  "next": "KA.3 Durchsicht am Brett: Testserver Port 8997, Playwright, Link #kurs=<id>&zug=<nr> für n-turmmatt, n-schluesselfelder, n-lucena, m-griechisches-geschenk bei 390x800, 412x790 und 1280x800; jede Frage einmal richtig und einmal mit dem verlockenden Fehler (w); beim Musterkurs auch die Prüfliste (letzter Teil) und danach die Übung „Geht das hier?“ (Kl.uebe, app.js:1300). Bilder in lanes/status/ka.md, Werkzeugschwächen unter wiring (KU, KF); dann ready und KA.3 in TASKS.md abhaken (nur - [ ] -> - [x]). Vorher handoff/answers/ka.md auf Einträge nach 03:06 (ka-quellen2) prüfen; ka-gegen2 und ka-quellen2 sind erledigt in 5c50114b und 713121cc. KA.4 erst abhaken, wenn kb e-london geliefert hat (KB.3 offen).",
+  "next": "KA.5/KA.6 in der Reihenfolge aus ka-serie2: zuerst n-opposition und n-quadrat (KA.5, Form wie n-lucena; Züge und Urteile aus KN.6 kurse/plan/endspiele.json und ~/.local/share/schachcoach/kurse/tb/serie/<id>.json; fehlt etwas, mit tools/kurs-tb.mjs über flock netz.lock holen). Neu entstehen nur kurse/<id>.json, kurse/<id>.wert.json und tests/kurse-serie-a*.mjs; merksprueche.json und index.json nicht anfassen, den Spruch als Vorschlag in den Status (KB.5). Durchsicht bei 390x800 mit tests/ka-sicht.mjs (KURS=<id>, GROESSEN=390x800, SCHEMA=light; FEHL-Tabelle für Fragen ohne w anpassen), dann ready. Danach m-gabel und m-grundreihe (KA.6; Einwände aus ka-mugegen1 beachten, bis mu berichtigt hat), dann ready. Vorher handoff/answers/ka.md auf Einträge nach 03:54 (ka-mugegen1) prüfen. KA.4: KB.3 ist abgehakt; prüfen, ob e-london auf main KA.4 erfüllt, dann abhaken.",
   "round": {
-    "turns": 45,
-    "minutes": 35,
+    "turns": 40,
+    "minutes": 45,
     "account": "c1"
   }
 }
