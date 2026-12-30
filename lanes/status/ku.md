@@ -1,6 +1,6 @@
 # Spur ku – Meisterkurse: Format, Prüfung, Abspieler (Abschnitt KU)
 
-Stand 30.12.2026, Runde 6 (Konto c1).
+Stand 30.12.2026, Runde 7 (Konto c1).
 
 ## Erledigt
 
@@ -63,6 +63,12 @@ Stand 30.12.2026, Runde 6 (Konto c1).
   „Geht das hier?“ an. Erst Ja/Nein (Brett nimmt noch keinen Zug), dann Schlüsselzug bzw. besserer Zug; bei `gehtNicht` „Dafür fehlt: …“ mit Feldern und Pfeilen
   der verletzten Bedingung, dann `warum` mit vorgespielter Widerlegung. `Ln.kursMuster` merkt das Ergebnis je Stelle (`stand.ku[id].g`), zuletzt falsche kommen
   zuerst. Tests +6; `kurse-sicht.mjs` mit `KURSE=probe-m` (36 Ansichten sichtbar, Bilder angesehen). Gate: Tests der geänderten Dateien 675/675, `check` in Ordnung.
+
+- **Werkzeugwünsche kf/ka** (bereit `d394e44`): `kurs-pruef --index` schreibt je Eintrag `stufe` und `merkspruch` (Text aus `kurse/merksprueche.json`;
+  fehlen sie im Kurs, fehlt das Feld), Musterkurse waren schon drin. `in:` eines Musterkurses darf eine Eröffnung ohne Kurs nennen, wenn sie in
+  `kurse/plan/eroeffnungen.json` (Kurse, Kandidaten) oder `linien.json` (`e-<system>`) steht: Info-Zeile, kein Hinweis; unbekannte Kennung bleibt Hinweis.
+  Neu in `kurse.js`: `eintrag`, `eroeffnungen(plan, linien)`, `inKurse(M, kurse)` (für den Verweis als Link oder Text). Probelauf `--index` (nicht committet):
+  `m-griechisches-geschenk` wird `geprueft`, Index-Test grün.
 
 ## Annahmen (selbst entschieden)
 
