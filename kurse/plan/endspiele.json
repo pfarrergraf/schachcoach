@@ -7502,7 +7502,53 @@
         "stand": "2026-12-30T01:42:22.073Z",
         "sha256": "35e87b4a3a33ad58e9cdd8deac0ada0484e512daa44673527434cab236b13bd4"
       }
-    }
+    },
+    "plan": [
+      "g8=Q+"
+    ],
+    "folge": [
+      "g8=Q+"
+    ],
+    "ende": "umwandlung",
+    "bisMatt": [
+      "Kf6",
+      "Kc2",
+      "Rc6+",
+      "Kd3",
+      "Rd6+",
+      "Kc4",
+      "Rc6+",
+      "Kd5",
+      "Rc5+",
+      "Kxc5",
+      "Ke5",
+      "Qf7",
+      "Ke4",
+      "Rb3",
+      "Ke5",
+      "Re3#"
+    ],
+    "fehler": [
+      {
+        "fen": "8/6P1/r5k1/8/8/8/8/1RK5 w - - 0 1",
+        "vor": [],
+        "m": "Rb8",
+        "tb": "draw",
+        "widerlegung": [
+          "Kxg7",
+          "Kb1",
+          "Ra3",
+          "Kb2"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=1R6%2F6k1%2F8%2F8%2F8%2Fr7%2F1K6%2F8%20b%20-%20-%200%201",
+          "stand": "2026-12-30T15:32:31.566Z",
+          "sha256": "6d5b32c243b155706569dc7f4fc543fec3bd0af0ee232d98e281e01b8398a8ac"
+        }
+      }
+    ]
   },
   {
     "id": "n-turm-verbundene-bauern",
