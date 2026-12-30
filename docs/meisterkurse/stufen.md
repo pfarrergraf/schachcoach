@@ -1,6 +1,6 @@
 # Spielstärken in den Meisterkursen
 
-`kurse/stufen.json` zeigt für die Stellungen der Kurse, was jede Spielstärke dort spielt und wie oft sie damit punktet. Erzeugt mit `node tools/stufen.mjs bauen` aus lokalen Rohdaten, ohne Netz und ohne Engine. Stand: 279 Stellungen, davon 20 Kernstellungen.
+`kurse/stufen.json` zeigt für die Stellungen der Kurse, was jede Spielstärke dort spielt und wie oft sie damit punktet. Erzeugt mit `node tools/stufen.mjs bauen` aus lokalen Rohdaten, ohne Netz und ohne Engine. Stand: 281 Stellungen, davon 20 Kernstellungen.
 
 ## Stufen und gezählte Partien
 
