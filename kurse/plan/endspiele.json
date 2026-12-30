@@ -2301,7 +2301,7 @@
     "rang": 8,
     "gruppe": "bauernendspiele",
     "titel": "Das Bauernrennen berechnen",
-    "fen": "7k/8/8/P6p/8/8/8/K7 w - - 0 1",
+    "fen": "7k/8/8/P7/7p/8/8/K7 w - - 0 1",
     "seite": "w",
     "ziel": "gewinn",
     "lerngewinn": {
@@ -2323,11 +2323,70 @@
       "sicht": "am-zug",
       "quelle": {
         "art": "tablebase",
-        "url": "https://tablebase.lichess.ovh/standard?fen=7k%2F8%2F8%2FP6p%2F8%2F8%2F8%2FK7%20w%20-%20-%200%201",
-        "stand": "2026-12-30T01:42:03.026Z",
-        "sha256": "60b3cdeaef698a27d5ce866e21ca197126fc7ec09beeaed1bee9d03e4f115526"
+        "url": "https://tablebase.lichess.ovh/standard?fen=7k%2F8%2F8%2FP7%2F7p%2F8%2F8%2FK7%20w%20-%20-%200%201",
+        "stand": "2026-12-30T04:20:17.892Z",
+        "sha256": "ac7ddcb8b6d1c034f051d176a16d0fdb33498cdb325afdd94c276b8c1bf00c60"
       }
-    }
+    },
+    "plan": [
+      "a6",
+      "a7",
+      "a8=Q+"
+    ],
+    "folge": [
+      "a6",
+      "Kg7",
+      "a7",
+      "Kf6",
+      "a8=Q"
+    ],
+    "ende": "umwandlung",
+    "bisMatt": [
+      "Kf5",
+      "Ka2",
+      "Kf4",
+      "Kb3",
+      "Kg4",
+      "Kc3",
+      "Kf4",
+      "Kd4",
+      "Kf5",
+      "Qc8+",
+      "Kf4",
+      "Qh3",
+      "Kg5",
+      "Ke5",
+      "Kg6",
+      "Ke6",
+      "Kg5",
+      "Qf5+",
+      "Kh6",
+      "Kf6",
+      "h3",
+      "Qg6#"
+    ],
+    "fehler": [
+      {
+        "fen": "7k/8/8/P7/7p/8/8/K7 w - - 0 1",
+        "vor": [],
+        "m": "Kb2",
+        "tb": "loss",
+        "widerlegung": [
+          "h3",
+          "a6",
+          "h2",
+          "a7",
+          "h1=Q"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=7k%2FP7%2F8%2F8%2F8%2F8%2F1K6%2F7q%20w%20-%20-%200%201",
+          "stand": "2026-12-30T04:26:53.664Z",
+          "sha256": "fb6ff7f84cc8bdc9d0d71faa189972311fba12c1355ad16215d20d013c630dc5"
+        }
+      }
+    ]
   },
   {
     "id": "n-fern",

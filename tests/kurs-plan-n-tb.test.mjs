@@ -142,6 +142,16 @@ test('KN.6 Grundreihenmatt: Matt erzwingen statt auf die siebte Reihe wechseln',
  assert.deepEqual(e.fehler[0].widerlegung,['h6']);
 });
 
+test('KN.6 Bauernrennen: sofort laufen, ein Königstempo verliert das Rennen',()=>{
+ const e=liste.find(e=>e.id==='n-bauernrennen');
+ assert.equal(e.fen,'7k/8/8/P7/7p/8/8/K7 w - - 0 1');
+ assert.deepEqual(e.folge.filter((_,i)=>i%2===0),['a6','a7','a8=Q']);
+ const c=new Chess(e.fen);for(const san of e.folge)c.move(san);
+ assert.equal(c.get('a8').type,'q');assert.ok(c.isAttacked('h1','w'),'die Dame deckt h1');
+ assert.deepEqual(e.fehler.map(f=>[f.m,f.tb]),[['Kb2','loss']]);
+ assert.deepEqual(e.fehler[0].widerlegung,['h3','a6','h2','a7','h1=Q']);
+});
+
 test('KN.6 Remis-Kurse: Lehrbuchversuche des Angreifers enden in Wiederholung oder Patt',()=>{
  const soll={
   'n-philidor':['Ra6 e6 Ra1 Kd6 Rd1+ Ke5 Re1+','tablebase',['Rh3','Ra8','Kf8']],

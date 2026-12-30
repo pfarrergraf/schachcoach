@@ -18,8 +18,8 @@ Lehrfolge, Fehler und Baum fehlen dort überwiegend noch (KN.3).
 
 Für `n-opposition`, `n-quadrat`, `n-damenmatt`, `n-sechste`, `n-halten`,
 `n-turm-grundreihenmatt`, `n-fern`, `n-reserve-tempo`, `n-springergabel-turm`
-`n-turm-hinter-freibauer`, `n-philidor`, `n-vancura`, `n-kurze-seite` und
-`n-falscher-laeufer` erzeugt das Werkzeug zusätzlich die Vorführung und ein bis drei Fehlzugfragen.
+`n-turm-hinter-freibauer`, `n-philidor`, `n-vancura`, `n-kurze-seite`,
+`n-falscher-laeufer` und `n-bauernrennen` erzeugt das Werkzeug zusätzlich die Vorführung und ein bis drei Fehlzugfragen.
 Bei Gewinn geht es bis zum Matt: `folge` endet gegebenenfalls schon bei der
 Umwandlung, `bisMatt` enthält dann den Rest. Im Remis endet die Vorführung
 mit Patt, Materialremis, Zugwiederholung oder der 50-Züge-Regel; das genaue
@@ -70,6 +70,10 @@ und das Warten Kg7, wenn der König b6 erreicht. Kurze Seite: Kf8, danach
 Seitenschach von der langen Seite; Fehler sind Kd8 (lange Seite) und Te1
 (Angriff von hinten). Falscher Läufer: Der König läuft nach h8; Kf6 und
 Kf7 greifen den Bauern an und verlieren.
+Bauernrennen: Weiß läuft sofort, a6, a7, a8=D; die Dame auf a8 deckt h1
+über die lange Diagonale, Schwarz kommt nicht mehr zur Umwandlung. Der
+Fehler Kb2 (der König will den h-Bauern aufhalten) kostet genau das Tempo:
+h3 a6 h2 a7 h1=D, die schwarze Dame deckt a8, Weiß verliert.
 
 Fortsetzbar wiederholen, stets unter der gemeinsamen Netzsperre:
 
@@ -84,7 +88,7 @@ Ablage zusätzlich mit jedem Tablebase-Beleg, den Alternativen und der
 zähesten Gegenwehr. Die bisherige Grenze von 40 Halbzügen nach der
 Umwandlung entfällt; der gesamte Lauf bleibt auf 240 Halbzüge begrenzt.
 
-Erstes bis drittes Serienpaket (30.12.):
+Erstes bis drittes Serienpaket und Bauernrennen (30.12.):
 
 | Kennung | Folge | Nach Umwandlung bis Matt | Ende | Fehler | Tablebase-Belege |
 | --- | ---: | ---: | --- | ---: | ---: |
@@ -102,14 +106,15 @@ Erstes bis drittes Serienpaket (30.12.):
 | n-vancura | 21 | 0 | Zugwiederholung | 3 | 40 |
 | n-kurze-seite | 14 | 0 | Zugwiederholung | 2 | 22 |
 | n-falscher-laeufer | 12 | 0 | Patt nach Kh6 | 2 | 26 |
+| n-bauernrennen | 5 | 22 | Matt | 1 | 282 |
 
-Längen sind Halbzüge. Die vierzehn Endspiele belegen **2308 unterschiedliche Stellungen**;
+Längen sind Halbzüge. Die fünfzehn Endspiele belegen **2590 unterschiedliche Stellungen**;
 die Zählung umfasst die Alternativen und Fehlerwege. Diese Belege stammen
 aus zwischengespeicherten Tablebase-Abfragen, nicht aus Engine-Schätzungen.
-Die vollständige Liste mit 120 Einträgen belegt jetzt 179567 Bytes.
+Die vollständige Liste mit 120 Einträgen belegt jetzt 180654 Bytes.
 Eine Offline-Wiederholung des Pakets erzeugt dieselbe Datei bytegleich und
 verursacht null neue Tablebase-Abfragen. Neue Belege wurden in mehreren
-fortsetzbaren Läufen ergänzt; die Zahl 2308 zählt daher die eindeutigen
+fortsetzbaren Läufen ergänzt; die Zahl 2590 zählt daher die eindeutigen
 belegten Stellungen, nicht nur die Abfragen des letzten Teilaufrufs.
 
 Die 30 Stellungen des vierten Pakets wurden vor der Aufnahme gegen die
@@ -126,10 +131,11 @@ Entwürfen, deren erstes Ziel die Tablebase widerlegt hatte.
 älteren Einträgen widersprachen der Tablebase. Alle 15 sind jetzt so
 umgestellt, dass Titel, Lehre und Ziel stimmen; Kennung, Gruppe und
 Lerngewinn bleiben, die Ränge verschieben sich nicht.
-Im zweiten Serienpaket kamen zwei weitere Einträge hinzu: Ihre alten
-Stellungen stimmten mit der Tablebase überein, ließen aber keinen Fehlzug
-zu (n-reserve-tempo, n-turm-hinter-freibauer; die letzten beiden Zeilen
-vor der Springerunterverwandlung).
+Im zweiten Serienpaket kamen zwei weitere Einträge hinzu, mit dem
+Bauernrennen ein dritter: Ihre alten Stellungen stimmten mit der Tablebase
+überein, ließen aber keinen Fehlzug zu (n-reserve-tempo,
+n-turm-hinter-freibauer, n-bauernrennen; die drei Zeilen vor der
+Springerunterverwandlung).
 
 | Eintrag | Fehler der alten Stellung | Berichtigung |
 | --- | --- | --- |
@@ -149,6 +155,7 @@ vor der Springerunterverwandlung).
 | n-springerunterverwandlung-gabel | a-Bauer: remis nach der Gabel | Bauer c2; nur g8=N+ gewinnt |
 | n-reserve-tempo | jeder Zug gewinnt, Schwarz hat kein Tempo (kein Fehlzug möglich) | Trebuchet d4/d5, Könige c5 und e4, Bauern h2 gegen h6; nur h3 gewinnt, h4 verliert |
 | n-turm-hinter-freibauer | a8=D ist Matt in einem Zug, jeder Zug gewinnt | Turm und b5 gegen Turm b8, König h7 abgeschnitten; nur Tb1 (hinter den Bauern) oder Th1+ gewinnt |
+| n-bauernrennen | Bauer h5: jeder Zug gewinnt (kein Fehlzug möglich) | Bauer h4; nur a6 gewinnt, nach jedem Königszug wandelt Schwarz auf h1 um und deckt a8 |
 | n-springerunterverwandlung-schach | g8=D gewinnt, die Gabel hält nur remis | Schwarz verteidigt: Bauer e2 gegen König f3 und Dame d3; nur e1=N+ hält, e1=D verliert; Lernseite jetzt Schwarz |
 
 Bei n-doppelbauer, n-randbauer-abgedraengt und
