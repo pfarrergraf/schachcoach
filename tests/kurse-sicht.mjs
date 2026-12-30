@@ -11,7 +11,7 @@ const mess=p=>p.evaluate(()=>{const v=e=>e&&e.offsetParent!==null&&!e.hidden,bd=
  const last=[...T.children].filter(v).pop(),lr=last?.getBoundingClientRect(),tr=T.getBoundingClientRect();
  return{brett:bd.top>=-1&&bd.bottom<=innerHeight+1&&bd.left>=-1&&bd.right<=innerWidth+1,blase:!last||(lr.bottom<=Math.min(innerHeight,tr.bottom)+9&&lr.top>=Math.max(0,tr.top)-1),
   knoepfe:[...document.querySelectorAll('#acts button')].filter(v).map(b=>{const r=b.getBoundingClientRect();return r.bottom<=innerHeight+1&&r.top>=0?b.textContent:'!'+b.textContent}),
-  quer:document.documentElement.scrollWidth<=innerWidth+1,tafel:(t=>!t||(t.getBoundingClientRect().bottom<=Math.min(innerHeight,tr.bottom)+1&&t.getBoundingClientRect().top>=Math.max(0,tr.top)-1&&[...t.querySelectorAll('.z>span')].every(s=>s.scrollWidth<=s.clientWidth+1)))(T.querySelector('.tafel')),bw:Math.round(bd.width),leiste:(w=>w.hidden?'aus':w.classList.contains('leer')?(w.getAttribute('aria-label')=='Bewertung ausgeblendet'?'leer':'leer:'+w.getAttribute('aria-label')):'wert')(document.querySelector('#wert')),titel:document.querySelector('#title').textContent,letzt:last?.textContent.slice(0,90)||'',hash:location.hash}});
+  quer:document.documentElement.scrollWidth<=innerWidth+1,tafel:(t=>!t||(t.getBoundingClientRect().bottom<=Math.min(innerHeight,tr.bottom)+1&&t.getBoundingClientRect().top>=Math.max(0,tr.top)-1&&[...t.querySelectorAll('.z>span')].every(s=>s.scrollWidth<=s.clientWidth+1)))(T.querySelector('.tafel')),bw:Math.round(bd.width),leiste:(w=>w.hidden?'aus':w.classList.contains('leer')?(w.getAttribute('aria-label')=='Bewertung ausgeblendet'?'leer':'leer:'+w.getAttribute('aria-label')):'wert')(document.querySelector('#wert')),titel:document.querySelector('#title').textContent,titelGanz:(t=>t.scrollHeight<=t.clientHeight+1&&t.scrollWidth<=t.clientWidth+1)(document.querySelector('#title')),letzt:last?.textContent.slice(0,90)||'',hash:location.hash}});
 const feld=async(p,sq,seite)=>{const r=await p.locator('#board').boundingBox(),f=sq.charCodeAt(0)-97,z=+sq[1]-1,s=Math.min(r.width,r.height)/8,x=seite=='w'?f:7-f,y=seite=='w'?7-z:z;return[r.x+(x+.5)*s,r.y+(y+.5)*s]};
 const zieh=async(p,a,b,seite)=>{for(const q of[a,b]){const[x,y]=await feld(p,q,seite);await p.mouse.click(x,y);await p.waitForTimeout(250)}};
 // KU.3: Liste „Meisterkurse“ (Eröffnungen › Sammlung): Gruppen sichtbar, kein waagrechtes Scrollen, ein Kurs startet aus der Liste
@@ -25,14 +25,24 @@ if(!process.env.OHNE_LISTE)for(const[w,h]of GROESSEN)for(const cs of SCHEMA){con
 for(const id of KURSE){const K=JSON.parse(readFileSync(new URL(`../kurse/${id}.json`,import.meta.url))),q1=Ku.bilder(K).find(b=>b.frage);
  for(const[w,h]of GROESSEN)for(const cs of SCHEMA){const ctx=await br.newContext({viewport:{width:w,height:h},colorScheme:cs}),p=await ctx.newPage(),tag=`${id}-${w}x${h}-${cs}`;
   p.on('pageerror',e=>{fehler++;console.log('PAGEERR',tag,e.message)});p.on('console',m=>{if(m.type()=='error'&&!/favicon|404/.test(m.text()))console.log('CONSOLE',tag,m.text().slice(0,160))});
-  const BW={},bild=async n=>{await p.screenshot({path:`${OUT}/${tag}-${n}.png`});const m=await mess(p);BW[n]=m.bw;const ok=m.brett&&m.blase&&m.quer&&m.tafel&&!m.leiste.startsWith('leer:')&&!m.knoepfe.some(k=>k[0]=='!');if(!ok)fehler++;
+  const BW={},bild=async n=>{await p.screenshot({path:`${OUT}/${tag}-${n}.png`});const m=await mess(p);BW[n]=m.bw;const ok=m.brett&&m.blase&&m.quer&&m.tafel&&m.titelGanz&&!m.leiste.startsWith('leer:')&&!m.knoepfe.some(k=>k[0]=='!');if(!ok)fehler++;
    console.log(ok?'ok  ':'FEHL',`${tag}-${n}`,JSON.stringify(m))};
   await p.goto(URL0+Ku.link(K,1));await p.waitForTimeout(3200);await bild('film');
   // KU.3: in der Pause der Knopf „Link zu dieser Stelle“ (fünf kleine Knöpfe, alle im Bild)
   await p.locator('#acts').getByRole('button',{name:'Pause',exact:true}).click();await p.getByRole('button',{name:'Link zu dieser Stelle',exact:true}).waitFor({timeout:5000});await bild('pause');
   await p.getByRole('button',{name:'Weiter',exact:true}).click();
   // KU.7b: Statistik-Schritt mit Tafel (Probedaten, sieben Stufen): ganz im Gesprächsfeld, ohne Scrollen, kein Zug abgeschnitten
-  const st=Ku.bilder(K).find(b=>b.stat);if(st){await p.evaluate(h=>location.hash=h,Ku.link(K,st.nr));await p.locator('#talk .tafel').waitFor({timeout:15000});await p.waitForTimeout(600);await bild('tafel')}
+  const st=Ku.bilder(K).find(b=>b.stat);if(st){await p.evaluate(h=>location.hash=h,Ku.link(K,st.nr));await p.locator('#talk .tafel').waitFor({timeout:15000});await p.waitForTimeout(600);await bild('tafel');
+   // ku-sicht1: Kopf nennt die Seite des Lernenden; Antippen einer Zeile (in der Pause) zeigt deren sichtbare Züge als Pfeile, wenn das Brett die Tafelstellung zeigt
+   const kopf=await p.locator('#talk .tafel .gr span+span').first().textContent(),soll='Punkte für '+(K.seite=='b'?'Schwarz':'Weiß');
+   if(!kopf.includes(soll)){fehler++;console.log('FEHL',`${tag} Tafelkopf`,JSON.stringify({kopf,soll}))}else console.log('ok  ',`${tag} Tafelkopf`,kopf.trim());
+   await p.locator('#acts').getByRole('button',{name:'Pause',exact:true}).click();const z=p.locator('#talk .tafel .z[role=button]').first();
+   if(Ku.epd(st.fen)!=st.stat)console.log('ok  ',`${tag} Tafel gehört nicht zur Brettstellung, keine Pfeile`);
+   else if(!await z.count()){fehler++;console.log('FEHL',`${tag} keine antippbare Tafelzeile`)}
+   else{await z.click();await p.waitForTimeout(200);const r=await p.evaluate(()=>{const z=document.querySelector('#talk .tafel .z.an');return{pfeile:document.querySelectorAll('#board svg path').length,
+     zuege:z?[...z.querySelectorAll('span[data-von]')].filter(s=>getComputedStyle(s).display!='none').length:0,gedrueckt:z?.getAttribute('aria-pressed')}});await p.screenshot({path:`${OUT}/${tag}-tafel-pfeile.png`});   // in der Pause (eine Knopfzeile mehr) nur die Pfeile messen
+    if(!r.pfeile||r.pfeile!=r.zuege||r.gedrueckt!='true'){fehler++;console.log('FEHL',`${tag} Tafelpfeile`,JSON.stringify(r))}else console.log('ok  ',`${tag} Tafelpfeile`,r.pfeile)}
+   await p.getByRole('button',{name:'Weiter',exact:true}).click()}
   // KU.7b: Frage vor der Vertiefung – Link auf den Schritt davor, der Film läuft im Fluss an die Frage (frischer Besuch, nichts gemerkt)
   const ti=Ku.bilder(K).findIndex(b=>b.tiefer);if(ti>0){await p.evaluate(h=>location.hash=h,Ku.link(K,Ku.bilder(K)[ti-1].nr));await p.getByRole('button',{name:'Ja, zeigen',exact:true}).waitFor({timeout:30000});await p.waitForTimeout(400);await bild('tiefer')}
   await p.evaluate(h=>location.hash=h,Ku.link(K,q1.nr));await p.getByRole('button',{name:'Lösung',exact:true}).waitFor({timeout:15000});await p.waitForTimeout(600);await bild('frage');
@@ -66,7 +76,7 @@ for(const id of KURSE){const K=JSON.parse(readFileSync(new URL(`../kurse/${id}.j
  for(const[w,h,cs]of[[390,800,'light'],[1280,800,'dark']]){const ctx=await br.newContext({viewport:{width:w,height:h},colorScheme:cs}),p=await ctx.newPage(),tag=`${id}-nein-${w}x${h}-${cs}`;
   p.on('pageerror',e=>{fehler++;console.log('PAGEERR',tag,e.message)});
   const bild=async n=>{await p.screenshot({path:`${OUT}/${tag}-${n}.png`});const m=await mess(p);const ok=m.brett&&m.blase&&m.quer&&!m.knoepfe.some(k=>k[0]=='!');if(!ok)fehler++;console.log(ok?'ok  ':'FEHL',`${tag}-${n}`,JSON.stringify(m));return m};
-  const fertig=p.getByRole('button',{name:'Fertig',exact:true}),loes=p.getByRole('button',{name:'Lösung',exact:true}),bisEnde=async()=>{for(let t=0;t<90&&!await fertig.isVisible();t++){if(await loes.isVisible())await loes.click();await p.waitForTimeout(1000)}await fertig.waitFor({timeout:5000});await p.waitForTimeout(600)};
+  const fertig=p.getByRole('button',{name:'Fertig',exact:true}),loes=p.getByRole('button',{name:'Lösung',exact:true}),ja=p.getByRole('button',{name:'Ja, zeigen',exact:true}),bisEnde=async()=>{for(let t=0;t<600&&!await fertig.isVisible();t++){if(await loes.isVisible())await loes.click();if(await ja.isVisible())await ja.click();await p.waitForTimeout(1000)}if(!await fertig.isVisible())await p.screenshot({path:`${OUT}/${tag}-haengt.png`});await fertig.waitFor({timeout:5000});await p.waitForTimeout(600)};
   await p.goto(URL0+Ku.link(K,P[ti-1].nr));await p.getByRole('button',{name:'Nein, weiter',exact:true}).click({timeout:30000});await bisEnde();
   const m=await bild('ende');if(!m.knoepfe.includes('Vertiefung ansehen')){fehler++;console.log('FEHL',`${tag} kein Knopf „Vertiefung ansehen“`)}
   else{await p.getByRole('button',{name:'Vertiefung ansehen',exact:true}).click();await p.locator('#talk',{hasText:satz}).waitFor({timeout:30000});await p.waitForTimeout(400);await bild('vertiefung');

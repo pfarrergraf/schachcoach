@@ -116,11 +116,13 @@ export function zugWorte(fen,s){let m;try{m=new Chess(fen).move(String(s).replac
 
 // Tafel des Statistik-Schritts aus kurse/stufen.json S für die EPD ep: Zeilen in der Reihenfolge von S.stufen, je Stufe
 // {k, art:'online'|'brett', n, wenig, zuege:[{san, anteil, punkte, anzahl}]}. Zug alt [san, anteil, punkte], neu [san, anteil, punkte|null, anzahl];
-// wenig = unter 100 Besuchen (dann steht nur [n]). Fehlt die Stellung: null.
-export function tafel(S,ep,{zuege=3}={}){const e=S?.k?.[ep];if(!obj(e))return null;const A=new Map((S.stufen||[]).map(s=>[s.k,s]));
+// wenig = unter 100 Besuchen (dann steht nur [n]). Fehlt die Stellung: null. punkte gelten für die Seite am Zug, mit seite für diese Seite
+// (ku-sicht1: Punkte aus Sicht des Lernenden); von/nach für die Pfeile am Brett (null, wenn der Zug in ep nicht geht).
+export function tafel(S,ep,{zuege=3,seite=null}={}){const e=S?.k?.[ep];if(!obj(e))return null;const A=new Map((S.stufen||[]).map(s=>[s.k,s])),dreh=!!seite&&seite!=ep.split(' ')[1];
+ const vn=san=>{try{const m=new Chess(ep+' 0 1').move(san.replace(/[!?]+$/,''));return{von:m.from,nach:m.to}}catch{return{von:null,nach:null}}};
  const o=[...new Set([...A.keys(),...Object.keys(e)])].filter(k=>Array.isArray(e[k])&&Number.isInteger(e[k][0])).map(k=>{const[n,z=[]]=e[k];
   return{k,art:A.get(k)?.art||(k=='GM'?'brett':'online'),n,wenig:n<100||!z.length,
-   zuege:n<100?[]:z.slice(0,zuege).map(([san,anteil,punkte,anzahl])=>({san,anteil,punkte:punkte??null,anzahl:anzahl??null}))}});
+   zuege:n<100?[]:z.slice(0,zuege).map(([san,anteil,punkte,anzahl])=>({san,anteil,punkte:punkte==null?null:dreh?+(1-punkte).toFixed(4):punkte,anzahl:anzahl??null,...vn(san)}))}});
  return o.length?o:null}
 // Probekurse lesen zusätzlich kurse/probe-stufen.json (wie tools/kurs-pruef.mjs): Stufen und Stellungen dazu, echte zuerst
 export const stufenFuer=(K,echt,probe)=>!K?.probe||!probe?echt:{...echt,stufen:[...(echt?.stufen||[]),...(probe.stufen||[]).filter(s=>!(echt?.stufen||[]).some(t=>t.k==s.k))],k:{...echt?.k,...probe.k}};
