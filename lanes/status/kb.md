@@ -444,4 +444,7 @@ plausibel spielt und dessen Widerlegung in ein bis zwei Sätzen erklärbar ist; 
   Film quer 794,5 s (+2 s Karte). Spur-Gate grün (1994 pass, check ok). `ready` bleibt null bis R11.
 **Nächste Runde R11**: Durchsicht 390×800 hell und dunkel (`KURS=e-caro-kann GROESSEN=390x800 node tests/kurse-serie-e-sicht.mjs`, Bilder unter
 `/tmp/kurse-serie-e-sicht/e-caro-kann/`), Texte der sechs Abzweigungen einmal am Stück lesen (doppelte Sätze, Wörter Film/Buch, Zahlen nur mit Daten),
+**Pflicht vor `ready`**: Die Frage 15…h5 nennt Sxc3 jetzt als Fehler, „Das Feld e4“ verlangt 16…Sxc3 zwei Halbzüge später als richtig – dort einen Satz ergänzen,
+warum es jetzt geht (Tiefe 22: 16.Sg5 Sxc3 17.De1 Lc5 −0,33; Vermutung: ohne Springer f3 ist der Springer d4 ungedeckt; vorher mit `forced.mjs` prüfen).
+Texte schon berichtigt in R10: „Zieht er etwa nach b5“ (Se2+ wird einfach genommen), „Am besten deckst du ihn mit der Dame nach c7“ (Dc7 nicht erzwungen).
 `kurs-film --plan`, Gate, dann `ready` setzen und Verdrahtung (index, merksprueche, kf Stimmen, Codex-Gegenlesung) im Beiblatt aktualisieren.
