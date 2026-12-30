@@ -324,3 +324,76 @@ Probevideos und Bildabnahme mit Pfaden stehen in `lanes/status/kf.md`.
 
 Zusätzliche Ressourcen: keine neuen Pakete. Bestehend benötigt: Node, Chromium/Chrome,
 ffmpeg/ffprobe mit libx264. Echter Ton benötigt den externen Stimme-B-Export vom Integrator.
+
+## Geplante YouTube-Reihe: Bauernendspiele (kf-reihen8)
+
+Entscheidung vom 30.12.2026: Die Einzelfilme bleiben für die App erhalten. Dazu kommt eine
+lange Querfassung für YouTube, zusammengesetzt aus fertigen Einzelfilmen. Dieser Abschnitt
+plant den Zusammenbau; er erzeugt und veröffentlicht noch keinen Reihenfilm.
+
+Die Auswahl folgt `kurse/index.json`: `art:endspiel`, `gruppe:Bauernendspiele`,
+`stand:geprueft`, aufsteigend nach `rang`. Nur die Querfassungen verwenden. Das ergibt aktuell:
+
+| Reihenfolge | Kurs / kurze Kapitelansage für Stimme B | vorhandene Querfassung am 30.12.2026 |
+| --- | --- | --- |
+| 1 | `n-opposition`: „Die Opposition gewinnen.“ | 179,067 s; Kursblob `fd303620`; Tonprüfung grün |
+| 2 | `n-schluesselfelder`: „Die Schlüsselfelder.“ | 192,200 s; Kursblob `980c15a9`; Tonprüfung grün |
+| 3 | `n-quadrat`: „Die Quadratregel.“ | 198,067 s; Kursblob `d75a1084`; Tonprüfung grün |
+| 4 | `n-sechste`: „König vor dem Bauern.“ | 159,300 s; Kursblob `8a1a3e65`; Tonprüfung grün |
+| 5 | `n-halten`: „Bauernendspiel halten.“ | 196,200 s; alter Kursblob `8447b2fa`; neu prüfen/rendern, main ist `aaeae9cd` |
+| 6 | `n-fern`: „Der entfernte Freibauer.“ | Einzelfilm und Stimme-B-Export fehlen |
+| 7 | `n-reserve-tempo`: „Das Reservetempo des Bauern.“ | 147,000 s; Kursblob `5addd4df`; Tonprüfung grün |
+
+Ablage der Quellen: `$HOME/.local/share/schachcoach/kurse/film/<id>.quer.{mp4,json,render.json}`.
+Alle sechs vorhandenen MP4 wurden mit ffprobe geprüft: H.264, 1920×1080, 30 fps sowie
+AAC, mono, 48 kHz. Die fünf aktuellen Filme ergeben zusammen 875,633 s (14:35,633).
+Mit dem bisherigen, noch zu erneuernden `n-halten` sind es 1071,833 s (17:51,833),
+zusätzlich fehlen `n-fern` und die Ansagen. Das sind Bestandszeiten, keine fertigen Kapitelmarken.
+Vor dem Zusammenbau sind auch Rendererkennung, Bewertungen, Merkspruch und Tonindex jedes
+Films erneut zu prüfen; der passende Kursblob allein belegt noch keine aktuelle Fassung.
+
+### Zusammenbau ohne erneutes Rendern der Kursbilder
+
+1. Zunächst die fehlenden/veralteten Einzelfilme fertigstellen und wie bisher abnehmen.
+   Für `n-halten` liegt Ton vor; der Renderauftrag wartete am 30.12. auf `schach-ton` und
+   wurde vor seinem Start beendet. `n-fern` braucht zuerst den vollständigen Stimme-B-Export.
+   Keinen stummen Film und keinen veralteten Renderbericht als fertige Quelle übernehmen.
+2. Die sieben kurzen Ansagen oben als eigene Stimme-B-Clips beim Integrator vormerken.
+   Vorhandene passende B-Clips dürfen wiederverwendet werden. Die App verwendet weiter
+   ihre bisherigen Einzelfilme; die Ansagen sind nur für die Reihe. Keine Ersatzstimme.
+   Ohne diese Clips noch keinen fertigen Reihenfilm melden.
+3. Je Ansage den vorhandenen Einstieg des zugehörigen Films als ruhiges Titelbild verwenden.
+   Nur diese kurzen Trenner mit Ansageton encodieren, ohne Effekte und Filter. Maße,
+   Bildrate, Pixelformat, H.264-Parameter, Audioformat und Zeitbasis müssen zu den Quellen
+   passen; auch Codec-Konfiguration und ein sauberer Schlüsselbildanfang sind zu prüfen.
+   Kursbilder und Einzelfilme bleiben dabei unverändert. Ansagedauer aus dem echten Clip
+   plus einer kurzen Atempause bestimmen, keine erfundene Sprechdauer eintragen.
+4. Reihenfolge: Ansage 1, Film 1, Ansage 2, Film 2, …, Ansage 7, Film 7. Anschließend die
+   fertigen Segmente ohne erneutes Encodieren der Kurse zusammenfügen. Scheitert die
+   Codec-Kompatibilität, als Befund melden; nicht stillschweigend die ganze Reihe neu rendern.
+   Erzeugung der Trenner und Zusammenbau nur über `kai gpu run --klasse stapel --name kf`.
+5. Ausgabe außerhalb des Repos unter `film/reihen/bauernendspiele/`: `bauernendspiele.quer.mp4`,
+   ein Herkunftsmanifest, verschobene Gesamtzeitleiste und Metadaten als JSON und Text.
+   Das Manifest hält Reihenfolge, Eingabe-SHA256, Kurs-/Bewertungs-/Tonblobs, Rendererkennung,
+   tatsächliche Segmentdauer und Startzeit fest. Ansageclips gehören ebenfalls hinein.
+   Erst nach erfolgreicher Prüfung temporäre Ausgaben als fertig übernehmen. Geänderte
+   Quellen machen den Zusammenbau ungültig, ohne unveränderte Einzelfilme neu zu rendern.
+
+### Kapitelmarken und Abnahme der Reihe
+
+Jede Kapitelmarke beginnt mit der jeweiligen Ansage. Startzeiten aus den tatsächlichen
+zusammengefügten Segmenten bestimmen; zusätzlich die bisherigen Szenenzeiten um den Start
+ihres Einzelfilms verschieben. Nicht die Tabellenzeiten oben abschreiben. Die Beschreibung
+bekommt sieben Hauptmarken, die erste `0:00`, und je Kurs seinen Link
+`https://pfarrergraf.github.io/schachcoach/#kurs=<id>`. Zeitmarken auf ganze Sekunden abrunden;
+alle Kapitel müssen mindestens zehn Sekunden auseinanderliegen. Quellen pro Kurs, Hinweis
+auf Stimme B und ein allgemeiner Mitspiellink bleiben erhalten.
+
+Abnahme vor Übergabe: ffprobe für Maße, Bildrate, beide Spuren und Gesamtdauer; Tonprüfung
+über die verschobene Zeitleiste einschließlich Ansagen; keine gesprochene Szene ohne Ton.
+Die sieben Ansagen und jeden Übergang tatsächlich anhören, Bilder unmittelbar vor und nach
+jedem Schnitt ansehen. Kein abgeschnittener Satz, kein hörbarer Knackser, keine schwarzen
+Zwischenbilder und kein wachsender Tonversatz. Kapitelmarken am fertigen MP4 prüfen.
+Zusätzlich Einstieg, Frage/Auflösung und Schluss stichprobenartig prüfen. Für den späteren
+Zusammenbau passende Tests für Reihenfolge, fehlende/veraltete Quellen, Zeitverschiebung
+und einen kurzen echten Zusammenschnitt vorsehen. Hochladen bleibt beim Eigentümer.
