@@ -5,7 +5,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';import {ENDSPIELE} from '../endspiele.js';import {TB_ABLAGE} from '../tools/kurs-tb.mjs';
 import {uebungEnde} from '../kurse-lauf.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
+const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
 const P=id=>plan.find(e=>e.id==id),ohne=s=>s.replace(/[!?]+$/,'');
 const ablage=(id,dir='serie')=>{try{return JSON.parse(fs.readFileSync(path.join(TB_ABLAGE,dir,id+'.json'),'utf8'))}catch{return null}};
@@ -97,9 +97,9 @@ test('Paket B: Plan und endspiele.js: Stellung, Titel, Stufe, Muster, Folge, Feh
   assert.equal(k.ueben.length,1);assert.equal(k.ueben[0].fen,k.fen);assert.deepEqual(k.ueben[0].baum,TB[id].baum);
   assert.ok(k.quellen.some(q=>q.art=='tablebase'&&q.url==p.urteil.quelle.url))}});
 
-test('Paket B: Ende matt (bei ziel remis: remis), Bis zum Matt höchstens drei Einträge mit Schlusssatz, kein nackter Zug am Schluss',()=>{
+test('Paket B: Ende matt (bei ziel remis: Patt, Material oder Wiederholung), Bis zum Matt höchstens drei Einträge mit Schlusssatz, kein nackter Zug am Schluss',()=>{
  for(const id of IDS){const B=Ku.bilder(K[id]),T=K[id].teile,letzt=B.filter(b=>b.zug).at(-1);
-  if(K[id].ziel=='remis'){const c=new Chess(B.filter(b=>b.haupt&&b.zug).at(-1).zug.after);assert.ok(c.isStalemate()||c.isInsufficientMaterial(),id+': Hauptfilm endet remis');
+  if(K[id].ziel=='remis'){const c=new Chess(K[id].fen);for(const b of B.filter(b=>b.haupt&&b.zug))c.move(b.zug.san);assert.ok(c.isStalemate()||c.isInsufficientMaterial()||c.isThreefoldRepetition(),id+': Hauptfilm endet remis');
    assert.ok(!P(id).bisMatt?.length&&!T.some(t=>t.tiefer),id+': kein Bis zum Matt');assert.equal(typeof T.at(-1).z.at(-1),'string',id+': endet mit einem Satz');
    assert.ok(B.filter(b=>b.zug).every(b=>!new Chess(b.zug.after).isCheckmate()),id+': kein Matt in einem Remiskurs');continue}
   assert.ok(new Chess(letzt.zug.after).isCheckmate(),id+': letzter Zug ist matt');
@@ -113,7 +113,7 @@ test('Paket B: Ende matt (bei ziel remis: remis), Bis zum Matt höchstens drei E
 
 test('Paket B: Sprache: Hoffnung des Verteidigers, Fragen nur einmal, keine Zugschrift, kein App/Video, kein Personenbezug',()=>{
  const SERIE_A=['n-opposition','n-quadrat','n-bauernrennen','n-philidor','n-randbauer','n-matt-statt-patt','n-zwei-tuerme'].filter(id=>fs.existsSync(new URL(`../kurse/${id}.json`,import.meta.url)));
- const fragen=[];for(const id of[...IDS,...PILOTEN,...SERIE_A]){for(const b of Ku.bilder(lies(`kurse/${id}.json`)))if(b.frage)fragen.push(b.frage.q)}
+ const fragen=[];for(const id of new Set([...IDS,...PILOTEN,...SERIE_A])){for(const b of Ku.bilder(lies(`kurse/${id}.json`)))if(b.frage)fragen.push(b.frage.q)}
  assert.equal(new Set(fragen).size,fragen.length,'jede Frage nur einmal über alle Endspielkurse');assert.ok(fragen.every(q=>!/^Was spielst du/.test(q)));
  const re=/(?<![A-Za-z])[QRBN][a-h1-8]?x?[a-h][1-8]|(?<![A-Za-z])=Q|(?<![A-Za-z])K[a-h][1-8]/,daten=['zuege','fen','m','a','f','s','baum'],treffer=[];
  const lauf=(v,ort)=>{
@@ -206,3 +206,23 @@ test('n-koenigsdurchbruch: Opposition, Eindringen auf der freien Seite, Köder w
  for(const f of ['b4','b5','b6'])assert.ok(new Chess(ein).isAttacked(f,'b'),f);
  assert.deepEqual([Q[2].m,...Object.keys(Q[2].ok)].sort(),new Chess(Q[2].fen).moves().sort());assert.deepEqual([Q[2].m,...Object.keys(Q[2].ok)].sort(),sieg(Q[2].fen));
  const vor=new Chess(Q[2].fen.replace(' w ',' b '));for(const f of ['a6','a7','a8'])assert.ok(vor.isAttacked(f,'b'),f)});
+
+// ke-philidor8: Sperre vor e6, Schachs danach und tatsächliche dreifache Wiederholung.
+// Die Endstellung allein enthält die Wiederholung nicht; dafür muss die ganze Partie nachgespielt werden.
+test('n-philidor: sechste Reihe, ungedeckter König nach e6 und gesichertes Remis durch Wiederholung',()=>{
+ const k=K['n-philidor'],B=Ku.bilder(k),Q=B.filter(b=>b.frage).map(b=>b.frage);
+ assert.equal(Q.length,3);assert.equal(k.seite,'b');assert.equal(k.ziel,'remis');
+ const c=new Chess(k.fen);c.move(Q[0].m);
+ for(const f of ['c6','d6','e6'])assert.ok(c.isAttacked(f,'b'),f+': sechste Reihe gesperrt');
+ c.move('e6');assert.equal(c.get('e6')?.type,'p');const schlag=new Chess(c.fen());schlag.move('Rxe6');assert.ok(schlag.moves().includes('Kxe6'),'König d5 deckt den Bauern');
+ c.move(Q[1].m);c.move('Kd6');
+ assert.ok(!c.isAttacked('d6','b'),'vor dem Turmschach steht Weiß nicht im Schach');
+ c.move(Q[2].m);assert.ok(c.inCheck());assert.ok(c.moves({verbose:true}).every(m=>m.piece=='k'),'Weiß kann den Bauern im Schach nicht vorschieben');
+ const partie=new Chess(k.fen),zuege=B.filter(b=>b.haupt&&b.zug);
+ for(const [i,b] of zuege.entries()){
+  const m=partie.move(b.zug.san);assert.equal(partie.isThreefoldRepetition(),i==zuege.length-1,'Wiederholung erst beim letzten Schach');
+  const ende=uebungEnde(k.ueben[0],partie,Math.ceil((i+1)/2),m);
+  if(i==zuege.length-1)assert.equal(ende.bestanden,true);else assert.equal(ende,null);
+ }
+ assert.deepEqual(K['n-halten'].kurzfassung,[1,3,4]);
+});

@@ -5,7 +5,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';import {ENDSPIELE} from '../endspiele.js';import {TB_ABLAGE} from '../tools/kurs-tb.mjs';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
 // n-damenmatt, n-sechste, n-halten gingen mit ke-baeume1 an ke; die prüft tests/kurse-serie-b.test.mjs (mit Zusatz-Belegen und Remisfragen).
-const LISTE=['n-opposition','n-quadrat','n-bauernrennen','n-philidor','n-randbauer','n-matt-statt-patt','n-zwei-tuerme'];
+const LISTE=['n-opposition','n-quadrat','n-bauernrennen','n-randbauer','n-matt-statt-patt','n-zwei-tuerme'];
 const IDS=LISTE.filter(id=>fs.existsSync(new URL(`../kurse/${id}.json`,import.meta.url)));
 const buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json'),P=id=>plan.find(e=>e.id==id),ohne=s=>s.replace(/[!?]+$/,'');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));

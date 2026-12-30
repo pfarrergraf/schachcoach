@@ -129,7 +129,8 @@ export const SERIE=['n-opposition','n-quadrat','n-damenmatt','n-sechste','n-halt
  'n-philidor','n-vancura','n-kurze-seite','n-falscher-laeufer','n-bauernrennen',
  'n-koenigsdurchbruch','n-turm-aktiver-koenig',
  'n-turm-abschneiden','n-turm-siebte-reihe','n-turm-spiess',
- 'n-gedeckter-freibauer','n-laeuferspiess-turm','n-turm-bauer'];
+ 'n-gedeckter-freibauer','n-laeuferspiess-turm','n-turm-bauer',
+ 'n-ungleiche-laeufer','n-randbauer'];
 // Vorrang haben die übertragbaren Lehrzüge; die Tablebase darf sie ablehnen.
 export const SERIENPLAN={
  'n-opposition':['Kd4'],
@@ -164,7 +165,12 @@ export const SERIENPLAN={
  'n-gedeckter-freibauer':['Ke3','Kf3','Kg3','Kxh2'],
  'n-laeuferspiess-turm':['Bb2+','Bxh8'],
  // Der Turm sperrt die fünfte Reihe; der Bauer läuft ohne seinen König.
- 'n-turm-bauer':['Rf5']
+ 'n-turm-bauer':['Rf5'],
+ // Remis: Der König bleibt vor dem b-Bauern; der Läufer bewacht d1 von weitem,
+ // blockiert dann auf d1 und weicht dem König nach c2 aus.
+ 'n-ungleiche-laeufer':['Bf3','Bg4','Bd1','Bc2'],
+ // Remis: Der König bleibt auf der c-Linie und sperrt den anderen in die Ecke.
+ 'n-randbauer':['Kc2','Kc1','Kc2']
 };
 const SERIENFEHLER={
  // Nach Ra7 genügt h6: Luft, das Matt ist weg, Schwarz behält zwei Mehrbauern.
@@ -205,7 +211,12 @@ const SERIENFEHLER={
  // Der König kommt näher und lässt das Schach auf der langen Diagonale aus.
  'n-laeuferspiess-turm':[{vor:[],m:'Kf4'}],
  // Der Turm hinter dem Bauern lässt den König nach vorn: nur remis.
- 'n-turm-bauer':[{vor:[],m:'Rb1'}]
+ 'n-turm-bauer':[{vor:[],m:'Rb1'}],
+ // Der König greift an, statt den b-Bauern zu blockieren: b3 läuft durch.
+ // Der Läufer im Zentrum geht verloren: Kxd5, und d2 ist nicht mehr zu halten.
+ 'n-ungleiche-laeufer':[{vor:[],m:'Ka4',n:1},{vor:['Bf3','d3'],m:'Bd5',n:1}],
+ // Der König verlässt die c-Linie: Kb2 befreit den schwarzen König.
+ 'n-randbauer':[{vor:[],m:'Kd2'}]
 };
 
 // Remis-Kurse: Lehrbuchversuche des Angreifers; jede Wahl gilt je Stellung
@@ -217,7 +228,11 @@ export const SERIENGEGNER={
  'n-vancura':['Kc5','Kb6','Kb7','Kb8','Kc7','Kb6'],
  'n-kurze-seite':['Ra8+','Ke7','Kd6','Kd7','Kd6'],
  // Kh6 wäre Patt: Weiß kommt mit dem falschen Läufer nicht weiter.
- 'n-falscher-laeufer':['h5','h6','Kg5','Kg6','h7+','Kh6']
+ 'n-falscher-laeufer':['h5','h6','Kg5','Kg6','h7+','Kh6'],
+ // Der König stützt den d-Bauern; der Läufer pendelt zwischen d1 und c2.
+ 'n-ungleiche-laeufer':['d3','d2','Kd4','Ke3','Kd4'],
+ // Nach a2 bleibt Schwarz nur noch das Patt.
+ 'n-randbauer':['Ka1','a2']
 };
 // Gegenbeispiele zum Kurs: dieselbe Idee eine Linie weiter. Remis endet nach
 // den Lehrzügen (Tablebase-Remis), Gewinn mit der Umwandlung; jeder Halbzug belegt.
