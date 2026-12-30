@@ -24,6 +24,7 @@
 - **m-doppelschach gebaut** (`kurse/m-doppelschach.json` + `.wert.json`, 19 Stellungen), Commit a897771e. Stellungen nur aus `kurse/plan/muster.json` (mu 544ce1c6), vorher geprüft: echte Doppelschachs (nach dem Zug nur Königszüge, zwei Angreifer), nicht die Kombination Dd8+ Kxd8 Lg5++ aus m-koenig-im-zentrum. Teile: (1) Italienisch Sf6++ Kd8 Te8# als Frage, Fehlzug Seg5+ (nur Abzug, Le7 sperrt, Schwarz etwas besser); (2) Paar Läufer f5/e6 (`doppelt`): Sf6+?? gxf6, ausgeglichen → Schwarz gut sieben Bauern, besser Seg5; (3) Schottisch (Dame h5, Läufer g4) als Frage „nach welchem Doppelschach kein gutes Feld“, Fehlzug Sd6++ Kd7 (Schwarz gut drei Bauern); (4) Paar g4/d7 (`koenig`) als Frage „welches Doppelschach“: Sxd6++ nimmt die Dame, Sf6+ Kd8 nur leicht besser, weil Ld7 e8 deckt; (5) Russisch Sxd6# (Sf6# als ok), Fehlzug Sg5+ Le7; (6) Verteidiger: eine Stelle vor Lf5 sperrt Schwarz mit Le7 (ausgeglichen); (7) Prüfliste. Kurzfassung 1, 2, 7.
 - Ehrlich vermerkt: doppel-italienisch und doppel-schottisch sind dieselbe Stellung über eine andere Zugfolge (nur Dame a5/h5, Läufer f5/g4); der Kurs sagt das. In Schottisch mit der Dame d6 stand Schwarz schon vorher klar schlechter (Dame im Angriff des Springers, Tiefe 22 −7,4); das steht in der Quelle und im Text („Die Dame steht im Angriff deines Springers“). Sd6++ in Italienisch (+6,8) ist kein Fehler, aber kurs-pruef lässt es nicht als ok gelten (verliert 7,5 Prozentpunkte gegen das Matt); es fällt unter `sonst`.
 - Eigener Test in `tests/kurse-serie-m.test.mjs` (LISTE + m-doppelschach). Durchsicht 390x800 light voll: alles sichtbar (39 Bilder). Spur-Gate grün auf a897771e (2132 pass, check ok).
+- Wortlaut (eigener Commit danach): Die Russisch-Frage sagt jetzt „Hier setzen sogar zwei Sprünge sofort matt. Findest du einen?“ (vorher klang es nach genau einem Matt), Teil 3 heißt „Wohin kann der König?“ statt „Der König entkommt“. Gate erneut grün (2132 pass, check ok).
 - Merkspruch-Vorschlag oben unter „Sprüche“ und im Beiblatt (wiring); Hinweis an mu (alle drei Matt-Stellungen zeigen Sf6++ Kd8 Te8#) im Beiblatt.
 
 ## Stand 30.12. 18:30 (KA.6 m-hinlenkung zurückgestellt, m-springervorposten gebaut)
@@ -470,6 +471,7 @@ Kurs `kurse/m-ablenkung.json`: Der Wächter auf f8 (Frage, Fehlzüge Nf7+ Rxf7 Q
 ## Offen
 
 - KA.4: KB.3 ist inzwischen abgehakt. Vor dem Abhaken prüfen, ob `e-london` auf main alles aus KA.4 enthält, was kb übernommen hat.
+- KA.5 Restliste: Wer baut n-randbauer, n-matt-statt-patt und n-zwei-tuerme (Daten von kn liegen vor)? ke hat n-damenmatt, n-sechste, n-halten, n-bauernrennen und n-philidor gebaut; ka fängt keines an, solange der Integrator es nicht zuteilt (aus waits_on herausgenommen, weil ka andere Arbeit hat).
 - KA.5: Der Anteil von ka (n-opposition, n-quadrat) ist fertig; n-damenmatt, n-sechste, n-halten schreibt ke (ka-teilung1). KA.5 bleibt offen, bis der Integrator entscheidet.
 
 ## Nächster Schritt

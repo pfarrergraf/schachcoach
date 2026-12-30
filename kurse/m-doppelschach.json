@@ -176,7 +176,7 @@
    ]
   },
   {
-   "k": "Der König entkommt",
+   "k": "Wohin kann der König?",
    "fen": "r3kb1r/ppp2ppp/2n5/7q/3pN1b1/5N2/PPP2PPP/R1BQR1K1 w kq - 1 10",
    "z": [
     "Schottisch, zehnter Zug. Über eine andere Zugfolge entsteht fast dieselbe Stellung wie eben in der italienischen Partie. Nur die schwarze Dame steht auf h5 und der Läufer auf g4.",
@@ -254,7 +254,7 @@
    "z": [
     "Russisch, zwölfter Zug. Diesmal steht deine Dame e2 hinter dem Springer e4, und bis zum schwarzen König ist die Linie frei.",
     {
-     "q": "Ein Sprung setzt hier sofort matt. Welcher?",
+     "q": "Hier setzen sogar zwei Sprünge sofort matt. Findest du einen?",
      "m": "Nxd6#",
      "t": "Richtig. Mit dem Schlag auf d6 gibt der Springer Schach, zugleich die Dame e2. Weder der Bauer c7 noch der Läufer f8 darf den Springer schlagen, und der König hat kein Feld. Matt.",
      "h": "Welcher Sprung gibt Schach und öffnet zugleich die Linie der Dame?",
