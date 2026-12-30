@@ -12,6 +12,9 @@ test('Export: jeder Szenentext ist mit den exportierten Clips sprechbar, Ausschn
  assert.equal(A.stimme,'B');assert.equal(A.type,'audio/mp4');
  for(const t of TEXTE){const S=segments(t,k=>Object.hasOwn(A.clips,hash(k)));assert.ok(S,t);for(const k of S){const[,o,l]=A.clips[hash(k)];assert.equal(bin.subarray(o,o+l).toString(),'clip:'+norm(k))}}});
 
+test('Export: liest Kursordner, feste Sätze und Hauptindex zusammen',()=>{const d=quelle(TEXTE.slice(0,1)),k=path.join(d,'kurse','probe-n');fs.mkdirSync(k,{recursive:true});fs.cpSync(quelle(TEXTE.slice(1)),k,{recursive:true});
+ const r=exportiere('probe-n',{audio:d,ziel:tmp()}),A=JSON.parse(fs.readFileSync(path.join(r.ordner,'index.json')));for(const s of TEXTE)assert.ok(segments(s,x=>Object.hasOwn(A.clips,hash(x))),s)});
+
 test('Export: fehlt ein Clip, entsteht nichts; im Repository wird nie geschrieben',()=>{const ziel=tmp();
  assert.throws(()=>exportiere('probe-n',{audio:quelle(TEXTE.slice(1)),ziel}),/ohne Clip/);assert.equal(fs.existsSync(path.join(ziel,'probe-n')),false);
  assert.throws(()=>exportiere('probe-n',{audio:quelle(TEXTE),ziel:'audio'}),/außerhalb/)});

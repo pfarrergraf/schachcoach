@@ -119,7 +119,7 @@ for(let n=0;n<8;n++)kind('kinder',erg([],n?{[n-1]:'ja'}:{0:'nein'}));
 for(const a of th){kind('kinder',erg([ok(a)]));for(const b of th)if(a!=b)kind('kinder',erg([ok(a),ok(b)]))}
 // Meisterkurse: je Kurs ein Paket kurs-<id> (lädt nur, wer den Kurs spielt), dazu kurs-fest. Getrennt wie zeigen.js saetze(): so findet segments()
 // den ganzen Schritt und die gekürzte Ansage „nur der erste Satz“ (app.js zgKurz). Stumm bleibt, was kurse-lauf.js ohne Stimme zeigt (say(…, null)).
-const sprueche=json('kurse/merksprueche.json'),kurs=(p,t)=>{for(const x of zSaetze(String(t??'')))neu(p,x.text)};
+const sprueche=json('kurse/merksprueche.json'),kurs=(p,t)=>{for(const{text:x}of zSaetze(String(t??''))){neu(p,x);const k=hash(norm(x)),q=seen[k];if(q&&q!=p&&q.startsWith('kurs-'))(P[p]??={})[k]=P[q][k]}}; // jeder Kursordner steht für sich
 for(const f of fs.readdirSync(new URL('../kurse/',import.meta.url)).filter(f=>/^[enm]-[a-z0-9-]+\.json$/.test(f)&&!f.endsWith('.wert.json')).sort()){const C=json('kurse/'+f);
  for(const t of [...kursTexte(C,{sprueche}),...(C.bedingungen||[]).map(b=>KURS.fehlt.replace('{t}',b.text))])kurs('kurs-'+C.id,t)}
 for(const e of Object.values(sprueche))kurs('kurs-'+e.fuer,e.text);
