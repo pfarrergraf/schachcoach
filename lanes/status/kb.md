@@ -401,6 +401,18 @@ R8 W2, W3; R9 Übungen, Kurzfassung, wert.json, Durchsicht 390×800, `ready`.
 
 ## Nächster Schritt
 
+**e-beschleunigter-drache R4 fertig (30.12., Commit `feat(kb): e-beschleunigter-drache R4 …`)**: Hauptfilm bis Zug 30, Schluss.
+- „Der König geht in die Mitte“: 15…d6 … 18…Ke7 in einem Schritt (Läufer d7 deckt c6, e5 vertreibt Ld4, König deckt d6), 19.Lg5 … 21…Se8 (Fesselung, Läufertausch mit Schach,
+  g5 ohne Bauerndeckung; h `BBBBEE`, Buchende nach 20…Lxg5+).
+- „Der Bauer auf g5“: Stockfish-Strecke in **zwei** Schritten statt einem (10 + 8 Halbzüge, je eine Absicht: Springer nach h5 und Turm g8 gegen g5; f4-Hebel, beide
+  holen zwei Bauern, je vier Bauern, ausgeglichen). Tiefe 24 (/tmp/kbdr/r4a.out): nach 18…Ke7 +0,04, nach 21…Se8 0,00, nach 30…Sd6 0,00.
+- „Was du mitnimmst“: c5/Sc6/g6/Lg7, zur Mitte zurückschlagen, e5 als Ziel (Lg7 + Dc7), h5 vor g5 (Läufer auf g3 eingesperrt), Loch d6 (e7 nicht vor d6), Schlusssatz.
+- Test: `UNFERTIG.fehler` leer; neuer Test Hauptfilm = ganze Hauptfolge, Ende Zug 30 ausgeglichen, je vier Bauern, Schluss nennt die Motive. wert.json 76 Stellungen.
+  Spur-Gate grün (2056 pass, check ok). `ready` null bis R9.
+**Nächster Schritt Drache R5**: Vertiefungen A–D (`tiefer:true`, stufe 1600) und Falle `meiden` (5.Sc3 Lg7 6.Le3 e6?? 7.Sdb5, haeufig n 506, Verteidigung 6…Sf6),
+Tafel am Kern (Anfang Vertiefung D, falls `kurs-film --plan` t0 < 120 s), Partie Firouzja–Abdusattorov in `quellen` – alles laut „KB.5 Schritt 4“.
+Danach R6–R9 laut Takt dort.
+
 **e-beschleunigter-drache R3 fertig (30.12., Commit `feat(kb): e-beschleunigter-drache R3 …`)**: Teile 5–7 und die Falle `stellen`.
 - „Wer deckt e5?“: 9.De2, q 9…Dc7 (ok f6 +0,15; w Lxe5 Dxe5 +6,75, Dame greift h8 an), 10.Lf4 („zwei greifen an, zwei decken“).
 - „Erst h5, dann g5“: q 10…h5 (ok Tb8 +0,27; w g5 Lg3 +0,94 – als ok verlor g5 8,6 Punkte, darum Fehlzug mit Text „Läufer deckt von g3 weiter e5, h-Bauer bräuchte

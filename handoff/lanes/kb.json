@@ -28,10 +28,10 @@
     "Falle 'Der Läufer auf g3' in e-beschleunigter-drache (fuer:'b', Köder 11…g5, Fehler 12.Lg3?? h4) hat kein haeufig: ab 8.e5 keine Stellung in human.json/kurse/stufen.json. kurs-pruef meldet dauerhaft den Hinweis 'Falle … ohne haeufig'; vor 'geprueft' braucht es eine Ausnahme (Falle aus Stockfish ohne Daten) oder Daten."
   ],
   "questions": [],
-  "next": "KB.5 e-beschleunigter-drache R4: Teile 1–7 und Falle 'Der Läufer auf g3' liegen (Hauptfilm bis 15.Lxe2, Test UNFERTIG Zug 15). Jetzt Teil 8 Endspiel in zwei Schritten (15…d6 16.Lf3 Ld7 17.The1 e5 18.Le3 Ke7; 19.Lg5 Lh6 20.h4 Lxg5+ 21.hxg5 Se8) und Stockfish-Strecke 22.Se4 … 30.Txh4 Sd6 höchstens in einem Schritt (Hauptfilm muss Zug 30 erreichen; Herkunft aus plan.hauptfolge.h), Teil 9 'Was du mitnimmst'. Werte: node tools/kurs-pruef.mjs e-beschleunigter-drache --wert; Stockfish Tiefe 24 mit /tmp/kbdr/ln.mjs 24 3 \"<Zeile>\". Danach UNFERTIG.fehler leer. Takt R5–R9 laut lanes/status/kb.md 'KB.5 Schritt 4'. e-italienisch und e-caro-kann nicht mehr ändern. KB.5 erst abhaken, wenn alle sieben Kurse liegen.",
+  "next": "KB.5 e-beschleunigter-drache R5: Hauptfilm ist ganz (bis 30.Txh4 Sd6, Schluss 'Was du mitnimmst', UNFERTIG.fehler leer). Jetzt Vertiefungen A–D (tiefer:true, stufe 1600; A 5.Sc3 Lg7 6.Le3 Sf6 7.f3 … 11.g4, B 5.Le3 als Satz, C 7.Lc4 d6 … 13.De2, D 5.c4 mit Partie Firouzja–Abdusattorov in quellen) und Falle meiden (fuer:'w', 5.Sc3 Lg7 6.Le3 e6?? 7.Sdb5, haeufig n 506 e6 0,21, Verteidigung 6…Sf6), Tafel am Kern (Anfang Vertiefung D, stat:true, falls kurs-film --plan t0 < 120 s) – alles laut lanes/status/kb.md 'KB.5 Schritt 4'. Werte: node tools/kurs-pruef.mjs e-beschleunigter-drache --wert; Stockfish Tiefe 24 mit /tmp/kbdr/ln.mjs 24 3 \"<Zeile>\". UNFERTIG.hinweise im Test anpassen. Takt R6–R9 dort. e-italienisch und e-caro-kann nicht mehr ändern. KB.5 erst abhaken, wenn alle sieben Kurse liegen.",
   "round": {
-    "turns": 25,
-    "minutes": 30,
+    "turns": 20,
+    "minutes": 25,
     "account": "c1"
   }
 }
