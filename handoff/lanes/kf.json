@@ -5,14 +5,13 @@
   "waits_on": [],
   "wiring": [
     "KU/Integrator (kurse.js, Shared): Statistik-Schritt soll optional stufen:['1400','2000','GM'] tragen dürfen (Prüfung Zeile ~192 lässt nur stat,text,muster zu) und bilder() reicht es als statStufen durch. tools/kurs-film.mjs nimmt dann diese höchstens drei Stufen, sonst 1400/2000/GM. Etwa 2 Zeilen.",
-    "KU/Integrator: tools/kurs-pruef.mjs --index soll je Eintrag die optionalen Felder stufe (K.stufe) und merkspruch (Text aus kurse/merksprueche.json über K.merksatz) schreiben. kurse-seite.js liest sie und kommt ohne sie aus. Etwa 2 Zeilen.",
-    "Runner/Integrator: Gesamtgate 1880/1881; fremder Laufzeitfehler tests/kg-warnung.test.mjs:61 (langsamste Warnung 338 ms), /tmp/kf-gate-tests-host.log. KF-Gate 40/40 und node tools/check.mjs grün. Vor Merge volles Gate erneut ausführen; keine fremden Dateien geändert."
+    "KU/Integrator: tools/kurs-pruef.mjs --index soll je Eintrag die optionalen Felder stufe (K.stufe) und merkspruch (Text aus kurse/merksprueche.json über K.merksatz) schreiben. kurse-seite.js liest sie und kommt ohne sie aus. Etwa 2 Zeilen."
   ],
   "questions": [],
-  "next": "Genau nächste Scheibe: n-schluesselfelder quer und hoch mit Ton rendern, vorher mainstand gegen main prüfen (Kurs-Blob 980c15a9). Aufruf: /home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-schluesselfelder. Standardablage ~/.local/share/schachcoach/kurse/film/, bei Schreibschutz --film-dir /tmp/schachcoach-kurse/film. Blob-Hashes, Dauer, Tonprüfung und angesehene Standbilder dokumentieren. Danach eigene Runde für n-lucena (a1636e3e); keine weiteren Kurse beginnen. Annahmeschluss 07:30, Stand spätestens 07:45 festhalten. London aus dieser Runde ist fertig und muss bei unveränderten Eingaben nicht erneut rendern.",
+  "next": "Genau nächste Scheibe: n-lucena quer und hoch mit Ton rendern. Vorher git rev-parse HEAD:kurse/n-lucena.json gegen main:kurse/n-lucena.json (a1636e3e). Aufruf: /home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-lucena > /tmp/kf-render-lucena.log 2>&1. Blobs, Dauer, Tonprüfung aus n-lucena.<format>.render.json und zwei angesehene Standbilder in lanes/status/kf.md. n-schluesselfelder ist fertig (quer 3:12, hoch 2:38, Blob 980c15a9) und muss nicht neu. Keine weiteren Kurse beginnen (Annahmeschluss 07:30). Danach die drei Punkte aus kf-film8 (Matt-Anzeige, geschützter Bindestrich WM-Kampf, London-Statistikszene) – Details im Statusbericht unter Nächster Schritt.",
   "round": {
     "turns": 1,
-    "minutes": 7,
-    "account": "x2"
+    "minutes": 12,
+    "account": "c3"
   }
 }
