@@ -12,7 +12,7 @@
 - n-opposition und n-quadrat: freigegeben in `kurse/merksprueche.json` (KAI), keine eigene Fassung mehr.
 - n-quadrat: Tritt der König ins Quadrat, kommt der Bauer nicht zur Tat. Sachkern: Kann der König am Zug ins Quadrat vom Bauern bis zur letzten Reihe treten, holt er ihn ein, sonst nicht. Der Kurstext sagt genau das („Was du mitnimmst“, Satz 1).
 
-## Stand 30.12. 11:10 (ka-ital7: Liste der Abzweigungen für e-italienisch, noch nicht gebaut)
+## Stand 30.12. 11:40 (ka-ital7: Liste der Abzweigungen für e-italienisch, W1 und S1 gebaut)
 
 Auftrag ka-ital7: sechs bis zehn Abzweigungen ab Zug 6 bis 15 in `kurse/e-italienisch.json`, je zur Hälfte Fehler von Schwarz und von Weiß; Hauptweg bleibt.
 Hauptweg des Kurses: 1.e4 e5 2.Sf3 Sc6 3.Lc4 Sf6 4.d3 Lc5 5.c3 0-0 6.0-0 d5 7.exd5 Sxd5 8.Te1 Lg4 9.h3 Lh5 10.Sbd2 Sb6 11.a4 Sxc4 12.Sxc4 f6 13.b4 Le7 14.b5 Sb8 15.d4 a6.
@@ -46,6 +46,14 @@ Fehler von Weiß (Schwarz bestraft, `art:'falle'`, `fuer:'b'`):
 Nicht genommen: 5…h6 6.0-0 Sg4? 7.d4 (+2,98; dasselbe wie die Falle „Der Springer nach g4“), 5…d5 (Zug 5, nur +0,87 nach 7.Db3), 8.Db3 (−0,54) und 7.Lg5 (−0,53) sind zu klein. 12.Sfxe5?? (Fesselung, −8,6) und 14…Sa5?? (+5,3) zeigen hängende Steine, die niemand freiwillig spielt.
 
 **Gegenprobe zu S1 (ein Zug Unterschied, Tiefe 24):** Nach 5…h6 6.0-0 bringt 7.d4 gegen 6…d6 nichts (−0,18: 7…Lb6 8.dxe5 Sxe5) und gegen 6…0-0 auch nicht (−0,14: 7…Lb6 8.dxe5 Sxe4). Nur gegen 6…a6 ist es stark (+2,47): Der König steht noch in der Mitte und e5 ist nur vom Springer gedeckt; nach 7…exd4? 8.cxd4 La7 9.e5 Sh7 10.d5 sind es sogar +3,41. Zu W1: Nach 6…exd4 ist 7.e5 für Weiß besser als 7.cxd4 (−1,52 statt −1,34 bis −1,78); gezeigt wird 7.cxd4, weil es der natürliche Zug ist.
+
+**Gebaut (W1, S1)** als `art:'falle'`, `tiefer:true`, `stufe:1600`, vor „Was du mitnimmst“ (Kurzfassung [2, 10, 11] und Hauptweg unverändert):
+- „Der Bauer eilt nach d4“ (W1, `fuer:'b'`, `haeufig` 939 / 3,8 %): Warnzeichen König auf e1, 6.d4? exd4 7.cxd4 Lb4+ 8.Sc3 Sxe4 (Springer gefesselt) 9.0-0 Lxc3 10.bxc3 d5 11.Ld3 Sxc3, Schwarz zwei Bauern mehr (wert −1,38); Satz zu Kf1; verteidigung 6.0-0.
+- „Der Bauer auf a6“ (S1, `fuer:'w'`, `haeufig` 980 / 9,1 %): Warnzeichen König in der Mitte und e5 nur vom Springer gedeckt; Frage d4 (karte, Fehlzug Te1 mit Ba7 Sbd2 d6), 7…La7 8.Sxe5 d5 9.Sxc6 bxc6 10.exd5 cxd5 11.Te1+ Kf8 12.Le2, Bauer mehr und keine Rochade (wert +2,56); verteidigung 6…d6.
+- `kurs-pruef --wert`: gut (114 Schritte, 19 Fragen), einziger Hinweis wie vorher „kein Verweis auf ein Muster“. Test: die Fallen-Prüfung gegen den Plan gilt nur für Fallen ohne `tiefer`; neuer Test „Abzweigungen ab Zug 6 (ka-ital7)“ (Zahl aus human.json, Zug ≥ 6, Wert vor dem Fehler nahe 0, Strafe, Wert am Ende, Bilanz, Warnzeichen, Materialzählung, Frage mit Te1).
+- Durchsicht 390x800 hell, VOLL=1: alle Bilder sichtbar, die neue Frage richtig, mit Fehlzug und Widerlegung. 11 ältere Fragen von kb haben keinen `w`-Fehlzug („kein legaler Fehlzug“ in ka-sicht: f6, f9, f46, f49, f59, f61, f64, f70, f73, f79, f82). Das ist nicht neu; ergänzt wird es, wenn der Hauptweg an der Reihe ist.
+- Gate grün: 1919 bestanden, 0 Fehler, 4 übersprungen; check.mjs in Ordnung (3 alte Hinweise).
+- Für KAI zum Sprechen: die beiden neuen Teile ganz.
 
 **Reihenfolge des Baus** (je Runde zwei bis drei, als `tiefer`-Teile hinten an den Kurs, damit die Teilnummern der Kurzfassung bleiben): 1. W1 und S1 (beide: der Bauer nach d4, einmal Fehler, einmal Strafe; der Unterschied ist die Rochade und das Schach auf b4); 2. S3 und W3 (Hauptweg Zug 6 und 7); 3. S2 und W2; 4. S5 und W4 oder W5 (Hauptweg Zug 8 bis 10, ohne Zahl). Vor dem Bau jede Folge bis zum greifbaren Gewinn mit Tiefe 24 verlängern; „gewonnen“ nur, wo Material wirklich fällt.
 
@@ -331,4 +339,4 @@ Alle Punkte aus ka-gegen1 sind in einem Durchgang berichtigt (Commits 2ccce197 u
 
 ## Nächster Schritt
 
-KA.6 weiter: m-zwischenzug und folgende haben in kurse/plan/muster.json noch keine Stellungen; m-ablenkung wartet auf neue Stellungen von mu (Wunsch im Beiblatt). Liegen neue Stellungen vor, den nächsten Musterkurs nach Rang bauen; sonst Berichtigungen aus handoff/answers/ka.md. m-zugzwang, m-f7-f2, m-ueberlastung, m-abzug und m-bauernhebel warten nur auf den Merkspruch (Integrator).
+ka-ital7 weiter (Vorrang vor KA.6): als Nächstes S3 (6…Sa5? 7.b4) und W3 (7.Lb3? dxe4) aus der Liste im Stand 11:40, gleiche Form wie „Der Bauer eilt nach d4“ und „Der Bauer auf a6“, Folgen vorher mit Tiefe 24 bis zum greifbaren Gewinn verlängern; danach S2 und W2, dann S5 und W4/W5. Kommen Stellungen von mu für m-ablenkung, abwechselnd.

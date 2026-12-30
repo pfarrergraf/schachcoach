@@ -77,7 +77,7 @@ test('e-italienisch: erste Tafel im Film nicht vor Minute zwei, Film höchstens 
  const hoch=JSON.parse(execFileSync(process.execPath,[film,'e-italienisch','--plan','--format','hoch'],{encoding:'utf8'}));assert.ok(hoch.sekunden<=180,`${hoch.sekunden} s`)});
 
 test('e-italienisch: Fallen aus dem Plan, beide Seiten, Häufigkeit aus human.json, gesund wie gerechnet und gesagt',()=>{
- const H=lies('human.json'),Fa=K.teile.filter(T=>T.art=='falle');assert.deepEqual(Fa.map(T=>T.fuer).sort(),['b','w']);
+ const H=lies('human.json'),Fa=K.teile.filter(T=>T.art=='falle'&&!T.tiefer);assert.deepEqual(Fa.map(T=>T.fuer).sort(),['b','w']);
  for(const T of Fa){const pf=plan.fallen.find(f=>f.seite==T.fuer);assert.ok(pf,T.k);
   const b=P.find(x=>x.falle?.verteidigung===T.verteidigung&&x.falle.fehlzug);
   assert.equal(b.falle.fehlzug.san,pf.fehler);assert.equal(Ku.epd(b.falle.fehlzug.fen),pf.gestellt.epd);
@@ -132,3 +132,33 @@ test('e-italienisch: Berichtigungen kb-ital1/kb-ital2 (Dame d7 vor Springer a5, 
  const t=T.join(' ');assert.doesNotMatch(t,/Hauptfilm|trotzdem gehangen|Hier endet das Buch|Plan im Endspiel|den kennst du jetzt|Diesmal findest du/);
  assert.match(t,/eine Figur für zwei Bauern gewonnen/);assert.match(t,/greift deine Dame an und droht auf c2/);
  assert.ok(K.teile.some(T=>T.k=='Die Dame eilt nach f3'&&T.art=='falle'))});
+
+// ka-ital7: Abzweigungen ab Zug 6 als Vertiefung (tiefer), je mit Zahl aus human.json, Warnzeichen, Fehler, Strafe bis zum Materialgewinn und Bilanz
+test('e-italienisch: Abzweigungen ab Zug 6 (ka-ital7), Fehler beider Seiten mit Zahl, Strafe und Bilanz',()=>{
+ const H=lies('human.json'),Ab=K.teile.filter(T=>T.art=='falle'&&T.tiefer);
+ const soll={'Der Bauer eilt nach d4':{fuer:'b',fehler:'d4',strafe:['exd4','cxd4','Bb4+','Nc3','Nxe4'],wv:20,cp:-100},
+  'Der Bauer auf a6':{fuer:'w',fehler:'a6',strafe:['d4','Ba7','Nxe5'],wv:20,cp:200}};
+ assert.deepEqual(Ab.map(T=>T.k),Object.keys(soll));
+ const i=K.teile.findIndex(T=>T.k=='Was du mitnimmst');assert.equal(i,K.teile.length-1);
+ for(const T of Ab){const o=soll[T.k],wo=T.k;assert.equal(T.fuer,o.fuer,wo);assert.equal(T.gesund,true,wo);assert.ok(T.stufe>K.stufe,wo);
+  const b=P.find(x=>x.falle?.verteidigung===T.verteidigung&&x.falle.fehlzug),fz=b.falle.fehlzug;assert.equal(fz.san,o.fehler,wo);
+  // Zug 6 oder später
+  const c=new Chess(fz.fen);assert.ok(c.moveNumber()>=6,wo);
+  // Zahl aus human.json: n = Partien der Stellung, anteil = Anteil des Fehlzugs
+  const h=H[Ku.epd(fz.fen)];assert.ok(h,wo);assert.equal(T.haeufig.n,h[0],wo);assert.equal(T.haeufig.stufe,'1400');
+  assert.equal(Math.round(T.haeufig.anteil*1000),Math.round(h[1].find(x=>x[0]==o.fehler)[1]*1000),wo);
+  // vor dem Fehler fast ausgeglichen, nach der Strafe deutlich: Werte aus der wert-Datei (Sicht Weiß)
+  const ws=e=>{const w=W.k[e];assert.ok(w,e);return w.cp};
+  assert.ok(Math.abs(ws(Ku.epd(fz.fen)))<=60,wo);
+  const zz=P.filter(x=>x.teil==K.teile.indexOf(T)&&x.zug).map(x=>x.zug.san);const k=zz.indexOf(o.fehler);
+  assert.deepEqual(zz.slice(k+1,k+1+o.strafe.length).length?zz.slice(k+1).filter(z=>o.strafe.includes(z)).slice(0,o.strafe.length):[],o.strafe,wo);
+  const ende=P.filter(x=>x.teil==K.teile.indexOf(T)).at(-1);const we=ws(Ku.epd(ende.fen));assert.ok(o.cp>0?we>=o.cp:we<=o.cp,`${wo}: ${we}`);
+  const satz=T.z.filter(x=>typeof x=='string').join(' ');assert.match(satz,/Die Bilanz: /,wo);assert.match(satz,/Stockfish/,wo);assert.match(satz,/Falle ist gesund/,wo);
+  assert.match(JSON.stringify(T.z),/Warnzeichen/,wo)}
+ // Fehler von Weiß: der Springer auf c3 ist gefesselt und deckt e4 nicht; am Ende zwei Bauern weniger
+ const d4=Ab[0],e=P.filter(x=>x.teil==K.teile.indexOf(d4)).at(-1),g=new Chess(e.fen);
+ const n=(f,t)=>g.board().flat().filter(q=>q&&q.color==f&&q.type==t).length;assert.equal(n('b','p')-n('w','p'),2);assert.equal(g.get('c3')?.type,'n');
+ // Fehler von Schwarz: die Frage nach d4 mit dem ruhigen Fehlzug Te1, am Ende ein Bauer mehr und der schwarze König auf f8 ohne Rochade
+ const q=fragen.find(b=>b.frage.m=='d4'&&b.teil==K.teile.indexOf(Ab[1]));assert.ok(q&&q.tiefer&&q.frage.karte);assert.ok(q.frage.w.Re1);
+ const a6=P.filter(x=>x.teil==K.teile.indexOf(Ab[1])).at(-1),h2=new Chess(a6.fen),m=(f)=>h2.board().flat().filter(x=>x&&x.color==f&&x.type=='p').length;
+ assert.equal(m('w')-m('b'),1);assert.equal(h2.get('f8')?.type,'k');assert.doesNotMatch(a6.fen.split(' ')[2],/[kq]/)});
