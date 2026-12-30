@@ -48,5 +48,6 @@
  "n-kurze-seite": {"text": "Dein König zur kurzen Seite, von der langen Seite Turmschachs mit Abstand.", "fuer": "n-kurze-seite"},
  "m-doppelschach": {"text": "Beim Doppelschach muss sein König ziehen: Zähl zuerst seine freien Felder.", "fuer": "m-doppelschach"},
  "n-dame-schlaegt-turm": {"text": "Schlag den Turm zuerst mit Schach, dann hol deinen König zum Matt.", "fuer": "n-dame-schlaegt-turm"},
- "n-bauernrennen-schach": {"text": "Wandle mit Schach um, dann fehlt seinem Bauern der entscheidende Zug.", "fuer": "n-bauernrennen-schach"}
+ "n-bauernrennen-schach": {"text": "Wandle mit Schach um, dann fehlt seinem Bauern der entscheidende Zug.", "fuer": "n-bauernrennen-schach"},
+ "m-dauerschach": {"text": "Stehst du verloren, gib Schach um Schach – auf Feldern, die keiner deckt.", "fuer": "m-dauerschach"}
 }
