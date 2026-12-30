@@ -69,6 +69,23 @@ test('Prüfung: Übungen',()=>{let K=kopie(N);K.ueben[0].seite='b';hat(pe(K,WN),
  K=kopie(N);K.ueben[0].baum={'4k3/8/8/8/8/8/8/R3K2R w - -':['Ra7']};hat(pe(K,WN),/dort zieht der Gegner/);
  K=kopie(N);K.ueben[0].ziel='sieg';hat(pe(K,WN),/ziel sieg/)});
 
+// ku-planziel1: Übung ab einer Planstellung mit ziel halten, zuege und schwelle (Bauern, Sicht der Übungsseite)
+test('Übung mit ziel halten: Prüfung, Wert der Startstellung, Sätze in Klartext',()=>{const H=K=>Object.assign(K.ueben[0],{ziel:'halten',zuege:15,schwelle:2})&&K;
+ let K=H(kopie(E));assert.deepEqual(pe(K),[]);assert.ok(Ku.stellungen(K).includes(K.ueben[0].fen));assert.ok(!Ku.stellungen(E).includes(E.ueben[0].fen)||Ku.bilder(E).some(b=>b.fen==E.ueben[0].fen));
+ K=H(kopie(E));delete K.ueben[0].schwelle;hat(pe(K),/Übung 1: ziel halten braucht schwelle/);
+ K=H(kopie(E));K.ueben[0].schwelle='1';hat(pe(K),/braucht schwelle/);
+ K=H(kopie(E));delete K.ueben[0].zuege;hat(pe(K),/Übung 1: ziel halten braucht zuege/);
+ K=H(kopie(E));K.ueben[0].schwelle=9;hat(pe(K),/Übung 1: startet schon unter der Schwelle \(\+8,1 < \+9,0\)/);
+ K=H(kopie(E));K.ueben[0].fen='r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3';hat(pe(K),/ohne Bewertung: r1bqkbnr\/pppp1ppp\/2n5/);
+ // Sätze: ohne Notation, ohne Remis; Ergebnis erst nach zuege eigenen Zügen oder am Ende der Partie
+ const u={fen:K.ueben[0].fen,seite:'b',ziel:'halten',zuege:15,schwelle:-.5,text:'x'},T=Ku.zielText(u);
+ assert.match(T,/15 Züge/);assert.match(T,/halben Bauern schlechter/);assert.equal(Ku.zielText({...u,ziel:'gewinn'}),null);
+ assert.equal(Ku.haltenErgebnis(u,500,14),null);
+ const a=Ku.haltenErgebnis(u,40,15),b=Ku.haltenErgebnis(u,60,15),c=Ku.haltenErgebnis(u,1e4,6,true),d=Ku.haltenErgebnis({...u,schwelle:0},-20,15);
+ assert.equal(a.bestanden,true);assert.equal(a.v,-.4);assert.equal(b.bestanden,false);assert.equal(c.bestanden,false);assert.match(c.satz,/Nach 6 Zügen ist die Partie zu Ende/);assert.equal(d.bestanden,true);
+ for(const t of[T,a.satz,b.satz,c.satz,d.satz,Ku.zielText({...u,schwelle:0}),Ku.zielText({...u,schwelle:1})]){assert.doesNotMatch(t,/remis|unentschieden/i,t);assert.doesNotMatch(t,/\b[KDTLSN]?[a-h][1-8]\b|\d+[.,]\d+\s*$/,t)}
+ assert.ok(Ku.texte(H(kopie(E))).includes('Halte die Stellung 15 Züge lang. Danach sollst du noch mindestens 2 Bauern besser stehen.'))});
+
 test('Bilder: Fragen ohne Verrat, Antwort mit Zug, laufende Nummer',()=>{const P=Ku.bilder(E);assert.equal(P[0].fen,Ku.ANFANG);assert.equal(P[0].nr,1);
  assert.equal(Math.max(...P.map(b=>b.nr)),Ku.anzahl(E));for(let i=1;i<P.length;i++)assert.ok(P[i].nr-P[i-1].nr<=1);
  const q=P.findIndex(b=>b.frage),Q=P[q],A=P[q+1];assert.equal(Q.zug,null);assert.deepEqual(Q.a,[]);assert.equal(Q.text,'Was spielst du jetzt?');assert.equal(Q.frage.seite,'w');assert.equal(Q.frage.nr,Q.nr);
