@@ -1,8 +1,50 @@
 ## Nächster Schritt
 
-1. Die übrigen zwölf Kurse mit Ton neu rendern, IDs ausdrücklich nennen (ein `--serie` ohne IDs nähme auch Kurse ohne Tonexport und `n-koenigsdurchbruch` hochkant mit). Ihre Kennung ist durch 346669d9 (Änderung an `tools/kurs-film.mjs`) veraltet, ihr Inhalt nicht: `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie e-london m-abzug m-f7-f2 m-gabel m-griechisches-geschenk m-grundreihe m-ueberlastung m-zugzwang n-damenmatt n-lucena n-turm-grundreihenmatt n-turmmatt`.
-2. Sobald KAI neuen Ton für `n-koenigsdurchbruch` (Kurs-Blob 5f024e52) meldet: `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs n-koenigsdurchbruch --format quer --clips-dir ~/.local/share/schachcoach/kurse/stimme/n-koenigsdurchbruch`. Nur quer.
-3. Sobald KAI die sieben Ansageclips (Stimme B, Texte in `docs/meisterkurse/film.md`) liefert: Trenner bauen (Einstiegsbild plus Ansage, Format wie die Filme), Ansagen-Index schreiben, `--reihenplan` laufen lassen, danach den Zusammenbau per Streamkopie. Kein Upload.
+1. Sobald KAI die sieben Kapitelansagen (Stimme B) liefert: Trenner aus Einstiegsbild und Ansage bauen, Ansagen-Index schreiben, `--reihenplan` prüfen und Bauernendspiel-Reihe per Streamkopie zusammensetzen. Texte und Ablauf: `docs/meisterkurse/film.md`. Der externe Ordner `stimme/reihe-bauernendspiele/` fehlt weiterhin (30.12., Runde x1).
+2. Sobald KAI neuen Ton für `n-koenigsdurchbruch` liefert: nur quer neu bauen: `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs n-koenigsdurchbruch --format quer --clips-dir ~/.local/share/schachcoach/kurse/stimme/n-koenigsdurchbruch`. Danach Tonprüfung, Standbilder, Metadaten und aktuellen Renderbericht ergänzen; hochkant ist für diesen Kurs ausdrücklich nicht vorgesehen. Der vorhandene Querfilm hat den alten falschen Text und bleibt unbrauchbar. Ton-Index unverändert seit 30.12. 11:39:52.
+3. Die zwölf zuvor offenen Kurse sind vollständig neu gerendert und geprüft; ihren Serienlauf nicht erneut starten, solange Kennung und Quellen unverändert sind.
+
+## Runde x1, 30.12.2026: zwölf Kurse mit Stimme B vollständig erneuert
+
+Die Scheibe aus dem vorherigen Beiblatt ist abgeschlossen. Aufruf über `/home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie` mit genau diesen zwölf IDs (Tabellenreihenfolge). Seriell auf Port 8992, Ausgabe nur im vorhandenen externen Filmordner, kein Upload. Lauf beendet mit Exit 0: 24 neue Filme, null übersprungen, null Fehler. Anwendungscode und TASKS.md blieben unverändert (KF.1–KF.8 waren bereits abgehakt).
+
+Ausgabeordner: `/home/benjamin_graf/.local/share/schachcoach/kurse/film/`. Je Kurs `<id>.quer.mp4`, `<id>.hoch.mp4`, zugehörige `.json`-Zeitleisten und `.render.json`-Berichte. Metadaten unter `meta/`, Standbilder unter `standbilder/`, Gesamtübersicht `uebersicht.json` ebenfalls neu geschrieben. Größen in MiB; Zeiten in Sekunden:
+
+| Kurs | quer s | hoch s | MiB quer / hoch | Kurs-Blob |
+| --- | ---: | ---: | ---: | --- |
+| `e-london` | 879.9 | 145.1 | 27.7 / 4.8 | `0356f24a` |
+| `m-abzug` | 267.5 | 140.8 | 8.5 / 4.4 | `a4b9a95c` |
+| `m-f7-f2` | 254.3 | 117.4 | 8.1 / 3.8 | `7825e434` |
+| `m-gabel` | 259.2 | 133.1 | 8.0 / 4.1 | `912425fb` |
+| `m-griechisches-geschenk` | 322.5 | 168.8 | 10.3 / 5.4 | `a396e458` |
+| `m-grundreihe` | 293.5 | 172.7 | 8.6 / 5.0 | `70ceb90f` |
+| `m-ueberlastung` | 317.1 | 131.0 | 9.6 / 4.0 | `d6863721` |
+| `m-zugzwang` | 305.4 | 127.6 | 8.3 / 3.5 | `dd530b80` |
+| `n-damenmatt` | 195.3 | 171.2 | 5.0 / 4.3 | `d9d878d4` |
+| `n-lucena` | 274.2 | 149.2 | 7.5 / 3.9 | `a1636e3e` |
+| `n-turm-grundreihenmatt` | 84.8 | 84.8 | 2.4 / 2.4 | `071bb046` |
+| `n-turmmatt` | 184.5 | 160.3 | 4.6 / 4.0 | `3f244297` |
+
+Abschließende, lesende Verifikation über `serienauftraege`, `serienkennung` und `mainstand`: Alle 24 Kennungen stimmen mit den aktuellen Eingaben überein; die relevanten Kurs-, Bewertungs- und Merkspruchquellen passen zu main (`b0a8d1b1` zur Prüfzeit). Alle 24 Berichte nennen eine vorhandene Tonspur und `pruefung.ok:true`; alle Hochkantfassungen bleiben unter 180 Sekunden. Die Berichte enthalten Kurs- und Ton-Blob sowie die vollständige Renderkennung. Protokolle: `/tmp/kf-serie-x1.log`, `/tmp/kf-verifikation-x1.log`, Details `/tmp/kf-verifikation-x1.json`.
+
+Neue Standbilder tatsächlich angesehen (im obigen Ausgabeordner):
+
+- `standbilder/e-london.hoch.frage.png`: kompletter Text, Brett, Gegnerpfeil, Seite am Zug und Denkpause; ohne Bewertungsleiste.
+- `standbilder/e-london.quer.statistik.png`: drei Stufen, Herkunft und Punktquote für Weiß, farbig zugeordnete Zugpfeile.
+- `standbilder/m-f7-f2.quer.einstieg.png`: gut lesbarer Einstieg ohne Bewertungsleiste.
+- `standbilder/m-griechisches-geschenk.quer.merkspruch.png`: Merkspruch mit Schlussstellung, vollständig lesbar.
+- `standbilder/m-zugzwang.hoch.frage.png`: vollständige Frage, ohne Bewertungsleiste.
+
+Erste Statistiktafel London quer: ab 75.367 s laut neuer Zeitleiste.
+
+Gate und Prüfung:
+
+- Vorgabe `node --test tests/*.test.mjs` ausgeführt: Sandboxlauf Exit 1, 178 bestanden / 17 fehlgeschlagen (195 insgesamt), Log `/tmp/kf-tests-x1.log`. Keine fremden Tests geändert oder untersucht.
+- KF-Ursache exemplarisch direkt belegt (`node tests/kurs-film-kern.test.mjs`): 12/14 grün, zwei Prozesssperren `spawnSync git EPERM` und `spawnSync ffmpeg EPERM`; Log `/tmp/kf-kern-direkt-x1.log`.
+- Daraufhin eigene Tests mit freigegebenen Kindprozessen: `node --test tests/kurs-film*.mjs tests/kurs-seite*.mjs` — **55/55 grün**, einschließlich Browser-/Bildabnahme, Exit 0. Log `/tmp/kf-eigene-tests-freigegeben-x1.log`.
+- Vorgabe `node tools/check.mjs`: **grün**, 144 Lektionen, drei Hinweise, Exit 0; Log `/tmp/kf-check-x1.log`. Das volle Gate bleibt beim Runner.
+
+Zwei alte wiring-Punkte sind anhand `kurse.js` erledigt: `statStufen` wird weitergereicht und geprüft; der Indexeintrag enthält `stufe` und `merkspruch`. Aus dem Beiblatt entfernt. Offen bleiben die Ansageclips und der korrigierte Königsdurchbruch-Ton (Index-mtime geprüft: weiterhin 11:39:52); der Ansagenordner existiert noch nicht. Keine zusätzlichen Abhängigkeiten installiert.
 
 
 ## Runde c3, 30.12.2026 17:45: Reihe Bauernendspiele vorgeprüft (kf-reihen8), Kennungsfehler behoben
