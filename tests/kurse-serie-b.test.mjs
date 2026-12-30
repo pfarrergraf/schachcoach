@@ -380,22 +380,23 @@ test('n-ungleiche-laeufer: Blockade, sichere Diagonale und dreifache Wiederholun
  assert.equal(c.get('d1')?.type,'b');assert.equal(c.get('d4')?.type,'k');
 });
 
-// Der Tausch ist ein einfacher Lehrweg, kein einziger oder schnellster Gewinnzug.
-// Danach ist König f7 dagegen tatsächlich der einzige Gewinn; e7+ hält nur remis.
-test('n-turm-abtausch-freibauer: angegriffener Turm, erzwungenes Zurückschlagen und König vor dem Bauern',()=>{
+// ke-abtausch13: Neue Startstellung (KN): Der Tausch ist der schnellste der drei Gewinnwege (Te1+ und Tb1 brauchen länger).
+// Danach gewinnen nur Königszüge vor den Bauern; der voreilige Bauernzug b5 hält nur remis.
+test('n-turm-abtausch-freibauer: angegriffener Turm, Tausch als schnellster Gewinn, König vor den Bauern',()=>{
  const k=K['n-turm-abtausch-freibauer'],Q=Ku.bilder(k).filter(b=>b.frage).map(b=>b.frage),c=new Chess(k.fen);
  assert.equal(Q.length,2);assert.equal(c.get('d1')?.type,'r');assert.equal(c.get('d8')?.type,'r');
- assert.ok(c.isAttacked('d1','b'));assert.ok(c.isAttacked('d8','w'));
- c.move('e7');assert.ok(c.moves().includes('Rxd1'));c.move('Rxd1');assert.equal(c.get('d1').color,'b');
- const d=new Chess(k.fen);d.move(Q[0].m);assert.deepEqual(d.moves(),['Kxd8']);d.move('Kxd8');
- assert.equal(Ku.epd(d.fen()),Ku.epd(Q[1].fen));d.move(Q[1].m);
- for(const f of ['e7','e8'])assert.ok(d.isAttacked(f,'w'),f+' vom König gesichert');
+ assert.ok(c.isAttacked('d1','b'),'Turm d1 angegriffen');assert.ok(!c.isAttacked('d1','w'),'Turm d1 ungedeckt');
+ const d=new Chess(k.fen);d.move(Q[0].m);assert.ok(!d.inCheck(),'Tausch ohne Schach');assert.ok(d.moves().includes('Kxd8'));d.move('Kxd8');
+ assert.equal(Ku.epd(d.fen()),Ku.epd(Q[1].fen));assert.equal(d.board().flat().filter(Boolean).length,3,'reines Bauernendspiel');
+ // „Der schwarze König stellt sich vor ihn“: nach b5 Kc7 b6+ Kb7 steht er auf b7 vor dem Bauern b6
+ const r=new Chess(Q[1].fen);for(const s of ['b5',...Q[1].w.b5[1].split(' ')])r.move(s);assert.equal(r.get('b7')?.type,'k');assert.equal(r.get('b6')?.type,'p');
  assert.equal(k.ueben[0].ziel,'umwandlung');
  const a=ablage(k.id);if(!a)return;
- const gew=fen=>a.stellungen[Ku.epd(fen)].zuege.filter(z=>z.tb=='loss').map(z=>z.san).sort();
+ const zl=fen=>a.stellungen[Ku.epd(fen)].zuege,gew=fen=>zl(fen).filter(z=>z.tb=='loss').map(z=>z.san).sort();
  assert.deepEqual([Q[0].m,...Object.keys(Q[0].ok)].sort(),gew(k.fen));
- assert.deepEqual(gew(Q[1].fen),['Kf7']);
- assert.equal(a.stellungen[Ku.epd(Q[1].fen)].zuege.find(z=>z.san=='e7+').tb,'draw');
+ assert.equal(Math.min(...zl(k.fen).filter(z=>z.tb=='loss').map(z=>Math.abs(z.dtm))),Math.abs(zl(k.fen).find(z=>z.san==Q[0].m).dtm),'Tausch ist der schnellste Gewinn');
+ assert.deepEqual(gew(Q[1].fen),['Kb5','Kb6','Kc6','Kd6']);assert.deepEqual([Q[1].m,...Object.keys(Q[1].ok)].sort(),gew(Q[1].fen));
+ assert.equal(zl(Q[1].fen).find(z=>z.san=='b5').tb,'draw');
 });
 
 // Springergabel: nur der Sprung nach f6 gewinnt; danach zählt die Ecke vor dem Randbauern, nicht der Springer.
