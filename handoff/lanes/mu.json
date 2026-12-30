@@ -1,6 +1,6 @@
 {
   "lane": "mu",
-  "ready": "43086de9ce2439ca1f97af751467019af57d99ce",
+  "ready": "6f0b4d626bba6aae4a50f0a69801194e38133b93",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -24,13 +24,13 @@
     "KA/KU: m-bauernhebel geliefert (Rang 6): drei geht – hebel-spanisch (Schwarz ...d5, e-spanisch, Folge d5 exd5 Bxg4, Wert aus Weißsicht -4,73), hebel-caro-vorstoss (dxc5, Folge dxc5 a6 c3, +5,02), hebel-slawisch (dxe5, Folge dxe5 Ne4 Qxd5, +4,02) – und zwei Einzelstein-Gegenbeispiele: hebel-spanisch-nh6 (fehlt ruecknahme, Springer h6 statt f6, Bxd5, besser Nxg4) und hebel-caro-vorstoss-bh6 (fehlt oeffnung, Läufer h6 statt e3, gxh6, besser Be3). Bei hebel-caro-vorstoss-bh6 entscheidet, dass der Läufer auf h6 hängt (gxh6); die fehlende Linie durch d4 ist nur die Brettbedingung. Im Film als Warnung vor dem hängenden Läufer erzählen, nicht als Beleg, dass ein Hebel ohne Linie scheitert. Neue Brettprädikate hebel/hebellinie in tools/kurs-muster.mjs. Bekanntes Stelle-Format, keine Leseränderung, keine Shared Files.",
     "SF: m-bauernhebel ergänzt fünf s-Stellungen bei Halbzug 17 (Spanisch und Gegenbeispiel), 16 (Caro-Vorstoß und Gegenbeispiel) und 10 (Slawisch) in kurse/plan/muster.json. Beim nächsten ohnehin vorgesehenen Stufen-Neubau berücksichtigen; kein Neubau durch mu.",
     "KN/KA: mu-patt1 geliefert. Neue Kennungen m-patt ('Patt als Rettung', Verteidigung, 1600, Rang 32) und m-unterverwandlung (Umwandlung, 1800, Rang 34) in kurse/plan/muster.json, je mit Zusatzfeld endspiele: m-patt → n-patt-damenopfer, n-patt-turmopfer, n-matt-statt-patt; m-unterverwandlung → n-turmunterverwandlung, n-springerunterverwandlung-schach, n-springerunterverwandlung-gabel. KN kann diese Kennungen in endspiele.json unter muster eintragen (kurs-plan-n prüft nur, dass sie existieren). Rangänderung: m-festung 32 → 33; Ränge 1–31 und alle gelieferten Muster unverändert. Katalog 34 Muster. Keine Shared Files.",
-    "Alle Leser von zaehlung: je SAN-Regel neue Felder gelegenheiten/gelegenheitBesuche (EPDs mit legalem passendem Zug, gespielt oder nicht). kurs-linien liest nur id/san, keine Änderung nötig. Griechisches Geschenk bleibt Rang 26 (Bxh7+ legal in 10 EPDs, gespielt in 0; Begründung in docs/meisterkurse/muster.md)."
+    "Alle Leser von zaehlung: je SAN-Regel neues Feld gelegenheiten (Zahl der EPDs mit legalem passendem Zug, gespielt oder nicht; bewusst ohne Besuchssumme). kurs-linien liest nur id/san, keine Änderung nötig. Griechisches Geschenk bleibt Rang 26 (Bxh7+ legal in 10 EPDs, gespielt in 0; Begründung in docs/meisterkurse/muster.md)."
   ],
   "questions": [],
   "next": "MU.3 nach Rang: m-zwischenzug (Rang 7), danach m-koenig-im-zentrum (8), m-freibauer (9), m-spiess (10). Je drei geht und zwei gehtNicht als Einzelsteinpaare mit gleichem Inventar (pruefeMuster3), Tiefe 26 / MultiPV 3, Folge bis zum Motivgewinn, gehtNicht über verschiedene Bedingungen. Werkzeuge: ~/.local/share/schachcoach/kurse/muster/mu3/hebel*.mjs (Kandidatensuche aus linien.json + eroeffnungen.json, Paarsuche, Probe je Index); lauf-hebel.mjs als Vorlage (STELLEN3 filtern), dann node tools/kurs-muster.mjs --uebernehmen3 <ordner>/muster3.json. Für Zwischenzug neues Brettprädikat und MUSTER3-Eintrag in tools/kurs-muster.mjs; T26-Cache ~/.local/share/schachcoach/kurse/muster/mu3/t26. Nach je drei Mustern ready (mu-weiter1).",
   "round": {
-    "turns": 30,
-    "minutes": 35,
+    "turns": 36,
+    "minutes": 45,
     "account": "c3"
   }
 }
