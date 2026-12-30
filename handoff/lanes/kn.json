@@ -1,20 +1,20 @@
 {
   "lane": "kn",
-  "ready": "b9249ff9f78ba39c4e523e2c25fa668735c22ba6",
+  "ready": null,
   "done": false,
-  "waits_on": [
-    "Integrator: x1 sparen"
-  ],
+  "waits_on": [],
   "wiring": [
     "kurse/index.json: rang n-turmmatt 5, n-schluesselfelder 2, n-lucena 12 (unverändert; --liste bricht ab, falls sich ein Pilotrang verschieben würde).",
     "Vorschlag für ka/ku: die Gleichheitsprüfung k.rang===p.rang in tests/kurse-pilot.test.mjs:49 streichen und den Rang im Index aus kurse/plan/endspiele.json nehmen. Bis dahin hält kn alle neuen Gewichte unter dem von Lucena (0,036).",
-    "mu: Patt als Rettung und Unterverwandlung haben in kurse/plan/muster.json keine Kennung (betrifft u. a. n-saavedra, n-rasender-turm, n-matt-statt-patt)."
+    "mu: Patt als Rettung und Unterverwandlung haben in kurse/plan/muster.json keine Kennung (betrifft u. a. n-saavedra, n-rasender-turm, n-matt-statt-patt).",
+    "ka: n-bauernrennen hat eine neue Startstellung 7k/8/8/P7/7p/8/8/K7 w (Bauer h4 statt h5; nur a6 gewinnt, Fehlzug Kb2). Noch kein Kurs auf irgendeinem Zweig; ka bitte auf den neuen Stand aufbauen.",
+    "Runner: KN.6 aktive Könige: eigene Tests 73/73 und node tools/check.mjs grün; vollständiges node --test tests/*.test.mjs meldet tests/be-messung.test.mjs (Exit 1 / ERR_TEST_FAILURE, unverändert gegenüber main), danach über drei Minuten kein neuer Output, mit SIGINT beendet. Ursache außerhalb KN nicht untersucht; volles Gate vor Merge ausführen. Details und Logs in lanes/status/kn.md."
   ],
   "questions": [],
-  "next": "Angehalten nach zehn KN.6-Endspielen (Vorgabe 30.12. 04:10). Erst weiter, wenn handoff/answers/kn.md freigibt: dann KN.1 (Liste 121 bis 200, fortsetzbarer Skriptlauf, je Eintrag stufe, muster, Lerngewinn) oder weitere Serien-Endspiele nach Vorgabe des Integrators (Muster: SERIE/SERIENPLAN/SERIENFEHLER in tools/kurs-tb.mjs, --serie unter flock, --offline zweimal bytegleich).",
+  "next": "Freigabe 30.12. 06:13 umgesetzt: n-koenigsdurchbruch (39+10 Halbzüge bis Matt, 215 Belege) und n-turm-aktiver-koenig (33+30, 376 Belege) vollständig; 17 Serien-Endspiele, 581 neue Abfragen, Offline-Lauf bytegleich mit null Abfragen. Commit-Auftrag handoff/lanes/kn.commit.json mit ready:true liegt vor; Runner setzt die SHA. Nach Commit/Merge zuerst aktuelle Antworten lesen, dann nächste drei nach Rang: n-turm-abschneiden (17), n-turm-siebte-reihe (19), n-turm-spiess (20). Damit wären die nächsten fünf aus der Freigabe vollständig. Je zwei bis drei Endspiele ready, Abfragen nacheinander unter flock ~/.local/share/schachcoach/kurse/tb/netz.lock. Ab 07:30 nichts Neues beginnen; KN.1/Paket 5 bleibt liegen. KN.6 noch nicht insgesamt abgeschlossen.",
   "round": {
-    "turns": 25,
-    "minutes": 25,
-    "account": "c3"
+    "turns": 1,
+    "minutes": 16,
+    "account": "x2 (codex)"
   }
 }

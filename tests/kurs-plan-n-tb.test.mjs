@@ -152,6 +152,17 @@ test('KN.6 Bauernrennen: sofort laufen, ein Königstempo verliert das Rennen',()
  assert.deepEqual(e.fehler[0].widerlegung,['h3','a6','h2','a7','h1=Q']);
 });
 
+test('KN.6 aktive Könige: Eindringen hält den Gewinn, Rückzug oder vorschnelles Schach nur remis',()=>{
+ const bauern=liste.find(e=>e.id==='n-koenigsdurchbruch');
+ assert.equal(bauern.folge[0],'Kd4');
+ assert.deepEqual(bauern.fehler.map(f=>[f.vor,f.m,f.tb]),[[[],'Kd2','draw']]);
+ const turm=liste.find(e=>e.id==='n-turm-aktiver-koenig');
+ assert.equal(turm.folge[0],'Kf6');
+ const c=new Chess(turm.fen);c.move(turm.folge[0]);
+ assert.equal(c.get('f6')?.type,'k');
+ assert.deepEqual(turm.fehler.map(f=>[f.vor,f.m,f.tb]),[[[],'Ra8+','draw']]);
+});
+
 test('KN.6 Remis-Kurse: Lehrbuchversuche des Angreifers enden in Wiederholung oder Patt',()=>{
  const soll={
   'n-philidor':['Ra6 e6 Ra1 Kd6 Rd1+ Ke5 Re1+','tablebase',['Rh3','Ra8','Kf8']],
