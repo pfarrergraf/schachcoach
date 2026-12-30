@@ -1,9 +1,10 @@
 {
   "lane": "kf",
-  "ready": "7e3284cfc43600131dfb145431e55cd81c7dec43",
+  "ready": "d28cd67f10557eeb075c82c5585513d48e5523da",
   "done": false,
   "waits_on": [
-    "ke: kurzfassung in kurse/n-halten.json kürzen (Vorschlag [1,3,4]), erst dann n-halten hochkant"
+    "ke: kurzfassung in kurse/n-halten.json kürzen (Vorschlag [1,3,4]), erst dann n-halten hochkant",
+    "Integrator: main in kf holen (cab49c0c n-reserve-tempo fehlt in kf), dann n-reserve-tempo rendern"
   ],
   "wiring": [
     "KU/Integrator (kurse.js, Shared): Statistik-Schritt soll optional stufen:['1400','2000','GM'] tragen dürfen (Prüfung Zeile ~192 lässt nur stat,text,muster zu) und bilder() reicht es als statStufen durch. tools/kurs-film.mjs nimmt dann diese höchstens drei Stufen, sonst 1400/2000/GM. Etwa 2 Zeilen.",
@@ -11,10 +12,10 @@
     "ke (kurse/n-halten.json, Feld kurzfassung): hochkant mit Ton jetzt 196,2 s (über 3 min). Vorschlag kurzfassung [1,3,4] (Gegenüber, Gerade zurück, Was du mitnimmst) = 140,0 s, gerechnet mit dem echten Ton aus stimme/n-halten/, Lesezeit unverändert. Alternativen [1,2,4] 137,4 s, [1,3] 115,8 s. 1 Zeile."
   ],
   "questions": [],
-  "next": "m-gabel, n-quadrat, n-turm-grundreihenmatt quer+hoch und n-halten quer sind mit Ton fertig (Status: Tabelle oben). Genau nächste Scheibe: die fünf älteren Filme mit Renderer-Stand kf-film8 neu: vorher je Kurs 'git diff --quiet main -- kurse/<id>.json' und stimme/<id>/ prüfen, dann kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-schluesselfelder n-turmmatt n-lucena e-london m-griechisches-geschenk > /tmp/kf-serie12.log 2>&1 (im Hintergrund, London quer lang); je Film Dauer, Blob, Tonprüfung, ein Standbild in lanes/status/kf.md. n-halten hochkant erst nach ke-Kürzung (--serie n-halten).",
+  "next": "Die fünf älteren Filme sind mit kf-film8 und Ton neu (Serie 12, Status oben). Noch nicht gerendert: m-grundreihe (Kurs = main 70ceb90f, Ton liegt), n-reserve-tempo (Ton liegt, Kurstext in kf älter als main cab49c0c), n-fern und e-italienisch (kein Ton), n-halten hochkant (wartet auf ke). Genau nächste Scheibe, sobald kf auf main steht: je Kurs 'git diff --quiet main -- kurse/<id>.json' und ls ~/.local/share/schachcoach/kurse/stimme/<id>/, dann kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie m-grundreihe n-reserve-tempo > /tmp/kf-serie13.log 2>&1 (Hintergrund); je Film Dauer, Blob, Tonprüfung, Standbild in lanes/status/kf.md. Steht n-reserve-tempo noch nicht auf main-Stand: nur m-grundreihe.",
   "round": {
-    "turns": 14,
-    "minutes": 25,
+    "turns": 24,
+    "minutes": 30,
     "account": "c3"
   }
 }
