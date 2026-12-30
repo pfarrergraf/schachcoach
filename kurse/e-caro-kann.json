@@ -267,6 +267,26 @@
    ]
   },
   {
+   "k": "Der Springer verlässt d4",
+   "art": "abweichung",
+   "tiefer": true,
+   "stufe": 1600,
+   "s": "e4 c6 d4 d5 e5 Bf5 Nf3 e6 Bd3 Bxd3 Qxd3 Qa5+ Nbd2 c5 O-O Nd7 dxc5 Ne7 Nb3 Qa4 Nbd4 Ng6 b3 Qa5 c3 Nxc5 Qe2 Ne4",
+   "z": [
+    ["", "Was, wenn Weiß hier nicht den Bauern nach h4 schiebt, sondern den Springer von d4 wegzieht?", {"f": "d4"}],
+    ["Nb5", "Der Springer springt nach b5 und zielt auf die Felder d6 und c7 in deinem Lager. Das ist ein Fehler.", {"h": "E", "m": "?", "a": "b5d6 b5c7"}],
+    "Schau auf den Bauern auf c3: Dein Springer und deine Dame greifen ihn an. Gedeckt wird er jetzt nur vom Springer auf b5.",
+    {"q": "Der weiße Springer auf b5 deckt den Bauern auf c3. Wie machst du den Bauern zur Beute?", "m": "a6", "t": "Dein Bauer geht nach a6 und vertreibt den Springer. Zugleich deckt er das Feld b5, so dass auch die weiße Dame dort nicht mehr hin kann.", "h": "Greif den Springer mit einem Bauern an.", "w": {"Qxc3": ["Die Dame schlägt auf c3, aber der Springer auf b5 deckt den Bauern. Er schlägt deine Dame. Dein Springer schlägt zwar zurück, aber du hast die Dame für einen Springer und einen Bauern gegeben.", "Nxc3 Nxc3"], "Nxc3": ["Der Springer schlägt auf c3, und Weiß tauscht ihn ab. Du hast dann zwar einen Bauern mehr, doch der weiße Läufer kommt mit Tempo nach d2, und Stockfish sieht die Stellung ausgeglichen.", "Nxc3 Qxc3 Bd2"]}, "sonst": "Vertreib den Springer mit dem Bauern nach a6. Danach deckt niemand mehr den Bauern auf c3.", "hk": "E", "karte": true, "a": "a6b5", "f": "b5 c3"},
+    ["Nbd4", "Der Springer muss zurück nach d4. Auf jedem anderen Feld verliert Weiß noch mehr.", {"h": "E"}],
+    {"q": "Der Springer ist zurück auf d4, und der Bauer auf c3 steht ohne Schutz. Womit schlägst du ihn?", "m": "Qxc3", "t": "Die Dame schlägt auf c3. Ein Schach auf b5 gibt es jetzt nicht mehr, denn dein Bauer auf a6 deckt das Feld.", "h": "Zwei deiner Figuren greifen c3 an. Nimm die, die danach nicht festgehalten werden kann.", "ok": {"Nxc3": "Der Springer schlägt auch. Doch nach der Dame nach e1 ist er an deine Dame auf a5 gefesselt, und du musst ihn erst mit der Dame nach c7 decken. Mit der Dame schlägst du einfacher."}, "sonst": "Schlag mit der Dame auf c3. Das Feld b5 deckt jetzt dein Bauer auf a6.", "hk": "E", "karte": true, "a": "a5c3", "f": "c3 b5"},
+    ["Bb2 Qa5", "Der weiße Läufer greift deine Dame an, und sie geht zurück nach a5.", {"h": "EE", "a": "b2c3"}],
+    ["Rac1 Be7 Rc2 O-O", "Weiß stellt seine Türme auf die offene c-Linie. Du entwickelst den Läufer und rochierst.", {"h": "EEEE", "f": "c2 c1"}],
+    ["Rfc1 Qb6", "Der zweite Turm kommt dazu, und deine Dame geht nach b6, weg von der Linie.", {"h": "EE"}],
+    "Die Bilanz: Du hast einen Bauern mehr, dein König steht sicher, und Stockfish sieht dich gut einen Bauern vorn.",
+    "Richtig ist für Weiß der Bauer nach h4. Dann bleibt der Springer auf d4, und die Stellung bleibt im Gleichgewicht."
+   ]
+  },
+  {
    "k": "Das Feld e4",
    "z": [
     ["Ng5", "Weiß stellt den Springer nach g5.", {"h": "B", "a": "g5e4"}],

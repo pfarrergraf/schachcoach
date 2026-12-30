@@ -413,3 +413,25 @@ Hinweis der Frage Dxd4 „keine Zeit für einen Gegenschlag“; Le2 „hebt die 
 **Nächste Runde R9**: S3 (Hauptfolge bis 15.h4, 15…Le7? 16.h5 +1,85, 16…Sf8? +2,45; Ratesatz nach der Frage 15…h5; Teil hinter „Den Bauern zurückholen“ bzw. hinter S2)
 und W3 (Hauptfolge bis 14…Se4, 15.Sb5? a6 16.Sbd4 Dxc3 −1,41; Frage 15…a6 für Schwarz) wie W2/S2: je Linie Stockfish Tiefe 24 bis Endkriterium (|Wert| ≥ 100 und
 Mehrbauer, besser ≥ 300), Test je Abzweigung, wert.json neu, Gate. Dann R10 Durchsicht 390×800 und `ready`.
+
+**kb-q-var1 beantwortet (11:45)**: sechs neue Abzweigungen; die vorhandenen Vertiefungen, Fallen und der Schluss zählen zusätzlich. Ohne Daten nur, was ein Mensch
+plausibel spielt und dessen Widerlegung in ein bis zwei Sätzen erklärbar ist; sonst eine weitere häufige Abweichung an Zug 4–6 mit Daten. Mindestens zwei nach Zug 8
+(erfüllt: S2 13…Dc7, W3 15.Sb5, dazu W2 10.0-0), beide Seiten (erfüllt: S1, S2 / W1, W2, W3). Ohne Häufigkeit keine Zahl.
+
+**R9 fertig (30.12., Commit `feat(kb): e-caro-kann R9 …`)**: eine Abzweigung, Teil `tiefer:true`, `art:'abweichung'`, `stufe` 1600:
+- **W3 „Der Springer verlässt d4“** (Teil 16, nach „Die Dame nach c7“; `s` = Hauptfolge bis 14…Se4): Ratesatz, 15.Sb5? (E; +53 → −144), Warnsatz (c3 nur noch vom Springer b5 gedeckt),
+  Frage 15…a6 (karte; w Dxc3 mit Sxc3 Sxc3: Dame für Springer und Bauer, Tiefe 24 +9,08; w Sxc3 mit Sxc3 Dxc3 Ld2: Mehrbauer, aber ausgeglichen, Tiefe 24 0,00),
+  16.Sbd4 (erzwungen: Sd6+ −2,64, Sc7+ −6,66, Sa3 −6,82), Frage 16…Dxc3 (ok Sxc3: −1,01, De1 fesselt ihn an die Dame a5, Dc7 nötig; Satz: a6 deckt b5,
+  darum kein Db5+ – nach 15.h4 Dxc3?? 16.Db5+ +7,45), 17.Lb2 Da5 18.Tac1 Le7 19.Tc2 0-0 20.Tfc1 Db6 (Tiefe 22 −1,49; wert.json −149), Bilanz Mehrbauer, König sicher.
+- Test W3 (Abzweigstelle = Hauptfolge Halbzug 28, keine Zahl, Herkunft E, Verlust Sb5 ≥ 150, Dxc3-Folge kostet die Dame, Sxc3 ausgeglichen, Ende −1 Bauer und ≤ −100, Rochade);
+  Vertiefungsliste mit acht Teilen. `kurs-pruef --wert`: gut (148 Schritte, 20 Fragen, 211 Stellungen). `kurzfassung` [2, 10, 13] unverändert.
+- **S3 noch offen, Abweichung vom Plan R6**: 15…Le7? ist bei Tiefe 24 nur +1,35 (16.h5 Sh4 17.Sxh4 Lxh4 18.Le3 Lg5), ohne Materialgewinn → fällt durchs Endkriterium.
+  Kandidat statt dessen **15…Sxc3?** (Gier, im Hauptweg geht derselbe Schlag einen Zug später nach 16.Sg5): 16.De1! (einziger Zug, +3,58; Dd2/De3 0,00, Ld2/Lb2 −8)
+  fesselt den Springer an die Dame a5. Beste Verteidigung 16…Dc7 17.Le3 (+4,4) La3 18.h5 Sf8 (+4,5); Stockfish dann 19.Ld2 (+4,93) Se4 20.Sb5 (Gabel Dc7/La3) bzw.
+  19.Lb2 – noch keine saubere Linie „Figur verloren“ gefunden. Andere Antworten bei 15.h4: Tc8 +1,48, a6 +1,83, h5 +0,55.
+  Spur-Gate grün (1982 pass, check ok). `ready` bleibt null bis R10/R11.
+**Nächste Runde R10**: S3 entscheiden und bauen. (a) 15…Sxc3? nur, wenn sich mit Tiefe 24 eine Linie bis „Figur verloren“ (Material Weiß ≥ +2) in 8–12 Halbzügen
+findet, die in ein bis zwei Sätzen erklärbar ist (Fesselung durch De1, h5 vertreibt Sg6, zweiter Angriff auf c3); dazu klären, warum derselbe Schlag nach 15…h5 16.Sg5
+geht (16.Sg5 Sxc3 17.De1? prüfen) und der Hauptfrage 15…h5 ein `w` Nxc3 geben. Teil hinter W3, `s` = Hauptfolge bis 15.h4, Ratesatz. (b) Sonst eine häufige
+schwarze Abweichung an Zug 4–6 mit Daten (human.json, Erreichbarkeitsfilter wie R6). Rechnen sparsam: Last ~97, `sf.mjs` über 9 Stellungen > 10 min; lieber
+`fen.mjs`/`forced.mjs` an Einzelstellungen. Danach R11 Durchsicht 390×800, `kurs-film --plan`, Gate, `ready`.
