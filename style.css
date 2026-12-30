@@ -218,19 +218,24 @@ dialog.sh .sheet{max-height:88dvh;overflow:auto;overscroll-behavior:contain;padd
 /* CO.10: Leiste eine Zeile Zeichen in der Kopfzeile über dem Titel (Zurück links, Ton rechts bleiben frei); nimmt keinen Platz ein */
 /* DL.2 Leiste unten (Daumenbereich), eine Zeile: links Ton, Tempo, Mehr (48 px), dann #acts (rollbar, Knöpfe 48 px), rechts der Hauptknopf
    (60 px hoch): der Hauptknopf des Ablaufs (.hk, bleibt in #acts) oder „Weiterspielen“. Volle Zeile nur, wo die Wahl groß sein muss. Kopfzeile: Zurück, Titel. */
-#side{position:relative}body:has(#stage:not([hidden])) #voice{display:none}body:has(#stage:not([hidden])) header::after{content:"";flex:none;width:44px}
+#side{position:relative}body:not(.kind):has(#stage:not([hidden])) #voice{display:none}body:not(.kind):has(#stage:not([hidden])) header::after{content:"";flex:none;width:44px}
 #zgl{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:2px;min-height:calc(66px + env(safe-area-inset-bottom));padding:3px max(14px,env(safe-area-inset-right)) calc(3px + env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
 #zgl>button{flex:none;min-width:48px;min-height:48px;padding:0 8px;background:none;color:var(--tint);font-weight:500;font-size:16px}#zgl>button i{width:24px;height:24px;--i:url(icons/speaker.svg)}#zgl [data-zg=ton][data-off] i{--i:url(icons/speaker-off.svg)}
 #zgl [data-zg=m] i{-webkit-mask:none;mask:none;background:radial-gradient(circle,currentColor 2.2px,transparent 2.7px) 0 50%/8px 8px repeat-x;width:24px;height:8px}#zgl [data-zg=m][aria-expanded=true]{background:var(--tint-bg)}
-#zgl #acts{flex:1 1 0;display:flex;flex-wrap:nowrap;align-items:center;gap:6px;min-height:0;margin-left:4px;padding:0;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}#zgl #acts::-webkit-scrollbar{display:none}
+body:not(.kind) #zgl #acts{flex:1 1 0;display:flex;flex-wrap:nowrap;align-items:center;gap:6px;min-height:0;margin-left:4px;padding:0;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}body:not(.kind) #zgl #acts::-webkit-scrollbar{display:none}
 body:not(.kind) #zgl #acts button{flex:none;min-height:48px;padding:0 12px;font-size:15px;white-space:nowrap}body:not(.kind) #zgl #acts.paar button{flex:1 1 0;white-space:normal;line-height:1.2}body:not(.kind) #zgl #acts.gross button{flex:1 1 40%;min-height:64px;font-size:20px;white-space:normal}
 #zgl>[data-zg=s],body:not(.kind) #zgl #acts button.hk{min-height:60px;height:60px;min-width:130px;padding:0 16px;font-size:17px;font-weight:600;line-height:1.15;background:var(--btn);color:#fff}#zgl>[data-zg=s]{margin-left:auto}
 body:not(.kind) #zgl #acts button.hk{order:9;margin-left:auto;position:sticky;right:0;flex:none;max-width:60%;white-space:normal;text-align:center;box-shadow:-10px 0 8px -2px var(--bg)}
-#zgl #acts:is(.gross,.kz-wahl,[class*=kz-w]),body.kind #zgl #acts{order:-1;flex:1 1 100%;flex-wrap:wrap;overflow:visible;margin:0 0 6px}
+body:not(.kind) #zgl #acts:is(.gross,.kz-wahl,[class*=kz-w]){order:-1;flex:1 1 100%;flex-wrap:wrap;overflow:visible;margin:0 0 6px}
+/* Kinderzugang wie vor DL.2 (Ton oben, Knopfzeile unten, kein Platzverlust); „Weiter“ nur nach dem Anhalten beim Verlassen der App */
+body.kind #zgl{display:contents}body.kind #zgl>button:not([data-zg=s]),body.kind #zgm{display:none}body.kind #zgl:not([data-p])>[data-zg=s]{display:none}body.kind #zgl>[data-zg=s]{margin:0 14px calc(10px + env(safe-area-inset-bottom)) auto}
+body.kind #acts{padding:8px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));min-height:calc(66px + env(safe-area-inset-bottom))}
+#zgl #acts[data-mess] button{flex:none!important;white-space:nowrap!important;max-width:none!important}body:not(.kind) #zgl #acts[data-voll]{order:-1;flex:1 1 100%;flex-wrap:wrap;overflow:visible;margin:0 0 6px}body:not(.kind) #zgl #acts[data-voll] button:not(.hk){flex:1 1 auto}
+body:not(.kind) #zgl #acts[data-voll] button.hk{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:calc(3px + env(safe-area-inset-bottom));max-width:calc(100% - 180px);box-shadow:none}
 #zgm{position:absolute;z-index:2;left:max(8px,env(safe-area-inset-left));bottom:calc(100% + 4px);display:flex;flex-wrap:wrap;gap:4px;max-width:calc(100% - 16px);padding:6px;border-radius:14px;background:var(--card);box-shadow:0 0 0 .5px var(--sep),0 6px 20px #00000029}
 #zgm button{min-width:48px;min-height:48px;padding:0 12px;background:none;color:var(--tint);font-weight:500;font-size:16px}#zgm [data-zg=k]{background:var(--tint-bg)}
-@media(min-width:860px){#zgl{padding:8px 0 0;min-height:68px}#zgm{left:0}}
-@media(orientation:landscape) and (max-height:600px){#zgl{padding:6px 0 0;min-height:66px}#zgm{left:0}}
+@media(min-width:860px){#zgl{padding:8px 0 0;min-height:68px}#zgm{left:0}body:not(.kind) #zgl #acts[data-voll] button.hk{right:0;bottom:0}}
+@media(orientation:landscape) and (max-height:600px){#zgl{padding:6px 0 0;min-height:66px}#zgm{left:0}body:not(.kind) #zgl #acts[data-voll] button.hk{right:0;bottom:0}}
 /* CO.10: Angebote in einer rollbaren Zeile (Hauptknopf rechts fest), zwei Wahlknöpfe nebeneinander; „Zeig es mir“ als Zeichen, Tippfläche 44 px */
 #acts.reihe,#acts.paar{flex-wrap:nowrap;gap:6px}#acts.reihe{overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}#acts.reihe::-webkit-scrollbar{display:none}
 #acts.reihe button{flex:none;min-height:44px;padding:0 12px;font-size:15px;white-space:nowrap}#acts.reihe button.p{order:9;margin-left:auto;position:sticky;right:0;box-shadow:-10px 0 8px -2px var(--bg),16px 0 0 var(--bg)}

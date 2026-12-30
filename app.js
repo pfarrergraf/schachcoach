@@ -186,21 +186,29 @@ function zgTempo(){S.rate=Zg.naechstesTempo(S.rate);save();vo();zgMeld()}
 // Eine gesprochene Frage, während der Lernende dran ist, ist keine Erklärung: Tipp, Was droht? behalten ihren Platz.
 // Er springt nie an eine andere Stelle; ohne Aufgabe bleibt der Platz leer.
 let zgZu;let zgHk=null;zgMeld=()=>{const e=$('#zgl');if(!e)return;const s=e.querySelector('[data-zg=s]');
- clearTimeout(zgZu);if(zgHk)s.hidden=true;else if(zgN||zgL||zgP)s.hidden=false;else zgZu=setTimeout(()=>s.hidden=true,600);s.textContent=zgP?'Weiter':'Weiterspielen';
+ clearTimeout(zgZu);if(zgHk)s.hidden=true;else if(zgN||zgL||zgP)s.hidden=false;else zgZu=setTimeout(()=>s.hidden=true,600);s.textContent=zgP?'Weiter':'Weiterspielen';e.toggleAttribute('data-p',zgP);
  const p=e.querySelector('[data-zg=p]');e.querySelector('[data-zg=k]').hidden=!(zgJ&&zgJ.a===alive);p.textContent=zgP?'▶︎':'⏸︎';p.ariaLabel=zgP?'Weiter':'Pause';e.querySelector('[data-zg=t]').textContent=String(S.rate||1).replace('.',',')+'×'};
 // Weiterspielen wie „Überspringen“; ist der Lernende schon dran, endet nur, was gerade läuft (sonst bliebe die Erklärung nach seinem Zug stumm)
 function zgWeiter(){if(zgP)zgPause();if(B._can){hush();zgWeck();zgMeld()}else zgSkip()}
 function zgMehr(an){const m=$('#zgm');if(!m)return;m.hidden=!an;$('#zgl [data-zg=m]').ariaExpanded=String(!!an)}
 function zgTonAn(){S.voice=!S.voice;if(!S.voice)V.hush();save();vo()}
-// der Hauptknopf des Ablaufs: der letzte sichtbare .p in #acts (rechts außen in derselben Zeile)
-function zgActs(){const a=$('#acts'),p=[...a.children].filter(x=>!x.hidden&&x.tagName=='BUTTON'&&x.classList.contains('p')).at(-1)||null;
- for(const x of a.querySelectorAll('.hk'))if(x!==p)x.classList.remove('hk');if(p&&!p.classList.contains('hk'))p.classList.add('hk');if(zgHk!==p){zgHk=p;zgMeld()}}
+// der Hauptknopf des Ablaufs: der letzte sichtbare .p in #acts (rechts außen in derselben Zeile). Passen die Knöpfe samt Hauptknopf nicht
+// in die Zeile, stehen sie als volle Reihe darüber (data-voll) und der Hauptknopf bleibt unten rechts. Entschieden wird nur nach dem Inhalt,
+// nie danach, ob „Weiterspielen“ gerade steht (sonst sprängen Knöpfe); erscheint es, rollen die Knöpfe daneben. Die Angebote der
+// Coach-Partie (reihe) rollen bis DL.3 in der Zeile.
+function zgActs(){const a=$('#acts'),l=[...a.children].filter(x=>!x.hidden),p=l.filter(x=>x.tagName=='BUTTON'&&x.classList.contains('p')).at(-1)||null;
+ for(const x of a.querySelectorAll('.hk'))if(x!==p)x.classList.remove('hk');if(p&&!p.classList.contains('hk'))p.classList.add('hk');
+ const z=$('#zgl');a.removeAttribute('data-voll');if(z.offsetParent&&!a.classList.contains('reihe')&&!document.body.classList.contains('kind')){
+  const frei=z.getBoundingClientRect().right-parseFloat(getComputedStyle(z).paddingRight)-z.querySelector('[data-zg=m]').getBoundingClientRect().right-4;
+  a.setAttribute('data-mess','');const n=l.reduce((n,x)=>n+x.getBoundingClientRect().width,0)+6*Math.max(0,l.length-1);a.removeAttribute('data-mess');if(n>frei+1)a.setAttribute('data-voll','')}
+ if(zgHk!==p){zgHk=p;zgMeld()}}
 {const e=$('#zgl');e.onclick=v=>{const k=v.target.closest('[data-zg]')?.dataset.zg;if(!k)return;v.stopPropagation();if(k!='m'&&k!='z'&&k!='v'&&k!='p')zgMehr(false);
   ({ton:zgTonAn,t:zgTempo,m:()=>zgMehr($('#zgm').hidden),z:()=>zgSchritt(-1),p:zgPause,v:()=>zgSchritt(1),k:zgKann,e:tonSheet,s:()=>zgP?zgPause():zgWeiter()})[k]()};
  document.addEventListener('pointerdown',v=>{if(!v.target.closest?.('#zgm,[data-zg=m]'))zgMehr(false)},true);e.addEventListener('keydown',v=>{if(v.key=='Escape'&&!$('#zgm').hidden){zgMehr(false);e.querySelector('[data-zg=m]').focus()}});
- new MutationObserver(zgActs).observe($('#acts'),{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});zgActs()}
-// DL.2: tippt der Lernende während einer Erklärung auf eine eigene Figur, endet sie; ist er dran, wählt derselbe Tipp schon die Figur (board.js)
-B.el.addEventListener('pointerdown',v=>{if(!(zgN||zgL||zgP||zgTon)||$('#stage').hidden)return;const q=B.at(v),f=q&&B.game.get(q);if(f&&f.color==(B._can||B.side))zgWeiter()},true);
+ new MutationObserver(zgActs).observe($('#acts'),{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});addEventListener('resize',zgActs);zgActs()}
+// DL.2: tippt der Lernende während einer Erklärung auf eine eigene Figur, endet sie; ist er dran, wählt derselbe Tipp schon die Figur (board.js).
+// Nicht in einem Abspieler (Zeig mir, Kursfilm: zgPl): dort zieht niemand, Weiterspielen machte den Rest des Films stumm.
+B.el.addEventListener('pointerdown',v=>{if(!(zgN||zgL||zgP||zgTon)||$('#stage').hidden||zgPl&&zgPl.a===alive)return;const q=B.at(v),f=q&&B.game.get(q);if(f&&f.color==(B._can||B.side))zgWeiter()},true);
 // ZG.5 Folge aus einer Zeile pv ab fen (Verwerten, Endspiel, Chance „Stark!“): jeder Zug mit seinem Grund als Satz (zugSatz), den die
 // Schicht vorführt, Schritt wie in folgeZeig; den ersten erklärt meist schon der Satz davor (erklaert), dann wartet still() nur auf dessen Vorführung.
 async function zeigZeile(fen,pv,n,ich,{erklaert=true}={}){for(let i=0;i<Math.min(n,pv?.length||0);i++){const z=Wl.zug(fen,pv[i]);if(!z)break;const p=[[z.from,z.to]];

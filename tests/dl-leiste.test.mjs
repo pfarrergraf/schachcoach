@@ -21,7 +21,7 @@ test('DL.2: Maße: Knöpfe der Leiste mindestens 48 px, der Hauptknopf 60 px hoc
  assert.match(css,/body:not\(\.kind\) #zgl #acts button\{[^}]*min-height:48px/);
  assert.match(css,/#zgl>\[data-zg=s\],body:not\(\.kind\) #zgl #acts button\.hk\{min-height:60px;height:60px/);
  assert.match(css,/#zgl>\[data-zg=s\]\{margin-left:auto\}/);assert.match(css,/#zgl #acts button\.hk\{order:9;margin-left:auto;position:sticky;right:0/);
- assert.match(css,/body:has\(#stage:not\(\[hidden\]\)\) #voice\{display:none\}/);assert.ok(!/header:has\(#zgl/.test(css),'Titel wird nicht mehr verdeckt');
+ assert.match(css,/body:not\(\.kind\):has\(#stage:not\(\[hidden\]\)\) #voice\{display:none\}/);assert.ok(!/header:has\(#zgl/.test(css),'Titel wird nicht mehr verdeckt');
  assert.match(css,/#zgl\{[^}]*min-height:calc\(66px \+ env\(safe-area-inset-bottom\)\)/,'so hoch wie die alte Knopfzeile: der Verlauf verliert nichts')});
 
 test('DL.2: Hauptknopf: Ablauf-Hauptknopf (.hk) vor „Weiterspielen“; eine gemeinsame Pause; keine eigene Halte-Logik',()=>{
@@ -34,7 +34,7 @@ test('DL.2: Hauptknopf: Ablauf-Hauptknopf (.hk) vor „Weiterspielen“; eine ge
 test('DL.2: Tipp auf eine eigene Figur während der Erklärung beendet sie, fremde Figuren und leere Felder nicht',()=>{
  const z=app.match(/B\.el\.addEventListener\('pointerdown',(v=>\{[^\n]*\}),true\);/);assert.ok(z,'Handler im Fang-Durchlauf');
  const zgWeiter=app.match(/function zgWeiter\(\)\{[^\n]*/)[0];
- const lauf=(st,sq)=>{const L=[];const f=new Function('st','L',`let {zgN,zgL,zgP,zgTon}=st;const B={_can:st.can,side:st.side,at:()=>st.sq,game:{get:q=>st.brett[q]}},$=()=>({hidden:false});
+ const lauf=(st,sq)=>{const L=[];const f=new Function('st','L',`let {zgN,zgL,zgP,zgTon,zgPl}=st;const alive=st.alive,B={_can:st.can,side:st.side,at:()=>st.sq,game:{get:q=>st.brett[q]}},$=()=>({hidden:false});
    const hush=()=>L.push('hush'),zgWeck=()=>L.push('weck'),zgMeld=()=>{},zgSkip=()=>L.push('skip'),zgPause=()=>{L.push('pause');zgP=false};${zgWeiter};return ${z[1]}`)({...st,sq},L);f({});return L};
  const brett={e2:{color:'w',type:'p'},e7:{color:'b',type:'p'}},S={zgN:1,zgL:null,zgP:false,zgTon:0,can:null,side:'w',brett};
  assert.deepEqual(lauf(S,'e2'),['skip'],'eigene Figur, noch nicht dran: wie Weiterspielen');
@@ -42,7 +42,24 @@ test('DL.2: Tipp auf eine eigene Figur während der Erklärung beendet sie, frem
  assert.deepEqual(lauf({...S,zgN:0},'e2'),[],'keine Erklärung');
  assert.deepEqual(lauf({...S,zgN:0,zgTon:1,can:'w'},'e2'),['hush','weck'],'dran: nur verstummen, die Erklärung nach dem Zug bleibt');
  assert.deepEqual(lauf({...S,zgP:true},'e2'),['pause','skip'],'angehalten: erst fortsetzen');
- assert.deepEqual(lauf({...S,side:'b'},'e7'),['skip'],'mit Schwarz')});
+ assert.deepEqual(lauf({...S,side:'b'},'e7'),['skip'],'mit Schwarz');
+ const a=()=>{};assert.deepEqual(lauf({...S,alive:a,zgPl:{a}},'e2'),[],'Zeig mir, Kursfilm: der Tipp hält nur das Bild an (board.js), der Film bleibt laut');
+ assert.deepEqual(lauf({...S,alive:a,zgPl:{a:()=>{}}},'e2'),['skip'],'Abspieler eines alten Laufs zählt nicht')});
+
+test('DL.2: Knöpfe, die nicht in die Zeile passen, stehen als volle Reihe darüber; entschieden nach dem Inhalt, der Hauptknopf bleibt unten rechts',()=>{
+ const f=app.match(/function zgActs\(\)\{[\s\S]*?\n if\(zgHk!==p\)\{zgHk=p;zgMeld\(\)\}\}/);assert.ok(f,'zgActs');const z=f[0];
+ assert.ok(!/zgN|zgL|zgP\b|\[data-zg=s\]/.test(z),'nicht danach, ob „Weiterspielen“ steht: sonst sprängen Knöpfe');
+ assert.match(z,/a\.setAttribute\('data-mess',''\)[^\n]*a\.removeAttribute\('data-mess'\);if\(n>frei\+1\)a\.setAttribute\('data-voll',''\)/,'natürliche Breite gemessen, dann entschieden');
+ assert.match(z,/!a\.classList\.contains\('reihe'\)&&!document\.body\.classList\.contains\('kind'\)/,'Angebote der Coach-Partie rollen bis DL.3; Kinderzugang wie bisher');
+ assert.match(css,/#zgl #acts\[data-mess\] button\{flex:none!important;white-space:nowrap!important/);
+ assert.match(css,/body:not\(\.kind\) #zgl #acts\[data-voll\]\{order:-1;flex:1 1 100%;flex-wrap:wrap/);
+ assert.match(css,/body:not\(\.kind\) #zgl #acts\[data-voll\] button\.hk\{position:absolute;right:max\(14px,env\(safe-area-inset-right\)\);bottom:calc\(3px \+ env\(safe-area-inset-bottom\)\)/,'dieselbe Stelle wie „Weiterspielen“');
+ assert.match(app,/addEventListener\('resize',zgActs\)/)});
+
+test('DL.2: Kinderzugang wie vor DL.2: keine Werkzeugzeile, Ton oben, Knopfzeile mit alter Höhe; „Weiter“ nur nach dem Anhalten',()=>{
+ assert.match(css,/body\.kind #zgl\{display:contents\}body\.kind #zgl>button:not\(\[data-zg=s\]\),body\.kind #zgm\{display:none\}body\.kind #zgl:not\(\[data-p\]\)>\[data-zg=s\]\{display:none\}/);
+ assert.match(css,/body\.kind #acts\{padding:8px [^}]*min-height:calc\(66px \+ env\(safe-area-inset-bottom\)\)\}/);assert.match(app,/e\.toggleAttribute\('data-p',zgP\)/);
+ for(const r of ['#zgl #acts{flex:1 1 0','#zgl #acts button{','#zgl #acts:is(.gross'])assert.ok(css.includes('body:not(.kind) '+r),'nur außerhalb des Kinderzugangs: '+r)});
 
 test('DL.2: Ton schaltet unten mit einem Tipp, Einstellungen im Blatt „Mehr“; Mehr schließt bei Tipp daneben und mit Escape',()=>{
  assert.match(app,/function zgTonAn\(\)\{S\.voice=!S\.voice;if\(!S\.voice\)V\.hush\(\);save\(\);vo\(\)\}/);

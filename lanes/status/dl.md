@@ -24,14 +24,27 @@ Danach DL.3 („Coach fragen“ als Knopf in der neuen Leiste neben Ton und Temp
 - **Maße** (`tests/dl-leiste-sicht.mjs`, Ton aus, gleiche Bilder vorher/nachher): Brett 412 bzw. 390 px wie vorher. Verlauf Coach-Partie
   412×790: 267/215 px (vorher 267/215), 390×700: 199/147 (vorher 199/147); Lektion 390×700 mit Aufgabe und Tipp/Was droht?: 82 px (vorher 82).
   Hell und dunkel, Breitbild 1280×800 und quer 844×390 angesehen. Hauptknopf und „Weiterspielen“ an derselben Stelle (kein Sprung).
+- **Zu viele Knöpfe für die Zeile** (Partie: Tipp, Was droht?, Zurück, Aufgeben; Ende von „Zeig mir“; Paare mit drei Knöpfen):
+  `zgActs` misst die natürliche Breite (kurz `data-mess`) und stellt sie dann als volle Reihe darüber (`data-voll`); der Hauptknopf
+  bleibt absolut unten rechts an der Stelle von „Weiterspielen“. Entschieden nur nach dem Inhalt, nie nach „Weiterspielen“ (kein Sprung).
+  Gemessen (eingesetzte Knöpfe, 390×700/412×790): alle Knöpfe ganz sichtbar, mindestens 48 px; Verlauf Partie 106 px (vorher 150, mehr
+  als drei Zeilen), Ende „Zeig mir“ 106. Das Lektionsende blendet das Brett aus (`fin`), dort reicht der Platz.
+- **Zeig mir, Kursfilm:** Ein Tipp auf eine eigene Figur macht dort nichts Neues (nur das Bild hält an wie bisher). Sonst hätte
+  Weiterspielen den Rest des Films stumm gemacht.
+- **Kinderzugang wie vor DL.2:** Ton oben, Knopfzeile unten mit alter Höhe, keine Werkzeugzeile. „Weiter“ erscheint nur, wenn die
+  Erklärung beim Verlassen der App angehalten wurde; der Figuren-Tipp beendet Erklärungen. Gemessen mit `tests/kz3-sicht.mjs`
+  (390×800): Verlauf 211/211/291 px, genau wie vorher. Die frühere Leiste der Kopfzeile (Überspringen, Pause) gibt es dort nicht mehr.
 - **Übergang bis DL.3:** In der Coach-Partie teilen sich die Angebote (Warum?, Was wäre, wenn …, Selbst spielen) die Zeile mit
   „Weiterspielen“; während der Lesezeit ist nur das erste ganz sichtbar, der Rest rollt. DL.3 legt sie in „Coach fragen“.
 - **Fremder Test angepasst:** `tests/zeigen-kurz.test.mjs` (ZG.9) prüfte den alten Knopf „Überspringen“ in der Kopfzeile; jetzt
   `data-zg="k"` in `index.html` und `k:zgKann`. Die übrigen Textprüfungen (`let zgZu;`, `zgWeck();Md.aus();`, Stimmzeile in `say()`)
   bleiben wörtlich erhalten.
-- **Kinderzugang:** `tests/kz3-sicht.mjs` (auf 9002) meldet „Start bietet die angefangene Prüfung an“, **auch mit dem alten Code** im
+- **Kinderzugang, Probe:** `tests/kz3-sicht.mjs` (auf 9002) meldet „Start bietet die angefangene Prüfung an“, **auch mit dem alten Code** im
   Worktree: mit echter Aufnahme dauert „Später weiter“ etwa 2,9 s, die Probe wartet 2,5 s. Nicht von DL.2; alle anderen Punkte grün.
-- Gate: `node --test tests/*.test.mjs` 1952/1952, `node tools/check.mjs` in Ordnung.
+- **Kurse:** `tests/kurse-sicht.mjs` scheitert auf dem alten Stand schon bei 390×800 (zwei Knöpfe „Weiter“: ▶︎ der alten Kopfleiste und
+  der des Kursfilms). Mit DL.2 laufen 390 und 412 durch (51 Prüfungen); bei 1280×800 steht der Film nach 3,2 s schon bei der Übung
+  (kein Knopf „Pause“). Ergebnis der Wiederholung siehe Beiblatt.
+- Gate: `node --test tests/*.test.mjs` 1954/1954, `node tools/check.mjs` in Ordnung.
 
 ## Stand 30.12. (DL.1 fertig)
 
