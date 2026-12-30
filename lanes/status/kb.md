@@ -294,7 +294,7 @@ Kursdateien, darum bleibt das Gate mit dem halben Kurs grün. Der Kurs steht nic
   passt zu „?“), g4 Lg6 Se5 Tc8 h4 h6 Lxc6+ bxc6 Sxg6 fxg6, Bilanz Material gleich, Bauern zerrissen, Weiß deutlich vorn (+1,68); verteidigung Lxf3; haeufig n 198, 0,40.
 - Vertiefungen (`tiefer`, stufe 1600): (A) „Der Abtausch auf d5“ mit Plan-Frage 1 q 7…Lxf3 (karte; ok Ld7, Lf5; w Lh5 kurz mit g4 Lg6 Se5),
   Folge bis 9.0-0, Satz zu Carlsen–Rapport 2024 (Partie in `quellen`, art partie, aus `plan.partie`); (B) „Der Springer nach f3“ mit Tafel am Kern
-  (Sf3 fast jeder Dritte auf 1400, d4 steigt mit jeder Stufe), Folge bis Dxf3; (C) „Der Läufer nach c4“ mit Frage 7…Lh5 (diesmal richtig, Weiß hat rochiert; ok Lxf3), bis 8.d4 (−0,44).
+  (Sf3 fast jeder Dritte auf 1400, d4 steigt mit jeder Stufe), Folge bis Dxf3; (C) „Der Läufer nach c4“ mit Frage 7…Lh5 (diesmal richtig: Läufer auf b3 fesselt nicht, kein Bauer d4, nach 8.g4 Lg6 9.Se5? Sxe5 −4,9 – nicht die Rochade, die hat Weiß in (B) auch, und dort gewinnt die Jagd; ok Lxf3), bis 8.d4 (−0,44).
 - Tafeln: **Abweichung vom Plan** (weder (a) noch (b) aus Nachtrag R1): Film-Tafel am Anfang von Teil 2 nach dem Satz „Zurück zur Stellung nach deinem Bauern auf d5“,
   Stellung nach 2…d5 (stat:true; e5 fast jeder Zweite, exd5 fast jeder Vierte auf 1400, GM öfter e5); `kurs-film --plan`: t0 246 s, Film 695,7 s. Zweite Tafel in (B).
   Die geplante Tafel nach 3.e5 (Lf5/c5) entfällt: vor der Frage Lf5 verriete sie die Antwort, danach doppelt sie den ok-Text zu c5.

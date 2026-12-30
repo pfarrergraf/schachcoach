@@ -107,12 +107,12 @@
     ["cxd5", "Weiß schlägt auf d5, und du nimmst mit dem Bauern von c6 zurück. Dafür stand er dort.", {"h": "B", "f": "d5"}],
     ["Nc3 Nf6 Nf3 Nc6", "Beide Seiten entwickeln ihre Springer.", {"h": "BBBB"}],
     ["Bb5 Bg4", "Der weiße Läufer fesselt deinen Springer auf c6 an den König. Dein Läufer fesselt den Springer auf f3 an die Dame.", {"h": "BB", "a": "b5e8r g4d1"}],
-    ["h3", "Der Bauer auf h3 greift deinen Läufer an.", {"h": "B", "a": "h3g4r"}],
+    ["h3", "Weiß antwortet mit dem Bauern nach h3.", {"h": "B", "a": "h3g4r"}],
     {"q": "Der Bauer auf h3 greift deinen Läufer an, und dein Springer auf c6 ist gefesselt. Was machst du mit dem Läufer?", "m": "Bxf3", "t": "Der Läufer schlägt auf f3. Er tauscht sich gegen den Springer, bevor die weißen Bauern ihn jagen, und die Dame muss zurückschlagen.", "h": "Ein Tausch erspart deinem Läufer die Jagd durch die weißen Bauern.", "ok": {"Bd7": "Der Rückzug nach d7 ist solide: Dort löst der Läufer die Fesselung deines Springers. Er steht aber passiv, und Weiß hat den Bauernzug umsonst gemacht.", "Bf5": "Der Läufer nach f5 bleibt aktiv. Nur gibt er die Fesselung auf, und später kann ihn der Bauer nach g4 weiter jagen."}, "w": {"Bh5": ["Das ist die Falle: Der Bauer jagt den Läufer nach g6, dann greift der Springer von e5 ihn und deinen gefesselten Springer zugleich an.", "g4 Bg6 Ne5"]}, "sonst": "Gegen den Bauern auf h3 schlägst du mit dem Läufer auf f3. So entgeht er der Jagd, und Weiß muss mit der Dame zurückschlagen.", "hk": "B", "karte": true, "a": "g4f3", "f": "f3"},
     ["Qxf3 e6", "Die Dame schlägt zurück. Dein Bauer geht nach e6 und öffnet deinem Läufer auf f8 den Weg.", {"h": "BB"}],
     ["O-O", "Weiß bringt den König in Sicherheit.", {"h": "B"}],
     "Die Stellung ist ausgeglichen. Deine Bauern stehen fest, und die halb offene c-Linie gehört dir.",
-    "Auch Magnus Carlsen schlug zweitausendvierundzwanzig im Schnellschach gegen Richárd Rapport auf d5, stellte danach aber den Läufer nach d3. Rapport gewann mit Schwarz."
+    "Auch Magnus Carlsen schlug 2024 im Schnellschach gegen Richárd Rapport auf d5, stellte danach aber den Läufer nach d3. Rapport gewann mit Schwarz."
    ]
   },
   {
@@ -140,10 +140,10 @@
     ["Bc4 d5", "Weiß stellt den Läufer nach c4. Dein Bauer nach d5 greift e4 an und versperrt dem Läufer zugleich die Diagonale.", {"h": "SS", "f": "d5"}],
     ["exd5 cxd5 Bb3", "Weiß schlägt, du nimmst mit dem Bauern zurück, und der Läufer weicht nach b3 aus.", {"h": "SSS"}],
     ["Nf6 Nf3 Bg4 O-O", "Du entwickelst den Springer und fesselst mit dem Läufer den Springer auf f3. Weiß rochiert.", {"h": "SSSS", "a": "g4d1"}],
-    ["Nc6 h3", "Dein zweiter Springer kommt nach c6. Der Bauer auf h3 greift deinen Läufer an.", {"h": "EE", "a": "h3g4r"}],
-    {"q": "Der Bauer auf h3 greift deinen Läufer an, aber diesmal hat Weiß schon rochiert. Wohin stellst du den Läufer?", "m": "Bh5", "t": "Der Läufer geht nach h5 und hält die Fesselung. Hier geht das: Weiß hat schon rochiert, und Bauern nach g4 würden den eigenen König entblößen.", "h": "Überleg, was ein Bauer nach g4 jetzt für den weißen König bedeuten würde.", "ok": {"Bxf3": "Der Tausch auf f3 ist ebenfalls spielbar. Nur gibst du deinen Läufer her, obwohl ihm hier wenig droht."}, "sonst": "Hier darf der Läufer nach h5: Der weiße König hat schon rochiert, und Bauern nach g4 würden ihn selbst gefährden.", "hk": "E", "a": "g4h5", "f": "h5"},
+    ["Nc6 h3", "Dein zweiter Springer kommt nach c6, und Weiß stellt den Bauern nach h3.", {"h": "EE", "a": "h3g4r"}],
+    {"q": "Der Bauer auf h3 greift deinen Läufer an. Diesmal steht der weiße Läufer auf b3, und dein Springer auf c6 ist nicht gefesselt. Wohin stellst du den Läufer?", "m": "Bh5", "t": "Der Läufer geht nach h5 und hält die Fesselung. Hier geht das: Jagen ihn die Bauern nach g6, kann der weiße Springer nicht nach e5, denn dort schlägt ihn dein Springer von c6.", "h": "Prüf, ob ein weißer Springer auf e5 hier sicher stünde.", "ok": {"Bxf3": "Der Tausch auf f3 ist ebenfalls spielbar. Nur gibst du deinen Läufer her, obwohl ihm hier wenig droht."}, "sonst": "Hier darf der Läufer nach h5: Dein Springer auf c6 ist frei und deckt e5, darum fehlt Weiß der Springersprung, mit dem es den Läufer jagen könnte.", "hk": "E", "a": "g4h5", "f": "h5"},
     ["d4", "Weiß stellt den Bauern nach d4.", {"h": "E"}],
-    "Stockfish sieht dich leicht vorn. Der Unterschied zum Abtausch: Weiß hat schon rochiert, darum darf dein Läufer nach h5."
+    "Stockfish sieht dich leicht vorn. Der Unterschied zum Abtausch: Der weiße Läufer fesselt deinen Springer nicht, und kein Bauer auf d4 stützt einen Springer auf e5. Darum darf dein Läufer hier nach h5."
    ]
   },
   {
