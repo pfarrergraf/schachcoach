@@ -23,6 +23,10 @@ const kanonisch=fen=>`${epd(new Chess(fen).fen())} 0 1`;
 const hash=s=>createHash('sha256').update(s).digest('hex');
 const pause=ms=>new Promise(r=>setTimeout(r,ms));
 export const wert=k=>k==='win'?1:k==='loss'?-1:0;
+// Serien-Ablage nach Inhalt benannt: <id>.<8 Hex des sha256 über den Eintrag aus endspiele.json>.json.
+// So liegen alter und neuer Stand nebeneinander; ein Lauf überschreibt nie, was main gerade liest.
+export const serieName=e=>`${e.id}.${hash(JSON.stringify(e)).slice(0,8)}.json`;
+export const serieDatei=e=>path.join(TB_ABLAGE,'serie',serieName(e));
 const distanz=m=>Math.abs(m.dtm??m.dtz??0);
 
 export function validiere(fen,d){
@@ -523,7 +527,7 @@ async function main(){
   for(const id of SERIE){
    const i=liste.findIndex(e=>e.id===id);if(i<0)throw Error(`Serieneintrag fehlt: ${id}`);
    const r=await serie(liste[i],tb);liste[i]=r.eintrag;
-   const datei=path.join(dir,id+'.json');
+   const datei=serieDatei(r.eintrag);
    await fs.writeFile(datei+'.tmp',JSON.stringify({id,...r}));await fs.rename(datei+'.tmp',datei);
    const tmp=new URL('kurse/plan/endspiele.json.tmp',ROOT);
    await fs.writeFile(tmp,JSON.stringify(liste,null,2)+'\n');await fs.rename(tmp,ziel);

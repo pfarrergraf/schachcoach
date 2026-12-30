@@ -57,11 +57,21 @@ nachziehen muss (siehe wiring).
 - 287 neue Tablebase-Abfragen im Serienlauf plus Erkundung, alles unter
   flock netz.lock, nacheinander. endspiele.json 189936 Bytes.
 
+## Ablage nach Inhalt (kn-ablage1, bcf9aed1)
+
+- tools/kurs-tb.mjs --serie schreibt nur noch serie/<id>.<sha8>.json
+  (sha256 über JSON.stringify des Eintrags aus endspiele.json); serieName und
+  serieDatei exportiert. Alte serie/<id>.json bleiben unberührt.
+- Offline-Lauf: 0 Abfragen, endspiele.json bytegleich, 20 Dateien unter neuem
+  Namen. Eigene Tests 69/69; mit leerer Ablage 23 übersprungen, Text nennt
+  „20 von 20 übersprungen“.
+- Gate: node --test tests/*.test.mjs 1895 Tests, 0 Fehler, 4 übersprungen
+  (ke, Paket B); node tools/check.mjs grün.
+
 ## Nächster Schritt
 
-Antwortdatei lesen. Wartet ke auf weitere Daten zu n-fern (andere
-Vorführfolge, anderer Fehlzug), zuerst das. Sonst KN.6 in Rangfolge mit dem
-nächsten Endspiel ohne Serien-Daten weiter (je zwei bis drei, dann ready),
+Nach Merge von bcf9aed1 Antwortdatei lesen, dann KN.6 nach Rang:
+n-gedeckter-freibauer (21), n-laeuferspiess-turm (22), n-turm-bauer (23);
 Abfragen nur unter flock. Paket 5 (121 bis 160) bleibt liegen.
 
-Stand: 30.12.2026, rund 08:00 Uhr; Konto c3 (claude).
+Stand: 30.12.2026, rund 08:15 Uhr; Konto c3 (claude).
