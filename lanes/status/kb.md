@@ -422,9 +422,9 @@ geht der Läufer c8 zu früh heraus, fehlt die Deckung von b7 (Db3) – Falle me
 Drittes: der Bauer c4/c3 als Stachel (Falle stellen, W2).
 
 **Teile (Entwurf, je Runde ein bis zwei)**:
-1. Einstieg „Wer steht besser?“ (Ratesatz): Stellung nach 6.Lxc4? bxc4 7.Da4+ (Tiefe 24 −4,80): Weiß gibt Schach und holt gleich c4 zurück, trotzdem steht Schwarz
-   klar besser: Läufer gegen zwei Bauern. Dann „Wie es dazu kommt“; Hauptteil mit `s:''`.
-2. „Die Antwort auf das Damengambit“: 1.d4 d5 2.c4, q 2…c6 (m; d5 stützen, Läufer c8 bleibt frei). ok e6 (Stockfish-Bester, Verlust 0,55) und dxc4 je mit Warum.
+1. Einstieg „Wer steht besser?“ (Ratesatz): Stellung nach 6.Lxc4? bxc4 7.Da4 (**kein Schach**, berichtigt in R2: der Bauer c6 sperrt die Diagonale a4–e8; Tiefe 24 −5,01,
+   beste Antworten g6, e6, Sfd7): die Dame greift c4 und c6 an, trotzdem steht Schwarz klar besser: einen ganzen Läufer mehr, Bauern gleich viele. Dann „Wie es dazu kommt“; Hauptteil mit `s:''`.
+2. „Die Antwort auf das Damengambit“: 1.d4 d5 2.c4, q 2…c6 (m; d5 stützen, Läufer c8 bleibt frei). ok e6 und dxc4 je mit Warum (R2, Tiefe 24: c6 +0,19, e6 +0,15, dxc4 +0,23 – gleichauf).
 3. „Erst der Springer“: 3.Sf3, q 3…Sf6 (m, Plan Frage 3; w Lf5 19 % von n 2412: 4.cxd5 cxd5 5.Db3 +0,92, dann 5…Sf6 6.Dxb7 Sbd7 +0,96 Mehrbauer;
    Verweis auf die Falle meiden). ok dxc4, e6.
 4. „Der Bauer c4“: 4.Sc3, q 4…dxc4 (Hauptweg; Stockfish-Bester e6, dxc4 verliert 0,46 → e6 ok mit Warum „Semi-Slawisch“). w Lg4 (29 % von n 1817) → S1.
@@ -446,7 +446,7 @@ Drittes: der Bauer c4/c3 als Stachel (Falle stellen, W2).
   Beste Verteidigung 4…Db6 5.Dxb6 axb6 6.cxd5 +1,47 (kein Material, Doppelbauer b, Weiß klar besser); 4…Sf6? 5.Dxb7 Sbd7 +1,39 (Mehrbauer). Richtig 3…Sf6 (Hauptweg-
   Zugumstellung). Ein Satz: dasselbe nach 3.Sf3 Lf5? 4.cxd5 cxd5 5.Db3 (Teil 3). Tafel 2 hier (siehe Tafeln).
 - **stellen** (`fuer:'b'`): **Abweichung vom Plan.** Plan `fallen[0]` (Köder 3…Lf5 nach 3.Sc3, Fehler 4.e3) ist laut Plan `gesund.erfuellt:false` (der Köder selbst
-  verliert gegen 4.Db3, siehe Falle meiden). Ersatz im Hauptweg: Köder 5…b5 (Hauptzug, 0,00), Fehler 6.Lxc4? bxc4 7.Da4+ (Tiefe 24 −4,80; nach Dxc4: Läufer gegen
+  verliert gegen 4.Db3, siehe Falle meiden). Ersatz im Hauptweg: Köder 5…b5 (Hauptzug, 0,00), Fehler 6.Lxc4? bxc4 7.Da4 (kein Schach; Tiefe 24 −5,01; nach Dxc4: Läufer gegen
   zwei Bauern), Verteidigung 6.Le2 (0,00) oder 6.a4. Daneben als Satz: 6.Sxb5? cxb5 (−4,9). Keine Daten (ab 5…b5 keine Stellung) → kein `haeufig`, kein „viele“. → `wiring`.
 
 **Sechs Abzweigungen (kb-varianten8/kb-q-var1; `tiefer:true`, `art:'abweichung'`)**. Erreichbarkeit: alle schwarzen Züge davor sind Kurszüge (Hauptweg).
@@ -507,8 +507,17 @@ R9 Übungen, Kurzfassung, wert.json, Durchsicht 390×800, `ready`.
 - Spur-Gate grün (2098 pass, check ok).
 **e-slawisch R1 fertig (30.12.)**: Plan steht unter „KB.5 Schritt 5“ (Hauptweg bis 24…Dxd7 mit offener Bilanz Minusbauer, Teile 1–11, Falle meiden wie Plan,
 Falle stellen ersetzt durch 6.Lxc4? bxc4, sechs Abzweigungen S1–S3/W1–W3, davon vier nach Zug 8, Vertiefungen A–D, zwei Tafeln, Übungen, Merkspruch, Takt).
-**Nächster Schritt**: e-slawisch R2 – Gerüst `kurse/e-slawisch.json` mit Teilen 1–4 (Einstieg 6.Lxc4? bxc4 7.Da4+, q 2…c6, q 3…Sf6, q 4…dxc4) und Test
-`tests/kurse-serie-e-slawisch.test.mjs` nach Vorlage e-beschleunigter-drache (Liste `UNFERTIG`), `stand:'entwurf'`, Werte in wert.json, Gate.
+**e-slawisch R2 fertig (30.12.)**: Gerüst `kurse/e-slawisch.json` (rang 5, gruppe „Slawisch (Schwarz)“, `stand:'entwurf'`) mit Teilen 1–4, Serientest
+`tests/kurse-serie-e-slawisch.test.mjs` (7 Tests, Liste `UNFERTIG`), `kurse/e-slawisch.wert.json` (19 Stellungen, `kurs-pruef --wert`).
+- Einstieg nach 6.Lxc4? bxc4 7.Da4 (kein Schach, Doppelangriff c4/c6; Text ohne „Schach“; Bilanz „einen ganzen Läufer mehr“). Test: Schwarz am Zug, nicht im Schach, Dame greift c4 und c6 an.
+- Fragen (Tiefe 24, Sicht Weiß): q 2…c6 (+0,19; ok e6 +0,15, dxc4 +0,23); q 3…Sf6 (+0,21; ok e6 +0,22, dxc4 +0,26; w Lf5 4.cxd5 cxd5 5.Db3 +0,98, Text „Dame greift b7 und d5 an“,
+  kein Bauernverlust behauptet, beste Antwort 5…Sc6 hält); q 4…dxc4 (+0,22; ok e6 +0,20, a6 +0,19; w Lg4 5.Se5 Lc8 +0,74 „zwei Züge verloren“, w Lf5 5.Db3 Db6 +0,51 „etwas besser“).
+  Abweichung vom Plan: dxc4 verliert bei Tiefe 24 nichts mehr gegen e6 (Plan Tiefe 22: 0,46), darum e6 ohne „Stockfish zieht vor“.
+- `kurs-pruef`: nur Fehler „Hauptfilm endet vor Zug 30“ und die sechs Hinweise des unfertigen Kurses.
+- Spur-Gate grün (2128 pass, check ok).
+**Nächster Schritt**: e-slawisch R3 – Teile 5–7 mit Falle stellen (`fuer:'b'`, Köder 5…b5, Fehler 6.Lxc4? bxc4 7.Da4, muss genau in der Einstiegsstellung enden; Verteidigung 6.Le2),
+dann 6.Le2 e6 7.0-0, q 7…Lb4 (w Ld6), 8.Dc2 Sbd7 9.a4 q 9…Lb7, 10.axb5 cxb5, 11.e5 q 11…Sd5 (w 0-0, Se4, Sg8), 12.Sxb5 S7b6; Werte vorher mit Tiefe 24 nachrechnen
+(`node /tmp/kbdr/ln.mjs 24 3 "<Zeile>"`). UNFERTIG anpassen (Falle stellen erfüllt dann einen Hinweis).
 e-italienisch, e-caro-kann und e-beschleunigter-drache nicht mehr ändern (außer auf Antwort).
 
 **e-beschleunigter-drache R8 fertig (30.12., Commits `c80adf05` und Nachtrag)**: Abzweigungen W2 und W3 (`tiefer`, `art:'abweichung'`, stufe 1600, Herkunft E, keine Zahl). Damit liegen alle sechs Abzweigungen.
