@@ -2,22 +2,24 @@
 
 ## Stand
 
-MU.3: m-gabel und m-grundreihe geliefert (Rang 1, 2), zuletzt 1b5ace05.
-- m-grundreihe: geht Caro-Vorstoß Rxd8+, Slawisch Rxc8+, Drache Qxc1# (Matt in 1), neu Drache Qd1+ (Damenopfer; Turm c2 sperrt die zweite Reihe, Rxd1 Rxd1#); gehtNicht Slawisch Qa8 statt Qb6 (zugang, Verlust 4,25) und neu Drache Turm b3 statt c2 (luft: nach Qd1+ Rxd1 Rxd1+ Kf2, Verlust 7,89, besser Qe2). Tiefe 26.
-- Nebenbefund behoben: Im warum von grundreihe-drache stand „Weiß droht Qg7 matt“ (falsch, f7 sperrt b7–g7); jetzt „Die Dame f6 greift die Dame g5 an“ (Stockfish: Drohung Dxg5).
-- Suchwerkzeuge für weitere Muster unter `$HOME/.local/share/schachcoach/kurse/muster/mu3/`: opfer.mjs (Theorielinien aus linien.json, mit Engine-Selbstspiel um 40 Halbzüge verlängert, nach Fehlzug x Musterfilter) und luft.mjs (Einzelstein-Partner mit Brettbedingung, dann Engine). Vorlage für Überlastung, Abzug, Ablenkung.
+MU.3: m-gabel, m-grundreihe und m-ueberlastung geliefert (Rang 1–3), zuletzt 0efa955f.
+- m-ueberlastung (neu): Brettbedingung `ueberlastet(c, zug)` – ein Verteidiger deckt das Zielfeld des Schlüsselzugs und ist einziger Verteidiger eines weiteren angegriffenen Steins.
+  - geht: London Rxe4 (Bauer d5 deckt e4 und Turm c4; dxe4 Nxc4; Abstand 0,26), Slawisch Bxa5 (Turm a8 deckt a5 und c8; Rxa5 Rxc8#), Caro-Kann Zweispringer Rxa5 (Läufer c3 deckt a5 und d4; Bxa5 exd4), Italienisch Qxg6 (Bauer f7 deckt g6 und e6; fxg6 Bxe6). Werte 7,3–8,5, Tiefe 26.
+  - gehtNicht: London Springer f4 statt e5 (aufgaben: c4 nicht angegriffen; Verlust 4,43, besser Nh5), Caro-Kann Turm f5 statt f1 (reihenfolge: Überlastung steht am Brett, doch Rxe5+ kommt dazwischen; Verlust 7,25, besser exd4).
+- Suchwerkzeuge unter `$HOME/.local/share/schachcoach/kurse/muster/mu3/`: ueber.mjs (Theorielinien + Selbstspiel, Cache `ueber/spiele.json` mit 81 verlängerten Partien – für Abzug/Ablenkung wiederverwenden), ueber-echt.mjs (dynamischer Filter: Rücknahme des Verteidigers, dann schlägt der Angreifer den zweiten Stein), ueber-paar.mjs (Einzelstein-Partner, klassifiziert aufgaben/reihenfolge). Ältere Vorlagen opfer.mjs, luft.mjs.
 
 ## Prüfung
 
-- node --test tests/kurs-plan-m*.test.mjs: 13/13 grün.
+- node --test tests/kurs-plan-m*.test.mjs: 14/14 grün.
 - npm run check: Exit 0 (144 Lektionen, drei bestehende Hinweise).
-- Fremde Leser von muster.json (Stand Grundreihe): node --test tests/kurs-stufen.test.mjs: 17/17, tests/kurs-plan-e-*.test.mjs: 7/7 grün. Neue Stellungen brauchen bei SF einen neuen Lauf `stufen.mjs bauen` (unter wiring).
+- Fremde Leser von muster.json: kurs-plan-e-abweichung, -einsammeln, kurs-plan-e, kurs-plan-n, kurse-pilot-muster, kurs-stufen: 45/45 grün.
 - Volle Suite laut Integrator (mu-pilot) nicht in der Spur.
 
 ## Übergabe
 
-ready = null: Nach TASKS „nach je fünf Mustern ready“; 9345861 ist bereits auf main. MU.3 nicht abgehakt.
+ready = null: Nach TASKS „nach je fünf Mustern ready“ (drei von fünf). MU.3 nicht abgehakt.
+Offen aus Antwort mu-patt1 (kein Vorrang, nach den fünf Mustern): Patt als Rettung und Unterverwandlung als Muster aufnehmen; Rang des griechischen Geschenks prüfen.
 
 ## Nächster Schritt
 
-m-ueberlastung (Rang 3, Bedingungen aufgaben, reihenfolge) nach demselben Schema: mindestens zwei geht, zwei gehtNicht mit verschiedenem fehlt, je Paar ein Stein anders. Dazu MUSTER3-Eintrag (motiv/fehlt am Brett), Stellungen in STELLEN3, rechnen3 bei t26, uebernehmen3, Test. Suche mit opfer.mjs/luft.mjs als Vorlage (Filter auf das Muster umschreiben). Danach Abzug, Ablenkung; nach dem fünften Muster ready.
+m-abzug (Rang 4, Bedingungen linie, tempo; siehe kurse/plan/muster.json). Vorgehen wie Überlastung: Brettfunktion in tools/kurs-muster.mjs (Abzug: der gezogene Stein gibt eine Linie einer Langschrittfigur auf ein Ziel frei), MUSTER3-Eintrag, Suche mit Kopie von ueber.mjs (Cache spiele.json wiederverwenden, nur Filter tauschen), echt-Filter, Partner, STELLEN3, rechnen3 bei t26, uebernehmen3, Test. Danach m-ablenkung (zwang, ersatz), dann ready.
