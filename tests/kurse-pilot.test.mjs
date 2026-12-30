@@ -74,3 +74,18 @@ test('Nacharbeit 30.12.: Bis zum Matt, Haken, Hoffnung des Verteidigers, Fragen 
  assert.equal(new Set(fragen).size,fragen.length,'jede Frage nur einmal');assert.ok(fragen.every(q=>!/^Was spielst du/.test(q)),'Formel „Was spielst du?“');
  assert.ok(K['n-lucena'].quellen.some(q=>q.art=='buch'&&/Lucena.*1497/.test(q.text)),'Haken Lucena mit Quelle');
  const t=Ku.bilder(K['n-turmmatt']).filter(b=>b.zug).map(b=>b.zug.san).join(' ');assert.match(t,/Rc6 Ka7 Kc5 Kb7 Kb5/)});
+
+// ka-gegen1: Zieht der Bauer, rücken die Schlüsselfelder mit (e2: d4 e4 f4, e3: d5 e5 f5). Jede Stellung der Ablage mit dem weißen König
+// auf einem Schlüsselfeld gewinnt, gleich wer am Zug ist; ausgenommen nur, wenn Schwarz am Zug den ungedeckten Bauern schlagen kann.
+test('Schlüsselfelder rücken mit dem Bauern: König auf einem Schlüsselfeld gewinnt laut Tablebase',{skip:ohneTB},()=>{
+ const KEY={e2:['d4','e4','f4'],e3:['d5','e5','f5']},n={e2:0,e3:0},nah=(a,b)=>Math.max(Math.abs(a.charCodeAt(0)-b.charCodeAt(0)),Math.abs(a[1]-b[1]))<=1;
+ for(const [e,t] of Object.entries(TB['n-schluesselfelder'].T)){const c=new Chess(e+' 0 1'),P=[],K={};for(const r of c.board())for(const x of r)if(x){if(x.type=='p')P.push(x.square);if(x.type=='k')K[x.color]=x.square}
+  if(P.length!=1||!KEY[P[0]]?.includes(K.w)||(c.turn()=='b'&&nah(K.b,P[0])&&!nah(K.w,P[0])))continue;assert.equal(weiss(e,t),'win',e);n[P[0]]++}
+ assert.ok(n.e2>=3&&n.e3>=3,JSON.stringify(n));
+ const B=Ku.bilder(K['n-schluesselfelder']),q=B.find(b=>b.frage?.m=='e3');assert.match(q.frage.t,/d5, e5 und f5/);assert.equal(q.frage.f,'d5 e5 f5')});
+
+// ka-kurz1: Hochkantfilme brauchen eine kurzfassung (höchstens drei Minuten, Dauer mit node tools/kurs-film.mjs <id> --format hoch --plan); Lucena-Haken mit Sekundärquellen
+test('Kurzfassung je Endspiel ohne Vertiefung, Lucena-Haken mit Sekundärquelle',()=>{
+ for(const id of IDS){const kf=K[id].kurzfassung;assert.ok(kf?.length>=3,id);assert.ok(kf.every(n=>K[id].teile[n-1]&&K[id].teile[n-1].tiefer!==true),id);
+  assert.ok(kf.includes(1)&&kf.includes(K[id].teile.findIndex(T=>T.k=='Was du mitnimmst')+1),id+': Einstieg und Merksatz')}
+ const q=K['n-lucena'].quellen;assert.ok(q.some(x=>/Fundamental Chess Endings/.test(x.text)&&/Salvio/.test(x.text))&&q.some(x=>/Oxford Companion/.test(x.text)))});
