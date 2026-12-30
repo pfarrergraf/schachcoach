@@ -320,6 +320,8 @@ Frage vor dem Fehler aus Sicht von Schwarz (S1 q 7…c5, w Lg4 mit Folge Se5+ Ke
   der Läufer auf c4 zielt dabei auf f7. Fassung (Vorschlag): „Erst c3 und d3, dann rochieren – d4 kommt, wenn alles steht.“
 - **e-caro-kann** – Sachkern: Nach c6 und d5 kommt der helle Läufer heraus, bevor der Bauer nach e6 seine Diagonale schließt; danach greift
   der Bauer nach c5 die Basis der weißen Kette an. Fassung (Vorschlag): „Erst der Läufer, dann e6 – und c5 greift die Kette an der Wurzel.“
+- **e-beschleunigter-drache** – Sachkern: Der Läufer auf g7 und die Dame auf c7 greifen den Bauern e5 an; h5 und g5 lenken seinen Verteidiger auf f4 ab;
+  nie zu früh e6 (Loch auf d6). Fassung (Vorschlag): „Läufer nach g7, Dame nach c7 – erst h5, dann g5, dann fällt e5.“
 
 ## KB.5 Schritt 4: e-beschleunigter-drache – Plan und Hauptweg (30.12., R1 nur Plan)
 
@@ -400,6 +402,20 @@ Fassung: „Läufer nach g7, Dame nach c7 – erst h5, dann g5, dann fällt e5.�
 R8 W2, W3; R9 Übungen, Kurzfassung, wert.json, Durchsicht 390×800, `ready`.
 
 ## Nächster Schritt
+
+**e-beschleunigter-drache R9 fertig, Kurs `ready` (30.12., Commit `650970dd`, `stand:'entwurf'`)**:
+- Übungen (Schwarz am Zug, `ziel:'remis'` wie e-caro-kann): (1) nach 12.Lxg5 (Hauptweg, Wert +0,10 aus Sicht von Weiß), 15 Züge, „Hol dir den Bauern mit der Dame“;
+  (2) nach 12.Lg3?? (Falle „Der Läufer auf g3“, −5,25), 10 Züge, „Fang ihn mit einem Bauernzug“ (nach h4 hat der Läufer kein sicheres Feld; Test prüft das).
+- Kurzfassung [12, 14, 16] = „Wer deckt e5?“, „Erst h5, dann g5“, „Die Dame auf e5“; hochkant 122,4 s, quer (ganzer Film) 647,4 s.
+- `kurs-pruef`: gut (135 Schritte, 14 Fragen), nur die drei Hinweise Merkspruch, Muster, Falle g3 ohne haeufig (alle `wiring`).
+- Sicht 390×800 hell und dunkel (`KURS=e-beschleunigter-drache GROESSEN=390x800 node tests/kurse-serie-e-sicht.mjs`): alle 14 Fragen mit Fehlzug und richtig,
+  Frage vor der ersten Vertiefung (Ja/Nein) ok. Einziger Befund: die Tafel am Anfang von Vertiefung „Der Bauer nach c4“ ist höher als der Sprechbereich, die Zeile 2500+
+  wird von den Knöpfen verdeckt (wie e-caro-kann, Punkt style.css:250 im wiring). Sichtskript: FEHLZUG-Liste für Drache, und ist der Schritt vor der ersten Vertiefung
+  eine Frage (hier 4…g6), antwortet das Skript erst richtig.
+- Spur-Gate grün (2098 pass, check ok).
+**Nächster Schritt**: Kurs 5 `e-slawisch` – R1 nur Plan im Status (Abschnitt „KB.5 Schritt 5“) nach dem Muster von „KB.5 Schritt 4“: Quelle `kurse/plan/eroeffnungen.json`,
+Eintrag `e-slawisch` (Seite, Hauptfolge, Fallen, Abweichungen, Partie), Daten aus human.json/kurse/stufen.json, sechs bis zehn Abzweigungen halb Weiß halb Schwarz
+(kb-varianten8, kb-q-var1), je Stockfish Tiefe 24. e-italienisch, e-caro-kann und e-beschleunigter-drache nicht mehr ändern (außer auf Antwort).
 
 **e-beschleunigter-drache R8 fertig (30.12., Commits `c80adf05` und Nachtrag)**: Abzweigungen W2 und W3 (`tiefer`, `art:'abweichung'`, stufe 1600, Herkunft E, keine Zahl). Damit liegen alle sechs Abzweigungen.
 - W2 „Die Dame greift zweimal an“ (hinter „Die Dame auf e5“, Start nach 12…Dxe5): 13.Df3?? (greift c6 an; d7 deckt c6), **q 13…Dxg5+** (w d5: versperrt nur den Weg nach c6, 14.Lf4 greift die Dame an, ausgeglichen), 14.Kb1.
