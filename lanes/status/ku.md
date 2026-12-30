@@ -69,6 +69,12 @@ Stand 30.12.2026, Runde 7 (Konto c1).
   `kurse/plan/eroeffnungen.json` (Kurse, Kandidaten) oder `linien.json` (`e-<system>`) steht: Info-Zeile, kein Hinweis; unbekannte Kennung bleibt Hinweis.
   Neu in `kurse.js`: `eintrag`, `eroeffnungen(plan, linien)`, `inKurse(M, kurse)` (für den Verweis als Link oder Text). Probelauf `--index` (nicht committet):
   `m-griechisches-geschenk` wird `geprueft`, Index-Test grün.
+- **Übungsziel `halten`** (bereit `51022a8`, Wunsch KAI ku-planziel1): Übung `{…, ziel:'halten', zuege, schwelle}` (`schwelle` in Bauern aus Sicht der
+  Übungsseite, −10 bis 10; beide Pflicht). Bestanden, wenn die Bewertung nach `zuege` eigenen Zügen nicht unter `schwelle` liegt (endet die Partie vorher: Bewertung am Ende).
+  Die Startstellung kommt in `stellungen(K)` (also `--wert` rechnet sie, die Prüfung verlangt den Wert) und darf nicht schon unter der Schwelle liegen.
+  Neu `zielText(u)` (gehört zu `texte(K)`) und `haltenErgebnis(u, cp, n, vorbei)`, Klartext ohne Notation und ohne „Remis“. Übungsform jetzt auch in `format.md`
+  (Abschnitt Übungen; stand bisher nur in TASKS.md). Der Abspieler spielt Übungen noch nicht als eigene Aufgabe ab (nur „Selbst spielen“ mit `baum`): das kommt mit dem Start
+  eines Kurses (KU.3). Gate: alle Tests, die `kurse.js`/`kurse/` lesen (189/189), `kurs-pruef alle` ohne Fehler, `check` in Ordnung.
 
 ## Annahmen (selbst entschieden)
 
@@ -109,5 +115,6 @@ Stand 30.12.2026, Runde 7 (Konto c1).
 ## Nächster Schritt
 
 KU.3: Liste „Meisterkurse“ aus `kurse/index.json` mit Stand je Kurs (`Ln.kursStand`), Endspiele aus `endspiele.js` in derselben Liste, Knopf „Link zu dieser Stelle“.
+Beim Start eines Kurses die Übungen (`ueben`) anbieten, `halten` über `Ku.zielText`/`Ku.haltenErgebnis`.
 Danach KU.5, KU.6 und der Rest von KU.7b (Fallen-Kennzeichen, Musterverweis mit Sprung, Merkspruch-Schlusstafel und auf der Karte).
 Einzelheiten im Beiblatt (`next`).
