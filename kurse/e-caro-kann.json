@@ -62,6 +62,41 @@
     {"q": "Der weiße Läufer auf d3 steht deinem Läufer auf f5 gegenüber. Was ist hier die einfachste Lösung für deinen Läufer?", "m": "Bxd3", "t": "Du schlägst auf d3. Die weißen Bauern stehen auf den dunklen Feldern d4 und e5, darum war gerade der helle weiße Läufer stark. Jetzt ist er vom Brett.", "h": "Dein Läufer darf zuerst schlagen.", "ok": {"Bg6": "Der Läufer weicht nach g6 aus und bleibt auf derselben Diagonale. Spielbar, aber dann entscheidet Weiß, wann auf g6 getauscht wird.", "Ne7": "Der Springer nach e7 deckt deinen Läufer. Schlägt Weiß auf f5, nimmt dein Springer zurück und steht dort gut."}, "sonst": "Tauschen ist hier am einfachsten: Danach fehlt Weiß der Läufer, der auf deinen Königsflügel zielen würde.", "hk": "B", "karte": true, "a": "f5d3", "f": "d3"},
     ["Qxd3", "Die weiße Dame schlägt zurück. In der Französischen Verteidigung bleibt dein heller Läufer oft hinter den eigenen Bauern eingesperrt. Hier hat er sich gegen den Läufer getauscht, der Weiß bei Bauern auf d4 und e5 am meisten nützt.", {"h": "B"}]
    ]
+  },
+  {
+   "k": "Der Hebel gegen die Kette",
+   "z": [
+    ["Qa5+", "Deine Dame zieht nach a5 und gibt Schach. Weiß muss es abwehren.", {"h": "B", "a": "a5e1"}],
+    ["Nbd2", "Weiß stellt den Springer nach d2. Dort versperrt er seinem eigenen Läufer auf c1 den Weg.", {"h": "B", "f": "c1 d2"}],
+    {"q": "Die weißen Bauern auf d4 und e5 bilden eine Kette. Mit welchem Bauernzug greifst du ihre Basis auf d4 an?", "m": "c5", "t": "Der Bauer geht nach c5 und greift d4 an, die Basis der Kette. Fällt dieser Bauer, steht der Bauer auf e5 ohne Stütze.", "h": "Die Basis ist der hintere Bauer der Kette. Ein Bauer am Damenflügel kann ihn angreifen.", "ok": {"Qa6": "Die Dame nach a6 bietet den Damentausch an. Ohne seinen hellen Läufer hat Weiß dann kaum Angriff, und Stockfish hält das sogar für einen Hauch genauer.", "Nd7": "Der Springer nach d7 ist gut und deckt das Feld c5. Den Hebel gegen d4 kannst du aber auch sofort spielen."}, "sonst": "Gegen eine Bauernkette greifst du ihre Basis an. Der Bauer nach c5 tut das sofort.", "hk": "B", "karte": true, "a": "c5d4", "f": "d4"},
+    ["O-O Nd7", "Weiß bringt seinen König in Sicherheit. Dein Springer geht nach d7 und greift den Bauern auf e5 an.", {"h": "BB", "a": "d7e5"}],
+    ["dxc5 Ne7", "Weiß schlägt auf c5 und hat für den Moment einen Bauern mehr. Du holst ihn nicht sofort zurück, sondern bringst erst den zweiten Springer nach e7.", {"h": "BB", "f": "c5"}]
+   ]
+  },
+  {
+   "k": "Den Bauern zurückholen",
+   "z": [
+    ["Nb3 Qa4", "Der Springer geht nach b3, deckt den Bauern auf c5 und greift deine Dame an. Sie weicht nach a4 aus.", {"h": "BB", "f": "c5"}],
+    ["Nbd4 Ng6", "Der Springer springt weiter in die Mitte nach d4. Dein Springer geht nach g6 und greift den Bauern auf e5 ein zweites Mal an.", {"h": "BB", "a": "g6e5"}],
+    ["b3 Qa5", "Weiß vertreibt deine Dame mit dem Bauern nach b3. Sie geht zurück nach a5 und greift jetzt den Bauern auf c5 an.", {"h": "BB", "a": "a5c5"}],
+    ["c3", "Weiß stellt den Bauern nach c3 und deckt den Springer auf d4. Den Bauern auf c5 gibt er dafür her.", {"h": "B", "f": "c5"}],
+    {"q": "Der weiße Bauer auf c5 hat keinen Schutz mehr. Mit welcher Figur holst du ihn zurück?", "m": "Nxc5", "t": "Der Springer schlägt auf c5. Du hast den Bauern zurück, und dein Springer greift dazu die weiße Dame auf d3 an.", "h": "Nimm mit der Figur, die danach gleich die weiße Dame angreift.", "ok": {"Qxc5": "Die Dame holt den Bauern ebenso zurück. Mit dem Springer gewinnst du aber Zeit, weil er dabei die weiße Dame angreift."}, "w": {"Bxc5": ["Der Läufer schlägt auch, aber dann rückt der weiße Bauer nach b4 vor und greift zugleich deine Dame und deinen Läufer an. Schlagen kannst du ihn nicht mit Gewinn, denn der Bauer auf c3 deckt ihn. Eine der beiden Figuren geht verloren.", "b4 Qa4 bxc5"]}, "sonst": "Der Bauer auf c5 ist frei. Hol ihn mit dem Springer zurück, dann greift er gleich die weiße Dame an.", "hk": "B", "a": "d7c5", "f": "c5 d3"},
+    ["Qe2 Ne4", "Die weiße Dame weicht nach e2 aus. Dein Springer springt nach e4 und greift von dort den Bauern auf c3 an.", {"h": "BB", "a": "e4c3"}],
+    ["h4", "Weiß schiebt den Bauern nach h4. Er will weiter nach h5 und deinen Springer von g6 vertreiben.", {"h": "B", "a": "h4h5"}],
+    {"q": "Der weiße Bauer auf h4 will weiter nach h5 und deinen Springer auf g6 vertreiben. Wie hältst du ihn auf?", "m": "h5", "t": "Dein Bauer geht nach h5 und stoppt den weißen Bauern. Dein Springer bleibt auf g6 stehen.", "h": "Ein Bauer von dir kann sich dem weißen Bauern direkt in den Weg stellen.", "sonst": "Ziehst du etwas anderes, rückt der weiße Bauer nach h5 vor, und dein Springer muss g6 räumen.", "hk": "B", "a": "h7h5", "f": "h4"}
+   ]
+  },
+  {
+   "k": "Das Feld e4",
+   "z": [
+    ["Ng5", "Weiß stellt den Springer nach g5 und greift deinen Springer auf e4 an.", {"h": "B", "a": "g5e4"}],
+    {"q": "Der weiße Springer auf g5 greift deinen Springer auf e4 an. Wohin ziehst du ihn, so dass er dabei etwas gewinnt?", "m": "Nxc3", "t": "Der Springer schlägt den Bauern auf c3. Deine Dame deckt ihn dort, und er greift die weiße Dame auf e2 an.", "h": "Dein Springer kann einen Bauern schlagen, den keine weiße Figur deckt.", "ok": {"Rd8": "Der Turm nach d8 ist ebenso gut. Schlägt Weiß auf e4, schlägt dein Bauer zurück, und der Turm steht schon auf der d-Linie.", "Nxg5": "Der Tausch auf g5 ist auch gut. Nur behält Weiß dann seinen Bauern auf c3, und dein Springer steht nicht mehr im weißen Lager."}, "sonst": "Dein Springer auf e4 ist angegriffen. Auf c3 steht ein Bauer ohne Schutz, und von dort greift der Springer sogar die Dame an.", "hk": "B", "karte": true, "a": "c3e2", "f": "c3"},
+    ["Qc2 Ne4", "Die Dame geht nach c2 und greift deinen Springer an. Er springt zurück nach e4.", {"h": "BB", "a": "c2c3"}],
+    ["Nxe4 dxe4", "Weiß tauscht auf e4, und dein Bauer schlägt zurück.", {"h": "BB"}],
+    ["Qxe4 Qa6", "Die weiße Dame holt sich den Bauern auf e4. Deine Dame geht nach a6 auf die freie Diagonale bis f1.", {"h": "BB", "a": "a6f1"}],
+    ["a4 Rc8", "Weiß zieht den Bauern nach a4. Dein Turm geht nach c8 auf die offene c-Linie.", {"h": "BB", "f": "c8"}],
+    "Das Material ist gleich, und dein Turm steht auf der offenen Linie. Stockfish sieht Weiß nur einen Hauch vorn."
+   ]
   }
  ],
  "ueben": []

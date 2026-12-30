@@ -283,19 +283,25 @@ und Schluss 11; R4 Vertiefungen A–C und Falle; R5 „So gewinnst du daraus“ 
 
 ## Nächster Schritt
 
-**08:36 e-caro-kann R1 fertig (Commit `feat(kb): e-caro-kann R1 …`)**: `kurse/e-caro-kann.json` mit Teil 1 „Wer steht besser?“
-(Stellung nach Sxf7 Kxf7, Stockfish −2,14 aus Sicht von Weiß), Teil 2 „Die Antwort auf e4“ (Fragen c6 mit ok e6, d5), Teil 3
-„Der Läufer kommt vor e6 heraus“ (Frage Lf5 mit ok c5), Teil 4 „Weiß tauscht den Läufer“ (Frage Lxd3 mit ok Lg6 und Se7), alle
-vier Fragen als Karte; `kurse/e-caro-kann.wert.json` (17 Stellungen) und `tests/kurse-serie-e-caro-kann.test.mjs`. Im Test
-steht die Liste `UNFERTIG`: genau die Meldungen des halben Kurses (Fehler „Hauptfilm endet vor Zug 30“, Hinweise Merkspruch,
-zwei Fallen, Muster, Statistik, Partie). Jede Runde kürzt sie; in R5 ist sie leer. Kein Gate-Test läuft `pruefe` über alle
-Kursdateien (geprüft), darum bleibt das Gate mit dem halben Kurs grün. Der Kurs steht nicht in `kurse/index.json` (App zeigt ihn
-nicht). Spur-Gate grün (1908 pass, check ok). `ready` = null (9b9a47f8 ist gemergt, 18ed5d2d), bis der Kurs ganz ist.
+**R2 fertig (30.12., Commit `feat(kb): e-caro-kann R2 …`)**: Teile 5–7 in `kurse/e-caro-kann.json`, Hauptfilm jetzt bis 20…Tc8
+(Zug 21). Stockfish Tiefe 22 (Tiefe 26 an der Kernstelle), Werte aus Sicht von Weiß:
+- Teil 5 „Der Hebel gegen die Kette“: 6…Da5+ und 7.Sbd2 als Schritte (Springer versperrt Lc1), Frage 7…c5 (Karte) +0,49 mit ok
+  Da6 (+0,30, Damentausch, Stockfish einen Hauch genauer) und Sd7 (+0,48); 8.0-0 Sd7 9.dxc5 Se7 als Schritte. Der Plan nannte für
+  c5 „verliert 1,9“ – das sind Prozentpunkte, in Bauern nur 0,19; c5 bleibt Kernfrage.
+- Teil 6 „Den Bauern zurückholen“: 10.Sb3 Da4 11.Sbd4 Sg6 12.b3 Da5 13.c3, Frage 13…Sxc5 (+0,52, greift Dd3 an) mit ok Dxc5 (+0,98,
+  Verlust unter 6,5) und **w Lxc5** (+5,39: 14.b4 gabelt Dame und Läufer, c3 deckt b4; Folge b4 Da4 bxc5); 14.De2 Se4 15.h4, Frage
+  15…h5 (+0,48; sonst rückt h5 vor, Sg6 muss weg – Da6 +0,79, h6 +1,09).
+- Teil 7 „Das Feld e4“: 16.Sg5, Frage 16…Sxc3 (Karte) – Tiefe 26: Td8 +0,37, Sxc3 +0,47, Sxg5 +0,52 → Sxc3 trägt, Td8 und Sxg5
+  als ok mit Warum (Sxf2 +8,3 und f6 +6,8 sind keine verlockenden Fehler, nicht aufgenommen). 17.Dc2 Se4 18.Sxe4 dxe4 (Plan-Frage
+  2 nur als Schritt, im Test ausdrücklich geprüft) 19.Dxe4 Da6 20.a4 Tc8; Schlusssatz: Material gleich, Turm auf der offenen
+  c-Linie, Stockfish +0,36 („nur einen Hauch vorn“).
+- Test: `UNFERTIG` Zug 21; Kernfragen der ersten acht Fragen, Plan-Frage 2 nicht als Frage, Lxc5 mit Wert ≥ +3. Spur-Gate grün
+  (1910 pass, check ok). `ready` bleibt null bis R5.
 
-**Nächste Runde R2**: Teile 5–7 nach dem Plan oben: „Der Hebel gegen die Kette“ (6…Da5+ als Schritt, 7.Sbd2, Frage 7…c5 mit ok
-Da6 samt Warum, 8.0-0 Sd7 9.dxc5 Se7), „Den Bauern zurückholen“ (10.Sb3 Da4 11.Sbd4 Sg6 12.b3 Da5 13.c3, Frage 13…Sxc5; 14.De2
-Se4 15.h4, Frage 15…h5), „Das Feld e4“ (16.Sg5, Frage 16…Sxc3 – vorher Stockfish Tiefe 26: trägt Sxc3, sonst Frage 14…Se4;
-17.Dc2 Se4 18.Sxe4 dxe4 19.Dxe4 Da6 20.a4 Tc8). Plan-Frage 2 (18…dxe4, Fehlzug Db6) bewusst nur als Schritt (Pflicht-Rückschlag,
-Begründung oben unter Teil 7) – im Test ausdrücklich ausnehmen, wenn die Plan-Fragen geprüft werden. Danach in `UNFERTIG` die
-Zugnummer anpassen (Hauptfilm bis Zug 20), Werte mit `nice -n 15 env STOCKFISH=/home/benjamin_graf/.local/bin/stockfish
-KURS_SEKUNDEN=5 node tools/kurs-pruef.mjs e-caro-kann --wert`, Spur-Gate.
+**Nächste Runde R3**: Etappen ab Zug 21 + Schluss „Was du mitnimmst“ (Plan oben, Teile 8–9 und 11): (a) 21.Lg5 Le7 22.Lxe7 Sxe7
+23.Td1 0-0 – Läufer tauschen, König in Sicherheit; (b) 24.Df3 g6 25.Sb5 Sd5 26.Td3 Da5 27.Sd6 Tc3 – Springer nach d5, Turm auf
+c3; (c) 28.Txc3 Sxc3 29.De3 Db4 30.g3 b6 – Springer auf c3 bindet Weiß. Mehrere Züge je Schritt, EIN Satz Absicht; Herkunft ab
+21.Lg5 `E` (plan.hauptfolge.h). Höchstens eine Frage je Etappe, nur wo der Zug eine Idee trägt (Kandidat 26…Da5 oder 27…Tc3,
+vorher Stockfish). Danach `UNFERTIG` ohne den Fehler „Hauptfilm endet vor Zug 30“ (der Film reicht dann bis Zug 31), Werte mit
+`nice -n 15 env STOCKFISH=/home/benjamin_graf/.local/bin/stockfish KURS_SEKUNDEN=5 node tools/kurs-pruef.mjs e-caro-kann --wert`
+(im Hintergrund, dauert über 2 Minuten), Spur-Gate. Formatierung der Kursdatei: Einträge in `z` einzeilig wie bisher.

@@ -20,10 +20,10 @@
     "kf/Integrator: e-italienisch nach kb-ital6 (9b9a47f8, nach dem Merge 0e1cfe2e nachgeholt): drei Sätze geändert – Falle Df3 Bilanz 'vorn' statt 'klar vorn'; Läuferpaar-Teil: Schritt nach b4 endet mit 'Doch der schwarze Bauer ist bis b4 gelaufen und greift deinen Bauern auf c3 an.', neuer Satz 'Darum schlägst du als Nächstes zuerst auf b4. …', Schlusssatz ohne a-Linie. Ein Schritt mehr (Nummern ab 'Was du mitnimmst' +1); Stimmen dieser Sätze und Links aus kurs-meta neu."
   ],
   "questions": [],
-  "next": "e-caro-kann R2 (R1 liegt als Commit auf kb, ready bleibt null bis R5). Zuerst handoff/answers/kb.md auf Neues nach kb-ital6 (07:52) prüfen. Dann Teile 5–7 in kurse/e-caro-kann.json genau nach lanes/status/kb.md 'Nächster Schritt' / 'KB.5 Schritt 3' (Hebel c5 mit ok Da6, Bauer zurückholen Sxc5 und h5, Feld e4 mit Sxc3 – vorher Stockfish Tiefe 26). Im Test tests/kurse-serie-e-caro-kann.test.mjs die Liste UNFERTIG anpassen (Zugnummer des Filmendes). Werte: nice -n 15 env STOCKFISH=/home/benjamin_graf/.local/bin/stockfish KURS_SEKUNDEN=5 node tools/kurs-pruef.mjs e-caro-kann --wert. Takt: R3 Etappen ab Zug 21 + Schluss 'Was du mitnimmst'; R4 Vertiefungen A–C, beide Fallen, Partie Carlsen–Rapport, Tafeln (nur in Vertiefungen, Film zu kurz bis Minute zwei); R5 'So gewinnst du daraus', Übungen, kurzfassung, Durchsicht 390x800, UNFERTIG leer, ready. KB.5 erst abhaken, wenn alle sieben Kurse liegen. Offener Punkt e-italienisch: Schlussteil 'So gewinnst du daraus' (Eigentümer entscheidet).",
+  "next": "e-caro-kann R3 (R1+R2 liegen als Commits auf kb, ready bleibt null bis R5). Zuerst handoff/answers/kb.md auf Neues nach kb-ital6 (07:52) prüfen. Dann genau nach lanes/status/kb.md 'Nächster Schritt' (R3): Etappen ab Zug 21 in drei Schritten-Gruppen mit je EINEM Gedanken (Läufer tauschen/König sicher; Springer d5, Turm c3; Springer c3 bindet Weiß), Herkunft E, höchstens eine Frage je Etappe nach Stockfish, dann Schluss 'Was du mitnimmst'. Im Test tests/kurse-serie-e-caro-kann.test.mjs UNFERTIG ohne den Fehler 'Hauptfilm endet vor Zug 30'. Werte: nice -n 15 env STOCKFISH=/home/benjamin_graf/.local/bin/stockfish KURS_SEKUNDEN=5 node tools/kurs-pruef.mjs e-caro-kann --wert (im Hintergrund). Takt danach: R4 Vertiefungen A–C, beide Fallen, Partie Carlsen–Rapport, Tafeln (nur in Vertiefungen); R5 'So gewinnst du daraus', Übungen, kurzfassung, Durchsicht 390x800, UNFERTIG leer, ready. KB.5 erst abhaken, wenn alle sieben Kurse liegen. Offener Punkt e-italienisch: Schlussteil 'So gewinnst du daraus' (Eigentümer entscheidet).",
   "round": {
-    "turns": 30,
-    "minutes": 30,
+    "turns": 25,
+    "minutes": 35,
     "account": "c1"
   }
 }

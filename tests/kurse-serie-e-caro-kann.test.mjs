@@ -8,8 +8,8 @@ const K=lies('kurse/e-caro-kann.json'),W=lies('kurse/e-caro-kann.wert.json'),buc
 const plan=lies('kurse/plan/eroeffnungen.json').kurse.find(k=>k.id=='e-caro-kann');
 const P=Ku.bilder(K),fragen=P.filter(b=>b.frage),haupt=P.filter(b=>b.haupt),T=Ku.texte(K,{sprueche:{}});
 
-// R1: Teile 1 bis 4 (Einstieg, Antwort auf e4, Läufer vor e6, Tausch auf d3); der Hauptfilm endet nach dem Damenzug nach d3
-const UNFERTIG={fehler:['Hauptfilm endet vor Zug 30 ohne Matt (Zug 6)'],
+// R2: Teile 1 bis 7 (bis Hebel c5, Bauer zurück, Feld e4); der Hauptfilm endet nach dem Turmzug nach c8 im 20. Zug
+const UNFERTIG={fehler:['Hauptfilm endet vor Zug 30 ohne Matt (Zug 21)'],
  hinweise:['Merkspruch e-caro-kann fehlt in kurse/merksprueche.json','keine Falle, die die Seite des Kurses stellt','keine Falle, in die die Seite des Kurses tappen kann',
   'kein Verweis auf ein Muster','kein Statistik-Schritt {stat}','keine belegte Partie in quellen']};
 
@@ -30,8 +30,12 @@ test('e-caro-kann: jede Frage aus Sicht von Schwarz, nennt die Lage, Fehlzüge m
  for(const b of fragen){const q=b.frage.q;assert.ok(q.split(/\s+/).length>=8,q);assert.doesNotMatch(q,/^(Was spielst du( jetzt)?\?)$/);
   assert.equal(b.frage.seite,'b');
   for(const[s,w]of Object.entries(b.frage.w||{})){const [t,fo]=[].concat(w);assert.ok(t&&fo,`Fehlzug ${s} ohne Widerlegung`)}}
- // Kernideen der ersten Teile: c6, d5, der Läufer nach f5 vor e6, der Tausch auf d3
- assert.deepEqual(fragen.filter(b=>b.haupt).slice(0,4).map(b=>b.frage.m),['c6','d5','Bf5','Bxd3'])});
+ // Kernideen: c6, d5, der Läufer nach f5 vor e6, der Tausch auf d3, der Hebel c5, Bauer zurück mit dem Springer, h5 gegen h4, der Springer schlägt auf c3
+ assert.deepEqual(fragen.filter(b=>b.haupt).slice(0,8).map(b=>b.frage.m),['c6','d5','Bf5','Bxd3','c5','Nxc5','h5','Nxc3']);
+ // Plan-Frage 2 (Rückschlag auf e4, Fehlzug Dame nach b6) bewusst nur als Schritt: Pflicht-Rückschlag, keine verlockende Fehlantwort
+ const p2=plan.fragen.find(f=>f.nr==2);assert.ok(!fragen.some(b=>Ku.epd(b.fen)==p2.epd));assert.ok(haupt.some(b=>b.zug?.san==p2.m&&Ku.epd(b.zug.before)==p2.epd));
+ // Bauer zurück: der Läufer schlägt falsch, der Bauer nach b4 gabelt Dame und Läufer
+ const fc5=fragen.find(b=>b.frage.m=='Nxc5');assert.deepEqual(Object.keys(fc5.frage.w),['Bxc5']);const nb=new Chess(fc5.fen);nb.move('Bxc5');assert.ok(W.k[Ku.epd(nb.fen())].cp>=300,'Weiß gewinnt eine Figur')});
 
 test('e-caro-kann: Sprechtext ohne Notation und ohne Wörter über Film, App oder Buch',()=>{
  for(const t of T){assert.doesNotMatch(t,/\b[KQRBN]x?[a-h]?[1-8]?x?[a-h][1-8]\b|\bO-O\b|\b\d+\.\s?[a-hKQRBNO]/,t);assert.deepEqual(Ku.deutsch(t),[],t)}
