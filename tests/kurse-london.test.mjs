@@ -90,3 +90,8 @@ test('e-london: Übungen ab der Planstellung (ausgeglichen) und ab der Gewinnste
  assert.ok(haupt.some(b=>Ku.epd(b.fen)==Ku.epd(plan.fen)),'Planstellung aus dem Film');
  assert.equal(gewinn.ziel,'matt');assert.ok(w(gewinn).matt>0&&w(gewinn).matt<=gewinn.zuege);
  assert.ok(haupt.some(b=>Ku.epd(b.fen)==Ku.epd(gewinn.fen)),'Gewinnstellung aus der Partie')});
+
+test('e-london: geht und geht nicht sind die Stellungen london-ja und london-nein aus kurse/plan/muster.json',()=>{
+ const M=lies('kurse/plan/muster.json'),stellen=[];const such=o=>{if(Array.isArray(o))o.forEach(such);else if(o&&typeof o=='object'){if(['london-ja','london-nein'].includes(o.id)&&o.fen)stellen[o.id]=Ku.epd(o.fen);Object.values(o).forEach(such)}};such(M);
+ const vor=P.filter(b=>b.zug?.san=='Bxh7+').map(b=>[Ku.epd(b.zug.before),!!b.falle]);
+ assert.deepEqual(vor,[[stellen['london-nein'],false],[stellen['london-ja'],true]])});

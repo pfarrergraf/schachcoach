@@ -48,13 +48,14 @@
   {"k":"Schwarz will deinen Läufer tauschen", "art":"abweichung", "s":"d4 Nf6 Bf4 d5 e3", "muster":["m-griechisches-geschenk"], "z": [
    ["e6 Nf3 Bd6","Schwarz stellt den Bauern nach e6 und den Läufer nach d6. Er bietet den Tausch gegen deinen starken Läufer an.",{"h":"BBB","a":"d6f4r"}],
    {"q":"Der schwarze Läufer auf d6 greift deinen Läufer auf f4 an. Was machst du mit deinem Läufer?","m":"Bg3","t":"Der Läufer geht zurück nach g3 und bleibt auf seiner Diagonale. Will Schwarz tauschen, nimmt dein h-Bauer zurück, und dein Turm bekommt die halboffene h-Linie.","h":"Dein Läufer darf ausweichen, ohne seine Diagonale zu verlassen.","ok":{"Bxd6":"Auch gut. Nach dem Tausch fehlt Schwarz sein guter Läufer genauso wie dir deiner."},"sonst":"Dein Läufer steht im Angriff. Zieh ihn nach g3 zurück oder tausch selbst auf d6.","hk":"B","karte":true,"a":"f4g3","f":"g3"},
-   ["O-O Bd3 c5 c3 Nc6 Nbd2","Danach baust du wie gewohnt: Läufer nach d3, Bauer nach c3, Springer nach d2. Dein Läufer auf d3 zielt jetzt auf h7.",{"h":"BBBBBB","a":"d3h7","f":"h7"}],
+   ["O-O Bd3 c5 c3 Nc6 Nbd2","Danach baust du wie gewohnt: Läufer nach d3, Bauer nach c3, Springer nach d2. Der Läufer zielt auf h7.",{"h":"BBBBBB","a":"d3h7","f":"h7"}],
    ["b6 e4 Be7 e5 Nd7","Mit den Bauernzügen nach e4 und e5 vertreibst du den Springer von f6. Er war der wichtigste Verteidiger von h7.",{"h":"BBBBB","a":"e5f6","f":"f6 h7"}],
-   ["Bxh7+","Hier lockt das Opfer auf h7. Der Läufer schlägt mit Schach, aber das ist zu früh.",{"h":"E","m":"??","a":"d3h7"}],
+   ["h3?! Bb7","Du ziehst aus Gewohnheit den Bauern nach h3. Stärker wäre gleich der Bauer nach h4. Schwarz stellt den Läufer nach b7.",{"h":"EE","f":"h3"}],
+   ["Bxh7+","Jetzt lockt das Opfer auf h7. Aber es geht schief.",{"h":"E","m":"??","a":"d3h7"}],
    ["Kxh7 Ng5+","Der König schlägt zurück. Der gedachte Zug ist jetzt der Springer nach g5 mit Schach. Aber der Läufer auf e7 deckt g5.",{"h":"EE","m":"?","a":"e7g5r","f":"g5"}],
-   ["Bxg5","Der Läufer schlägt den Springer. Dein Bauer auf h2 kommt nicht nach g5 und kann nicht zurückschlagen.",{"h":"E","f":"h2"}],
-   "Die Bilanz: Du hast Läufer und Springer gegeben und nur einen Bauern bekommen. Der Angriff ist vorbei, bevor er begonnen hat.",
-   "Mit dem Bauern auf h3 wäre es genauso. Was fehlt, ist der Bauer auf h4. Wie das Opfer damit geht, siehst du im nächsten Teil."
+   ["Bxg5","Der Läufer schlägt den Springer. Dein Bauer auf h3 kommt nicht nach g5 und kann nicht zurückschlagen.",{"h":"E","f":"h3"}],
+   "Die Bilanz: Du hast Läufer und Springer gegeben und nur einen Bauern bekommen. Besser wäre statt des Opfers die Rochade gewesen.",
+   "Dein Bauer auf h3 steht ein Feld zu kurz. Mit dem Bauern auf h4 geht das Opfer, das siehst du im nächsten Teil."
   ]},
   {"k":"Das griechische Geschenk", "art":"falle", "fuer":"w", "gesund":true, "haeufig":{"n":31,"stufe":"2500+"}, "s":"d4 d5 Bf4 Nf6 e3 e6 Nf3 c5 c3 Nc6 Nbd2 Bd6 Bg3 O-O Bd3 b6 e4 Be7 e5 Nd7", "muster":["m-griechisches-geschenk"], "verteidigung":{"s":"h6","t":"Richtig wäre der Bauer nach h6. Dann steht auf h7 kein Bauer mehr, den dein Läufer mit Schach schlagen kann, und dein Springer kommt nicht mehr nach g5."}, "z": [
    ["","Dieselbe Stellung noch einmal. In Dings Partie kam dieses Muster nicht vor, in deinen Partien schon: das griechische Geschenk, das Läuferopfer auf h7.",{"a":"d3h7","f":"h7"}],
@@ -71,8 +72,8 @@
   {"k":"Der Läufer auf f5", "art":"abweichung", "s":"d4 Nf6 Bf4 d5 e3", "z": [
    ["Bf5","Schwarz stellt seinen Läufer nach f5, so wie du deinen nach f4.",{"h":"B","a":"c8f5"}],
    "Stockfish mag hier am liebsten deinen Läufer nach d3, der den Läufer auf f5 abtauscht. Ich zeige dir eine Idee, die du dir leicht merkst.",
-   ["c4 e6","Dein Bauer geht nach c4. Schwarz schließt mit e6 die Mitte. Jetzt fehlt sein Läufer auf c8, und der Bauer auf b7 ist ungedeckt.",{"h":"EE","f":"b7"}],
-   {"q":"Der Bauer auf b7 ist ungedeckt, und deine Dame hat freie Bahn. Wohin stellst du sie?","m":"Qb3","t":"Die Dame geht nach b3 und greift den Bauern auf b7 an. Das ist die Idee gegen den frühen Läufer auf f5.","h":"Deine Dame will auf die Diagonale zu b7.","ok":{"Nc3":"Auch gut. Die Dame kommt dann einen Zug später nach b3."},"sonst":"Das geht auch. Die schärfste Idee ist aber die Dame nach b3 gegen den Bauern auf b7.","hk":"E","a":"b3b7","f":"b7"},
+   ["c4 e6","Dein Bauer geht nach c4. Schwarz schließt mit e6 die Mitte. Jetzt fehlt sein Läufer auf c8, und der Bauer auf b7 ist ungedeckt.",{"h":"BE","f":"b7"}],
+   {"q":"Der Bauer auf b7 ist ungedeckt, und deine Dame hat freie Bahn. Wohin stellst du sie?","m":"Qb3","t":"Die Dame geht nach b3 und greift den Bauern auf b7 an. Das ist die Idee gegen den frühen Läufer auf f5.","h":"Deine Dame will auf die Diagonale zu b7.","ok":{"Nc3":"Auch gut. Die Dame kommt dann einen Zug später nach b3."},"sonst":"Das geht auch. Die schärfste Idee ist aber die Dame nach b3 gegen den Bauern auf b7.","hk":"B","a":"b3b7","f":"b7"},
    ["Nc6 Nc3","Schwarz lässt den Bauern stehen. Schlägst du auf b7, springt sein Springer nach b4 und droht eine Gabel auf c2. Darum bringst du erst deinen Springer nach c3.",{"h":"EE","a":"c6b4r"}]
   ]},
   {"k":"Der vergiftete Läufer", "art":"falle", "fuer":"b", "gesund":true, "s":"d4 Nf6 Bf4 d5 e3 c5 Nf3 Nc6 c3 Qb6 Qb3 c4 Qc2", "verteidigung":{"s":"Qc1","t":"Richtig ist der Rückzug der Dame nach c1. Dort deckt sie den Bauern auf b2, und die Stellung bleibt ungefähr ausgeglichen."}, "z": [
@@ -123,10 +124,10 @@
    ["Ra5 Kh7","Dein Turm kommt nach a5 und greift den Bauern auf a6 an. Schwarz bringt seinen König nach h7, weg von der Grundreihe.",{"h":"MM","a":"a5a6"}]
   ]},
   {"k":"Der Wendepunkt", "z": [
-   ["Rc5","Hier macht Ding einen Fehler. Er greift mit dem Turm den Bauern auf c4 an. Dabei bleibt der weiße Bauer auf c3 ungedeckt, und die schwarze Dame steht daneben. Stärker wäre die Dame nach e1 gewesen. Sie hätte c3 gedeckt.",{"h":"M","m":"?","a":"c5c4","f":"c3"}],
-   "Siehst du, was Schwarz jetzt nehmen kann? Schau auf die schwarze Dame und auf das Feld c3.",
-   ["Qc1+","Schwarz sieht es nicht. Die Dame gibt Schach, statt den Bauern auf c3 zu schlagen. Das ist der große Fehler der Partie. Danach steht Weiß klar auf Gewinn.",{"h":"M","m":"??","f":"c3"}],
-   "Hätte Schwarz auf c3 geschlagen, wäre die Partie noch offen gewesen. So aber steht die schwarze Dame auf c1 weit weg vom eigenen König.",
+   ["Rc5","Hier macht Ding einen Fehler. Er greift mit dem Turm den Bauern auf c4 an.",{"h":"M","m":"?","a":"c5c4"}],
+   "Siehst du, was Schwarz jetzt nehmen kann? Halt kurz an und such es.",
+   ["Qc1+","Schwarz sieht es auch nicht. Die Dame hätte den ungedeckten Bauern auf c3 schlagen können. Stattdessen gibt sie Schach. Das ist der große Fehler der Partie, danach steht Weiß klar auf Gewinn.",{"h":"M","m":"??","f":"c3"}],
+   "Hätte Schwarz auf c3 geschlagen, wäre die Partie noch offen gewesen. Stärker wäre für Weiß gewesen, den Bauern auf c3 rechtzeitig zu decken. So aber steht die schwarze Dame auf c1 weit weg vom eigenen König.",
    ["Kh2 f6","Dein König geht nach h2. Schwarz greift mit dem Bauern f6 deine Dame an.",{"h":"MM","a":"f6e5r"}],
    ["Qg3 a5","Deine Dame geht zurück nach g3. Schwarz setzt alles auf seinen a-Bauern.",{"h":"MM","a":"a5a1r"}]
   ]},
