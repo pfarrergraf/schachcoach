@@ -5,7 +5,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';import {ENDSPIELE} from '../endspiele.js';import {TB_ABLAGE,serieDatei} from '../tools/kurs-tb.mjs';
 import {uebungEnde} from '../kurse-lauf.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer','n-turm-spiess','n-gedeckter-freibauer','n-turm-bauer','n-ungleiche-laeufer','n-turm-abtausch-freibauer','n-springergabel-turm','n-turm-aktiver-koenig','n-turm-abschneiden','n-turm-siebte-reihe','n-laeuferspiess-turm','n-vierte-reihe-opposition','n-ferne-opposition','n-dame-spiess'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
+const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer','n-turm-spiess','n-gedeckter-freibauer','n-turm-bauer','n-ungleiche-laeufer','n-turm-abtausch-freibauer','n-springergabel-turm','n-turm-aktiver-koenig','n-turm-abschneiden','n-turm-siebte-reihe','n-laeuferspiess-turm','n-vierte-reihe-opposition','n-ferne-opposition','n-dame-spiess','n-kurze-seite'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
 const P=id=>plan.find(e=>e.id==id),ohne=s=>s.replace(/[!?]+$/,'');
 const ablage=(id,dir='serie')=>{try{
@@ -56,7 +56,9 @@ test('Paket B: Prüfung ohne Fehler, Werte vollständig, nur erwartete Hinweise'
 
 test('Paket B: jeder Wert stammt aus der Tablebase der Ablage (umgerechnet auf Weiß)',{skip:ohneTB},()=>{
  for(const id of IDS){const E=Object.entries(W[id].k);// Kurze Mattfolgen brauchen keine zwanzig Stellungen; jede tatsächlich verwendete Stellung wird oben geprüft.
-  assert.ok(E.length>=Math.min(20,P(id).folge.length+1),id);
+  // Wiederholungen benötigen für dieselbe Stellung keinen zweiten Wert.
+  const haupt=new Set([K[id].fen,...Ku.bilder(K[id]).filter(b=>b.haupt&&b.zug).map(b=>b.zug.after)].map(Ku.epd));
+  assert.ok(E.length>=Math.min(20,haupt.size),id);
   for(const [e,v] of E){const t=TB[id].T[e];assert.ok(t&&v.tb,`${id}: ${e} ohne Tablebase-Beleg`);assert.equal(v.tb,weiss(e,t),`${id}: ${e}`);
    const s=e.split(' ')[1]=='w'?1:-1;assert.equal(v.dtm,s*(t.dtm??0)||0,`${id}: dtm ${e}`)}}});
 
@@ -619,4 +621,47 @@ test('n-dame-spiess: alle Gewinnantworten, Werte, Herkunft, Widerlegung und Baum
  }
  const q=B.find(b=>b.frage)?.frage;assert.deepEqual(q.w.g7[1].split(' '),p.fehler[0].widerlegung.slice(0,1));
  for(const b of B.filter(b=>b.zug)){assert.equal(b.hk,'T');assert.ok(Z[Ku.epd(b.zug.before)]?.some(z=>z.san==b.zug.san),b.zug.san)}
+});
+
+
+// Kurze Seite: Der König weicht rechts aus; der Turm schacht mit Abstand von links.
+test('n-kurze-seite: kurze Königsseite, seitliche Schachs, Fehler verlieren und dreifache Wiederholung hält',()=>{
+ const k=K['n-kurze-seite'],B=Ku.bilder(k),Q=B.filter(b=>b.frage).map(b=>b.frage);
+ assert.equal(Q.length,2);assert.equal(Q[0].m,'Kf8');assert.deepEqual(Object.keys(Q[0].ok),['Rb6+']);
+ const c=new Chess(k.fen);c.move(Q[0].m);assert.equal(c.get('f8').type,'k');
+ c.move('Ra8+');assert.ok(c.isCheck());assert.ok(c.moves().includes('Kg7'));c.move('Kg7');
+ assert.equal(c.get('g7').color,'b');assert.ok(!c.isCheck());
+ c.move('Ke7');assert.equal(Ku.epd(c.fen()),Ku.epd(Q[1].fen));assert.equal(Q[1].m,'Rb7+');
+ for(const san of ['Rb7+','Kd6','Rb6+','Kd7','Rb7+','Kd6','Rb6+','Kd7','Rb7+','Kd6']){
+  const m=c.move(san);if(m.color=='b'){
+   assert.equal(m.piece,'r');assert.equal(m.to[0],'b');assert.ok(c.isCheck());
+   const king=c.board().flat().find(p=>p?.color=='w'&&p.type=='k');
+   assert.equal(king.square[1],m.to[1]);assert.ok(king.square.charCodeAt(0)-'b'.charCodeAt(0)>=2);
+  }
+  assert.equal(c.get('e5')?.type,'p');assert.equal(c.get('g7')?.type,'k');
+ }
+ assert.ok(c.isThreefoldRepetition());assert.ok(!c.isCheckmate());
+ const d=new Chess(Q[0].fen);d.move('Kd8');d.move(Q[0].w.Kd8[1]);assert.ok(d.isCheck());assert.equal(d.get('d8').type,'k');
+ const e=new Chess(Q[1].fen);e.move('Re1');e.move(Q[1].w.Re1[1]);assert.equal(e.get('e6').type,'p');assert.ok(!e.isCheck());
+ const u=new Chess(k.fen);let n=0;
+ for(const b of B.filter(b=>b.haupt&&b.zug)){const m=u.move(b.zug.san);if(m.color==k.seite)n++;
+  const ende=uebungEnde(k.ueben[0],u,n,m);if(u.isThreefoldRepetition())assert.equal(ende.bestanden,true);else assert.equal(ende,null)}
+ assert.equal(k.teile.at(-1).k,'Was du mitnimmst');assert.ok(!k.teile.some(t=>t.tiefer));
+});
+
+test('n-kurze-seite: alle Remisantworten, Werte, Herkunft, Widerlegungen und Baum aus KN.6',{skip:!TB['n-kurze-seite']&&'externe Tablebase-Ablage fehlt'},()=>{
+ const id='n-kurze-seite',k=K[id],p=P(id),{T,Z}=TB[id],B=Ku.bilder(k);
+ assert.deepEqual(B.filter(b=>b.haupt&&b.zug).map(b=>b.zug.san),p.folge);
+ assert.deepEqual(k.ueben[0].baum,ablage(id).baum);
+ assert.deepEqual(Ku.pruefe(k,{wert:W[id],buch}),[]);
+ for(const f of Ku.stellungen(k)){const e=Ku.epd(f),t=T[e];assert.ok(t,e+' ohne Beleg');const s=f.split(' ')[1]=='w'?1:-1;
+  assert.deepEqual(W[id].k[e],{tb:weiss(f,t),dtz:s*(t.dtz??0)||0,dtm:s*(t.dtm??0)||0},e)}
+ for(const q of B.filter(b=>b.frage).map(b=>b.frage)){
+  assert.deepEqual([q.m,...Object.keys(q.ok||{})].sort(),Z[Ku.epd(q.fen)].filter(z=>z.tb=='draw').map(z=>z.san).sort(),q.q);
+  for(const w of Object.keys(q.w||{}))assert.equal(Z[Ku.epd(q.fen)].find(z=>z.san==w)?.tb,'win',w);
+ }
+ for(const f of p.fehler){const q=B.find(b=>b.frage&&Ku.epd(b.frage.fen)==Ku.epd(f.fen))?.frage;
+  assert.ok(q?.w[f.m]);assert.deepEqual(q.w[f.m][1].split(' '),f.widerlegung.slice(0,q.w[f.m][1].split(' ').length))}
+ for(const b of B.filter(b=>b.zug)){assert.equal(b.hk,'T');assert.ok(Z[Ku.epd(b.zug.before)]?.some(z=>z.san==b.zug.san),b.zug.san);
+  if(b.haupt)assert.equal(T[Ku.epd(b.zug.after)].tb,'draw',b.zug.san+' muss remis halten')}
 });
