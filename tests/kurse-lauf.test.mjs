@@ -294,3 +294,31 @@ test('uebungEnde: Ziele',()=>{const ich={seite:'w'};
  assert.equal(uebungEnde(r,x.c,12,x.m,-300).bestanden,false);assert.equal(uebungEnde(r,x.c,12,x.m,null).bestanden,true);
  x=stellung('k7/8/2Q5/8/8/8/8/K7 w - - 0 1','Qb6');assert.equal(x.c.isStalemate(),true);assert.equal(uebungEnde({...ich,ziel:'matt'},x.c,1,x.m).satz,SAETZE.ueZuEnde);
  assert.equal(uebungEnde({...ich,ziel:'remis'},x.c,1,x.m).bestanden,true)});
+
+// KU.7b: Verweis „Das kennst du aus …“ – Teil-Verweis gilt an jedem Bild des Teils, Schritt-Verweis nur an seinem Bild; Link nur, wenn der Kurs im Index steht
+test('Verweis: verweisAm und planNamen',()=>{const K=structuredClone(lade('probe-n'));K.teile[0].muster=['m-x'];
+ const P=Ku.bilder(K),ix=[{id:'m-x',titel:'Das X-Muster'}];
+ for(const n of P.keys())assert.deepEqual(Ku.verweisAm(K,P,n,ix),[{id:'m-x',titel:'Das X-Muster',kurs:true}],'jedes Bild des Teils');
+ assert.deepEqual(Ku.verweisAm(K,P,0,[],{'m-x':'X'}),[{id:'m-x',titel:'X',kurs:false}],'ohne Kurs nur Text mit Planname');
+ assert.deepEqual(Ku.verweisAm(K,P,0,null,null),[],'ohne Namen kein Verweis');assert.deepEqual(Ku.verweisAm(K,P,P.length,ix),[]);
+ const L=lade('probe-n'),Q=Ku.bilder(L);assert.ok(Q.every((b,n)=>!Ku.verweisAm(L,Q,n,ix).length),'ohne muster nichts');
+ assert.deepEqual(Ku.verweisAm(L,[{...Q[0],muster:['m-x','m-x']}],0,ix).length,1,'Schritt-Verweis, doppelt nur einmal');
+ assert.deepEqual(Ku.planNamen({kurse:[{id:'e-a',name:'A'}],auswahl:{kandidaten:[{id:'e-b',name:'B'},{id:'e-c'}]}},{muster:[{id:'m-y',name:'Y'}]},null),{'e-a':'A','e-b':'B','m-y':'Y'})});
+
+function ctxVerweis(index,namen,{verweis=true}={}){const o=ctxFuer(['Ra7','Rh8#']),acts=o.ctx.acts;o.alle=[];o.sprung=[];o.ctx.acts=l=>{o.alle.push(...l.filter(Boolean).map(k=>k[0]));acts(l)};
+ if(index!==undefined)o.ctx.index=index;if(namen)o.ctx.namen=namen;if(verweis)o.ctx.verweis=(id,nr)=>o.sprung.push([id,nr]);return o}
+const mitMuster=()=>{const K=structuredClone(lade('probe-n'));K.teile[0].muster=['m-x'];return K};
+const satz=t=>SAETZE.kennst.replace('{t}',t),knopf=t=>SAETZE.zumKurs.replace('{t}',t);
+
+test('Verweis im Film: Satz einmal je Teil, Knopf mit Kurs führt über ctx.verweis(id, nr)',async()=>{const K=mitMuster(),o=ctxVerweis([{id:'m-x',titel:'Das X-Muster'}]);
+ let gedrueckt=false;o.ctx.say=((say)=>(t,c,v)=>{say(t,c,v);if(t==satz('Das X-Muster')&&!gedrueckt){gedrueckt=true;assert.ok(o.kn.some(k=>k[0]==knopf('Das X-Muster')),'Knopf steht beim Satz');o.druck(knopf('Das X-Muster'))}})(o.ctx.say);
+ const r=await spiele(o.ctx,K,{warte:w});assert.equal(r.fertig,true);
+ assert.equal(texte(o).filter(t=>t==satz('Das X-Muster')).length,1,'nur einmal gesprochen');
+ assert.deepEqual(o.sprung,[['m-x',1]],'Sprung mit der Nummer des Schritts');
+ const P=Ku.bilder(K),erstes=texte(o).indexOf(P.find(b=>b.text).text);assert.ok(texte(o).indexOf(satz('Das X-Muster'))>erstes,'nach dem Satz des Bilds')});
+
+test('Verweis im Film: ohne Kurs nur Text, ohne ctx.verweis kein Knopf, ohne ctx.index nichts',async()=>{
+ let o=ctxVerweis([],{'m-x':'X'});await spiele(o.ctx,mitMuster(),{warte:w});assert.ok(texte(o).includes(satz('X')));assert.ok(!o.alle.some(t=>t.startsWith('Zu „')),'ohne Kurs kein Knopf');
+ o=ctxVerweis([{id:'m-x',titel:'Das X-Muster'}],null,{verweis:false});await spiele(o.ctx,mitMuster(),{warte:w});assert.ok(texte(o).includes(satz('Das X-Muster')));assert.ok(!o.alle.some(t=>t.startsWith('Zu „')));
+ o=ctxVerweis(undefined);await spiele(o.ctx,mitMuster(),{warte:w});assert.ok(!texte(o).some(t=>t.startsWith('Das kennst du')));assert.ok(!o.alle.some(t=>t.startsWith('Zu „')));
+ o=ctxVerweis([{id:'m-x',titel:'Das X-Muster'}]);await spiele(o.ctx,lade('probe-n'),{warte:w});assert.ok(!texte(o).some(t=>t.startsWith('Das kennst du')),'Kurs ohne muster')});
