@@ -10,8 +10,8 @@ const br=await chromium.launch({executablePath:process.env.CHROME||process.env.H
 const GROESSEN=(process.env.GROESSEN||'390x800').split(',').map(g=>g.split('x').map(Number)),SCHEMA=(process.env.SCHEMA||'light,dark').split(',');
 const K=JSON.parse(readFileSync(new URL(`../kurse/${KURS}.json`,import.meta.url))),P=Ku.bilder(K),FR=P.filter(b=>b.frage).filter(b=>!process.env.FRAGEN||process.env.FRAGEN.split(',').includes(String(b.nr)));
 // Verlockender Fehlzug für Fragen ohne w (Anfang des Fragetexts → SAN; die Schrittnummern verschieben sich mit jedem neuen Satz)
-const FEHLZUG={'e-italienisch':[['Den Bauern auf f7 deckt nur','Be2'],['Der schwarze Läufer zielt auf f2','a3'],['Der schwarze Springer greift deinen Bauern auf e4','Qe2'],
- ['Beide Seiten haben ihre Läufer','Nc3'],['Die e-Linie ist offen','Nxe5'],['Der schwarze Läufer fesselt','Qe2'],['Dein Läufer wird angegriffen','Bxf7+'],
+const FEHLZUG={'e-italienisch':[['Dein Läufer auf f1 will','Be2'],['Der schwarze Läufer zielt auf f2','a3'],['Der schwarze Springer greift deinen Bauern auf e4','Qe2'],
+ ['Dein Bauer steht auf d3','Nc3'],['Die e-Linie ist halb offen','Nxe5'],['Der schwarze Läufer fesselt','Qe2'],['Dein Läufer wird angegriffen','Bxf7+'],
  ['Der schwarze Springer steht auf b8','Qe2'],['Dein Springer auf e3 sucht','Nd5'],['Dein Bauer steht auf b5','Kf1'],['Schwarz hat noch beide Läufer','Ngf3']]}[KURS]||[];
 const fehlzug=F=>FEHLZUG.find(([q])=>F.q.startsWith(q))?.[1];
 let fehler=0;const befund=[];
