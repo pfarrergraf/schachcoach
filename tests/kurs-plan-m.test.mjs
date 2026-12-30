@@ -113,7 +113,7 @@ test('MU.1: jede Zählung gegen die Quelldaten und beide Artefakte reproduzierba
       }
       assert.equal(z.stellungen, epds);
       assert.ok(Math.abs(z.zugbesuche - n) <= .5);
-      assert.deepEqual({gelegenheiten: z.gelegenheiten, gelegenheitBesuche: z.gelegenheitBesuche}, gelegenheiten(h, z.san));
+      assert.deepEqual({gelegenheiten: z.gelegenheiten}, gelegenheiten(h, z.san));
     }
   }
   assert.equal(read('kurse/plan/muster.json'), JSON.stringify(erstelle(), null, 2) + '\n');
@@ -258,8 +258,9 @@ test('mu-patt1: Patt und Unterverwandlung mit Endspielkennungen; breitere Zählu
     'rnbqk2r/ppp2ppp/3b1n2/3p4/3P4/5N2/PPP1BPPP/RNBQ1RK1 b kq -': [7, [['O-O', 1, 0]]],
     'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -': [99, [['e4', 1, 0]]],
   };
-  assert.deepEqual(gelegenheiten(human, '^Bxh[27]\\+$'), {gelegenheiten: 2, gelegenheitBesuche: 57});
+  assert.deepEqual(gelegenheiten(human, '^Bxh[27]\\+$'), {gelegenheiten: 2});
   const gift = plan.zaehlung.find(x => x.id === 'm-griechisches-geschenk');
   assert.ok(gift.gelegenheiten >= gift.stellungen);
-  assert.equal(plan.muster.find(x => x.id === 'm-griechisches-geschenk').rang, 26);
+  // Nichts von Hand hochgesetzt (mu-patt1).
+  assert.equal(plan.muster.find(x => x.id === 'm-griechisches-geschenk').lerngewinn.haeufig, .16);
 });

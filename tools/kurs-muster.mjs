@@ -193,14 +193,11 @@ export function zaehle(human, traps, spuren = SPUREN) {
   });
 }
 
-// Breitere Zählung: EPDs, in denen ein passender Zug legal ist (gespielt oder nicht), und deren Besuche.
+// Breitere Zählung: EPDs, in denen ein passender Zug legal ist, gespielt oder nicht. Keine Besuchssumme:
+// eine Partie durchläuft viele solche EPDs und würde mehrfach zählen.
 export function gelegenheiten(human, san) {
   const muster = new RegExp(san);
-  let stellungen = 0, besuche = 0;
-  for (const [epd, [n]] of Object.entries(human)) {
-    if (new Chess(epd + ' 0 1').moves().some(z => muster.test(z))) { stellungen++; besuche += n; }
-  }
-  return {gelegenheiten: stellungen, gelegenheitBesuche: besuche};
+  return {gelegenheiten: Object.keys(human).filter(epd => new Chess(epd + ' 0 1').moves().some(z => muster.test(z))).length};
 }
 
 // Je Paar genau eine veränderte Figurenstellung; die s-Folgen bleiben legal.
@@ -1265,7 +1262,7 @@ function griechischDokument(plan) {
   const z = plan.zaehlung.find(x => x.id === 'm-griechisches-geschenk');
   const g = plan.muster.find(x => x.id === 'm-griechisches-geschenk');
   return `Griechisches Geschenk (mu-patt1): Gezählt sind auch alle Stellungen, in denen Bxh7+/Bxh2+ legal ist und das Opfer also zu prüfen wäre,
-nicht nur die gespielten: ${z.gelegenheiten} EPDs mit ${z.gelegenheitBesuche} Besuchen, gespielt in ${z.stellungen}.
+nicht nur die gespielten: legal in ${z.gelegenheiten} EPDs, gespielt in ${z.stellungen}.
 \`human.json\` reicht nur bis in die frühe Eröffnung, in der rochierter König und Läufer auf d3 noch selten zusammentreffen; die breitere Zählung kann den Faktor daher weder stützen noch anheben.
 Die geschätzte Häufigkeit ${g.lerngewinn.haeufig} meint bereits jede Prüfgelegenheit, auch die, in denen das Opfer nicht geht; deshalb bleibt Rang ${g.rang}.`;
 }
@@ -1303,11 +1300,11 @@ Fallenbesuche = Summe \`n\` der Treffer, ohne Gewichtung mit der Fehlzughäufigk
 Ein Schlag auf f7 ist weder automatisch ein Opfer noch ein korrektes Motiv.
 Die Bxh7+/Bxh2+-Spur beweist insbesondere kein griechisches Geschenk.
 Ein fehlender Treffer bedeutet keine Abwesenheit des Motivs.
-Legal = EPDs, in denen ein passender Zug legal ist, gespielt oder nicht; Legal-Besuche = Summe \`n\` dieser EPDs.
+Legal = EPDs, in denen ein passender Zug legal ist, gespielt oder nicht; ohne Besuchssumme, weil eine Partie viele solche EPDs durchläuft.
 
-| Kennung | Regel (SAN oder Label) | EPDs | Zugbesuche ≈ | Legal | Legal-Besuche | Fallen | Fallenbesuche |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-${plan.zaehlung.map(z => `| ${z.id} | ${z.san ? z.san.replaceAll('|', '\\|') : 'motiv=' + z.motiv} | ${z.stellungen ?? '–'} | ${z.zugbesuche ?? '–'} | ${z.gelegenheiten ?? '–'} | ${z.gelegenheitBesuche ?? '–'} | ${z.fallen} | ${z.fallenBesuche} |`).join('\n')}
+| Kennung | Regel (SAN oder Label) | EPDs | Zugbesuche ≈ | Legal | Fallen | Fallenbesuche |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+${plan.zaehlung.map(z => `| ${z.id} | ${z.san ? z.san.replaceAll('|', '\\|') : 'motiv=' + z.motiv} | ${z.stellungen ?? '–'} | ${z.zugbesuche ?? '–'} | ${z.gelegenheiten ?? '–'} | ${z.fallen} | ${z.fallenBesuche} |`).join('\n')}
 
 ${griechischDokument(plan)}
 

@@ -32,17 +32,17 @@ Fallenbesuche = Summe `n` der Treffer, ohne Gewichtung mit der Fehlzughäufigkei
 Ein Schlag auf f7 ist weder automatisch ein Opfer noch ein korrektes Motiv.
 Die Bxh7+/Bxh2+-Spur beweist insbesondere kein griechisches Geschenk.
 Ein fehlender Treffer bedeutet keine Abwesenheit des Motivs.
-Legal = EPDs, in denen ein passender Zug legal ist, gespielt oder nicht; Legal-Besuche = Summe `n` dieser EPDs.
+Legal = EPDs, in denen ein passender Zug legal ist, gespielt oder nicht; ohne Besuchssumme, weil eine Partie viele solche EPDs durchläuft.
 
-| Kennung | Regel (SAN oder Label) | EPDs | Zugbesuche ≈ | Legal | Legal-Besuche | Fallen | Fallenbesuche |
-| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| m-f7-f2 | ^[BNRQ]xf[27][+#]?$ | 446 | 22647 | 1853 | 921497 | 4 | 2765 |
-| m-griechisches-geschenk | ^Bxh[27]\+$ | 0 | 0 | 10 | 1392 | 0 | 0 |
-| m-opfer-e6-f7 | ^[BNRQ]x(e6\|f7\|e3\|f2)[+#]?$ | 514 | 34457 | 2103 | 1001561 | 4 | 2765 |
-| m-gabel | motiv=Gabel | – | – | – | – | 1 | 255 |
+| Kennung | Regel (SAN oder Label) | EPDs | Zugbesuche ≈ | Legal | Fallen | Fallenbesuche |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| m-f7-f2 | ^[BNRQ]xf[27][+#]?$ | 446 | 22647 | 1853 | 4 | 2765 |
+| m-griechisches-geschenk | ^Bxh[27]\+$ | 0 | 0 | 10 | 0 | 0 |
+| m-opfer-e6-f7 | ^[BNRQ]x(e6\|f7\|e3\|f2)[+#]?$ | 514 | 34457 | 2103 | 4 | 2765 |
+| m-gabel | motiv=Gabel | – | – | – | 1 | 255 |
 
 Griechisches Geschenk (mu-patt1): Gezählt sind auch alle Stellungen, in denen Bxh7+/Bxh2+ legal ist und das Opfer also zu prüfen wäre,
-nicht nur die gespielten: 10 EPDs mit 1392 Besuchen, gespielt in 0.
+nicht nur die gespielten: legal in 10 EPDs, gespielt in 0.
 `human.json` reicht nur bis in die frühe Eröffnung, in der rochierter König und Läufer auf d3 noch selten zusammentreffen; die breitere Zählung kann den Faktor daher weder stützen noch anheben.
 Die geschätzte Häufigkeit 0.16 meint bereits jede Prüfgelegenheit, auch die, in denen das Opfer nicht geht; deshalb bleibt Rang 26.
 
