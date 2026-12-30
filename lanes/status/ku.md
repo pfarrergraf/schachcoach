@@ -255,7 +255,7 @@ Stand 30.12.2026 (Konto c1).
 
 ## Nächster Schritt
 
-30.12.: Neuer Kurs auf main ohne Merkspruch und Index-Eintrag: n-vierte-reihe-opposition (ke, Rang 28, Seite Schwarz).
-- Vorschlag von ke („Stell dich dem König entgegen, bleib dem Bauern nah.“) passt zum Sachkern; nur eindeutig gemacht, wessen König und Bauer: „Stell dich seinem König entgegen, bleib seinem Bauern nah.“ (9 Wörter; Abstand zu n-halten „Gerade zurück, dann gegenüber …“ gewahrt).
-- Index neu erzeugt (44 Kurse; nur diese Zeile neu, Stand entwurf, 12 Schritte). Kein Test erwartete den Spruch als fehlend.
-Bereit ist 00113ffe. Das Spur-Gate ist grün (2129 Tests, 0 fail, 1 skip; check ok). Offen in KU: nichts. Neue Kurse auf main bekommen weiter einen Spruch und einen Index-Eintrag.
+30.12.: Neuer Kurs auf main ohne Merkspruch und Index-Eintrag: n-dame-spiess (ke, Rang 32, Seite Weiß).
+- Sachkern (ke): Diagonalschach zwingt den König vor seiner Dame zum Weichen, dann fällt die Dame; ein Bauernzug davor verpasst den Gewinn. Vorschlag „Erst den König jagen, dann die Dame schlagen.“ nicht übernommen (Anfang „Erst“ wie sieben vorhandene Sprüche, „jagen“ falsch: es ist ein einziges Schach). Eingetragen: „Der Bauer wartet: Diagonalschach, dann fällt die Dame hinter seinem König.“ (11 Wörter; Abstand zu n-turm-spiess und m-spiess gewahrt).
+- Index neu erzeugt; nur diese Zeile übernommen (Stand entwurf, 11 Schritte), e-slawisch-Zeile wieder entfernt (harte Fehler, kb baut). Kein Test erwartete den Spruch als fehlend.
+Bereit ist 2a9aa2eb. Das Spur-Gate ist grün (2146 Tests, 0 fail, 2 skip; check ok). Offen in KU: nichts. Neue Kurse auf main bekommen weiter einen Spruch und einen Index-Eintrag.
