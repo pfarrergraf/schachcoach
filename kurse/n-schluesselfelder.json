@@ -44,9 +44,9 @@
    "Stellt sich der andere König in den Weg, hol dir die Opposition: Stell dich ihm gegenüber, wenn er ziehen muss."
   ]},
   {"k":"Bis zum Matt","tiefer":true,"stufe":1600, "z": [
-   ["Kd3 Ke6 Ke4 Qd8","Schwarz flieht in die Mitte. Die Dame nimmt ihm die d-Linie.",{"h":"TEEE"}],
+   ["Kd3 Ke6 Ke4 Qd8","Schwarz flieht in die Mitte, und die Dame nimmt ihm die d-Linie.",{"h":"TEEE"}],
    ["Kf3 Kf5 Kg3 Qe8 Kg2 Kg4 Kf2 Qe7","Dein König rückt nach, und die Dame drängt ihn zum Rand.",{"h":"EEEEEEEE"}],
-   ["Kg1 Kf3 Kh2 Qe1 Kh3 Qh1#","In der Ecke setzt die Dame matt. Dein König nimmt ihm die letzten Felder.",{"h":"EEEEEE","f":"g2 g3 g4"}]
+   ["Kg1 Kf3 Kh2 Qe1 Kh3 Qh1#","In der Ecke setzt die Dame matt, während dein König ihm die letzten Felder nimmt.",{"h":"EEEEEE","f":"g2 g3 g4"}]
   ]}
  ],
  "ueben": [
