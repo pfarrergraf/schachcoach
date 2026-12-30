@@ -16,9 +16,14 @@
    "text": "Stockfish (Entwicklungsstand Dezember 2026): Rechnungen der Musterliste (Tiefe 26, drei Linien) und Werte in m-griechisches-geschenk.wert.json"
   },
   {
+   "k": "vergil-aeneis",
+   "art": "buch",
+   "text": "Vergil, Aeneis, Buch II, Vers 49: „timeo Danaos et dona ferentes“ (über das hölzerne Pferd vor Troja)"
+  },
+  {
    "k": "lasker-bauer-1889",
    "art": "partie",
-   "text": "Lasker gegen Bauer, Amsterdam 1889: das Opfer beider Läufer",
+   "text": "Emanuel Lasker gegen Johann Hermann Bauer, Amsterdam 1889: das Opfer beider Läufer",
    "weiss": "Emanuel Lasker",
    "schwarz": "Johann Hermann Bauer",
    "ort": "Amsterdam",
@@ -364,7 +369,8 @@
    "k": "Drei Angreifer, ein Opfer",
    "fen": "r2q1rk1/pb1nbppp/1pn1p3/2ppP3/3P3P/2PB1NB1/PP1N1PP1/R2QK2R w KQ - 1 12",
    "z": [
-    "Dein Läufer zielt auf h7, dein Springer steht auf f3, die Dame wartet auf d1. Und Schwarz hat keinen Springer mehr auf f6.",
+    "Der Name spielt auf das Trojanische Pferd an. In Vergils Aeneis heißt es dazu: „Ich fürchte die Griechen, auch wenn sie Geschenke bringen.“",
+    "Hier ist das Geschenk dein Läufer. Er zielt auf h7, dein Springer steht auf f3, die Dame wartet auf d1. Und Schwarz hat keinen Springer mehr auf f6.",
     {
      "q": "Drei Figuren stehen bereit, vor dem schwarzen König steht nur der Bauer h7. Wie greifst du an?",
      "m": "Bxh7+",
@@ -548,6 +554,22 @@
    ]
   },
   {
+   "k": "Was Schwarz dagegen tut",
+   "art": "abweichung",
+   "fen": "r1bq1rk1/p2nbppp/1pn1p3/2ppP3/3P3P/2PB1NB1/PP1N1PP1/R2QK2R b KQ - 0 11",
+   "z": [
+    [
+     "h6",
+     "Schwarz nimmt dir das Geschenk vorher weg: Statt Lb7 spielt er rechtzeitig h6. Dann steht auf h7 kein Bauer mehr, und der Bauer h6 deckt g5.",
+     {
+      "h": "E",
+      "f": "h7 g5",
+      "a": "h6g5"
+     }
+    ]
+   ]
+  },
+  {
    "k": "Lasker 1889: zwei Läufer",
    "tiefer": true,
    "stufe": 1800,
@@ -577,7 +599,7 @@
     ],
     [
      "e5 Rh3+ Qh6 Rxh6+ Kxh6",
-     "Bauer gab die Dame, um das Matt abzuwenden.",
+     "Schwarz gab die Dame, um das Matt abzuwenden.",
      {
       "h": "MMMMM"
      }
@@ -590,6 +612,46 @@
       "a": "d7e7 d7b7"
      }
     ]
+   ]
+  },
+  {
+   "k": "Die Prüfliste",
+   "fen": "r2q1rk1/pb1nbppp/1pn1p3/2ppP3/3P3P/2PB1NB1/PP1N1PP1/R2QK2R w KQ - 1 12",
+   "z": [
+    "Bevor du auf h7 nimmst, prüfst du vier Dinge.",
+    [
+     "",
+     "Erstens: Dein Läufer schlägt h7 mit Schach.",
+     {
+      "a": "d3h7",
+      "f": "h7"
+     }
+    ],
+    [
+     "",
+     "Zweitens: Nach Kxh7 springt dein Springer mit Schach nach g5.",
+     {
+      "a": "f3g5",
+      "f": "g5"
+     }
+    ],
+    [
+     "",
+     "Drittens: Deine Dame kommt nach h5.",
+     {
+      "a": "d1h5",
+      "f": "h5"
+     }
+    ],
+    [
+     "",
+     "Viertens: g5 und f6 sind geklärt. Schlägt ein Läufer auf g5, nimmt dein Bauer h4 zurück, und kein Springer kommt nach f6.",
+     {
+      "a": "e7g5r h4g5",
+      "f": "g5 f6"
+     }
+    ],
+    "Fehlt ein Punkt, bleibt der Läufer stehen."
    ]
   }
  ],

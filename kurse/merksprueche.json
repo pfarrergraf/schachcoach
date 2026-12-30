@@ -2,5 +2,5 @@
  "n-turmmatt": {"text": "Turm sperrt, König drückt: Reihe für Reihe an den Rand.", "fuer": "n-turmmatt"},
  "n-schluesselfelder": {"text": "Der König geht voran, der Bauer kommt nach.", "fuer": "n-schluesselfelder"},
  "n-lucena": {"text": "Erst Schach, dann Brücke: Der Turm baut deinem König den Weg.", "fuer": "n-lucena"},
- "m-griechisches-geschenk": {"text": "Erst g5 prüfen, dann h7 nehmen.", "fuer": "m-griechisches-geschenk"}
+ "m-griechisches-geschenk": {"text": "Schach auf h7, Schach auf g5, Dame nach h5, g5 und f6 im Griff.", "fuer": "m-griechisches-geschenk"}
 }
