@@ -31,3 +31,8 @@ test('Notation: eine Nummer je Zugpaar, sichtbare Texte ohne englische Figuren',
  s.push(...Object.values(j('openings.json')),...FOLGEN.flatMap(f=>[f.titel,f.kurz,...texte(f)]));
  for(const L of LESSONS)for(const Q of [L,...[].concat(L.alt||[])]){s.push(L.title,L.idea,Q.intro,Q.end);for(const x of Q.line)s.push(...(Array.isArray(x)?[x[1]]:x.m?[x.q,x.h,x.t]:[]))}
  assert.deepEqual(s.filter(x=>x&&re.test(x)),[])});
+test('Folgen: die Pause von außen (App verlassen, Benachrichtigung) ist dieselbe wie der Knopf; nach dem Verlassen endet der Lauf',async()=>{const F=FOLGEN[0],w=()=>new Promise(r=>setImmediate(r));let kn=[],ges=0,halte,an=[],weg=false;class Stop extends Error{}
+ const ctx={B:{set(){},arrows(){},badge(){}},say:(t,c,v)=>{if(v!==null)ges++},acts:l=>kn=l,bar(){},line(){},tick(){},alive(){if(weg)throw new Stop},talk:{replaceChildren(){}},hush(){},quiet:()=>Promise.resolve(),pause:f=>halte=f,pausiert:x=>an.push(x)};
+ const p=zeige(ctx,F,()=>new Promise(r=>setTimeout(r,5))).catch(e=>e);await w();halte(true);halte(true);const n=ges;await new Promise(r=>setTimeout(r,60));assert.equal(ges,n);assert.ok(kn.some(k=>k[0]=='Weiter'));
+ kn.find(k=>k[0]=='Weiter')[1]();assert.deepEqual(an,[true,false]);await new Promise(r=>setTimeout(r,60));assert.ok(ges>n);weg=true;assert.ok(await p instanceof Stop);const m=ges;await new Promise(r=>setTimeout(r,40));assert.equal(ges,m)});
+test('Abspieler prüfen ihren eigenen Lauf, nie den gerade aktuellen',async()=>{const q=(await import('node:fs')).readFileSync(new URL('../app.js',import.meta.url),'utf8');assert.ok(!q.includes('alive:()=>alive()'))});

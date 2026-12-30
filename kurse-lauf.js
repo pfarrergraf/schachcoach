@@ -44,8 +44,10 @@ export async function spiele(ctx,K,{ab=1,warte=ms=>new Promise(r=>setTimeout(r,m
  const W=new Map,kap=Ku.kapitel(K),tn=n=>kap[P[n].teil].nr,weg=n=>!!P[n]?.tiefer&&W.get(tn(n))===false,hinter=n=>{while(n<P.length&&weg(n))n++;return n};
  const zurueck=()=>{let n=anf(Math.max(0,anf(i)-1));while(n>0&&weg(n))n=anf(n-1);geh(weg(n)?anf(i):n)},vor=()=>{if(!P[i])return;let n=i<ende(i)?ende(i):i+1;if(weg(n))n=hinter(n);if(aus&&n<P.length)n=ende(n);geh(n);gesprungen=false};
  const selbstKnopf=['Selbst spielen',()=>{if(!P[i])return;wunsch=true;geh(i)}];
- const klein=l=>Object.assign(l,{art:'klein'}),knoepfe=()=>acts(klein([['Zurück',zurueck],aus?['Weiter',()=>{aus=false;knoepfe();weck('sprung')},1]:['Pause',()=>{aus=true;hush();knoepfe();weck('halt')}],['Vor',vor],selbstKnopf,
+ const klein=l=>Object.assign(l,{art:'klein'}),knoepfe=()=>acts(klein([['Zurück',zurueck],aus?['Weiter',()=>halte(false),1]:['Pause',()=>halte(true)],['Vor',vor],selbstKnopf,
   ...aus&&ctx.link?[['Link zu dieser Stelle',()=>{if(P[i])ctx.link(P[i].nr)}]]:[]]));
+ // halte: die eine Pause, auch von außen (ctx.pause: App verlassen, Benachrichtigung); an einer Frage und beim Selbstspielen (fest) schweigt nur die Stimme
+ let fest=false;const halte=an=>{if(an==aus)return;if(fest)return hush();aus=an;hush();ctx.pausiert?.(an);knoepfe();weck(an?'halt':'sprung')};ctx.pause?.(halte);
  // Stumm oder ohne Clip: Zeit zum Lesen statt Zeit zum Hören
  const lese=(t,nach=1000)=>{const t0=Date.now();return Promise.race([new Promise(r=>weck=r),(async()=>{await quiet();const d=Date.now()-t0;if(d<t.length*25)await warte(Math.max(1800,t.length*62)-d);await warte(nach)})()])};
  const zeig=b=>{B.set(b.fen,{side:K.seite,last:b.last});if(b.a.length)B.arrows(b.a);if(b.m&&b.zug)B.badge(b.last.to,b.m,FARBE[b.m]);if(b.felder.length)B.hint(b.felder);ctx.wert?.(b.frage?null:b.fen)};
@@ -91,11 +93,11 @@ export async function spiele(ctx,K,{ab=1,warte=ms=>new Promise(r=>setTimeout(r,m
   const b=P[i],n=i;zeig(b);if(b.zug)tick();bar((i+1)/P.length);line(b.k,b.frage?null:{history:()=>b.h});ctx.stelle?.(b.nr);
   const T=b.stat&&ctx.tafel?Ku.tafel(ctx.stufen,b.stat,{seite:K.seite}):null,mehr=T?T.length*1500:0;
   if(b.text||T){if(!behalte)talk.replaceChildren();if(b.m&&b.zug)say(`${de(b.zug.san)}${b.m}`,FARBE[b.m],null);if(b.text)say(b.text);if(T)ctx.tafel(T,{seite:K.seite||b.stat.split(' ')[1],ep:b.stat})}behalte=false;
-  if(b.frage){const w=await frage(b,n);if(w=='weiter'&&i==n)i++;knoepfe();continue}
+  if(b.frage){fest=true;const w=await frage(b,n);fest=false;if(w=='weiter'&&i==n)i++;knoepfe();continue}
   let w=await(b.text?lese(b.text,(b.antwort?2500:1000)+mehr):Promise.race([new Promise(r=>weck=r),warte(1300+mehr)]));alive();
   while(w!='sprung'&&aus){w=await new Promise(r=>weck=r);alive()}
   if(w!='sprung'&&i==n)i++}
- hush();return{fertig:true,fragen:[...E.values()]}}
+ hush();ctx.pause?.(null);return{fertig:true,fragen:[...E.values()]}}
 
 // Übung „Geht das hier?“ eines Musterkurses M (KU.7b) über L = Ku.mischung(M, n, zufall, vorn). Je Stelle erst Ja/Nein (das Brett nimmt noch keinen Zug),
 // dann der Zug: bei geht der Schlüsselzug m, bei gehtNicht der bessere Zug besser (fehlt er, endet die Stelle nach der Erklärung). gehtNicht: die verletzte

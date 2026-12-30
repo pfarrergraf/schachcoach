@@ -202,8 +202,10 @@ const FARBE={'!!':'good','!':'good','?!':'trap','?':'trap','??':'trap'};
 export async function zeige(ctx,F,warte=ms=>new Promise(r=>setTimeout(r,ms))){const{B,say,acts,bar,line,tick,alive,talk,hush,quiet}=ctx,P=bilder(F);let i=0,aus=false,weck=()=>{};
  const anf=n=>{while(n>0&&!P[n-1].text)n--;return n},geh=n=>{hush();i=n;weck('sprung')};   // anf: erstes Bild des Schritts
  const zurueck=()=>geh(anf(Math.max(0,anf(i)-1))),vor=()=>{if(!P[i])return;let n=P[i].text?i+1:i;if(aus||!P[i].text)while(n<P.length-1&&!P[n].text)n++;geh(n)};
- const knoepfe=()=>acts([['Zurück',zurueck],aus?['Weiter',()=>{aus=false;knoepfe();weck('sprung')},1]:['Pause',()=>{aus=true;hush();knoepfe();weck('halt')}],['Vor',vor]]);
- knoepfe();
+ const knoepfe=()=>acts([['Zurück',zurueck],aus?['Weiter',()=>halte(false),1]:['Pause',()=>halte(true)],['Vor',vor]]);
+ // halte: die eine Pause, auch von außen (ctx.pause: Leiste, App verlassen, Benachrichtigung); Weiter erklärt das Bild von vorn
+ const halte=an=>{if(an==aus)return;aus=an;hush();ctx.pausiert?.(an);knoepfe();weck(an?'halt':'sprung')};
+ ctx.pause?.(halte);knoepfe();
  while(i<P.length){alive();const b=P[i],n=i;B.set(b.fen,{side:F.side,last:b.last});if(b.zug)tick();if(b.a.length)B.arrows(b.a);if(b.m)B.badge(b.last.to,b.m,FARBE[b.m]);ctx.wert?.(b.fen);bar((i+1)/P.length);line(b.k,null);
   if(b.text){talk.replaceChildren();if(b.m)say(`${de(b.zug.san)}${b.m}`,FARBE[b.m],null);say(b.text)}
   // Stumm geschaltet oder Clip fehlt: Zeit zum Lesen statt Zeit zum Hören
@@ -211,4 +213,4 @@ export async function zeige(ctx,F,warte=ms=>new Promise(r=>setTimeout(r,ms))){co
   let w=await Promise.race([new Promise(r=>weck=r),b.text?ruhe():warte(1300)]);alive();
   while(w!='sprung'&&aus){w=await new Promise(r=>weck=r);alive()}
   if(w!='sprung'&&i==n)i++}
- hush();return'fertig'}
+ hush();ctx.pause?.(null);return'fertig'}

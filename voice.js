@@ -48,7 +48,7 @@ function zerlege(text,has,at,satzweise){const s=satzweise(text),o=[],st=[];for(l
   const t=teile(s[i],st[i],has);if(!t)return null;dazu(t);i++}
  at.push(...A);return o}
 // opt.onseg(text, pos) (BE.35): beim Start jedes Clips die Zeichenposition im Text; pos = Länge des Texts: zu Ende gesprochen oder übersprungen
-let idx=null,packs={},q=[],busy=false,idle=[],gen=0;export const miss=new Set;export const opt={on:false,rate:1,onseg:null,spricht:null};
+let idx=null,packs={},q=[],busy=false,idle=[],gen=0;export const miss=new Set;export const opt={on:false,rate:1,onseg:null,spricht:null,halt:null};
 const el=typeof Audio=='undefined'?null:new Audio();const kann=!!el?.canPlayType('audio/mp4; codecs="mp4a.40.2"');
 // Kurston (KU): je Kurs ein eigener Index <KURSTON><id>/index.json, dazu fest/ für die festen Sätze; Paketnamen relativ zum Index. Der Ordner
 // darf später woandershin zeigen: nur hier ändern. <KURSTON>index.json nennt die vorhandenen Ordner, so wird nie ein fehlender abgerufen.
@@ -62,8 +62,9 @@ const load=()=>idx??=kann?fetch('audio/index.json').then(r=>r.ok?r.json():null).
 const pack=n=>packs[n]??=fetch(n).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{delete packs[n];return null});
 export async function preload(name){if(!opt.on)return;const x=await load();for(const n of x?.packs||[])if([name,'zuege'].includes(n.split(/[~.]/)[0]))pack('audio/'+n)}
 // Läuft ein Clip, ist el.onended sein end: eine späte Absage (AbortError) des alten play() trifft so nicht den neuen Clip, hush beendet ihn sofort
+// opt.halt(): der Clip wurde von außen angehalten (Benachrichtigung des Handys, Kopfhörer, Anruf); die App hält dann den ganzen Ablauf an
 // opt.spricht(an) (MA.3): Beginn und Ende jedes Clips, auch beim Abbruch über hush (onpause), für die Zeiten des Coachs in der Aufnahme
-const play=(src,g)=>new Promise(r=>{const end=()=>{el.onended=el.onerror=el.onpause=null;opt.spricht?.(false);r()};el.src=src;el.preservesPitch=true;el.defaultPlaybackRate=el.playbackRate=opt.rate;el.onended=el.onerror=end;el.onpause=()=>{if(g!=gen)end()};opt.spricht?.(true);el.play().catch(()=>{if(el.onended==end)end()})});
+const play=(src,g)=>new Promise(r=>{const end=()=>{el.onended=el.onerror=el.onpause=null;opt.spricht?.(false);r()};el.src=src;el.preservesPitch=true;el.defaultPlaybackRate=el.playbackRate=opt.rate;el.onended=el.onerror=end;el.onpause=()=>{if(g!=gen)end();else if(!el.ended)opt.halt?.()};opt.spricht?.(true);el.play().catch(()=>{if(el.onended==end)end()})});
 async function pump(){if(busy)return;busy=true;const g=gen;
  while(q.length&&g==gen){const t=q.shift(),x=await load(),K=await kurs;if(g!=gen)break;
   const Q=[...x?[{b:'audio/',x}]:[],...K||[]],wo=k=>{const h=hash(k);return Q.find(s=>h in s.x.clips)},at=[],seg=Q.length?segments(t,k=>!!wo(k),at):null;
