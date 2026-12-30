@@ -1,4 +1,4 @@
-# Spur KE – ke-tempo1 berichtigt; ke-fern1 wartet auf Offline-Belege
+# Spur KE – ke-fern1 umgesetzt (n-fern auf neuer Startstellung), ke-reserve2 erledigt
 
 ## Gate-Fix (30.12., aed088d0)
 
@@ -200,7 +200,7 @@ nicht rebasen, jetzt auf 8e045d47).
   der Turm nutzt die offene Grundreihe sofort und schlägt einen ungedeckten Sperrturm mit Matt.
   Der Kurs verwendet bereits die Kennung, erfindet aber keinen zweiten Spruchautor.
 
-## Entwurf n-fern (ke-fern1, 30.12. 07:10, Züge offen)
+## Entwurf n-fern (ke-fern1, 30.12. 07:10; umgesetzt in Runde 29, siehe dort)
 
 Aufbau nach ke-fern1/ke-fern3. Startstellung `8/8/3k2p1/8/P3K1P1/8/8/8 w`
 (Weiß: König e4, Bauern a4 und g4; Schwarz: König d6, Bauer g6). Alle Züge,
@@ -263,16 +263,30 @@ der Remisstellung.
 
 ## Nächster Schritt
 
-Wenn die kn-Belege für n-fern auf main sind, wird ke-fern1 dringend: Danach passt der alte Kurs
-`kurse/n-fern.json` nicht mehr zum Plan, und serie-b wird rot bzw. überspringt (siehe Runde 28).
+ke-fern1 ist fertig. Nächster Kurs mit Belegen auf main: `n-koenigsdurchbruch` (Plan rang 11, folge 39
+Halbzüge, bisMatt 10, Fehler Kd2 remis; Ablage tb/serie/n-koenigsdurchbruch.json). Zuerst Absicht und
+Hoffnung des Verteidigers notieren, Maßstab n-opposition, n-quadrat, n-bauernrennen, n-fern; Kurs per
+Erzeuger-Skript offline aus Plan und Ablage bauen (wie Runde 29; das Skript lag außerhalb des Repos),
+in tests/kurse-serie-b.test.mjs IDS aufnehmen. Danach `n-philidor` (erst, wenn ka/Integrator den
+Remis-Zweig in serie-a gelöst hat). Live bleibt verboten. `n-springergabel-turm` NICHT beginnen.
 
-Zuerst prüfen, ob kn die n-fern-Belege auf main gebracht hat:
-`grep -c "3k2p1/8/P3K1P1" kurse/plan/endspiele.json` (> 0). Dann geht `ke-fern1` vor: Abschnitt
-„Entwurf n-fern“ in `kurse/n-fern.json` umsetzen (Züge nur aus den Belegen, offline), `.wert.json`,
-Tests in tests/kurse-serie-b.test.mjs, Gate, ready. Sonst nach ke-weiter4 der nächste Kurs mit Belegen
-auf main: `n-koenigsdurchbruch` (Plan rang 11, folge 39 Halbzüge, bisMatt 10, Fehler Kd2 remis;
-Ablage tb/serie/n-koenigsdurchbruch.json), danach `n-philidor`. Je Kurs zuerst Absicht und Hoffnung des
-Verteidigers notieren. Live bleibt verboten. `n-springergabel-turm` NICHT beginnen.
+## Runde 29 · ke-reserve2, ke-fern1 (30.12.)
+
+- **ke-reserve2** (d031f033, eigener Commit): Satz in n-reserve-tempo genau wie vorgegeben ersetzt
+  („… hast du daraus nur einen einzigen Zug gemacht.“). Gate 1897/1897, check grün, ready gesetzt.
+- **Merge-Notiz 07ea54e417**: einziger Fehler `tests/kg-gegner.test.mjs` (kg, fremd) „langsamster Zug
+  1002 ms“ bei Grenze 1000 ms (Wanduhr unter Last), im Spur-Gate grün. Die 4 Skips in serie-b kamen vom
+  alten n-fern (Teil-fen nicht in der neuen Ablage) und sind jetzt weg.
+- **ke-fern1** n-fern neu auf `8/8/3k2p1/8/P3K1P1/8/8/8 w`, alles offline aus kurse/plan/endspiele.json
+  (folge, bisMatt, fehler, vergleich) und der Ablage tb/serie/n-fern.json; Kurs und Werte erzeugt ein
+  Skript, kein Zug von Hand. Aufbau: Zwei Flügel, ein König (Frage 1 nach dem Plan: a5, alle sechs
+  übrigen Gewinnzüge in ok mit eigenem Grund) · Der Köder läuft · Der g-Bauer wird Dame · Wenn der
+  König zurückkommt (Fehler-Stellung von kn, Frage 2: König f6; g6, König g6, König g4 in ok; König f4
+  mit Widerlegung Ke6 g6 Kf6) · Wann der Köder nicht reicht (h-Bauern, remis, Zählung 4+3 gegen 6) ·
+  Eine Linie weiter (g-Bauern, Frage 3: nur König g6 gewinnt) · Was du mitnimmst · Bis zum Matt
+  (bisMatt in zwei Schritten). Kein muster-Verweis (m-freibauer fehlt), keine Szene (kein Beleg).
+- Test: `tests/kurse-serie-b.test.mjs` hat eine Ausnahme für `fern` in endspiele.js (wie
+  kurs-plan-n.test.mjs) und einen eigenen n-fern-Test (Plan-Frage, ok vollständig, Zählung, Ecke h8).
 
 ## Runde 28 · Merge-Notiz 48b28458ee (30.12. 07:50)
 
