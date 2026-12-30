@@ -1086,7 +1086,7 @@ fortsetzbar unter `$HOME/.local/share/schachcoach/kurse/muster/` (sonst `/tmp/sc
 läuft das nicht, in Node zählen. Kein Stockfish. Nichts ins Netz. Schnittstelle Meisterkurse gilt.
 **Fertig heißt:** `npm test` und `npm run check` grün; Abnahmen SF.1 bis SF.3.
 
-- [ ] SF.1 Stufen festlegen und zählen: `1400` (Lichess 1300–1499), `1600` (1500–1699), `1800` (1700–1899), `2000` (1900–2099), `2200` (2100–2399), `2500+` (online ab 2500, aus `elite/`; im Text immer
+- [x] SF.1 Stufen festlegen und zählen: `1400` (Lichess 1300–1499), `1600` (1500–1699), `1800` (1700–1899), `2000` (1900–2099), `2200` (2100–2399), `2500+` (online ab 2500, aus `elite/`; im Text immer
   „online“; „3000“ gibt es fast nur dort) und `GM` (Großmeister am Brett, FIDE, aus den Broadcasts). Lichess-Wertung und FIDE-Wertung nie in einer Stufe mischen; in `stufen.md` nennen, dass Lichess-Zahlen
   höher liegen als FIDE-Zahlen. Gezählt wird der Zug des Spielers der Stufe (wie `elite.py`), Bullet ausgelassen, Bedenkzeit nennen. Ein Durchlauf baut je Stufe einen Zugbaum bis Halbzug 40
   (Stellungen ab n = 20 behalten) als fortsetzbaren Zwischenstand außerhalb des Repos; `tools/stufen.py baum`. Zahl der Partien je Stufe in `stufen.md`.

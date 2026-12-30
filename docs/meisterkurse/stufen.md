@@ -1,6 +1,6 @@
 # Spielstärken in den Meisterkursen
 
-`kurse/stufen.json` zeigt für die Stellungen der Kurse, was jede Spielstärke dort spielt und wie oft sie damit punktet. Erzeugt mit `node tools/stufen.mjs bauen` aus lokalen Rohdaten, ohne Netz und ohne Engine. Stand: 328 Stellungen, davon 20 Kernstellungen.
+`kurse/stufen.json` zeigt für die Stellungen der Kurse, was jede Spielstärke dort spielt und wie oft sie damit punktet. Erzeugt mit `node tools/stufen.mjs bauen` aus lokalen Rohdaten, ohne Netz und ohne Engine. Stand: 279 Stellungen, davon 20 Kernstellungen.
 
 ## Stufen und gezählte Partien
 
@@ -28,7 +28,7 @@ Quellen und Lizenzen wie in `tools/elite.py`. `human.json` und `elite.json` werd
 
 ## Form von `kurse/stufen.json`
 
-`{v, ply, stufen:[{k, von, bis, art, quelle, partien, seiten, zeitraum, bedenkzeit}], k:{<EPD>:{<stufe>:[n, [[san, anteil, punkte], …]]}}}`. EPD sind die ersten vier FEN-Felder wie in `human.json`. `n` = Stellungsbesuche der Stufe. Höchstens 4 Züge, jeder ab 3 %, `anteil` abgerundet auf drei Stellen, `punkte` = Ergebnis des Ziehenden nach diesem Zug (Sieg 1, Remis 0,5, Niederlage 0). **Unter n = 100 steht nur `[n]`**, ohne Züge. Fehlt eine Stufe, kam die Stellung dort nicht vor.
+`{v, ply, stufen:[{k, von, bis, art, quelle, partien, seiten, zeitraum, bedenkzeit}], k:{<EPD>:{<stufe>:[n, [[san, anteil, punkte, zahl], …]]}}}`. EPD sind die ersten vier FEN-Felder wie in `human.json`. `n` = Stellungsbesuche der Stufe. Höchstens 4 Züge, jeder ab 3 %, `anteil` abgerundet auf drei Stellen, `zahl` = wie oft der Zug in der Stufe gespielt wurde, `punkte` = Ergebnis des Ziehenden nach diesem Zug (Sieg 1, Remis 0,5, Niederlage 0), **nur wenn der Zug selbst ab 100 Partien hat, sonst `null`**. **Unter n = 100 steht nur `[n]`**, ohne Züge. Fehlt eine Stufe, kam die Stellung dort nicht vor; fehlt die Stellung ganz, ist sie in keiner Stufe erfasst.
 
 ## Welche Stellungen
 
@@ -36,15 +36,15 @@ Aus `kurse/plan/eroeffnungen.json`: jede Stellung auf dem Weg `z` zu den 20 Kern
 
 ## Wo sich das Spiel der Starken unterscheidet
 
-1. **e-italienisch**, nach 1.e4 (`rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq -`): Stufe 1400 spielt am häufigsten **e5** (50 % von n = 99564, Punkte 0,48), 2200 nur zu 21 %. Stufe 2200 spielt am häufigsten **c5** (33 % von n = 27099, Punkte 0,52), 1400 nur zu 11 %.
-2. **e-london**, nach 1.d4 (`rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq -`): Stufe 1400 spielt am häufigsten **d5** (50 % von n = 37286, Punkte 0,46), 2200 nur zu 30 %. Stufe 2200 spielt am häufigsten **Nf6** (40 % von n = 15987, Punkte 0,5), 1400 nur zu 12 %.
-3. **e-italienisch**, nach 1.e4 e5 2.Nf3 Nc6 (`r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq -`): Stufe 1400 spielt am häufigsten **Bc4** (43 % von n = 20805, Punkte 0,53), 2200 nur zu 35 %. Stufe 2200 spielt am häufigsten **Bb5** (35 % von n = 3183, Punkte 0,59), 1400 nur zu 18 %.
+1. **e-italienisch**, nach 1.e4 (`rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq -`): Stufe 1400 spielt am häufigsten **e5** (50 % von n = 99564, 50126 Partien, Punkte 0,48), 2200 nur zu 21 %. Stufe 2200 spielt am häufigsten **c5** (33 % von n = 27099, 8929 Partien, Punkte 0,52), 1400 nur zu 11 %.
+2. **e-london**, nach 1.d4 (`rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq -`): Stufe 1400 spielt am häufigsten **d5** (50 % von n = 37286, 18683 Partien, Punkte 0,46), 2200 nur zu 30 %. Stufe 2200 spielt am häufigsten **Nf6** (40 % von n = 15987, 6472 Partien, Punkte 0,5), 1400 nur zu 12 %.
+3. **e-italienisch**, nach 1.e4 e5 2.Nf3 Nc6 (`r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq -`): Stufe 1400 spielt am häufigsten **Bc4** (43 % von n = 20805, 8989 Partien, Punkte 0,53), 2200 nur zu 35 %. Stufe 2200 spielt am häufigsten **Bb5** (35 % von n = 3183, 1113 Partien, Punkte 0,59), 1400 nur zu 18 %.
 
 ## Grenzen
 
 - Monat und Zeitraum: siehe Tabelle. Die Stufen 1400 bis 2200 stammen aus dem Anfang der Lichess-Monatsdatei November 2026 und decken damit nur den in der Tabelle genannten Tag ab; 2500+ online und GM stammen aus anderen, längeren Zeiträumen.
 - Online gegen Brett: andere Bedenkzeiten, andere Gegnerauswahl. Unterschiede zwischen 2500+ online und GM sind keine reine Stärkefrage.
-- Kleine Mengen: unter n = 100 keine Anteile. Auch darüber ist ein Punktwert nur ein Ergebnis, keine Bewertung des Zuges.
+- Kleine Mengen: unter n = 100 keine Anteile, unter 100 Partien eines Zuges keine Punktquote. Auch darüber ist ein Punktwert nur ein Ergebnis, keine Bewertung des Zuges.
 - n zählt Stellungsbesuche, nicht Personen; Zugumstellungen landen in derselben Stellung, Wiederholungen zählen erneut.
 - Kein Bullet (Basis + 40 × Inkrement unter 180 Sekunden), keine ungewerteten Online-Partien, keine BOT-Partien, nur Standard aus der Grundstellung, nur beendete Partien mit legaler Hauptfolge bis Halbzug 40. Klassisch heißt hier geschätzte Dauer ab 1500 Sekunden.
 
@@ -56,4 +56,4 @@ node tools/stufen.mjs schluessel > /tmp/schluessel.json  # nur die Stellungslist
 node tools/stufen.mjs bauen --schluessel /tmp/schluessel.json --worker 8
 ```
 
-Braucht Node.js, `zstd` und `unzip`. Zwischenstände (eine kleine Datei je Quelle und Stellungsliste) liegen nur unter `/tmp/schachcoach-kurse/stufen/` oder `~/.local/share/schachcoach/kurse/stufen/`, nie im Repo; ein abgebrochener Lauf zählt nur die fehlenden Quellen nach. Diese Fassung: direkt aus den Rohdaten, 92 Teilläufe.
+Braucht Node.js, `zstd` und `unzip`. Zwischenstände (eine kleine Datei je Quelle und Stellungsliste) liegen nur unter `/tmp/schachcoach-kurse/stufen/` oder `~/.local/share/schachcoach/kurse/stufen/`, nie im Repo; ein abgebrochener Lauf zählt nur die fehlenden Quellen nach. Diese Fassung: direkt aus den Rohdaten, 90 Teilläufe.

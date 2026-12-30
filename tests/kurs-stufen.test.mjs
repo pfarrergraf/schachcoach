@@ -152,11 +152,13 @@ test('SF.2: unter n = 100 nur [n], sonst höchstens vier Züge ab 3 %, Punkte de
   assert.deepEqual(eintrag({e4:[60,70],d4:[39,40]}),[99]);
   const e=eintrag({e4:[50,100],d4:[20,20],c4:[10,10],Nf3:[10,0],g3:[7,7],b3:[3,3]});
   assert.equal(e[0],100); assert.equal(e[1].length,ZUEGE);
-  assert.deepEqual(e[1][0],['e4',0.5,1]);
+  assert.deepEqual(e[1][0],['e4',0.5,null,50],'Punktquote erst ab 100 Partien des Zuges, Zahl immer');
   assert.deepEqual(e[1].map(m=>m[0]),['e4','d4','Nf3','c4']);
   const thirds=eintrag({a3:[100,100],b3:[100,100],c3:[100,100]});
   assert.ok(thirds[1].reduce((s,m)=>s+m[1],0)<=1,'abgerundete Anteile summieren höchstens 1');
   assert.deepEqual(eintrag({e4:[97,97],a3:[2,0],h3:[1,0]})[1].map(m=>m[0]),['e4'],'unter 3 % fällt weg');
+  assert.deepEqual(eintrag({e5:[127,100],g6:[34,51]}),[161,[['e5',0.788,0.39,127],['g6',0.211,null,34]]],'London-Kern GM: g6 mit 34 Partien ohne Punktquote');
+  assert.deepEqual(eintrag({e4:[100,150]})[1][0],['e4',1,0.75,100]);
 });
 
 test('SF.2: Kernstellungen nur mit Stellungen nach den drei häufigsten Antworten je Stufe',()=>{
@@ -166,9 +168,10 @@ test('SF.2: Kernstellungen nur mit Stellungen nach den drei häufigsten Antworte
   const t=empty(); t.partien=200;
   t.nodes.set(kern,{e4:[90,90],d4:[60,60],c4:[30,30],Nf3:[20,20]});
   const g=empty(); g.nodes.set(kern,{d4:[50,50]});
+  const kind=s=>kinder.find(([m])=>m===s)[1];
+  for(const s of ['e4','d4','Nf3'])t.nodes.set(kind(s),{e5:[5,5]});
   const out=bauen({'1400':t,GM:g},plan);
-  const want=new Set([kern,...['e4','d4','c4'].map(s=>kinder.find(([m])=>m===s)[1])]);
-  assert.deepEqual(new Set(Object.keys(out.k)),want);
+  assert.deepEqual(new Set(Object.keys(out.k)),new Set([kern,kind('e4'),kind('d4')]),'c4 ohne Zählung fehlt, Nf3 ist keine der drei häufigsten');
   assert.deepEqual(out.k[kern].GM,[50]);
   assert.deepEqual(out.stufen.map(s=>s.k),STUFEN.map(s=>s.k));
   assert.equal(out.stufen[0].partien,200);
@@ -204,14 +207,19 @@ test('SF.3: kurse/stufen.json gültig: EPD, Anteile, kein Zug unter n = 100, jed
     assert.equal(epd.split(' ').length,4,epd);
     const b=board(epd); assert.equal(key(b),epd,'kanonische EPD '+epd);
     const legal=new Set(b.moves());
+    assert.ok(Object.keys(e).length>0,`${epd}: leerer Eintrag`);
     for(const [s,[n,moves,...extra]] of Object.entries(e)){
       assert.ok(stufen.has(s),s); assert.ok(Number.isInteger(n)&&n>0); assert.deepEqual(extra,[]);
       if(n<MIN_N){assert.equal(moves,undefined,`${epd} ${s}: Züge unter n = ${MIN_N}`);continue;}
       assert.ok(moves.length>=1&&moves.length<=ZUEGE);
       assert.ok(moves.reduce((a,m)=>a+m[1],0)<=1+1e-9,`${epd} ${s}: Anteile über 1`);
-      for(const [san,anteil,punkte] of moves){
-        assert.ok(legal.has(san),`${epd} ${s}: ${san} illegal`);
-        assert.ok(anteil>=MIN_ANTEIL&&anteil<=1); assert.ok(punkte>=0&&punkte<=1);
+      for(const [san,anteil,punkte,zahl,...rest] of moves){
+        assert.ok(legal.has(san),`${epd} ${s}: ${san} illegal`); assert.deepEqual(rest,[]);
+        assert.ok(anteil>=MIN_ANTEIL&&anteil<=1);
+        assert.ok(Number.isInteger(zahl)&&zahl>0&&zahl<=n,`${epd} ${s} ${san}: zahl`);
+        assert.equal(Math.floor(zahl/n*1000)/1000,anteil,`${epd} ${s} ${san}: anteil passt nicht zu zahl`);
+        if(zahl<MIN_N)assert.equal(punkte,null,`${epd} ${s} ${san}: Punktquote unter ${MIN_N} Partien des Zuges`);
+        else assert.ok(typeof punkte==='number'&&punkte>=0&&punkte<=1,`${epd} ${s} ${san}: punkte`);
       }
     }
   }
