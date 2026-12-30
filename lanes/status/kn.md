@@ -1,3 +1,35 @@
+# Runde 30.12.2026 · x2 (codex): KN.6 offline blockiert
+
+Rang 27 (`n-turm-abtausch-freibauer`) im vorhandenen Rohcache geprüft.
+Die Startstellung ist belegt; `serie()` benötigt zusätzlich die gewinnende
+Alternative `Th1`. Deren Stellung fehlt offline:
+`3rk3/8/4PK2/8/8/8/8/7R b - - 0 1`.
+Auch der nächste Rang 28 (`n-vierte-reihe-opposition`) ist offline nicht
+vollständig: `8/8/2k5/8/2KP4/8/8/8 w - - 0 1` fehlt.
+Die Proben liefen ausschließlich lesend mit `offline:true` und dem
+vorhandenen Rohcache außerhalb des Repos. Keine Netzabfragen.
+
+Die aktuelle Runner-Vorgabe „keine Live-Aufrufe“ verhindert das Ergänzen.
+Keine Kursdaten, Werkzeuge oder Shared Files geändert. Keine Scheibe fertig,
+kein neuer Bereit-Stand; Blocker im Beiblatt. Größenfrage weiter offen.
+
+Prüfung: Eigene Testdateien `kurs-plan-n.test.mjs` und
+`kurs-plan-n-tb.test.mjs` bestanden (Exit 0). `node tools/check.mjs`
+bestanden: 144 Lektionen, drei vorhandene Hinweise. Vollsuite
+`node --test tests/*.test.mjs`: Exit 1, 187 Testdateien, 173 bestanden,
+14 fehlgeschlagen (u. a. be-messung, kurs-film, profil, syntax, varianten;
+alles außerhalb KN, nicht untersucht). Log: `/tmp/kn-tests.log`. Keine neue
+Bereitmeldung, weil die eigentliche Datenscheibe unvollständig bleibt.
+
+## Nächster Schritt
+
+Offline-Belege ergänzen lassen bzw. die lesende Tablebase-Abfrage ausdrücklich
+freigeben lassen. Dann Rang 27 vollständig erzeugen: Lehrfolge mit Turmtausch
+(`Rxd8+`, danach `e7`, `e8=Q+`) und verfrühtes `e7` als Fehlzug prüfen.
+Rang 25 wegen der offenen Größenfrage und Paket 5 weiter liegen lassen.
+
+---
+
 # Spur kn – KN.6: Remis-Serie ungleichfarbige Läufer und Randbauer (Rang 24, 26)
 
 ## Ergebnis
