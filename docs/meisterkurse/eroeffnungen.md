@@ -252,3 +252,26 @@ Widerlegung als Engine-PV (E). Der verlockende Zug verliert mindestens fünf Pro
 
 Frage 1 ist ein Partiezug von Weiß (Halbzug 63): gespielt Rc5 (?), stärker Qe1.
 Fortsetzen: STOCKFISH=/home/benjamin_graf/.local/bin/stockfish nice -n 15 node tools/kurs-linien.mjs --abweichungen ~/.local/share/schachcoach/kurse/ke-london-abw.json
+
+
+## Serie: die übrigen Eröffnungen (KE.2–KE.5)
+
+`STOCKFISH=… nice -n 15 node tools/kurs-linien.mjs --serie <externer Ordner>` rechnet alle Kurse nacheinander
+(fortsetzbar, je Kurs `<id>.json` und `<id>.cache.json` außerhalb des Repos, höchstens 8 Fäden).
+`node tools/kurs-linien.mjs --einsammeln <externer Ordner>` übernimmt fertige Ergebnisse einmalig in den Plan,
+ohne Engine. Danach liest `erstelle()` diese Felder nur noch aus der Datei; `--check` leitet sie nie neu ab.
+Beim Einsammeln wird jedes Ergebnis gegen `SERIE`, Kern, Seite und die SHA-256 von `human.json` und `linien.json` geprüft.
+
+- Hauptfolge: Kern, dann Buchzüge (`linien.json`, B), sonst der häufigste Zug ab n ≥ 100, wenn er weniger als
+  5 Punkte verliert (S), sonst Stockfish (E); bis Halbzug 60, bei Mattwert weiter bis Matt (höchstens 120). Herkunft je Halbzug.
+- Rechnung: jede Stellung Tiefe 22, Schlüsselstellungen Tiefe 26 mit 3 Varianten.
+- Abweichungen: höchstens 3 belegte Gegnerzüge (n ≥ 100, Anteil ≥ 5 %) mit Antwort oder Strafe.
+- Fallen: je Seite der häufigste Zug ab dem Kern auf Hauptfolge und Abweichungen mit Verlust ab 10 Punkten;
+  fehlt er, der human.json-Teilbaum ab dem Kern (Knoten n ≥ 100, Züge ≥ 5 %) nach Besuchen,
+  gedeckelt bei 400 Paaren je Seite. `gesund`: Abstand zum besten anderen Zug höchstens 5 Punkte.
+- `muster`: nur SAN-Treffer der Regeln aus `kurse/plan/muster.json` (`zaehlung` mit `san`), mit Halbzug; kein Urteil, ob das Motiv trägt.
+- `abschnitte`: Vorschlag – Kern und Buch 1400, bis Halbzug 30 1400, 30–60 1800, danach 2200.
+- `stat`: Status gegen `kurse/stufen.json` (gezaehlt, erfasst-ohne-besuche, stellung-nicht-erfasst, jenseits-ply); keine Zahl geschätzt.
+- `partie`: null, bis der Abgleich mit dem lokalen Elite-Auszug (ke-q1) als eigene Scheibe folgt.
+
+Noch kein Serienkurs eingesammelt.

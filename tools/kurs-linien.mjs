@@ -759,7 +759,7 @@ function vorhandeneRechnung() {
   return existsSync(datei) ? JSON.parse(readFileSync(datei, 'utf8')).kurse[0].rechnung : undefined;
 }
 
-export function erstelle(humanText = read('human.json'), namenText = read('openings.json'), rechnung = vorhandeneRechnung(), zusatz = vorhandenerZusatz(), abw = vorhandeneAbweichung()) {
+export function erstelle(humanText = read('human.json'), namenText = read('openings.json'), rechnung = vorhandeneRechnung(), zusatz = vorhandenerZusatz(), abw = vorhandeneAbweichung(), serie = vorhandeneSerie()) {
   const human = JSON.parse(humanText), namen = JSON.parse(namenText);
   const start = epd(new Chess()), gesamt = human[start][0];
   function eintrag([id, name, seite, z, grund]) {
@@ -783,6 +783,13 @@ export function erstelle(humanText = read('human.json'), namenText = read('openi
   if (rechnung) kurse[0].rechnung = pruefeRechnung(kurse[0].hauptfilm, rechnung);
   if (zusatz) Object.assign(kurse[0], londonZusatz(zusatz, human, kurse[0].hauptfilm));
   if (zusatz && rechnung && abw) Object.assign(kurse[0], londonAbweichungen(abw, human, kurse[0], humanText));
+  for (const k of kurse) {
+    const f = serie[k.id];
+    if (!f) continue;
+    if (f.hauptfolge && !f.hauptfolge.z.startsWith(k.z + ' ')) throw Error(`Serie ${k.id}: Hauptfolge beginnt nicht mit dem Kern`);
+    if (Boolean(k.hauptfilm) !== Boolean(f.fallenSerie)) throw Error(`Serie ${k.id}: Felder passen nicht zur Kursart`);
+    Object.assign(k, f);
+  }
   return {v: 1, stand: 'auswahl', quelle: {datei: 'human.json', sha256: sha(humanText),
     ecoDatei: 'openings.json', ecoSha256: sha(namenText), start, gesamt,
     wertung: [1200, 1499], bezug: 'Stellungsbesuche in den ersten 16 Halbzügen geteilt durch Ausgangspartien',
@@ -871,7 +878,42 @@ ECO, Rangfolge und die vollständige Reproduzierbarkeit.
 ${pilotDokument(plan.kurse[0].hauptfilm, Boolean(plan.kurse[0].rechnung)).trimEnd()}
 ${rechenDokument(plan.kurse[0].rechnung)}
 ${zusatzDokument(plan.kurse[0])}
+${serieDokument(plan)}
 `.trimEnd() + '\n';
+}
+
+function serieDokument(plan) {
+  const ks = plan.kurse.filter(k => k.serieQuelle), london = ks.find(k => k.hauptfilm);
+  const herkunft = h => ['B', 'S', 'E'].map(x => `${x} ${[...h].filter(c => c === x).length}`).join(', ');
+  const fehlend = [...ks.flatMap(k => (k.stat || k.statSerie).map(s => ({id: k.id, ...s})))].filter(s => s.status === 'stellung-nicht-erfasst');
+  const zeilen = ks.filter(k => !k.hauptfilm).map(k => `| ${k.id} | ${k.hauptfolge.z.split(' ').length} (${k.hauptfolge.ende.art}) | ${herkunft(k.hauptfolge.h)} | ${k.abweichungen.length} | ${k.fallenSuche.map(s => `${s.art} ${s.gefunden ? 'ja' : 'nein'}`).join(', ')} | ${k.fragen.length} | ${k.stat.filter(s => s.status === 'gezaehlt').length}/${k.stat.length} | ${[...new Set(k.muster.map(m => m.id))].join(', ') || '–'} |`);
+  return `
+## Serie: die übrigen Eröffnungen (KE.2–KE.5)
+
+\`STOCKFISH=… nice -n 15 node tools/kurs-linien.mjs --serie <externer Ordner>\` rechnet alle Kurse nacheinander
+(fortsetzbar, je Kurs \`<id>.json\` und \`<id>.cache.json\` außerhalb des Repos, höchstens 8 Fäden).
+\`node tools/kurs-linien.mjs --einsammeln <externer Ordner>\` übernimmt fertige Ergebnisse einmalig in den Plan,
+ohne Engine. Danach liest \`erstelle()\` diese Felder nur noch aus der Datei; \`--check\` leitet sie nie neu ab.
+Beim Einsammeln wird jedes Ergebnis gegen \`SERIE\`, Kern, Seite und die SHA-256 von \`human.json\` und \`linien.json\` geprüft.
+
+- Hauptfolge: Kern, dann Buchzüge (\`linien.json\`, B), sonst der häufigste Zug ab n ≥ ${SERIE.nMin}, wenn er weniger als
+  ${SERIE.sVerlust} Punkte verliert (S), sonst Stockfish (E); bis Halbzug ${SERIE.laenge}, bei Mattwert weiter bis Matt (höchstens ${SERIE.mattLaenge}). Herkunft je Halbzug.
+- Rechnung: jede Stellung Tiefe ${SERIE.tiefe}, Schlüsselstellungen Tiefe ${SERIE.schluesseltiefe} mit ${SERIE.multi} Varianten.
+- Abweichungen: höchstens ${SERIE.abwAnzahl} belegte Gegnerzüge (n ≥ ${SERIE.nMin}, Anteil ≥ ${SERIE.anteilMin * 100} %) mit Antwort oder Strafe.
+- Fallen: je Seite der häufigste Zug ab dem Kern auf Hauptfolge und Abweichungen mit Verlust ab ${SERIE.fallenVerlust} Punkten;
+  fehlt er, der human.json-Teilbaum ab dem Kern (Knoten n ≥ ${SERIE.nMin}, Züge ≥ ${SERIE.anteilMin * 100} %) nach Besuchen,
+  gedeckelt bei ${SERIE.fallenScanMax} Paaren je Seite. \`gesund\`: Abstand zum besten anderen Zug höchstens ${SERIE.gesund} Punkte.
+- \`muster\`: nur SAN-Treffer der Regeln aus \`kurse/plan/muster.json\` (\`zaehlung\` mit \`san\`), mit Halbzug; kein Urteil, ob das Motiv trägt.
+- \`abschnitte\`: Vorschlag – Kern und Buch 1400, bis Halbzug 30 1400, 30–60 1800, danach 2200.
+- \`stat\`: Status gegen \`kurse/stufen.json\` (gezaehlt, erfasst-ohne-besuche, stellung-nicht-erfasst, jenseits-ply); keine Zahl geschätzt.
+- \`partie\`: null, bis der Abgleich mit dem lokalen Elite-Auszug (ke-q1) als eigene Scheibe folgt.
+
+${zeilen.length ? `| Kurs | Halbzüge (Ende) | Herkunft | Abw. | Fallen | Fragen | stat gezählt | Muster |
+| --- | --- | --- | ---: | --- | ---: | ---: | --- |
+${zeilen.join('\n')}` : 'Noch kein Serienkurs eingesammelt.'}
+${london ? `\nLondon: ${london.fallenSerie.length} häufigkeitsbelegte Fallen ergänzt (\`fallenSerie\`, \`fallenSuche\`, \`statSerie\`); Hauptfilm unverändert.` : ''}
+${fehlend.length ? `\nFür sf noch nicht gezählt: ${fehlend.map(s => `${s.id} ${s.art} (Halbzug ${s.at})`).join('; ')}.` : ''}
+`;
 }
 
 function zusatzDokument(k) {
@@ -1337,12 +1379,119 @@ export async function rechneSerie(dir, {analyse, engine, threads = 8, texte, nur
   return fertig;
 }
 
+// Einsammeln: fertige <id>.json einmalig in den Plan übernehmen. erstelle() liest die Felder
+// danach aus der Datei (vorhandeneSerie), nie neu abgeleitet; muster.json und stufen.json
+// werden nur beim Einsammeln gelesen, damit Änderungen anderer Spuren --check nicht röten.
+const SERIE_FELDER = ['hauptfolge', 'rechnung', 'abweichungen', 'fallen', 'fallenSuche', 'fragen', 'stat',
+  'muster', 'abschnitte', 'partie', 'partieGrund', 'serieQuelle'];
+const LONDON_SERIE_FELDER = ['fallenSerie', 'fallenSuche', 'statSerie', 'musterSerie', 'serieQuelle'];
+const PARTIE_OFFEN = 'Meisterpartie noch nicht geprüft: Abgleich mit dem lokalen Elite-Auszug, sonst eine Wikipedia-Abfrage (ke-q1), folgt als eigene Scheibe; bis dahin Hauptfolge aus B/S/E.';
+
+export function vorhandeneSerie(planText = existsSync(new URL('kurse/plan/eroeffnungen.json', root)) ? read('kurse/plan/eroeffnungen.json') : null) {
+  const serie = {};
+  for (const k of planText ? JSON.parse(planText).kurse : []) {
+    if (!k.serieQuelle) continue;
+    serie[k.id] = Object.fromEntries((k.hauptfilm ? LONDON_SERIE_FELDER : SERIE_FELDER).map(f => [f, k[f]]));
+  }
+  return serie;
+}
+
+// SAN-Regeln aus muster.json (zaehlung, nur Einträge mit san): Treffer ohne Urteil, ob das Motiv trägt.
+export function serieMuster(linien, musterText) {
+  const regeln = JSON.parse(musterText).zaehlung.filter(r => r.san).map(r => ({id: r.id, san: r.san, re: new RegExp(r.san)}));
+  const treffer = [], gesehen = new Set();
+  for (const l of linien) {
+    const c = new Chess(l.fen);
+    l.z.forEach((m, i) => {
+      for (const r of regeln) {
+        const key = `${r.id}|${epd(c)}|${m}`;
+        if (r.re.test(m) && !gesehen.has(key)) {
+          gesehen.add(key);
+          treffer.push({id: r.id, art: 'san-treffer', regel: r.san, ort: {...l.ort, at: l.ab + i + 1}, zug: m, fen: c.fen(), epd: epd(c)});
+        }
+      }
+      c.move(m);
+    });
+  }
+  return treffer;
+}
+
+function fallenLinien(fallen) {
+  return fallen.flatMap(f => [
+    {ort: {art: 'falle', id: f.id, folge: 'strafe'}, fen: new Chess().fen(), ab: 0, z: [...f.z, f.stellen, f.fehler, ...f.strafe.z]},
+    {ort: {art: 'falle', id: f.id, folge: 'verteidigung'}, fen: new Chess().fen(), ab: 0, z: [...f.z, f.stellen, ...f.verteidigung.z]}]);
+}
+
+// Stufen je Abschnitt (Vorschlag): Kern und anschließende Buchzüge 1400, bis Halbzug 30 1400,
+// 30–60 1800, danach 2200.
+export function serieAbschnitte(p) {
+  const n = p.z.split(' ').length, aus = [];
+  let buch = p.kern, von = 0;
+  while (buch < n && p.h[buch] === 'B') buch++;
+  for (const [id, bis, stufe] of [['buch', buch, 1400], ['entwicklung', 30, 1400], ['mittelspiel', 60, 1800], ['verwertung', n, 2200]]) {
+    const b = Math.min(Math.max(bis, von), n);
+    if (b > von) aus.push({id, von, bis: b, stufe, vertiefung: stufe > 1400, vorschlag: true});
+    von = b;
+  }
+  return aus;
+}
+
+function statMitStatus(stat, fallen, stufen) {
+  return stat.map(s => {
+    const at = s.ort.art === 'falle' ? fallen.find(f => f.id === s.ort.id).gestellt.at : s.ort.at, d = stufen.k[s.epd];
+    return {...s, at, status: d && Object.keys(d).length ? 'gezaehlt' : d ? 'erfasst-ohne-besuche' :
+      at > stufen.ply ? 'jenseits-ply' : 'stellung-nicht-erfasst'};
+  });
+}
+
+export function einsammeln(planText, ergebnisse, texte) {
+  const plan = JSON.parse(planText), serie = vorhandeneSerie(planText), stufen = JSON.parse(texte.stufen);
+  const uebernommen = [], uebersprungen = [];
+  for (const r of ergebnisse) {
+    const k = plan.kurse.find(k => k.id === r.id);
+    if (!k) throw Error(`Einsammeln: unbekannter Kurs ${r.id}`);
+    const soll = {v: SERIE.v, serie: SERIE, kern: k.z, seite: k.seite, humanSha256: sha(texte.human), linienSha256: sha(texte.linien)};
+    for (const [f, w] of Object.entries(soll)) if (JSON.stringify(r[f]) !== JSON.stringify(w)) throw Error(`Einsammeln ${r.id}: ${f} passt nicht zum aktuellen Stand; neu rechnen`);
+    if (serie[r.id]) { uebersprungen.push({id: r.id, grund: 'schon eingesammelt'}); continue; }
+    const quelle = {datei: `${r.id}.json`, engine: r.engine, threads: r.threads, suchen: r.suchen,
+      humanSha256: r.humanSha256, linienSha256: r.linienSha256, musterSha256: sha(texte.muster), stufenSha256: sha(texte.stufen)};
+    if (k.hauptfilm) {
+      if (!r.nurFallen) throw Error(`Einsammeln ${r.id}: London erwartet nurFallen`);
+      const alt = new Set(k.fallen.map(f => `${f.gestellt.epd}|${f.fehler}`));
+      const fallenSerie = r.fallen.filter(f => !alt.has(`${f.gestellt.epd}|${f.fehler}`));
+      const doppelt = r.fallen.filter(f => alt.has(`${f.gestellt.epd}|${f.fehler}`)).map(f => f.id);
+      const stat = fallenSerie.map(f => ({art: 'falle', epd: f.gestellt.epd, ort: {art: 'falle', id: f.id}}));
+      serie[r.id] = {fallenSerie, fallenSuche: r.fallenSuche, statSerie: statMitStatus(stat, fallenSerie, stufen),
+        musterSerie: serieMuster(fallenLinien(fallenSerie), texte.muster), serieQuelle: {...quelle, doppelt}};
+    } else {
+      const p = r.hauptfolge, start = new Chess().fen();
+      const linien = [{ort: {art: 'hauptfolge'}, fen: start, ab: 0, z: p.z.split(' ')},
+        ...r.abweichungen.map(a => ({ort: {art: 'abweichung', rang: a.rang}, fen: start, ab: 0, z: [...a.z, ...a.folge.z]})),
+        ...fallenLinien(r.fallen)];
+      serie[r.id] = {hauptfolge: p, rechnung: r.rechnung, abweichungen: r.abweichungen, fallen: r.fallen,
+        fallenSuche: r.fallenSuche, fragen: r.fragen, stat: statMitStatus(r.stat, r.fallen, stufen),
+        muster: serieMuster(linien, texte.muster), abschnitte: serieAbschnitte(p), partie: null, partieGrund: PARTIE_OFFEN,
+        serieQuelle: quelle};
+    }
+    uebernommen.push(r.id);
+  }
+  return {serie, uebernommen, uebersprungen};
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
-  if (!(args.length === 0 || args.length === 1 && args[0] === '--check' || args.length === 2 && ['--rechnen', '--zusatz', '--abweichungen', '--serie'].includes(args[0]))) {
-    throw Error('Aufruf: node tools/kurs-linien.mjs [--check | --rechnen|--zusatz|--abweichungen /externer/cache.json | --serie /externer/ordner]');
+  if (!(args.length === 0 || args.length === 1 && args[0] === '--check' || args.length === 2 && ['--rechnen', '--zusatz', '--abweichungen', '--serie', '--einsammeln'].includes(args[0]))) {
+    throw Error('Aufruf: node tools/kurs-linien.mjs [--check | --rechnen|--zusatz|--abweichungen /externer/cache.json | --serie|--einsammeln /externer/ordner]');
   }
-  let rechnung, zusatz, abw;
+  let rechnung, zusatz, abw, serie;
+  if (args[0] === '--einsammeln') {
+    const {readdirSync} = await import('node:fs');
+    const dateien = readdirSync(args[1]).filter(f => /^e-[a-z-]+\.json$/.test(f)).sort();
+    const r = einsammeln(read('kurse/plan/eroeffnungen.json'), dateien.map(f => JSON.parse(readFileSync(`${args[1]}/${f}`, 'utf8'))),
+      {human: read('human.json'), linien: read('linien.json'), muster: read('kurse/plan/muster.json'), stufen: read('kurse/stufen.json')});
+    serie = r.serie;
+    console.log(`Eingesammelt: ${r.uebernommen.join(' ') || '–'}; übersprungen: ${r.uebersprungen.map(u => `${u.id} (${u.grund})`).join(' ') || '–'}`);
+  }
   // Serie zuerst alles lesen, dann erst die Engine: der Runner darf währenddessen rebasen.
   const texte = args[0] === '--serie' ? {plan: read('kurse/plan/eroeffnungen.json'), human: read('human.json'), linien: read('linien.json')} : null;
   if (texte) {
@@ -1378,7 +1527,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     finally { e.close(); }
     if (texte) process.exit(0);
   }
-  const plan = erstelle(undefined, undefined, rechnung, zusatz, abw);
+  const plan = erstelle(undefined, undefined, rechnung, zusatz, abw, serie);
   const dateien = {'kurse/plan/eroeffnungen.json': JSON.stringify(plan, null, 2) + '\n',
     'docs/meisterkurse/eroeffnungen.md': dokument(plan)};
   for (const [name, text] of Object.entries(dateien)) {
