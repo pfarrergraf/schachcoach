@@ -131,7 +131,7 @@
    "art": "abweichung",
    "fen": "8/8/3k4/5KP1/8/8/8/8 w - - 0 1",
    "z": [
-    "Geht dein König zuerst zum a-Bauern, statt sofort zum anderen Flügel, kommt der schwarze König rechtzeitig zurück. Dann kann es so aussehen: Dein g-Bauer ist allein, und der schwarze König steht schon auf d6.",
+    "Geht dein König zuerst zum a-Bauern, statt sofort zum anderen Flügel, ist der schwarze König danach schon wieder nah an deinem g-Bauern. Dann kann es so aussehen: Dein g-Bauer ist allein, und der schwarze König steht auf d6.",
     {
      "q": "Der schwarze König ist zurück. Wohin gehört dein König jetzt?",
      "m": "Kf6",
@@ -164,20 +164,12 @@
    "z": [
     "Gleiche Idee, anderer Flügel: Hier ist dein b-Bauer der Köder, und rechts stehen sich die h-Bauern gegenüber.",
     [
-     "",
-     "Zähle mit: Bis h4 braucht dein König vier Züge, danach noch drei bis g7, um die Ecke zu sperren. Der schwarze König braucht nach dem Schlagen auf b5 nur sechs Züge bis h8.",
-     {
-      "h": "",
-      "f": "b4 h4 h8",
-      "a": "d4h4 c6h8"
-     }
-    ],
-    [
      "b5+ Kxb5",
-     "Der Köder geht mit Schach nach b5, und Schwarz schlägt ihn. Er hofft, rechtzeitig in die Ecke zu kommen.",
+     "Der Köder geht mit Schach nach b5, und Schwarz schlägt ihn. Er hofft, rechtzeitig in die Ecke zu kommen. Zähle mit: Bis h4 braucht dein König vier Züge, danach noch drei bis g7, um die Ecke zu sperren. Der schwarze König braucht von b5 aus nur sechs Züge bis h8.",
      {
       "h": "TT",
-      "f": "b5"
+      "f": "b5 h4 h8",
+      "a": "d4h4 h4g7 b5h8"
      }
     ],
     [
@@ -206,7 +198,7 @@
     "Dieselbe Stellung, nur stehen die Bauern eine Linie weiter links: g-Bauern statt h-Bauern.",
     [
      "b5+ Kxb5 Ke4 Kc4 Kf4 Kd5 Kxg4 Ke6",
-     "Wieder holt Schwarz den Köder, wieder schlägst du am anderen Flügel. Diesmal bist du sogar einen Zug früher dort.",
+     "Wieder holt Schwarz den Köder, wieder schlägst du am anderen Flügel.",
      {
       "h": "TTTTTTTT",
       "f": "g4"
@@ -281,6 +273,7 @@
   1,
   2,
   3,
+  5,
   7
  ],
  "ueben": [
