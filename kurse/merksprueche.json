@@ -51,5 +51,6 @@
  "n-bauernrennen-schach": {"text": "Wandle mit Schach um, dann fehlt seinem Bauern der entscheidende Zug.", "fuer": "n-bauernrennen-schach"},
  "m-dauerschach": {"text": "Stehst du verloren, gib Schach um Schach – auf Feldern, die keiner deckt.", "fuer": "m-dauerschach"},
  "n-zwei-gegen-einen": {"text": "Mit deinem König zum Bruch – den kleinen Bauernschritt sparst du auf.", "fuer": "n-zwei-gegen-einen"},
- "m-fesselung-e-linie": {"text": "Gefesselt kann er nicht weg – greif ihn mit einem Bauern an.", "fuer": "m-fesselung-e-linie"}
+ "m-fesselung-e-linie": {"text": "Gefesselt kann er nicht weg – greif ihn mit einem Bauern an.", "fuer": "m-fesselung-e-linie"},
+ "n-dame-dauerschach": {"text": "Gib Schach mit Abstand, bis dieselbe Stellung dreimal dasteht.", "fuer": "n-dame-dauerschach"}
 }
