@@ -1,7 +1,7 @@
 # Musterkatalog – MU.1 und Pilot MU.2
 
 32 Muster; Stichpunkte, Bedingungen und Schätzrechnung. Keine Lehrtexte oder Merksprüche.
-Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung, m-f7-f2, m-zugzwang.
+Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung, m-bauernhebel, m-f7-f2, m-zugzwang.
 
 ## Rechnung und Grenzen
 
@@ -505,6 +505,16 @@ Beim erneuten `--rechnen3` werden die Tablebase-Belege aus der vorhandenen JSON 
 | ablenkung-caro-vorstoss | geht | e-caro-vorstoss | Nxb5 | 8.45 | 0 | – | – | – |
 | ablenkung-italienisch-re2 | geht nicht | e-italienisch | Ng4 | 0.20 | 5.28 | zwang | Qxb6 | Weißer Turm e2 statt e1; die Dame erreicht c7 weiterhin über c2 und b3 |
 | ablenkung-london-qb5 | geht nicht | e-london | Rxe4 | 1.07 | 1.84 | ersatz | Nxc4 | Schwarze Dame b5 statt e8; der eingeschobene Turmzug Rd8 endet nach Rb8 auf demselben Feld |
+
+### 6. Bauernhebel (m-bauernhebel)
+
+| Stellung | Urteil | Eröffnung | Zug | Wert | Abstand | Fehlt | Besser | Unterschied |
+| --- | --- | --- | --- | ---: | ---: | --- | --- | --- |
+| hebel-spanisch | geht | e-spanisch | d5 | -4.73 | 0 | – | – | – |
+| hebel-caro-vorstoss | geht | e-caro-vorstoss | dxc5 | 5.02 | 0 | – | – | – |
+| hebel-slawisch | geht | e-slawisch | dxe5 | 4.02 | 0 | – | – | – |
+| hebel-spanisch-nh6 | geht nicht | e-spanisch | d5 | -0.11 | 3.18 | ruecknahme | Nxg4 | Schwarzer Springer h6 statt f6 |
+| hebel-caro-vorstoss-bh6 | geht nicht | e-caro-vorstoss | dxc5 | -2.88 | 3.67 | oeffnung | Be3 | Weißer Läufer h6 statt e3 |
 
 ### 11. Schwäche f7/f2 (m-f7-f2)
 
