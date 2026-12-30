@@ -590,6 +590,8 @@ export const STELLEN3 = [
     warum:'Der Läufer deckt den Springer auf c7. Der Springer bietet Schach und greift den Turm an.'},
   {muster:'m-gabel', id:'gabel-damengambit', bis:3, aus:'Damengambit', s:'d4 d5 c4 dxc4 Nc3 Nc6 d5 Nb4', m:'Qa4+',
     warum:'Die Dame bietet Schach und greift den ungedeckten Springer auf b4 an.'},
+  {muster:'m-gabel', id:'gabel-london-koenig-turm', bis:3, aus:'e-london', s:'d4 d5 Bf4 c5 e3 Nc6 Nc3 e6 Nb5 Qe7', m:'Nc7+',
+    warum:'Der Springer bietet Schach und greift den Turm auf a8 an. Der König weicht aus. Danach schlägt der Springer den Turm.'},
   {muster:'m-gabel', id:'gabel-london-d6', bis:2, ja:'gabel-london', fehlt:'sicherheit', i:1, ersatz:'d6',
     warum:'Der Bauer auf d6 verstellt die Deckung des Springers durch den Läufer. Die Dame schlägt den Springer auf c7.',
     vergleich:'Schwarzer d-Bauer d6 statt d5'},
