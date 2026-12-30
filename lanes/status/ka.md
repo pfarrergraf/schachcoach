@@ -13,6 +13,22 @@
 - n-opposition und n-quadrat: freigegeben in `kurse/merksprueche.json` (KAI), keine eigene Fassung mehr.
 - n-quadrat: Tritt der König ins Quadrat, kommt der Bauer nicht zur Tat. Sachkern: Kann der König am Zug ins Quadrat vom Bauern bis zur letzten Reihe treten, holt er ihn ein, sonst nicht. Der Kurstext sagt genau das („Was du mitnimmst“, Satz 1).
 
+## Stand 30.12. 14:55 (ka-ital7 abgeschlossen: S6 und W5 gebaut, zehn Abzweigungen)
+
+Drei weitere Teile in `kurse/e-italienisch.json` vor „Was du mitnimmst“ (Hauptweg und Kurzfassung [2, 10, 11] unverändert). Werte Stockfish dev, Tiefe 24 (auch die Einzelzüge), 4 Fäden, aus Sicht Weiß:
+- „Der Läufer schlägt auf f2“ (S6, `art:'falle'`, `fuer:'w'`, ohne `haeufig`): Hauptweg bis 8.Te1, dann 8…Lxf2+?? (vorher +0,15 mit 8…Lg4; nach 9.Kxf2 +5,14). Warnzeichen: Seit Te1 deckt nur der König f2, aber ein Schlag auf f2 trifft nur, wenn ein zweiter Stein nachsetzt; der Springer steht auf d5. Frage Kxf2 (Karte), Fehlzüge 9.Kh1 (Lxe1 Dxe1, −5,82) und 9.Kf1 (Lxe1 Sxe1, −6,54). Danach die Versuche: 9…Dh4+? 10.Sxh4 (+11,02); gezeigt 9…Lg4 10.Kg1 (+4,98), Bilanz Läufer für Bauer. (Geprüft, nicht gezeigt: 9…Df6 10.Lxd5 +7,67, 9…e4 10.dxe4 +7,48.) Satz zum Warnzeichen: Vom Feld d5 aus kann der Springer nach 9.Kxf2 kein Schach geben (Schachfelder d1, d3, e4, g4, h1, h3 nicht erreichbar).
+- „Mit dem Bauern zurück“ (W5, `art:'falle'`, `fuer:'b'`, ohne `haeufig`): nach 9.h3 tauscht Schwarz 9…Lxf3 (Köder, `h:'E'`; Stockfish dritte Wahl, −0,56 für Schwarz statt −0,09 mit 9…Lh5, gibt nur das Läuferpaar; wert-Datei +0,53, also innerhalb der Grenze 60 des Tests), dann 10.gxf3?? (−4,11 bis −4,69). Warnzeichen: Bauern f2, g2, h3 vor dem König, Läufer c5 auf f2, h3 nur von g2 gedeckt. Strafe 10…Dh4! 11.d4 Tad8 (Tiefe 26 gleichwertig mit 11…exd4, gewählt, weil Material fällt; 12.dxc5? Sf4 mit Abzug auf die Dame d1, −6,28) 12.Te4 Dxh3 13.Df1 Dxf1+ 14.Kxf1 exd4: Schwarz zwei Bauern mehr ohne Damen (Tiefe 24 −4,39; wert-Datei −4,41).
+- „Mit der Dame zurück“ (Entscheidungsfrage zu W5, `tiefer`, `stufe:1600`, kein Fallen-Teil) direkt danach: Frage an der Stellung nach 9…Lxf3, richtig 10.Dxf3 (+0,56), Fehlzug 10.gxf3 mit Widerlegung Dh4 d4 Tad8 Te4 Dxh3; 10.Dc2 wäre −5,70.
+- Nach der Selbstdurchsicht berichtigt: „Deine Dame geht nach f1 und bietet den Tausch an“ (statt „vor den König“), Merke-Satz von „Mit der Dame zurück“ an die Warnzeichen gebunden (Läufer auf f2, h3 nur von g2 gedeckt).
+- Herkunft: Die Fehlzüge der Abzweigungen ohne Zahl (S5 8…Sf4, W4 8.Sxe5, neu S6 8…Lxf2+, W5 10.gxf3) tragen jetzt `h:'E'` statt `'S'`. `S` behauptet eine Zahl aus human.json, die es dort nicht gibt; kurs-pruef prüft das nicht, aber es war falsch.
+- Schluss „Was du mitnimmst“: neuer Satz nach den drei Vertiefungen: „Dazu zeigen dir zehn Abzweigungen ab dem sechsten Zug Fehler beider Seiten, je mit Warnzeichen, Strafe und dem besseren Zug.“ `quellen` (stufen) nennt die zwei neuen Teile ohne Zahl.
+- Satzanfänge gegen alle anderen Kurse geprüft (nur „Die Bilanz:“ und „Die Falle ist gesund:“ gleich, beide vom Format verlangt).
+- `kurs-pruef --wert`: gut (213 Schritte, 26 Fragen), Hinweise: „kein Verweis auf ein Muster“ (alt) und vier „ohne haeufig“ (S5, W4, S6, W5; im Test zugelassen). Test „Abzweigungen ab Zug 6“: soll-Tabelle um S6 und W5, vor 8…Lxf2+ greift nur g1 das Feld f2 an, Turm e1, Springer d5; Fehlzüge Kh1/Kf1 mit Lxe1; am Ende Läufer gegen Bauer; nach gxf3 fehlt g2; am Ende zwei Bauern weniger ohne Damen; Entscheidungsfrage direkt danach an der Stellung vor gxf3; Schluss nennt zehn Abzweigungen.
+- Durchsicht 390x800 hell, VOLL=1: neue Fragen f188 (Kxf2) und f206 (Dxf3) mit Fehlzug und Widerlegung ok. `f188-richtig` `blase:false`, gleiche Ursache wie f51/f136/f163 (zwei rote Falle-Kästen von ku 661b5c10, Satz unter den Knöpfen; Brett richtig). Alt unverändert: 11× „kein legaler Fehlzug“, f22 blase:false.
+- Gate grün: 1987 bestanden, 0 Fehler, 0 übersprungen; check.mjs in Ordnung (3 alte Hinweise).
+- **ka-ital7 fertig**: zehn Abzweigungen, je fünf Fehler von Schwarz (S1, S2, S3, S5, S6) und von Weiß (W1, W2, W3, W4, W5), drei mit Entscheidungsfrage (W1, W2, W5). Nicht gebaut: S4 (gleiches Thema wie S2, Dame nach b3) und W6 (nur −0,63).
+- Für KAI zum Sprechen: die drei neuen Teile ganz und der neue Satz in „Was du mitnimmst“.
+
 ## Stand 30.12. 14:13 (KA.6 m-zwischenzug gebaut)
 
 Die Stellungen von mu für m-zwischenzug (Rang 7) zuerst geprüft wie bei m-ablenkung: Alle drei geht-Stellungen zeigen einen echten Zwischenzug (Schach, danach steht der Stein, auf den verzichtet wurde, noch da), die Reihenfolge entscheidet (Rückschlag sofort: Slawisch +9,57 statt Matt, Caro-Vorstoß −0,64 statt −4,22, Caro-Kann −0,08 statt −10,2). Beide gehtNicht-Paare unterscheiden sich in genau einem Stein (König g8/e7 für tempo, Läufer d2/e3 für rueckkehr). Darum gebaut, `kurse/m-zwischenzug.json` mit `.wert.json`:
@@ -91,7 +107,7 @@ Fehler von Schwarz (Weiß bestraft, `art:'falle'`, `fuer:'w'`):
 | S3 | Hauptweg 5…0-0 6.0-0 **Sa5?** | 32 von 692 (4,6 %) | +0,13 → +1,39 | 7.b4! Sxc4 8.bxc5 Sa5 9.Sxe5 (+1,40); 7…d5? 8.Lb5 (+4,63) | 6…d6 (Hauptweg-Alternative) oder 6…d5 |
 | S4 | 5…d5 6.exd5 Sxd5 7.0-0 **Lg4?** | 21 von 109 (19,3 %) | +0,21 → +1,80 | 8.Db3! Lxf3 9.gxf3 Sf6 10.Lxf7+ (+1,72) | 7…Sb6 oder 7…0-0 (+0,21). Nur einer von S2/S4 wird gebaut (beide: Dame nach b3 gegen d5, f7, b7) |
 | S5 | Hauptweg 8.Te1 **Sf4?** | Zahl fehlt | +0,15 → +1,34 | 9.Sxe5! Sxe5 10.Txe5 Ld6 11.Lxf4 (+1,34): e5 ist zweimal angegriffen, nur einmal gedeckt | 8…Lg4 (Hauptweg) |
-| S6 | Hauptweg 8.Te1 **Lxf2+?** | Zahl fehlt | +0,15 → +4,98 | 9.Kxf2 Lg4 10.Kg1 (+4,98): Läufer für einen Bauern, kein Angriff | 8…Lg4 |
+| S6 | Hauptweg 8.Te1 **Lxf2+??** | Zahl fehlt | +0,15 → +4,98 | 9.Kxf2 Lg4 10.Kg1 (+4,98): Läufer für einen Bauern, kein Angriff | 8…Lg4 |
 
 Fehler von Weiß (Schwarz bestraft, `art:'falle'`, `fuer:'b'`):
 
@@ -101,7 +117,7 @@ Fehler von Weiß (Schwarz bestraft, `art:'falle'`, `fuer:'b'`):
 | W2 | 5…0-0 6.b4 Lb6 **7.b5?** | 15 von 103 (14,6 %) | +0,24 → −1,43 | 7…Sa5! 8.Lb3 d5 9.exd5 Sxb3 10.axb3 Sxd5 (−1,63): Läuferpaar, schwache Bauern c3/b5, f2 im Visier | 7.a4 (+0,24) |
 | W3 | Hauptweg 6.0-0 d5 **7.Lb3?** | 5 von 132 (3,8 %) | +0,12 → −1,73 | 7…dxe4 8.dxe4 Dxd1 9.Lxd1 Sxe4 (−1,70); 9.Txd1? Sxe4 mit Angriff auf f2 | 7.exd5 (Hauptweg) |
 | W4 | Hauptweg 7…Sxd5 **8.Sxe5?** | unter der Listenschwelle (weniger als 2 % von 172, also höchstens etwa 3 Partien) | +0,20 → −5,52 | 8…Sxe5 9.Lxd5 Lg4! 10.Db3 Sxd3 (−5,52) | 8.Te1 |
-| W5 | Hauptweg 9.h3 **Lxf3 10.gxf3?** | Zahl fehlt | +0,51 (nach 10.Dxf3) → −4,55 | 10…Dh4! 11.d4 Tad8 (−4,55): offener König, h3 fällt | 10.Dxf3 |
+| W5 | Hauptweg 9.h3 **Lxf3 10.gxf3??** | Zahl fehlt | +0,51 (nach 10.Dxf3) → −4,55 | 10…Dh4! 11.d4 Tad8 (−4,55): offener König, h3 fällt | 10.Dxf3 |
 | W6 | Hauptweg 9…Lh5 **10.g4?** Lg6 **11.Sxe5?** | Zahl fehlt | −0,40 → −1,03 | 11…Sxe5 12.Txe5 c6 13.Df3 Ld6 (−1,03) | 10.Sbd2 (Hauptweg) |
 
 Nicht genommen: 5…h6 6.0-0 Sg4? 7.d4 (+2,98; dasselbe wie die Falle „Der Springer nach g4“), 5…d5 (Zug 5, nur +0,87 nach 7.Db3), 8.Db3 (−0,54) und 7.Lg5 (−0,53) sind zu klein. 12.Sfxe5?? (Fesselung, −8,6) und 14…Sa5?? (+5,3) zeigen hängende Steine, die niemand freiwillig spielt.
@@ -400,4 +416,4 @@ Alle Punkte aus ka-gegen1 sind in einem Durchgang berichtigt (Commits 2ccce197 u
 
 ## Nächster Schritt
 
-ka-ital7 weiter: acht von bis zu zehn Abzweigungen (S1, S2, S3, S5, W1, W2, W3, W4). Als Nächstes W5 (9.h3 Lxf3 10.gxf3? Dh4!; vorher prüfen, ob 9…Lxf3 schon eine Abweichung vom Hauptweg 9…Lh5 ist) und S6 (8…Lxf2+?), dann den Schlusssatz „helfen dir drei Vertiefungen“ in „Was du mitnimmst“ anpassen und KAI melden. Danach KA.6 m-ablenkung, sobald mu neue Stellungen liefert (mu-ablenkung1), sonst das nächste Muster der Liste nach Rang.
+ka-ital7 ist fertig (zehn Abzweigungen). Weiter mit KA.6: m-ablenkung, sobald mu neue Stellungen auf main liefert (mu-ablenkung1; jede geht-Stellung prüfen: zeigt sie eine Ablenkung, hängt vorher nichts, gehtNicht-Paar mit einem Stein Unterschied), sonst das nächste Muster der Liste nach Rang, für das kurse/plan/muster.json Stellungen hat. Offen in e-italienisch (eigene Runde, wenn der Integrator die Frage im Beiblatt bejaht): w-Fehlzüge für die 11 älteren Fragen.

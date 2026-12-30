@@ -30,5 +30,6 @@
  "n-ungleiche-laeufer": {"text": "König hält den einen Bauern, Läufer den anderen – auf sicheren Feldern.", "fuer": "n-ungleiche-laeufer"},
  "n-turm-abtausch-freibauer": {"text": "Erst den Turm sichern, dann deckt der König den Weg zur Dame.", "fuer": "n-turm-abtausch-freibauer"},
  "e-caro-kann": {"text": "Läufer raus vor e6, dann packt c5 die Kette an der Wurzel.", "fuer": "e-caro-kann"},
- "m-zwischenzug": {"text": "Vor dem Rückschlag ein Schach, wenn dein Ziel nicht fliehen kann.", "fuer": "m-zwischenzug"}
+ "m-zwischenzug": {"text": "Vor dem Rückschlag ein Schach, wenn dein Ziel nicht fliehen kann.", "fuer": "m-zwischenzug"},
+ "n-springergabel-turm": {"text": "Nach der Gabel zählt die Ecke: Sperr seinem König den Weg dorthin.", "fuer": "n-springergabel-turm"}
 }

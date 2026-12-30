@@ -669,3 +669,25 @@ voreilige `e7+` nur remis, weil `Ke8` sich vor den Bauern stellt und
 `serie/n-damentausch-freibauer.a54a6181.json`. Zwei Erzeugungsläufe sind
 bytegleich, neue Tablebase-Abfragen: 0. Die Plan-Datei umfasst nun
 209514 Bytes.
+
+## KN.6: Zwei verbundene Bauern im Turmendspiel (Rang 46)
+
+`n-turm-bauern-viertere` ist vollständig offline belegt (Matt in 45).
+Folge: `g5 Ra4+ Rd4`: Der Turm deckt das Seitenschach und schützt den
+f-Bauern, danach laufen die Bauern gemeinsam (`f5`, `f6+`), der König
+bleibt dicht dahinter. Mit `Rh8+ Kd7 Rxc8` gewinnt ein Spieß den
+schwarzen Turm; `f8=Q` nach 31 Halbzügen, weitere 14 bis `Qfa3#`.
+Belegte Fehlzüge: `g6` zerreißt das Bauernpaar, nach `Kxf6` hält
+Schwarz remis; `f7` lässt den Turm auf e7 hängen (`Kxe7`, verloren).
+Die lehrreicheren Fehler `Kd4`/`Kd5` (Spieß `Rd8+`) und `Kd5` nach
+`Ra4+` (`Rxf4`) brauchen noch Belege; FENs in `/tmp/kn-fehlt-2.txt`.
+
+457 Stellungsbelege liegen unter
+`serie/n-turm-bauern-viertere.f58c7787.json`. Zwei Erzeugungsläufe sind
+bytegleich, neue Tablebase-Abfragen: 0. Die Plan-Datei umfasst nun
+211898 Bytes.
+
+Rang 45 `n-springer-bauer-gabel` ist zurückgestellt: Der Rohcache
+enthält nur die Pendellinie `Ka2 h4 Ka1 h3 Nf6+`; für die Gabel
+`Nf6+` und `Nxh5` fehlen 108 Stellungen (an `/tmp/kn-fehlt-2.txt`
+angehängt).

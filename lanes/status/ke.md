@@ -280,7 +280,21 @@ der Remisstellung.
 
 ## Nächster Schritt
 
-KE.6 ist vollständig (alle zehn Paket-B-Kurse übergeben, zuletzt n-springergabel-turm). Antwortdatei /mnt/c/ai/Schachcoach/handoff/answers/ke.md auf Lesebefunde zu n-springergabel-turm prüfen und sie als eigene Scheibe einarbeiten. Ohne Befund: nächster Kurs nach Rang aus kurse/plan/endspiele.json, für den die Ablage tb/serie/<id>.json vorliegt (n-turm-aktiver-koenig, Rang 16), nach dem Vorbild n-springergabel-turm (Absicht zuerst, Kurs, Test in tests/kurse-serie-b.test.mjs, Gate). Keine Live-Aufrufe.
+Lesebefunde (ke-lesung10) weiter als eigene Scheiben, höchstens zwei Kurse je Runde, je Kurs ein Commit. Erledigt: n-fern-Kurzfassung, n-philidor, n-ungleiche-laeufer. Nächste: n-gedeckter-freibauer, dann n-koenigsdurchbruch (vertont: geänderte Sätze unter wiring), n-turm-spiess (Kurzfassung ändert sich → kf über wiring), n-turm-bauer, n-bauernrennen, n-turm-hinter-freibauer. n-turm-abtausch-freibauer umbauen, sobald der geänderte Eintrag in kurse/plan/endspiele.json (kn-abtausch11) auf main liegt – am Rundenanfang selbst prüfen, keine Wartezeile (ke-abtausch12). Jeden MUSS-Punkt vorher an Ablage oder Stellung prüfen. Erst danach neue Kurse nach Rang (n-turm-aktiver-koenig). Keine Live-Aufrufe.
+
+## Runde 51 · Lesebefund n-ungleiche-laeufer (30.12.)
+
+- ke-abtausch12 umgesetzt: waits_on geleert; n-turm-abtausch-freibauer kommt, sobald kn die neue Planzeile auf main hat.
+- ke-les-n-ungleiche-laeufer, alle fünf MUSS am Brett geprüft und übernommen: (1) Lf3 greift d3 nicht an (f3–e2–d1 und f3–e4–d5), Antwort jetzt „bewacht von f3 aus über e2 das Feld d1“; dazu den Pfeil f3→d3 (für einen Läufer unmöglich) auf f3→d1 gesetzt. (2) ok Le4: „bewacht d3“ statt „greift d5 an“ (d5 ist leer); den Nachsatz „gegen d3 oder d1 umgruppieren“ durch „Dein König bleibt vor dem b-Bauern.“ ersetzt. (3) ok Ka2: Ablage 8/8/8/2k1b3/1p6/3p1B2/K7/8 b remis, nach d2 Ld1 über e2. (4) ok Ld1 bei Bauer d3: „wartest schon am Umwandlungsfeld“. (5) „Trotzdem muss dein König nicht hinterher …“.
+- KANN übernommen: Wiederholung angezählt (Ld1/Kd4 mit Weiß am Zug: Teil 3 erstes, Teil 5 Schritt 1 zweites, Schritt 3 drittes Mal; Lc2/Ke3: Teil 4 erstes, Teil 5 Schritt 2 zweites Mal); Schluss „Nicht jedes Endspiel mit ungleichfarbigen Läufern ist remis.“
+- kurs-pruef gut (15 Schritte, 2 Fragen); Gate: node --test 2046/2046 grün, check.mjs grün (144 Lektionen, drei alte Hinweise).
+
+## Runde 50 · Lesebefunde: n-fern, n-philidor, n-turm-abtausch-freibauer (30.12.)
+
+- ke-fernkurz9: n-fern Kurzfassung [1,2,3,5,7] → [1,2,5,7], sonst nichts geändert (cb098618).
+- ke-les-n-philidor (66434665), an der Ablage geprüft: Nach Kd6 verlieren Rb1, Rc1, Re1, Ra2 bis Ra8 und Kd8 mit DTM 1 (Th8 matt), nur Rd1+ und Ra6+ halten. Schritt 5 jetzt „Jetzt droht Matt mit dem Turm auf h8.“, Frage „Weiß droht Matt auf h8. Wie kommst du ihm zuvor?“ (Kartenfrage, muss für sich stehen; verrät die Lösung nicht), Antwort, sonst und Ra6+-Grund auf die Mattabwehr umgestellt. Schritt 4: „Schachs von hinten“ statt „auf der ersten Reihe“. KANN: ok-Gründe für Rc3 (sperrt die c-Linie, die Baumliste bestätigt: kein Kc4/Kc5/Kc6) und Rf3 (sperrt die f-Linie, König bleibt vor dem Bauern). Einen Wartezug-Schritt nicht eingebaut: Die Stellungen nach Ra6 und einem weißen Wartezug liegen nicht in der Ablage. Szene Philidor 1777 weggelassen (keine sichere Quelle). kurs-pruef gut. Geänderte Sätze für die Stimme: siehe wiring.
+- ke-les-n-turm-abtausch-freibauer: Befund stimmt (Ablage: Th1 DTM −2, Tg1 −12, Txd8+ erst −20). Umbau braucht eine neue Startstellung samt Folge und Übungsbaum. Die vorgeschlagenen Stellungen 3r4/4k3/8/2K5/1P6/8/8/3R4 w und 3rk3/8/1PK5/8/8/8/8/3R4 w liegen nicht in der Rohablage, und die Belege holt laut ke-fern2 der Integrator. Die Planzeile in kurse/plan/endspiele.json gehört zu kn. Wartet deshalb auf neue serie/<id>-Belege (waits_on). Bis dahin bleibt der Kurs unverändert.
+- Gate: node --test 2035/2035 grün, check.mjs grün (144 Lektionen, drei alte Hinweise).
 
 ## Runde 30 · n-koenigsdurchbruch (ke-weiter4, 30.12.)
 

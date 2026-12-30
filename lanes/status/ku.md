@@ -255,5 +255,5 @@ Stand 30.12.2026 (Konto c1).
 
 ## Nächster Schritt
 
-30.12.: e-caro-kann (Spur kb, neu auf main) mit Merkspruch „Läufer raus vor e6, dann packt c5 die Kette an der Wurzel.“ (nach dem Sachkern in kb.md, ohne die Nähe zum London-Spruch „Erst der Läufer, dann e3“) und Indexeintrag (entwurf, 154 Schritte) versorgt; kurs-pruef e-caro-kann: gut.
-In bac68ce1, Spur-Gate grün (2030 Tests, 0 fail; check ok), ready. Offen: nichts in KU; neue Kurse auf main weiter mit Spruch und Index versorgen.
+30.12.: n-springergabel-turm (Spur ke, neu auf main) mit Merkspruch „Nach der Gabel zählt die Ecke: Sperr seinem König den Weg dorthin.“ versorgt (Sachkern aus ke.md Runde 50: nach der Gabel entscheidet die Ecke vor dem Randbauern, dein König sperrt den Weg; neuer Satzanfang „Nach“, elf Wörter) und Indexeintrag (entwurf, 18 Schritte, Rang 14); kurs-pruef n-springergabel-turm: gut, kein Hinweis; Index sonst unverändert.
+In 7367c1e5, Spur-Gate grün (2038 Tests, 0 fail; check ok), ready. Offen: nichts in KU; neue Kurse auf main weiter mit Spruch und Index versorgen.
