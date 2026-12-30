@@ -43,6 +43,15 @@ Stand 30.12.2026, Runde 6 (Konto c1).
   Außerhalb der Liste: `kompetenz.js` eine Zeile (`kurs:'eroeffnung'`, Endspielkurs → `endspiel`), sonst fällt `tests/kompetenz.test.mjs` (jede Kartenart braucht eine Kompetenz).
   Tests `tests/kurse-karten.test.mjs` (8, darunter ungeübte Zugkarte und anderer Sollzug). Gate: alle Tests, die `app.js`/`lernen.js`/`kompetenz.js`/`kurse.js` lesen (666/666), `check` in Ordnung. Kein Browserlauf in dieser Scheibe
   (die Kurskarte erscheint erst am Folgetag im Plan; Sichtprüfung mit KU.5).
+- **KU.7b (3) Statistik-Tafel** (bereit `d0a00bf`): `kurse.js` neu `tafel(S, epd)` (Zeilen in der Reihenfolge von `stufen[]`, `{k, art, n, wenig, zuege}`; Zug alt
+  `[san, anteil, punkte]` und neu `[san, anteil, punkte|null, anzahl]`, `[n]` = zu wenig Partien) und `stufenFuer(K, echt, probe)` (Probedaten nur für Probekurse).
+  Abspieler: nach dem Satz des `{stat}`-Schritts `ctx.tafel(zeilen)`, je Stufe 1,5 s mehr Lesezeit, ohne Eintrag nur der Satz. `app.js` lädt `kurse/stufen.json`
+  (Probekurs: dazu `probe-stufen.json`) nur, wenn der Kurs einen Statistik-Schritt hat; `kursTafel` zeigt „Online (Lichess-Wertung)“ und „Am Brett (Großmeister)“
+  als getrennte Gruppen, je Zeile Stufe, `n` klein, dann je Zug Anteil und Punkte (ohne Punkte die Zahl der Partien des Zugs), am Handy und in der 400-px-Seitenspalte
+  zwei Züge (Container-Abfrage), breiter drei. Damit die Tafel bei 390×800 ohne Scrollen passt, stehen die Knöpfe des Films jetzt in einer Reihe (`acts` Art `klein`).
+  Probedaten auf alle sieben Stufen erweitert (mit `[n]` und `punkte:null`). Sichtprüfung: `tests/kurse-sicht.mjs` mit Tafel-Bild und 412×790, 66 Ansichten
+  sichtbar (Tafel ganz im Gesprächsfeld, kein Zug abgeschnitten). Tests +2 (`kurse-lauf.test.mjs`); Gate: alle Tests, die die geänderten Dateien lesen (510/510), `check` in Ordnung.
+  Grenze: Bei sieben vollen Stufen und einem dreizeiligen Satz wird es bei 390×800 knapp; dann rollt das Gesprächsfeld an die Tafel (Satz oben angeschnitten).
 
 ## Annahmen (selbst entschieden)
 
@@ -74,5 +83,5 @@ Stand 30.12.2026, Runde 6 (Konto c1).
 
 ## Nächster Schritt
 
-KU.7b im Abspieler, Reihenfolge des Integrators (30.12. 00:07): Tafel für `{stat}`, Frage vor `tiefer`-Teilen, gemischte Übung „Geht das hier?“, dann `ready`.
+KU.7b weiter (Reihenfolge des Integrators 30.12. 00:07): Frage vor `tiefer`-Teilen, dann gemischte Übung „Geht das hier?“.
 Danach KU.3 (Liste mit `Ln.kursStand`), KU.5, KU.6 und der Rest von KU.7b. Einzelheiten im Beiblatt (`next`).

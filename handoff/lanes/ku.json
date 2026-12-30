@@ -1,6 +1,6 @@
 {
  "lane": "ku",
- "ready": "f42b0c1",
+ "ready": "d0a00bf",
  "done": false,
  "waits_on": [],
  "wiring": [
@@ -11,13 +11,14 @@
   "kurse/index.json: nur der Integrator erzeugt und committet ihn mit `node tools/kurs-pruef.mjs alle --index`; derzeit leer, weil Probekurse bewusst fehlen.",
   "Hinweis an KAI/Integrator (nur Text): kurse-lauf.js und kurse/*.json werden erst beim Link #kurs=… nachgeladen, nicht in der Startliste von sw.js (Anweisung 30.12. 00:07); KU fasst sw.js und die Cache-Nummer nicht an.",
   "Hinweis an Integrator und Besitzer von kompetenz.js (nur Text, schon erledigt in 23c1966): KARTE_KOMPETENZ um kurs:'eroeffnung' ergänzt, in kompetenzKarte Kurskarte mit art:'endspiel' → 'endspiel' (2 Zeilen); nötig, weil tests/kompetenz.test.mjs für jede Kartenart aus lernen.js eine Kompetenz verlangt.",
-  "TASKS.md Schnittstelle (nur Text, 1 Zeile): karten(K) liefert zusätzlich art, h?, ok?, w?; lernen.js: kursFrage/kursGesehen/kursStand (Kartentyp kurs, Fortschritt stand.ku[id] = {bis, r}). Volltext in docs/meisterkurse/format.md."
+  "TASKS.md Schnittstelle (nur Text, 1 Zeile): karten(K) liefert zusätzlich art, h?, ok?, w?; lernen.js: kursFrage/kursGesehen/kursStand (Kartentyp kurs, Fortschritt stand.ku[id] = {bis, r}). Volltext in docs/meisterkurse/format.md.",
+  "TASKS.md Schnittstelle (nur Text, 1 Zeile): kurse.js neu tafel(S, epd) (Zeilen der Statistik-Tafel, alte und neue Zugform von stufen.json) und stufenFuer(K, echt, probe); Volltext in docs/meisterkurse/format.md."
  ],
  "questions": [],
- "next": "KU.7b im Abspieler (Reihenfolge Integrator, answers/ku.md 30.12. 00:07; Selbst spielen 9611f7c, Wiederholung/Fortschritt KU.4 f42b0c1 fertig): (3) Tafel für {stat} in kurse-lauf.js (b.stat = EPD; Probedaten kurse/probe-stufen.json, für echte Kurse kurse/stufen.json; Stufen als Zeilen, 2–3 häufigste Züge mit Anteil und Punkten, n klein, unter 100 'zu wenig Partien', Online/Brett getrennt; bei 390x800 ohne Scrollen neben/unter dem Brett lesbar). (4) Frage vor einem tiefer-Teil (Ja/Nein, Wahl je Kurs merken, z. B. ctx.tiefer?(id) / Ln-Stand; Nein springt dorthin, wo der Kern weitergeht). (5) 'Geht das hier?' über Ku.mischung (Ja/Nein, dann Zug; Ergebnis je Muster im Stand, falsche früher wieder – Muster wie kursFrage in lernen.js). Dann ready. Tests je Teil in tests/kurse-lauf.test.mjs, Bilder in tests/kurse-sicht.mjs (Server: python3 -m http.server 8990 --bind 127.0.0.1). Danach KU.3 (Liste Meisterkurse aus kurse/index.json mit Stand je Kurs über Ln.kursStand(LZ,id,{anzahl:Ku.anzahl(K)}), Endspiele aus endspiele.js in derselben Liste, Knopf 'Link zu dieser Stelle' kopiert Ku.link(K,nr)), KU.5 (dabei Kurskarte im Tagesplan ansehen), KU.6 und der Rest von KU.7b (Fallen-Kennzeichen, Musterverweis mit Sprung, Merkspruch-Schlusstafel und auf der Karte: kursKarte in app.js hat k.merk). Abhaken: KU.7 erst nach allen Teilen von (b). Gate in der Spur: node --test tests/kurse*.test.mjs plus Tests, die geänderte Dateien lesen, und node tools/check.mjs; das volle Gate fährt der Runner vor dem Merge.",
+ "next": "KU.7b im Abspieler (Reihenfolge Integrator, answers/ku.md 30.12. 00:07; Tafel {stat} fertig d0a00bf): (4) Frage vor einem tiefer-Teil in kurse-lauf.js (Bilder mit b.tiefer; Ja/Nein vor dem ersten Bild des Teils, Wahl je Kurs merken, z. B. ctx.tiefer?(id) liefert/merkt die Wahl, in app.js im Ln-Stand stand.ku[id].tiefer; Nein springt dorthin, wo der Kern weitergeht: erstes Bild nach dem tiefer-Teil mit haupt). (5) 'Geht das hier?' über Ku.mischung (Ja/Nein, dann Zug; Ergebnis je Muster im Stand, falsche früher wieder – Muster wie kursFrage in lernen.js). Dann ready. Tests je Teil in tests/kurse-lauf.test.mjs, Bilder in tests/kurse-sicht.mjs (Server: python3 -m http.server 8990 --bind 127.0.0.1; KURSE=probe-e für schnelle Läufe). Knöpfe im Film mit acts-Art 'klein' (eine Reihe bei 390), neue Knöpfe ebenso. Danach KU.3 (Liste Meisterkurse aus kurse/index.json mit Stand je Kurs über Ln.kursStand(LZ,id,{anzahl:Ku.anzahl(K)}), Endspiele aus endspiele.js in derselben Liste, Knopf 'Link zu dieser Stelle' kopiert Ku.link(K,nr)), KU.5 (dabei Kurskarte im Tagesplan ansehen), KU.6 und der Rest von KU.7b (Fallen-Kennzeichen, Musterverweis mit Sprung, Merkspruch-Schlusstafel und auf der Karte: kursKarte in app.js hat k.merk). Abhaken: KU.7 erst nach allen Teilen von (b). Gate in der Spur: node --test tests/kurse*.test.mjs plus Tests, die geänderte Dateien lesen (grep -lE in tests/*.test.mjs), und node tools/check.mjs; das volle Gate fährt der Runner vor dem Merge.",
  "round": {
-  "turns": 40,
-  "minutes": 40,
+  "turns": 45,
+  "minutes": 45,
   "account": "c1"
  }
 }
