@@ -12,6 +12,16 @@
 - n-opposition und n-quadrat: freigegeben in `kurse/merksprueche.json` (KAI), keine eigene Fassung mehr.
 - n-quadrat: Tritt der König ins Quadrat, kommt der Bauer nicht zur Tat. Sachkern: Kann der König am Zug ins Quadrat vom Bauern bis zur letzten Reihe treten, holt er ihn ein, sonst nicht. Der Kurstext sagt genau das („Was du mitnimmst“, Satz 1).
 
+## Stand 30.12. 12:55 (ka-ital7: Entscheidungsfrage zu W1, S2 gebaut)
+
+Zwei weitere Teile in `kurse/e-italienisch.json` (Hauptweg und Kurzfassung [2, 10, 11] unverändert). Werte Stockfish Tiefe 24 aus Sicht Weiß:
+- „Zuerst die Rochade“ (Entscheidungsfrage zu W1, `tiefer`, `stufe:1600`, kein Fallen-Teil) direkt nach „Der Bauer eilt nach d4“: Frage an der Stellung nach 5…0-0 (dort stand im Kurs noch keine Frage, Karten-ID eindeutig), richtig 6.0-0 (+0,17), `ok` 6.Sbd2 (+0,13), Fehlzug 6.d4 mit Widerlegung exd4 cxd4 Lb4+ Sc3 Sxe4 (−1,45). Andere Züge (a4 +0,06, Lg5 +0,05, b4 0,00) bekommen den sonst-Satz. Schlusssatz: Im Hauptweg kommt d4 erst im 15. Zug.
+- „Zu früh nach d5“ (S2, `art:'falle'`, `fuer:'w'`, `haeufig` 980 / 7,1 %): nach 5…h6 6.0-0 d5? (vorher +0,13, danach +2,25). Warnzeichen: König noch in der Mitte, f7 nur vom König, b7 nur vom Läufer c8 gedeckt. Frage exd5 (Karte; Fehlzug Lb3 mit dxe4 dxe4 Dxd1 Lxd1 Sxe4, −1,73). Gezeigt wird der natürliche Rückschlag 7…Sxd5 (Zahl fehlt: unter 100 Partien nach 6…d5) 8.Db3 (d5 doppelt angegriffen, b7, dahinter f7) Le6 9.Dxb7 Sde7 10.Db5 (Fesselung c6, Angriff c5) Ld6 11.Lxe6 fxe6: Bauer mehr, Doppelbauer e6/e5 (+2,75; wert-Datei +2,30). Satz zu 8…Sde7 9.Lxf7+ (+3,16). Bessere Verteidigung 7…Se7 8.Sxe5 0-0 9.d4 (+2,26, ebenfalls Bauer mehr) steht nur hier, nicht im Kurs. verteidigung 6…d6.
+- `kurs-pruef --wert`: gut (149 Schritte, 22 Fragen), einziger Hinweis wie vorher „kein Verweis auf ein Muster“. Test „Abzweigungen ab Zug 6 (ka-ital7)“: soll-Tabelle um S2 erweitert; dazu „Zuerst die Rochade“ direkt nach W1, Frage O-O an der Stellung vor 6.d4 mit Widerlegung, S2 Stellung vor d5 (König e8, Läufer c8, f8 leer), Frage exd5 mit Fehlzug Lb3, am Ende ein Bauer mehr mit Doppelbauer, alle Karten-IDs verschieden.
+- Durchsicht 390x800 hell, VOLL=1: 83 Bilder ok, beide neuen Fragen (f99, f136) richtig, Fehlzug und Widerlegung am Brett; nur die 11 alten Fragen ohne `w` (wie vorher).
+- Gate grün: 1919 bestanden, 0 Fehler, 4 übersprungen; check.mjs in Ordnung (3 alte Hinweise).
+- Für KAI zum Sprechen: die beiden neuen Teile ganz.
+
 ## Stand 30.12. 11:55 (ka-ital7: S3 und W3 gebaut)
 
 Zwei weitere Abzweigungen in `kurse/e-italienisch.json` als `art:'falle'`, `tiefer:true`, `stufe:1600`, hinter „Der Bauer auf a6“ und vor „Was du mitnimmst“ (Hauptweg, Kurzfassung [2, 10, 11] unverändert). Werte Stockfish Tiefe 24 aus Sicht Weiß:
@@ -350,4 +360,4 @@ Alle Punkte aus ka-gegen1 sind in einem Durchgang berichtigt (Commits 2ccce197 u
 
 ## Nächster Schritt
 
-ka-ital7 weiter (Vorrang vor KA.6): als Nächstes S2 (5…h6 6.0-0 d5? 7.exd5) und W2 (5…0-0 6.b4 Lb6 7.b5? Sa5!) aus der Liste im Stand 11:40, gleiche Form, Folgen vorher mit Tiefe 24 bis zum greifbaren Gewinn verlängern; danach S5 und W4/W5. m-zwischenzug, sobald mus Stellungen auf main sind (vorher jede geht-Stellung prüfen wie bei m-ablenkung).
+ka-ital7 weiter (Vorrang vor KA.6): als Nächstes W2 (5…0-0 6.b4 Lb6 7.b5? Sa5! 8.Lb3 d5 9.exd5 Sxb3 10.axb3 Sxd5, −1,63, Material gleich: ehrlich als Läuferpaar und schwache Bauern sagen oder Folge weiter rechnen, bis Material fällt) und S5 (Hauptweg 8.Te1 Sf4? 9.Sxe5!, Zahl fehlt), danach W4 oder W5. Damit wären es acht Abzweigungen; S4 entfällt (gleiches Motiv wie S2). m-zwischenzug, sobald mus Stellungen auf main sind (vorher jede geht-Stellung prüfen wie bei m-ablenkung).
