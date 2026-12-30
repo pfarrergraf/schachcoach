@@ -125,7 +125,7 @@ test('e-italienisch: Regeln aus PILOT OK',()=>{
 // der Springer nach a5 eigener Teil und laut Tiefe 26 gleich gut (-1,22 gegen -1,23), darum nicht 'Fehler'; kein Film-Wort, Bilanzen wie gerechnet
 test('e-italienisch: Berichtigungen kb-ital1/kb-ital2 (Dame d7 vor Springer a5, Bilanzen, Wörter)',()=>{
  const d7=fragen.find(b=>b.frage.m=='Qxb7');assert.ok(d7&&d7.tiefer);assert.equal(new Chess(d7.fen).get("d7")?.type,"q");
- assert.deepEqual(Object.keys(d7.frage.w),['Bxf7+']);assert.equal([].concat(d7.frage.w['Bxf7+'])[1],'Qxf7');
+ assert.deepEqual(Object.keys(d7.frage.w),['Bxf7+']);assert.equal([].concat(d7.frage.w['Bxf7+'])[1],'Qxf7 Qxb7 Kd7 Qxa8 Bxf3');assert.match(d7.frage.w['Bxf7+'][0],/Turm auf a8.*Abseits.*schlägt auf f3/s);assert.doesNotMatch(d7.frage.w['Bxf7+'][0],/nur einen Bauern/);
  const i=K.teile.findIndex(T=>T.k=='Der Bauer auf d6'),a5=K.teile[i+1];assert.equal(a5.k,'Der Springer nach a5');assert.equal(a5.tiefer,true);assert.ok(a5.s.endsWith('Qb3'));
  assert.doesNotMatch(JSON.stringify(a5),/Fehler von Schwarz|häufige Fehler/);
  assert.deepEqual(K.kurzfassung.map(n=>K.teile[n-1].k),['Der schwache Punkt','Der ruhige Weg','Der Springer nach g4']);
