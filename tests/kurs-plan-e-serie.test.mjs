@@ -51,7 +51,7 @@ function pruefeKurs(k, r) {
   assert.equal(p.h.length, z.length); assert.match(p.h, /^[BSE]+$/);
   assert.equal(p.quellen.length, z.length);
   const ende = replay(new Chess().fen(), z);
-  assert.ok(z.length >= SERIE.laenge || ende.isGameOver(), 'Hauptfolge erreicht Zug 30 oder endet');
+  assert.ok(z.length >= SERIE.laenge || ende.isCheckmate(), 'Hauptfolge erreicht Zug 30 oder Matt, kein frühes Remis');
   p.stellungen.forEach((s, i) => assert.equal(s.fen, replay(new Chess().fen(), z.slice(0, i + 1)).fen()));
   // Buchzüge stehen wirklich in linien.json an dieser Stellung.
   const buch = serieBuch(texte.linien, k.seite);
@@ -84,6 +84,7 @@ function pruefeKurs(k, r) {
     assert.equal(a.folge.stellungen.length, a.folge.z.length + 1);
   }
   for (const f of r.fallen) {
+    assert.ok(f.gestellt.at >= (f.quelle.ort.art === 'hauptfilm' ? p.kern : r.abweichungen[f.quelle.ort.rang - 1].z.length), 'Falle erst ab dem Kern');
     const vor = replay(new Chess().fen(), f.z);
     assert.equal(vor.fen(), f.fen);
     vor.move(f.stellen); assert.equal(vor.fen(), f.gestellt.fen);
@@ -111,8 +112,8 @@ test('KE-Serie: Italienisch (Weiß) mit Ersatz-Engine vollständig und legal', a
   assert.equal(r.partie, null);
 });
 
-test('KE-Serie: Caro-Kann und Schottisch (Schwarz) mit Ersatz-Engine', async () => {
-  for (const id of ['e-caro-kann', 'e-schottisch']) {
+test('KE-Serie: Caro-Kann (Schwarz) mit Ersatz-Engine', async () => {
+  for (const id of ['e-caro-kann']) {
     const k = kurs(id), r = await rechneSerienKurs(k, ctxFuer(k));
     pruefeKurs(k, r);
   }

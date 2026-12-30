@@ -1013,6 +1013,11 @@ async function waehleZug(c, kurs, ctx) {
     const nach = await wertVon(ctx, b.fen());
     if (verlust(w.cp, nach.cp, turn) < SERIE.sVerlust) return {zug, h: 'S', quelle: {datei: 'human.json', n: d[0], anteil}};
   }
+  const wdh = zug => { c.move(zug); const r = c.isThreefoldRepetition(); c.undo(); return r; };
+  if (wdh(w.varianten[0].z[0])) {
+    const alle = await wertVon(ctx, c.fen(), SERIE.tiefe, SERIE.multi), v = alle.varianten.find(v => !wdh(v.z[0]));
+    if (v) return {zug: v.z[0], h: 'E', quelle: {t: alle.t, ohneWiederholung: true}};
+  }
   return {zug: w.varianten[0].z[0], h: 'E', quelle: {t: w.t}};
 }
 
@@ -1127,10 +1132,11 @@ export async function serieAbweichungen(kurs, p, ctx) {
 
 // Fallen und Fragen aus human.json: Knoten mit n ≥ 100 auf den Linien, Züge mit Anteil
 // ≥ 5 %, Verlust bei Tiefe 22 ab 10 (Falle) bzw. ab 5 Punkten (Frage, nur Lernender).
-// linien: [{ort, z, fens}] mit fens[0] als Ausgangsstellung von z.
+// linien: [{ort, z, fens, ab}] mit fens[0] als Ausgangsstellung von z; Knoten erst ab Index ab
+// (Kern bzw. nach der Abweichung), damit der gemeinsame Stamm mehrerer Kurse nicht zählt.
 export async function serieKandidaten(kurs, linien, ctx) {
   const knoten = new Set(), kand = [];
-  for (const l of linien) for (let i = 1; i < l.fens.length; i++) {
+  for (const l of linien) for (let i = Math.max(1, l.ab); i < l.fens.length; i++) {
     const c = new Chess(l.fens[i]), key = epd(c), d = ctx.human[key];
     if (!d || d[0] < SERIE.nMin || knoten.has(key) || c.isGameOver()) continue;
     knoten.add(key);
@@ -1219,18 +1225,18 @@ export function serieKopf(kurs, texte, engine, threads) {
 export async function rechneSerienKurs(kurs, ctx) {
   if (kurs.hauptfilm) {
     const fens = fenFolge(new Chess().fen(), kurs.hauptfilm.z.split(' '));
-    const linien = [{ort: {art: 'hauptfilm'}, z: kurs.hauptfilm.z.split(' '), fens},
+    const linien = [{ort: {art: 'hauptfilm'}, z: kurs.hauptfilm.z.split(' '), fens, ab: kurs.z.split(' ').length},
       ...(kurs.abweichungen || []).map(a => ({ort: {art: 'abweichung', rang: a.rang}, z: [...a.z, ...a.folge.z],
-        fens: fenFolge(new Chess().fen(), [...a.z, ...a.folge.z])}))];
+        fens: fenFolge(new Chess().fen(), [...a.z, ...a.folge.z]), ab: a.z.length}))];
     const kand = await serieKandidaten(kurs, linien, ctx);
     return {nurFallen: true, ...await serieFallen(kurs, kand, ctx)};
   }
   const hauptfolge = await serieHauptfolge(kurs, ctx);
   const rechnung = await serieRechnung(hauptfolge, ctx);
   const abweichungen = await serieAbweichungen(kurs, hauptfolge, ctx);
-  const linien = [{ort: {art: 'hauptfilm'}, z: hauptfolge.z.split(' '), fens: fenFolge(new Chess().fen(), hauptfolge.z.split(' '))},
+  const linien = [{ort: {art: 'hauptfilm'}, z: hauptfolge.z.split(' '), fens: fenFolge(new Chess().fen(), hauptfolge.z.split(' ')), ab: hauptfolge.kern},
     ...abweichungen.map(a => ({ort: {art: 'abweichung', rang: a.rang}, z: [...a.z, ...a.folge.z],
-      fens: fenFolge(new Chess().fen(), [...a.z, ...a.folge.z])}))];
+      fens: fenFolge(new Chess().fen(), [...a.z, ...a.folge.z]), ab: a.z.length}))];
   const kand = await serieKandidaten(kurs, linien, ctx);
   const {fallen, fallenSuche} = await serieFallen(kurs, kand, ctx);
   const fragen = await serieFragen(kurs, kand, hauptfolge, ctx);
@@ -1256,7 +1262,8 @@ export async function rechneSerie(dir, {analyse, engine, threads = 8, texte, nur
     try {
       const kopf = serieKopf(kurs, texte, engine, threads), cacheDatei = `${dir}/${kurs.id}.cache.json`;
       const cache = existsSync(cacheDatei) ? JSON.parse(readFileSync(cacheDatei, 'utf8')) : {...kopf, k: {}};
-      for (const k of Object.keys(kopf)) if (JSON.stringify(cache[k]) !== JSON.stringify(kopf[k])) throw Error(`Cache passt nicht: ${k}`);
+      // Suchen hängen nur an fen, Tiefe, MultiPV und Engine; Eingaben dürfen sich ändern.
+      for (const k of ['v', 'engine', 'threads']) if (JSON.stringify(cache[k]) !== JSON.stringify(kopf[k])) throw Error(`Cache passt nicht: ${k}`);
       let neu = 0;
       const suche = async (fen, depth, multi) => {
         const key = `${depth}|${multi}|${fen}`;
