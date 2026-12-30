@@ -71,15 +71,18 @@ test('Kurslauf mit Lernstand: stelle und frage füllen Fortschritt und Karte wie
  assert.equal(S.ku[N.id].bis,Ku.anzahl(N));const st=Ln.kursStand(S,N.id,{anzahl:Ku.anzahl(N)});assert.equal(st.anteil,1);assert.equal(st.beantwortet,2);
  const c=S.karten[KK[0].id];assert.equal(c.typ,'kurs');assert.equal(c.f,heute+1,'Fehlversuch an der Kartenfrage: morgen wieder')});
 
-test('Kurs: Wahl vor der Vertiefung je Kurs gemerkt, Stand bleibt unberührt; Nein im Lauf zählt den Kurs als ganz gesehen',async()=>{const S=Ln.neuerStand(),E=lade('probe-e');
- assert.equal(Ln.kursTiefer(S,E.id),null);assert.equal(S.ku,undefined,'Lesen legt nichts an');
- assert.equal(Ln.kursTiefer(S,E.id,false),false);assert.equal(Ln.kursTiefer(S,E.id),false);assert.equal(Ln.kursTiefer(S,'probe-n'),null);
- Ln.kursTiefer(S,E.id,true);assert.equal(Ln.kursTiefer(S,E.id),true);assert.equal(Ln.kursStand(S,E.id).bis,0);
+test('Kurs: Wahl vor der Vertiefung je Teil gemerkt, alte Form gilt für jeden Teil, Stand bleibt unberührt; Nein im Lauf zählt den Kurs als ganz gesehen',async()=>{const S=Ln.neuerStand(),E=lade('probe-e');
+ assert.equal(Ln.kursTiefer(S,E.id,13),null);assert.equal(S.ku,undefined,'Lesen legt nichts an');
+ assert.equal(Ln.kursTiefer(S,E.id,13,false),false);assert.equal(Ln.kursTiefer(S,E.id,13),false);assert.equal(Ln.kursTiefer(S,E.id,20),null,'anderer Teil');assert.equal(Ln.kursTiefer(S,'probe-n',13),null);
+ Ln.kursTiefer(S,E.id,20,true);assert.deepEqual(S.ku[E.id].tiefer,{13:false,20:true});assert.equal(Ln.kursStand(S,E.id).bis,0);
+ const M=new Map,st={getItem:k=>M.get(k)??null,setItem:(k,v)=>M.set(k,v)};Ln.speichern(S,st);assert.equal(Ln.kursTiefer(Ln.laden(st),E.id,13),false,'übersteht Speichern und Laden');
+ const A=Ln.neuerStand();A.ku={[E.id]:{bis:3,r:{},tiefer:false}};assert.equal(Ln.kursTiefer(A,E.id,13),false);assert.equal(Ln.kursTiefer(A,E.id,20),false,'alte Form: eine Wahl für alle Teile');
+ Ln.kursTiefer(A,E.id,13,true);assert.deepEqual(A.ku[E.id].tiefer,{13:true});assert.equal(A.ku[E.id].bis,3);
  const P=Ku.bilder(E),Q=new Map(P.filter(b=>b.frage).map(b=>[b.fen,b.frage.m.replace(/[!?]+$/,'')])),R=Ln.neuerStand();let fen=null;
  const ctx={B:{set(f){fen=f},arrows(){},badge(){},hint(){},can:null},say:t=>{if(t.startsWith('Jetzt kommt eine Vertiefung'))setImmediate(()=>kn.find(k=>k[0]=='Nein, weiter')[1]())},acts:l=>kn=l.filter(Boolean),
   bar(){},line(){},tick(){},alive(){},talk:{replaceChildren(){}},hush(){},quiet:()=>Promise.resolve(),input:()=>{const m=Q.get(fen);return m?Promise.resolve({m:new Chess(fen).move(m)}):new Promise(()=>{})},
-  stelle:nr=>Ln.kursGesehen(R,E.id,nr),tiefer:v=>Ln.kursTiefer(R,E.id,v)};let kn=[];
- await spiele(ctx,E,{warte:w});assert.equal(Ln.kursTiefer(R,E.id),false);assert.equal(Ln.kursStand(R,E.id,{anzahl:Ku.anzahl(E)}).anteil,1)});
+  stelle:nr=>Ln.kursGesehen(R,E.id,nr),tiefer:(nr,v)=>Ln.kursTiefer(R,E.id,nr,v)};let kn=[];
+ await spiele(ctx,E,{warte:w});assert.equal(Ln.kursTiefer(R,E.id,Ku.kapitel(E).find(t=>t.tiefer).nr),false);assert.equal(Ln.kursStand(R,E.id,{anzahl:Ku.anzahl(E)}).anteil,1)});
 
 test('Musterübung: Ergebnis je Stelle in stand.ku[id].g, zuletzt falsche kommen zuerst',()=>{const S=Ln.neuerStand();
  assert.deepEqual(Ln.kursMuster(S,'probe-m'),[]);assert.equal(S.ku,undefined,'Lesen legt nichts an');

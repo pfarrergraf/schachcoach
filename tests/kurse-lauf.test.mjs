@@ -131,12 +131,12 @@ test('Kurslauf: Statistik-Schritt zeigt die Tafel nach dem Satz; ohne Eintrag nu
  assert.deepEqual(T[0].t,Ku.tafel(Ku.stufenFuer(K,echteStufen,probeStufen),st.stat));assert.ok(T[0].t.some(r=>r.wenig)&&T[0].t.some(r=>r.zuege.some(z=>z.punkte==null)));
  const{o,T:T2}=await lauf({stufen:[],k:{}});assert.equal(T2.length,0);assert.ok(texte(o).includes(st.text))});
 
-// KU.7b: Frage vor einer Vertiefung (tiefer-Teil); merk = gemerkte Wahl (ctx.tiefer()), knopf = Antwort auf die Frage
+// KU.7b: Frage vor einer Vertiefung (tiefer-Teil); merk = gemerkte Wahl (ctx.tiefer(nr)), Wert oder {nr: Wahl}; knopf = Antwort auf die Frage, Text oder Liste der Antworten nacheinander
 // der Lernende zieht an jeder Frage (auch einer wiederholten) den Zug des Kurses; zurueckAn = Stellung einer Frage, an der er beim ersten Mal statt zu ziehen „Zurück“ drückt
 function tieferLauf(K,{merk=null,knopf=null,ab=1,bei,zurueckAn}={}){let zur=0;const P=Ku.bilder(K),Q=new Map(P.filter(b=>b.frage).map(b=>[b.fen,b.frage.m.replace(/[!?]+$/,'')])),gemerkt=[],o=ctxFuer([],{aktion:o=>{
-  const t=o.ges.at(-1).t;if(t.startsWith('Jetzt kommt eine Vertiefung')&&knopf)setImmediate(()=>o.druck(knopf));bei?.(o,t)}});
+  const t=o.ges.at(-1).t;if(t.startsWith('Jetzt kommt eine Vertiefung')&&knopf){const k=Array.isArray(knopf)?knopf.shift():knopf;if(k)setImmediate(()=>o.druck(k))}bei?.(o,t)}});
  o.ctx.input=()=>{const f=o.sets.at(-1),m=Q.get(f);if(f==zurueckAn&&!zur++){setImmediate(()=>o.druck('Zurück'));return new Promise(()=>{})}return m?Promise.resolve({m:new Chess(f).move(m)}):new Promise(()=>{})};
- o.ctx.tiefer=v=>{if(v===undefined)return merk;gemerkt.push(v)};return spiele(o.ctx,K,{ab,warte:w}).then(r=>({r,o,gemerkt,P,T:texte(o),frage:texte(o).filter(t=>t.startsWith('Jetzt kommt eine Vertiefung'))}))}
+ o.ctx.tiefer=(nr,v)=>{if(v===undefined)return merk&&typeof merk=='object'?merk[nr]??null:merk;gemerkt.push(v);(o.tnr??=[]).push(nr)};return spiele(o.ctx,K,{ab,warte:w}).then(r=>({r,o,gemerkt,P,T:texte(o),frage:texte(o).filter(t=>t.startsWith('Jetzt kommt eine Vertiefung'))}))}
 const tiefNr=P=>[...new Set(P.filter(b=>b.tiefer).map(b=>b.nr))];
 
 test('Vertiefung: Frage mit Stufe und Titel; Ja spielt den Teil und merkt die Wahl',async()=>{const K=lade('probe-e'),{r,o,gemerkt,P,T,frage}=await tieferLauf(K,{knopf:SAETZE.ja});
@@ -153,6 +153,14 @@ test('Vertiefung: gemerkte Wahl ohne Frage; Link in den Teil spielt ihn; ohne ct
  const b=await tieferLauf(K,{merk:true});assert.deepEqual([b.frage.length,b.T.includes(txt)],[0,true]);
  const c=await tieferLauf(K,{merk:false,ab:tiefNr(P)[0]});assert.deepEqual([c.frage.length,c.T.includes(txt)],[0,true]);
  const o=ctxFuer(P.filter(b=>b.frage).map(b=>b.frage.m.replace(/[!?]+$/,'')));await spiele(o.ctx,K,{warte:w});assert.ok(!texte(o).some(t=>t.startsWith('Jetzt kommt eine Vertiefung')))});
+
+test('Vertiefung je Teil (KU.9c): zwei tiefer-Teile, jeder mit eigener Frage und eigener Wahl',async()=>{const E=lade('probe-e'),t=E.teile,K={...E,teile:[t[0],t[1],t[5],t[2],t[3],t[4],{...t[5],k:'Noch ein Blick des Meisters',z:['Noch einmal ganz langsam.',...t[5].z.slice(1)]}]};
+ const kap=Ku.kapitel(K).filter(x=>x.tiefer).map(x=>x.nr),P=Ku.bilder(K),txt=n=>P.filter(b=>b.tiefer&&b.teil==n&&b.text).map(b=>b.text);assert.equal(kap.length,2);
+ const a=await tieferLauf(K,{knopf:[SAETZE.nein,SAETZE.ja]});assert.equal(a.frage.length,2,'jeder Teil fragt');assert.deepEqual(a.gemerkt,[false,true]);assert.deepEqual(a.o.tnr,kap);
+ assert.ok(!a.T.some(s=>s==txt(2)[0]),'erster Teil ausgelassen');assert.ok(a.T.includes(txt(6)[0]),'zweiter Teil gespielt');assert.equal(a.r.fertig,true);
+ const b=await tieferLauf(K,{merk:{[kap[0]]:true},knopf:SAETZE.nein});assert.equal(b.frage.length,1,'nur der Teil ohne gemerkte Wahl fragt');assert.deepEqual(b.o.tnr,[kap[1]]);
+ assert.ok(b.T.includes(txt(2)[0]));assert.ok(!b.T.includes(txt(6)[0]));assert.equal(b.o.stellen.at(-1),P.at(-1).nr,'Fortschritt bis ans Ende');
+ const c=await tieferLauf(K,{merk:{[kap[0]]:false,[kap[1]]:false}});assert.deepEqual([c.frage.length,c.T.includes(txt(2)[0]),c.T.includes(txt(6)[0])],[0,false,false])});
 
 test('Vertiefung in der Mitte: Nein landet dort, wo der Kern weitergeht; Zurück und Vor lassen sie aus',async()=>{const E=lade('probe-e'),t=E.teile,K={...E,teile:[t[0],t[1],t[5],t[2],t[3],t[4]]};
  assert.deepEqual(Ku.pruefe(K),Ku.pruefe(E),'nicht schlechter als probe-e');const P=Ku.bilder(K),N=tiefNr(P),j=P.findIndex(b=>b.tiefer),h=P.findLastIndex(b=>b.tiefer)+1,vorher=P.slice(0,j).filter(b=>b.text).at(-1).text;
