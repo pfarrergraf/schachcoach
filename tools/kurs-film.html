@@ -13,7 +13,7 @@ body{display:block;position:relative;width:1920px;height:1080px}
 .pc{transition:none!important}.co{font-size:24px;padding:5px 7px}.bdg::after{font-size:32px}
 #inhalt{position:absolute;left:1010px;right:52px;top:162px;bottom:140px;display:flex;flex-direction:column;gap:26px;overflow:visible}
 #kapitel{flex:none;padding-bottom:3px;font-size:34px;color:#9ec1ff;font-weight:700;line-height:1.2}
-#zugzeile{flex:none;font-size:31px;line-height:1.35;color:#ced5db;min-height:84px;white-space:pre-wrap}
+#zugzeile{flex:none;font-size:31px;line-height:1.35;color:#ced5db;min-height:42px;white-space:pre-wrap}
 #phase{flex:none;font-size:37px;font-weight:750;color:#9ec1ff;min-height:46px}
 #text{font-size:42px;font-weight:550;line-height:1.3;flex:1;min-height:0;overflow-wrap:anywhere;white-space:pre-wrap}
 #pause{height:16px;background:#364350;border-radius:8px;overflow:hidden;flex:none}#pause i{display:block;height:100%;background:#9ec1ff;width:100%}
@@ -25,14 +25,16 @@ body.hoch{width:1080px;height:1920px}
 .hoch #zugzeile{flex:none;font-size:29px;min-height:42px}.hoch #phase{flex:none;font-size:34px;min-height:42px}.hoch #text{font-size:49px}
 .hoch #hinweis{left:36px;right:74px;bottom:55px;font-size:27px}
 #marke{flex:none;align-self:flex-start;font-size:30px;font-weight:750;color:#1b1206;background:#ffc861;border-radius:10px;padding:4px 16px}
-#tafel{flex:none;font-size:28px;line-height:1.3;background:#18222b;border:2px solid #364350;border-radius:12px;padding:14px 18px;display:grid;grid-template-columns:auto auto 1fr;gap:6px 18px}
-#tafel>small{grid-column:1/-1;color:#9ec1ff;font-size:26px;font-weight:700}#tafel b{font-weight:750}#tafel span{color:#bbc6cf}
+#tafel{flex:none;font-size:28px;line-height:1.2;background:#18222b;border:2px solid #364350;border-radius:12px;padding:12px 18px;display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:4px 18px;align-items:start}
+#tafel>small{grid-column:1/-1;color:#9ec1ff;font-size:24px;font-weight:700}#tafel b{font-weight:750;display:block}#tafel span{color:#bbc6cf;font-size:.8em;display:block;white-space:nowrap}#tafel .z{white-space:nowrap}#tafel .z small{display:block;color:#bbc6cf;font-size:.8em}#tafel .wenig{grid-column:2/-1;color:#bbc6cf}
 #muster{flex:none;font-size:26px;color:#bbc6cf;line-height:1.3}
 #schluss{position:absolute;inset:0;z-index:1000;background:#101418;display:flex;flex-direction:column;justify-content:center;padding:0 140px;gap:34px}
 #schluss small{font-size:36px;color:#9ec1ff;font-weight:700}#spruch{font-size:64px;font-weight:650;line-height:1.3;margin:0;max-height:620px;overflow-wrap:anywhere}#schlusstitel{font-size:32px;color:#bbc6cf}
 .hoch #tafel{order:-1;font-size:30px}.hoch #marke{font-size:30px}.hoch #schluss{padding:0 70px}.hoch #spruch{font-size:66px;max-height:1100px}
-body.mit-tafel #phase:empty,body.mit-tafel #pause,body.mit-tafel #muster,body.mit-tafel.hoch #zugzeile{display:none}body.mit-tafel #inhalt{gap:16px}
-body.mit-tafel.hoch #tafel{font-size:27px;padding:12px 16px}
+body.mit-tafel #phase:empty,body.mit-tafel #pause,body.mit-tafel #muster,body.mit-tafel #zugzeile{display:none}body.mit-tafel #inhalt{gap:16px}body.mit-tafel #text{flex:0 1 auto}
+body.mit-tafel.hoch #tafel{font-size:30px;padding:12px 16px}
+/* Hochkant mit Tafel: kleineres Brett, damit sieben Stufen samt Punktquote unter das Brett passen. */
+body.mit-tafel.hoch #brett{left:142px}body.mit-tafel.hoch #board{width:740px!important;height:740px!important}body.mit-tafel.hoch #inhalt{top:984px}
 [hidden]{display:none!important}
 </style></head><body>
 <header id="kopf"><small>Schachcoach · Meisterkurs</small><h1 id="titel"></h1></header>
@@ -53,14 +55,18 @@ window.bild=async (b,rest=1)=>{
  B.set(b.fen,{side:F.side,last:b.last});if(b.a?.length)B.arrows(b.a);if(b.felder?.length)B.hint(b.felder);
  if(b.m&&b.last)B.badge(b.last.to,b.m,b.m.includes('?')?'trap':'good');
  const wert=$('#wert'),zahl=wert.querySelector('b'),we=b.weiss,dr=F.side==='b';wert.classList.toggle('dreh',dr);
- wert.style.setProperty('--w',b.wert.p+'%');zahl.textContent=b.wert.t;zahl.className=(we!==dr?'u ':'o ')+(we?'we':'sw');
+ // Offene Frage: keine Bewertungsleiste, sie verriete die Antwort.
+ wert.style.visibility=b.wert?'visible':'hidden';if(b.wert){wert.style.setProperty('--w',b.wert.p+'%');zahl.textContent=b.wert.t;zahl.className=(we!==dr?'u ':'o ')+(we?'we':'sw')}
  $('#kapitel').textContent=b.k;$('#zugzeile').textContent=b.zeile;$('#phase').textContent=b.phase==='frage'?'Was spielst du? · '+(b.fen.split(' ')[1]==='w'?'Weiß':'Schwarz')+' am Zug':b.phase==='antwort'?'Auflösung':b.phase==='vertiefung'?'Vertiefung':'';
  const marke=$('#marke');marke.textContent=b.marke||'';marke.hidden=!b.marke;
  const muster=$('#muster');muster.textContent=b.musterZeile||'';muster.hidden=!b.musterZeile;
  // Statistik als Text in festen Zellen; die Daten kommen fertig aus Node.
  const tafel=$('#tafel'),zeilen=b.statTafel||[];tafel.hidden=!zeilen.length;document.body.classList.toggle('mit-tafel',!!zeilen.length);tafel.replaceChildren();
- if(zeilen.length){const k=document.createElement('small');k.textContent='So wird hier gespielt';tafel.append(k);
-  for(const z of zeilen)for(const [tag,t] of [['b',z.stufe],['span',z.partien],['div',z.zuege]]){const e=document.createElement(tag);e.textContent=t;tafel.append(e)}}
+ if(zeilen.length){const neu=(tag,t,cls)=>{const e=document.createElement(tag);if(t!=null)e.textContent=t;if(cls)e.className=cls;return e};
+  tafel.append(neu('small','So wird hier gespielt · Zahl = Partien'));
+  for(const z of zeilen){const kopf=neu('div');kopf.append(neu('b',z.stufe),neu('span',z.herkunft+' · '+z.partien));tafel.append(kopf);
+   if(!z.zuege.length){tafel.append(neu('div','zu wenige für Anteile','wenig'));continue}
+   for(let i=0;i<3;i++){const c=neu('div',z.zuege[i]?.zug||'','z');if(z.zuege[i]?.punkte)c.append(neu('small',z.zuege[i].punkte));tafel.append(c)}}}
  const schluss=$('#schluss');schluss.hidden=b.phase!=='merkspruch';$('#spruch').textContent=b.phase==='merkspruch'?b.text:'';
  $('#text').textContent=b.text||'';$('#pause').style.visibility=b.phase==='frage'?'visible':'hidden';$('#pause i').style.width=Math.max(0,Math.min(1,rest))*100+'%';
  passe($('#text'),F.format==='hoch'?49:42,30);if(!schluss.hidden)passe($('#spruch'),F.format==='hoch'?66:64,40);passe($('#zugzeile'),F.format==='hoch'?29:31,23);

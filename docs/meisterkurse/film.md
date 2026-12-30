@@ -81,12 +81,19 @@ ganzen Kurses (Links und App spielen den ganzen Kurs).
   über `merksatz` (Kennung). Fehlt er, gibt es keine Tafel und einen Hinweis.
 - Beide Tafeln sind stumm (der Stimme-B-Export enthält den Vertiefungssatz nicht), bilden kein eigenes Kapitel und
   werden nie auf zehn Sekunden aufgefüllt.
-- **Statistiktafel** für `{stat}`: „So wird hier gespielt“, je Stufe aus `kurse/stufen.json` (Reihenfolge wie
-  `stufen[]`, `GM` heißt Großmeister) Zahl der Partien und die drei häufigsten Züge in deutscher Notation; unter
-  100 Partien „zu wenige für Anteile“. Quer rechts unter dem Satz, hochkant direkt unter dem Brett; Schrift
-  mindestens 27 px auch bei sieben Stufen. Je Zeile 1,5 s mehr Lesezeit. Fehlt die Stellung in der Datei: keine
-  Tafel, Hinweis. Probekurse (`probe:true`) lesen zusätzlich `probe-stufen.json` und `probe-merksprueche.json`
-  (wie `tools/kurs-pruef.mjs`).
+- **Statistiktafel** für `{stat}`: „So wird hier gespielt · Zahl = Partien“, je Stufe aus `kurse/stufen.json`
+  (Reihenfolge wie `stufen[]`, `GM` heißt Großmeister). Jede Zeile nennt ihre **Herkunft** aus `stufen[].art`
+  („Lichess online“ oder „am Brett“; Probedaten heißen so), nie eine Zeile ohne Kennzeichnung, dazu die Zahl der
+  Partien und die drei häufigsten Züge in deutscher Notation mit Anteil; darunter klein „punktet <x> %“ (Ergebnis des
+  Ziehenden nach dem Zug), aber nur, wenn der Zug selbst mindestens 100-mal gespielt wurde (`n × anteil ≥ 100`).
+  Unter 100 Partien „zu wenige für Anteile“. Quer direkt unter dem Satz (Satz wächst nur so weit wie nötig),
+  hochkant unter einem kleineren Brett (740 px), damit sieben Stufen passen; Schrift mindestens 27 px. Je Zeile
+  1,5 s mehr Lesezeit. Fehlt die Stellung in der Datei oder ist ihr Eintrag leer (`{}`): keine Tafel, Hinweis.
+  Probekurse (`probe:true`) lesen zusätzlich `probe-stufen.json` und `probe-merksprueche.json` (wie `tools/kurs-pruef.mjs`).
+- **Offene Frage ohne Bewertungsleiste** (KF.7): Während der Denkpause ist die Leiste unsichtbar (sie verriete die
+  Antwort), das Brett bleibt an seinem Platz; mit der Auflösung kommt sie zurück.
+- **Keine Notationszeile** (KF.7): Unter dem Kapitel steht nur der letzte Zug in Worten, z. B. „Weiß: Turm nach a6,
+  Schach“, „Schwarz: Bauer schlägt auf d4“, „Weiß rochiert kurz“. Bei der Frage ist das der Zug davor, nie die Antwort.
 - **Falle**: gelbes Kennzeichen „Falle · Weiß stellt sie“ (`fuer`) über dem Kapitel, auf allen Bildern des Fallenteils.
 - **Muster**: kleine Zeile „Muster: <Titel>“ aus `kurse/<m-id>.json` (Verweise am Schritt und Teil, sonst am Kurs);
   ohne Datei die Kennung ohne Vorsilbe.
@@ -102,6 +109,20 @@ Musterkurse (`m-…`, Stichwort „Schachmuster“) sind erlaubt.
 Kursübersicht: dritte Gruppe „Muster“, Filter „Deine Stufe“ als Links (`kurse.html?stufe=1600` zeigt Kurse, deren
 Kern bis 1600 verständlich ist; ohne `stufe` im Index: für alle), je Kurs „ab Stufe <n>“ und der Merkspruch. Dafür
 braucht `kurse/index.json` die optionalen Felder `stufe` und `merkspruch` (Text) – Wunsch an KU/Integrator.
+
+## Serie: alle Kurse des Index (KF.7)
+
+```sh
+/home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie --stumm
+node tools/kurs-film.mjs --serie n-lucena e-london --stumm     # nur die genannten
+```
+
+Ohne Kennungen nimmt die Serie jede Kennung aus `kurse/index.json`, je quer (Kern) und hochkant (`kurz`), höchstens
+zwei Renderläufe zugleich (jeder Lauf auf einem freien Loopback-Port). Je fertigem Film danach `tools/kurs-meta.mjs
+<id> --format <f>` (nach `<Filmordner>/meta/`) und drei Standbilder nach `<Filmordner>/standbilder/<id>.<f>.<name>.png`:
+`frage` (mitten in der ersten Denkpause), `antwort` (ihre Auflösung), `merkspruch` (Schlusstafel). Ein Fehler, etwa
+hochkant über drei Minuten ohne `kurzfassung`, stoppt die übrigen Filme nicht; die CLI nennt ihn am Ende und endet
+mit Code 1. Ändern sich Kurstexte, genügt derselbe Aufruf erneut; die Dateien werden ersetzt.
 
 ## Rendern (KF.1, KU-Anbindung KF.5)
 
