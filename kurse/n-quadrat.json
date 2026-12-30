@@ -28,7 +28,7 @@
    ["a6","Dein Bauer zieht weiter. Mit jedem Schritt wird sein Quadrat kleiner.",{"h":"T","f":"a6 b6 c6 a7 b7 c7 a8 b8 c8"}],
    ["Kd2","Schwarz rückt näher an deinen König heran, nach d2. Deinen Bauern erreicht er nicht mehr.",{"h":"T"}],
    ["a7","Noch ein Schritt, und der Bauer steht vor dem Ziel.",{"h":"T","f":"a7 b7 a8 b8"}],
-   ["Ke3","Schwarz geht zurück nach e3. Am Rand neben deinem König wäre er noch schneller matt.",{"h":"T"}]
+   ["Ke3","Schwarz geht zurück nach e3. Den Bauern hält er nicht mehr auf.",{"h":"T"}]
   ]},
   {"k":"Die neue Dame", "z": [
    {"q":"Noch ein Schritt bis zur Umwandlung, und niemand hält den Bauern mehr auf. Was wird aus ihm?","m":"a8=Q","t":"Eine Dame. Mit ihr setzt du am schnellsten matt.","h":"Welche Figur setzt am schnellsten matt?","ok":{"a8=R":"Auch ein Turm gewinnt. Bis zum Matt dauert es aber länger."},"w":{"a8=B":"Ein Läufer allein kann nicht matt setzen. Es bleibt remis.","a8=N":"Ein Springer allein kann nicht matt setzen. Es bleibt remis."},"sonst":"Das gewinnt noch, denn der Bauer läuft dir nicht weg. Aber jetzt ist der Moment für die Dame.","hk":"T","f":"a8"},

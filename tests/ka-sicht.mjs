@@ -9,7 +9,7 @@ const {chromium}=await import(process.env.PW||process.env.HOME+'/.npm/_npx/31e32
 const br=await chromium.launch({executablePath:process.env.CHROME||process.env.HOME+'/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell'});
 const GROESSEN=(process.env.GROESSEN||'390x800,412x790,1280x800').split(',').map(g=>g.split('x').map(Number)),SCHEMA=(process.env.SCHEMA||'dark').split(','),id=process.env.KURS||'m-griechisches-geschenk';
 // Fehlzug je Frage ohne w: naheliegend, aber nicht gesucht
-const FEHL={'Bxh7+':'Ng5','Ng5+':'Qc2+'};let fehler=0;
+const FEHL={'Bxh7+':'Ng5','Ng5+':'Qc2+','Nc7+':'Na3','Qa4+':'a3'};let fehler=0;
 const K=JSON.parse(readFileSync(new URL(`../kurse/${id}.json`,import.meta.url))),B=Ku.bilder(K),FR=B.filter(b=>b.frage),PT=K.teile.length-1,PL=B.filter(b=>b.teil==PT).map(b=>b.nr).filter((x,i,a)=>a.indexOf(x)==i);
 const L=K.art=='muster'?Ku.mischung(K,undefined,()=>0,[]):[];
 const mess=p=>p.evaluate(()=>{const v=e=>e&&e.offsetParent!==null&&!e.hidden,bd=document.querySelector('#board').getBoundingClientRect(),T=document.querySelector('#talk');
