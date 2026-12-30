@@ -194,9 +194,10 @@ test('Geht das hier?: geht – Ja, dann der Schlüsselzug; die Folge wird gezeig
  assert.ok(o.werte.length&&o.werte.every(f=>f==null),'Bewertungsleiste bleibt aus');assert.ok(o.zeilen.every(z=>z.h==0),'keine Notation');
  assert.equal(o.inputs,1,'vor Ja/Nein nimmt das Brett keinen Zug')});
 
-test('Geht das hier?: gehtNicht mit falschem Ja – Bedingung mit Feldern, warum mit seinen Feldern, Widerlegung, bessere Zug mit grünem Pfeil, dann Weiter',async()=>{const{L,o,r,T}=await uebung(['nicht|1'],['Ja'],['Ne5']),S=L[0];
- assert.ok(T.includes(SAETZE.nichtDoch));const t=SAETZE.fehlt.replace('{t}',S.bedingung.text);assert.ok(T.includes(t));
- assert.ok(o.hints.some(h=>h.join()=='e5,g5'),'Felder der Bedingung');assert.ok(o.hints.some(h=>h.join()=='f3,h7'),'Felder aus warum');
+test('Geht das hier?: gehtNicht mit falschem Ja – Bedingung als Überschrift, warum mit seinen Feldern, Widerlegung, „Besser ist“ mit grünem Pfeil, dann Weiter',async()=>{const{L,o,r,T}=await uebung(['nicht|1'],['Ja'],['Ne5']),S=L[0];
+ assert.ok(T.includes(SAETZE.nichtDoch));const t='Bedingung: Springer nach e5 oder g5';assert.equal(SAETZE.fehlt.replace('{t}',Ku.bedingungKurz(S.bedingung)),t);assert.ok(T.includes(t),'Überschrift aus kurz');
+ assert.ok(!T.some(x=>x.includes(S.bedingung.text)),'der Ja-Satz der Bedingung fällt weg');assert.ok(!o.hints.some(h=>h.join()=='e5,g5'),'keine Felder der Bedingung');assert.ok(o.hints.some(h=>h.join()=='f3,h7'),'Felder aus warum');
+ const bs='Besser ist: Der Springer zieht von f3 nach e5.';assert.equal(SAETZE.besser.replace('{z}',Ku.zugWorte(S.fen,S.besser)),bs);assert.ok(T.indexOf(bs)>T.indexOf(SAETZE.stattdessen),'Besser ist nach dem Zug');
  assert.ok(T.indexOf(S.warum)>T.indexOf(t));const wid=nach(S.fen,[S.m,...S.folge]);assert.ok(o.sets.includes(wid),'Widerlegung vorgespielt');assert.ok(o.arrows.some(a=>a[0][2]=='#d62b1f'));
  assert.ok(T.indexOf(SAETZE.stattdessen)>T.indexOf(S.warum));assert.deepEqual(o.bei.find(x=>x[0]==t)[1],[SAETZE.beenden],'nach der Antwort kein Ja/Nein mehr');assert.ok(o.sets.includes(nach(S.fen,['Ne5'])));
  assert.ok(o.arrows.some(a=>a.length==1&&a[0].join()=='f3,e5,#15781b'),'grüner Pfeil für besser');

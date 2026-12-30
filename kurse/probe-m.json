@@ -19,7 +19,7 @@
  ],
  "bedingungen": [
   {"k":"laeufer","text":"Dein Läufer auf d3 zielt ungehindert auf h7.","f":"d3 h7","a":"d3h7"},
-  {"k":"springer","text":"Ein Springer steht auf e5 oder springt mit Schach nach g5.","f":"e5 g5"},
+  {"k":"springer","kurz":"Springer nach e5 oder g5","text":"Ein Springer steht auf e5 oder springt mit Schach nach g5.","f":"e5 g5"},
   {"k":"dame","text":"Deine Dame oder dein Turm kommt sofort zum König, über h5 oder die h-Linie.","f":"h5"}
  ],
  "geht": [

@@ -227,12 +227,16 @@ Stand 30.12.2026 (Konto c1).
   Brett springt nicht (KU.9a): Breite bei Schritt 31 (ohne Knopf), 32 (mit Knopf), an der Frage und danach gleich, 390×800: 360, 412×790: 382, 1280×800: 645.
   `KURSE=e-london OHNE_LISTE=1 node tests/kurse-sicht.mjs`: 79 Ansichten ok, alles sichtbar. Links gehen auch auf Kurse im Stand `entwurf`, wie die Liste „Meisterkurse“.
 
+- **KU.7b (2) „Geht das hier?“ spricht jetzt** (`17d0a176`): bei gehtNicht Überschrift `SAETZE.fehlt='Bedingung: {t}'` mit `Ku.bedingungKurz(b)` (ohne Felder und
+  Pfeile der Bedingung, ihr Ja-Satz entfällt), dann `warum` mit Feldern und Widerlegung; nach dem besseren Zug `SAETZE.besser='Besser ist: {z}.'` mit `Ku.zugWorte`
+  und grünem Pfeil. `tools/stimme.mjs` sammelt beide schon (KURS.besser gesetzt → nur noch „Bedingung: <kurz>“). `probe-m` Bedingung springer mit `kurz`.
+  Test in tests/kurse-lauf.test.mjs angepasst; format.md nachgetragen. Gate 1956/1956, `check` in Ordnung.
+
 ## Nächster Schritt
 
-KU.7b (2): Wenn `grep "bedingungKurz\|SAETZE.besser\|KURS.besser" tools/stimme.mjs` trifft: in `uebe` Überschrift `SAETZE.fehlt='Bedingung: {t}'` mit `Ku.bedingungKurz(b)`
-und nach dem besseren Zug `SAETZE.besser` mit `Ku.zugWorte(…)` (der Integrator gibt beide an die Stimme weiter, nicht darauf warten). Sonst Kennzeichen einer Falle im
-Abspieler aus `b.falle` (`fuer`: wer stellt sie, `gesund`: ist der Köderzug gesund oder nicht; Satz als `SAETZE`-Vorlage, einmal je Teil wie `kennst`, nicht an einer
-Frage), Test in tests/kurse-lauf.test.mjs (probe-e hat eine Falle); dann (3) im Musterkurs die Eröffnungen aus `in` als Link (Kurs im Index) oder Text (Name über
+KU.7b: Kennzeichen einer Falle im Abspieler aus `b.falle` (`fuer`: wer stellt sie, `gesund`: ist der Köderzug gesund oder nicht; Satz als `SAETZE`-Vorlage, einmal je
+Teil wie `kennst` in `spiele` (kurse-lauf.js ~Zeile 100), nicht an einer Frage), Test in tests/kurse-lauf.test.mjs (probe-e hat eine Falle); neue Vorlage in `STUMM`
+von tools/stimme.mjs ist Sache des Integrators → `wiring`. Dann (3) im Musterkurs die Eröffnungen aus `in` als Link (Kurs im Index) oder Text (Name über
 `planNamen`, eroeffnungen `name`) zeigen, am ersten Bild oder auf der Schlusskarte, über `ctx.verweis` (Auftrag ku-index2). Erst dann KU.7 `- [x]`.
 Laufend (ku-ton8 (1)): KU pflegt `kurse/index.json` und `kurse/merksprueche.json`; neue Kurse anderer Spuren mit Merkspruch nach Sachkern, Index mit `alle --index`
 (entwurf), nach der Gegenlesung `--frei=<id>`.
