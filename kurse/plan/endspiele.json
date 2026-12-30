@@ -6210,6 +6210,208 @@
           }
         }
       }
+    },
+    "folge": [
+      "b6",
+      "axb6",
+      "c6",
+      "bxc6",
+      "a6",
+      "Kg7",
+      "a7",
+      "c5",
+      "a8=Q"
+    ],
+    "ende": "umwandlung",
+    "bisMatt": [
+      "Kf6",
+      "Kf2",
+      "Kf5",
+      "Ke3",
+      "Ke5",
+      "Qc6",
+      "c4",
+      "Qxc4",
+      "c5",
+      "Qb3",
+      "b5",
+      "Qb2+",
+      "Kd5",
+      "Qxb5",
+      "Ke5",
+      "Qxc5+",
+      "Ke6",
+      "Ke4",
+      "Kf6",
+      "Qe5+",
+      "Kg6",
+      "Qe7",
+      "Kh5",
+      "Kf5",
+      "Kh6",
+      "Qb7",
+      "Kh5",
+      "Qh1#"
+    ],
+    "plan": [
+      "b6"
+    ],
+    "fehler": [
+      {
+        "fen": "6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1",
+        "m": "a6",
+        "ergebnis": "loss",
+        "cp": -1237,
+        "sicht": "weiss",
+        "widerlegung": [
+          "bxa6",
+          "bxa6",
+          "Kf7",
+          "Kf2"
+        ],
+        "ende": "engine",
+        "schluss": {
+          "fen": "8/p1p2k2/P7/2P5/8/8/5K2/8 b - - 2 3",
+          "cp": -1229
+        },
+        "quelle": {
+          "art": "engine",
+          "name": "Stockfish",
+          "tiefe": 30,
+          "threads": 8,
+          "hashMB": 256,
+          "binarySha256": "73f21ad5e516e9573aaa1700235ef59964dedaac704b6aa5253032e106fe048a",
+          "stand": "2026-12-30T17:20:46.233Z"
+        }
+      },
+      {
+        "fen": "6k1/ppp5/8/PPP5/8/8/8/6K1 w - - 0 1",
+        "m": "c6",
+        "ergebnis": "loss",
+        "cp": -1202,
+        "sicht": "weiss",
+        "widerlegung": [
+          "bxc6",
+          "bxc6",
+          "Kf7",
+          "Kf2"
+        ],
+        "ende": "engine",
+        "schluss": {
+          "fen": "8/p1p2k2/2P5/P7/8/8/5K2/8 b - - 2 3",
+          "cp": -1149
+        },
+        "quelle": {
+          "art": "engine",
+          "name": "Stockfish",
+          "tiefe": 30,
+          "threads": 8,
+          "hashMB": 256,
+          "binarySha256": "73f21ad5e516e9573aaa1700235ef59964dedaac704b6aa5253032e106fe048a",
+          "stand": "2026-12-30T17:20:46.233Z"
+        }
+      }
+    ],
+    "engineSerie": {
+      "quelle": {
+        "art": "engine",
+        "name": "Stockfish",
+        "tiefe": 30,
+        "threads": 8,
+        "hashMB": 256,
+        "binarySha256": "73f21ad5e516e9573aaa1700235ef59964dedaac704b6aa5253032e106fe048a",
+        "stand": "2026-12-30T17:20:46.233Z"
+      },
+      "varianten": [
+        {
+          "nach": "axb6",
+          "folge": [
+            "b6",
+            "axb6",
+            "c6",
+            "bxc6",
+            "a6",
+            "Kg7",
+            "a7",
+            "c5",
+            "a8=Q"
+          ],
+          "ende": "umwandlung",
+          "bisMatt": [
+            "Kf6",
+            "Kf2",
+            "Kf5",
+            "Ke3",
+            "Ke5",
+            "Qc6",
+            "c4",
+            "Qxc4",
+            "c5",
+            "Qb3",
+            "b5",
+            "Qb2+",
+            "Kd5",
+            "Qxb5",
+            "Ke5",
+            "Qxc5+",
+            "Ke6",
+            "Ke4",
+            "Kf6",
+            "Qe5+",
+            "Kg6",
+            "Qe7",
+            "Kh5",
+            "Kf5",
+            "Kh6",
+            "Qb7",
+            "Kh5",
+            "Qh1#"
+          ]
+        },
+        {
+          "nach": "cxb6",
+          "folge": [
+            "b6",
+            "cxb6",
+            "a6",
+            "bxa6",
+            "c6",
+            "Kf7",
+            "c7",
+            "Kf6",
+            "c8=Q"
+          ],
+          "ende": "umwandlung",
+          "bisMatt": [
+            "a5",
+            "Kf2",
+            "Ke5",
+            "Qd7",
+            "a4",
+            "Qxa4",
+            "b5",
+            "Qxb5+",
+            "Kf4",
+            "Qc4+",
+            "Ke5",
+            "Ke3",
+            "a5",
+            "Qc5+",
+            "Ke6",
+            "Kf4",
+            "a4",
+            "Qc6+",
+            "Kf7",
+            "Kf5",
+            "Kg8",
+            "Kf6",
+            "a3",
+            "Qg2+",
+            "Kh7",
+            "Qg7#"
+          ]
+        }
+      ]
     }
   },
   {

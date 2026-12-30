@@ -556,6 +556,70 @@ export async function durchbruch(e,analyse,quelle){
   engine:{varianten,stellungen}};
 }
 
+// Engine-Serie bewusst ohne tb/DTM: cp-Grenzen sind berechnete Einschätzungen,
+// keine exakten WDL-Kategorien. Vollständige MultiPV nur vor der Umwandlung.
+export async function durchbruchSerie(e,analyse,quelle){
+ if(e.id!=='n-durchbruch')throw Error('Engine-Serie nur für n-durchbruch');
+ const stellungen={},auch={},baum={};
+ const lade=async(c,alle=false)=>{
+  if(c.isGameOver())return [];
+  const key=epd(c.fen()),alt=stellungen[key];
+  if(alt&&(!alle||alt.zuege.length===c.moves().length))return alt.zuege;
+  const daten=await analyse(c.fen(),{depth:30,multi:alle?99:1});
+  const zuege=daten.map(r=>{
+   if(r.depth<30||!Number.isFinite(r.cp)||!r.pv?.length)throw Error('Unvollständiger Tiefe-30-Beleg');
+   const a=new Chess(c.fen()),pv=r.pv.map(u=>a.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san);
+   return {m:pv[0],cp:r.cp*(c.turn()==='w'?1:-1),pv};
+  });
+  if(!zuege.length||new Set(zuege.map(z=>z.m)).size!==zuege.length||
+   alle&&zuege.length!==c.moves().length)throw Error('Unvollständige Engine-Zugtabelle');
+  stellungen[key]={fen:c.fen(),tiefe:30,quelle,zuege};return zuege;
+ };
+ const antwort=async c=>{
+  const z=await lade(c);if(z.length)baum[epd(c.fen())]=[z[0].m];
+ };
+ const linie=async nach=>{
+  const c=new Chess(e.fen),folge=[];let umw;
+  for(let ply=0;ply<160&&!c.isGameOver();ply++){
+   const eigen=c.turn()===e.seite,kern=umw===undefined,z=await lade(c,kern&&eigen||ply===1);
+   const m=ply===0?'b6':ply===1&&nach?nach:z[0].m;
+   // Die beiden Schlagantworten werden gesondert berechnet, auch wenn die
+   // Engine eine davon kürzer widerlegt. Sie sind keine exakten DTM-Gleichen.
+   const kandidat=z.find(x=>x.m===m)??(await lade(c,true)).find(x=>x.m===m);
+   if(!kandidat||kandidat.cp<200)throw Error('Engine-Linie bestätigt Gewinn nicht');
+   if(eigen&&kern){
+    auch[epd(c.fen())]=z.filter(x=>x.m!==m&&x.cp>=200).map(x=>x.m);
+    for(const san of auch[epd(c.fen())]){
+     const a=new Chess(c.fen());a.move(san);await antwort(a);
+    }
+   }else if(!eigen)await antwort(c);
+   const zug=c.move(m);folge.push(m);
+   if(zug.promotion&&umw===undefined)umw=folge.length;
+  }
+  if(!c.isCheckmate()||c.turn()===e.seite)throw Error('Engine-Serie endet nicht im gewonnenen Matt');
+  if(umw===undefined)throw Error('Durchbruch ohne Umwandlung');
+  return {folge:folge.slice(0,umw),ende:'umwandlung',bisMatt:folge.slice(umw)};
+ };
+ const haupt=await linie(),varianten=[];
+ for(const nach of ['axb6','cxb6'])varianten.push({nach,...await linie(nach)});
+ const start=new Chess(e.fen),z=await lade(start,true),fehler=[];
+ for(const m of ['a6','c6']){
+  const zug=z.find(x=>x.m===m);if(!zug||zug.cp> -200)throw Error('Voreiliger Randbauernzug nicht als Verlust bestätigt');
+  const c=new Chess(e.fen);c.move(m);const widerlegung=[];
+  for(let n=0;n<4&&!c.isGameOver();n++){
+   const [r]=await lade(c);widerlegung.push(r.m);c.move(r.m);
+  }
+  const schluss=c.isGameOver()?undefined:(await lade(c))[0];
+  if(!schluss&&(!c.isCheckmate()||c.turn()!==e.seite))throw Error('Widerlegung endet nicht im Verlust');
+  if(schluss&&schluss.cp> -200)throw Error('Widerlegung bestätigt Verlust nicht');
+  fehler.push({fen:e.fen,m,ergebnis:'loss',cp:zug.cp,sicht:'weiss',widerlegung,
+   ende:c.isStalemate()?'patt':c.isInsufficientMaterial()?'materialremis':'engine',
+   schluss:{fen:c.fen(),cp:schluss?.cp??-10000},quelle});
+ }
+ const eintrag={...e,...haupt,plan:['b6'],fehler,engineSerie:{quelle,varianten}};
+ return {eintrag,stellungen,auch,baum};
+}
+
 // KN.1/KN.2 Serie: Rang nach Lerngewinn, Gleichstand nach Kennung. Die Ränge
 // der Pilotkurse (kurse/n-*.json, Spur ka) dürfen sich dabei nicht verschieben.
 export function ordne(liste,pilotRang={}){
@@ -634,8 +698,42 @@ async function engineMain(){
  }finally{motor.close();}
 }
 
+async function engineSerieMain(){
+ const exe=process.env.STOCKFISH;
+ if(!exe||!path.isAbsolute(exe))throw Error('STOCKFISH muss einen absoluten nativen Programmpfad nennen');
+ const binarySha256=hash(await fs.readFile(exe));
+ const dir=path.join(TB_ABLAGE,'engine',binarySha256);await fs.mkdir(dir,{recursive:true});
+ const quelleDatei=path.join(dir,'quelle.json');
+ let quelle;
+ try{quelle=JSON.parse(await fs.readFile(quelleDatei));}catch(e){
+  if(e.code!=='ENOENT')throw e;
+  quelle={art:'engine',name:'Stockfish',tiefe:30,threads:8,hashMB:256,binarySha256,stand:new Date().toISOString()};
+  await fs.writeFile(quelleDatei,JSON.stringify(quelle));
+ }
+ const {open}=await import('./engine.mjs'),motor=await open({exe,threads:8,hash:256});
+ let neu=0;
+ try{
+  const analyse=async(fen,opts)=>{
+   const datei=path.join(dir,hash(JSON.stringify([fen,opts]))+'.json');
+   try{return JSON.parse(await fs.readFile(datei));}catch(e){if(e.code!=='ENOENT')throw e;}
+   const r=await motor.analyse(fen,opts);neu++;
+   await fs.writeFile(datei+'.tmp',JSON.stringify(r));await fs.rename(datei+'.tmp',datei);
+   console.log(`Tiefe 30: ${neu} neue Rechnungen, ${fen}, MultiPV ${opts.multi}`);return r;
+  };
+  const ziel=new URL('kurse/plan/endspiele.json',ROOT),liste=JSON.parse(await fs.readFile(ziel));
+  const i=liste.findIndex(e=>e.id==='n-durchbruch');if(i<0)throw Error('Durchbruch fehlt');
+  const r=await durchbruchSerie(liste[i],analyse,quelle);liste[i]=r.eintrag;
+  const datei=serieDatei(r.eintrag);await fs.mkdir(path.dirname(datei),{recursive:true});
+  await fs.writeFile(datei+'.tmp',JSON.stringify({id:r.eintrag.id,...r}));await fs.rename(datei+'.tmp',datei);
+  const tmp=new URL('kurse/plan/endspiele.json.tmp',ROOT);
+  await fs.writeFile(tmp,JSON.stringify(liste,null,2)+'\n');await fs.rename(tmp,ziel);
+  console.log(`n-durchbruch: ${Object.keys(r.stellungen).length} Engine-Belege, Ablage ${datei}, ${neu} neue Rechnungen`);
+ }finally{motor.close();}
+}
+
 async function main(){
  const args=process.argv.slice(2),offline=args.includes('--offline');
+ if(args.length===1&&args[0]==='--durchbruch-serie')return engineSerieMain();
  if(args.length===1&&args[0]==='--durchbruch')return engineMain();
  const ci=args.indexOf('--cache');
  if(args.some((a,i)=>!['--pilot','--liste','--serie','--offline','--cache'].includes(a)&&i!==ci+1)||['--pilot','--liste','--serie'].filter(a=>args.includes(a)).length!==1)throw Error('Aufruf: node tools/kurs-tb.mjs --pilot|--liste|--serie [--offline] [--cache /tmp/…]');

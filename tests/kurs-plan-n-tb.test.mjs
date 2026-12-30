@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {Chess} from '../chess.js';
-import {Tablebase,validiere,beste,gegenwehr,besterLernzug,epd,wert,PILOTEN,pilot,durchbruch,TB_ABLAGE,ordne,urteil,SERIE,SERIENPLAN,serie,serieDatei,serieName} from '../tools/kurs-tb.mjs';
+import {Tablebase,validiere,beste,gegenwehr,besterLernzug,epd,wert,PILOTEN,pilot,durchbruch,durchbruchSerie,TB_ABLAGE,ordne,urteil,SERIE,SERIENPLAN,serie,serieDatei,serieName} from '../tools/kurs-tb.mjs';
 
 const liste=JSON.parse(await fs.readFile(new URL('../kurse/plan/endspiele.json',import.meta.url)));
 const fen='8/8/8/4k3/8/8/8/R3K3 w - - 0 1';
@@ -836,6 +836,77 @@ test('KN.5 unvollständige Tiefe, falscher Gewinn und illegale PV liefern keinen
   await assert.rejects(durchbruch(e,async()=>r?[r]:[],{art:'engine'}));
  }
  await assert.rejects(durchbruch({...e,id:'n-test'},()=>assert.fail('Engine-Aufruf'),{}),/nur für/);
+});
+
+test('KN.6 Engine-Serie weist unvollständige MultiPV und falsche Tiefe zurück',async()=>{
+ const e=liste.find(e=>e.id==='n-durchbruch');
+ for(const r of [[],[{depth:29,cp:900,pv:['b5b6']}],[{depth:30,cp:900,pv:['b5b6']}],
+  [{depth:30,cp:900,pv:['a1a8']}]]){
+  await assert.rejects(durchbruchSerie(e,async()=>r,{art:'engine'}));
+ }
+ await assert.rejects(durchbruchSerie({...e,id:'n-test'},()=>assert.fail('Engine-Aufruf'),{}),/nur für/);
+ const legal=new Chess(e.fen).moves({verbose:true}).map(m=>({depth:30,cp:0,pv:[m.from+m.to+(m.promotion??'')]}));
+ await assert.rejects(durchbruchSerie(e,async()=>legal,{art:'engine'}),/Gewinn nicht/);
+});
+
+test('KN.6 Durchbruch: beide Opfer bis Matt, voreilige Randbauern verlieren',()=>{
+ const e=liste.find(e=>e.id==='n-durchbruch');
+ assert.equal(e.pruefung,'engine');assert.equal(e.urteil.tb,undefined);
+ assert.equal(e.engineSerie.quelle.art,'engine');assert.equal(e.engineSerie.quelle.tiefe,30);
+ assert.deepEqual(e.engineSerie.varianten.map(v=>v.nach),['axb6','cxb6']);
+ for(const v of [e,...e.engineSerie.varianten]){
+  const c=new Chess(e.fen),linie=[...v.folge,...v.bisMatt];
+  assert.equal(v.folge[0],'b6');assert.equal(v.ende,'umwandlung');assert.match(v.folge.at(-1),/=/);
+  if(v.nach)assert.equal(v.folge[1],v.nach);
+  for(const [i,san] of linie.entries()){
+   assert.ok(!c.isGameOver(),'kein vorzeitiges Remis');c.move(san);
+   assert.ok(!c.isGameOver()||i===linie.length-1);
+  }
+  assert.ok(c.isCheckmate());assert.equal(c.turn(),'b');
+ }
+ assert.deepEqual(e.fehler.map(f=>f.m),['a6','c6']);
+ for(const f of e.fehler){
+  assert.equal(f.tb,undefined);assert.equal(f.ergebnis,'loss');assert.equal(f.sicht,'weiss');assert.ok(f.cp<= -200);
+  assert.equal(f.quelle.art,'engine');const c=new Chess(f.fen);c.move(f.m);
+  assert.ok(f.widerlegung.length);for(const san of f.widerlegung)c.move(san);
+  assert.equal(c.fen(),f.schluss.fen);assert.ok(f.schluss.cp<= -200);
+ }
+ assert.equal(e.auch,undefined);assert.equal(e.baum,undefined);
+});
+
+test('KN.6 Durchbruch: externe Engine-Zugtabellen belegen Alternativen und Gegenwehr',async t=>{
+ const e=liste.find(e=>e.id==='n-durchbruch'),datei=serieDatei(e);
+ let r;try{r=JSON.parse(await fs.readFile(datei));}catch(x){if(x.code!=='ENOENT')throw x;return t.skip('1 externe Engine-Ablage fehlt: '+datei);}
+ assert.deepEqual(r.eintrag,e);
+ const belegt=c=>{
+  const s=r.stellungen[epd(c.fen())];assert.ok(s,'fehlender Engine-Beleg '+c.fen());
+  assert.equal(s.tiefe,30);assert.deepEqual(s.quelle,e.engineSerie.quelle);
+  for(const z of s.zuege){const a=new Chess(c.fen());for(const san of z.pv)a.move(san);assert.equal(z.m,z.pv[0]);assert.ok(Number.isFinite(z.cp));}
+  return s.zuege;
+ };
+ for(const v of [e,...e.engineSerie.varianten]){
+  const c=new Chess(e.fen);
+  for(const [i,san] of [...v.folge,...v.bisMatt].entries()){
+   const z=belegt(c),m=z.find(z=>z.m===san);assert.ok(m);assert.ok(m.cp>=200);
+   if(c.turn()===e.seite&&i<v.folge.length){
+    assert.deepEqual(z.map(z=>z.m).sort(),c.moves().sort(),'alle legalen Lernzüge geprüft');
+    assert.deepEqual(r.auch[epd(c.fen())],z.filter(z=>z.cp>=200&&z.m!==san).map(z=>z.m));
+    for(const a of r.auch[epd(c.fen())]){
+     const kind=new Chess(c.fen());kind.move(a);const kz=belegt(kind);
+     assert.deepEqual(r.baum[epd(kind.fen())],[kz[0].m]);
+    }
+   }else if(c.turn()!==e.seite){
+    assert.deepEqual(r.baum[epd(c.fen())],[z[0].m]);
+    if(!(i===1&&v.nach))assert.equal(san,z[0].m,'beste berechnete Gegenwehr');
+   }
+   c.move(san);
+  }
+ }
+ for(const f of e.fehler){
+  const c=new Chess(f.fen),z=belegt(c);assert.equal(z.find(z=>z.m===f.m).cp,f.cp);
+  c.move(f.m);for(const san of f.widerlegung){assert.equal(belegt(c)[0].m,san);c.move(san);}
+  if(!c.isGameOver())assert.equal(belegt(c)[0].cp,f.schluss.cp);
+ }
 });
 
 test('KN.1 --liste: Rang nach Lerngewinn, Gleichstand nach Kennung, Pilotrang als Schranke',()=>{

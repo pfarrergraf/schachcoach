@@ -545,8 +545,49 @@ für Weiß berechnet (kodierter Wert +9880). Die Varianten stehen unter
 Die Vorführung nutzt jeweils die beste Engine-Gegenwehr innerhalb dieser
 Schlagvariante; sie behauptet keine exakte Tablebase-Distanz. Die Engine
 bestätigt b6 auch als besten Zug an der Startstellung. Weitere schwarze
-Antworten, `auch`, Fehlzugfragen und ein vollständiger Übungsbaum sind damit
-noch nicht abgenommen (KN.3).
+Antworten, `auch`, Fehlzugfragen und ein vollständiger Übungsbaum waren damit
+noch nicht abgenommen. Die folgende Serienergänzung schließt diesen Punkt.
+
+### KN.6: Engine-Serie für den achtsteinigen Durchbruch
+
+```sh
+STOCKFISH=$HOME/.local/bin/stockfish nice -n 15 node tools/kurs-tb.mjs --durchbruch-serie
+```
+
+Die bisherige Rechnung unter `engine` bleibt erhalten. Zusätzlich stehen
+`folge`, `bisMatt` und zwei `fehler` direkt am Eintrag. Beide Schlagantworten
+auf `b6` werden gesondert bis Matt berechnet und liegen unter
+`engineSerie.varianten`. Die Hauptfolge folgt der besten berechneten Antwort;
+die beiden Schlagvarianten behaupten keine gleiche oder exakte Mattdistanz.
+
+Vor der ersten Umwandlung werden an jeder Lernstellung alle legalen Züge
+mit MultiPV und Tiefe 30 geprüft. `auch` enthält alle weiteren Züge ab
+200 cp für Weiß. `baum` enthält die beste berechnete Antwort an jeder
+Gegnerstellung der drei Vorführlinien sowie nach jedem Zug aus `auch`.
+Nach der Umwandlung wird die beste Engine-Linie bis Matt weitergeführt.
+Die Fehlerfragen `a6` und `c6` verlangen jeweils eine Bewertung unter
+oder gleich −200 cp, auch nach vier besten Halbzügen der Widerlegung.
+
+Das bleibt eine Engine-Einschätzung: kein `tb`, kein exaktes WDL, keine
+Tablebase-Mattdistanz. Fehler tragen `ergebnis:'loss'`, `cp`, `sicht:'weiss'`
+und die Engine-Quelle statt `tb`. Die alte Startbewertung behält ihre
+ursprüngliche Quelle; neue Rechnungen nennen ihre eigene Quelle unter
+`engineSerie.quelle`. Ein Kurs muss diese Züge mit Herkunft `E` zeigen.
+
+Vollständige Zugtabellen, `auch` und `baum` liegen ausschließlich außerhalb
+des Repos in der nach Eintragsinhalt benannten Datei
+`tb/serie/n-durchbruch.<sha256-8>.json`. Einzelsuchen werden fortsetzbar
+unter `tb/engine/<binarySha256>/` gespeichert; der Name berücksichtigt
+FEN und Suchparameter. Acht Fäden, 256 MB Hash, Tiefe 30. Eine Wiederholung
+mit demselben Cache benötigt keine neuen Rechnungen. Die Tests brauchen
+weder Netz noch Engine: Sie spielen beide Opfer bis Matt nach und prüfen
+vorhandene externe Zugtabellen gegen Alternativen, Gegenwehr und Fehler.
+
+Erzeugter Stand: 97 Stellungsbelege in
+`serie/n-durchbruch.a6978131.json`. Hauptfolge: neun Halbzüge bis `c8=Q`,
+weitere 28 bis Matt. Nach `axb6`: neun plus 28; nach `cxb6`: neun plus 26.
+Zwei Wiederholungsläufe benötigen keine neuen Rechnungen; die externe
+Ablage ist bytegleich. Die Plan-Datei umfasst nun 234401 Bytes.
 
 KN.5 bleibt offen: `stufe`/`muster` für die restlichen Einträge und die neue
 Rechnung Häufigkeit × Punktverlust × Übertragbarkeit folgen in einer eigenen
