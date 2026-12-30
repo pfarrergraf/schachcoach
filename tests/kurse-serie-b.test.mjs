@@ -5,7 +5,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';import {ENDSPIELE} from '../endspiele.js';import {TB_ABLAGE,serieDatei} from '../tools/kurs-tb.mjs';
 import {uebungEnde} from '../kurse-lauf.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer','n-turm-spiess','n-gedeckter-freibauer','n-turm-bauer','n-ungleiche-laeufer','n-turm-abtausch-freibauer','n-springergabel-turm','n-turm-aktiver-koenig','n-turm-abschneiden','n-turm-siebte-reihe','n-laeuferspiess-turm','n-vierte-reihe-opposition','n-ferne-opposition','n-dame-spiess','n-kurze-seite','n-dame-schlaegt-turm','n-bauernrennen-schach'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
+const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer','n-turm-spiess','n-gedeckter-freibauer','n-turm-bauer','n-ungleiche-laeufer','n-turm-abtausch-freibauer','n-springergabel-turm','n-turm-aktiver-koenig','n-turm-abschneiden','n-turm-siebte-reihe','n-laeuferspiess-turm','n-vierte-reihe-opposition','n-ferne-opposition','n-dame-spiess','n-kurze-seite','n-dame-schlaegt-turm','n-bauernrennen-schach','n-zwei-gegen-einen'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
 const P=id=>plan.find(e=>e.id==id),ohne=s=>s.replace(/[!?]+$/,'');
 const ablage=(id,dir='serie')=>{try{
@@ -760,5 +760,52 @@ test('n-bauernrennen-schach: alle Gewinnantworten, Werte, Herkunft, Widerlegung 
  assert.deepEqual(Q[0].w.Ka2[1].split(' '),p.fehler[0].widerlegung.slice(0,2));
  const z1=Z[Ku.epd(Q[1].fen)];assert.equal(z1.find(z=>z.san=='Qf6+').tb,'win');
  assert.ok(z1.filter(z=>z.san[0]=='K').every(z=>z.tb=='draw'),'Königszüge halten nur remis');
+ for(const b of B.filter(b=>b.zug)){assert.equal(b.hk,'T');assert.ok(Z[Ku.epd(b.zug.before)]?.some(z=>z.san==b.zug.san),b.zug.san)}
+});
+
+test('n-zwei-gegen-einen: König voran, Gegenüberstellung, gedeckter Bruch auf f4 und der aufgesparte Schritt nach g3',()=>{
+ const k=K['n-zwei-gegen-einen'],B=Ku.bilder(k),Q=B.filter(b=>b.frage).map(b=>b.frage),nach=(fen,...zz)=>{const c=new Chess(fen);for(const x of zz)c.move(x);return c};
+ assert.deepEqual(Q.map(q=>q.m),['Kf2','Ke3','f4','g3']);
+ // f4 sofort: Schlagen mit Schach, der König auf f5 deckt den neuen Bauern
+ const f4=nach(k.fen,'f4',Q[0].w.f4[1]);assert.ok(f4.isCheck());assert.ok(f4.isAttacked('f4','b'));
+ // Ke3: Könige auf der e-Linie mit einem Feld dazwischen, Schwarz am Zug, f4 gedeckt; e4 ist für Schwarz gesperrt
+ const ke3=nach(Q[1].fen,'Ke3');assert.equal(ke3.turn(),'b');assert.ok(ke3.isAttacked('f4','w'));assert.ok(!ke3.moves().includes('Ke4'));
+ // f4+ von f2 aus ist ungedeckt und wird geschlagen
+ const f4p=nach(Q[1].fen,'f4+');assert.ok(!f4p.isAttacked('f4','w'));assert.equal(f4p.move(Q[1].w['f4+'][1]).captured,'p');
+ // f4 mit König auf e3: greift g5 an, ist gedeckt; nach dem Tausch steht der König auf f4 vor dem Bauern auf g2
+ const br=nach(Q[2].fen,'f4');assert.ok(br.isAttacked('g5','w'));assert.ok(br.isAttacked('f4','w'));
+ const tausch=nach(Q[2].fen,'f4','gxf4+','Kxf4');assert.equal(tausch.get('f4')?.type,'k');assert.equal(tausch.get('g2')?.type,'p');
+ // g4 zu früh: nach Ke5 ist f4 mit Schach der einzige Bauernzug, und der g-Bauer schlägt wieder mit Schach
+ const g4=nach(Q[2].fen,'g4',Q[2].w.g4[1]);assert.deepEqual(g4.moves({verbose:true}).filter(m=>m.piece=='p').map(m=>m.san),['f4+']);
+ assert.ok(nach(g4.fen(),'f4+','gxf4+').isCheck());
+ // Aufgesparter Schritt: Könige auf f4 und f6, Schwarz hat keinen Bauern mehr, nach g3 muss der König ziehen und g4 bleibt übrig
+ const g3=new Chess(Q[3].fen);assert.equal(g3.get('f4')?.type,'k');assert.equal(g3.get('f6')?.type,'k');g3.move('g3');
+ assert.ok(g3.moves({verbose:true}).every(m=>m.piece=='k'));assert.ok(!g3.get('g4'));
+ // Unterwegs: Gegenüberstellung auf g4/g6 und g5/g7, der König auf h7 bewacht g8
+ const c=new Chess(k.fen);let n=0;
+ for(const b of B.filter(b=>(b.haupt||b.tiefer)&&b.zug)){const m=c.move(b.zug.san);if(m.color==k.seite)n++;
+  if(b.haupt&&m.color=='w'&&['Kg4','Kg5'].includes(m.san)){const r=+m.to[1]+2;assert.equal(c.get(m.to[0]+r)?.type,'k',m.san+': gegenüber')}
+  if(m.san=='g7')assert.ok(c.isAttacked('g8','w'));
+  const ende=uebungEnde(k.ueben[0],c,n,m);if(c.isCheckmate())assert.equal(ende.bestanden,true);else assert.equal(ende,null,'Übung läuft bis Matt')}
+ assert.ok(c.isCheckmate());assert.equal(k.teile.at(-1).k,'Bis zum Matt');assert.equal(k.teile.at(-2).k,'Was du mitnimmst');
+});
+
+test('n-zwei-gegen-einen: alle Gewinnantworten, Remisfehler, Werte, Herkunft, Widerlegungen und Baum aus KN.6',{skip:!TB['n-zwei-gegen-einen']&&'externe Tablebase-Ablage fehlt'},()=>{
+ const id='n-zwei-gegen-einen',k=K[id],p=P(id),A=ablage(id),{T,Z}=TB[id],B=Ku.bilder(k),Q=B.filter(b=>b.frage).map(b=>b.frage);
+ assert.deepEqual(A.eintrag,p,'versionsgebundene Belege passen zum Plan');
+ assert.deepEqual(B.filter(b=>b.haupt&&b.zug).map(b=>b.zug.san),p.folge);assert.deepEqual(B.filter(b=>b.tiefer&&b.zug).map(b=>b.zug.san),p.bisMatt);
+ assert.deepEqual(k.ueben[0].baum,A.baum);assert.deepEqual(Ku.pruefe(k,{wert:W[id],buch}),[]);
+ for(const f of Ku.stellungen(k)){const e=Ku.epd(f),t=T[e];assert.ok(t,e+' ohne Beleg');const s=f.split(' ')[1]=='w'?1:-1;
+  assert.deepEqual(W[id].k[e],{tb:weiss(f,t),dtz:s*(t.dtz??0)||0,dtm:s*(t.dtm??0)||0},e)}
+ for(const q of Q){const zl=Z[Ku.epd(q.fen)],dtm=san=>Math.abs(zl.find(z=>z.san==san).dtm);
+  assert.deepEqual([q.m,...Object.keys(q.ok||{})].sort(),zl.filter(z=>z.tb=='loss').map(z=>z.san).sort(),q.q);
+  // Gleich schnelle Gewinnzüge (g3 neben f4, Kg4 neben g3) heißen nie langsamer
+  for(const [s,t] of Object.entries(q.ok||{})){assert.ok(dtm(s)>=dtm(q.m),q.q+': Antwort ist ein schnellster Gewinn');if(dtm(s)==dtm(q.m))assert.match(t,/genauso schnell/,s)}
+  for(const w of Object.keys(q.w||{}))assert.equal(zl.find(z=>z.san==w)?.tb,'draw',w)}
+ // jeder KN.6-Fehler steht an seiner Stellung, die Widerlegung beginnt wie in der Liste
+ for(const f of p.fehler){const q=Q.find(q=>Ku.epd(q.fen)==Ku.epd(f.fen));assert.ok(q?.w?.[f.m],f.m);assert.deepEqual(q.w[f.m][1].split(' '),f.widerlegung.slice(0,1),f.m)}
+ // Am aufgesparten Schritt hält der Doppelschritt nur remis, ebenso jeder Königszug außer nach g4
+ const z3=Z[Ku.epd(Q[3].fen)];assert.equal(z3.find(z=>z.san=='g4').tb,'draw');
+ assert.deepEqual(z3.filter(z=>z.san[0]=='K'&&z.tb=='draw').map(z=>z.san).sort(),['Ke3','Ke4','Kf3','Kg3']);
  for(const b of B.filter(b=>b.zug)){assert.equal(b.hk,'T');assert.ok(Z[Ku.epd(b.zug.before)]?.some(z=>z.san==b.zug.san),b.zug.san)}
 });
