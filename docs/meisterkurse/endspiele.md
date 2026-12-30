@@ -21,23 +21,53 @@ neuem Ziel aufgenommen: Bei ungleichen Läufern und bei zwei Bauern auf der
 zweiten Reihe gegen den Turm gewinnen die Bauern. Das Ziel wurde also nicht
 schöngeredet, sondern die Lehre neu benannt.
 
-**15 ältere Einträge widersprechen der Tablebase** und bleiben deshalb
-`offen`, bis ihre Stellung berichtigt oder gestrichen ist. Keiner davon
-stammt aus endspiele.js:
-n-koenigsdurchbruch, n-turm-aktiver-koenig, n-turm-abschneiden,
-n-laeuferspiess-turm, n-bauernhebel, n-ferne-opposition,
-n-laeufer-randbauer-richtig und n-springerunterverwandlung-gabel sind remis
-statt gewonnen. n-turm-siebte-reihe ist für Weiß sogar verloren.
-n-turm-seitenschach und n-dame-randbauer-remis sind für den
-Verteidiger verloren. n-doppelbauer, n-randbauer-abgedraengt und
-n-springerunterverwandlung-schach gewinnt der Gegner. n-turm-randbauer-remis
-gewinnt Schwarz, weil der König den Turm auf b1 sofort schlägt.
+Auch `n-vierte-reihe-opposition` und `n-zwei-gegen-einen` entstanden aus
+Entwürfen, deren erstes Ziel die Tablebase widerlegt hatte.
 
-Tablebase-Abfragen (eindeutige Stellungen im Cache): **754**. Davon 626 für
+**Berichtigung der 15 älteren Einträge (30.12.).** Die Startstellungen von 15
+älteren Einträgen widersprachen der Tablebase. Alle 15 sind jetzt so
+umgestellt, dass Titel, Lehre und Ziel stimmen; Kennung, Gruppe und
+Lerngewinn bleiben, die Ränge verschieben sich nicht.
+
+| Eintrag | Fehler der alten Stellung | Berichtigung |
+| --- | --- | --- |
+| n-koenigsdurchbruch | f4/f5 allein: remis | dazu a4/a5, König e3 gegen d6; nur Kd4 gewinnt, der König dringt über c4–b5 oder e5 ein |
+| n-ferne-opposition | Bauer e3, König dahinter: remis | f4/f5 und h4/h5, König e3 gegen d8; nur Kd4 (ferne Opposition, drei Felder dazwischen) gewinnt |
+| n-turm-aktiver-koenig | Schwarzer König auf g8 hält remis | König auf d8, Weiß gewinnt nur mit f5 oder Kf6 |
+| n-turm-abschneiden | remis | Ra1, Lehrzug Rd1 schneidet den König auf der c-Linie ab |
+| n-turm-siebte-reihe | für Weiß verloren | Bauer a2 statt Turm auf b1; nur Kxg6 gewinnt |
+| n-laeuferspiess-turm | a-Bauer mit falschem Läufer: remis | Bauer c2; nur Bb2+ gewinnt |
+| n-bauernhebel | Bauern starr blockiert, kein Hebel | a4/b5 gegen b6; nur der Hebel a5 gewinnt |
+| n-turm-seitenschach | für den Verteidiger verloren | König kurze Seite f8, Turm lange Seite a5 |
+| n-doppelbauer | Doppelbauer auf der e-Linie gewinnt | Doppelter Randbauer a2/a3; Lernseite jetzt Schwarz |
+| n-dame-randbauer-remis | weißer König zu nah | weißer König auf h8 |
+| n-randbauer-abgedraengt | a8=D gewinnt sofort | König a8 vor dem Bauern, nur Kc8 hält; Lernseite jetzt Schwarz |
+| n-turm-randbauer-remis | König schlägt den Turm auf b1 | Turm c1; nur Kb2 oder Kb3 hält |
+| n-laeufer-randbauer-richtig | Läufer auf g4 ist der falsche | Läufer auf f4 (Farbe des Umwandlungsfelds) |
+| n-springerunterverwandlung-gabel | a-Bauer: remis nach der Gabel | Bauer c2; nur g8=N+ gewinnt |
+| n-springerunterverwandlung-schach | g8=D gewinnt, die Gabel hält nur remis | Schwarz verteidigt: Bauer e2 gegen König f3 und Dame d3; nur e1=N+ hält, e1=D verliert; Lernseite jetzt Schwarz |
+
+Bei n-doppelbauer, n-randbauer-abgedraengt und
+n-springerunterverwandlung-schach bleibt das Ziel remis. Die Lehre ist aber
+eine Verteidigung, darum ist die Lernseite jetzt Schwarz. Das Ziel wurde
+nicht an die alte Stellung angepasst: Die Stellungen sind neu, und die
+Tablebase bestätigt das Remis für Schwarz.
+
+Die Ersatzstellungen für Königsdurchbruch, ferne Opposition und
+Springerunterverwandlung stammen aus Suchläufen über die Tablebase.
+Gefiltert wurde nach: gewonnen bzw. gehalten, und nur der Lehrzug (höchstens
+drei gleichwertige Königszüge) erreicht das Ziel. Ohne brauchbaren Treffer
+blieben: f4/f5 allein (gewinnt nur durch sofortiges Kxf5), König und Bauer
+auf e4/d4 gegen König (ferne Opposition entscheidet dort nie allein) und der
+weiße Springer mit Schach auf g8 gegen Turm und Bauer.
+
+Tablebase-Abfragen (eindeutige Stellungen im Cache) bis zum vierten Paket: **754**. Davon 626 für
 die Piloten (479 bis zum ersten Pilotstand, 32 für die Mattfolgen nach der
 Umwandlung, 115 für Lehrfolge, Fehlzüge, Widerlegungen und die Fehlersuche am
 30.12.), 42 für die Kandidaten des vierten Pakets und 86 für die
-Startstellungen der älteren Einträge. Wiederholungen lesen den Cache;
+Startstellungen der älteren Einträge. Für die Berichtigung der 15 älteren
+Einträge kamen Kandidatenproben und Suchläufe über die Tablebase hinzu; der
+Cache umfasst damit **2624** Stellungen (Stand 30.12.). Wiederholungen lesen den Cache;
 zusätzliche HTTP-Aufrufe wegen Drosselung sind darin nicht enthalten.
 
 ## Gewichtung (KN.5c: Lerngewinn)
@@ -103,27 +133,27 @@ Die Spalte Ziel bezieht sich auf die Seite des Lernenden; die Zugfarbe steht in 
 | 8 | Das Bauernrennen berechnen | bauernendspiele | w | gewinn | win | 4 | 0,12 × 0,5 × 0,7 = 0,042 | 1400 | m-freibauer |
 | 9 | Der entfernte Freibauer | bauernendspiele | w | gewinn | win | 5 | 0,1 × 0,5 × 0,8 = 0,04 | 1600 | m-freibauer |
 | 10 | Grundreihenmatt im Turmendspiel | turmendspiele | w | gewinn | win | 6 | 0,08 × 0,6 × 0,8 = 0,0384 | 1400 | m-grundreihe |
-| 11 | Der aktive König dringt ein | bauernendspiele | w | gewinn | offen | 4 | 0,1 × 0,45 × 0,8 = 0,036 | 1600 | m-zugzwang |
+| 11 | Der aktive König dringt ein | bauernendspiele | w | gewinn | win | 6 | 0,1 × 0,45 × 0,8 = 0,036 | 1600 | m-zugzwang |
 | 12 | Lucena: die Brücke bauen | turmendspiele | w | gewinn | win | 5 | 0,08 × 0,5 × 0,9 = 0,036 | 1600 | – |
 | 13 | Das Reservetempo des Bauern | bauernendspiele | w | gewinn | win | 5 | 0,1 × 0,5 × 0,7 = 0,035 | 1600 | m-zugzwang |
 | 14 | Die Springergabel gewinnt den letzten Turm | leichtfiguren | w | gewinn | win | 5 | 0,06 × 0,6 × 0,95 = 0,0342 | 1400 | m-gabel |
 | 15 | Philidor: das Turmendspiel halten | turmendspiele | b | remis | draw | 5 | 0,08 × 0,5 × 0,85 = 0,034 | 1600 | – |
-| 16 | Der aktive König im Turmendspiel | turmendspiele | w | gewinn | offen | 5 | 0,1 × 0,4 × 0,8 = 0,032 | 1600 | – |
-| 17 | Den König mit dem Turm abschneiden | turmendspiele | w | gewinn | offen | 5 | 0,1 × 0,35 × 0,9 = 0,0315 | 1600 | – |
+| 16 | Der aktive König im Turmendspiel | turmendspiele | w | gewinn | win | 5 | 0,1 × 0,4 × 0,8 = 0,032 | 1600 | – |
+| 17 | Den König mit dem Turm abschneiden | turmendspiele | w | gewinn | win | 5 | 0,1 × 0,35 × 0,9 = 0,0315 | 1600 | – |
 | 18 | Turm hinter dem eigenen Freibauern | turmendspiele | w | gewinn | win | 4 | 0,08 × 0,4 × 0,8 = 0,0256 | 1600 | m-freibauer |
-| 19 | Der Turm auf der siebten Reihe | turmendspiele | w | gewinn | offen | 6 | 0,08 × 0,4 × 0,75 = 0,024 | 1600 | m-turm-siebte |
+| 19 | Der Turm auf der siebten Reihe | turmendspiele | w | gewinn | win | 7 | 0,08 × 0,4 × 0,75 = 0,024 | 1600 | m-turm-siebte |
 | 20 | Der Turmspieß gegen den ungedeckten Turm | turmendspiele | w | gewinn | win | 4 | 0,05 × 0,6 × 0,8 = 0,024 | 1400 | m-spiess |
 | 21 | Der gedeckte Freibauer | bauernendspiele | w | gewinn | win | 5 | 0,08 × 0,4 × 0,7 = 0,0224 | 1600 | m-freibauer |
-| 22 | Der Läuferspieß gewinnt den Turm | leichtfiguren | w | gewinn | offen | 5 | 0,04 × 0,6 × 0,9 = 0,0216 | 1400 | m-spiess |
+| 22 | Der Läuferspieß gewinnt den Turm | leichtfiguren | w | gewinn | win | 5 | 0,04 × 0,6 × 0,9 = 0,0216 | 1400 | m-spiess |
 | 23 | Turm gegen Bauer | turmendspiele | w | gewinn | win | 4 | 0,06 × 0,5 × 0,7 = 0,021 | 1600 | – |
 | 24 | Ungleichfarbige Läufer | leichtfiguren | w | remis | draw | 6 | 0,06 × 0,5 × 0,7 = 0,021 | 1600 | m-festung, m-blockade |
-| 25 | Der Bauernhebel schafft einen Freibauern | bauernendspiele | w | gewinn | offen | 6 | 0,06 × 0,45 × 0,7 = 0,0189 | 1600 | m-bauernhebel, m-freibauer |
+| 25 | Der Bauernhebel schafft einen Freibauern | bauernendspiele | w | gewinn | win | 5 | 0,06 × 0,45 × 0,7 = 0,0189 | 1600 | m-bauernhebel, m-freibauer |
 | 26 | Der Randbauer | bauernendspiele | w | remis | draw | 3 | 0,06 × 0,5 × 0,6 = 0,018 | 1400 | – |
 | 27 | Turmtausch vor der Umwandlung | turmendspiele | w | gewinn | win | 5 | 0,05 × 0,5 × 0,7 = 0,0175 | 1600 | m-freibauer |
 | 28 | Bauer auf der vierten: Opposition vor dem König | bauernendspiele | b | remis | draw | 3 | 0,06 × 0,45 × 0,6 = 0,0162 | 1600 | m-zugzwang |
-| 29 | Die entfernte Opposition | bauernendspiele | w | gewinn | offen | 3 | 0,05 × 0,5 × 0,6 = 0,015 | 1800 | m-zugzwang |
+| 29 | Die entfernte Opposition | bauernendspiele | w | gewinn | win | 6 | 0,05 × 0,5 × 0,6 = 0,015 | 1800 | m-zugzwang |
 | 30 | Philidor: Schachs von hinten | turmendspiele | b | remis | draw | 5 | 0,05 × 0,5 × 0,6 = 0,015 | 1800 | – |
-| 31 | Seitenschachs gegen den Freibauern | turmendspiele | b | remis | offen | 5 | 0,05 × 0,5 × 0,6 = 0,015 | 1800 | – |
+| 31 | Seitenschachs gegen den Freibauern | turmendspiele | b | remis | draw | 5 | 0,05 × 0,5 × 0,6 = 0,015 | 1800 | – |
 | 32 | Der Damenspieß gewinnt die Dame | damenendspiele | w | gewinn | win | 5 | 0,03 × 0,6 × 0,8 = 0,0144 | 1400 | m-spiess |
 | 33 | Verbundene Freibauern ohne Königshilfe | bauernendspiele | w | gewinn | win | 4 | 0,06 × 0,4 × 0,6 = 0,0144 | 1400 | m-freibauer |
 | 34 | Getrennte Freibauern halten den König fern | bauernendspiele | w | gewinn | win | 4 | 0,05 × 0,4 × 0,6 = 0,012 | 1600 | m-freibauer |
@@ -155,7 +185,7 @@ Die Spalte Ziel bezieht sich auf die Seite des Lernenden; die Zugfarbe steht in 
 | 60 | Den König vom Randbauern abschneiden | bauernendspiele | w | gewinn | win | 3 | 0,04 × 0,4 × 0,4 = 0,0064 | 1400 | m-freibauer |
 | 61 | Gegen den Randbauern nach c8 | bauernendspiele | b | remis | draw | 3 | 0,04 × 0,4 × 0,4 = 0,0064 | 1600 | – |
 | 62 | Das Treppenmatt mit Dame und Turm | grundmatts | w | gewinn | win | 4 | 0,04 × 0,3 × 0,5 = 0,006 | 1400 | – |
-| 63 | Doppelbauern gegen den Blockadekönig | bauernendspiele | w | remis | offen | 4 | 0,04 × 0,3 × 0,5 = 0,006 | 1600 | – |
+| 63 | Doppelbauern gegen den Blockadekönig | bauernendspiele | b | remis | draw | 4 | 0,04 × 0,3 × 0,5 = 0,006 | 1600 | – |
 | 64 | Der Läufer gegen getrennte Freibauern | leichtfiguren | w | remis | draw | 5 | 0,03 × 0,4 × 0,5 = 0,006 | 1800 | – |
 | 65 | Passiv gegen den Springerbauern | turmendspiele | b | remis | draw | 5 | 0,03 × 0,4 × 0,5 = 0,006 | 2000 | – |
 | 66 | Der Springerbauer: der einzige Gewinnzug | bauernendspiele | w | gewinn | win | 3 | 0,03 × 0,5 × 0,4 = 0,006 | 1600 | m-zugzwang |
@@ -164,16 +194,16 @@ Die Spalte Ziel bezieht sich auf die Seite des Lernenden; die Zugfarbe steht in 
 | 69 | Ungleiche Läufer: verbundene Freibauern mit dem König | leichtfiguren | w | gewinn | win | 6 | 0,03 × 0,4 × 0,45 = 0,0054 | 1800 | m-freibauer |
 | 70 | Schlagend mit Schach umwandeln | umwandlungen-rettungen | w | gewinn | win | 4 | 0,02 × 0,5 × 0,52 = 0,0052 | 1400 | m-freibauer |
 | 71 | Der Läufer sichert die Umwandlung | leichtfiguren | w | gewinn | win | 4 | 0,03 × 0,4 × 0,42 = 0,00504 | 1400 | m-freibauer |
-| 72 | Der Randbauer auf der siebten Reihe hält remis | damenendspiele | b | remis | offen | 4 | 0,02 × 0,5 × 0,5 = 0,005 | 1600 | – |
+| 72 | Der Randbauer auf der siebten Reihe hält remis | damenendspiele | b | remis | draw | 4 | 0,02 × 0,5 × 0,5 = 0,005 | 1600 | – |
 | 73 | Die neue Dame kommt mit Schach | damenendspiele | w | gewinn | win | 5 | 0,02 × 0,5 × 0,48 = 0,0048 | 1600 | m-freibauer |
 | 74 | Gleichfarbige Läufer: der König vor dem Bauern | leichtfiguren | b | remis | draw | 5 | 0,03 × 0,4 × 0,4 = 0,0048 | 1800 | m-blockade |
-| 75 | Der eigene König sperrt den Randbauern | bauernendspiele | w | remis | offen | 3 | 0,03 × 0,4 × 0,4 = 0,0048 | 1600 | – |
+| 75 | Der eigene König sperrt den Randbauern | bauernendspiele | b | remis | draw | 3 | 0,03 × 0,4 × 0,4 = 0,0048 | 1600 | – |
 | 76 | Der Springer blockiert den Randbauern | leichtfiguren | w | remis | draw | 4 | 0,03 × 0,4 × 0,4 = 0,0048 | 1600 | m-blockade |
 | 77 | Der Springer deckt das Umwandlungsfeld | leichtfiguren | w | gewinn | win | 4 | 0,03 × 0,4 × 0,4 = 0,0048 | 1400 | m-freibauer |
 | 78 | Turm gegen Bauer: den König auf der Reihe abschneiden | turmendspiele | w | gewinn | win | 4 | 0,03 × 0,4 × 0,4 = 0,0048 | 1800 | – |
 | 79 | Turm gegen den Läuferbauern auf der zweiten Reihe | turmendspiele | b | remis | draw | 4 | 0,03 × 0,4 × 0,4 = 0,0048 | 1600 | – |
 | 80 | Der König vor dem Randbauern hält | turmendspiele | b | remis | draw | 5 | 0,03 × 0,4 × 0,4 = 0,0048 | 1800 | m-festung |
-| 81 | Der Randbauer rettet sich gegen den Turm | turmendspiele | b | remis | offen | 4 | 0,03 × 0,4 × 0,4 = 0,0048 | 1600 | – |
+| 81 | Der Randbauer rettet sich gegen den Turm | turmendspiele | b | remis | draw | 4 | 0,03 × 0,4 × 0,4 = 0,0048 | 1600 | – |
 | 82 | Den Freibauern mit König und Springer stoppen | leichtfiguren | w | remis | draw | 4 | 0,03 × 0,4 × 0,38 = 0,00456 | 1600 | – |
 | 83 | Dame gegen Läuferbauer | damenendspiele | b | remis | draw | 4 | 0,02 × 0,5 × 0,45 = 0,0045 | 1600 | – |
 | 84 | Der Springer beseitigt den letzten Bauern | leichtfiguren | w | remis | draw | 4 | 0,03 × 0,4 × 0,35 = 0,0042 | 1400 | – |
@@ -181,7 +211,7 @@ Die Spalte Ziel bezieht sich auf die Seite des Lernenden; die Zugfarbe steht in 
 | 86 | Zwei Bauern auf der sechsten schlagen den Turm | turmendspiele | w | gewinn | win | 5 | 0,02 × 0,5 × 0,4 = 0,004 | 1800 | m-freibauer |
 | 87 | Die Vancura-Stellung | turmendspiele | b | remis | draw | 5 | 0,02 × 0,5 × 0,4 = 0,004 | 2200 | – |
 | 88 | Patt nach dem Damenopfer | umwandlungen-rettungen | w | remis | draw | 4 | 0,01 × 0,7 × 0,52 = 0,00364 | 1600 | – |
-| 89 | Der richtige Läufer beim Randbauern | leichtfiguren | w | gewinn | offen | 4 | 0,02 × 0,4 × 0,45 = 0,0036 | 1600 | – |
+| 89 | Der richtige Läufer beim Randbauern | leichtfiguren | w | gewinn | win | 4 | 0,02 × 0,4 × 0,45 = 0,0036 | 1600 | – |
 | 90 | Patt nach dem Turmopfer | umwandlungen-rettungen | w | remis | draw | 4 | 0,01 × 0,7 × 0,5 = 0,0035 | 1600 | – |
 | 91 | Das Läuferopfer gegen den letzten Bauern | umwandlungen-rettungen | w | remis | draw | 4 | 0,02 × 0,4 × 0,41 = 0,00328 | 1600 | – |
 | 92 | Turm gegen Springer am König | turmendspiele | b | remis | draw | 4 | 0,02 × 0,4 × 0,4 = 0,0032 | 2000 | m-festung |
@@ -198,12 +228,12 @@ Die Spalte Ziel bezieht sich auf die Seite des Lernenden; die Zugfarbe steht in 
 | 103 | Der Läufer beseitigt die Springerblockade | leichtfiguren | w | gewinn | win | 5 | 0,01 × 0,4 × 0,42 = 0,00168 | 1800 | m-blockade |
 | 104 | Der Springer beseitigt die Blockade | leichtfiguren | w | gewinn | win | 5 | 0,01 × 0,4 × 0,4 = 0,0016 | 1800 | m-blockade |
 | 105 | Die Dame blockiert verbundene Freibauern | damenendspiele | w | gewinn | win | 5 | 0,01 × 0,4 × 0,38 = 0,00152 | 1800 | – |
-| 106 | Die Springerumwandlung gabelt König und Dame | umwandlungen-rettungen | w | gewinn | offen | 5 | 0,005 × 0,6 × 0,5 = 0,0015 | 1800 | m-gabel |
+| 106 | Die Springerumwandlung gabelt König und Dame | umwandlungen-rettungen | w | gewinn | win | 5 | 0,005 × 0,6 × 0,5 = 0,0015 | 1800 | m-gabel |
 | 107 | Matt mit zwei Läufern | grundmatts | w | gewinn | win | 4 | 0,01 × 0,5 × 0,3 = 0,0015 | 2000 | – |
 | 108 | Turmunterverwandlung gegen Patt | umwandlungen-rettungen | w | gewinn | win | 3 | 0,005 × 0,6 × 0,42 = 0,00126 | 1800 | – |
 | 109 | Rétis Rettung | bauernendspiele | w | remis | draw | 4 | 0,005 × 0,5 × 0,5 = 0,00125 | 2000 | – |
 | 110 | Der rasende Turm | umwandlungen-rettungen | b | remis | draw | 5 | 0,005 × 0,6 × 0,4 = 0,0012 | 1800 | – |
-| 111 | Springerunterverwandlung mit Schach | umwandlungen-rettungen | w | remis | offen | 4 | 0,005 × 0,6 × 0,4 = 0,0012 | 1800 | – |
+| 111 | Springerunterverwandlung mit Schach | umwandlungen-rettungen | b | remis | draw | 4 | 0,005 × 0,6 × 0,4 = 0,0012 | 1800 | – |
 | 112 | Turm gegen Läufer: die richtige Ecke | leichtfiguren | b | remis | draw | 4 | 0,01 × 0,4 × 0,3 = 0,0012 | 2200 | m-festung |
 | 113 | Turm gegen Springer: der Springer in der Ecke | turmendspiele | w | gewinn | win | 4 | 0,01 × 0,4 × 0,3 = 0,0012 | 1800 | – |
 | 114 | Turm und Läufer gegen Turm halten | turmendspiele | b | remis | draw | 5 | 0,01 × 0,35 × 0,3 = 0,00105 | 2200 | – |
