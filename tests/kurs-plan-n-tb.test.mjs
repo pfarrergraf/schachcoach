@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import {Chess} from '../chess.js';
-import {Tablebase,validiere,beste,gegenwehr,besterLernzug,epd,wert,PILOTEN,pilot,durchbruch,TB_ABLAGE,ordne,urteil,SERIE,SERIENPLAN,serie} from '../tools/kurs-tb.mjs';
+import {Tablebase,validiere,beste,gegenwehr,besterLernzug,epd,wert,PILOTEN,pilot,durchbruch,TB_ABLAGE,ordne,urteil,SERIE,SERIENPLAN,serie,serieDatei,serieName} from '../tools/kurs-tb.mjs';
 
 const liste=JSON.parse(await fs.readFile(new URL('../kurse/plan/endspiele.json',import.meta.url)));
 const fen='8/8/8/4k3/8/8/8/R3K3 w - - 0 1';
@@ -216,10 +216,20 @@ test('KN.6 Remis-Kurse: Lehrbuchversuche des Angreifers enden in Wiederholung od
  }
 });
 
+test('KN.6 Ablage nach Inhalt: Name aus Kennung und sha256 des Eintrags',()=>{
+ const e={id:'n-x',fen:'8/8/8/8/8/8/8/K6k w - - 0 1'};
+ assert.match(serieName(e),/^n-x\.[0-9a-f]{8}\.json$/);
+ assert.equal(serieName(JSON.parse(JSON.stringify(e,null,2))),serieName(e));
+ assert.notEqual(serieName({...e,fen:'8/8/8/8/8/8/8/K5k1 w - - 0 1'}),serieName(e));
+ assert.equal(path.dirname(serieDatei(e)),path.join(TB_ABLAGE,'serie'));
+});
+
+const fehlend=[];
+for(const id of SERIE)await fs.access(serieDatei(liste.find(e=>e.id===id))).catch(()=>fehlend.push(id));
 for(const id of SERIE)test(`KN.6 ${id}: alle Züge, Alternativen und Fehler gegen externe Belege`,async t=>{
- const datei=path.join(TB_ABLAGE,'serie',id+'.json');
- let r;try{r=JSON.parse(await fs.readFile(datei,'utf8'));}catch(e){if(e.code==='ENOENT')return t.skip('externe Ablage fehlt');throw e;}
- const e=liste.find(e=>e.id===id);assert.deepEqual(r.eintrag,e);
+ const e=liste.find(e=>e.id===id),datei=serieDatei(e);
+ if(fehlend.includes(id))return t.skip(`externe Ablage fehlt: ${datei} (${fehlend.length} von ${SERIE.length} übersprungen)`);
+ const r=JSON.parse(await fs.readFile(datei,'utf8'));assert.deepEqual(r.eintrag,e);
  const lade=fen=>{
   const s=r.stellungen[epd(fen)];assert.ok(s,'fehlender Beleg: '+fen);
   assert.equal(new URL(s.quelle.url).searchParams.get('fen'),s.fen);
