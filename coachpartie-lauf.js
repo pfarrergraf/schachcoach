@@ -1,6 +1,6 @@
 // Coach-Partie auf dem Bildschirm (TASKS.md, Abschnitt CO.2): Ablauf der Runde aus coachpartie.js. Bekommt wie baum.js baumSparring
 // alles übergeben, ctx = {B (Brett), say, ask, acts, input, choose, pause, alive, bar?, de, talk?, hint?, begleite?(farbe, sans) ->
-// [{t, cls, v?}]}. Erklärungen laufen nur über say (damit die Vorführung auf dem Brett, Spur zg, von selbst greift); keine eigene
+// [{t, cls, v?}], fragen?, vorschlag?, rede? (DL.4: 'voll'|'kurz'|'fehler', bei jedem Zug gelesen)}. Erklärungen laufen nur über say (damit die Vorführung auf dem Brett, Spur zg, von selbst greift); keine eigene
 // Rechnung: rechne, spiele, wert, vorrat, name stehen in den Quellen (siehe coachpartie.js runde). Beschreibung: docs/coachpartie.md.
 import {Chess} from './chess.js';
 import * as Co from './coachpartie.js';

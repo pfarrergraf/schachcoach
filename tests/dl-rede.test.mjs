@@ -69,5 +69,5 @@ test('DL.4 app.js: Blatt auch ohne Fragen, Einstellungen gemerkt, Daumen beim St
  assert.match(app,/frei=S\.hand=='l'\?mr\.left-zr\.left-/,'Platz neben Mehr gespiegelt gemessen');
  assert.match(app,/function zgFrMeld\(\)\{[^\n]*b\.hidden=zgFr\?\.a!==alive\}/);assert.doesNotMatch(html,/data-zg="f"[^>]*aria-disabled/);
  assert.match(css,/body\[data-hand-l\]:not\(\.kind\) #zgl\{flex-direction:row-reverse/);
- assert.match(css,/body\[data-hand-l\]:not\(\.kind\) #zgl #acts button\.hk\{order:-9;margin-left:0;margin-right:auto;right:auto;left:0/);
+ assert.match(css,/body\[data-hand-l\]:not\(\.kind\) #zgl #acts:not\(\.gross,\.kz-wahl,\[class\*=kz-w\]\) button\.hk\{order:-9;margin-left:0;margin-right:auto;right:auto;left:0/,'große Wahl (volle Reihe oben) behält die Reihenfolge');
  assert.doesNotMatch(css,/body\.kind[^{]*data-hand/)});

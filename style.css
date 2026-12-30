@@ -237,10 +237,10 @@ body:not(.kind) #zgl #acts[data-voll] button.hk{position:absolute;right:max(14px
 /* DL.3 „Coach fragen“: Sprechblase neben Ton und Tempo (gesperrt, solange es nichts zu fragen gibt; Platz bleibt), Vorschlag im Verlauf als Knopf */
 #zgl [data-zg=f] i{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 4.5h15A2 2 0 0 1 21.5 6.5v9a2 2 0 0 1-2 2H11l-4.5 3.5v-3.5h-2a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2z' fill='none' stroke='%23000' stroke-width='1.9' stroke-linejoin='round'/%3E%3Cpath d='M7.5 9.5h9M7.5 13h6' stroke='%23000' stroke-width='1.9' stroke-linecap='round'/%3E%3C/svg%3E")}
 /* DL.4 Daumen links (S.hand, Blatt „Coach fragen“): gespiegelt, Ton, Tempo, Fragen, Mehr rechts, Hauptknopf unten links; die übrigen Knöpfe in #acts
-   behalten ihre Lesereihenfolge (rechts neben dem Hauptknopf). Kinderzugang unverändert */
+   behalten ihre Lesereihenfolge (rechts neben dem Hauptknopf); große Wahl (volle Reihe oben) wie rechts, der Hauptknopf bleibt dort zuletzt. Kinderzugang unverändert */
 body[data-hand-l]:not(.kind) #zgl{flex-direction:row-reverse;padding-left:max(14px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
 body[data-hand-l]:not(.kind) #zgl>[data-zg=s]{margin-left:0;margin-right:auto}body[data-hand-l]:not(.kind) #zgl #acts{margin-left:0;margin-right:4px}
-body[data-hand-l]:not(.kind) #zgl #acts button.hk{order:-9;margin-left:0;margin-right:auto;right:auto;left:0;box-shadow:10px 0 8px -2px var(--bg)}
+body[data-hand-l]:not(.kind) #zgl #acts:not(.gross,.kz-wahl,[class*=kz-w]) button.hk{order:-9;margin-left:0;margin-right:auto;right:auto;left:0;box-shadow:10px 0 8px -2px var(--bg)}
 body[data-hand-l]:not(.kind) #zgl #acts[data-voll] button.hk{right:auto;left:max(14px,env(safe-area-inset-left));box-shadow:none}
 body[data-hand-l]:not(.kind) #zgm{left:auto;right:max(8px,env(safe-area-inset-right))}
 #talk p.vs{padding:0;background:none;animation:in .25s ease-out}#talk p.vs button{min-height:48px;padding:0 16px;border-radius:24px;background:var(--tint-bg);color:var(--tint);font-size:15px;font-weight:600;text-align:left}
