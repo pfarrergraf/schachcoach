@@ -1,6 +1,6 @@
 {
  "lane": "ku",
- "ready": "99d79e9e",
+ "ready": "f8bc21b3",
  "done": false,
  "waits_on": [],
  "wiring": [
@@ -41,10 +41,10 @@
   "tools/stimme.mjs (Ton-Spur st, 2 Zeilen): je Musterkurs den gefüllten Satz einsammeln: import {KOMMT_IN} from '../kurse-lauf.js' und {inVerweise, aufzaehlen, planNamen} from '../kurse.js'; const L=inVerweise(C, json('kurse/index.json'), planNamen(json('linien.json'), json('kurse/plan/muster.json'), json('kurse/plan/eroeffnungen.json'))); if(L.length) kurs('kurs-'+C.id, KOMMT_IN.replace('{t}', aufzaehlen(L.map(x=>x.titel)))). Die Vorlage steht bewusst nicht in SAETZE (kein STUMM-Eintrag nötig). TASKS.md Schnittstelle (1 Zeile): kurse.js inVerweise(K,index,namen), aufzaehlen(titel); planNamen liest auch linien.json systeme; kurse-lauf.js KOMMT_IN."
  ],
  "questions": [],
- "next": "KU ist abgehakt. Laufend (ku-ton8 (1)): n-gedeckter-freibauer, n-turm-bauer, n-turm-hinter-freibauer, n-turm-spiess fehlen in kurse/index.json und haben keinen Eintrag in kurse/merksprueche.json. Sachkern aus lanes/status/ke.md bzw. handoff/lanes/ke.json (wiring) lesen, Merksprüche (kurz, sachlich wahr, höchstens zwölf Wörter, fuer=<id>) eintragen, node tools/kurs-pruef.mjs alle --index (entwurf), Gate, ready.",
+ "next": "KU ist abgehakt. Laufend (ku-ton8 (1)): Bei jedem neuen Kurs auf main ohne Eintrag in kurse/merksprueche.json oder kurse/index.json (Prüfskript: für jedes kurse/[emn]-*.json ohne .wert prüfen, ob merksatz in merksprueche.json steht und id im Index) den Sachkern unter 'Sprüche' in lanes/status/ke.md bzw. ka.md lesen, Merkspruch eintragen (kurz, sachlich wahr, höchstens zwölf Wörter, fuer=<id>), node tools/kurs-pruef.mjs alle --index (Stand entwurf), erst committen, dann das Gate (kurs-film-kern vergleicht den Worktree mit HEAD), ready. Stand 30.12.: alle 29 Kurse haben Spruch und Indexeintrag. Ist nichts offen: Beiblatt unverändert lassen und aufhören.",
  "round": {
-  "turns": 45,
-  "minutes": 35,
+  "turns": 14,
+  "minutes": 10,
   "account": "c1"
  }
 }
