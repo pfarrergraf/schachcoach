@@ -1,17 +1,19 @@
 {
   "lane": "kf",
-  "ready": "8d322fc6bba5649b5224ad50a56afd43e3d4523b",
+  "ready": "e0d57826150eb57a3525ec33565c77bc7de61264",
   "done": false,
-  "waits_on": [],
+  "waits_on": [
+    "kn/Integrator: Fremder Testfehler KN.6 n-fern (tests/kurs-plan-n-tb.test.mjs:182, bisMatt weicht ab), schon auf unverändertem HEAD 578899fe und auf main 3e1bba70 unberührt; blockiert das volle Gate, nicht meine Arbeit."
+  ],
   "wiring": [
     "KU/Integrator (kurse.js, Shared): Statistik-Schritt soll optional stufen:['1400','2000','GM'] tragen dürfen (Prüfung Zeile ~192 lässt nur stat,text,muster zu) und bilder() reicht es als statStufen durch. tools/kurs-film.mjs nimmt dann diese höchstens drei Stufen, sonst 1400/2000/GM. Etwa 2 Zeilen.",
     "KU/Integrator: tools/kurs-pruef.mjs --index soll je Eintrag die optionalen Felder stufe (K.stufe) und merkspruch (Text aus kurse/merksprueche.json über K.merksatz) schreiben. kurse-seite.js liest sie und kommt ohne sie aus. Etwa 2 Zeilen."
   ],
   "questions": [],
-  "next": "Lucena ist fertig (quer 4:34, hoch 2:29, Blob a1636e3e, Tonprüfung ok). Genau nächste Scheibe: kf-film8 Punkt 1 – Bewertung '+#8' in tools/kurs-film.mjs bzw. der Filmseite als Klartext 'Matt in 8' im Textfeld/an der Leiste, schmale Hochkant-Leiste 'M8' statt nur '#' (sichtbar in standbilder/n-lucena.hoch.einstieg.png), mit Test. Dann Punkt 2 (geschützter Bindestrich U+2011 im Hochkant-Titel 'WM-Kampf'), Punkt 3 (London-Statistikszene quer 75,4–85,7 s, nur 3,6 s Ton bei zwei Sätzen: prüfen, fehlenden Satz unter wiring melden). Danach n-damenmatt, n-sechste, n-opposition mit Ton rendern (Blob vorher gegen main). Details: lanes/status/kf.md, Nächster Schritt.",
+  "next": "kf-film8 Punkt 1 ist fertig (e0d57826: filmwert() in tools/kurs-film.mjs, Leiste M8/Matt/Sieg, Klartext in der Zugzeile). Genau nächste Scheibe: Punkt 2 – geschützter Bindestrich U+2011 im Hochkant-Titel (e-london 'WM-Kampf' bricht nach 'WM-'); im Film-Titel ersetzen (Bindestrich zwischen Buchstaben -> U+2011, nur Anzeige, Kurs nicht ändern), Browser-Test: Titel hoch bricht nicht nach Bindestrich, Glyphe vorhanden. Dann Punkt 3 (London-Statistikszene quer 75,4–85,7 s, 3,6 s Ton bei zwei Sätzen: prüfen, fehlenden Satz unter wiring). Erst danach rendern: n-damenmatt, n-sechste, n-opposition, dann m-gabel, n-quadrat, n-turm-grundreihenmatt, n-halten (quer), dann die schon gerenderten mit Mattangaben neu (Liste in lanes/status/kf.md). Blob vorher gegen main.",
   "round": {
-    "turns": 12,
-    "minutes": 14,
+    "turns": 40,
+    "minutes": 35,
     "account": "c3"
   }
 }
