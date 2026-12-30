@@ -33,6 +33,7 @@ for(const id of KURSE){const K=JSON.parse(readFileSync(new URL(`../kurse/${id}.j
   // KU.7b: Musterkurs – nach dem Film „Geht das hier?“: Frage mit Ja/Nein, dann nach Ja die Erklärung (Bedingung mit Feldern oder Zugaufforderung)
   if(K.art=='muster'){await p.evaluate(h=>location.hash=h,Ku.link(K,Ku.anzahl(K)));await p.getByRole('button',{name:'Geht das hier?',exact:true}).click({timeout:30000});
    await p.getByRole('button',{name:'Ja',exact:true}).waitFor({timeout:15000});await p.waitForTimeout(600);await bild('geht');
-   await p.getByRole('button',{name:'Ja',exact:true}).click();await p.waitForTimeout(2500);await bild('geht-antwort')}
+   await p.getByRole('button',{name:'Ja',exact:true}).click();await p.waitForTimeout(2500);await bild('geht-antwort');
+   await p.getByRole('button',{name:'Beenden',exact:true}).click();await p.getByRole('button',{name:'Noch einmal üben',exact:true}).click({timeout:15000});await p.getByRole('button',{name:'Ja',exact:true}).waitFor({timeout:15000});await p.waitForTimeout(400);await bild('geht-wieder')}
   await ctx.close()}}
 await br.close();console.log(fehler?`${fehler} Fehler`:'alles sichtbar');process.exit(fehler?1:0);

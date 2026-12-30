@@ -85,4 +85,5 @@ test('Musterübung: Ergebnis je Stelle in stand.ku[id].g, zuletzt falsche kommen
  assert.deepEqual(Ln.kursMuster(S,'probe-m'),[]);assert.equal(S.ku,undefined,'Lesen legt nichts an');
  assert.equal(Ln.kursMuster(S,'probe-m',{id:'probe-m|geht|1',erst:true}),true);assert.equal(Ln.kursMuster(S,'probe-m',{id:'probe-m|nicht|2',erst:false}),false);
  assert.deepEqual(S.ku['probe-m'].g,{'probe-m|geht|1':1,'probe-m|nicht|2':0});assert.deepEqual(Ln.kursMuster(S,'probe-m'),['probe-m|nicht|2']);
+ const M=new Map,st={getItem:k=>M.get(k)??null,setItem:(k,v)=>M.set(k,v)};Ln.speichern(S,st);assert.deepEqual(Ln.kursMuster(Ln.laden(st),'probe-m'),['probe-m|nicht|2'],'übersteht Speichern und Laden');
  Ln.kursMuster(S,'probe-m',{id:'probe-m|nicht|2',erst:true});assert.deepEqual(Ln.kursMuster(S,'probe-m'),[]);assert.equal(Ln.kursStand(S,'probe-m').beantwortet,0,'zählt nicht als Frage des Films')});
