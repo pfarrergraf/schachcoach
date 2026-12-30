@@ -12,6 +12,17 @@
 - n-opposition und n-quadrat: freigegeben in `kurse/merksprueche.json` (KAI), keine eigene Fassung mehr.
 - n-quadrat: Tritt der König ins Quadrat, kommt der Bauer nicht zur Tat. Sachkern: Kann der König am Zug ins Quadrat vom Bauern bis zur letzten Reihe treten, holt er ihn ein, sonst nicht. Der Kurstext sagt genau das („Was du mitnimmst“, Satz 1).
 
+## Stand 30.12. 11:55 (ka-ital7: S3 und W3 gebaut)
+
+Zwei weitere Abzweigungen in `kurse/e-italienisch.json` als `art:'falle'`, `tiefer:true`, `stufe:1600`, hinter „Der Bauer auf a6“ und vor „Was du mitnimmst“ (Hauptweg, Kurzfassung [2, 10, 11] unverändert). Werte Stockfish Tiefe 24 aus Sicht Weiß:
+- „Der Springer am Rand“ (S3, `fuer:'w'`, `haeufig` 692 / 4,6 %): nach 6.0-0 Sa5? (vorher +0,13) Warnzeichen Springer a5 und Läufer c5 auf derselben Reihe; Frage b4 (Karte, Bauerngabel; Fehlzug Lb3 mit Sxb3 axb3, +0,09); 7…Sxc4 8.bxc5 Sa5 9.Sxe5 (+1,48) b6 10.f4 bxc5 11.Da4 Sc6 12.Sxc6 dxc6 (+1,74; wert-Datei +1,34 bei Tiefe 20): Material gleich, drei schwarze Bauern auf der c-Linie, a7 allein. Ehrlich so gesagt („Das Material ist wieder gleich“), kein „gewonnen“. verteidigung 6…d5 (Hauptweg).
+- „Der Läufer weicht nach b3“ (W3, `fuer:'b'`, `haeufig` 132 / 3,8 %): nach 6…d5 (vorher +0,18) Warnzeichen: e4 nur von d3 gedeckt, Damen auf der d-Linie; 7.Lb3? dxe4 8.dxe4 Dxd1 9.Lxd1 Sxe4 (−1,67; wert-Datei −1,61): Bauer weniger ohne Damen; Satz zu 9.Txd1 (Sxe4, dann greifen Springer und Läufer f2 an, −1,81). Die Entscheidungsfrage mit Lb3 als Fehlzug steht schon im Hauptweg (Teil „Schwarz öffnet die Mitte“, Frage exd5 mit w Lb3), darum kein eigener Frageteil; der Schlusssatz verweist darauf.
+- `kurs-pruef --wert`: gut (135 Schritte, 20 Fragen), einziger Hinweis wie vorher „kein Verweis auf ein Muster“. Test „Abzweigungen ab Zug 6 (ka-ital7)“: soll-Tabelle um beide Teile erweitert (Strafe lückenlos ab dem Fehlzug), dazu b4 trifft a5 und c5, Material gleich mit Bauern c7/c6/c5, vor Lb3 Damen auf d1/d8, am Ende ein Bauer weniger ohne Damen, Hauptweg-Frage exd5 mit Fehlzug Lb3 an derselben Stellung.
+- `tests/ka-sicht.mjs` wartet nach „widerlegung2“, bis die Widerlegung durchgelaufen ist. Grund (Befund für ku, `kurse-lauf.js` Zeile 76): Springt man per Link (hashchange) zu einer anderen Frage, während die Widerlegung der vorigen Frage noch läuft, setzt die alte Instanz die restlichen Züge weiter aufs Brett (in der Folge-Schleife fehlt nach `schlaf` ein `alive()`); das Brett der neuen Frage zeigt dann die alte Stellung, und der nächste Zug ergibt „Invalid move“. Zweimal so gesehen (f101 → f113), mit Warten nicht mehr.
+- Durchsicht 390x800 hell, VOLL=1: neue Frage f113 richtig, Fehlzug, Widerlegung Sxb3 axb3 am Brett; nur die 11 alten Fragen ohne `w` (wie vorher).
+- Gate grün: 1919 bestanden, 0 Fehler, 4 übersprungen; check.mjs in Ordnung (3 alte Hinweise).
+- Für KAI zum Sprechen: die beiden neuen Teile ganz.
+
 ## Stand 30.12. 11:40 (ka-ital7: Liste der Abzweigungen für e-italienisch, W1 und S1 gebaut)
 
 Auftrag ka-ital7: sechs bis zehn Abzweigungen ab Zug 6 bis 15 in `kurse/e-italienisch.json`, je zur Hälfte Fehler von Schwarz und von Weiß; Hauptweg bleibt.
@@ -339,4 +350,4 @@ Alle Punkte aus ka-gegen1 sind in einem Durchgang berichtigt (Commits 2ccce197 u
 
 ## Nächster Schritt
 
-ka-ital7 weiter (Vorrang vor KA.6): als Nächstes S3 (6…Sa5? 7.b4) und W3 (7.Lb3? dxe4) aus der Liste im Stand 11:40, gleiche Form wie „Der Bauer eilt nach d4“ und „Der Bauer auf a6“, Folgen vorher mit Tiefe 24 bis zum greifbaren Gewinn verlängern; danach S2 und W2, dann S5 und W4/W5. Kommen Stellungen von mu für m-ablenkung, abwechselnd.
+ka-ital7 weiter (Vorrang vor KA.6): als Nächstes S2 (5…h6 6.0-0 d5? 7.exd5) und W2 (5…0-0 6.b4 Lb6 7.b5? Sa5!) aus der Liste im Stand 11:40, gleiche Form, Folgen vorher mit Tiefe 24 bis zum greifbaren Gewinn verlängern; danach S5 und W4/W5. m-zwischenzug, sobald mus Stellungen auf main sind (vorher jede geht-Stellung prüfen wie bei m-ablenkung).

@@ -162,6 +162,31 @@
    "Die Bilanz: Du hast einen Bauern mehr, und der schwarze König steht ungeschützt. Stockfish sieht Weiß klar vorn.",
    "Die Falle ist gesund: Deine Rochade ist auch gegen den besten Zug gut. Mit dem Bauern nach d6 hätte Schwarz den Bauern auf e5 gedeckt."
   ]},
+  {"k":"Der Springer am Rand", "art":"falle", "fuer":"w", "gesund":true, "haeufig":{"n":692,"anteil":0.046,"stufe":"1400"}, "tiefer":true, "stufe":1600, "s":"e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 O-O O-O", "verteidigung":{"s":"d5","t":"Richtig ist der Bauer nach d5 wie im Hauptweg. Der Springer bleibt auf c6 und deckt den Bauern auf e5."}, "z": [
+   ["","Beide Könige stehen in Sicherheit. Bis hierher ist es der Hauptweg.",{"f":"g1 g8"}],
+   ["Na5","Manche ziehen jetzt den Springer an den Rand, nach a5. Er greift deinen Läufer auf c4 an.",{"h":"S","m":"?","a":"a5c4r"}],
+   ["","Der Rückzug des Läufers liegt nahe. Doch achte auf das Warnzeichen: Der Springer auf a5 und der Läufer auf c5 stehen auf derselben Reihe, mit genau einem Feld dazwischen.",{"f":"a5 c5"}],
+   {"q":"Dein Läufer ist angegriffen. Welcher Bauernzug greift den Springer und den Läufer zugleich an?","m":"b4","t":"Der Bauer geht nach b4 und greift beide Figuren an. Schwarz kann nicht beide retten.","h":"Dein b-Bauer darf zwei Felder weit ziehen. Wohin schlägt er von dort?","w":{"Bb3":["Der Läufer ist in Sicherheit, aber Schwarz tauscht ihn ab, und die Gelegenheit ist vorbei.","Nxb3 axb3"]},"sonst":"Am stärksten ist der Bauer nach b4. Er greift den Springer und den Läufer zugleich an.","hk":"E","karte":true,"a":"b4a5 b4c5","f":"b4"},
+   ["Nxc4","Schwarz rettet, was zu retten ist, und schlägt zuerst deinen Läufer.",{"h":"E"}],
+   ["bxc5","Du nimmst den Läufer auf c5. Jetzt greift dein Bauer auf d3 den Springer auf c4 an.",{"h":"E","a":"d3c4"}],
+   ["Na5","Der Springer flieht zurück an den Rand.",{"h":"E"}],
+   ["Nxe5","Dein Springer schlägt den Bauern auf e5. Früher hat ihn der Springer von c6 aus gedeckt, nun steht dieser auf a5.",{"h":"E","f":"e5"}],
+   ["b6 f4","Schwarz greift deinen Bauern auf c5 an. Du stützt deinen Springer mit dem Bauern auf f4.",{"h":"EE","a":"b6c5r f4e5"}],
+   ["bxc5 Qa4","Schwarz holt sich den Bauern zurück. Deine Dame greift den Springer auf a5 an.",{"h":"EE","a":"a4a5"}],
+   ["Nc6 Nxc6 dxc6","Der Springer kehrt nach c6 zurück. Du tauschst ihn, und Schwarz nimmt mit dem Bauern zurück.",{"h":"EEE"}],
+   "Die Bilanz: Das Material ist wieder gleich. Doch Schwarz hat drei Bauern hintereinander auf der c-Linie, und der Bauer auf a7 steht allein. Stockfish sieht Weiß deutlich vorn.",
+   "Die Falle ist gesund: Du hast nur rochiert wie im Hauptweg. Mit dem Bauern nach d5 hätte Schwarz den Springer auf c6 gelassen."
+  ]},
+  {"k":"Der Läufer weicht nach b3", "art":"falle", "fuer":"b", "gesund":true, "haeufig":{"n":132,"anteil":0.038,"stufe":"1400"}, "tiefer":true, "stufe":1600, "s":"e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 O-O O-O d5", "verteidigung":{"s":"exd5","t":"Richtig ist der Schlag auf d5 wie im Hauptweg. Dein Bauer verlässt e4, bevor Schwarz ihn holen kann."}, "z": [
+   ["","Schwarz hat den Bauern nach d5 gestellt. Er greift deinen Läufer auf c4 und deinen Bauern auf e4 an.",{"a":"d5c4r d5e4r"}],
+   ["","Das Warnzeichen: Deinen Bauern auf e4 deckt nur der Bauer auf d3. Und auf der d-Linie stehen sich die Damen gegenüber, nur die beiden Bauern sind dazwischen.",{"f":"e4 d3","a":"d1d8"}],
+   ["Bb3","Manche bringen nur den Läufer nach b3 in Sicherheit. Das ist der Fehler.",{"h":"S","m":"?"}],
+   ["dxe4 dxe4","Schwarz schlägt auf e4, und du nimmst mit dem Bauern zurück. Jetzt ist die d-Linie offen.",{"h":"EE","a":"d8d1r"}],
+   ["Qxd1","Schwarz tauscht die Damen.",{"h":"E"}],
+   ["Bxd1 Nxe4","Du nimmst mit dem Läufer zurück. Deinen Bauern auf e4 deckt niemand mehr, und der Springer schlägt ihn.",{"h":"EE","f":"e4"}],
+   "Die Bilanz: Schwarz hat einen Bauern mehr, und die Damen sind vom Brett. Stockfish sieht Schwarz klar vorn. Nimmst du die Dame mit dem Turm zurück, fällt der Bauer auf e4 genauso, und dann greifen Springer und Läufer zusammen deinen Bauern auf f2 an.",
+   "Die Falle ist gesund: Der Bauer nach d5 ist ein guter Zug, im Hauptweg spielt Schwarz ihn auch. Dort schlägst du sofort auf d5."
+  ]},
   {"k":"Was du mitnimmst", "z": [
    "Der Läufer kommt nach c4 und zielt auf f7. Dann folgen die ruhigen Bauern nach d3 und c3, die Rochade und der Turm nach e1.",
    "Erst wenn alles steht, gewinnst du am Damenflügel Raum und gehst mit dem Bauern nach d4.",

@@ -34,7 +34,7 @@ for(const[w,h]of GROESSEN)for(const cs of SCHEMA){const ctx=await br.newContext(
   await zieh(p,b.fen,F.m.replace(/[!?]+$/,''),K.seite);await p.waitForTimeout(1500);await bild(`f${b.nr}-richtig`);
   if(!fz||!new Chess(b.fen).moves().includes(fz)){console.log('FEHL',tag,`f${b.nr} kein legaler Fehlzug`,fz);fehler++;continue}
   await hin(1);await p.waitForTimeout(800);await hin(b.nr);await knopf(p,'Lösung').waitFor({timeout:20000});await p.waitForTimeout(600);
-  await zieh(p,b.fen,fz,K.seite);await p.waitForTimeout(2200);await bild(`f${b.nr}-fehler`);if(F.w){await p.waitForTimeout(5600);await bild(`f${b.nr}-widerlegung`);await p.waitForTimeout(1700);await bild(`f${b.nr}-widerlegung2`)}}
+  await zieh(p,b.fen,fz,K.seite);await p.waitForTimeout(2200);await bild(`f${b.nr}-fehler`);if(F.w){await p.waitForTimeout(5600);await bild(`f${b.nr}-widerlegung`);await p.waitForTimeout(1700);await bild(`f${b.nr}-widerlegung2`);const zf=[].concat(F.w[fz])[1];if(zf)await p.waitForTimeout(zf.trim().split(/\s+/).length*1100+1500)}}
  // Prüfliste: jedes Bild des letzten Teils (Felder, Pfeile), dann läuft der Film an „Geht das hier?“
  for(const nr of PL){await hin(nr);await p.waitForTimeout(1800);await bild(`pruef${nr}`)}
  if(!L.length){await ctx.close();continue}
