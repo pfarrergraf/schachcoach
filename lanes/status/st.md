@@ -127,7 +127,18 @@
   Beobachtet (nicht ST): ein Fallenname im Vorrat ist halb englisch: „Vierspringerspiel: Italian Variante – Falle nach 0-0.“ (traps.json bzw.
   `tools/vorrat.mjs`, wie vr-ital-2).
 
+- Nacharbeit ST.4 (bereit 2e2a4b4), ersetzt die Zahl oben: **727 neue Clips** gegenüber 9839344 (co 703, wl 12, vertiefung 12), dazu 165 Namen
+  aus ST.3 (nach f3b9c51), zusammen 892; 49 schon gesammelte Teile neu einsprechen (jetzt offen, „ …“). Geändert: `segments` zerlegt, wenn
+  es satzweise nicht geht, auch am Semikolon – „Zug 7, Sxe5: {was}; richtig war Sc3.“ setzt sich mit allen 140 Gründen aus warum.json
+  zusammen (vorher 134 nicht). „6…Sxe5“ (Zugnummer ohne Punkt) gilt als Zugnummer. `sprechfassung` lässt „Mögliche Fortsetzung:“ mit mehr
+  als vier Halbzügen weg; die Fehler an den Kanten setzen sich aus „Hier kannst du ihn bestrafen:“ + Zug bzw. „Das ist ein Fehler:“ +
+  „er verliert etwa“ + Zahl + „Bauerneinheiten.“ zusammen (statt rund 150 langer Einzelclips). Figurwerte je Vorlage aus den
+  Aufrufstellen (Umwandlung: EIN, ergUmwandlung: Nomen, Entwicklung: ART), kein König als Angriffsziel, Material bis zwei Figuren bzw.
+  acht Bauern. Test zusätzlich: kein gesprochener Satz endet mit einem offenen Teil; {was} mit echten Werten. Gate grün: 1567/1567.
+  Bekannt, nicht geändert: „sperrt die 4. Reihe“ wird an der Ordnungszahl geteilt (sentences), also Clip „sperrt die 4.“ + „Reihe“.
+  Nicht in ST: coachpartie.js abschluss – ein Zug ohne Urteil ist keine Abweichung mehr; endet so eine Runde sonst gut, sagt sie
+  `treuAussen` („Du hast keinen schwächeren Zug gespielt …“), was ohne Urteil nicht belegt ist (wiring an CO).
+
 ## Nächster Schritt
 
-1. Keiner in ST: alle Punkte abgehakt. Offen beim Integrator: Einsprechen (`node tools/stimme.mjs texte.json roh.json`), 49 offene Teile neu,
-   danach Lauf mit echten Clips (`tests/st-browser.mjs`, `/audio/` durchreichen).
+1. Warten auf Einsprechen (Integrator) und Antwort auf st-q4 (Browserprüfung mit echten Clips: Spur selbst oder Integrator).

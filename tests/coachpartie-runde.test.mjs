@@ -180,6 +180,12 @@ test('Abschluss ohne Abweichung: „im Repertoire geblieben“ nur, wenn jedes U
  const a=s.abschluss();assert.equal(a.abweichungen.length,0);assert.equal(a.saetze[0],Co.FEST.treuAussen);
  assert.ok(!a.satz.includes(Co.FEST.treu))});
 
+test('Abschluss mit unbeurteiltem Zug (Rechnung offen): eigener Satz statt „keinen schwächeren Zug gespielt“ (ST.4)',async()=>{
+ const s=Co.runde({farbe:'weiss',fen:fen('a3 a6')},{baum,wert:()=>null},{rng:()=>0});assert.equal((await s.schritt()).art,'du');
+ const r=await s.antworte('e4');assert.equal(r.urteil.stufe,null);assert.equal(r.urteil.fertig,false);s.beende();
+ const a=s.abschluss();assert.equal(a.abweichungen.length,0);assert.equal(a.saetze[0],Co.FEST.treuOffen);
+ assert.ok(!a.satz.includes(Co.FEST.treuAussen)&&!a.satz.includes(Co.FEST.treu))});
+
 test('Dreimal dieselbe Stellung beendet die Runde als Remis (CO.7)',async()=>{
  const f=fen('a3 a6'),mein=['Nf3','Ng1','Nf3','Ng1','Nf3'],sein=['Nf6','Ng8','Nf6','Ng8','Nf6'];let i=0,j=0;
  const wert=x=>{const z=mein[i];return z?[{cp:0,pv:[uci(x,z)]}]:null};

@@ -1,14 +1,15 @@
 {
  "lane": "st",
- "ready": "09540e0",
+ "ready": "2e2a4b4",
  "done": false,
  "waits_on": [
-  "Integrator: Einsprechen der ST.4-Bausteine (erst nach endgültiger Zahl)"
+  "Integrator: Einsprechen der ST.4-Bausteine (892 Clips, 49 neu)"
  ],
  "wiring": [
-  "VORLÄUFIG (Zahl ändert sich noch, nicht einsprechen): Einsprechen ST.4 (kein Shared File): `node tools/stimme.mjs texte.json roh.json` – 935 neue Clips gegenüber 9839344 (Paket co 911, wl 12, vertiefung 12), dazu die 165 Namen aus ST.3 (nach f3b9c51), zusammen 1100. Neu einsprechen: 49 schon gesammelte Teile, die jetzt offen sind (gesprochener Text endet auf ' …', Liste: tools/stimme.mjs OFFEN ∩ vorhandener Index; etwa 'Der Gegner spielt', 'Stockfish zieht', 'ist so gut wie', 'Zug', 'Eröffnung', 'Gut, aber in deinem Repertoire spielst du').",
+  "Einsprechen ST.4 (kein Shared File): `node tools/stimme.mjs texte.json roh.json` – 727 neue Clips gegenüber 9839344 (Paket co 703, wl 12, vertiefung 12), dazu die 165 Namen aus ST.3 (nach f3b9c51), zusammen 892. Neu einsprechen: 49 schon gesammelte Teile, die jetzt offen sind (gesprochener Text endet auf ' …', Liste: tools/stimme.mjs OFFEN ∩ vorhandener Index; etwa 'Der Gegner spielt', 'Stockfish zieht', 'ist so gut wie', 'Zug', 'Eröffnung', 'Gut, aber in deinem Repertoire spielst du').",
   "Danach Lauf mit echten Clips: in tests/st-browser.mjs `/audio/` durchreichen statt des gedachten Index (Zeilen u=='/audio/index.json', '/audio/still.m4a' und die Ersetzung segments(t,k=>…) in patch['voice.js'] entfernen).",
-  "tools/vorrat.mjs bzw. traps.json (Spur vr, nicht ST): nameVon übersetzt nicht – vr-ital-2 'Italienische Partie, Anti-Fried Liver Verteidigung: …' -> 'Italienische Partie, Verteidigung gegen die Gebratene Leber: …'; Fallenname 'Vierspringerspiel: Italian Variante – Falle nach 0-0.' halb englisch. Clips der Titel danach neu."
+  "tools/vorrat.mjs bzw. traps.json (Spur vr, nicht ST): nameVon übersetzt nicht – vr-ital-2 'Italienische Partie, Anti-Fried Liver Verteidigung: …' -> 'Italienische Partie, Verteidigung gegen die Gebratene Leber: …'; Fallenname 'Vierspringerspiel: Italian Variante – Falle nach 0-0.' halb englisch. Clips der Titel danach neu.",
+  "coachpartie.js abschluss (ST.4, Eigentümer CO prüfen): Zug ohne Urteil (Rechnung offen) ist keine Abweichung mehr (vorher 'Zug N: X ist so gut wie {best}.'); Folge: endet eine Runde sonst ohne Abweichung, kommt FEST.treuAussen 'Du hast keinen schwächeren Zug gespielt …', obwohl ein Zug unbeurteilt blieb. Vorschlag: eigener Satz, wenn ein Urteil fehlt (1 Zeile)."
  ],
  "questions": [
   {
@@ -17,10 +18,10 @@
    "since": "2026-12-30"
   }
  ],
- "next": "ST.4 Nacharbeit (bereit 09540e0 ist gemergt-fähig, Zahl vorläufig): (1) {was} in abwGrund mit echten Werten (warum.json warum/nicht[].s, gruende()) prüfen; Zug mitten im Satz vor ';' -> voice.js oder Liste fehlender Sätze. (2) WERTE je Vorlage aus den fuell-Stellen statt global (ergUmwandlung, absEntwickelt …), Material nur bis acht/realistisch. (3) 'Mögliche Fortsetzung: <Züge>' in Fehler-Notizen per sprechfassung kürzen (KURZ-Regel), statt 152 langer Clips. (4) Test: letzter Baustein eines gesprochenen Satzes nicht in OFFEN. (5) wiring: coachpartie.js abschluss-Änderung an CO-Eigentümer (treuAussen ohne Urteil). Dann neu zählen gegen 9839344 (stimme.mjs TEXTE), Gate, ready verschieben.",
+ "next": "ST.4 fertig (bereit 2e2a4b4). Offen nur die Browserprüfung mit echten Clips (Antwort 29.12.): je nach Antwort auf st-q4 in tests/st-browser.mjs /audio/ durchreichen und Dauer, Abbruch, Reihenfolge prüfen (node tests/st-browser.mjs lektion|fallen|abbruch, Port 8988), sonst done:true.",
  "round": {
-  "turns": 75,
-  "minutes": 80,
+  "turns": 110,
+  "minutes": 120,
   "account": "c1"
  }
 }
