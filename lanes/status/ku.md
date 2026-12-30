@@ -255,5 +255,5 @@ Stand 30.12.2026 (Konto c1).
 
 ## Nächster Schritt
 
-30.12.: e-caro-kann (Spur kb, neu auf main) mit Merkspruch „Läufer raus vor e6, dann packt c5 die Kette an der Wurzel.“ (nach dem Sachkern in kb.md, ohne die Nähe zum London-Spruch „Erst der Läufer, dann e3“) und Indexeintrag (entwurf, 154 Schritte) versorgt; kurs-pruef e-caro-kann: gut.
-In bac68ce1, Spur-Gate grün (2030 Tests, 0 fail; check ok), ready. Offen: nichts in KU; neue Kurse auf main weiter mit Spruch und Index versorgen.
+30.12.: m-zwischenzug (Spur ka, neu auf main) mit Merkspruch „Vor dem Rückschlag ein Schach, wenn dein Ziel nicht fliehen kann.“ versorgt (Sachkern aus ka.md; Vorschlag „Erst das Schach, dann …“ umgestellt, weil er wie der Lucena-Spruch „Erst Schach, dann Brücke“ anfängt; Bedingung „wenn das Ziel nicht fliehen kann“ bleibt, sonst wäre der Spruch allgemein falsch) und Indexeintrag (entwurf, 31 Schritte); kurs-pruef m-zwischenzug: gut.
+In 3a00d6d8, Spur-Gate grün (2034 Tests, 0 fail; check ok), ready. Offen: nichts in KU; neue Kurse auf main weiter mit Spruch und Index versorgen.
