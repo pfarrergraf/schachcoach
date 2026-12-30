@@ -4,7 +4,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const LISTE=['m-gabel','m-grundreihe','m-zugzwang','m-f7-f2','m-ueberlastung'];
+const LISTE=['m-gabel','m-grundreihe','m-zugzwang','m-f7-f2','m-ueberlastung','m-abzug'];
 const IDS=LISTE.filter(id=>fs.existsSync(new URL(`../kurse/${id}.json`,import.meta.url)));
 const buch=lies('book.json'),sprueche=lies('kurse/merksprueche.json'),plan=lies('kurse/plan/muster.json').muster,linien=lies('linien.json'),eroeff=lies('kurse/plan/eroeffnungen.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
@@ -168,3 +168,28 @@ test('m-ueberlastung: Paare Springer e5/f4 und Turm f1/f5, Bauer d5 mit zwei Auf
  assert.ok(Ku.wertVon(w,re.fen)<-500&&Math.abs(Ku.wertVon(w,nach(re.fen,['Rxa5',...re.folge]).fen()))<100);
  // ok in der London-Frage: auch der Springerschlag auf c4 gewinnt etwa gleich viel
  const F=Ku.bilder(k).find(b=>b.frage?.m=='Rxe4').frage;assert.ok(F.ok.Nxc4);assert.ok(Ku.wertVon(w,nach(ja.fen,['Nxc4']).fen())>600)});
+
+test('m-abzug: Paare Bauer e4/e3 und Läufer e3/g5, Linie frei nach dem Abzug, abziehender Stein gedeckt, Fehlzüge Nh4 und Rochade, London gegen dich, Verteidiger lässt den Springer auf f6',{skip:!K['m-abzug']},()=>{
+ const k=K['m-abzug'],w=W['m-abzug'],N=x=>k.gehtNicht.find(S=>S.fehlt==x),G=m=>k.geht.find(S=>S.m==m);
+ const nach=(f,L)=>{const c=new Chess(f);for(const m of L)c.move(m);return c},kann=(f,von,nach)=>new Chess(f.replace(/ [wb] /,' '+brett(f)[von][0]+' ')).moves({verbose:true}).some(m=>m.from==von&&m.to==nach);
+ // tempo: nur der Bauer steht anders; mit e4 deckt der Läufer c1 den Springer auf g5, mit e3 nicht
+ const it=G('Ng5'),te=N('tempo');assert.deepEqual(unterschied(it.fen,te.fen),['e3','e4']);
+ const a=nach(it.fen,['Ng5']);assert.ok(kann(a.fen(),'d1','h5'),'Dame greift h5 an');assert.ok(!kann(it.fen,'d1','h5'),'vorher verdeckt');
+ assert.ok(nach(it.fen,['Ng5','Qxg5']).moves().includes('Bxg5'));assert.ok(!nach(te.fen,['Ng5','Qxg5']).moves().includes('Bxg5'));
+ assert.ok(nach(it.fen,['Ng5','g6','Bxf7+']).moves().join()=='Ke7');
+ // Fehlzug Nh4: auch Abzug, aber die Dame schlägt den Springer und deckt h5
+ const F=Ku.bilder(k).filter(b=>b.frage).map(b=>b.frage);assert.equal(F[0].w.Nh4[1],'Qxh4');const h=nach(it.fen,['Nh4','Qxh4']);assert.ok(Ku.wertVon(w,nach(it.fen,['Nh4']).fen())<-300);
+ assert.ok(nach(h.fen(),['Qxh5']).moves().includes('Qxh5'),'Dame h4 deckt h5');
+ // linie: nur der Läufer steht anders; von e3 trifft er nach dem Schlag auf f5 den Läufer c5, von g5 nicht, und vorher verdeckt der Springer die Linie
+ const ca=G('Nxf5'),li=N('linie');assert.deepEqual(unterschied(ca.fen,li.fen),['e3','g5']);
+ assert.ok(!kann(ca.fen,'e3','c5'));assert.ok(kann(nach(ca.fen,['Nxf5']).fen(),'e3','c5'));assert.ok(!kann(nach(li.fen,['Nxf5']).fen(),'g5','c5'));
+ assert.ok(Ku.wertVon(w,nach(ca.fen,['Bb5+']).fen())>400,'ok Bb5+');assert.equal(F[1].w['O-O'][1],'Bxd4');assert.ok(Math.abs(Ku.wertVon(w,nach(ca.fen,['O-O']).fen()))<100);
+ // London: Schwarz zieht ab, der Läufer auf d3 ist danach ungedeckt
+ const lo=G('Nxd2');assert.ok(!kann(lo.fen,'f5','d3'));const l=nach(lo.fen,['Nxd2','Nxd2']);assert.ok(l.moves().includes('Bxd3'));
+ l.move('Bxd3');assert.ok(!l.moves({verbose:true}).some(m=>m.to=='d3'),'niemand deckt d3');
+ // Verteidiger: eine Stelle vor Sh5 entwickelt Schwarz den Läufer nach e7, etwa ausgeglichen
+ const V=k.teile.find(T=>T.art=='abweichung'),s=new Chess();for(const x of it.s.split(' ').slice(0,-1))s.move(x);assert.equal(s.fen(),V.fen);
+ assert.equal(V.z[0][0],'Be7');assert.ok(Math.abs(Ku.wertVon(w,nach(V.fen,['Be7']).fen()))<100);
+ // Bilanzen: e3 vorher leicht besser, nach dem Damenschlag eine Figur zurück; g5 vorher Gewinn, nach dem Damenschlag schlechter
+ assert.ok(Ku.wertVon(w,te.fen)>0&&Ku.wertVon(w,te.fen)<150&&Ku.wertVon(w,nach(te.fen,['Ng5','Qxg5']).fen())<-400);
+ assert.ok(Ku.wertVon(w,li.fen)>600&&Ku.wertVon(w,nach(li.fen,['Nxf5','Qxg5']).fen())<-100)});

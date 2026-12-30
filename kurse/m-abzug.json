@@ -1,0 +1,333 @@
+{
+ "v": 1,
+ "id": "m-abzug",
+ "art": "muster",
+ "rang": 4,
+ "stufe": 1400,
+ "titel": "Der Abzug",
+ "kurz": "Ein Stein zieht weg, der Stein dahinter greift an: zwei Drohungen mit einem Zug",
+ "seite": "w",
+ "gruppe": "Doppelangriff",
+ "merksatz": "m-abzug",
+ "quellen": [
+  {
+   "k": "sf",
+   "art": "engine",
+   "text": "Stockfish (Entwicklungsstand Dezember 2026): Rechnungen der Musterliste (Tiefe 26) und Werte in m-abzug.wert.json; Nachprüfung mit Tiefe 20: Springer nach h4 in der Italienisch-Stellung (Dame schlägt, Schwarz klar besser), Rochade in der Caro-Kann-Stellung (Läufer schlägt auf d4, ausgeglichen), Läufer nach e7 statt Springer nach h5 (ausgeglichen), London vor dem Läuferzug nach d3 (ausgeglichen)"
+  }
+ ],
+ "zeichen": [
+  "Ein eigener Stein steht vor deinem Läufer, Turm oder deiner Dame.",
+  "Am Ende dieser Linie steht ein gegnerischer Stein ohne genug Schutz.",
+  "Der Stein davor kann mit einer eigenen Drohung wegziehen."
+ ],
+ "bedingungen": [
+  {
+   "k": "linie",
+   "text": "Eine Linie dahinter: Hinter dem Stein, der wegzieht, steht ein eigener Läufer, Turm oder die Dame, und am Ende der Linie wartet ein Ziel.",
+   "f": "d4 g5 c5"
+  },
+  {
+   "k": "tempo",
+   "text": "Ein zweiter Treffer: Der Stein, der wegzieht, schlägt, droht oder gibt Schach, und der Gegner kann ihn nicht einfach nehmen.",
+   "f": "f3 e3 c1"
+  }
+ ],
+ "in": [
+  "e-italienisch",
+  "e-caro-vorstoss",
+  "e-london",
+  "e-caro-kann"
+ ],
+ "geht": [
+  {
+   "fen": "r1bqkb1r/pppp1ppp/2n5/4p2n/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 1 5",
+   "s": "e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Nh5",
+   "aus": "e-italienisch",
+   "m": "Ng5",
+   "folge": [
+    "g6",
+    "Bxf7+"
+   ],
+   "warum": "Der Springer zieht nach g5 und gibt die Linie frei: Die Dame greift den Springer auf h5 an. Der Springer auf g5 zielt mit dem Läufer auf f7, und der Läufer auf c1 deckt ihn."
+  },
+  {
+   "fen": "rn1qk1nr/pp3ppp/4p3/2bpPb2/3N4/4B3/PPP1BPPP/RN1QK2R w KQkq - 1 8",
+   "s": "e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 Be3 cxd4 Nxd4 Bc5",
+   "aus": "e-caro-vorstoss",
+   "m": "Nxf5",
+   "folge": [
+    "Bxe3",
+    "Nxe3"
+   ],
+   "warum": "Der Springer schlägt den Läufer auf f5. Dadurch greift der Läufer auf e3 den Läufer auf c5 an. Nach dem Läufertausch nimmt der Springer auf e3 zurück."
+  },
+  {
+   "fen": "r1rq2k1/1p3pp1/p1n1p2p/3p1b2/P2Pn3/1QPB1N1P/1P1N1PP1/R4RK1 b - - 5 16",
+   "s": "d4 Nf6 Bf4 d5 e3 c5 Nf3 Nc6 Nbd2 cxd4 exd4 Bf5 c3 e6 Bg3 Bd6 a4 O-O Bb5 a6 Bxd6 Qxd6 Be2 Rfc8 h3 h6 O-O Qd8 Qb3 Ne4 Bd3",
+   "aus": "London-System mit Springer f6 und d5",
+   "m": "Nxd2",
+   "folge": [
+    "Nxd2",
+    "Bxd3"
+   ],
+   "warum": "Der Springer schlägt den Springer auf d2 und gibt dabei die Diagonale zum Läufer auf d3 frei. Nach der Rücknahme fällt dieser Läufer."
+  }
+ ],
+ "gehtNicht": [
+  {
+   "fen": "r1bqkb1r/pppp1ppp/2n5/4p2n/2B5/3PPN2/PPP2PPP/RNBQK2R w KQkq - 1 5",
+   "s": "e3 e5 Nf3 Nc6 Bc4 Nf6 d3 Nh5",
+   "aus": "Italienischer Aufbau mit Bauer e3",
+   "m": "Ng5",
+   "folge": [
+    "Qxg5"
+   ],
+   "warum": "Der Bauer auf e3 versperrt dem Läufer auf c1 den Weg nach g5. Die Dame schlägt den abziehenden Springer und deckt dabei den Springer auf h5.",
+   "fehlt": "tempo",
+   "besser": "e4"
+  },
+  {
+   "fen": "rn1qk1nr/pp3ppp/4p3/2bpPbB1/3N4/8/PPP1BPPP/RN1QK2R w KQkq - 1 8",
+   "s": "e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 Bg5 cxd4 Nxd4 Bc5",
+   "aus": "e-caro-vorstoss",
+   "m": "Nxf5",
+   "folge": [
+    "Qxg5"
+   ],
+   "warum": "Der Läufer steht auf g5 statt auf e3 und greift den Läufer auf c5 nicht an. Die Dame schlägt zuerst den Läufer auf g5.",
+   "fehlt": "linie",
+   "besser": "Bxd8"
+  }
+ ],
+ "teile": [
+  {
+   "k": "Der Springer gibt die Linie frei",
+   "fen": "r1bqkb1r/pppp1ppp/2n5/4p2n/2B1P3/3P1N2/PPP2PPP/RNBQK2R w KQkq - 1 5",
+   "z": [
+    "Beim Abzug zieht ein Stein weg und gibt die Linie für den Stein dahinter frei. Dann drohen beide auf einmal.",
+    "Italienisch, fünfter Zug. Schwarz hat den Springer eben von f6 nach h5 gestellt.",
+    {
+     "q": "Zwischen deiner Dame und dem Springer auf h5 steht nur dein eigener Springer. Wohin zieht er, damit er selbst etwas droht?",
+     "m": "Ng5",
+     "t": "Der Springer springt nach g5 und zielt mit dem Läufer auf f7. Zugleich greift deine Dame den Springer auf h5 an.",
+     "h": "Welcher schwarze Bauer ist nur vom König gedeckt?",
+     "w": {
+      "Nh4": [
+       "Auch so ist die Linie frei, aber auf h4 steht dein Springer ohne Schutz. Die Dame schlägt ihn und deckt dabei ihren Springer.",
+       "Qxh4"
+      ]
+     },
+     "sonst": "Damit lässt du den Springer auf h5 stehen, obwohl er ohne Schutz vor deiner Dame steht. Zieh den Springer von f3 so weg, dass er selbst droht.",
+     "hk": "E",
+     "karte": true,
+     "a": "d1h5 g5f7",
+     "f": "h5 f7"
+    },
+    [
+     "g6",
+     "Schwarz rettet den Springer: Der Bauer zieht nach g6 und deckt ihn.",
+     {
+      "h": "E",
+      "a": "g7g6"
+     }
+    ],
+    [
+     "Bxf7+",
+     "Doch jetzt fällt f7. Dein Läufer schlägt den Bauern mit Schach, und dein Springer deckt ihn.",
+     {
+      "h": "E",
+      "a": "c4f7"
+     }
+    ],
+    "Der König muss nach e7 und darf nicht mehr rochieren. Laut Stockfish stehst du klar auf Gewinn."
+   ]
+  },
+  {
+   "k": "Ein Bauer Unterschied",
+   "fen": "r1bqkb1r/pppp1ppp/2n5/4p2n/2B5/3PPN2/PPP2PPP/RNBQK2R w KQkq - 1 5",
+   "z": [
+    "Jetzt steht dein Bauer auf e3 statt auf e4, alles andere ist gleich. Geht der Sprung nach g5 auch hier?",
+    [
+     "Ng5??",
+     "Der Springer zieht ab wie eben, und deine Dame greift den Springer auf h5 an.",
+     {
+      "h": "E",
+      "a": "f3g5"
+     }
+    ],
+    [
+     "Qxg5",
+     "Doch die Dame schlägt den Springer. Der Bauer auf e3 versperrt deinem Läufer auf c1 den Weg nach g5, und von g5 aus deckt die Dame ihren Springer.",
+     {
+      "h": "E",
+      "a": "d8g5r",
+      "f": "e3"
+     }
+    ],
+    "Vorher standest du laut Stockfish etwas besser, jetzt fehlt dir eine Figur. Besser zieht der Bauer nach e4 und öffnet deinem Läufer die Diagonale bis g5."
+   ]
+  },
+  {
+   "k": "Zwei Läufer auf einer Linie",
+   "fen": "rn1qk1nr/pp3ppp/4p3/2bpPb2/3N4/4B3/PPP1BPPP/RN1QK2R w KQkq - 1 8",
+   "z": [
+    "Caro-Kann, Vorstoßvariante, achter Zug. Der schwarze Läufer auf c5 greift deinen Springer auf d4 an.",
+    {
+     "q": "Dein Springer steht zwischen deinem Läufer auf e3 und dem Läufer auf c5. Welcher Springerzug trifft zweimal?",
+     "m": "Nxf5",
+     "t": "Der Springer schlägt den Läufer auf f5. Jetzt greift dein Läufer auf e3 den Läufer auf c5 an.",
+     "h": "Welchen Stein kann der Springer schlagen?",
+     "ok": {
+      "Bb5+": "Auch das gewinnt. Nach dem Schach bleibt der Schlag auf f5 eine Drohung."
+     },
+     "w": {
+      "O-O": [
+       "Du rochierst, aber Schwarz schlägt zuerst deinen Springer auf d4. Dann ist die Linie zu, und der Abzug ist vorbei.",
+       "Bxd4"
+      ]
+     },
+     "sonst": "Damit verschenkst du den Abzug. Der Springer kann auf f5 schlagen und zugleich deinem Läufer den Weg nach c5 öffnen.",
+     "hk": "E",
+     "karte": true,
+     "a": "d4f5 e3c5",
+     "f": "c5"
+    },
+    [
+     "Bxe3",
+     "Schwarz tauscht die Läufer auf e3.",
+     {
+      "h": "E",
+      "a": "c5e3"
+     }
+    ],
+    [
+     "Nxe3",
+     "Dein Springer schlägt zurück.",
+     {
+      "h": "E",
+      "a": "f5e3"
+     }
+    ],
+    "Du hast eine Figur mehr. Schwarz konnte nur einen der beiden Treffer beantworten."
+   ]
+  },
+  {
+   "k": "Ein Läufer Unterschied",
+   "fen": "rn1qk1nr/pp3ppp/4p3/2bpPbB1/3N4/8/PPP1BPPP/RN1QK2R w KQkq - 1 8",
+   "z": [
+    "Diesmal steht dein Läufer auf g5 statt auf e3 und greift die schwarze Dame an. Trifft der Schlag auf f5 auch hier zweimal?",
+    [
+     "Nxf5??",
+     "Der Springer schlägt wie eben den Läufer auf f5.",
+     {
+      "h": "E",
+      "a": "d4f5"
+     }
+    ],
+    [
+     "Qxg5",
+     "Doch hinter dem Springer stand kein Läufer, der etwas angreift. Die Dame schlägt deinen Läufer auf g5.",
+     {
+      "h": "E",
+      "a": "d8g5r",
+      "f": "c5"
+     }
+    ],
+    "Vorher stand es laut Stockfish auf Gewinn für dich, jetzt steht Schwarz besser. Besser schlägt dein Läufer die Dame auf d8."
+   ]
+  },
+  {
+   "k": "Schwarz zieht ab",
+   "fen": "r1rq2k1/1p3pp1/p1n1p2p/3p1b2/P2Pn3/1QPB1N1P/1P1N1PP1/R4RK1 b - - 5 16",
+   "z": [
+    "Den Abzug kann auch der Gegner spielen. London-System, sechzehnter Zug: Dein Läufer ist eben nach d3 gegangen, Schwarz ist am Zug.",
+    [
+     "",
+     "Der schwarze Springer auf e4 steht vor dem Läufer auf f5. Am Ende dieser Linie steht dein Läufer auf d3.",
+     {
+      "a": "f5d3",
+      "f": "e4"
+     }
+    ],
+    [
+     "Nxd2",
+     "Der Springer schlägt deinen Springer auf d2 und gibt die Linie frei.",
+     {
+      "h": "E",
+      "a": "e4d2"
+     }
+    ],
+    [
+     "Nxd2",
+     "Dein Springer von f3 schlägt zurück.",
+     {
+      "h": "E",
+      "a": "f3d2"
+     }
+    ],
+    [
+     "Bxd3",
+     "Der Läufer schlägt deinen Läufer auf d3. Niemand deckt ihn.",
+     {
+      "h": "E",
+      "a": "f5d3"
+     }
+    ],
+    "Schwarz hat eine Figur mehr. Vor dem Läuferzug nach d3 war die Stellung laut Stockfish ausgeglichen. Der Fehler war, den Läufer auf eine Linie zu stellen, die nur ein schwarzer Springer verdeckte."
+   ]
+  },
+  {
+   "k": "Was Schwarz vorher tut",
+   "art": "abweichung",
+   "fen": "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R b KQkq - 0 4",
+   "z": [
+    [
+     "Be7",
+     "Schwarz lässt den Springer auf f6 und entwickelt den Läufer nach e7. Auf h5 hätte der Springer ohne Schutz auf der Linie deiner Dame gestanden, nur von deinem Springer verdeckt.",
+     {
+      "h": "E",
+      "a": "f8e7",
+      "f": "h5 f3"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Die Prüfliste",
+   "fen": "rn1qk1nr/pp3ppp/4p3/2bpPb2/3N4/4B3/PPP1BPPP/RN1QK2R w KQkq - 1 8",
+   "z": [
+    "Vor einem Abzug prüfst du drei Dinge.",
+    [
+     "",
+     "Erstens die Linie: Welcher deiner Steine steht vor einem eigenen Läufer, Turm oder der Dame? Hier verdeckt der Springer auf d4 die Linie von e3 nach c5.",
+     {
+      "a": "e3c5",
+      "f": "d4"
+     }
+    ],
+    [
+     "",
+     "Zweitens der Zug des Steins davor: Er schlägt, droht oder gibt Schach. Hier schlägt er den Läufer auf f5.",
+     {
+      "a": "d4f5"
+     }
+    ],
+    [
+     "",
+     "Drittens die Antwort: Kann der Gegner beide Drohungen mit einem Zug lösen? Hier nicht: Tauscht Schwarz auf e3, schlägt dein Springer zurück.",
+     {
+      "f": "c5 f5"
+     }
+    ],
+    "Fehlt einer der drei Punkte, lass den Abzug. Und sieh bei jedem Zug nach, ob vor einem Läufer, Turm oder der Dame des Gegners ein Stein steht, der wegziehen kann."
+   ]
+  }
+ ],
+ "ueben": [],
+ "kurzfassung": [
+  1,
+  2,
+  7
+ ]
+}
