@@ -58,7 +58,12 @@ test('Nacharbeit ka-muster2: Einstieg mit Vergil, Bauer nur als Name mit Vorname
  // (1) Einstieg: der Name, belegt in quellen
  assert.match(K.teile[0].z[0],/Trojanische Pferd/);assert.match(K.teile[0].z[0],/Ich fürchte die Griechen/);
  assert.ok(K.quellen.some(q=>q.art=='buch'&&/Vergil, Aeneis, Buch II, Vers 49/.test(q.text)));
- assert.ok(!JSON.stringify(K).includes('Greco'),'Greco nur mit Quelle');
+ assert.ok(!JSON.stringify(K.teile).includes('Greco'),'Greco nicht im Sprechtext (Zuschreibung unbelegt)');
+ // ka-quellen1: Troja als Bild, nicht als belegte Herkunft; Zugfolge Lasker–Bauer an zwei weiteren Quellen bestätigt
+ assert.match(K.teile[0].z[0],/weiß niemand genau/);assert.doesNotMatch(K.teile[0].z[0],/spielt auf/);
+ assert.ok(K.quellen.some(q=>q.k=='name-herkunft'&&/ungeklärt/.test(q.text)&&q.url));
+ for(const u of['chessfolio.io','playstockfish.com'])assert.ok(K.quellen.some(q=>q.url?.includes(u)&&/abgerufen 2026-12-30/.test(q.text)),u);
+ assert.ok(K.quellen.some(q=>/Zugumstellung 6\.Sf3 Lb7 7\.Sc3/.test(q.text)));
  // (2) „Bauer“ als Name nie allein (gesprochen sonst die Figur)
  const texte=B.map(b=>b.text||'').concat(K.quellen.map(q=>q.text));
  assert.ok(!texte.some(t=>/gegen Bauer|(^|[.:] )Bauer (gab|nahm|spielte|zog)/.test(t)),'Johann Bauer oder Schwarz');

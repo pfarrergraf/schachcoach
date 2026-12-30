@@ -31,6 +31,24 @@
    "ergebnis": "1-0",
    "url": "https://en.wikipedia.org/wiki/Lasker_versus_Bauer,_Amsterdam,_1889",
    "zuege": "f4 d5 e3 Nf6 b3 e6 Bb2 Be7 Bd3 b6 Nc3 Bb7 Nf3 Nbd7 O-O O-O Ne2 c5 Ng3 Qc7 Ne5 Nxe5 Bxe5 Qc6 Qe2 a6 Nh5 Nxh5 Bxh7+ Kxh7 Qxh5+ Kg8 Bxg7 Kxg7 Qg4+ Kh7 Rf3 e5 Rh3+ Qh6 Rxh6+ Kxh6 Qd7 Bf6 Qxb7 Kg7 Rf1 Rab8 Qd7 Rfd8 Qg4+ Kf8 fxe5 Bg7 e6 Rb7 Qg6 f6 Rxf6+ Bxf6 Qxf6+ Ke8 Qh8+ Ke7 Qg7+ Kxe6 Qxb7 Rd6 Qxa6 d4 exd4 cxd4 h4 d3 Qxd3"
+  },
+  {
+   "k": "lasker-bauer-chessfolio",
+   "art": "buch",
+   "text": "Zweite Quelle zur Zugfolge Lasker gegen Johann Bauer, Amsterdam 1889: chessfolio (abgerufen 2026-12-30), gleiche Zugfolge einschließlich 6.Sc3 Lb7 7.Sf3",
+   "url": "https://chessfolio.io/library/lasker-bauer-amsterdam-1889"
+  },
+  {
+   "k": "lasker-bauer-playstockfish",
+   "art": "buch",
+   "text": "Dritte Quelle zur Zugfolge Lasker gegen Johann Bauer, Amsterdam 1889: playstockfish (abgerufen 2026-12-30), Zugumstellung 6.Sf3 Lb7 7.Sc3, ab Zug 8 bis 38.Dxd3 1-0 gleich",
+   "url": "https://www.playstockfish.com/grandmastergames/game/lasker-vs-bauer-j-1889-c03bc493f188"
+  },
+  {
+   "k": "name-herkunft",
+   "art": "buch",
+   "text": "Herkunft des Namens ungeklärt; das Oxford Companion to Chess vermutet einen Bezug zu Greco, in dessen Partien das Opfer oft vorkam. Zitiert nach Wikipedia, Greek gift sacrifice (abgerufen 2026-12-30)",
+   "url": "https://en.wikipedia.org/wiki/Greek_gift_sacrifice"
   }
  ],
  "zeichen": [
@@ -369,7 +387,7 @@
    "k": "Drei Angreifer, ein Opfer",
    "fen": "r2q1rk1/pb1nbppp/1pn1p3/2ppP3/3P3P/2PB1NB1/PP1N1PP1/R2QK2R w KQ - 1 12",
    "z": [
-    "Der Name spielt auf das Trojanische Pferd an. In Vergils Aeneis heißt es dazu: „Ich fürchte die Griechen, auch wenn sie Geschenke bringen.“",
+    "Woher der Name kommt, weiß niemand genau. Er erinnert an das Trojanische Pferd. In Vergils Aeneis heißt es dazu: „Ich fürchte die Griechen, auch wenn sie Geschenke bringen.“",
     "Hier ist das Geschenk dein Läufer. Er zielt auf h7, dein Springer steht auf f3, die Dame wartet auf d1. Und Schwarz hat keinen Springer mehr auf f6.",
     {
      "q": "Drei Figuren stehen bereit, vor dem schwarzen König steht nur der Bauer h7. Wie greifst du an?",
