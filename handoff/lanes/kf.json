@@ -1,17 +1,16 @@
 {
   "lane": "kf",
-  "ready": "b1d6eadae917d87834074cf259fa387b36848646",
+  "ready": "3aad967915985fae9891a2780fcd82afa3196d5e",
   "done": false,
   "waits_on": [],
   "wiring": [
     "KU/Integrator (kurse.js, Shared): Statistik-Schritt soll optional stufen:['1400','2000','GM'] tragen dürfen (Prüfung Zeile ~192 lässt nur stat,text,muster zu) und bilder() reicht es als statStufen durch. tools/kurs-film.mjs nimmt dann diese höchstens drei Stufen, sonst 1400/2000/GM. Etwa 2 Zeilen.",
     "KU/Integrator: tools/kurs-pruef.mjs --index soll je Eintrag die optionalen Felder stufe (K.stufe) und merkspruch (Text aus kurse/merksprueche.json über K.merksatz) schreiben. kurse-seite.js liest sie und kommt ohne sie aus. Etwa 2 Zeilen.",
     "KAI/Integrator, Stimme B: Für die geplante Bauernendspiel-Reihe sieben kurze Kapitelansagen gemäß Tabelle in docs/meisterkurse/film.md bereitstellen (oder vorhandene passende B-Clips wiederverwenden). Außerdem fehlt der externe Tonexport für n-fern. Kein Upload; Zusammenbau erst nach vollständigen Einzelfilmen.",
-    "ke (kurse/n-koenigsdurchbruch.json): keine Teilauswahl unter drei Minuten ohne Bruch der Kette Opposition → Ausweichen → Köder ([1,2,3,5] ≈ 202 s, [1,2,3] ≈ 176 s ohne Zusammenfassung). Vorerst nur quer gebaut. Die geplante Dauer traf bei diesem Kurs den echten Render genau (quer 245,2 = 245,2 s), [1,2,3] ≈ 176 s ist also belastbar, falls ke/KAI ohne Zusammenfassung kürzen wollen. Möglich nur: Teil 2 (59,6 s) im Text straffen, dann neuer Ton nötig. Entscheidung bei ke/KAI.",
-    "ke (kurse/n-fern.json, Feld kurzfassung): [1,2,3,5,7] → [1,2,5,7] (von KAI 30.12. 14:25 angenommen, liegt noch nicht auf main). Danach baut kf n-fern quer und hoch neu."
+    "ke (kurse/n-koenigsdurchbruch.json): keine Teilauswahl unter drei Minuten ohne Bruch der Kette Opposition → Ausweichen → Köder ([1,2,3,5] ≈ 202 s, [1,2,3] ≈ 176 s ohne Zusammenfassung). Vorerst nur quer gebaut. Die geplante Dauer traf bei diesem Kurs den echten Render genau (quer 245,2 = 245,2 s), [1,2,3] ≈ 176 s ist also belastbar, falls ke/KAI ohne Zusammenfassung kürzen wollen. Möglich nur: Teil 2 (59,6 s) im Text straffen, dann neuer Ton nötig. Entscheidung bei ke/KAI."
   ],
   "questions": [],
-  "next": "kf-einstieg ist im Werkzeug (b1d6eada). Weil serienkennung tools/kurs-film.mjs hasht, sind alle Renderberichte veraltet: alle Kurse mit Film neu per `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie <ids>` (ohne n-fern, solange kurzfassung noch [1,2,3,5,7]; n-koenigsdurchbruch hoch scheitert erwartet). Log /tmp/kf-serie16.log. Danach Einstiegsstandbilder m-f7-f2/m-grundreihe/m-zugzwang ansehen (keine Leiste, kein 'Matt in'), Status-Tabelle. Sobald n-fern [1,2,5,7] auf main: --serie n-fern. Dann kf-reihen8 (--reihenplan, kein Upload).",
+  "next": "kf-einstieg im Werkzeug (3aad9679, main 145c1328 hereingeholt, n-fern kurzfassung [1,2,5,7] ist da). Alle Renderberichte sind veraltet (serienkennung hasht tools/kurs-film.mjs): Serie über 20 Kurse läuft/lief, Log /tmp/kf-serie17.log. Danach Einstiegsstandbilder m-f7-f2/m-grundreihe/m-zugzwang ansehen (keine Leiste, kein 'Matt in'), n-fern hoch muss jetzt entstehen, n-koenigsdurchbruch hoch scheitert erwartet; Status-Tabelle schreiben. Dann kf-reihen8 (--reihenplan, kein Upload).",
   "round": {
     "turns": 1,
     "minutes": 30,

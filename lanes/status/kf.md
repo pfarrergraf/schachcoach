@@ -1,8 +1,47 @@
 ## Nächster Schritt
 
-1. Scheibe kf-einstieg: Bewertungsleiste und Klartext auch im Textbild unmittelbar vor einer Frage mit gleicher Stellung weglassen (Befund m-f7-f2, siehe unten), mit Test; dann betroffene Filme per `--serie` neu.
-2. Sobald ke die Kurzfassung von n-fern geändert hat (wiring): `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-fern` (quer entsteht neu, weil die Serienkennung den ganzen Kurs samt kurzfassung enthält; der Ton passt weiter). `n-koenigsdurchbruch` bleibt vorerst nur quer.
-3. Danach weiter kf-reihen8 (`--reihenplan`, Trenner aus Stimme-B-Export, Streamkopie; kein Upload).
+1. Scheibe kf-reihen8: `node tools/kurs-film.mjs --reihenplan` für die Bauernendspiel-Reihe aus den fertigen Einzelfilmen (Serie 17, siehe unten), Trenner aus Stimme-B-Export, Streamkopie; kein Upload. Fehlen die sieben Kapitelansagen noch, nur den Plan ohne Ansagen prüfen und das im Status sagen.
+2. Sobald KAI neuen Ton für `n-koenigsdurchbruch` (Kurs-Blob 5f024e52, ke-Fix 430d4442) meldet: `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs n-koenigsdurchbruch --format quer --clips-dir ~/.local/share/schachcoach/kurse/stimme/n-koenigsdurchbruch`. Nur quer (KAI kf-fern10).
+
+
+## Runde c3, 30.12.2026: Serie 17 abgenommen (kf-einstieg), n-koenigsdurchbruch wartet auf Ton
+
+Serie 17 (`--serie` über 20 Kurse, Werkzeug 3aad9679, Log `/tmp/kf-serie17.log`) ist durchgelaufen, Logende 16:26, 40 Filme, alle `pruefung.ok:true`, keine Szene ohne Ton. `n-fern` hochkant ist jetzt da (Kurzfassung `[1,2,5,7]`, 155,6 s).
+
+Einstiegsstandbilder angesehen: `m-f7-f2` (quer und hoch), `m-grundreihe` quer, `m-zugzwang` quer. Keines zeigt eine Bewertungsleiste oder „Matt in …“. Der Befund aus Serie 15 ist damit in den Filmen behoben.
+
+`n-koenigsdurchbruch` quer neu bauen (Einzelaufruf, Log `/tmp/kf-kd18.log`) bricht ab mit `Stimme-B-Clip fehlt: Dein König geht nach d4 … muss weichen …`. Grund: ke hat den Kurstext um 15:29 berichtigt (430d4442, Blob ba095620 → 5f024e52; ein Schritt „muss zur Seite“ → „muss weichen“, die Erklärungen zu Kc3/Ke3, `sonst` und eine Frage, d4 → d5). Der Ton-Index (Datei von 11:39) hat diese Sätze nicht. **Der vorhandene Querfilm von 12:40 zeigt noch den alten, fachlich falschen Wortlaut („gibst du das Feld d4 wieder her“) und ist nicht zu verwenden.** Ton bei KAI angefragt (`wiring`). Alle anderen 40 Renderberichte stimmen im Kurs-Blob mit dem Arbeitsstand überein (Schleife über alle `render.json`, `git hash-object`).
+
+Ablage `/home/benjamin_graf/.local/share/schachcoach/kurse/film/`, Werte aus `render.json` und Dateigröße:
+
+| Film | quer | hoch | Kurs-Blob | Ton-Index |
+| --- | --- | --- | --- | --- |
+| e-london | 879,9 s | 145,1 s | 0356f24a | 8b1ca5af |
+| m-abzug | 267,5 s | 140,8 s | a4b9a95c | 11edf9fe |
+| m-f7-f2 | 254,3 s | 117,4 s | 7825e434 | b15917b1 |
+| m-gabel | 259,2 s | 133,1 s | 912425fb | ae3faa2f |
+| m-griechisches-geschenk | 322,5 s | 168,8 s | a396e458 | 8ba09865 |
+| m-grundreihe | 293,5 s | 172,7 s | 70ceb90f | c43881d0 |
+| m-ueberlastung | 317,1 s | 131,0 s | d6863721 | 21b445d0 |
+| m-zugzwang | 305,4 s | 127,6 s | dd530b80 | 9494e2b7 |
+| n-damenmatt | 195,3 s | 171,2 s | d9d878d4 | f27960bb |
+| n-fern | 304,9 s | 155,6 s | 6a89f8c2 | ad08db97 |
+| n-halten | 196,2 s | 140,0 s | aaeae9cd | 26cb1f67 |
+| n-koenigsdurchbruch | **veraltet** (245,2 s, alter Text) | fehlt, bleibt nur quer | ba095620 (main 5f024e52) | d2f3d5e7 |
+| n-lucena | 274,2 s | 149,2 s | a1636e3e | cadce608 |
+| n-opposition | 179,1 s | 139,9 s | fd303620 | cb0e1b29 |
+| n-quadrat | 198,1 s | 144,2 s | d75a1084 | 02876387 |
+| n-reserve-tempo | 147,0 s | 145,0 s | 5addd4df | 7d91c8f5 |
+| n-schluesselfelder | 192,2 s | 157,8 s | 980c15a9 | 86852631 |
+| n-sechste | 159,3 s | 157,3 s | 8a1a3e65 | a75c0bdb |
+| n-turm-grundreihenmatt | 84,8 s | 84,8 s | 071bb046 | 56a21988 |
+| n-turmmatt | 184,5 s | 160,3 s | 3f244297 | e5832d7c |
+
+Längste Stille je Film 6,1 bis 8,9 s (an den Fragen). Alle Hochkantfassungen unter drei Minuten.
+
+Spur-Gate im Worktree: `node --test tests/*.test.mjs` 2076/2076 bestanden, Exit 0 (`/tmp/kf-gate-r18.log`); `node tools/check.mjs` Exit 0, 144 Lektionen, drei bestehende Hinweise (`/tmp/kf-check-r18.log`).
+
+Kein Code geändert. Diese Scheibe besteht aus Abnahme, Status und Beiblatt.
 
 
 ## Runde c3, 30.12.2026: Serie 15 – sechs Kurse mit Ton (kf-ton9)
