@@ -19,7 +19,7 @@
   {
    "k": "stufen",
    "art": "statistik",
-   "text": "Lichess-Partien nach Stufen (kurse/stufen.json). Die Häufigkeit der Falle „Die Dame greift b7 an“ stammt aus human.json (Lichess 1200 bis 1499): Läufer nach f5 in 21 Prozent von 5718 Partien."
+   "text": "Lichess-Partien nach Stufen (kurse/stufen.json). Die Häufigkeit der Falle „Die Dame greift b7 an“ stammt aus human.json (Lichess 1200 bis 1499): Läufer nach f5 in 21 Prozent von 5718 Partien. Ebenso der Läufer nach g4 in der Abzweigung „Der Läufer wird gejagt“: 29 Prozent von 1817 Partien, danach der Springer nach e5 in 12,5 Prozent von 559."
   },
   {
    "k": "sf",
@@ -323,7 +323,7 @@
      },
      "w": {
       "Bg4": [
-       "Der Läufer nach g4 kommt zu früh. Weiß greift ihn mit dem Springer nach e5 an, und meist geht er gleich wieder nach c8 zurück. Dann hast du zwei Züge verloren, und Weiß steht besser.",
+       "Der Läufer nach g4 kommt zu früh. Weiß greift ihn mit dem Springer nach e5 an, und am besten geht er gleich wieder nach c8 zurück. Dann hast du zwei Züge verloren, und Weiß steht besser.",
        "Ne5 Bc8"
       ],
       "Bf5": [
@@ -337,6 +337,94 @@
      "a": "d5c4",
      "f": "c4"
     }
+   ]
+  },
+  {
+   "k": "Der Läufer wird gejagt",
+   "art": "abweichung",
+   "tiefer": true,
+   "stufe": 1600,
+   "s": "d4 d5 c4 c6 Nf3 Nf6 Nc3",
+   "z": [
+    [
+     "",
+     "Was, wenn dein Läufer gleich nach g4 kommt? Er greift den Springer auf f3 an, der den Bauern auf d4 deckt. Sieht aktiv aus, oder?",
+     {
+      "f": "g4"
+     }
+    ],
+    [
+     "Bg4",
+     "Fast jeder Dritte auf Stufe 1400 spielt das. Doch der Läufer kommt zu früh, und dein Bauer auf b7 hat jetzt keinen Schutz mehr.",
+     {
+      "h": "S",
+      "m": "?!",
+      "a": "g4f3",
+      "f": "b7"
+     }
+    ],
+    [
+     "Ne5",
+     "Nur jeder Achte antwortet mit dem Springer nach e5, doch das ist die stärkste Antwort. Der Springer greift deinen Läufer an und schaut auf f7.",
+     {
+      "h": "S",
+      "a": "e5f7",
+      "f": "g4"
+     }
+    ],
+    "Wohin mit dem Läufer? Auf h5 bleibt er auf der Diagonale und steht weit weg von allen weißen Figuren. Klingt sicher, oder?",
+    [
+     "Bh5",
+     "Dein Läufer geht nach h5. Das ist ein Fehler.",
+     {
+      "h": "E",
+      "m": "?"
+     }
+    ],
+    [
+     "cxd5 Nxd5",
+     "Weiß tauscht auf d5, und dein Springer schlägt zurück. Jetzt steht er nicht mehr auf f6, von wo er das Feld g4 gedeckt hat.",
+     {
+      "h": "EE",
+      "f": "g4"
+     }
+    ],
+    [
+     "g4 Bg6",
+     "Der weiße Bauer stößt nach g4 vor und greift den Läufer an. Er weicht nach g6 aus.",
+     {
+      "h": "EE",
+      "f": "g6"
+     }
+    ],
+    [
+     "h4",
+     "Jetzt kommt der h-Bauer nach h4. Er droht, nach h5 weiterzuziehen. Dann hat dein Läufer kein sicheres Feld mehr: Jedes Feld, auf das er ziehen kann, hält ein weißer Stein.",
+     {
+      "h": "E",
+      "m": "!",
+      "a": "h4h5"
+     }
+    ],
+    [
+     "Nd7 Nxd7 Nxc3 bxc3 Qxd7",
+     "Eine der besten Verteidigungen: Dein Springer kommt nach d7 und bietet den Tausch an. Weiß schlägt, dein anderer Springer schlägt auf c3, Weiß nimmt mit dem Bauern zurück, und deine Dame schlägt auf d7. Jetzt deckt kein weißer Springer mehr das Feld e4.",
+     {
+      "h": "EEEEE",
+      "f": "e4"
+     }
+    ],
+    [
+     "h5 Be4 f3 Bd5 e4 Be6",
+     "Der Bauer zieht nach h5. Dein Läufer flüchtet nach e4, nach d5 und nach e6, und jeder weiße Bauernzug greift ihn wieder an.",
+     {
+      "h": "EEEEEE",
+      "f": "e6"
+     }
+    ],
+    "Die Bilanz: Material ist gleich. Aber dein Läufer hat sechs Züge gemacht, die weißen Bauern beherrschen die Mitte, und du hast noch nicht rochiert. Stockfish sieht Weiß klar besser.",
+    "Auch nach f5 statt h5 kommt der Läufer nicht zur Ruhe. Weiß tauscht auf d5 und stellt den Bauern nach e4, der deinen Läufer wieder angreift. Stockfish sieht Weiß auch dann klar besser.",
+    "Richtig ist nach dem Springer auf e5 der Rückzug nach c8. Dann hast du nur Zeit verloren, und Weiß steht etwas besser. Noch besser: Zieh den Läufer gar nicht erst nach g4, sondern schlag auf c4."
    ]
   },
   {
@@ -712,6 +800,58 @@
       "a": "b7e4"
      }
     ]
+   ]
+  },
+  {
+   "k": "Der Läufer auf d6",
+   "art": "abweichung",
+   "tiefer": true,
+   "stufe": 1600,
+   "s": "d4 d5 c4 c6 Nf3 Nf6 Nc3 dxc4 e4 b5 Be2 e6 O-O",
+   "z": [
+    [
+     "",
+     "Was, wenn dein Läufer nach d6 geht statt nach b4? Von dort zielt er auf den Bauern auf h2, und deine Rochade ist frei. Klingt gut, oder?",
+     {
+      "f": "d6",
+      "a": "d6h2"
+     }
+    ],
+    [
+     "Bd6",
+     "Dein Läufer geht nach d6. Das ist ein schwerer Fehler.",
+     {
+      "h": "E",
+      "m": "??"
+     }
+    ],
+    [
+     "e5",
+     "Der weiße Bauer stößt nach e5 vor und greift Läufer und Springer zugleich an. Das ist eine Bauerngabel.",
+     {
+      "h": "E",
+      "m": "!",
+      "a": "e5d6 e5f6"
+     }
+    ],
+    [
+     "Be7 exf6 Bxf6",
+     "Dein Läufer geht zurück nach e7. Der Bauer schlägt deinen Springer, und dein Läufer nimmt den Bauern.",
+     {
+      "h": "EEE"
+     }
+    ],
+    "Zuerst den Springer wegzuziehen hilft nicht: Dann schlägt der Bauer deinen Läufer auf d6.",
+    [
+     "a4 O-O axb5 cxb5 Nxb5",
+     "Weiß greift sofort deinen Bauern auf b5 an. Nach dem Tausch schlägt der Springer auf b5, und dein Bauer auf c4 hat keinen Schutz mehr.",
+     {
+      "h": "EEEEE",
+      "f": "c4"
+     }
+    ],
+    "Die Bilanz: Weiß hat eine Figur für einen Bauern, und den Bauern auf c4 holt er sich bald zurück. Stockfish sieht Weiß klar vorn.",
+    "Richtig ist der Läufer nach b4 oder nach e7. Merk dir: Steht dein Springer auf f6, gehört der Läufer nicht nach d6, solange Weiß mit dem Bauern nach e5 beide zugleich angreifen kann."
    ]
   },
   {

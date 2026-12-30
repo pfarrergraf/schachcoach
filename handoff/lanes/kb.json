@@ -1,6 +1,6 @@
 {
   "lane": "kb",
-  "ready": "31b60028",
+  "ready": "6908bd41",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -29,13 +29,15 @@
     "e-beschleunigter-drache ist ready (09d045e4, stand entwurf): kurse/index.json eintragen; kurse/merksprueche.json Merkspruch (Sachkern und Vorschlag im Status unter 'Sprüche'); kf: Stimmen und Probefilm (21 Teile, kurzfassung [12, 14, 16], hochkant 122,4 s, quer 647,4 s; zwei Übungen mit neuem Text); Codex-Gegenlesung, danach stand geprueft. Muster-Verweis: kein passender Musterkurs vorhanden (Hinweis 'kein Verweis auf ein Muster' bleibt).",
     "Plan e-slawisch (Integrator): fallen[0] 'stellen' (Köder 3…Lf5 nach 3.Sc3, Fehler 4.e3) ist laut Plan gesund.erfuellt:false (der Köder verliert selbst gegen 4.Db3). Ersatz im Kurs: Köder 5…b5 im Hauptweg, Fehler 6.Lxc4? bxc4 7.Da4 (kein Schach, Doppelangriff c4/c6; Stockfish Tiefe 24 −5,01, Schwarz einen Läufer mehr), ohne haeufig (ab 5…b5 keine Daten). kurs-pruef wird 'Falle … ohne haeufig' melden wie bei Drache. Bitte bestätigen oder anders entscheiden; Details lanes/status/kb.md 'KB.5 Schritt 5'.",
     "Plan e-slawisch (Integrator, Hinweis): Die Hauptfolge folgt ab 5.e4 dem Geller-Gambit (linien.json slaw-v5, 55 % von n 161 auf 1400), nicht der Theorie-Hauptlinie 5.a4; 5.a4 kommt als Vertiefung D. Ab 20…Sbd5 hat Weiß einen Bauern mehr bei Stockfish 0,0 bis +0,2; der Kurs nennt das offen und endet bei 24…Dxd7.",
-    "Falle 'Der Läufer schlägt auf c4' in e-slawisch (fuer:'b', Köder 5…b5, Fehler 6.Lxc4?? bxc4 7.Da4) hat kein haeufig: ab 5…b5 keine Stellung in human.json. kurs-pruef meldet dauerhaft 'Falle … ohne haeufig' (wie Drache); vor 'geprueft' Ausnahme oder Daten nötig."
+    "Falle 'Der Läufer schlägt auf c4' in e-slawisch (fuer:'b', Köder 5…b5, Fehler 6.Lxc4?? bxc4 7.Da4) hat kein haeufig: ab 5…b5 keine Stellung in human.json. kurs-pruef meldet dauerhaft 'Falle … ohne haeufig' (wie Drache); vor 'geprueft' Ausnahme oder Daten nötig.",
+    "Plan e-slawisch (ke/Integrator, Hinweis): plan.partie.turnier sagt 'CCT Final Playoff 2023', der Broadcast-Link (lokal.adresse) aber rr7-game-1. Der Kurs sagt darum nur '2023 im Schnellschach in Toronto' (Quelle carlsen-firouzja). Bitte in kurse/plan/eroeffnungen.json klären.",
+    "Plan e-slawisch (Integrator, Hinweis): Plan-Frage 4 (3.e3: m Lf5) steht in Vertiefung C erst bei 4…Lf5 (nach 3…Sf6 4.Sf3), weil der Kurs der Plan-Folge (Buch) folgt; nach 3.e3 Lf5 4.Db3 wäre Dc7 nötig, nach 4.Sf3 Lf5 5.Db3 halten Db6 und Dc7 (Tiefe 24 +0,05/+0,08)."
   ],
   "questions": [],
   "next": "KB.5 e-slawisch R6: Abzweigungen S1 und S2 laut Tabelle in lanes/status/kb.md „KB.5 Schritt 5“ (S1 4…Lg4?! 5.Se5 Lh5? 6.cxd5 Sxd5 7.g4 Lg6 8.h4 – vorher mit Tiefe 24 bis zum Läuferfang verlängern, sonst Ende bei ≥ +3; Satz 5…Lf5? 6.cxd5 h5 7.Db3; S2 7…Ld6?? 8.e5 Le7 9.exf6), je tiefer:true, art:'abweichung', stufe 1600, Herkunft E, Zahl nur S1 (29 % von n 1817). Werte Tiefe 24 (node /tmp/kbdr/ln.mjs 24 3 \"<Zeile>\"), dann node tools/kurs-pruef.mjs e-slawisch --wert, Tests nach Vorlage Drache-Abzweigungen. Danach R7 S3, W1; R8 W2, W3; R9 Übungen, Kurzfassung, Sicht 390x800, ready mit wiring (index, Merkspruch, kf). e-italienisch, e-caro-kann und e-beschleunigter-drache nicht mehr ändern (außer auf Antwort in handoff/answers/kb.md). KB.5 erst abhaken, wenn alle sieben Kurse liegen.",
   "round": {
-    "turns": 40,
-    "minutes": 60,
+    "turns": 50,
+    "minutes": 75,
     "account": "c3"
   }
 }
