@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {bilder} from '../kurse.js';
 import {kapitelmarken} from '../tools/kurs-meta.mjs';
-import {kursbilder,drehplan,stattafel,statpfeile,STATFARBEN,dauerHinweis,kursdaten,argumente,serienauftraege,serie,standbildzeiten,serienkennung,filmuebersicht,mainstand,tonblob} from '../tools/kurs-film.mjs';
+import {kursbilder,drehplan,stattafel,statpfeile,STATFARBEN,dauerHinweis,kursdaten,argumente,serienauftraege,serie,standbildzeiten,serienkennung,filmuebersicht,mainstand,tonblob,stilleAus,tonbefund,tonpruefung} from '../tools/kurs-film.mjs';
 
 const lies=n=>JSON.parse(fs.readFileSync(new URL('../kurse/'+n,import.meta.url)));
 const K=lies('probe-e.json'),W=lies('probe-e.wert.json'),daten=kursdaten(K);
@@ -121,7 +121,7 @@ test('Serie: Kurse aus dem Index nacheinander auf dem Spurport, ein Fehler hält
  const fs2=await import('node:fs'),os=await import('node:os'),path=await import('node:path');
  const tmp=fs2.mkdtempSync(path.join(os.tmpdir(),'kf-serie-'));let laufen=0,hoechst=0;const meta=[];
  try{
-  const r=await serie(['n-turmmatt','n-lucena','--stumm'],{kennung:null,stand:null,index:()=>['n-x','n-lucena'],
+  const r=await serie(['n-turmmatt','n-lucena','--stumm'],{kennung:null,stand:null,pruefen:null,index:()=>['n-x','n-lucena'],
    einzeln:async args=>{laufen++;hoechst=Math.max(hoechst,laufen);await new Promise(r=>setTimeout(r,20));laufen--;
     if(args[0]==='n-lucena'&&args[2]==='hoch')throw Error('Hochkant länger als drei Minuten.');
     const z=path.join(tmp,args[0]+'.'+args[2]+'.json');fs2.writeFileSync(z,JSON.stringify([{nr:0,k:'A',t0:0,t1:5,frage:true},{nr:0,k:'A',t0:5,t1:9},{nr:1,k:'A',t0:9,t1:12,tafel:'merkspruch'}]));
@@ -150,11 +150,12 @@ test('Serie: Kurston je Kurs automatisch, unveränderte Filme werden übersprung
   assert.ok(serienauftraege(['--stumm'],()=>['n-a'],{stimmeDir:stimme}).every(x=>!x.args.includes('--clips-dir')));
   assert.throws(()=>serienauftraege(['../x'],()=>[],{stimmeDir:stimme}),/Aufruf/);
   let k='v1';const gerendert=[];
-  const lauf=()=>serie(['n-a','--stumm','--film-dir',film],{kennung:()=>k,stand:id=>({['kurse/'+id+'.json']:'b'+k}),meta:async()=>{},bilder:()=>[],uebersicht:async()=>[],
+  const lauf=()=>serie(['n-a','--stumm','--film-dir',film],{kennung:()=>k,stand:id=>({['kurse/'+id+'.json']:'b'+k}),pruefen:()=>({ok:true}),meta:async()=>{},bilder:()=>[],uebersicht:async()=>[],
    einzeln:async args=>{gerendert.push(args[2]);const z=path.join(film,args[0]+'.'+args[2]);
     fs2.writeFileSync(z+'.mp4','film');fs2.writeFileSync(z+'.json','[]');return {video:z+'.mp4',zeitleiste:z+'.json',sekunden:3,meldungen:[]}}});
   let r=await lauf();assert.deepEqual(gerendert,['quer','hoch']);assert.ok(r.every(x=>!x.uebersprungen&&!x.fehler));
-  assert.deepEqual(JSON.parse(fs2.readFileSync(path.join(film,'n-a.hoch.render.json'),'utf8')).blobs,{'kurse/n-a.json':'bv1',ton:null});
+  const marke=JSON.parse(fs2.readFileSync(path.join(film,'n-a.hoch.render.json'),'utf8'));
+  assert.deepEqual(marke.blobs,{'kurse/n-a.json':'bv1',ton:null});assert.deepEqual(marke.pruefung,{ok:true});
   r=await lauf();assert.equal(gerendert.length,2);assert.ok(r.every(x=>x.uebersprungen&&x.sekunden===3));
   fs2.writeFileSync(path.join(film,'n-a.hoch.mp4'),'anderer film');
   r=await lauf();assert.deepEqual(gerendert,['quer','hoch','hoch']);
@@ -201,7 +202,7 @@ test('Serie: Kurs, Bewertung und Merksprüche müssen dem Stand auf main entspre
  // Echtes Git: hash-object im Worktree und der Blob im Commit stimmen für einen eingecheckten Kurs überein.
  const echt=mainstand('n-turmmatt',{ref:'HEAD'});assert.ok(Object.values(echt).every(h=>/^[0-9a-f]{40}$/.test(h)));
  let gerendert=0;
- await assert.rejects(serie(['n-a','n-b','--stumm'],{kennung:null,stand:id=>{if(id==='n-b')throw Error('Kurs n-b weicht vom Stand auf main ab');return {}},
+ await assert.rejects(serie(['n-a','n-b','--stumm'],{kennung:null,pruefen:null,stand:id=>{if(id==='n-b')throw Error('Kurs n-b weicht vom Stand auf main ab');return {}},
   einzeln:async()=>{gerendert++},meta:async()=>{},bilder:()=>[],uebersicht:async()=>[]}),/n-b weicht/);
  assert.equal(gerendert,0);
 });
@@ -213,4 +214,44 @@ test('Ton-Index als Git-Blob-Hash',async()=>{
   const {execFileSync}=await import('node:child_process');
   assert.equal(tonblob(dir),execFileSync('git',['hash-object','--no-filters',path.join(dir,'index.json')],{encoding:'utf8'}).trim());
  }finally{fs.rmSync(dir,{recursive:true,force:true})}
+});
+
+test('Tonprüfung: Tonspur, Ton- gleich Bildlänge, längste Stille, jede gesprochene Szene hörbar; Ergebnis in render.json',async()=>{
+ // Zeitleiste trägt die Sprechdauer nur mit Ton; stumm bleibt sie wie bisher.
+ const P=kursbilder(K,W,{...daten,meldungen:[]});
+ assert.ok(!drehplan(P).zeitleiste.some(z=>'ton' in z));
+ const mitTon=drehplan(P,{dauer:t=>t?2:0}).zeitleiste;assert.ok(mitTon.some(z=>z.ton===2)&&mitTon.every(z=>!z.tafel&&!z.frage||!z.ton));
+ const log='[silencedetect @ 0x1] silence_start: -0.02\n[silencedetect @ 0x1] silence_end: 1.5 | silence_duration: 1.52\nx\n[silencedetect @ 0x1] silence_start: 8';
+ assert.deepEqual(stilleAus(log,10),[[0,1.5],[8,10]]);assert.deepEqual(stilleAus('',4),[]);
+ const zl=[{nr:0,k:'A',t0:0,t1:4,ton:3},{nr:1,k:'A',t0:4,t1:9,frage:true},{nr:2,k:'A',t0:9,t1:12,ton:2}];
+ const st=(v,a)=>[{codec_type:'video',duration:String(v)},...a==null?[]:[{codec_type:'audio',duration:String(a)}]];
+ let b=tonbefund({streams:st(12,12.02),stille:[[3.2,9.1]],zeitleiste:zl});
+ assert.equal(b.ok,true,b.fehler.join());assert.equal(b.laengsteStille,5.9);assert.equal(b.szenen,2);assert.deepEqual(b.stummeSzenen,[]);
+ b=tonbefund({streams:st(12,12.02),stille:[[3.2,11.8]],zeitleiste:zl});assert.deepEqual(b.stummeSzenen,[2]);assert.match(b.fehler.join(),/Nr\. 2/);
+ assert.match(tonbefund({streams:st(12,10),stille:[],zeitleiste:zl}).fehler.join(),/Tonlänge 10 s weicht von der Bildlänge 12 s ab/);
+ assert.deepEqual(tonbefund({streams:st(12),zeitleiste:zl}).fehler,['Tonspur fehlt.']);
+ assert.match(tonbefund({streams:st(12,12),zeitleiste:[]}).fehler.join(),/keine gesprochene Szene/);
+ b=tonbefund({streams:st(12),zeitleiste:[],stumm:true});assert.equal(b.ok,true);assert.equal(b.laengsteStille,null);
+ assert.match(tonbefund({streams:st(12,12),zeitleiste:[],stumm:true}).fehler.join(),/Stummer Film hat eine Tonspur/);
+ // Echter Kurzfilm: 1 s Ton, 3 s Stille, 1 s Ton.
+ const {execFileSync}=await import('node:child_process'),os=await import('node:os'),path=await import('node:path');
+ try{execFileSync('ffmpeg',['-version'],{stdio:'ignore'})}catch{console.log('# ffmpeg fehlt: echter Kurzfilm übersprungen');return}
+ const tmp=fs.mkdtempSync(path.join(os.tmpdir(),'kf-ton-')),video=path.join(tmp,'f.mp4');
+ try{
+  execFileSync('ffmpeg',['-hide_banner','-loglevel','error','-y','-f','lavfi','-i','color=c=black:s=64x64:r=30:d=5','-f','lavfi','-i',
+   "aevalsrc='if(lt(t,1)+gte(t,4),0.5*sin(2*PI*440*t),0)':s=48000:d=5",'-c:v','libx264','-pix_fmt','yuv420p','-c:a','aac','-shortest',video]);
+  const z=[{nr:0,k:'A',t0:0,t1:2,ton:1},{nr:1,k:'A',t0:2,t1:5,ton:2.5}];
+  b=tonpruefung(video,z);assert.equal(b.tonspur,true);assert.ok(Math.abs(b.ton-5)<.1&&Math.abs(b.bild-5)<.1,JSON.stringify(b));
+  assert.ok(b.laengsteStille>2.7&&b.laengsteStille<3.3,String(b.laengsteStille));assert.deepEqual(b.stummeSzenen,[]);assert.equal(b.ok,true,b.fehler.join());
+  b=tonpruefung(video,[{nr:0,k:'A',t0:0,t1:2,ton:1},{nr:1,k:'A',t0:1.5,t1:5,ton:2}]);assert.deepEqual(b.stummeSzenen,[1]);assert.equal(b.ok,false);
+  // In der Serie landet der Befund in render.json; ein roter Befund macht den Eintrag rot.
+  fs.mkdirSync('/tmp/schachcoach-kurse/film',{recursive:true});const film=fs.mkdtempSync('/tmp/schachcoach-kurse/film/kf-ton-');
+  try{
+   const r=await serie(['n-a','--stumm','--film-dir',film],{kennung:()=>'k',stand:()=>({}),meta:async()=>{},bilder:()=>[],uebersicht:async()=>[],
+    einzeln:async args=>{const n=path.join(film,args[0]+'.'+args[2]);fs.copyFileSync(video,n+'.mp4');fs.writeFileSync(n+'.json','[]');return {video:n+'.mp4',zeitleiste:n+'.json',sekunden:5,meldungen:[]}}});
+   assert.match(r[0].fehler,/Tonprüfung: Stummer Film hat eine Tonspur/);
+   const marke=JSON.parse(fs.readFileSync(path.join(film,'n-a.quer.render.json'),'utf8'));
+   assert.equal(marke.pruefung.ok,false);assert.equal(marke.pruefung.tonspur,true);
+  }finally{fs.rmSync(film,{recursive:true,force:true})}
+ }finally{fs.rmSync(tmp,{recursive:true,force:true})}
 });

@@ -7,7 +7,7 @@ import path from 'node:path';
 import http from 'node:http';
 import os from 'node:os';
 import {createHash} from 'node:crypto';
-import {spawn, execFileSync} from 'node:child_process';
+import {spawn, spawnSync, execFileSync} from 'node:child_process';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {bilder, leiste} from '../folgen.js';
 import {Chess} from '../chess.js';
@@ -154,7 +154,7 @@ export function drehplan(P,{format='quer',dauer=()=>0,art=null}={}){
   const text=b.text||'',ton=dauer(text),zuegig=!text.trim()&&b.zug&&!b.frage&&!b.antwort&&!b.statTafel?.length;
   const sek=zuegig?ZUEGIG:Math.max(lesezeit(text)+1.5*(b.statTafel?.length||0),ton?ton+1:0);
   if(!Number.isFinite(sek)||!Number.isFinite(ton)||ton<0)throw Error('Ungültige Sprechdauer.');
-  s.push({...b,phase:b.frage||b.antwort?'antwort':'text',frames:Math.ceil(sek*FPS),ton:text||null});
+  s.push({...b,phase:b.frage||b.antwort?'antwort':'text',frames:Math.ceil(sek*FPS),ton:text||null,sprechen:ton});
  }
  // Kapitel bekommen mindestens zehn Sekunden; kein künstlicher Kapitelwechsel.
  for(let i=0;i<s.length;){let j=i+1;while(j<s.length&&s[j].k===s[i].k)j++;
@@ -162,7 +162,7 @@ export function drehplan(P,{format='quer',dauer=()=>0,art=null}={}){
   const frames=s.slice(i,j).reduce((a,b)=>a+b.frames,0);let z=j-1;while(z>i&&s[z].tafel)z--;
   if(frames<10*FPS)s[z].frames+=10*FPS-frames;i=j;
  }
- let t=0;const zeitleiste=s.map(b=>{const t0=t/FPS;t+=b.frames;return {nr:b.nr,k:b.k,t0,t1:t/FPS,...b.falle?{falle:b.falle.fuer}:{},...b.tafel?{tafel:b.tafel}:{},...b.statTafel?.length?{stat:true}:{},...b.phase==='frage'?{frage:true}:{}}});
+ let t=0;const zeitleiste=s.map(b=>{const t0=t/FPS;t+=b.frames;return {nr:b.nr,k:b.k,t0,t1:t/FPS,...b.falle?{falle:b.falle.fuer}:{},...b.tafel?{tafel:b.tafel}:{},...b.statTafel?.length?{stat:true}:{},...b.phase==='frage'?{frage:true}:{},...b.sprechen>0?{ton:Math.round(b.sprechen*1000)/1000}:{}}});
  if(format==='hoch'&&t>180*FPS)throw Error('Hochkant länger als drei Minuten. Eine echte Kurzfassung wählen; keine Lesezeit kürzen.');
  const hinweis=dauerHinweis(t/FPS,format,art);
  return {szenen:s,zeitleiste,frames:t,sekunden:t/FPS,meldungen:hinweis?[hinweis]:[]};
@@ -274,6 +274,43 @@ export async function render(F,P,opt){
   return {video:path.join(out,name+'.mp4'),zeitleiste:path.join(out,name+'.json'),sekunden:plan.sekunden,meldungen:plan.meldungen};
  }finally{if(ch)await ch.close();if(srv)await new Promise(r=>srv.close(r));fs.rmSync(tmp,{recursive:true,force:true,maxRetries:3,retryDelay:100})}
 }
+// Prüfung nach dem Render: Tonspur da, Ton- gleich Bildlänge (ffprobe je Stream), längste Stille unter −40 dB,
+// jede gesprochene Szene der Zeitleiste ({ton: Sprechdauer}) hat ab ihrem Anfang hörbaren Ton.
+const STILLE='-40dB',STILLE_MIN=.5,LAENGE_TOL=.1;
+export function stilleAus(log,dauer){
+ const o=[];let s=null;
+ for(const z of String(log).split('\n')){
+  let m=z.match(/silence_start: (-?[\d.]+)/);if(m){s=Math.max(0,Number(m[1]));continue}
+  m=z.match(/silence_end: ([\d.]+)/);if(m&&s!==null){o.push([s,Number(m[1])]);s=null}
+ }
+ if(s!==null)o.push([s,dauer]);return o;
+}
+export function tonbefund({streams=[],stille=[],zeitleiste=[],stumm=false}){
+ const v=streams.find(s=>s.codec_type==='video'),a=streams.find(s=>s.codec_type==='audio'),r3=x=>Math.round(x*1000)/1000;
+ const bild=v?r3(Number(v.duration)):null,ton=a?r3(Number(a.duration)):null,fehler=[];
+ const still=(t0,t1)=>stille.reduce((x,[s,e])=>x+Math.max(0,Math.min(e,t1)-Math.max(s,t0)),0);
+ const gesprochen=zeitleiste.filter(z=>z.ton>0);
+ const stumme=gesprochen.filter(z=>z.ton-still(z.t0,z.t0+z.ton)<Math.min(.3,z.ton/2)).map(z=>z.nr);
+ if(stumm){if(a)fehler.push('Stummer Film hat eine Tonspur.')}
+ else{
+  if(!a)fehler.push('Tonspur fehlt.');
+  else if(!(Math.abs(ton-bild)<=LAENGE_TOL))fehler.push(`Tonlänge ${ton} s weicht von der Bildlänge ${bild} s ab.`);
+  if(!gesprochen.length)fehler.push('Zeitleiste nennt keine gesprochene Szene.');
+  if(a&&stumme.length)fehler.push('Szene ohne hörbaren Ton: Nr. '+stumme.join(', '));
+ }
+ return {ok:!fehler.length,tonspur:!!a,bild,ton,laengsteStille:a?r3(stille.reduce((m,[s,e])=>Math.max(m,e-s),0)):null,
+  stilleSchwelle:STILLE,szenen:gesprochen.length,stummeSzenen:a?stumme:[],fehler};
+}
+export function tonpruefung(video,zeitleiste,{stumm=false}={}){
+ const {streams}=JSON.parse(execFileSync('ffprobe',['-v','error','-show_entries','stream=codec_type,duration','-of','json',video],{encoding:'utf8'}));
+ let stille=[];
+ if(streams.some(s=>s.codec_type==='audio')){
+  const p=spawnSync('ffmpeg',['-hide_banner','-nostats','-i',video,'-map','0:a:0','-af',`silencedetect=noise=${STILLE}:d=${STILLE_MIN}`,'-f','null','-'],{encoding:'utf8',maxBuffer:1<<26});
+  if(p.status!==0)throw Error('Stillesuche fehlgeschlagen: '+String(p.stderr).slice(-500));
+  stille=stilleAus(p.stderr,Number(streams.find(s=>s.codec_type==='audio').duration));
+ }
+ return tonbefund({streams,stille,zeitleiste,stumm});
+}
 // Probekurse lesen dazu probe-merksprueche.json und probe-stufen.json (wie tools/kurs-pruef.mjs). Fehlende Dateien: leer.
 export function kursdaten(K,dir=path.join(ROOT,'kurse')){
  const kann=n=>{try{return JSON.parse(fs.readFileSync(path.join(dir,n),'utf8'))}catch(e){if(e.code==='ENOENT')return null;throw e}};
@@ -381,7 +418,7 @@ export async function filmuebersicht(out,ids,{schon=new Set(),meta=metaMain,tons
  fs.writeFileSync(tmp,JSON.stringify(liste,null,1)+'\n');fs.renameSync(tmp,ziel);
  return liste;
 }
-export async function serie(args,{einzeln=film,meta=metaMain,bilder=standbilder,parallel=1,kennung=serienkennung,index,stimmeDir,uebersicht=filmuebersicht,stand=mainstand}={}){
+export async function serie(args,{einzeln=film,meta=metaMain,bilder=standbilder,parallel=1,kennung=serienkennung,index,stimmeDir,uebersicht=filmuebersicht,stand=mainstand,pruefen=tonpruefung}={}){
  // Der Produktionsport gehört genau einem Renderer; parallele Arbeiter würden denselben Port belegen.
  if(parallel!==1)throw Error('Die Serie rendert nacheinander auf Port 8992.');
  const auftraege=serienauftraege(args,index,{stimmeDir}),ergebnis=[],schon=new Set(),ordner=new Set();
@@ -400,14 +437,16 @@ export async function serie(args,{einzeln=film,meta=metaMain,bilder=standbilder,
    if(!r)r=await einzeln(a.args);
    await meta([a.id,'--format',a.format,...opt.filmDir?['--film-dir',opt.filmDir]:[]]);schon.add(name);
    const zeit=JSON.parse(fs.readFileSync(r.zeitleiste,'utf8'));
-   const stand=bilder(r.video,zeit);
+   const stand=bilder(r.video,zeit),pruefung=pruefen?pruefen(r.video,zeit,{stumm:opt.stumm}):null;
    if(key){
     if(kennung(a)!==key)throw Error('Eingaben während des Renderns geändert; nächster Aufruf rendert erneut.');
     const blobs={...staende.get(a.id),ton:opt.stumm?null:tonblob(opt.clipsDir)};
-    const tmp=marker+'.tmp';fs.writeFileSync(tmp,JSON.stringify({kennung:key,dateien:[dateistand(video),dateistand(zeitleiste)],blobs,
+    const tmp=marker+'.tmp';fs.writeFileSync(tmp,JSON.stringify({kennung:key,dateien:[dateistand(video),dateistand(zeitleiste)],blobs,pruefung,
      ergebnis:{sekunden:r.sekunden,meldungen:r.meldungen}})+'\n');fs.renameSync(tmp,marker);
    }
-   ergebnis.push({id:a.id,format:a.format,video:r.video,sekunden:r.sekunden,standbilder:stand,meldungen:r.meldungen,uebersprungen,stumm:opt.stumm});
+   // Eine fehlgeschlagene Prüfung steht in render.json und macht den Lauf rot; der Film bleibt zum Ansehen liegen.
+   ergebnis.push({id:a.id,format:a.format,video:r.video,sekunden:r.sekunden,standbilder:stand,meldungen:r.meldungen,uebersprungen,stumm:opt.stumm,pruefung,
+    ...pruefung&&!pruefung.ok?{fehler:'Tonprüfung: '+pruefung.fehler.join(' ')}:{}});
   }catch(e){ergebnis.push({id:a.id,format:a.format,fehler:e.message})}
  }
  // Die Übersicht umfasst den ganzen Index, nicht nur die eben gerenderten Kurse.
