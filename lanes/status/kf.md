@@ -1,4 +1,18 @@
-# Spur KF – Stand 30.12.2026 (KF.7 abgehakt: sechs Endspielfilme; e-london als Probe)
+# Spur KF – Stand 30.12.2026 (KF.8b Musterkurs gerendert, KF.8c Serie fortsetzbar und mit Ton je Kurs)
+
+## Runde c3, 30.12.2026: Musterkurs gerendert, Serie fortsetzbar (KF.8b/c)
+
+GPU frei, `kai gpu run --klasse stapel --name kf --nicht-warten -- node tools/kurs-film.mjs --serie m-griechisches-geschenk --stumm`.
+
+- **m-griechisches-geschenk quer 319,6 s** (5:20; Hinweis „Kern kürzer als 8 Minuten“ ist beim Musterkurs erwartet), **hochkant 168,2 s** (`kurzfassung` [1,5]); beide wie geplant, stumm, libx264.
+- Erster Lauf: hochkant gerendert, aber `kurs-meta` brach ab („Mindestens drei Kapitelmarken nötig“), weil die Kurzfassung nur zwei Kapitel hat. **Vertragsänderung `tools/kurs-meta.mjs`:** hochkant entfällt der Kapitelblock, wenn die Kurzfassung weniger als drei Kapitel oder eines unter zehn Sekunden hat (Shorts zeigen keine Kapitel). Quer unverändert streng; kaputte Zeitleisten bleiben Fehler. Zweiter Lauf: quer übersprungen (Inhaltskennung gleich), hochkant mit Metadaten und Standbildern, exit 0.
+- Standbilder (`~/.local/share/schachcoach/kurse/film/standbilder/`), angesehen und lesbar:
+  - automatisch: `m-griechisches-geschenk.{quer,hoch}.{einstieg,frage,antwort,merkspruch}.png`; Einstieg zeigt in beiden Formaten Troja/Vergil.
+  - per ffmpeg von Hand gezogen: `m-griechisches-geschenk.quer.pruefliste.png` (290 s, „Zweitens: … Springer mit Schach nach g5“ mit Pfeil), `m-griechisches-geschenk.quer.gegenbeispiel.png` (200 s, „Ein Bauer Unterschied“: gedachte Folge mit „?“), `m-griechisches-geschenk.hoch.gegenbeispiel.png` (135 s, Widerlegung Lg5 mit rotem Pfeil).
+  - keine „Muster: …“-Zeile außerhalb des Musterteils.
+- **KF.8c Werkzeug** (`tools/kurs-film.mjs`): Indexserie nimmt nur `stand` entwurf/geprueft; ohne `--stumm`/`--clips-dir` je Kurs `--clips-dir ~/.local/share/schachcoach/kurse/stimme/<id>/`, falls `index.json` dort liegt, sonst stumm; fortsetzbar über `<id>.<f>.render.json` (SHA-256 über Kurs, Bewertung, Kursdaten, Renderer-Quellen, Tonpakete; dazu Größe/Zeit von Film und Zeitleiste). Serie strikt nacheinander auf Port 8992. Tests: `kurs-film-kern` (Ton je Kurs, Überspringen, Neurender bei geändertem Film/Kennung), `kurs-film-meta` (hochkant ohne Kapitel).
+- Tonexporte liegen jetzt für n-lucena, n-turmmatt, n-schluesselfelder und m-griechisches-geschenk (Kopf geprüft: Stimme B, mp4-Ton, packs). Ton noch nicht gerendert.
+- Gate: eigene Tests (kurs-film*, kurs-seite*, kurse-london, kurse-pilot*) 65/65 grün, `node tools/check.mjs` in Ordnung.
 
 ## Diese Runde: sechs Endspielfilme, Renderfehler behoben (kf-weiter2)
 
@@ -160,7 +174,7 @@ Zwölf tatsächlich angesehene Standbilder unter `/tmp/schachcoach-kurse/film/kf
 
 ## Nächster Schritt
 
-KF.8 bleibt offen. Produktionsrenderer jetzt auf Port **8992**, Serie standardmäßig nacheinander; Browsertests bleiben auf freien Ports. Zuerst `kai gpu run --klasse stapel --name kf --nicht-warten -- node tools/kurs-film.mjs --serie m-griechisches-geschenk --stumm` versuchen (voller KAI-Pfad wie im Auftrag). Bei belegter fremder KF-Reservierung keine Sperre verändern: an KF.8c weiterarbeiten (neue/geänderte Kurse erkennen, externen Ton je Kurs automatisch wählen). Bei erfolgreichem Render beide Filme und Standbilder abnehmen: Einstieg Troja, Prüfliste quer, Gegenbeispiel „Ein Bauer Unterschied“ je Format; Plan 319,6 s quer und 168,2 s hoch. Anschließend London aus aktuellem KB-Stand und Indexserie. KF.8 erst nach vollständiger Abnahme abhaken.
+KF.8 bleibt offen (8b London, 8c Ton und Übersicht). (1) Ton: `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-lucena n-turmmatt` **ohne** `--stumm` (Serie wählt den Export je Kurs); danach n-schluesselfelder und m-griechisches-geschenk. Möglich: „Stimme-B-Clip fehlt“, bisher ist nur der Kopf des Exports geprüft. (2) London endgültig, sobald kb `e8f97a18` auf main ist (`git merge-base --is-ancestor e8f97a18 main`; Stand dieser Runde: noch nicht). (3) Lücke KF.8c: Nach der Serie `tools/kurs-meta.mjs alle` und die Kursübersicht neu erzeugen; die Serie schreibt bisher nur Metadaten je Film.
 
 ## Runde x1, 30.12.2026: Musterzeile auf den betreffenden Abschnitt begrenzt
 
