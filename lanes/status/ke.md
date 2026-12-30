@@ -72,5 +72,5 @@ E-Züge ohne dreifache Wiederholung (Stockfish sieht die Partiegeschichte nicht)
 
 ## Nächster Schritt
 
-Lauf prüfen; sobald e-caro-kann, e-beschleunigter-drache, e-slawisch fertig sind:
---einsammeln, Gate, Commit, ready (Paket 1 plus London-Fallen); stat-EPDs an sf melden.
+Lauf prüfen (30.12. 01:41: London, Italienisch, Caro-Kann fertig und im Trockenlauf grün; Drache läuft);
+sobald e-beschleunigter-drache und e-slawisch fertig sind: --einsammeln, Gate, Commit, ready (Paket 1 plus London-Fallen); stat-EPDs an sf melden.
