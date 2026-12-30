@@ -1,6 +1,6 @@
 {
   "lane": "kn",
-  "ready": "ef47890762995783ac8b2110cd547abc744fde03",
+  "ready": null,
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -9,10 +9,10 @@
     "mu: Patt als Rettung und Unterverwandlung haben in kurse/plan/muster.json keine Kennung (betrifft u. a. n-saavedra, n-rasender-turm, n-matt-statt-patt)."
   ],
   "questions": [],
-  "next": "Alle 15 abweichenden Einträge berichtigt, --liste: 0 offen (Commits cf92dd19, ef478907). Weiter mit Paket 5 (121–160): Entwürfe zuerst gegen die Tablebase prüfen (nur ein Tablebase-Prozess zugleich), mit stufe, muster und lerngewinn (Gewicht < 0,036) aufnehmen, dann node tools/kurs-tb.mjs --liste. Danach KN.3 in Serie, zuerst die Größe klären (baum/auch in die Ablage, im Repo folge/bisMatt/fehler, Ziel deutlich < 200 KB; sonst Frage an den Integrator), bisMatt-Testgrenze lockern, dtm:null mit DTZ-Rückfall. Hinweis: bei n-turm-siebte-reihe steht Weiß schon in der Startstellung im Schach, nur Kxg6 gewinnt; das in KN.3 prüfen.",
+  "next": "KN.6 Paket 2: n-turm-grundreihenmatt, n-fern, n-reserve-tempo, n-springergabel-turm, n-turm-hinter-freibauer. Zuerst Starturteile prüfen, fehlende Urteile ergänzen oder die Stellung berichtigen. SERIE und SERIENPLAN in tools/kurs-tb.mjs um diese fünf erweitern (die ersten fünf samt Tests erhalten). Vorführung bis Matt bzw. gesichertem Remis, 1–3 thematisch passende Fehler; auch/baum in der externen Ablage serie/<id>.json. Nur ein Tablebase-Prozess: flock $HOME/.local/share/schachcoach/kurse/tb/netz.lock node tools/kurs-tb.mjs --serie. Danach offline bytegleiche Wiederholung und eigene Tests plus check, dann ready. Die ersten fünf von KN.6 sind fertig; KN.6 bleibt insgesamt offen, deshalb kein TASKS-Haken. KN.1 (121–200) wartet weiterhin hinter KN.6.",
   "round": {
-    "turns": 75,
-    "minutes": 85,
-    "account": "c3"
+    "turns": 70,
+    "minutes": 30,
+    "account": "x1"
   }
 }

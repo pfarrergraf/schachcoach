@@ -91,7 +91,7 @@ export function gegenwehr(d){
  const laengste=Math.max(...z.map(distanz));
  return z.filter(m=>distanz(m)===laengste);
 }
-function besterLernzug(d,bevorzugt){
+export function besterLernzug(d,bevorzugt){
  const z=beste(d);if(!z.length)throw Error('Kein zielführender Zug');
  const plan=z.find(m=>m.san===bevorzugt);if(plan)return plan;
  return [...z].sort((a,b)=>distanz(a)-distanz(b)||a.san.localeCompare(b.san,'en'))[0];
@@ -119,6 +119,100 @@ export const LEHRE={
   {vor:'Rd1+ Ke7 Kc7 Rc2+ Kb6 Rb2+',m:'Kc5',widerlegung:['Rxb7']},
   {vor:'Rd1+ Ke7 Rd4 Ke6 Kc7 Rc2+ Kb6 Rf2 Kc6 Rf8',m:'b8=Q',widerlegung:['Rxb8']}]}
 };
+
+export const SERIE=['n-opposition','n-quadrat','n-damenmatt','n-sechste','n-halten'];
+// Vorrang haben die übertragbaren Lehrzüge; die Tablebase darf sie ablehnen.
+export const SERIENPLAN={
+ 'n-opposition':['Kd4'],
+ 'n-quadrat':['a5','a6','a7','a8=Q'],
+ 'n-damenmatt':['Qd3'],
+ 'n-sechste':['Kd6'],
+ 'n-halten':['Ke7']
+};
+const SERIENFEHLER={
+ 'n-damenmatt':[{vor:'Qd3 Ke6 Qe4+ Kf6 Qd5 Kg6 Qe5 Kf7 Qd6 Kg7 Qe6 Kh7 Qf6 Kg8 Qe7 Kh8'.split(' '),m:'Qf7'}]
+};
+
+export async function serie(e,tb,{plan=SERIENPLAN[e.id]??[]}={}){
+ const stellungen={},auch={},baum={},folge=[],kandidaten=[],wahl={};
+ const lade=async fen=>{const b=await tb.lade(fen);stellungen[epd(fen)]=projektion(b);return b.antwort;};
+ const c=new Chess(e.fen),start=await lade(c.fen()),soll=e.ziel==='gewinn'?1:0;
+ const fuer=(d,c)=>wert(d.category)*(c.turn()===e.seite?1:-1);
+ if(fuer(start,c)!==soll)throw Error(`${e.id}: Ziel stimmt nicht mit Tablebase überein`);
+ let eigene=0,umw,ende;
+ for(let ply=0;ply<=240;ply++){
+  const d=await lade(c.fen());
+  if(c.isCheckmate()){ende='matt';break;}
+  if(c.isGameOver()){
+   if(soll!==0)throw Error(`${e.id}: unerwartetes Remis`);
+   ende=c.isStalemate()?'patt':c.isInsufficientMaterial()?'materialremis':'tablebase';break;
+  }
+  if(ply===240)throw Error(`${e.id}: Folge endet nicht`);
+  const key=epd(c.fen()),eigen=c.turn()===e.seite;
+  let m;
+  if(eigen){
+   m=besterLernzug(d,wahl[key]??plan[eigene++]);wahl[key]=m.san;
+   auch[key]=beste(d).filter(x=>x.san!==m.san).map(x=>x.san);
+   for(const san of auch[key]){
+    const a=new Chess(c.fen());a.move(san);const ad=await lade(a.fen());
+    if(ad.moves.length)baum[epd(a.fen())]=gegenwehr(ad).map(x=>x.san);
+   }
+   // Keine beliebigen Figureneinsteller: Bauern-/Königstempi und Pattfallen.
+   // Nach der Umwandlung keine allgemeinen Damen-Pattfragen in einen
+   // Bauernkurs mischen: Die Frage gehört zum eigentlichen Lernmotiv.
+   for(const z of umw===undefined?d.moves.filter(z=>-wert(z.category)<wert(d.category)):[]){
+    const a=new Chess(c.fen()),zug=a.move(z.san);
+    if(zug.piece==='k'||zug.piece==='p'&&!zug.promotion||a.isStalemate())kandidaten.push({fen:c.fen(),m:z.san,
+     prioritaet:a.isStalemate()?0:zug.piece==='p'?1:2});
+   }
+  }else{
+   const z=gegenwehr(d);baum[key]=z.map(x=>x.san);
+   // Im Remis darf der Angreifer seinen Bauern vorbringen, solange das
+   // Ergebnis hält. Sonst zeigt die Linie nur nutzloses Königspendeln.
+   m=soll===0?[...z].sort((a,b)=>Number(b.san.includes('=Q'))-Number(a.san.includes('=Q'))||Number(/^[a-h]/.test(b.san))-Number(/^[a-h]/.test(a.san))||a.san.localeCompare(b.san,'en'))[0]:z[0];
+  }
+  const zug=c.move(m.san);folge.push(m.san);
+  if(soll===1&&zug.promotion&&umw===undefined)umw=folge.length;
+  if(fuer(await lade(c.fen()),c)!==soll)throw Error(`${e.id}: Folge verliert das Ziel`);
+ }
+ // Ein verlockender Fehler muss nicht auf der kürzesten Mattlinie liegen.
+ // Den Nebenweg ausdrücklich mitliefern und jeden Aufbauzug belegen.
+ for(const f of SERIENFEHLER[e.id]??[]){
+  const a=new Chess(e.fen);
+  for(const san of f.vor){
+   const d=await lade(a.fen());
+   if(!beste(d).some(m=>m.san===san))throw Error(`${e.id}: Fehlervorlauf ${san} ändert das Urteil`);
+   a.move(san);
+  }
+  const d=await lade(a.fen());
+  if(a.turn()!==e.seite||!d.moves.some(m=>m.san===f.m&&-wert(m.category)<wert(d.category)))throw Error(`${e.id}: kuratierter Zug ist kein Fehler`);
+  kandidaten.push({...f,fen:a.fen(),prioritaet:-1});
+ }
+ const fehler=[];
+ for(const f of kandidaten.sort((a,b)=>a.prioritaet-b.prioritaet)){
+  if(fehler.length===3)break;
+  if(fehler.some(x=>epd(x.fen)===epd(f.fen)||x.m===f.m))continue;
+  const a=new Chess(f.fen);a.move(f.m);let d=await lade(a.fen());
+  const tbWert=fuer(d,a),widerlegung=[];
+  // Bis zu vier beste Halbzüge mit exaktem Schlussurteil; ein Matt wird
+  // nur ausgewiesen, wenn es tatsächlich auf dem Brett steht.
+  for(let n=0;n<4&&!a.isGameOver();n++){
+   const z=a.turn()===e.seite?besterLernzug(d):gegenwehr(d)[0];
+   a.move(z.san);widerlegung.push(z.san);d=await lade(a.fen());
+   if(fuer(d,a)!==tbWert)throw Error(`${e.id}: Widerlegung ändert das Urteil`);
+  }
+  fehler.push({fen:f.fen,...(f.vor?{vor:f.vor}:{}),m:f.m,tb:tbWert===-1?'loss':'draw',widerlegung,
+   ende:a.isCheckmate()?'matt':a.isStalemate()?'patt':a.isInsufficientMaterial()?'materialremis':'tablebase',
+   quelle:stellungen[epd(a.fen())].quelle});
+ }
+ if(!fehler.length)throw Error(`${e.id}: keine geeignete Fehlzugfrage`);
+ const {auch:_,baum:__,stellungen:___,...rest}=e;
+ const eintrag={...rest,pruefung:'tablebase',urteil:{tb:soll?'win':'draw',dtz:start.dtz,dtm:start.dtm,
+  sicht:'am-zug',quelle:stellungen[epd(e.fen)].quelle},plan,
+  folge:umw===undefined?folge:folge.slice(0,umw),ende:umw===undefined?ende:'umwandlung',
+  ...(umw===undefined?{}:{bisMatt:folge.slice(umw)}),fehler};
+ return {eintrag,stellungen,auch,baum};
+}
 
 export async function pilot(e,tb){
  const cfg=LEHRE[e.id];if(!cfg)throw Error(`${e.id}: kein Pilot`);
@@ -313,11 +407,24 @@ async function main(){
  const args=process.argv.slice(2),offline=args.includes('--offline');
  if(args.length===1&&args[0]==='--durchbruch')return engineMain();
  const ci=args.indexOf('--cache');
- if(args.some((a,i)=>!['--pilot','--liste','--offline','--cache'].includes(a)&&i!==ci+1)||args.includes('--pilot')===args.includes('--liste'))throw Error('Aufruf: node tools/kurs-tb.mjs --pilot|--liste [--offline] [--cache /tmp/…]');
+ if(args.some((a,i)=>!['--pilot','--liste','--serie','--offline','--cache'].includes(a)&&i!==ci+1)||['--pilot','--liste','--serie'].filter(a=>args.includes(a)).length!==1)throw Error('Aufruf: node tools/kurs-tb.mjs --pilot|--liste|--serie [--offline] [--cache /tmp/…]');
  const cache=ci<0?undefined:args[ci+1];if(ci>=0&&!cache)throw Error('--cache braucht einen Pfad');
  const ziel=new URL('kurse/plan/endspiele.json',ROOT),liste=JSON.parse(await fs.readFile(ziel));
  const tb=new Tablebase({cache,offline});
  if(args.includes('--liste'))return listeMain(tb);
+ if(args.includes('--serie')){
+  const dir=path.join(TB_ABLAGE,'serie');await fs.mkdir(dir,{recursive:true});
+  for(const id of SERIE){
+   const i=liste.findIndex(e=>e.id===id);if(i<0)throw Error(`Serieneintrag fehlt: ${id}`);
+   const r=await serie(liste[i],tb);liste[i]=r.eintrag;
+   const datei=path.join(dir,id+'.json');
+   await fs.writeFile(datei+'.tmp',JSON.stringify({id,...r}));await fs.rename(datei+'.tmp',datei);
+   const tmp=new URL('kurse/plan/endspiele.json.tmp',ROOT);
+   await fs.writeFile(tmp,JSON.stringify(liste,null,2)+'\n');await fs.rename(tmp,ziel);
+   console.log(`${id}: ${r.eintrag.folge.length} + ${r.eintrag.bisMatt?.length??0} Halbzüge, ${r.eintrag.ende}, ${r.eintrag.fehler.length} Fehler, ${Object.keys(r.stellungen).length} Belege`);
+  }
+  console.log(`Neue Tablebase-Abfragen: ${tb.abfragen}; Ablage: ${dir}`);return;
+ }
  for(const id of PILOTEN){
   const i=liste.findIndex(e=>e.id===id);if(i<0)throw Error(`Pilot fehlt: ${id}`);
   const {eintrag,stellungen}=await pilot(liste[i],tb);liste[i]=eintrag;

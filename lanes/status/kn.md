@@ -1,49 +1,46 @@
-# Spur KN – 15 abweichende Endspiele berichtigt (30.12.)
+# Spur kn – KN.6, erstes Serienpaket
 
 ## Ergebnis
 
-Eine Scheibe von KN.1/KN.2, Commits cf92dd19 und ef478907 (`ready`).
+Fertig: `n-opposition`, `n-quadrat`, `n-damenmatt`, `n-sechste`, `n-halten`.
+Gewinnfolgen führen gegen zäheste Verteidigung bis Matt; das Remisbeispiel
+endet nach e8=D+ Kxe8 mit blanken Königen. Geprüfte Lehrzüge: Kd4, a5,
+Dd3, Kd6, Ke7. Jeder Aufbauzug hält das Tablebase-Urteil.
 
-- Alle 15 älteren Einträge, deren Ziel der Tablebase widersprach, haben neue
-  Startstellungen: Titel, Lehre und Ziel stimmen, Kennung, Gruppe und
-  lerngewinn bleiben, die Ränge verschieben sich nicht (Piloten 2/5/12 halten).
-  n-koenigsdurchbruch ist nur an der FEN berichtigt.
-- Die Lernseite ist jetzt Schwarz bei n-doppelbauer, n-randbauer-abgedraengt
-  und n-springerunterverwandlung-schach, denn die Lehre ist dort eine Verteidigung.
-  Das Ziel bleibt remis und ist von der Tablebase bestätigt.
-- `node tools/kurs-tb.mjs --liste --offline`: 120 Einträge, **0 offen**. Ein
-  Eintrag hat das Urteil von der Engine (Durchbruch, 8 Steine), alle anderen
-  von der Tablebase. Ein zweiter Lauf lässt den Arbeitsbaum unverändert.
-- Die Ersatzstellungen für Königsdurchbruch, ferne Opposition und
-  Springerunterverwandlung stammen aus Suchläufen über die Tablebase. Die Doku
-  nennt Filter und Fehlschläge, dazu die Tabelle aller 15 Berichtigungen und
-  den Nachtrag zu vierte-reihe-opposition und zwei-gegen-einen.
-- Tablebase-Cache: 2624 eindeutige Stellungen (vorher 754).
-- Test angepasst: n-springerunterverwandlung-schach spielt e1=N+ Ke2 Nxd3,
-  danach reicht das Material nicht mehr zum Matt.
+Im Repo: Plan, Folge, gegebenenfalls bisMatt, Ende, Starturteil und 1–3
+Fehlzugfragen. Die Fragen betreffen das Kursmotiv vor der Umwandlung;
+keine wiederholten Fragen und keine beiläufigen Unterverwandlungen.
+Die Pattfalle des Damenmatts steht in einem ausdrücklich belegten Nebenweg
+(`fehler[].vor`), der keine zäheste Verteidigung behauptet.
 
-## Spur-Gate (gemäß kn-gate nur eigene Tests)
+Externe Ablage: `/home/benjamin_graf/.local/share/schachcoach/kurse/tb/serie/<id>.json`
+mit `eintrag`, `stellungen`, `auch`, `baum`. Kein Ausweichen nach /tmp nötig.
+1003 unterschiedliche Tablebase-Stellungen. Die gesamte Kursliste mit
+120 Einträgen belegt 165726 Bytes. Kein Shared File geändert; KN.6 ist erst
+für die ersten fünf fertig und bleibt deshalb in TASKS.md offen.
 
-- kurs-plan-n, kurs-plan-n-tb, kurse-pilot, kurse-pilot-muster,
-  kurse-nachtrag, kurse: 74 von 74 grün.
-- node tools/check.mjs: alles in Ordnung, 144 Lektionen, 3 bekannte Hinweise.
+## Prüfung
+
+- `node --test tests/kurs-plan-n*.mjs`: 45 bestanden, 0 Fehler, 0 übersprungen;
+  außerhalb der Sandbox mit Zugriff auf sämtliche externen Belege geprüft.
+- `node tools/check.mjs`: Exit 0, 144 Lektionen, drei vorhandene Hinweise.
+- `--serie --offline`: null neue Tablebase-Abfragen; Kursdatei bytegleich.
+- `node --test tests/*.test.mjs`: in der Sandbox ausgeführt, 169 von 179
+  Testdateien bestanden, zehn fremde Fehler. Gemäß Integratorantwort vom
+  30.12. 00:07 nicht erneut untersucht; für die Übergabe gelten eigene Tests
+  und check. Der Runner fährt das volle Gate vor dem Merge.
+- `git diff --check`: sauber.
+
+Protokolle: `/tmp/kn-own-tests.log`, `/tmp/kn-check.log`,
+`/tmp/kn-gate-tests.log`, `/tmp/kn-offline.log`.
+Kein Commit selbst ausgeführt. Bereit-Anforderung steht in
+`handoff/lanes/kn.commit.json`; die SHA setzt ausschließlich der Runner.
 
 ## Nächster Schritt
 
-1. Paket 5 (121–160), wie Paket 4: Entwürfe zuerst gegen die Tablebase prüfen
-   (Klasse `Tablebase` aus tools/kurs-tb.mjs, nur ein Prozess zugleich),
-   mit stufe, muster und lerngewinn (Gewicht < 0,036) aufnehmen, dann
-   `--liste`. Für Stellungen mit nur einem Lehrzug lohnt ein Suchlauf mit
-   lockerem Filter (höchstens drei gewinnende Züge, keine sofortigen Schläge).
-2. KN.3 für die Serie: Folge bis Matt, `auch`, `baum`, `fehler`. Zuerst die
-   Größe klären: Die Piloten belegen damit etwa 85 KB, verlangt ist deutlich
-   unter 200 KB. Vorschlag: `baum` und `auch` in die Ablage, im Repo bleiben
-   `folge`, `bisMatt` und `fehler`; notfalls als Frage an den Integrator.
-   Vorher außerdem:
-   - die Testgrenze `bisMatt.length<=40` lockern;
-   - bei `dtm:null` den DTM-Minimum-Test anpassen und `besterLernzug` auf DTZ
-     zurückfallen lassen.
-3. Hinweis für KN.3: Bei n-turm-siebte-reihe steht Weiß schon in der
-   Startstellung im Schach (g6 gegen f5), und nur Kxg6 gewinnt. Prüfen, ob die
-   Idee der siebten Reihe in der Folge sichtbar wird; sonst die Stellung
-   verbessern.
+KN.6, Paket 2: `n-turm-grundreihenmatt`, `n-fern`, `n-reserve-tempo`,
+`n-springergabel-turm`, `n-turm-hinter-freibauer`. Starturteile zuerst prüfen.
+`SERIE`/`SERIENPLAN` ergänzen, die ersten fünf samt Tests behalten. Dasselbe
+Werkzeug fortsetzbar unter der Netzsperre ausführen; nach je fünf ready.
+Kein neuer Listenblock 121–200 vor KN.6. Hinweise der vorherigen Runde zum
+Schach in der Startstellung von n-turm-siebte-reihe bleiben für später gültig.
