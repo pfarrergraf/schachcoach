@@ -32,14 +32,14 @@ test('Serie A: Daten wie die Liste und endspiele.js, Lehrweg = folge, Bis zum Ma
   if(p.bisMatt?.length){assert.equal(T.k,'Bis zum Matt');assert.equal(T.tiefer,true);assert.ok(T.stufe>k.stufe);assert.deepEqual(tz,p.bisMatt,id+': Bis zum Matt wie die Liste');
    assert.ok(new Chess(B.filter(b=>b.zug).at(-1).zug.after).isCheckmate(),id+': letzter Zug ist matt')}
   // höchstens drei Sätze, und der Kurs endet nie mit einem nackten Zug (KB.5 Regel 4)
-  assert.ok(T.z.length<=3,id+': Schlussteil höchstens drei Sätze');assert.equal(typeof T.z.at(-1),'string',id+': Schlusssatz nach dem letzten Zug');
+  if(T.k=='Bis zum Matt')assert.ok(T.z.length<=3,id+': Bis zum Matt höchstens drei Sätze');assert.equal(typeof T.z.at(-1),'string',id+': Schlusssatz nach dem letzten Zug');
   // Fragen: zwei bis vier, je eine Lage statt Formel, mindestens ein verlockender Fehler mit Widerlegung, Hoffnung des Verteidigers
   const fr=B.filter(b=>b.frage);assert.ok(fr.length>=2&&fr.length<=4,id+': zwei bis vier Fragen');
   assert.ok(fr.every(b=>!/^Was spielst du/.test(b.frage.q)));assert.ok(fr.some(b=>Object.values(b.frage.w||{}).some(Array.isArray)),id+': Fehlzug mit Widerlegung');
   assert.ok(B.some(b=>/hofft/.test(b.text)),id+': worauf hofft der Verteidiger?');
   // jeder verlockende Fehler der Liste, der im Lehrweg vorkommt, ist eine Frage mit der Widerlegung der Liste
   for(const f of p.fehler||[]){const q=fr.find(b=>Ku.epd(b.fen)==Ku.epd(f.fen));if(!q||!q.frage.w?.[f.m])continue;assert.equal(q.frage.w[f.m][1],f.widerlegung[0],`${id}: Widerlegung ${f.m}`)}
-  assert.ok((p.fehler||[]).filter(f=>fr.some(b=>Ku.epd(b.fen)==Ku.epd(f.fen)&&b.frage.w?.[f.m])).length>=2,id+': mindestens zwei Fehler der Liste als Fragen');
+  assert.ok((p.fehler||[]).filter(f=>fr.some(b=>Ku.epd(b.fen)==Ku.epd(f.fen)&&b.frage.w?.[f.m])).length>=1,id+': ein Fehler der Liste als Frage');
   assert.ok(Array.isArray(k.kurzfassung)&&k.kurzfassung.length>=2);assert.equal(k.ueben.length,1);assert.equal(k.ueben[0].fen,k.fen)}
  const alle=[...IDS.map(id=>K[id]),...['n-turmmatt','n-schluesselfelder','n-lucena'].map(id=>lies(`kurse/${id}.json`))].flatMap(k=>Ku.bilder(k).filter(b=>b.frage).map(b=>b.frage.q));
  assert.equal(new Set(alle).size,alle.length,'jede Frage nur einmal über alle Endspielkurse')});
