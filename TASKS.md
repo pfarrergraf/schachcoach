@@ -900,6 +900,12 @@ Nicht: Dateien von st, `folgen.js`, `zeigen.js`, `board.js` (nur lesen und benut
   mit Sprung in den Musterkurs und zurück, gemischte Übung „Geht das hier?“ (Ja/Nein, dann Zug; Ergebnis je Muster im Stand der App, falsche kommen früher wieder), Merkspruch als
   Schlusstafel und auf der Karte. Sichtprüfung dieser Teile in `tests/kurse-sicht.mjs` (Tafel bei 390×800 ohne Scrollen neben dem Brett lesbar).
 
+- [ ] KU.9 **Aus `PILOT OK` (KAI 30.12. 03:37), in dieser Reihenfolge, nach je einem Punkt `ready`:** (a) **Brett springt nicht:** Bei offener Frage bleibt der Platz der Bewertungsleiste frei
+  (leer, neutral), das Brett behält seine Größe (heute 382 → 412 → 382 Pixel bei 412×790). Sichttest misst die Brettbreite vor, in und nach der Frage. (b) **Merkspruch als Schlusskarte** über den
+  Knöpfen „Noch einmal / Selbst üben / Fertig“, mit dem Brett der letzten Stellung, gesprochen wie jeder Satz; damit endet auch ein Kurs mit `tiefer`-Schlussteil nicht mit einem Zug. (c) Wahl vor
+  einer Vertiefung **je Teil** merken, nicht für alle `tiefer`-Teile (Wunsch kb). (d) `haeufig.anteil` optional, wenn der Fehlzug unter der Zählschwelle liegt (Wunsch kb). (e) `{stat}`-Schritt darf
+  `stufen:[…]` (höchstens drei) tragen, `bilder()` reicht es als `statStufen` durch (Wunsch kf). (f) Prüfregeln in `hinweise`: mehr als zwei `{stat}`-Schritte im Hauptfilm; Tafel, deren Stufen alle
+  unter n = 100 liegen; die Wörter „nicht erfasst“, „zu wenig Partien“, „in deinen Partien“ in gesprochenen Feldern; Merkspruch mit mehr als zwölf Wörtern.
 
 ## KF – Meisterkurse: Film quer und hochkant, Metadaten, Kursübersicht (Nachtauftrag 29.12.)
 
@@ -937,6 +943,10 @@ Fragen hat dieselbe Form), danach auf `kurse.bilder` umstellen. Stockfish nicht 
   mit Merkspruch), Dauer des Kerns und Pfade im Status. `e-london` und `m-griechisches-geschenk` folgen als zweite Scheibe, sobald sie im Index stehen; die Texte der Endspiele
   bekommen noch eine Nacharbeit (Teil „Bis zum Matt“), danach genügt ein erneuter Aufruf: den Lauf als ein Skript mit Liste halten.
 
+- [ ] KF.8 **Aus `PILOT OK` (KAI 30.12. 03:37) und Serie:** (a) Die Zeile „Muster: …“ nur in den Teilen zeigen, die das Muster behandeln (Schritt oder Teil mit `muster`), nicht auf jedem Bild.
+  (b) `e-london` endgültig rendern, sobald kb die drei Punkte aus kb-pilot1 auf main hat; `m-griechisches-geschenk` quer und hochkant jetzt (liegt auf main, 334858d5). (c) Serie als ein Skriptlauf:
+  jeder Kurs, der in `kurse/index.json` neu oder geändert ist, wird quer und hochkant stumm gerendert (höchstens zwei Läufe zugleich, GPU nur über `kai gpu run`), Dauer und Standbilder im Status;
+  Metadaten (`tools/kurs-meta.mjs alle`) und die Kursübersicht danach neu. Liegt Kurston unter `$HOME/.local/share/schachcoach/kurse/stimme/<id>/`, mit Ton rendern (`--clips-dir`), sonst stumm.
 
 ## KE – Meisterkurse: die 20 Eröffnungen, Zugfolgen und Rechnungen (Nachtauftrag 29.12.)
 
@@ -971,6 +981,11 @@ feste Tiefe, Zwischenstand fortsetzbar außerhalb des Repos.
   (d) `stat`: die EPD der Stellen, an denen der Film die Stufen-Tafel zeigen soll (Kernstellung, erste echte Weggabelung, Fallenstellung), damit sf sie zählt;
   (e) `stufe` je Abschnitt der Hauptfolge (Kern 1400; was erst ab 1800 oder 2200 verständlich ist, als Vertiefung vormerken).
 
+- [ ] KE.6 **Serie Endspiele, Paket B (Integrator 30.12. 03:50; ersetzt den Satz „keine Lehrtexte“ für diese Kennungen; läuft neben dem Serienlauf, den der Wecker meldet).** Wortlaut der Aufgabe: KA.5
+  (Grenzen, Form, Herkunft der Züge, Sprache, Takt) und die Regeln aus `PILOT OK` unter KB.5. Vorbild Satz für Satz: `kurse/n-lucena.json`, `kurse/n-turmmatt.json`, `kurse/n-schluesselfelder.json`
+  auf main (von KAI abgenommen); vor dem ersten eigenen Kurs alle drei ganz lesen. Kennungen in dieser Reihenfolge: `n-turm-grundreihenmatt`, `n-fern`, `n-reserve-tempo`, `n-springergabel-turm`,
+  `n-turm-hinter-freibauer`, danach `n-turm-spiess`, `n-gedeckter-freibauer`, `n-turm-bauer`, `n-ungleiche-laeufer`, `n-turm-abtausch-freibauer`. Neu nur `kurse/<id>.json`, `.wert.json`,
+  `tests/kurse-serie-b*.mjs`. **Nach den ersten zwei Kursen `ready` und anhalten** (`waits_on: Integrator liest Paket B`): Der Integrator liest beide ganz, erst danach weiter.
 
 ## KN – Meisterkurse: die 200 Endspiele, Stellungen und geprüftes Urteil (Nachtauftrag 29.12.)
 
@@ -1043,6 +1058,16 @@ Nichts aus dem Netz. Stockfish höchstens 4 Fäden. Maßstab für Texte: Schnitt
   der in mehr als drei Kursen gleich ist. **Merkspruch:** `merksatz` ist die Kurskennung; den Spruch (genau einer, kurz, bildhaft, richtig) als Zeile `<id>: <Spruch>` unter „Sprüche“ in
   `lanes/status/<spur>.md` vorschlagen. **Takt:** `node tools/kurs-pruef.mjs <id>` ohne Fehler, eigene Durchsicht am Brett bei 390×800 (jede Frage einmal richtig, einmal mit dem Fehlzug), dann
   nach **je zwei Kursen `ready`** (`stand:'entwurf'`). Ein anderes Modell liest gegen; die Befunde kommen als Antwort, nach der Berichtigung `stand:'geprueft'`. Lieber fünf sehr gute als zehn mittlere.
+- [ ] KA.6 **Serie Musterkurse (Integrator 30.12. 03:50, nach `PILOT OK`).** KAI: `m-griechisches-geschenk` (713121cc) ist der Maßstab für alle Musterkurse, vor allem „Ein Bauer Unterschied“ und die
+  Prüfliste. **Reihenfolge für ka ab jetzt im Wechsel:** zwei Endspiele aus KA.5 (`n-opposition`, `n-quadrat`), `ready`; dann zwei Musterkurse (`m-gabel`, `m-grundreihe`), `ready`; dann wieder zwei
+  Endspiele, dann `m-ueberlastung` und die nächsten Muster, die mu liefert. Muster sind laut Eigentümer das Rückgrat; fehlt die Zeit, gehen Muster vor Endspielen. **Grenzen:** neu nur `kurse/m-<name>.json`,
+  `.wert.json`, `tests/kurse-serie-m*.mjs`. Stellungen, Bedingungen, Rechnung nur aus `kurse/plan/muster.json` (mu); die Gegenlesung von Codex dazu (mu-paket1) kommt als Antwort, bis dahin `m-gabel` mit den
+  Stellungen bauen, die du selbst am Brett bestätigt hast. Je Kurs: Haken (belegt, sonst weglassen), Erkennungszeichen, Bedingungen einzeln mit Feldern, ein Paar „geht / geht nicht“ mit genau einem
+  Unterschied, Prüfliste (höchstens vier gesprochene Punkte), ein Satz, wie der Verteidiger das Muster von vornherein nimmt, gemischte Übung „Geht das hier?“, Verweise auf mindestens drei Eröffnungen.
+  **Regeln aus `PILOT OK` (KAI 30.12. 03:37), gelten für jeden Serienkurs:** (1) Statistik nur mit Pointe: höchstens zwei Tafeln je Kurs, die erste nicht vor Minute zwei, je Tafel ein Satz, der
+  etwas Überraschendes sagt; keine Tafel und kein Satz über fehlende oder zu wenige Daten (das steht in `quellen`). (2) Kein Bezug auf eine Person („in deinen Partien“); das Repo ist öffentlich.
+  (3) Merkspruch: Die Spur schlägt unter „Sprüche“ im Status vor, **was** der Spruch tragen muss (ein Satz Sachkern) und gern eine Fassung; der Integrator schreibt alle Sprüche (ein Autor: Reim oder
+  Rhythmus, höchstens zwölf Wörter, sachlich richtig) nach `kurse/merksprueche.json`. (4) Der Kurs endet nie mit einem nackten Zug: nach „Bis zum Matt“ ein Schlusssatz.
 
 ## KB – Meisterkurse: Pilot-Hauptfilm London (aus KA herausgelöst 30.12. 01:15, damit ka und kb gleichzeitig schreiben)
 
@@ -1067,6 +1092,19 @@ Fallen, Fragen von ke), `kurse/plan/muster.json` (Paar london-ja/london-nein von
   diesen Kennungen in dieser Reihenfolge: `n-turm-grundreihenmatt`, `n-fern`, `n-reserve-tempo`, `n-springergabel-turm`, `n-turm-hinter-freibauer`, danach `n-turm-spiess`,
   `n-gedeckter-freibauer`, `n-turm-bauer`, `n-ungleiche-laeufer`, `n-turm-abtausch-freibauer`. Tests in `tests/kurse-serie-b*.mjs`. `kurse/merksprueche.json` und `kurse/index.json` nicht anfassen.
   Die Eröffnungsserie beginnt erst nach `PILOT OK` von KAI für `e-london`; dann geht dieser Punkt vor, was der Integrator dazu schreibt.
+- [ ] KB.5 **Serie Eröffnungen, Paket 1 (Integrator 30.12. 03:50, nach `PILOT OK`; geht vor KB.4, das an ke geht).** Zuerst die drei Punkte aus kb-pilot1 in `e-london` (Tafeln, Personenbezug,
+  Datenlücken-Sätze), `ready`. Dann je Kurs eine Datei in dieser Reihenfolge: `e-italienisch`, `e-caro-kann`, `e-beschleunigter-drache`, `e-slawisch`, danach `e-laeuferspiel`, `e-philidor`,
+  `e-schottisch`. **Grenzen:** neu nur `kurse/<id>.json`, `kurse/<id>.wert.json`, `tests/kurse-serie-e*.mjs`; `kurse/merksprueche.json` und `kurse/index.json` nicht anfassen. **Form und Güte wie
+  `e-london` nach den Nacharbeiten** (KB.1 und KB.2 gelten Punkt für Punkt: Einstieg mit Frage oder Schockmoment, Absicht, Plan beider Seiten, Mittelspiel, Übergang, Verwertung bis Matt oder Zug 30+,
+  Kern 8 bis 12 Haltepunkte, je Haltepunkt im Mittelteil ein Satz zum Warum des Plans, sechs Fragen, die die Lage nennen, die beste Lehrstelle als Frage aus Sicht der Seite, die fehlgreift, je eine
+  Falle für jede Seite mit Verteidigung und `gesund`, zwei bis drei Abweichungen als `tiefer:true`, Musterverweise aus `muster` mit „Das kennst du aus …“, belegter Partiebezug, `kurzfassung`,
+  zwei Übungen; Hauptfilm samt Fallen höchstens 16 Minuten). **Alle Züge, Werte, Fallen, Abweichungen, Partie und Quellen nur aus `kurse/plan/eroeffnungen.json`** (ke, Pakete 1 bis 3 liegen auf main),
+  Zahlen nur aus `kurse/stufen.json`. Bei Schwarz-Eröffnungen (`seite:'b'`) aus Sicht von Schwarz erzählen und fragen. Keine Zugschrift in gesprochenen Sätzen. **Takt:** `node tools/kurs-pruef.mjs <id>`
+  ohne Fehler, Durchsicht am Brett bei 390×800 (jede Frage richtig und mit Fehlzug), nach **jedem** Kurs `ready` (`stand:'entwurf'`); Codex liest gegen, Befunde als Antwort, danach `geprueft`.
+  **Regeln aus `PILOT OK` (KAI 30.12. 03:37), gelten für jeden Serienkurs:** (1) Statistik nur mit Pointe: höchstens zwei Tafeln je Kurs, die erste nicht vor Minute zwei, je Tafel ein Satz, der
+  etwas Überraschendes sagt; keine Tafel und kein Satz über fehlende oder zu wenige Daten (das steht in `quellen`). (2) Kein Bezug auf eine Person („in deinen Partien“); das Repo ist öffentlich.
+  (3) Merkspruch: Die Spur schlägt unter „Sprüche“ im Status vor, **was** der Spruch tragen muss (ein Satz Sachkern) und gern eine Fassung; der Integrator schreibt alle Sprüche (ein Autor: Reim oder
+  Rhythmus, höchstens zwölf Wörter, sachlich richtig) nach `kurse/merksprueche.json`. (4) Der Kurs endet nie mit einem nackten Zug: nach „Bis zum Matt“ ein Schlusssatz.
 
 ## MU – Meisterkurse: Musterkatalog (Nachtrag des Eigentümers 29.12.)
 
