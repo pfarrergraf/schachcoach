@@ -1,23 +1,22 @@
 {
   "lane": "ke",
-  "ready": null,
+  "ready": "478e15f6099078ad94e65aa800b10bb591010cc8",
   "done": false,
   "waits_on": [
-    "KN.6: Vorführfolgen, bisMatt, Fehlzüge und Übungsbäume für Paket B fehlen (zuerst n-turm-grundreihenmatt und n-fern).",
-    "Rechnung: Paket 5 erst bei allen drei Ergebnisdateien einsammeln; e-vierspringer.json und e-veresov.json vorhanden, e-caro-vorstoss.json fehlt."
+    "Integrator liest Paket B"
   ],
   "questions": [],
   "wiring": [
-    "Keine Shared Files geändert. TASKS.md KE.2–KE.5 bleiben offen bis alle 20 Eröffnungen fertig sind.",
+    "Neu: kurse/n-damenmatt.json, kurse/n-damenmatt.wert.json, kurse/n-sechste.json, kurse/n-sechste.wert.json, tests/kurse-serie-b.test.mjs. Keine Shared Files geändert. KE.6 bleibt offen (10 Kurse).",
+    "Integrator: kurse/merksprueche.json zwei Einträge n-damenmatt und n-sechste (Sachkern und Fassung unter 'Sprüche' in lanes/status/ke.md), kurse/index.json beide als Entwurf (node tools/kurs-pruef.mjs alle --index).",
     "sf: Paket 1–3 eingesammelt; stat-EPDs mit status 'stellung-nicht-erfasst' in kurse/plan/eroeffnungen.json (stat, bei London statSerie): e-italienisch falle Halbzug 9 und 10, e-caro-kann falle 10 und 13, e-beschleunigter-drache falle 11 und 12, e-slawisch falle 6, e-laeuferspiel falle 14, e-philidor falle 9 und 10, e-schottisch falle 9, e-indisch-gegen-london falle 5 und 8, e-spanisch falle 7 und 12, e-damenbauer-e6 falle 8 und 9, e-wien falle 9 und 10, e-mittelgambit falle 9. Bitte in kurse/stufen.json zählen; Liste am Ende von docs/meisterkurse/eroeffnungen.md (Abschnitt Serienkurse). Paket 4 zusätzlich: e-englund falle 5, e-russisch falle 10, e-caro-sf3 falle 10 und 11, e-koenigsgambit falle 5 und 8; EPD jeweils in stat, status stellung-nicht-erfasst.",
     "mu: Die London-Musterstellen (MU_LONDON) bleiben unverändert.",
-    "ka: partie je Serienkurs ist Bezug zur Eröffnung (nicht die Hauptfolge); Felder tempo, online, kernBei, hauptfolgeGemeinsamBis; Tabelle in docs/meisterkurse/eroeffnungen.md (Meisterpartien je Eröffnung).",
-    "KN/Integrator: Keine der zehn KE.6-Kennungen hat folge im Plan oder eine Ergebnisdatei unter ~/.local/share/schachcoach/kurse/tb/serie/. Bei n-turm-grundreihenmatt und n-fern fehlt bereits der Rohbeleg nach dem ersten Zug (Ra8+ bzw. a6). Bitte KN.6-Ergebnisdateien liefern. Der aktuelle Runner-Prompt untersagt Live-Aufrufe; deshalb keine Tablebase-Netzabfrage gestartet. Keine Shared Files oder Kursdaten geändert."
+    "ka: partie je Serienkurs ist Bezug zur Eröffnung (nicht die Hauptfolge); Felder tempo, online, kernBei, hauptfolgeGemeinsamBis; Tabelle in docs/meisterkurse/eroeffnungen.md (Meisterpartien je Eröffnung)."
   ],
-  "next": "Zuerst KN.6-Ergebnisdateien n-turm-grundreihenmatt.json und n-fern.json unter ~/.local/share/schachcoach/kurse/tb/serie/ und ihre Planverknüpfungen prüfen. Wenn vollständig: die drei Pilotkurse ganz sowie KA.5/KB.5 lesen und genau die ersten zwei KE.6-Kurse schreiben; Züge ausschließlich aus KN.6, keine Live-Aufrufe. Alternativ Paket 5 als eigene Scheibe einsammeln, sobald e-vierspringer.json, e-veresov.json und e-caro-vorstoss.json unter ~/.local/share/schachcoach/kurse/serie/ fertig vorliegen (aktuell fehlt nur e-caro-vorstoss.json). Serienprozess niemals stoppen oder neu starten. Vor ready die beiden exakten Spur-Gate-Befehle aus dem Runner-Prompt ausführen. Nach zwei Endspielkursen waits_on Integrator liest Paket B. KE.2–KE.6 bleiben bis zum jeweiligen Abschluss offen.",
+  "next": "Erst nach der Antwort des Integrators zu Paket B (handoff/answers/ke.md) weiter: Befunde zu n-damenmatt/n-sechste einarbeiten. Danach n-halten schreiben (KN.6 komplett: plan folge/bisMatt/fehler in kurse/plan/endspiele.json, Baum in ~/.local/share/schachcoach/kurse/tb/serie/n-halten.json). Vorgehen wie bei Paket B: Kurs-Quelle in /tmp, Baum und Werte nur aus der Ablage (Skript-Muster: Ku.stellungen → Ablage-stellungen bzw. Kind aus zuege, Sicht Weiß), tests/kurse-serie-b.test.mjs um die Kennung erweitern (IDS), node tools/kurs-pruef.mjs <id>, Durchsicht 390×800 auf Port 8995 (Playwright aus ~/.npm/_npx/31e32ef8478fbf80, Vorlage tests/kurse-sicht.mjs). Für n-turm-grundreihenmatt und n-fern liegen Ablagen unter tb/serie/ (eintrag.folge 3 bzw. 5 Halbzüge), im Plan fehlt folge noch: erst schreiben, wenn kn den Plan nachgezogen hat. Paket 5 der Rechnung einsammeln, sobald e-caro-vorstoss.json unter ~/.local/share/schachcoach/kurse/serie/ liegt. Serienprozess niemals stoppen oder neu starten. Vor ready beide Spur-Gate-Befehle aus dem Runner-Prompt.",
   "round": {
-    "turns": 1,
-    "minutes": 3,
-    "account": "x1"
+    "turns": 45,
+    "minutes": 40,
+    "account": "c3"
   }
 }
