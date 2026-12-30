@@ -472,6 +472,26 @@ export function ueberlastet(c, zug) {
   return d;
 }
 
+// Nach dem Abzug greift eine eigene Linienfigur durch das geräumte Ausgangsfeld
+// ein lohnendes Ziel an. Das Ausgangsfeld muss strikt zwischen Angreifer und Ziel liegen.
+export function abzug(c, zug) {
+  const xy = s => [s.charCodeAt(0) - 97, Number(s[1]) - 1];
+  const [fx, fy] = xy(zug.from), treffer = [];
+  for (const t of c.board().flat()) {
+    if (!t || t.color === zug.color) continue;
+    for (const s of c.attackers(t.square, zug.color)) {
+      const a = c.get(s);
+      if (s === zug.to || !'brq'.includes(a.type)) continue;
+      if (t.type !== 'k' && WERT[t.type] <= WERT[a.type] &&
+          (t.type === 'p' || c.isAttacked(t.square, t.color))) continue;
+      const [ax, ay] = xy(s), [tx, ty] = xy(t.square);
+      if ((fx - ax) * (ty - ay) !== (fy - ay) * (tx - ax)) continue;
+      if ((fx - ax) * (fx - tx) + (fy - ay) * (fy - ty) < 0) treffer.push(s + t.square);
+    }
+  }
+  return treffer;
+}
+
 // motiv: Brettbedingung jeder geht-Stellung nach dem Schlüsselzug.
 // fehlt[k].brett: gilt nach dem Schlüsselzug im Gegenbeispiel; fehlt[k].antwort: bester Gegenzug.
 export const MUSTER3 = {
@@ -496,6 +516,16 @@ export const MUSTER3 = {
       aufgaben: {brett: (c, zug) => !ueberlastet(c, zug).length},
       // Die beste Antwort ist ein Schach: die Drohungen kommen nicht der Reihe nach.
       reihenfolge: {antwort: san => san.includes('+')},
+    },
+  },
+  'm-abzug': {
+    motiv: (c, zug) => abzug(c, zug).length > 0,
+    fehlt: {
+      linie: {brett: (c, zug) => !abzug(c, zug).length},
+      tempo: {
+        brett: (c, zug) => abzug(c, zug).length > 0,
+        antwort: (san, zug) => /x([a-h][1-8])/.exec(san)?.[1] === zug.to,
+      },
     },
   },
 };
@@ -549,6 +579,21 @@ export const STELLEN3 = [
   {muster:'m-ueberlastung', id:'ueberlastung-caro-zweispringer-rf5', ja:'ueberlastung-caro-zweispringer', fehlt:'reihenfolge', i:68, ersatz:'Rf5',
     warum:'Turm f5 statt f1: nach Rxa5 schlägt Weiß zuerst Rxe5 mit Schach und nimmt danach a5',
     vergleich:'Weißer Turm f5 statt f1'},
+  {muster:'m-abzug', id:'abzug-italienisch', aus:'e-italienisch',
+    s:'e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Nh5', m:'Ng5',
+    warum:'Dame d1 greift nach dem Springerabzug h5 an; Springer g5 bedroht f7; Läufer c1 deckt g5'},
+  {muster:'m-abzug', id:'abzug-caro-vorstoss', aus:'e-caro-vorstoss',
+    s:'e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 Be3 cxd4 Nxd4 Bc5', m:'Nxf5',
+    warum:'Springer d4 schlägt den Läufer f5; Läufer e3 greift danach c5 an; nach dem Läufertausch nimmt Springer f5 auf e3 zurück'},
+  {muster:'m-abzug', id:'abzug-london', aus:'e-london',
+    s:'d4 Nf6 Bf4 d5 e3 c5 Nf3 Nc6 Nbd2 cxd4 exd4 Bf5 c3 e6 Bg3 Bd6 a4 O-O Bb5 a6 Bxd6 Qxd6 Be2 Rfc8 h3 h6 O-O Qd8 Qb3 Ne4 Bd3', m:'Nxd2',
+    warum:'Springer e4 schlägt den Springer d2 und gibt die Diagonale f5–d3 frei; nach der Rücknahme fällt Läufer d3'},
+  {muster:'m-abzug', id:'abzug-caro-vorstoss-bg5', ja:'abzug-caro-vorstoss', fehlt:'linie', i:10, ersatz:'Bg5',
+    warum:'Läufer g5 statt e3: kein Angriff über d4 auf c5; die Dame d8 schlägt zuerst den Läufer g5',
+    vergleich:'Weißer Läufer g5 statt e3'},
+  {muster:'m-abzug', id:'abzug-italienisch-e3', ja:'abzug-italienisch', fehlt:'tempo', i:0, ersatz:'e3',
+    warum:'Bauer e3 verstellt die Deckung von c1 nach g5; die Dame schlägt den abziehenden Springer und deckt dabei h5',
+    vergleich:'Weißer Bauer e3 statt e4'},
 ];
 
 export function zugfolge3(x, stellen = STELLEN3) {

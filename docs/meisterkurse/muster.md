@@ -1,7 +1,7 @@
 # Musterkatalog – MU.1 und Pilot MU.2
 
 32 Muster; Stichpunkte, Bedingungen und Schätzrechnung. Keine Lehrtexte oder Merksprüche.
-Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung.
+Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug.
 
 ## Rechnung und Grenzen
 
@@ -115,7 +115,7 @@ Zeichen: Eigene Figur vor einer Linienfigur; Ziel hinter dem abziehenden Stein.
 - linie: Linie nach dem Abzug offen
 - tempo: Abziehende Figur schafft eine zweite Drohung oder rettet sich
 
-Eröffnungen: e-russisch; e-italienisch; e-caro-kann.
+Eröffnungen: e-russisch; e-italienisch; e-caro-kann; e-caro-vorstoss; e-london.
 
 ### 5. Ablenkung (m-ablenkung)
 
@@ -460,6 +460,16 @@ Alle Beispiele sind konstruierte legale Übungsstellungen; keine Aussage über H
 | ueberlastung-italienisch | geht | e-italienisch | Qxg6 | 7.27 | 0 | – | – | – |
 | ueberlastung-london-nf4 | geht nicht | e-london | Rxe4 | -4.36 | 4.43 | aufgaben | Nh5 | Weißer Springer f4 statt e5 |
 | ueberlastung-caro-zweispringer-rf5 | geht nicht | e-caro-kann | Rxa5 | 0.00 | 7.25 | reihenfolge | exd4 | Weißer Turm f5 statt f1 |
+
+### 4. Abzugsangriff (m-abzug)
+
+| Stellung | Urteil | Eröffnung | Zug | Wert | Abstand | Fehlt | Besser | Unterschied |
+| --- | --- | --- | --- | ---: | ---: | --- | --- | --- |
+| abzug-italienisch | geht | e-italienisch | Ng5 | 6.27 | 0 | – | – | – |
+| abzug-caro-vorstoss | geht | e-caro-vorstoss | Nxf5 | 6.23 | 0 | – | – | – |
+| abzug-london | geht | e-london | Nxd2 | -6.41 | 0 | – | – | – |
+| abzug-caro-vorstoss-bg5 | geht nicht | e-caro-vorstoss | Nxf5 | -2.67 | 11.91 | linie | Bxd8 | Weißer Läufer g5 statt e3 |
+| abzug-italienisch-e3 | geht nicht | e-italienisch | Ng5 | -6.29 | 7.07 | tempo | e4 | Weißer Bauer e3 statt e4 |
 
 ## Noch offene Belege
 
