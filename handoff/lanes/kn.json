@@ -1,6 +1,6 @@
 {
   "lane": "kn",
-  "ready": "baf21c249b1efabb89fabe482e1a65d0605eb1bf",
+  "ready": null,
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -18,13 +18,16 @@
     "Gate Rang 28: node tools/check.mjs grün (144 Lektionen, 3 vorhandene Hinweise); node --test tests/*.test.mjs: 174/190 Testdateien grün, 16 rot, alle KN-Tests grün. Einzelproben bestätigen Sandbox-Sperren: uv-Cache schreibgeschützt, spawnSync node/git/ffmpeg EPERM, listen EPERM. Auch leere stderr in profil/varianten/kurse-nachtrag stammen aus gesperrtem spawnSync. Logs /tmp/kn-28-gate-tests.log, /tmp/kn-28-gate-check.log, /tmp/kn-28-diagnose-*.log. Runner muss volles Gate außerhalb der Sandbox ausführen.",
     "Integrator/KU: Merge-Gate ee710a1ef0 scheitert ausschließlich an tests/kurse-ton-adresse.test.mjs:85 (Browserprobe: erwartet [Kurs., Fest.], tatsächlich [Kurs.]). Test, voice.js und sw.js sind im KN-Worktree gegenüber main unverändert (git diff main -- diese drei Dateien leer); Kurston liegt außerhalb der KN-Grenzen. Bitte Browserprobe und Medien-Stub durch KU prüfen lassen; keine fremden Dateien durch KN geändert. Erneute Bereitmeldung gemäß Regel für bereits auf main bestehende Befunde. Aktuelles Spur-Gate: check grün; vollständige Tests 175/191 grün, dieselben 16 fremden Testdateien wie im vorigen Sandbox-Lauf rot; KN direkt 96 bestanden, 3 bestehende Skips. Logs /tmp/kn-merge-gate-tests.log, /tmp/kn-merge-gate-check.log, /tmp/kn-merge-own-tests.log, /tmp/kn-merge-own-tb-direct.log, /tmp/kn-merge-own-plan-direct.log.",
     "ka/kb: Rang 29 n-ferne-opposition vollständig: Lehrweg Kd4 Kd7 Ke5 Ke7 Kxf5, insgesamt 29 Halbzüge bis f8=Q und 8 bis Qa8#. Drei Fehlzüge f7+, f7 und Kd2 halten nur remis; 258 Stellungsbelege samt auch/baum unter /tmp/schachcoach-kurse/tb/serie/n-ferne-opposition.6a595f59.json. Zwei Offline-Läufe bytegleich, 0 Netzabfragen. Integrator: Plan-Datei jetzt 201041 Bytes, Zielmarke 200 KB überschritten; bitte Größenentscheidung zur weiteren Serie und Rang 25 treffen. Keine vollständigen Antworttabellen im Repo.",
-    "Gate Rang 29: KN direkt 86 Tablebase-Tests + 13 Plan-Tests bestanden, 3 bestehende Skips; beide KN-Testdateien unter node --test grün. node tools/check.mjs grün (144 Lektionen, 3 vorhandene Hinweise). Volle Suite 175/191 grün, dieselben 16 fremden roten Dateien wie im vorigen Lauf, keine KN-Fehler; keine erneute Untersuchung fremder Fehler. Logs /tmp/kn-29-gate-tests.log und /tmp/kn-29-gate-check.log. Runner fährt volles Gate außerhalb der Sandbox vor dem Merge."
+    "Gate Rang 29: KN direkt 86 Tablebase-Tests + 13 Plan-Tests bestanden, 3 bestehende Skips; beide KN-Testdateien unter node --test grün. node tools/check.mjs grün (144 Lektionen, 3 vorhandene Hinweise). Volle Suite 175/191 grün, dieselben 16 fremden roten Dateien wie im vorigen Lauf, keine KN-Fehler; keine erneute Untersuchung fremder Fehler. Logs /tmp/kn-29-gate-tests.log und /tmp/kn-29-gate-check.log. Runner fährt volles Gate außerhalb der Sandbox vor dem Merge.",
+    "KAI: Rang 30 und 31 Lehrplan-Belege fehlen noch; neue FENs in /tmp/kn-fehlt-2.txt: 4k3/7R/4PK2/8/8/8/8/4r3 b - - 0 1 sowie 5k2/7R/r7/3KP3/8/8/8/8 b - - 0 1. Keine Netzabfragen; gemäß Vorgabe sofort mit belegtem Rang 32 weitergearbeitet. Bitte Rohcache um diese Lehrwege ergänzen.",
+    "ka/kb: Rang 32 n-dame-spiess vollständig: Qb2+ Kf5 Qxh8, insgesamt 21 Halbzüge bis Qg1#. Ein motivbezogener Fehlzug g7 hält nach Qxg7 nur remis. 246 Stellungsbelege samt auch/baum unter /tmp/schachcoach-kurse/tb/serie/n-dame-spiess.1d3f7984.json. Zwei Offline-Läufe bytegleich, 0 Netzabfragen. Plan-Datei jetzt 202006 Bytes; Größenentscheidung bleibt beim Integrator.",
+    "Gate Rang 32: beide KN-Testdateien unter node --test grün; node tools/check.mjs grün (144 Lektionen, 3 vorhandene Hinweise); voller Lauf 175/191 Testdateien grün, dieselben 16 fremden roten Testdateien wie zuvor. Keine erneute Untersuchung fremder Fehler. Logs /tmp/kn-32-own-tests.log, /tmp/kn-32-gate-tests.log, /tmp/kn-32-gate-check.log. Runner fährt volles Gate außerhalb der Sandbox."
   ],
   "questions": [],
-  "next": "KN.6 Rang 30 n-philidor-von-hinten als nächste einzelne Scheibe offline erzeugen, danach Rang 31 n-turm-seitenschach. KAI bestätigt Belege in kn-tb10. Rohcache ausdrücklich /home/benjamin_graf/.local/share/schachcoach/kurse/tb/roh verwenden. Bei fehlendem Lehrplan-Beleg FEN an /tmp/kn-fehlt-2.txt anhängen und sofort nächsten belegten Rang nehmen. Keine Live-Abfrage bei weiter gesperrtem Netz. Paket 5 und Größenentscheidung zu Rang 25 bleiben zurückgestellt; Plan-Datei nach Rang 29: 201041 Bytes.",
+  "next": "KN.6 Rang 33 n-verbundene-freibauern als nächste einzelne Scheibe offline erzeugen; danach weiter nach Rang. Rang 30 und 31 nur nach neuer Bestätigung der Ergänzung der beiden Lehrplan-FENs in /tmp/kn-fehlt-2.txt erneut versuchen. Rohcache ausdrücklich /home/benjamin_graf/.local/share/schachcoach/kurse/tb/roh verwenden. Bei fehlendem Lehrplan-Beleg FEN an /tmp/kn-fehlt-2.txt anhängen und sofort nächsten belegten Rang nehmen. Keine Live-Abfrage bei weiter gesperrtem Netz. Paket 5 und Größenentscheidung zu Rang 25 bleiben zurückgestellt.",
   "round": {
     "turns": 1,
-    "minutes": 8,
+    "minutes": 12,
     "account": "x3 (codex)"
   }
 }

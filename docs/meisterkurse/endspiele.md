@@ -575,3 +575,18 @@ enthalten: der Rückzug `Kd2` am Anfang und zwei verfrühte Bauernvorstöße
 neue Tablebase-Abfragen: 0. Die Plan-Datei umfasst nun 201041 Bytes und
 überschreitet damit die bisherige Zielmarke von 200 KB; die Entscheidung
 über eine weitere Verlagerung der kompakten Folgen bleibt beim Integrator.
+
+## KN.6: Damenspieß (Rang 32)
+
+`n-dame-spiess` ist vollständig offline belegt: `Qb2+` vertreibt den König
+von f6, `Qxh8` gewinnt die Dame. Die Folge führt gegen zäheste Gegenwehr
+in 21 Halbzügen bis `Qg1#`. Der verlockende Bauernvorstoß `g7` hält nur
+remis: `Qxg7` nimmt den Bauern; die beste Fortsetzung ist mitgeliefert.
+Die Fehlzugfrage bleibt beim Spießmotiv, statt ein späteres Damenpatt abzufragen.
+
+246 Stellungsbelege samt Alternativen und Übungsbaum liegen extern unter
+`serie/n-dame-spiess.1d3f7984.json` (in dieser Sandbox unter
+`/tmp/schachcoach-kurse/tb/`). Zwei Erzeugungsläufe sind bytegleich,
+neue Tablebase-Abfragen: 0. Die Plan-Datei umfasst nun 202006 Bytes.
+Rang 30 und 31 sind zurückgestellt: Für die Lehrfolgen mit wiederholten
+Schachs fehlt jeweils ein Rohbeleg; die FENs stehen in `/tmp/kn-fehlt-2.txt`.
