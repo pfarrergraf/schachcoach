@@ -40,6 +40,17 @@ Quer mit vier Tafeln „Vertiefung für Stufe …“ und Merkspruch. Metadaten `
 
 Nebenbei: Bei Schritten ohne eigenes Muster zeigt die Musterzeile das Kursmuster („Muster: Das griechische Geschenk“ schon beim Einstieg und beim zweiten Zug). So in KF.6 abgenommen; falls störend, nur Schritte mit eigenem Muster beschriften.
 
+### m-griechisches-geschenk (Musterkurs. Stand main nach ka `2e8a443e`)
+
+| Film | Dauer | Bytes |
+| --- | ---: | ---: |
+| `m-griechisches-geschenk.quer.mp4` (Kern) | 271,6 s (4:32) | 4.728.302 |
+| `m-griechisches-geschenk.hoch.mp4` | **fehlt**: ohne `kurzfassung` 4:32, über drei Minuten | – |
+
+Metadaten `meta/m-griechisches-geschenk.quer.{json,txt}`. **Standbilder (angesehen):** Einstieg (Vergil-Satz, Leiste +3,4), Frage „Wie greifst du an?“ ohne Leiste, Auflösung (grüner Pfeil d3–h7, „Weiß: Läufer schlägt auf h7, Schach“, +4,3), Merkspruch „Schach auf h7, Schach auf g5, Dame nach h5, g5 und f6 im Griff.“ neben der Ausgangsstellung (Prüfliste endet dort). Nichts abgeschnitten.
+
+**An ka (über Integrator): `kurzfassung` für m-griechisches-geschenk**, gerechnet ohne Änderung der Kursdatei: `[1,2,3,6]` = 176,6 s (Opfer, Annahme, Zurück nach g8, Erst vorbereiten) oder `[1,2,4,8]` = 180,0 s mit Prüfliste (genau an der Grenze, besser einen Schritt kürzen). Danach `--serie m-griechisches-geschenk --stumm`.
+
 ## Vorrunde: Statistiktafel, 16 Minuten, zügige Folgen (kf-stat1, kf-laenge1)
 
 - **Tafel im Film höchstens drei Zeilen:** Stufen des Schritts (`statStufen`, sobald `kurse.js` es durchreicht, siehe wiring), sonst 1400, 2000, Großmeister; fehlt eine oder hat sie unter 100 Partien, rückt die nächste Stufe mit Zahlen nach. Reihenfolge wie `stufen[]`.
@@ -149,4 +160,4 @@ Zwölf tatsächlich angesehene Standbilder unter `/tmp/schachcoach-kurse/film/kf
 
 ## Nächster Schritt
 
-KF.1–KF.7 abgehakt; Endspiele und e-london gerendert. Offen: `m-griechisches-geschenk` quer und hochkant, sobald ka seine Nachbesserung auf main hat (`kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie m-griechisches-geschenk --stumm`), dann Standbilder ansehen und Tabelle hier ergänzen. Ändert sich eine Kursdatei später (Endspiel-Nacharbeit „Bis zum Matt“, e-london), genügt derselbe Aufruf mit der Kennung.
+KF.1–KF.7 abgehakt; Endspiele, e-london und m-griechisches-geschenk quer gerendert. Offen: `m-griechisches-geschenk` hochkant, sobald ka eine `kurzfassung` auf main hat (`kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie m-griechisches-geschenk --stumm`, rendert beide Formate samt Metadaten und Standbildern), Standbilder ansehen, Tabelle ergänzen. Ändert sich eine Kursdatei später, genügt derselbe Aufruf mit der Kennung.
