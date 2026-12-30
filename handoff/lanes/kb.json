@@ -27,10 +27,10 @@
     "Plan e-beschleunigter-drache (Integrator): fallen[0] 'stellen' (Köder 6…e6, Fehler 7.Dd2) ist laut Plan gesund.erfuellt:false und gibt Schwarz nichts (nach 7.Dd2 noch +0,91 für Weiß). Ersatz im Kurs: Köder 11…g5 im Hauptweg, Fehler 12.Lg3?? h4 (Stockfish Tiefe 24 −5,13), ohne haeufig (keine Daten ab 8.e5). Bitte bestätigen oder anders entscheiden; Details lanes/status/kb.md 'KB.5 Schritt 4'."
   ],
   "questions": [],
-  "next": "KB.5 e-beschleunigter-drache R2: Plan steht in lanes/status/kb.md unter 'KB.5 Schritt 4' (Hauptweg, Teile 1–9, Fallen, sechs Abzweigungen S1–S3/W1–W3, Vertiefungen A–D, Takt). Jetzt Gerüst kurse/e-beschleunigter-drache.json mit Teilen 1–4 (Einstieg nach 12.Lg3?? h4, 'Die Antwort auf e4' mit q 1…c5 und q 4…g6, 'Weiß tauscht auf c6' mit q 5…bxc6, 'Der Bauer kommt nach e5' mit q 8…Sg8) und tests/kurse-serie-e-beschleunigter-drache.test.mjs (Vorlage tests/kurse-serie-e-caro-kann.test.mjs, Liste UNFERTIG). Vorher 5…dxc6 mit Stockfish Tiefe 24 rechnen (/tmp/kbdr/ln.mjs 24 3 \"<Zeile>\"; fehlt /tmp/kbdr, Skript aus /tmp/kbsf/fen.mjs nachbauen). Im Serientest die Falle fuer:'b' (12.Lg3?? h4) NICHT gegen plan.fallen prüfen (Plan sagt Dd2/Sdb5/gesund false); nur die Falle fuer:'w' (6…e6?? 7.Sdb5) gegen plan.fallen[seite w]. Danach Takt R3–R9 laut Status. e-italienisch und e-caro-kann nicht mehr ändern. KB.5 erst abhaken, wenn alle sieben Kurse liegen.",
+  "next": "KB.5 e-beschleunigter-drache R3: Gerüst liegt (Teile 1–4, Test tests/kurse-serie-e-beschleunigter-drache.test.mjs mit UNFERTIG, Zug 9). Jetzt Teile 5–7 laut lanes/status/kb.md 'KB.5 Schritt 4': 'Wer deckt e5?' (9.De2, q 9…Dc7, w Lxe5?? 10.Dxe5), 'Erst h5, dann g5' (10.Lf4, q 10…h5 mit Text zu g5 sofort, 11.0-0-0, q 11…g5), Falle stellen fuer:'b' (Köder g5, Fehler 12.Lg3?? h4, Verteidigung Lxg5, ohne haeufig) endet in der EPD des Einstiegs (Test ergänzen, NICHT gegen plan.fallen), 'Die Dame auf e5' (12.Lxg5 Dxe5 13.Le3 Sf6 14.Ld4 Dxe2 15.Lxe2). Vorher Stockfish Tiefe 24 (/tmp/kbdr/ln.mjs 24 3 \"<Zeile>\"; fehlt es, aus /tmp/kbsf/ln.mjs kopieren). Werte: node tools/kurs-pruef.mjs e-beschleunigter-drache --wert. UNFERTIG-Zugnummer anpassen. Danach Takt R4–R9 laut Status. e-italienisch und e-caro-kann nicht mehr ändern. KB.5 erst abhaken, wenn alle sieben Kurse liegen.",
   "round": {
-    "turns": 30,
-    "minutes": 60,
+    "turns": 20,
+    "minutes": 35,
     "account": "c1"
   }
 }

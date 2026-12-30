@@ -340,7 +340,7 @@ den Verteidiger f4 ab, danach holt die Dame e5. Zweites Motiv (Fallen und Abzwei
 1. Einstieg „Wer steht besser?“ (Ratesatz): Stellung nach 12.Lg3?? h4 (`r1b1k1nr/p1qpppb1/2p5/4P1p1/7p/2N3B1/PPP1QPPP/2KR1B1R w kq - 0 13`,
    Tiefe 24 −5,13): der Läufer g3 hat kein Feld mehr (f4 deckt der Bauer g5, h2 und f2 sind eigene Bauern, h4 kostet ihn gegen den Bauern g5). Dann „Wie es dazu kommt“; Hauptteil mit `s:''`.
 2. „Die Antwort auf e4“: q 1…c5, Schritte bis 4.Sxd4, q 4…g6 (m; Läufer nach g7 ohne d6, d5 bleibt in einem Zug möglich). ok Sf6 (Tiefe 22 bester).
-3. „Weiß tauscht auf c6“: 5.Sxc6, q 5…bxc6 (zur Mitte schlagen; w dxc6 mit Damentausch, d-Linie offen, König kann nicht rochieren – mit Tiefe 24 prüfen).
+3. „Weiß tauscht auf c6“: 5.Sxc6, q 5…bxc6 (zur Mitte schlagen). R2 gerechnet: 5…dxc6 Tiefe 24 +0,26 gegen bxc6 +0,07 → **ok** (nicht w), Text: nach Damentausch auf d8 kein Rochaderecht.
 4. „Der Bauer kommt nach e5“: 6.Sc3 Lg7 7.Ld2 Sf6 8.e5, q 8…Sg8 (ok Sd5 +0,11; w Sh5 → S2, Sg4?? 9.Dxg4 +4,96, Se4? 9.Sxe4 +5,34).
 5. „Wer deckt e5?“: 9.De2, q 9…Dc7 (zweiter Angreifer gegen e5; w Lxe5?? 10.Dxe5 +6,79: die Dame steht hinter dem Bauern), 10.Lf4.
 6. „Erst h5, dann g5“: q 10…h5 (ok? g5 sofort +0,57 nach 11.Lg3: der Läufer hat dann noch h4 frei – genau der Unterschied), 11.0-0-0, q 11…g5 (m), dann **Falle stellen**, 12.Lxg5 Dxe5.
@@ -355,7 +355,7 @@ den Verteidiger f4 ab, danach holt die Dame e5. Zweites Motiv (Fallen und Abzwei
   Weiß übersieht 7.Sdb5 oft (7.Dd2 27 % von n 131) – als Satz „viele Gegner sehen das nicht, verlass dich nicht darauf“, mit Zahl (n ≥ 100).
 - **stellen** (`fuer:'b'`): **Abweichung vom Plan.** Plan `fallen[0]` (Köder 6…e6, Fehler 7.Dd2) ist laut Plan selbst `gesund.erfuellt:false`; Köder e6 verliert
   gegen 7.Sdb5, und selbst nach 7.Dd2 steht Weiß +0,91 (Plan `strafe`) – keine Falle für Schwarz. Ersatz im Hauptweg: Köder 11…g5 (Hauptzug, 0,00),
-  Fehler 12.Lg3?? h4 (−5,13; 13.Lxh4 gxh4: Figur für zwei Bauern), Verteidigung 12.Lxg5. Keine Daten (ab 8.e5 keine Stellung) → `haeufig` weg, kein „viele“.
+  Fehler 12.Lg3?? h4 (−5,13; 13.Lxh4 gxh4: Figur für **einen** Bauern; R2 Tiefe 24 −4,99), Verteidigung 12.Lxg5. Keine Daten (ab 8.e5 keine Stellung) → `haeufig` weg, kein „viele“.
   Daneben als Satz: 12.De4?? gxf4 (−6,90). → `wiring`.
 
 **Sechs Abzweigungen (kb-varianten8/kb-q-var1; `tiefer:true`, `art:'abweichung'`)**. Erreichbarkeit: alle schwarzen Züge auf dem Weg sind Kurszüge
@@ -366,7 +366,7 @@ den Verteidiger f4 ab, danach holt die Dame e5. Zweites Motiv (Fallen und Abzwei
 | Nr | Fehler von | Weg | Fehler | Daten | Strafe (Tiefe 24) | richtig | Motiv |
 |---|---|---|---|---|---|---|---|
 | S1 | Schwarz | 4…g6 5.Lc4 | 5…Sxd4? | 5 % von n 295 | 6.Dxd4 (greift h8 an) Sf6 7.Sc3 Lg7 8.e5 Sg8 9.Lf4 e6 10.Sb5 +3,1 | 5…Lg7 +0,03 | Tausch holt die Dame mit Tempo ins Zentrum |
-| S2 | Schwarz | Hauptweg bis 8.e5 | 8…Sh5? | – | 9.g4 Tb8 10.gxh5 Txb2 +4,13 (Figur gegen zwei Bauern) | 8…Sg8 0,00 | Springer am Rand: f4 (Ld2), g3, f6 (e5) gedeckt |
+| S2 | Schwarz | Hauptweg bis 8.e5 | 8…Sh5? | – | 9.g4 Tb8 10.gxh5 Txb2 +4,13 (an Txb2 Figur gegen **einen** Bauern; ob gxh5 als zweiter dazukommt, in R6 mit Tiefe 24 rechnen und den w-Text bei Sh5 in Teil 4 im selben Zug angleichen) | 8…Sg8 0,00 | Springer am Rand: f4 (Ld2), g3, f6 (e5) gedeckt |
 | S3 | Schwarz | Hauptweg bis 10.Lf4 | 10…Lxe5?? | – | 11.Lxe5 Db6 12.Lxh8 +8,34 | 10…h5 0,00 | Zählen: zwei gegen zwei, wer zuerst schlägt, verliert |
 | W1 | Weiß | Hauptweg bis 8…Sg8 | 9.Lc4? | – | 9…Lxe5 10.0-0 d5 11.Te1 Lg7 12.Ld3 Sf6 −1,62 (Mehrbauer) | 9.De2 0,00 | e5 ohne Deckung |
 | W2 | Weiß | Hauptweg bis 12…Dxe5 | 13.Df3?? | – | 13…Dxg5+ −7,59 (Dd3?? −7,43) | 13.Le3 0,00 | Doppelangriff der Dame (e-Linie und g5) |
@@ -400,6 +400,14 @@ Fassung: „Läufer nach g7, Dame nach c7 – erst h5, dann g5, dann fällt e5.�
 R8 W2, W3; R9 Übungen, Kurzfassung, wert.json, Durchsicht 390×800, `ready`.
 
 ## Nächster Schritt
+
+**e-beschleunigter-drache R2 fertig (30.12., Commit `feat(kb): e-beschleunigter-drache R2 …`)**: Gerüst `kurse/e-beschleunigter-drache.json` mit Teilen 1–4
+(Einstieg „Wer steht besser?“ nach 12.Lg3?? h4, „Die Antwort auf e4“ q c5/g6, „Weiß tauscht auf c6“ q bxc6 (ok dxc6), „Der Bauer kommt nach e5“ q Sg8
+(ok Sd5 +0,15; w Sg4 Dxg4 +4,99, Se4 Sxe4 +5,41, Sh5 g4 Tb8 gxh5 Txb2 +4,1), wert.json (25 Stellungen), Test `tests/kurse-serie-e-beschleunigter-drache.test.mjs`
+(UNFERTIG: Zug 9 + sechs Hinweise; Einstieg nicht gegen plan.fallen). Spur-Gate grün (2040 pass, check ok). `ready` null bis R9.
+**Nächster Schritt Drache R3**: Teile 5–7 laut „KB.5 Schritt 4“ (q 9…Dc7 mit w Lxe5??, q 10…h5 mit ok/Text zu g5 sofort, q 11…g5, Falle `stellen`
+„Der Läufer auf g3“ fuer:'b' mit Köder g5, Fehler 12.Lg3?? h4, Verteidigung Lxg5, ohne haeufig, endet in der EPD des Einstiegs (Test ergänzen);
+13.Le3 Sf6 14.Ld4 Dxe2 15.Lxe2). Vorher die neuen Stellungen mit Stockfish Tiefe 24 rechnen (/tmp/kbdr/ln.mjs 24 3 "<Zeile>"). UNFERTIG-Zugnummer anpassen.
 
 **R4 fertig (30.12., Commit `feat(kb): e-caro-kann R4 …`)**: Nach Teil 1 stehen jetzt fünf Nebenteile, danach Teil 2 mit Wiedereinstieg.
 - Falle `stellen` „Der Springer schlägt auf f7“ (`fuer:'b'`, nicht tiefer, also im Film): s bis 5.Sg5, Köder h6, Ratesatz (Springer griffe

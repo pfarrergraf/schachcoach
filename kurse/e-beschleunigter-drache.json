@@ -1,0 +1,64 @@
+{
+ "v": 1,
+ "id": "e-beschleunigter-drache",
+ "art": "eroeffnung",
+ "rang": 4,
+ "stufe": 1400,
+ "stand": "entwurf",
+ "titel": "Beschleunigter Drache: der Läufer auf der langen Diagonale",
+ "kurz": "Bauer nach c5, Springer nach c6, nach dem Tausch auf d4 sofort der Bauer nach g6 und der Läufer nach g7; dann wird der weiße Bauer auf e5 zum Ziel",
+ "seite": "b",
+ "gruppe": "Sizilianisch (Schwarz)",
+ "merksatz": "e-beschleunigter-drache",
+ "quellen": [
+  {
+   "k": "buch",
+   "art": "buch",
+   "text": "Eröffnungslinien der App (linien.json, Linien bdrachen-h und bdrachen-v1), zusammengestellt in kurse/plan/eroeffnungen.json"
+  },
+  {
+   "k": "sf",
+   "art": "engine",
+   "text": "Stockfish (Entwicklungsstand Dezember 2026), Werte in e-beschleunigter-drache.wert.json"
+  }
+ ],
+ "ueben": [],
+ "teile": [
+  {
+   "k": "Wer steht besser?",
+   "s": "e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nxc6 bxc6 Nc3 Bg7 Bd2 Nf6 e5 Ng8 Qe2 Qc7 Bf4 h5 O-O-O g5 Bg3 h4",
+   "z": [
+    ["", "Weiß hat lang rochiert und seinen Läufer nach g3 zurückgezogen. Dein Bauer ist gerade nach h4 vorgerückt und greift ihn an. Wer steht besser?", {"f": "g3 h4"}],
+    ["", "Schwarz, also du. Der Läufer auf g3 hat kein freies Feld mehr: Auf f4 schlägt ihn dein Bauer von g5, und auf f2 und h2 stehen weiße Bauern. Weiß kann ihn nur noch für einen Bauern hergeben, und Stockfish sieht dich klar vorn. Wie es dazu kommt, zeige ich dir.", {"f": "g3"}]
+   ]
+  },
+  {
+   "k": "Die Antwort auf e4",
+   "s": "",
+   "z": [
+    ["e4", "Weiß beginnt mit dem Königsbauern nach e4.", {"h": "B"}],
+    {"q": "Du willst um das Feld d4 kämpfen, ohne Weiß einen Bauern in der Mitte als Ziel zu geben. Welcher Bauernzug vom Damenflügel tut das?", "m": "c5", "t": "Der Bauer geht nach c5. Er greift das Feld d4 von der Seite an. Das ist die Sizilianische Verteidigung.", "h": "Der Bauer vor deinem Läufer auf c8 zieht zwei Felder weit.", "ok": {"e5": "Der Bauer nach e5 stellt sich dem weißen Bauern direkt gegenüber und ist ebenso gut. Das ist aber eine andere Eröffnung, nicht die Sizilianische."}, "sonst": "In diesem Kurs antwortest du mit dem Bauern nach c5: Er kämpft um d4, ohne sich in der Mitte angreifen zu lassen.", "hk": "B", "karte": true, "a": "c5d4", "f": "d4"},
+    ["Nf3 Nc6", "Weiß entwickelt den Springer nach f3. Dein Springer kommt nach c6 und schaut ebenfalls auf d4.", {"h": "BB", "a": "c6d4"}],
+    ["d4 cxd4", "Weiß öffnet mit dem Bauern nach d4 die Mitte. Du schlägst auf d4.", {"h": "BB"}],
+    ["Nxd4", "Der weiße Springer schlägt zurück und steht jetzt mitten auf dem Brett.", {"h": "B", "f": "d4"}],
+    {"q": "Weiß hat noch keinen Bauern nach c4 gestellt. Welcher Bauernzug öffnet deinem Läufer auf f8 den Weg zur langen Diagonale?", "m": "g6", "t": "Der Bauer geht nach g6. Dein Läufer kommt nach g7 und zielt von dort über die lange Diagonale bis b2. Dein Bauer auf d7 kann später in einem Zug bis d5 laufen. Das ist der Beschleunigte Drache.", "h": "Auf g7 steht noch ein Bauer. Zieht er ein Feld vor, hat dein Läufer dort Platz.", "ok": {"Nf6": "Der Springer nach f6 greift den Bauern auf e4 an und ist ein guter Zug. Weiß deckt mit dem Springer nach c3, und es wird eine andere Sizilianische Spielweise."}, "sonst": "Hier kommt der Bauer nach g6: Dein Läufer will nach g7 auf die lange Diagonale, bevor Weiß die Mitte festigt.", "hk": "B", "karte": true, "a": "f8g7", "f": "g7"}
+   ]
+  },
+  {
+   "k": "Weiß tauscht auf c6",
+   "z": [
+    ["Nxc6", "Weiß schlägt mit dem Springer auf c6.", {"h": "B", "f": "c6"}],
+    {"q": "Der weiße Springer hat deinen Springer auf c6 geschlagen. Mit welchem Bauern schlägst du zurück, damit er zur Mitte hin rückt?", "m": "bxc6", "t": "Der Bauer von b7 schlägt auf c6. Er rückt zur Mitte und kann später den Bauern nach d5 stützen. Auf der b-Linie steht kein schwarzer Bauer mehr, dort hat dein Turm bald freie Bahn.", "h": "Zwei Bauern können zurückschlagen. Nimm den, der vom Rand weg zur Mitte rückt.", "ok": {"dxc6": "Auch das Schlagen mit dem d-Bauern hält die Stellung fast ausgeglichen. Tauscht Weiß dann die Damen auf d8, muss dein König zurückschlagen, und rochieren kannst du nicht mehr."}, "sonst": "Schlag mit dem Bauern von b7 zurück: Er rückt zur Mitte, und die b-Linie wird frei für deinen Turm.", "hk": "B", "karte": true, "a": "c6d5", "f": "c6"}
+   ]
+  },
+  {
+   "k": "Der Bauer kommt nach e5",
+   "z": [
+    ["Nc3 Bg7", "Weiß entwickelt den anderen Springer nach c3. Dein Läufer kommt nach g7 auf die lange Diagonale.", {"h": "BB", "f": "g7"}],
+    ["Bd2 Nf6", "Weiß stellt den Läufer nach d2. Dein Springer kommt nach f6 und greift den Bauern auf e4 an.", {"h": "BB", "a": "f6e4"}],
+    ["e5", "Weiß stößt mit dem Bauern nach e5 vor und greift deinen Springer an.", {"h": "B", "a": "e5f6"}],
+    {"q": "Dein Springer auf f6 wird vom Bauern angegriffen. Wohin ziehst du ihn, ohne dass er verloren gehen kann?", "m": "Ng8", "t": "Der Springer geht zurück nach g8. Das sieht passiv aus, aber er ist sicher. Der Bauer auf e5 steht dagegen weit vorn und braucht Deckung, und genau gegen ihn spielst du jetzt.", "h": "Such ein Feld, das kein weißer Stein angreift und auf dem ihn kein Bauernzug einsperren kann.", "ok": {"Nd5": "Der Springer nach d5 hält die Stellung ebenfalls. Schlägt der weiße Springer dort, nimmst du mit dem Bauern von c6 zurück und hast einen Bauern in der Mitte."}, "w": {"Ng4": ["Der Springer nach g4 hängt: Die weiße Dame schlägt ihn von d1 aus. Du holst dir dafür nur den Bauern auf e5.", "Qxg4 Bxe5"], "Ne4": ["Der Springer nach e4 hängt: Der Springer von c3 schlägt ihn. Du bekommst dafür nur den Bauern auf e5.", "Nxe4 Bxe5"], "Nh5": ["Am Rand hat der Springer kein Feld mehr, sobald der weiße Bauer nach g4 kommt: Auf g7 steht dein Läufer, f4 deckt der Läufer auf d2, f6 der Bauer auf e5, g3 die Bauern auf f2 und h2. Du verlierst den Springer und bekommst nur den Bauern auf b2 dafür.", "g4 Rb8 gxh5 Rxb2"]}, "sonst": "Zieh den Springer zurück nach g8. Dort ist er sicher, und danach greifst du den Bauern auf e5 an.", "hk": "B", "karte": true, "a": "g7e5", "f": "e5"}
+   ]
+  }
+ ]
+}
