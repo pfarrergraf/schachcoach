@@ -7509,7 +7509,72 @@
         "stand": "2026-12-30T01:42:20.072Z",
         "sha256": "ee3a43f7e474f670cee3b20c6e2f933179b55f6cab25c8331f91f6f0e6dadb52"
       }
-    }
+    },
+    "plan": [
+      "Rd6+",
+      "Rd8",
+      "Rc8+",
+      "Rb8+",
+      "Rc8+"
+    ],
+    "folge": [
+      "Rd6+",
+      "Kc5",
+      "Rd8",
+      "e4",
+      "Rc8+",
+      "Kb6",
+      "Rb8+",
+      "Kc6",
+      "Rc8+",
+      "Kb6",
+      "Rb8+",
+      "Kc6",
+      "Rc8+",
+      "Kb6"
+    ],
+    "ende": "tablebase",
+    "fehler": [
+      {
+        "fen": "4k3/R7/4r3/8/3K4/4P3/8/8 b - - 0 1",
+        "vor": [],
+        "m": "Re7",
+        "tb": "loss",
+        "widerlegung": [
+          "Rxe7+"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=4k3%2F4R3%2F8%2F8%2F3K4%2F4P3%2F8%2F8%20b%20-%20-%200%201",
+          "stand": "2026-12-30T18:51:03.437Z",
+          "sha256": "26154ef8415ff038b7b1d67bd5033e5110244272d3a2032528f34cd5e615f3ad"
+        }
+      },
+      {
+        "fen": "2r1k3/R7/3K4/8/4P3/8/8/8 b - - 2 4",
+        "vor": [
+          "Rd6+",
+          "Kc5",
+          "Rd8",
+          "e4",
+          "Rc8+",
+          "Kd6"
+        ],
+        "m": "Rd8+",
+        "tb": "loss",
+        "widerlegung": [
+          "Ke6"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=3rk3%2FR7%2F4K3%2F8%2F4P3%2F8%2F8%2F8%20b%20-%20-%200%201",
+          "stand": "2026-12-30T18:59:25.052Z",
+          "sha256": "7d5aab05c5b44500e1638f64dc387a98c9866143da3d0c08af7fc707df08ec8e"
+        }
+      }
+    ]
   },
   {
     "id": "n-dame-springerbauer",

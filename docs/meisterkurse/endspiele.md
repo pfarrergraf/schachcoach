@@ -906,3 +906,35 @@ gemeinsamen Ablage. Serienlauf ohne neue Abfrage, zwei Offline-Läufe
 bytegleich. Für die Erkundung der Seitenlinien und Fehler waren 123
 neue Tablebase-Abfragen nötig (einzeln unter `flock`, je eine halbe
 Sekunde Abstand über das Werkzeug).
+
+## KN.6: Frontalschachs gegen den Freibauern (Rang 49)
+
+`n-turm-frontal` hält remis, Schwarz am Zug. Laut Tablebase halten in
+der Ausgangsstellung `Rd6+`, die übrigen Turmzüge auf der sechsten
+Reihe sowie `Kd8` und `Kf8`. Die Vorführfolge nimmt das Frontalschach:
+`Rd6+ Kc5 Rd8 e4 Rc8+ Kb6 Rb8+ Kc6 Rc8+ Kb6 Rb8+ Kc6 Rc8+ Kb6`. Jedes
+Schach kommt von vorn, also auf der Linie des Königs aus Laufrichtung
+des Bauern. Greift der König den Turm an, zieht dieser auf die achte
+Reihe und schacht von dort; der schwarze König bleibt vor dem Bauern
+auf e8, die Stellung wiederholt sich dreimal (`ende: tablebase`).
+
+Zwei Fehler, beide gegen die Tablebase belegt:
+
+- `Re7` in der Ausgangsstellung bietet den Turmtausch an: nach
+  `Rxe7+ Kxe7` ist das Bauernendspiel verloren.
+- Nach `Rd6+ Kc5 Rd8 e4 Rc8+ Kd6` verliert das Frontalschach `Rd8+`:
+  `Ke6` droht `Ra8#`. Hier halten nur `Kf8`, `Rb8` und die Turmzüge
+  `Rc1` bis `Rc4`.
+
+Beide Widerlegungen sind auf einen Halbzug gekürzt: Das Werkzeug wählt
+für die eigene Seite sonst den schnellsten Verlust (`Kd8` statt
+`Kxe7`, `Ra8` statt einer Verteidigung) und nicht die zäheste.
+
+Alle haltenden Alternativen und besten Antworten liegen mit 48
+Stellungsbelegen in `serie/n-turm-frontal.ef5f743a.json` in der
+gemeinsamen Ablage (die ältere `f06ecbcf` mit Schachs von hinten bleibt
+liegen). Serienlauf ohne neue Abfrage, zwei Offline-Läufe bytegleich.
+Für Netztest, Erkundung und Fehlerprüfung waren 347 neue
+Tablebase-Abfragen nötig (einzeln unter `flock`, je eine halbe Sekunde
+Abstand über das Werkzeug). `kurse/plan/endspiele.json` hat jetzt
+240667 Bytes.

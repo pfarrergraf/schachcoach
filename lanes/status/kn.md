@@ -1,36 +1,37 @@
-# Spur kn – KN.6 Rang 31 (Seitenschach von der langen Seite) belegt
+# Spur kn – KN.6 Rang 49 (Frontalschachs gegen den Freibauern) belegt
 
-Netz zur Lichess-Tablebase war offen (Netztest mit einer Abfrage unter
-`flock …/netz.lock`, alle weiteren Abfragen ebenfalls einzeln unter dem
-Lock, halbe Sekunde Abstand über das Werkzeug). Rang 31
-`n-turm-seitenschach` ist abgeschlossen:
+Netz zur Lichess-Tablebase war offen (Netztest mit dem fehlenden Beleg
+`4k3/R7/3r4/8/8/2K1P3/8/8 b - - 0 1` unter `flock …/netz.lock`, alle
+weiteren Abfragen einzeln unter dem Lock). Rang 49 `n-turm-frontal`:
 
-- Vorführfolge `Ra6+ Kd5 Ra5+ Kd6 Ra6+ Kd5 Ra5+ Kd6 Ra6+ Kd5`: König
-  bleibt auf f8, jeder schwarze Zug ist ein Seitenschach, dreimalige
-  Wiederholung (`ende: tablebase`).
-- Drei Fehler: `Ra8` (Spieß `Rh8+ Kg7 Rxa8`); nach `Ra6+ Kf5 Ra1 Kf6`
-  `Ra6+` (e6 sperrt, `Rh8#`; nur `Rf1+` hält); nach `Ra6+ Kd5 Ra5+ Kd6`
-  `Ke8` (`Rh8+ Kf7 e6+`).
-- Ablage `serie/n-turm-seitenschach.c5de561c.json`, 41 Belege, in der
-  gemeinsamen Ablage `~/.local/share/schachcoach/kurse/tb/serie/`.
-- 123 neue Tablebase-Abfragen für Erkundung und Trockenläufe, Serienlauf
-  0; zwei Offline-Läufe bytegleich; Diff in `kurse/plan/endspiele.json`
-  betrifft nur Rang 31.
-- Regressionstest `KN.6 Seitenschach` in `tests/kurs-plan-n-tb.test.mjs`;
-  Doku-Abschnitt samt Nachtrag (Rang 60: 6 Live-Abfragen) in
-  `docs/meisterkurse/endspiele.md`.
+- Vorführfolge `Rd6+ Kc5 Rd8 e4 Rc8+ Kb6 Rb8+ Kc6 Rc8+ Kb6 Rb8+ Kc6 Rc8+
+  Kb6`: jedes Schach von vorn (Linie des Königs, aus Laufrichtung des
+  Bauern), der Turm weicht auf die achte Reihe aus; König bleibt auf e8;
+  dreimalige Wiederholung. Eine erste Fassung mit `Rd1`/`Rc1+` schachte
+  von hinten und wurde vor der Bereitmeldung ersetzt.
+- Zwei Fehler: `Re7` (Turmtausch, Widerlegung `Rxe7+`) und nach `Rd6+ Kc5
+  Rd8 e4 Rc8+ Kd6` das zu nahe Frontalschach `Rd8+` (`Ke6` droht `Ra8#`);
+  beide Widerlegungen auf einen Halbzug gekürzt.
+- Ablage `serie/n-turm-frontal.ef5f743a.json`, 48 Belege. 347 neue
+  Abfragen für Erkundung, Serienlauf 0, zwei Offline-Läufe bytegleich;
+  Diff in `kurse/plan/endspiele.json` nur Rang 49 (jetzt 240667 Bytes).
+- Regressionstest `KN.6 Frontalschach` (prüft Linie und Richtung jedes
+  Schachs), Doku-Abschnitt in `docs/meisterkurse/endspiele.md`.
+- Beobachtung: In Remis-Kursen spielt die Widerlegung für die eigene,
+  verlierende Seite den schnellsten Verlust (`besterLernzug`), nicht die
+  zäheste Verteidigung. Nicht geändert, weil es bestehende Fehlerfragen
+  anderer Ränge (und deren Ablagenamen) verschieben würde.
 
 Turmtausch-Eintrag unverändert (Patch nur gemeinsam mit KE).
 KN.1-Paket 5 bleibt zurückgestellt.
 
 ## Nächster Schritt
 
-Rang 49 `n-turm-frontal` mit `Rd6+` abschließen (Netz zuerst mit einer
-einzelnen Abfrage unter `flock` testen; der fehlende Beleg
-`4k3/R7/3r4/8/8/2K1P3/8/8 b - - 0 1` lässt sich dann über das Werkzeug
-holen). Ablauf wie Rang 31: Linie mit `/tmp`-Hilfsskripten erkunden,
-SERIE/SERIENPLAN/SERIENGEGNER/SERIENFEHLER in `tools/kurs-tb.mjs`,
-`--serie` unter `flock`, zwei Offline-Läufe bytegleich, Test, Doku.
-Weitere offene Kandidaten: 25/33/34/37/39. Rang 37 nicht mit Rb2 oder
-reinem Turmmatt abschließen. Ist das Netz gesperrt, unter `waits_on`
-an KAI melden.
+Rang 33, 34, 37, 39 mit den früher fehlenden Belegen (Liste in
+`/tmp/kn-fehlt-2.txt`, Netz war am 30.12. abends offen) abschließen,
+Ablauf wie Rang 49: Netztest mit einer Abfrage unter `flock`, Linie mit
+`/tmp/kn-linie49.mjs`/`/tmp/kn-trocken.mjs` erkunden, Einträge in
+`tools/kurs-tb.mjs`, `--serie` unter `flock`, zwei Offline-Läufe
+bytegleich, Test, Doku. Rang 37 nicht mit Rb2 oder reinem Turmmatt
+abschließen. Rang 25 erst nach der Größenentscheidung des Integrators.
+Ist das Netz gesperrt, unter `waits_on` an KAI melden.
