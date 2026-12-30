@@ -280,7 +280,14 @@ der Remisstellung.
 
 ## Nächster Schritt
 
-Lesebefunde (ke-lesung10) weiter als eigene Scheiben, höchstens zwei Kurse je Runde, je Kurs ein Commit. Erledigt: n-fern-Kurzfassung, n-philidor, n-ungleiche-laeufer. Nächste: n-gedeckter-freibauer, dann n-koenigsdurchbruch (vertont: geänderte Sätze unter wiring), n-turm-spiess (Kurzfassung ändert sich → kf über wiring), n-turm-bauer, n-bauernrennen, n-turm-hinter-freibauer. n-turm-abtausch-freibauer umbauen, sobald der geänderte Eintrag in kurse/plan/endspiele.json (kn-abtausch11) auf main liegt – am Rundenanfang selbst prüfen, keine Wartezeile (ke-abtausch12). Jeden MUSS-Punkt vorher an Ablage oder Stellung prüfen. Erst danach neue Kurse nach Rang (n-turm-aktiver-koenig). Keine Live-Aufrufe.
+Lesebefunde (ke-lesung10) weiter als eigene Scheiben, höchstens zwei Kurse je Runde, je Kurs ein Commit. Erledigt: n-fern-Kurzfassung, n-philidor, n-ungleiche-laeufer, n-gedeckter-freibauer, n-koenigsdurchbruch. Nächste: n-turm-spiess (Kurzfassung ändert sich → kf über wiring), n-turm-bauer, dann n-bauernrennen, n-turm-hinter-freibauer. n-turm-abtausch-freibauer umbauen, sobald der geänderte Eintrag in kurse/plan/endspiele.json (kn-abtausch11, Startstellung 3r4/4k3/8/2K5/1P6/8/8/3R4 w) auf main liegt – am Rundenanfang selbst prüfen, keine Wartezeile (ke-abtausch12). Jeden MUSS-Punkt vorher an Ablage oder Stellung prüfen. Erst danach neue Kurse nach Rang (n-turm-aktiver-koenig). Keine Live-Aufrufe.
+
+## Runde 52 · Lesebefunde n-gedeckter-freibauer, n-koenigsdurchbruch (30.12.)
+
+- n-turm-abtausch-freibauer: Planeintrag auf main noch alt (3rk3/8/4PK2/…), nicht umgebaut.
+- ke-les-n-gedeckter-freibauer (244ec3ca), alle vier MUSS geprüft und übernommen: (1) nach d6+ Kxd6 steht Ke3 im Quadrat von h4 (e4–h4–h1–e1); d6+ trotzdem verloren (Ablage: d6+ win für Schwarz), Text jetzt „verschenkt deinen Freibauern“. (2) Absicht von h3 neu. (3) „Wohin geht dein König zuerst?“ (4) Hinweis „Geh nach rechts und bleib auf der dritten Reihe.“ KANN Schritt 22 übernommen („und das mit Schach“; e8=Q+ ist Schach, mit chess.js geprüft). KANN Kc4-Widerlegung nicht übernommen: eine Folge bis zur schwarzen Dame braucht Stellungen nach h3 Kd3 h2, die nicht in der Ablage liegen, und Live-Aufrufe sind tabu; die alte Folge h3 Kb3 h2 Ka2 ist belegt (nach h2 alle Königszüge gleich verloren, DTM 13).
+- ke-les-n-koenigsdurchbruch (430d4442), alle drei MUSS geprüft und übernommen: (1) Kc3 und Ke3 decken d4 weiter; frei wird d5. Ablage: Kc3/Ke3 remis, nach Kc3 Kd5 remis; nach Ke3 Kd5 Stockfish 0 (Tiefe 114, Kd3 Kc5 Kc3 Kd5). (2) Nach Kb5 Kb7 ist a6+ legal und gewinnt, Frage neu. (3) Kd7 ist legal → „muss weichen“. KANN: muster m-zugzwang an Kurs und Frage. Geänderte Sätze für die Stimme unter wiring.
+- kurs-pruef gut (24 und 23 Schritte); Gate: node --test 2046/2046 grün, check.mjs grün (144 Lektionen, drei alte Hinweise).
 
 ## Runde 51 · Lesebefund n-ungleiche-laeufer (30.12.)
 
