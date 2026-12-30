@@ -19,6 +19,7 @@
  "m-f7-f2": {"text": "Deckt nur der König f7, greif es mit zwei Figuren an.", "fuer": "m-f7-f2"},
  "m-ueberlastung": {"text": "Ein Wächter, zwei Aufgaben: Greif beide an, er hält nur eine.", "fuer": "m-ueberlastung"},
  "m-abzug": {"text": "Zieht der vordere Stein mit Drohung fort, trifft der hintere dort.", "fuer": "m-abzug"},
+ "m-ablenkung": {"text": "Lock den einzigen Wächter fort, dann gehört dir, was er bewacht.", "fuer": "m-ablenkung"},
  "m-bauernhebel": {"text": "Erst rechnen, dann hebeln: Wem nützt die Linie, die sich öffnet?", "fuer": "m-bauernhebel"},
  "n-philidor": {"text": "Erst die Sechste sperren, nach dem Bauernzug Schach von hinten.", "fuer": "n-philidor"},
  "n-koenigsdurchbruch": {"text": "Weicht sein König zur Seite, dringt deiner auf der anderen ein.", "fuer": "n-koenigsdurchbruch"},
