@@ -1,0 +1,370 @@
+{
+ "v": 1,
+ "id": "e-caro-kann",
+ "art": "eroeffnung",
+ "rang": 3,
+ "stufe": 1400,
+ "stand": "entwurf",
+ "titel": "Caro-Kann: der Läufer kommt vor e6 heraus",
+ "kurz": "Bauer nach c6 und d5, der helle Läufer nach f5 vor dem Bauern nach e6, dann der Hebel c5 gegen die weiße Bauernkette",
+ "seite": "b",
+ "gruppe": "Caro-Kann (Schwarz)",
+ "merksatz": "e-caro-kann",
+ "quellen": [
+  {
+   "k": "buch",
+   "art": "buch",
+   "text": "Eröffnungslinien der App (linien.json, Linien carovor-h und carovor-v5), zusammengestellt in kurse/plan/eroeffnungen.json"
+  },
+  {
+   "k": "stufen",
+   "art": "statistik",
+   "text": "Lichess-Partien nach Stufen (kurse/stufen.json). Datenlücken: Die Stellungen der beiden Fallen stehen nicht in kurse/stufen.json; ihre Häufigkeit stammt aus human.json (Lichess 1200 bis 1499): Springer schlägt auf f7 in 98 Prozent von 239 Partien, Läufer nach h5 in 40 Prozent von 198 Partien."
+  },
+  {
+   "k": "carlsen-rapport",
+   "art": "partie",
+   "text": "Magnus Carlsen gegen Richárd Rapport, FIDE-Mannschafts-WM im Schnellschach 2024 in Almaty; Abtausch auf d5 wie in der Vertiefung, danach 4.Ld3 und der Hebel e5",
+   "weiss": "Magnus Carlsen",
+   "schwarz": "Richárd Rapport",
+   "ort": "Almaty",
+   "jahr": 2024,
+   "ergebnis": "0-1",
+   "url": "https://explorer.lichess.ovh/masters/pgn/xaWW1Qbq",
+   "zuege": "e4 c6 d4 d5 exd5 cxd5 Bd3 Nf6 h3 Nc6 c3 e5 dxe5 Nxe5 Qe2 Ne4 Bb5+ Bd7 Nf3 Ng6 Be3 Bd6 Nbd2 O-O Bxd7 Qxd7 Rd1 Rfe8 Nxe4 Rxe4 Ng5 Nf4 Qf3 Qb5 g3 f6 gxf4 fxg5 fxg5 Rf8 Qg2 Rfe8 Qf1 Qxb2 Rd2"
+  },
+  {
+   "k": "sf",
+   "art": "engine",
+   "text": "Stockfish (Entwicklungsstand Dezember 2026), Werte in e-caro-kann.wert.json"
+  }
+ ],
+ "teile": [
+  {
+   "k": "Wer steht besser?",
+   "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Ng5 h6 Nxf7 Kxf7",
+   "z": [
+    ["", "Weiß hat gerade mit dem Springer auf f7 geschlagen, dein König hat zurückgeschlagen und steht jetzt selbst auf f7. Wer steht besser?", {"f": "f7"}],
+    ["", "Schwarz, also du. Weiß hat einen ganzen Springer für einen einzigen Bauern gegeben, und Stockfish sieht dich klar vorn. Wie es dazu kommt, zeige ich dir.", {"f": "f7"}]
+   ]
+  },
+  {
+   "k": "Die Antwort auf e4",
+   "s": "",
+   "z": [
+    ["e4", "Weiß beginnt mit dem Königsbauern nach e4.", {"h": "B"}],
+    {"q": "Du willst bald mit dem Bauern nach d5 gegen e4 vorgehen. Welcher Bauernzug bereitet das vor, ohne deinen Läufer auf c8 einzusperren?", "m": "c6", "t": "Der Bauer geht nach c6. Er deckt das Feld d5, und die Diagonale deines Läufers auf c8 bleibt offen. Das ist die Caro-Kann-Verteidigung.", "h": "Der Bauer, der d5 decken soll, steht am Damenflügel neben deinem d-Bauern.", "ok": {"e6": "Der Bauer nach e6 deckt d5 ebenso, schließt aber die Diagonale deines Läufers auf c8. Das ist die Französische Verteidigung, eine andere Eröffnung."}, "sonst": "In diesem Kurs antwortest du mit dem Bauern nach c6: Er bereitet d5 vor und lässt deinem Läufer auf c8 den Weg frei.", "hk": "B", "karte": true, "a": "c6d5", "f": "d5"},
+    ["d4", "Weiß stellt den zweiten Bauern in die Mitte, nach d4.", {"h": "B", "f": "d4 e4"}],
+    {"q": "Weiß hat jetzt zwei Bauern in der Mitte. Mit welchem Bauernzug greifst du den Bauern auf e4 an?", "m": "d5", "t": "Der Bauer geht nach d5 und greift e4 an. Schlägt Weiß auf d5, schlägst du mit dem Bauern von c6 zurück und hast wieder einen Bauern in der Mitte.", "h": "Der Bauer auf c6 deckt schon das Feld, auf das dein d-Bauer jetzt will.", "sonst": "Jetzt kommt der Bauer nach d5. Genau dafür steht dein Bauer auf c6.", "hk": "B", "karte": true, "a": "d5e4", "f": "e4"},
+    "Weiß hat nun drei häufige Wege: auf d5 schlagen, den Bauern auf e4 mit einem Springer decken oder mit dem Bauern nach e5 vorrücken. Am häufigsten ist der Vorstoß nach e5."
+   ]
+  },
+  {
+   "k": "Der Springer schlägt auf f7",
+   "art": "falle",
+   "fuer": "b",
+   "gesund": true,
+   "haeufig": {"n": 239, "anteil": 0.98, "stufe": "1400"},
+   "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Ng5",
+   "verteidigung": {"s": "N5f3", "t": "Richtig ist der Rückzug des Springers nach f3. Dort deckt er den Bauern auf d4, und die Stellung ist ausgeglichen."},
+   "z": [
+    ["", "Weiß kann den Bauern auf e4 auch mit dem Springer von c3 decken. Du schlägst auf e4, der Springer nimmt zurück, und dein Springer kommt nach f6. Jetzt ist der weiße Springer nach g5 gesprungen.", {"a": "g5f7r", "f": "f7"}],
+    ["h6", "Du stellst den Bauern nach h6 und greifst den Springer auf g5 an. Das ist der Köder.", {"h": "S", "a": "h6g5"}],
+    "Der weiße Springer könnte jetzt auf f7 schlagen. Dann griffe er deine Dame auf d8 und deinen Turm auf h8 an. Klingt stark, oder?",
+    ["Nxf7", "Viele schlagen hier mit dem Springer auf f7. Das ist der Fehler.", {"h": "S", "m": "??", "a": "f7d8r f7h8r", "muster": ["m-f7-f2"]}],
+    ["Kxf7", "Kein weißer Stein deckt den Springer auf f7. Dein König schlägt ihn einfach.", {"h": "E", "f": "f7"}],
+    "Die Bilanz: Weiß hat einen ganzen Springer für einen Bauern gegeben. Dein König steht zwar offen, aber Stockfish sieht dich klar vorn. Das ist die Stellung vom Anfang.",
+    "Die Falle ist gesund: Der Bauer nach h6 ist auch gegen die beste Antwort ein guter Zug. Weiß sollte den Springer nach f3 zurückziehen."
+   ]
+  },
+  {
+   "k": "Nach dem Springer auf f7",
+   "art": "abweichung",
+   "tiefer": true,
+   "stufe": 1600,
+   "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Ng5 h6 Nxf7 Kxf7",
+   "z": [
+    ["Nf3", "Weiß hat für den Springer nur einen Bauern bekommen. Jetzt stellt er seinen anderen Springer nach f3.", {"h": "S"}],
+    ["", "Pass auf: Dein König steht auf f7, und der weiße Springer kann jederzeit mit Schach nach e5 springen. Jede Figur, die er von dort angreift, muss gedeckt sein.", {"f": "e5 f7"}],
+    {"q": "Du hast eine Figur mehr, aber dein König steht noch auf f7. Mit welchem Bauernzug greifst du die weiße Mitte an, ohne dem Springer ein Ziel zu geben?", "m": "c5", "t": "Der Bauer geht nach c5 und greift den Bauern auf d4 an. Springt der Springer mit Schach nach e5, greift er dort keine deiner Figuren an, und die Figur mehr bleibt dir.", "h": "Der Bauer auf d4 steht in der Mitte. Ein Bauer vom Damenflügel kann ihn angreifen.", "ok": {"e6": "Der Bauer nach e6 öffnet deinem Läufer auf f8 den Weg. Springt der Springer mit Schach nach e5, geht dein König nach g8, und die Figur mehr bleibt dir.", "Nbd7": "Der Springer nach d7 deckt das Feld e5, so dass der weiße Springer dort nicht mehr hinkommt. Er steht aber deinem Läufer auf c8 im Weg."}, "w": {"Bg4": ["Jeder vierte Spieler fesselt hier mit dem Läufer. Doch der Springer springt mit Schach nach e5 und greift ihn an. Nach dem Königszug schlägt er auf g4: Weiß hat die Figur zurück und einen Bauern mehr.", "Ne5+ Ke8 Nxg4"]}, "sonst": "Gib dem Springer auf e5 kein Ziel. Der Bauer nach c5 greift die Mitte an, und ein Schach auf e5 träfe danach keine deiner Figuren.", "hk": "S", "karte": true, "a": "c5d4", "f": "d4"},
+    ["Bc4+ e6", "Weiß gibt mit dem Läufer von c4 Schach. Dein Bauer geht nach e6 und stellt sich dazwischen.", {"h": "EE", "a": "c4f7r"}],
+    ["Qe2 Nc6", "Die weiße Dame greift den Bauern auf e6 an, doch dein König deckt ihn. Dein Springer kommt nach c6 und greift den Bauern auf d4 ein zweites Mal an.", {"h": "EE", "a": "e2e6r c6d4"}],
+    "Die Bilanz: Du hast eine ganze Figur, Weiß dafür nur einen Bauern. Dein König steht noch offen, aber deine Figuren kommen heraus, und Stockfish sieht dich klar vorn.",
+    "Das Warnzeichen merkst du dir: Steht dein König offen, prüf vor jedem Zug, welche Figur ein Schach des Springers angreifen würde."
+   ]
+  },
+  {
+   "k": "Der Läufer läuft nach h5",
+   "art": "falle",
+   "fuer": "w",
+   "gesund": true,
+   "haeufig": {"n": 198, "anteil": 0.4, "stufe": "1400"},
+   "s": "e4 c6 d4 d5 exd5 cxd5 Nc3 Nf6 Nf3 Nc6 Bb5 Bg4 h3",
+   "verteidigung": {"s": "Bxf3", "t": "Richtig ist der Tausch auf f3. Dein Läufer nimmt den Springer, bevor die weißen Bauern ihn jagen können."},
+   "z": [
+    ["", "Schlägt Weiß früh auf d5, kann diese Stellung entstehen. Dein Läufer auf g4 fesselt den Springer auf f3 an die Dame, und der weiße Läufer auf b5 fesselt deinen Springer auf c6 an den König. Der Bauer auf h3 greift deinen Läufer an.", {"a": "g4d1 b5e8r h3g4r", "f": "g4"}],
+    "Dein Läufer könnte nach h5 ausweichen und die Fesselung halten. Klingt vernünftig, oder?",
+    ["Bh5", "Fast vier von zehn Spielern ziehen hier den Läufer nach h5. Das ist der Fehler.", {"h": "S", "m": "?"}],
+    ["g4 Bg6", "Der Bauer nach g4 jagt den Läufer weiter, nach g6.", {"h": "EE", "a": "g4h5r"}],
+    ["Ne5", "Jetzt springt der Springer nach e5. Er greift deinen Läufer auf g6 an und, zusammen mit dem Läufer auf b5, deinen gefesselten Springer auf c6.", {"h": "E", "a": "e5g6r e5c6r b5c6r"}],
+    ["Rc8 h4", "Dein Turm deckt den Springer. Weiß droht jetzt, mit dem Bauern nach h5 deinen Läufer einzusperren.", {"h": "EE", "a": "h4h5r", "f": "g6"}],
+    ["h6 Bxc6+ bxc6 Nxg6 fxg6", "Dein Bauer nach h6 macht dem Läufer Platz. Doch Weiß tauscht auf c6 und auf g6.", {"h": "EEEEE", "f": "c6 g6"}],
+    "Die Bilanz: Das Material ist gleich, aber deine Bauern sind zerrissen. Auf der g-Linie stehen zwei Bauern hintereinander, der Bauer auf c6 ist schwach, und Stockfish sieht Weiß deutlich vorn.",
+    "Die Falle ist gesund: Der Bauer nach h3 ist auch gegen die beste Antwort ein guter Zug. Du schlägst besser sofort mit dem Läufer auf f3."
+   ]
+  },
+  {
+   "k": "Der Abtausch auf d5",
+   "art": "abweichung",
+   "tiefer": true,
+   "stufe": 1600,
+   "s": "e4 c6 d4 d5 exd5",
+   "z": [
+    ["cxd5", "Weiß schlägt auf d5, und du nimmst mit dem Bauern von c6 zurück. Dafür stand er dort.", {"h": "B", "f": "d5"}],
+    ["Nc3 Nf6 Nf3 Nc6", "Beide Seiten entwickeln ihre Springer.", {"h": "BBBB"}],
+    ["Bb5 Bg4", "Der weiße Läufer fesselt deinen Springer auf c6 an den König. Dein Läufer fesselt den Springer auf f3 an die Dame.", {"h": "BB", "a": "b5e8r g4d1"}],
+    ["h3", "Weiß antwortet mit dem Bauern nach h3.", {"h": "B", "a": "h3g4r"}],
+    {"q": "Der Bauer auf h3 greift deinen Läufer an, und dein Springer auf c6 ist gefesselt. Was machst du mit dem Läufer?", "m": "Bxf3", "t": "Der Läufer schlägt auf f3. Er tauscht sich gegen den Springer, bevor die weißen Bauern ihn jagen, und die Dame muss zurückschlagen.", "h": "Ein Tausch erspart deinem Läufer die Jagd durch die weißen Bauern.", "ok": {"Bd7": "Der Rückzug nach d7 ist solide: Dort löst der Läufer die Fesselung deines Springers. Er steht aber passiv, und Weiß hat den Bauernzug umsonst gemacht.", "Bf5": "Der Läufer nach f5 bleibt aktiv. Nur gibt er die Fesselung auf, und später kann ihn der Bauer nach g4 weiter jagen."}, "w": {"Bh5": ["Das ist die Falle: Der Bauer jagt den Läufer nach g6, dann greift der Springer von e5 ihn und deinen gefesselten Springer zugleich an.", "g4 Bg6 Ne5"]}, "sonst": "Gegen den Bauern auf h3 schlägst du mit dem Läufer auf f3. So entgeht er der Jagd, und Weiß muss mit der Dame zurückschlagen.", "hk": "B", "karte": true, "a": "g4f3", "f": "f3"},
+    ["Qxf3 e6", "Die Dame schlägt zurück. Dein Bauer geht nach e6 und öffnet deinem Läufer auf f8 den Weg.", {"h": "BB"}],
+    ["O-O", "Weiß bringt den König in Sicherheit.", {"h": "B"}],
+    "Die Stellung ist ausgeglichen. Deine Bauern stehen fest, und die halb offene c-Linie gehört dir.",
+    "Auch Magnus Carlsen schlug 2024 im Schnellschach gegen Richárd Rapport auf d5, stellte danach aber den Läufer nach d3. Rapport gewann mit Schwarz."
+   ]
+  },
+  {
+   "k": "Der Läufer nach f4",
+   "art": "abweichung",
+   "tiefer": true,
+   "stufe": 1600,
+   "s": "e4 c6 d4 d5 exd5 cxd5 Nc3 Nf6 Nf3 Nc6",
+   "z": [
+    ["Bf4 Bg4", "Beim Abtausch stellt Weiß den Läufer manchmal nach f4 statt nach b5. Dein Läufer fesselt wieder den Springer auf f3 an die Dame.", {"h": "SS", "a": "g4d1"}],
+    ["", "Schau auf den Bauern auf d4: Ihn decken nur die Dame und der Springer auf f3, und dein Springer auf c6 greift ihn an.", {"f": "d4"}],
+    ["h3", "Fast jeder dritte Spieler greift deinen Läufer jetzt mit dem Bauern nach h3 an. Das ist ungenau.", {"h": "S", "m": "?!", "a": "h3g4r"}],
+    {"q": "Der Bauer auf h3 greift deinen Läufer an. Anders als nach dem Läufer auf b5 ist dein Springer auf c6 frei. Was machst du mit dem Läufer?", "m": "Bxf3", "t": "Der Läufer schlägt auf f3. Jetzt muss Weiß wählen: Schlägt der Bauer zurück, sind die weißen Bauern am Königsflügel zerrissen. Schlägt die Dame zurück, deckt sie den Bauern auf d4 nicht mehr.", "h": "Denk an den Bauern auf d4 und daran, wer ihn deckt.", "sonst": "Schlag auf f3. Damit nimmst du dem Bauern auf d4 einen Verteidiger, und Weiß muss ihn hergeben oder seine Bauern zerreißen lassen.", "w": {"Bh5": ["Der Läufer nach h5 hält die Fesselung. Doch der Bauer jagt ihn nach g6, und der Springer tauscht ihn von e5 aus ab; dort deckt ihn der Bauer auf d4. Deine Chance auf d4 ist vorbei: Stockfish sieht die Stellung ausgeglichen.", "g4 Bg6 Ne5 Nd7 Nxg6 hxg6"]}, "hk": "E", "karte": true, "a": "g4f3", "f": "f3 d4"},
+    "Schlägt der Bauer zurück, stehen zwei weiße Bauern auf der f-Linie hintereinander und der Bauer auf h3 allein. Stockfish sieht dich dann vorn. Die Dame zurückzuschlagen kostet Weiß ebenso viel.",
+    ["Qxf3", "Weiß schlägt mit der Dame zurück. Sie hat jetzt die Linie bis d4 verlassen.", {"h": "E"}],
+    {"q": "Die weiße Dame steht jetzt auf f3. Welcher weiße Bauer hat keinen Schutz mehr, und mit welcher Figur holst du ihn dir?", "m": "Nxd4", "t": "Dein Springer schlägt auf d4 und greift dabei die Dame auf f3 an. Du hast einen Bauern mehr.", "h": "Such den Bauern, den bis eben die Dame gedeckt hat.", "sonst": "Der Bauer auf d4 ist frei, seit die Dame weggezogen ist. Dein Springer schlägt ihn und greift dabei die Dame an.", "hk": "E", "karte": true, "a": "d4f3", "f": "d4"},
+    ["Qd3 Nc6", "Die Dame weicht nach d3 aus und greift deinen Springer an. Er kehrt nach c6 zurück.", {"h": "EE"}],
+    ["O-O-O e6 Kb1 Bd6", "Weiß rochiert lang. Du stellst den Bauern nach e6 und den Läufer nach d6.", {"h": "EEEE"}],
+    ["Bc1 O-O", "Der weiße Läufer weicht dem Tausch aus, und dein König geht mit der Rochade in Sicherheit.", {"h": "EE", "f": "g8"}],
+    "Die Bilanz: Du hast einen Bauern mehr, dein König steht sicher, und Stockfish sieht dich gut einen Bauern vorn.",
+    "Richtig wäre für Weiß der Läufer nach e2 gewesen. Dann deckt die Dame weiter den Bauern auf d4, und die Stellung ist ausgeglichen."
+   ]
+  },
+  {
+   "k": "Der Springer nach f3",
+   "art": "abweichung",
+   "tiefer": true,
+   "stufe": 1600,
+   "s": "e4 c6",
+   "z": [
+    {"stat": true, "text": "Auf Stufe 1400 zieht fast jeder dritte Spieler hier den Springer nach f3. Je stärker die Spieler, desto öfter kommt stattdessen der Bauer nach d4."},
+    ["Nf3 d5", "Weiß zieht den Springer nach f3. Du gehst trotzdem mit dem Bauern nach d5.", {"h": "SS", "f": "d5"}],
+    ["exd5 cxd5 d4 Nc6", "Weiß schlägt, du nimmst mit dem Bauern zurück. Nach dem Bauern auf d4 steht fast dasselbe wie beim Abtausch.", {"h": "SSSB"}],
+    ["Bb5 Nf6 O-O Bg4", "Wieder fesselt der weiße Läufer deinen Springer, und dein Läufer fesselt den Springer auf f3.", {"h": "BBBB", "a": "b5e8r g4d1"}],
+    ["h3 Bxf3 Qxf3", "Der Bauer auf h3 greift den Läufer an. Wie beim Abtausch schlägst du auf f3, und die Dame nimmt zurück.", {"h": "BBB", "f": "f3"}],
+    "Dasselbe Motiv: Dein Läufer tauscht sich auf f3, statt sich jagen zu lassen. Die Stellung ist ausgeglichen."
+   ]
+  },
+  {
+   "k": "Der Läufer nach c4",
+   "art": "abweichung",
+   "tiefer": true,
+   "stufe": 1600,
+   "s": "e4 c6",
+   "z": [
+    ["Bc4 d5", "Weiß stellt den Läufer nach c4. Dein Bauer nach d5 greift e4 an und versperrt dem Läufer zugleich die Diagonale.", {"h": "SS", "f": "d5"}],
+    ["exd5 cxd5 Bb3", "Weiß schlägt, du nimmst mit dem Bauern zurück, und der Läufer weicht nach b3 aus.", {"h": "SSS"}],
+    ["Nf6 Nf3 Bg4 O-O", "Du entwickelst den Springer und fesselst mit dem Läufer den Springer auf f3. Weiß rochiert.", {"h": "SSSS", "a": "g4d1"}],
+    ["Nc6 h3", "Dein zweiter Springer kommt nach c6, und Weiß stellt den Bauern nach h3.", {"h": "EE", "a": "h3g4r"}],
+    {"q": "Der Bauer auf h3 greift deinen Läufer an. Diesmal steht der weiße Läufer auf b3, und dein Springer auf c6 ist nicht gefesselt. Wohin stellst du den Läufer?", "m": "Bh5", "t": "Der Läufer geht nach h5 und hält die Fesselung. Hier geht das: Jagen ihn die Bauern nach g6, kann der weiße Springer nicht nach e5, denn dort schlägt ihn dein Springer von c6.", "h": "Prüf, ob ein weißer Springer auf e5 hier sicher stünde.", "ok": {"Bxf3": "Der Tausch auf f3 ist ebenfalls spielbar. Nur gibst du deinen Läufer her, obwohl ihm hier wenig droht."}, "sonst": "Hier darf der Läufer nach h5: Dein Springer auf c6 ist frei und deckt e5, darum fehlt Weiß der Springersprung, mit dem es den Läufer jagen könnte.", "hk": "E", "a": "g4h5", "f": "h5"},
+    ["d4", "Weiß stellt den Bauern nach d4.", {"h": "E"}],
+    "Stockfish sieht dich leicht vorn. Der Unterschied zum Abtausch: Der weiße Läufer fesselt deinen Springer nicht, und kein Bauer auf d4 stützt einen Springer auf e5. Darum darf dein Läufer hier nach h5."
+   ]
+  },
+  {
+   "k": "Der Läufer kommt vor e6 heraus",
+   "z": [
+    "Zurück zur Stellung nach deinem Bauern auf d5.",
+    {"stat": true, "text": "Auf Stufe 1400 rückt fast jeder zweite Spieler mit Weiß nach e5 vor, fast jeder vierte schlägt auf d5. Großmeister wählen den Vorstoß noch öfter."},
+    ["e5", "Weiß rückt mit dem Bauern nach e5 vor. Die weißen Bauern auf d4 und e5 bilden eine Kette, die in dein Lager zeigt.", {"h": "B", "f": "d4 e5"}],
+    {"q": "Dein Läufer auf c8 hat noch freie Bahn. Wohin stellst du ihn, bevor dein Bauer nach e6 die Diagonale schließt?", "m": "Bf5", "t": "Der Läufer geht nach f5. Er steht jetzt außerhalb deiner Bauern, und erst danach ziehst du den Bauern nach e6. Das ist der Kern von Caro-Kann.", "h": "Such ein Feld auf der Diagonale von c8, das kein weißer Bauer angreift.", "ok": {"c5": "Der Bauer nach c5 greift sofort die Basis der weißen Kette auf d4 an und ist ebenso gut. Nur bleibt dann offen, wohin dein Läufer später geht."}, "sonst": "Erst der Läufer, dann der Bauer nach e6: Steht der Läufer auf f5, sperrt ihn dein eigener Bauer nicht mehr ein.", "hk": "B", "karte": true, "a": "c8f5", "f": "f5"}
+   ]
+  },
+  {
+   "k": "Der Bauer sofort nach c5",
+   "art": "abweichung",
+   "tiefer": true,
+   "stufe": 1600,
+   "s": "e4 c6 d4 d5 e5 c5",
+   "z": [
+    ["c3 Nc6", "Spielst du gleich den Bauern nach c5, deckt Weiß den Bauern auf d4 am häufigsten mit dem Bauern nach c3. Dein Springer kommt nach c6 und greift d4 ein zweites Mal an.", {"h": "SS", "f": "d4"}],
+    ["Nf3 cxd4", "Weiß bringt den Springer nach f3, und du tauschst auf d4.", {"h": "SS"}],
+    ["cxd4 Bg4", "Weiß schlägt mit dem Bauern zurück. Dein Läufer fesselt den Springer auf f3 an die Dame.", {"h": "SS", "a": "g4d1"}],
+    ["Be2 e6", "Der Läufer nach e2 hebt die Fesselung auf. Erst jetzt ziehst du den Bauern nach e6, denn dein Läufer steht schon draußen.", {"h": "SS"}],
+    ["", "Schau auf den Bauern auf d4: Ihn decken nur noch die Dame und der Springer auf f3.", {"f": "d4"}],
+    ["h3", "Jeder vierte Spieler greift deinen Läufer jetzt mit dem Bauern nach h3 an. Das ist ungenau.", {"h": "S", "m": "?!", "a": "h3g4r"}],
+    {"q": "Der Bauer auf h3 greift deinen Läufer an. Was machst du mit ihm?", "m": "Bxf3", "t": "Der Läufer schlägt auf f3. Damit verliert der Bauer auf d4 einen seiner beiden Verteidiger.", "h": "Welche weiße Figur deckt den Bauern auf d4, und kannst du sie tauschen?", "sonst": "Tausch auf f3. Danach deckt nur noch die Dame den Bauern auf d4, und den greift dein Springer schon an.", "hk": "E", "karte": true, "a": "g4f3", "f": "f3 d4"},
+    ["Bxf3", "Weiß schlägt mit dem Läufer zurück.", {"h": "E"}],
+    {"q": "Mit welchem Damenzug greifst du zwei weiße Bauern zugleich an?", "m": "Qb6", "t": "Die Dame geht nach b6. Sie greift den Bauern auf d4 an und dazu den Bauern auf b2.", "h": "Such ein Feld, von dem deine Dame auf d4 und auf b2 zugleich zielt.", "ok": {"Nge7": "Der Springer von g8 nach e7 ist ebenso gut. Er will nach f5 und von dort den Bauern auf d4 ein zweites Mal angreifen."}, "sonst": "Die Dame nach b6 greift die Bauern auf d4 und b2 zugleich an. Beide kann Weiß kaum halten.", "hk": "E", "karte": true, "a": "b6d4 b6b2", "f": "d4 b2"},
+    "Am besten deckt Weiß jetzt mit dem Läufer nach e3 den Bauern auf d4 und gibt dafür den Bauern auf b2. Stockfish sieht dich dann etwas vorn.",
+    ["O-O", "Weiß rochiert stattdessen. Das ist ein Fehler, denn den Bauern auf d4 deckt jetzt nur noch die Dame.", {"h": "E", "m": "?"}],
+    {"q": "Weiß hat rochiert und den Bauern auf d4 nicht weiter gedeckt. Wie holst du ihn dir?", "m": "Qxd4", "t": "Die Dame schlägt auf d4 und bietet den Damentausch an. Weicht die weiße Dame aus, kostet das Weiß noch mehr.", "h": "Zwei deiner Figuren greifen d4 an. Mit welcher schlägst du so, dass Weiß keine Zeit für einen Gegenschlag bleibt?", "w": {"Nxd4": ["Der Springer schlägt auch, doch Weiß opfert den Läufer auf d5. Danach jagt der andere Läufer deinen Springer, und der weiße Springer greift von a4 Dame und Läufer an. Für die Figur hat Weiß genug Spiel.", "Bxd5 exd5 Be3 Bc5 Nc3 Ne6 Na4"]}, "sonst": "Schlag mit der Dame auf d4. Nach dem Damentausch bleibt dir der Bauer.", "hk": "E", "karte": true, "a": "b6d4", "f": "d4"},
+    ["Qxd4 Nxd4", "Weiß tauscht die Damen, und dein Springer schlägt zurück. Er greift jetzt den Läufer auf f3 an.", {"h": "EE", "a": "d4f3"}],
+    ["Bd1 Nc6", "Der Läufer weicht nach d1 aus. Dein Springer kehrt nach c6 zurück und greift den Bauern auf e5 an.", {"h": "EE", "a": "c6e5"}],
+    ["f4 Bc5+ Kh2 Nge7", "Weiß deckt ihn mit dem Bauern nach f4. Dein Läufer gibt von c5 Schach, und dein anderer Springer kommt nach e7.", {"h": "EEEE"}],
+    "Die Bilanz: Du hast einen Bauern mehr, die Damen sind getauscht, und Stockfish sieht dich klar vorn.",
+    "Richtig wäre für Weiß im achten Zug die Rochade statt des Bauern nach h3 gewesen. Dann bleibt die Stellung ausgeglichen."
+   ]
+  },
+  {
+   "k": "Weiß tauscht den Läufer",
+   "z": [
+    ["Nf3 e6", "Weiß entwickelt den Springer nach f3. Jetzt ziehst du den Bauern nach e6, denn dein Läufer steht schon draußen.", {"h": "BB", "f": "f5 e6"}],
+    ["Bd3", "Weiß stellt seinen Läufer nach d3 und bietet den Tausch an.", {"h": "B", "a": "d3f5"}],
+    {"q": "Der weiße Läufer auf d3 steht deinem Läufer auf f5 gegenüber. Was ist hier die einfachste Lösung für deinen Läufer?", "m": "Bxd3", "t": "Du schlägst auf d3. Die weißen Bauern stehen auf den dunklen Feldern d4 und e5, darum war gerade der helle weiße Läufer stark. Jetzt ist er vom Brett.", "h": "Dein Läufer darf zuerst schlagen.", "ok": {"Bg6": "Der Läufer weicht nach g6 aus und bleibt auf derselben Diagonale. Spielbar, aber dann entscheidet Weiß, wann auf g6 getauscht wird.", "Ne7": "Der Springer nach e7 deckt deinen Läufer. Schlägt Weiß auf f5, nimmt dein Springer zurück und steht dort gut."}, "sonst": "Tauschen ist hier am einfachsten: Danach fehlt Weiß der Läufer, der auf deinen Königsflügel zielen würde.", "hk": "B", "karte": true, "a": "f5d3", "f": "d3"},
+    ["Qxd3", "Die weiße Dame schlägt zurück. In der Französischen Verteidigung bleibt dein heller Läufer oft hinter den eigenen Bauern eingesperrt. Hier hat er sich gegen den Läufer getauscht, der Weiß bei Bauern auf d4 und e5 am meisten nützt.", {"h": "B"}]
+   ]
+  },
+  {
+   "k": "Der Hebel gegen die Kette",
+   "z": [
+    ["Qa5+", "Deine Dame zieht nach a5 und gibt Schach. Weiß muss es abwehren.", {"h": "B", "a": "a5e1"}],
+    ["Nbd2", "Weiß stellt den Springer nach d2. Dort versperrt er seinem eigenen Läufer auf c1 den Weg.", {"h": "B", "f": "c1 d2"}],
+    {"q": "Die weißen Bauern auf d4 und e5 bilden eine Kette. Mit welchem Bauernzug greifst du ihre Basis auf d4 an?", "m": "c5", "t": "Der Bauer geht nach c5 und greift d4 an, die Basis der Kette. Fällt dieser Bauer, steht der Bauer auf e5 ohne Stütze.", "h": "Die Basis ist der hintere Bauer der Kette. Ein Bauer am Damenflügel kann ihn angreifen.", "ok": {"Qa6": "Die Dame nach a6 bietet den Damentausch an. Ohne seinen hellen Läufer hat Weiß dann kaum Angriff, und Stockfish hält das sogar für einen Hauch genauer.", "Nd7": "Der Springer nach d7 ist gut und deckt das Feld c5. Den Hebel gegen d4 kannst du aber auch sofort spielen."}, "sonst": "Gegen eine Bauernkette greifst du ihre Basis an. Der Bauer nach c5 tut das sofort.", "hk": "B", "karte": true, "a": "c5d4", "f": "d4"},
+    ["O-O Nd7", "Weiß bringt seinen König in Sicherheit. Dein Springer geht nach d7 und greift den Bauern auf e5 an.", {"h": "BB", "a": "d7e5"}],
+    ["dxc5 Ne7", "Weiß schlägt auf c5 und hat für den Moment einen Bauern mehr. Du holst ihn nicht sofort zurück, sondern bringst erst den zweiten Springer nach e7.", {"h": "BB", "f": "c5"}]
+   ]
+  },
+  {
+   "k": "Den Bauern zurückholen",
+   "z": [
+    ["Nb3 Qa4", "Der Springer geht nach b3, deckt den Bauern auf c5 und greift deine Dame an. Sie weicht nach a4 aus.", {"h": "BB", "f": "c5"}],
+    ["Nbd4 Ng6", "Der Springer springt weiter in die Mitte nach d4. Dein Springer geht nach g6 und greift den Bauern auf e5 ein zweites Mal an.", {"h": "BB", "a": "g6e5"}],
+    ["b3 Qa5", "Weiß vertreibt deine Dame mit dem Bauern nach b3. Sie geht zurück nach a5 und greift jetzt den Bauern auf c5 an.", {"h": "BB", "a": "a5c5"}],
+    ["c3", "Weiß stellt den Bauern nach c3 und deckt den Springer auf d4. Den Bauern auf c5 gibt er dafür her.", {"h": "B", "f": "c5"}],
+    {"q": "Der weiße Bauer auf c5 hat keinen Schutz mehr. Mit welcher Figur holst du ihn zurück?", "m": "Nxc5", "t": "Der Springer schlägt auf c5. Du hast den Bauern zurück, und dein Springer greift dazu die weiße Dame auf d3 an.", "h": "Nimm mit der Figur, die danach gleich die weiße Dame angreift.", "ok": {"Qxc5": "Die Dame holt den Bauern ebenso zurück. Mit dem Springer gewinnst du aber Zeit, weil er dabei die weiße Dame angreift."}, "w": {"Bxc5": ["Der Läufer schlägt auch, aber dann rückt der weiße Bauer nach b4 vor und greift zugleich deine Dame und deinen Läufer an. Schlagen kannst du ihn nicht mit Gewinn, denn der Bauer auf c3 deckt ihn. Eine der beiden Figuren geht verloren.", "b4 Qa4 bxc5"]}, "sonst": "Der Bauer auf c5 ist frei. Hol ihn mit dem Springer zurück, dann greift er gleich die weiße Dame an.", "hk": "B", "a": "d7c5", "f": "c5 d3"},
+    ["Qe2 Ne4", "Die weiße Dame weicht nach e2 aus. Dein Springer springt nach e4 und greift von dort den Bauern auf c3 an.", {"h": "BB", "a": "e4c3"}],
+    ["h4", "Weiß schiebt den Bauern nach h4.", {"h": "B", "a": "h4h5"}],
+    {"q": "Der weiße Bauer auf h4 will weiter nach h5 und deinen Springer auf g6 vertreiben. Wie hältst du ihn auf?", "m": "h5", "t": "Dein Bauer geht nach h5 und stoppt den weißen Bauern. Dein Springer bleibt auf g6 stehen.", "h": "Ein Bauer von dir kann sich dem weißen Bauern direkt in den Weg stellen.", "w": {"Nxc3": ["Der Springer schlägt auf c3, doch die weiße Dame geht nach e1 und fesselt ihn an deine Dame auf a5. Am besten deckst du ihn mit der Dame nach c7, doch nach dem Läufer nach e3 sieht Stockfish Weiß klar vorn.", "Qe1 Qc7 Be3"]}, "sonst": "Ziehst du etwas anderes, rückt der weiße Bauer nach h5 vor, und dein Springer muss g6 räumen.", "hk": "B", "a": "h7h5", "f": "h4"}
+   ]
+  },
+  {
+   "k": "Die Dame nach c7",
+   "art": "abweichung",
+   "tiefer": true,
+   "stufe": 1600,
+   "s": "e4 c6 d4 d5 e5 Bf5 Nf3 e6 Bd3 Bxd3 Qxd3 Qa5+ Nbd2 c5 O-O Nd7 dxc5 Ne7 Nb3 Qa4 Nbd4 Ng6 b3 Qa5 c3",
+   "z": [
+    ["", "Was, wenn du den Bauern auf c5 liegen lässt und lieber den Bauern auf e5 ein drittes Mal angreifst?", {"f": "e5"}],
+    ["Qc7", "Deine Dame geht nach c7 und greift den Bauern auf e5 an. Das ist ein Fehler.", {"h": "E", "m": "?", "a": "c7e5"}],
+    ["b4", "Weiß stellt den Bauern nach b4 und deckt den Bauern auf c5. Zurückholen kannst du ihn jetzt nicht mehr.", {"h": "E", "m": "!", "f": "b4 c5"}],
+    "Schlägst du dafür auf e5, bekommst du zwar einen Bauern zurück. Doch dann rücken die weißen Bauern am Königsflügel vor, und dein König in der Mitte gerät unter Feuer. Stockfish sieht Weiß auch dann klar vorn.",
+    ["a6 Re1 Be7 a4", "Spielst du ruhig weiter, deckt Weiß den Bauern auf e5 mit dem Turm und rückt am Damenflügel mit dem Bauern nach a4 vor.", {"h": "EEEE", "f": "e5 a4"}],
+    "Die Bilanz: Weiß hat einen Bauern mehr, deine Figuren stehen eng, und Stockfish sieht Weiß klar vorn.",
+    "Richtig ist der Springer, der den Bauern auf c5 sofort zurückholt und dabei die weiße Dame angreift."
+   ]
+  },
+  {
+   "k": "Der Springer verlässt d4",
+   "art": "abweichung",
+   "tiefer": true,
+   "stufe": 1600,
+   "s": "e4 c6 d4 d5 e5 Bf5 Nf3 e6 Bd3 Bxd3 Qxd3 Qa5+ Nbd2 c5 O-O Nd7 dxc5 Ne7 Nb3 Qa4 Nbd4 Ng6 b3 Qa5 c3 Nxc5 Qe2 Ne4",
+   "z": [
+    ["", "Was, wenn Weiß hier nicht den Bauern nach h4 schiebt, sondern den Springer von d4 wegzieht?", {"f": "d4"}],
+    ["Nb5", "Der Springer springt nach b5 und zielt auf die Felder d6 und c7 in deinem Lager. Das ist ein Fehler.", {"h": "E", "m": "?", "a": "b5d6 b5c7"}],
+    "Schau auf den Bauern auf c3: Dein Springer und deine Dame greifen ihn an. Gedeckt wird er jetzt nur vom Springer auf b5.",
+    {"q": "Der weiße Springer auf b5 deckt den Bauern auf c3. Wie machst du den Bauern zur Beute?", "m": "a6", "t": "Dein Bauer geht nach a6 und vertreibt den Springer. Zugleich deckt er das Feld b5, so dass auch die weiße Dame dort nicht mehr hin kann.", "h": "Greif den Springer mit einem Bauern an.", "w": {"Qxc3": ["Die Dame schlägt auf c3, aber der Springer auf b5 deckt den Bauern. Er schlägt deine Dame. Dein Springer schlägt zwar zurück, aber du hast die Dame für einen Springer und einen Bauern gegeben.", "Nxc3 Nxc3"], "Nxc3": ["Der Springer schlägt auf c3, und Weiß tauscht ihn ab. Du hast dann zwar einen Bauern mehr, doch der weiße Läufer kommt mit Tempo nach d2, und Stockfish sieht die Stellung ausgeglichen.", "Nxc3 Qxc3 Bd2"]}, "sonst": "Vertreib den Springer mit dem Bauern nach a6. Danach deckt niemand mehr den Bauern auf c3.", "hk": "E", "karte": true, "a": "a6b5", "f": "b5 c3"},
+    ["Nbd4", "Der Springer muss zurück nach d4. Auf jedem anderen Feld verliert Weiß noch mehr.", {"h": "E"}],
+    {"q": "Der Springer ist zurück auf d4, und der Bauer auf c3 steht ohne Schutz. Womit schlägst du ihn?", "m": "Qxc3", "t": "Die Dame schlägt auf c3. Ein Schach auf b5 gibt es jetzt nicht mehr, denn dein Bauer auf a6 deckt das Feld.", "h": "Zwei deiner Figuren greifen c3 an. Nimm die, die danach nicht festgehalten werden kann.", "ok": {"Nxc3": "Der Springer schlägt auch. Doch nach der Dame nach e1 ist er an deine Dame auf a5 gefesselt, und du musst ihn erst mit der Dame nach c7 decken. Mit der Dame schlägst du einfacher."}, "sonst": "Schlag mit der Dame auf c3. Das Feld b5 deckt jetzt dein Bauer auf a6.", "hk": "E", "karte": true, "a": "a5c3", "f": "c3 b5"},
+    ["Bb2 Qa5", "Der weiße Läufer greift deine Dame an, und sie geht zurück nach a5.", {"h": "EE", "a": "b2c3"}],
+    ["Rac1 Be7 Rc2 O-O", "Weiß stellt seine Türme auf die offene c-Linie. Du entwickelst den Läufer und rochierst.", {"h": "EEEE", "f": "c2 c1"}],
+    ["Rfc1 Qb6", "Der zweite Turm kommt dazu, und deine Dame geht nach b6, weg von der Linie.", {"h": "EE"}],
+    "Die Bilanz: Du hast einen Bauern mehr, beide Könige haben rochiert, und Stockfish sieht dich gut einen Bauern vorn.",
+    "Richtig ist für Weiß der Bauer nach h4. Dann bleibt der Springer auf d4, und die Stellung bleibt im Gleichgewicht."
+   ]
+  },
+  {
+   "k": "Das Feld e4",
+   "z": [
+    ["Ng5", "Weiß stellt den Springer nach g5.", {"h": "B", "a": "g5e4"}],
+    {"q": "Der weiße Springer auf g5 greift deinen Springer auf e4 an. Wohin ziehst du ihn, so dass er dabei etwas gewinnt?", "m": "Nxc3", "t": "Der Springer schlägt den Bauern auf c3. Deine Dame deckt ihn dort, und er greift die weiße Dame auf e2 an. Einen Zug vorher war das noch ein Fehler. Jetzt deckt kein weißer Springer mehr von f3 aus das Feld d4. Fesselt dich die Dame von e1 aus, greift dein Läufer von c5 den Springer auf d4 an, und Weiß muss ihn mit dem Läufer nach e3 decken.", "h": "Dein Springer kann einen Bauern schlagen, den keine weiße Figur deckt.", "ok": {"Rd8": "Der Turm nach d8 ist ebenso gut. Schlägt Weiß auf e4, schlägt dein Bauer zurück, und der Turm steht schon auf der d-Linie.", "Nxg5": "Der Tausch auf g5 ist auch gut. Nur behält Weiß dann seinen Bauern auf c3, und dein Springer steht nicht mehr im weißen Lager."}, "sonst": "Dein Springer auf e4 ist angegriffen. Auf c3 steht ein Bauer ohne Schutz, und von dort greift der Springer sogar die Dame an.", "hk": "B", "karte": true, "a": "c3e2", "f": "c3"},
+    ["Qc2 Ne4", "Die Dame geht nach c2 und greift deinen Springer an. Er springt zurück nach e4.", {"h": "BB", "a": "c2c3"}],
+    ["Nxe4 dxe4", "Weiß tauscht auf e4, und dein Bauer schlägt zurück.", {"h": "BB"}],
+    ["Qxe4 Qa6", "Die weiße Dame holt sich den Bauern auf e4. Deine Dame geht nach a6 auf die freie Diagonale bis f1.", {"h": "BB", "a": "a6f1"}],
+    ["a4 Rc8", "Weiß zieht den Bauern nach a4. Dein Turm geht nach c8 auf die offene c-Linie.", {"h": "BB", "f": "c8"}],
+    "Das Material ist gleich, und dein Turm steht auf der offenen Linie. Stockfish sieht Weiß nur einen Hauch vorn."
+   ]
+  },
+  {
+   "k": "Der Springer holt sich a2",
+   "art": "abweichung",
+   "tiefer": true,
+   "stufe": 1600,
+   "s": "e4 c6 d4 d5 e5 Bf5 Nf3 e6 Bd3 Bxd3 Qxd3 Qa5+ Nbd2 c5 O-O Nd7 dxc5 Ne7 Nb3 Qa4 Nbd4 Ng6 b3 Qa5 c3 Nxc5 Qe2 Ne4 h4 h5 Ng5 Nxc3 Qc2",
+   "z": [
+    ["", "Was, wenn dein Springer nicht nach e4 zurückgeht, sondern sich auch noch den Bauern auf a2 holt? Deine Dame auf a5 deckt ihn dort ja.", {"f": "a2"}],
+    ["Nxa2", "Der Springer holt sich a2. Das ist ein schwerer Fehler.", {"h": "E", "m": "??", "a": "a1a2 c2a2"}],
+    "Zähl nach: Den Springer auf a2 greifen der Turm auf a1 und die Dame auf c2 an. Gedeckt ist er nur von deiner Dame.",
+    ["Rxa2", "Der Turm schlägt deinen Springer. Schlägt deine Dame zurück, nimmt die weiße Dame sie.", {"h": "E", "f": "a2"}],
+    "Die Bilanz: Weiß hat eine Figur für zwei Bauern, und Stockfish sieht Weiß klar vorn.",
+    "Richtig ist der Springer nach e4. Dort ist er gedeckt und versperrt zugleich der weißen Dame die Diagonale nach g6. Zieht er etwa nach b5, schlägt der Springer von d4 auf e6. Nimmst du ihn mit dem Bauern von f7, schlägt die Dame auf g6 mit Schach."
+   ]
+  },
+  {
+   "k": "Der König geht in Sicherheit",
+   "z": [
+    ["Bg5 Be7", "Weiß bringt seinen letzten Läufer nach g5. Dein Läufer auf f8 muss heraus, damit du rochieren kannst: Er geht nach e7 und bietet den Tausch an.", {"h": "EE", "a": "e7g5"}],
+    ["Bxe7 Nxe7 Rfd1 O-O", "Weiß tauscht, und dein Springer schlägt zurück. Der weiße Turm geht auf die offene d-Linie, und du rochierst: Dein König ist in Sicherheit.", {"h": "EEEE", "f": "g8"}]
+   ]
+  },
+  {
+   "k": "Der Turm dringt ein",
+   "z": [
+    ["Qf3 g6 Nb5 Nd5", "Die weiße Dame greift den Bauern auf h5 an, und du deckst ihn mit dem Bauern nach g6. Dann besetzt dein Springer das Feld d5, wo ihn kein weißer Bauer vertreiben kann.", {"h": "EEEE", "f": "d5"}],
+    ["Rd3 Qa5 Nd6", "Weiß stellt den Turm nach d3, und deine Dame greift von a5 aus den weißen Springer an. Er springt weiter nach d6 und greift deinen Turm auf c8 an.", {"h": "EEE", "a": "d6c8"}],
+    {"q": "Der weiße Springer auf d6 greift deinen Turm auf c8 an. Wohin ziehst du den Turm, so dass er selbst etwas angreift?", "m": "Rc3", "t": "Der Turm dringt nach c3 vor. Er greift den Turm auf d3 und den Bauern auf b3 an, und dein Springer und deine Dame decken ihn dort.", "h": "Such ein Feld auf der c-Linie, das dein Springer und deine Dame zugleich decken.", "ok": {"Rc7": "Der Turm nach c7 deckt den Bauern auf b7 und bleibt auf der offenen Linie. Stockfish hält das für genauso gut.", "Rc6": "Der Turm nach c6 greift den Springer auf d6 an, aber den deckt der Bauer auf e5. Ebenfalls gut, nur gewinnt der Turm dort nichts.", "Rc2": "Der Turm nach c2 geht noch tiefer und greift den Bauern auf f2 an. Den decken aber König und Dame, und gewinnen kannst du ihn nicht."}, "w": {"Rc5": ["Der Turm nach c5 sieht aktiv aus, aber der Springer schlägt auf b7 und greift zugleich deine Dame und deinen Turm auf c5 an. Am Ende hast du Turm und Bauern auf b7 für den Springer gegeben.", "Nxb7 Qb4 Nxc5 Qxc5"], "Rc1+": ["Der Turm gibt zwar Schach, aber der weiße Turm auf a1 schlägt ihn einfach. Dein Turm ist weg.", "Rxc1"]}, "sonst": "Lässt du den Turm stehen, schlägt ihn der Springer. Ziehst du ihn von der c-Linie weg, gibst du die offene Linie auf, und Stockfish sieht Weiß dann über einen Bauern vorn.", "hk": "E", "a": "c8c3", "f": "d3 b3"},
+    ["Rxc3 Nxc3", "Weiß tauscht die Türme. Dein Springer schlägt zurück und steht jetzt tief im weißen Lager.", {"h": "EE", "f": "c3"}]
+   ]
+  },
+  {
+   "k": "Der Springer auf c3",
+   "z": [
+    ["Qe3 Qb4", "Die weiße Dame geht nach e3 und greift deinen Springer an. Deine Dame deckt ihn von b4 aus und greift dazu den Bauern auf h4 an.", {"h": "EE", "a": "b4h4"}],
+    ["g3 b6", "Weiß deckt den Bauern auf h4 mit dem Bauern nach g3. Dein Bauer geht nach b6: Dort greift ihn der Springer auf d6 nicht mehr an, und er versperrt der weißen Dame den Weg zum Bauern auf a7.", {"h": "EE", "f": "b6 a7"}],
+    "Dein Springer steht tief im weißen Lager, deine Dame deckt ihn, und er greift den Bauern auf a4 an. Das Material ist gleich, und Stockfish sieht die Stellung ausgeglichen."
+   ]
+  },
+  {
+   "k": "So gewinnst du daraus",
+   "art": "abweichung",
+   "fen": "5rk1/p4p2/1p1Np1p1/4P2p/Pq5P/1Pn1Q1P1/5P2/R5K1 w - - 0 31",
+   "z": [
+    ["", "Weiß hält das Gleichgewicht mit ruhigen Zügen, etwa dem König nach f1. Die weiße Dame bleibt dabei auf e3, nah am eigenen König.", {"a": "g1f1"}],
+    ["Qh6", "Verlockend ist für Weiß aber der Ausflug der Dame nach h6, ganz nah an deinen König. Das sieht nach Angriff aus, doch die Dame droht dort nichts. Das ist ein Fehler.", {"h": "E", "m": "?", "a": "e3h6r"}],
+    {"q": "Die weiße Dame steht jetzt auf h6, weit weg vom Zentrum und von ihrem eigenen König. Wie nutzt du das sofort aus?", "m": "Ne2+", "t": "Dein Springer springt mit Schach nach e2. Dieses Feld hat die Dame von e3 aus bis eben bewacht.", "h": "Such ein Schach. Welches Feld hat die weiße Dame bis eben bewacht?", "w": {"Qxb3": ["Du gewinnst zwar den Bauern auf b3 und hast einen Bauern mehr. Doch die weiße Dame kehrt nach d2 zurück, nah an ihren König, und Stockfish sieht die Stellung trotz deines Mehrbauern fast ausgeglichen. Die Chance ist vorbei.", "Qd2"]}, "sonst": "Damit lässt du Weiß Zeit, die Dame zurückzuholen. Nur das Schach mit dem Springer nutzt den Ausflug sofort aus.", "hk": "E", "a": "c3e2", "f": "e2", "karte": true},
+    ["Kg2 Qd4", "Der König muss ausweichen. Deine Dame springt ins Zentrum nach d4. Von dort zielt sie auf den Turm in der Ecke, auf den Bauern auf e5 und auf den Bauern auf f2.", {"h": "EE", "a": "d4a1 d4e5 d4f2"}],
+    ["Ra2 Qd5+ f3 Qxe5", "Der Turm rettet sich nach a2. Du gibst auf d5 Schach, Weiß zieht den Bauern nach f3 dazwischen, und deine Dame schlägt den Bauern auf e5.", {"h": "EEEE", "f": "e5"}],
+    "Die Bilanz: Du hast einen Bauern mehr, die weißen Bauern vor dem König sind gelockert, und Stockfish bewertet die Stellung mit gut einem Bauern für dich.",
+    "Zieht die weiße Dame weit weg, such sofort nach einem Schach. Oft ist dann ein Feld frei, das sie bis eben bewacht hat."
+   ]
+  },
+  {
+   "k": "Was du mitnimmst",
+   "z": [
+    "Gegen den Königsbauern antwortest du mit dem Bauern nach c6 und danach nach d5.",
+    "Rückt Weiß nach e5 vor, kommt dein heller Läufer nach f5 heraus, bevor der Bauer nach e6 seine Diagonale schließt. Bietet Weiß den Läufertausch an, schlägst du.",
+    "Dann greifst du mit dem Bauern nach c5 die Basis der weißen Kette an, holst den Bauern mit dem Springer zurück und stellst den Turm auf die offene c-Linie.",
+    "Schlägt Weiß früh auf d5 oder kommt der Springer nach f3, tauscht dein Läufer von g4 auf f3, statt sich von den Bauern jagen zu lassen.",
+    "Caro-Kann ist fest, aber nicht passiv: erst der Läufer heraus, dann der Hebel gegen die Kette."
+   ]
+  }
+ ],
+ "kurzfassung": [2, 10, 13],
+ "ueben": [
+  {"fen": "r3kb1r/pp3pp1/q3p1n1/4P2p/P2NQ2P/1P6/5PP1/R1B2RK1 b kq - 0 20", "seite": "b", "ziel": "remis", "zuege": 15, "text": "Spiel den Plan selbst: der Turm auf die offene c-Linie, dann der König in Sicherheit. Halte die Stellung fünfzehn Züge lang mindestens ausgeglichen."},
+  {"fen": "rnbqkb1r/pp2pNp1/2p2n1p/8/3P4/8/PPP2PPP/R1BQKBNR b KQkq - 0 6", "seite": "b", "ziel": "remis", "zuege": 10, "text": "Der weiße Springer hat auf f7 geschlagen und greift deine Dame und deinen Turm an. Nutze den Fehler und spiel die nächsten zehn Züge sicher weiter."}
+ ]
+}

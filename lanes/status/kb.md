@@ -259,6 +259,12 @@ der Teil zeigt dann den Weg dahin. Musterverweise (m-f7-f2, m-opfer-e6-f7) **nic
 Sf3 32 % (n 7556), bei GM d4 76 % (n 1050) – Pointe: je stärker, desto öfter d4; Vereinsspieler weichen fast jedes dritte Mal
 mit dem Springer aus. (2) nach 3.e5: Lf5 58 % auf 1400 (n 1579), c5 32 % – Pointe: beide Antworten sind gesund, die Mehrheit
 nimmt den Läufer heraus. (Keine Tafel zu h4 nach 3…Lf5: ein Satz „wird hier nicht behandelt“ wäre ein Satz über den Kurs selbst.)
+**Nachtrag R1 (08:36)**: An der Stellung selbst geht keine Tafel: `kurs-film --plan` setzt den Zug nach e5 auf rund 86 s,
+den Tausch auf d3 auf rund 117 s; `kurse/stufen.json` führt im Hauptweg nur Stellungen bis zum dritten schwarzen Zug. In R4
+entscheiden: (a) eine Tafel mit `stat:'<epd nach 3.e5>'` (EPD statt true, wie Tafel 2 in e-italienisch) am Anfang von Teil 5,
+der nach R2 hinter Minute zwei liegt – vorher mit `kurs-film --plan` und der Durchsicht prüfen, wie eine Tafel wirkt, deren
+Stellung nicht auf dem Brett steht; der Serientest prüft dann wie bei e-italienisch t0 ≥ 120 s; oder (b) beide Tafeln in die
+Vertiefungen ((1) in (B) nach 1.e4 c6) und das als Abweichung vom Plan im Status und an den Integrator melden.
 
 **Übungen (2)**: `kurse.js:262` verlangt, dass `seite` am Zug ist → Schwarz am Zug: (1) Planstellung nach 20.a4 (vor Tc8),
 `ziel:'remis'`, `zuege:15`, Wert |cp| < 60; (2) Falle nach 6.Sxf7 (Schwarz am Zug, Kxf7 gewinnt eine Figur), Wert aus Sicht
@@ -270,20 +276,185 @@ Stellungen müssen im Kurs vorkommen (Test: `P.some(b=>epd==…)`).
 und Schluss 11; R4 Vertiefungen A–C und Falle; R5 „So gewinnst du daraus“ (Stockfish), wert.json, Durchsicht 390×800,
 `ready`.
 
+**Arbeitsweise des halben Kurses (seit R1)**: Im Test `tests/kurse-serie-e-caro-kann.test.mjs` steht die Liste `UNFERTIG` mit
+genau den Meldungen des halben Kurses; jede Runde kürzt sie, in R5 ist sie leer. Kein Gate-Test läuft `pruefe` über alle
+Kursdateien, darum bleibt das Gate mit dem halben Kurs grün. Der Kurs steht nicht in `kurse/index.json` (App zeigt ihn nicht).
+
+**Abzweigungen R6 (30.12., Plan; Grundlage human.json und Stockfish Tiefe 24, MultiPV 3–4, Skripte nur unter /tmp/kbsf)**
+
+Datenlage: Die Hauptfolge hat ab 6…Da5+ keine Daten in human.json (die Stellung nach 6.Dxd3 hat n 1781, Da5+ ist darin unter 2 %;
+ab 7.Sbd2 keine Stellung mehr). Häufige Abweichungen gibt es nur an den Zügen 4 bis 6; Stellungen mit n ≥ 100 ab Zug 7 nur in Nebenlinien.
+Filter **Erreichbarkeit**: Jeder schwarze Zug auf dem Weg muss ein Kurszug oder eine `ok`-Antwort sein (sonst kommt der Lernende nie hin).
+Verworfen sind darum 5…Lg4-Linien (n 474, 8.h3? 30 %; 5…Lg4 ist im Kurs keine ok-Antwort), Abtausch mit 4…Sc6 (8.Lf4?/Ld3? Sxd4, n 158;
+Vertiefung A spielt 4…Sf6), 2.Sf3 d5 3.e5 Lg4 (Vertiefung B spielt 3.exd5), 3.exd5 Dxd5 und 2…e6. Verworfen wegen der Rechnung: 7.Sh4 in 2.Sf3 (laut Daten 6,9 Verlust,
+Tiefe 24 nur −0,06), 8.0-0 Db6 in 5…Lg4 (+0,56, zu klein). Weiße Fehler der Hauptfolge gezielt geprüft (Tiefe 22, je 6 Kandidaten nach 8…Sd7, 10…Da4, 13…Sxc5,
+14…Se4): fast alle innerhalb 0,4; nach 13…Sxc5 verlieren Lb2/La3/Le3 die Dame (zu plump); brauchbar nur 15.Sb5? (−1,41).
+
+Sechs neue Abzweigungen (je `tiefer:true`, eigener Teil), drei mit Daten, drei nur Stockfish (dort kein `haeufig`, kein „viele“, Herkunft `E`):
+
+| Nr | Fehler von | Weg (ab Startstellung) | Fehler | Daten | Strafe (Tiefe 24) | richtig |
+|---|---|---|---|---|---|---|
+| S1 | Schwarz | Falle-Weg 1.e4 c6 2.d4 d5 3.Sc3 dxe4 4.Sxe4 Sf6 5.Sg5 h6 6.Sxf7 Kxf7 7.Sf3 | 7…Lg4?? | n 184, Lg4 25 % (Lf5 7 %, Sd7 10 %) | 8.Se5+ Ke8 9.Sxg4 **+5,90** (9…Dd5 10.Se3 +5,95): die Figur ist zurück, König offen | 7…c5 −2,93 (Figur mehr bleibt) |
+| W1 | Weiß | Abtausch 3.exd5 cxd5 4.Sc3 Sf6 5.Sf3 Sc6 6.Lf4 Lg4 | 7.h3? | 6.Lf4 11 % von n 1252; 7.h3 31 % von n 146 (Sb5 15 %) | 7…Lxf3 (Frage für Schwarz, Kernmotiv) 8.gxf3 −1,08 (Bauern zerrissen); 8.Dxf3? Sxd4 9.Dd3 −1,32 (Mehrbauer) | 7.Le2 −0,18 |
+| W2 | Weiß | 3.e5 c5 (ok-Antwort in Teil 7) 4.c3 Sc6 5.Sf3 cxd4 6.cxd4 Lg4 7.Le2 e6 | 8.h3? | 4.c3 Sc6 69 %, 5.Sf3 cxd4 21 %, 6…Lg4 87 % (n 481), 7.Le2 38 % (n 470), 8.h3 25 % (n 217) | 8…Lxf3 9.Lxf3 Db6 (Frage: d4 und b2) 10.0-0? Sxd4 11.Dxd4 Dxd4 **−2,30**; nach 10.Le3 Dxb2 −0,50 | 8.0-0 +0,07 |
+| S2 | Schwarz | Hauptfolge bis 13.c3 | 13…Dc7? | keine (Stockfish) | 14.b4! +2,61 (b6 15.c6 +2,52): der Bauer c5 bleibt Mehrbauer | 13…Sxc5 +0,24 |
+| S3 | Schwarz | Hauptfolge bis 15.h4 | 15…Le7? | keine (Stockfish) | 16.h5 +1,85, 16…Sf8? +2,45 (Sh4 Sxh4 Lxh4): der Springer g6 wird vertrieben | 15…h5 +0,43 |
+| W3 | Weiß | Hauptfolge bis 14…Se4 | 15.Sb5? | keine (Stockfish) | 15…a6 16.Sbd4 Dxc3 −1,41 (Bauer c3 fällt) | 15.h4 +0,35 |
+
+S2 und S3 hängen an vorhandenen Fragen (13…Sxc5, 15…h5), deren `sonst` den Fehler nur kurz nennt; die Abzweigung zeigt die Strafe. Reserve: Falle Lh5 nach 8.Se5?? Lxd1 (6 % von n 109,
+−7,67; der Springer gab die Linie h5–d1 frei) als Satz im Teil „Der Läufer läuft nach h5“; 8.0-0 statt g4 (23 %) +0,02: Lh5 geht gut, wenn Weiß g4 auslässt.
+
+**Endkriterium (Test ab R7)**: S1 endet mit Wert ≥ +300 aus Sicht des Gewinners. Die übrigen (Tiefe 24 heute 1,1 bis 2,6): in R7ff je Linie mit Stockfish Tiefe 24 um
+8 bis 12 Halbzüge verlängern; erreicht sie 300, bis dorthin, sonst Ende beim gesicherten Mehrbauern. Test: Endwert (wert.json) ≥ 100 aus Sicht des Gewinners und
+Materialbilanz mindestens +1 Bauer; Text sagt dann „Mehrbauer“ / „klar besser“, nie „gewonnen“. Jede Abzweigung: Warnzeichen (ein Satz vor dem Fehler), Plan,
+Durchführung, Gegenspiel bzw. Widerlegung bei richtiger Antwort (der richtige Zug als `ok` oder als Satz mit Wert).
+
+**Fragen**: Bei Weiß-Fehlern ist die Strafe ein schwarzer Zug, also echte Frage für Schwarz (W1 7…Lxf3, Fehlantwort Lh5 mit g4; W2 9…Db6 bzw. 10…Sxd4; W3 15…a6). Bei Schwarz-Fehlern
+Frage vor dem Fehler aus Sicht von Schwarz (S1 q 7…c5, w Lg4 mit Folge Se5+ Ke8 Sxg4); S2/S3 haben die Frage schon in der Hauptfolge, dort Ratesatz („Was, wenn …“).
+
+**Takt**: R7 S1 und W1 (beide mit Daten), R8 W2 und S2, R9 S3 und W3, R10 Durchsicht 390×800, kurs-film --plan (Film darf nicht wachsen, alles `tiefer`), Gate, `ready`.
+
 ### Sprüche
 
 - **e-italienisch** – Sachkern: Erst die ruhigen Bauern c3 und d3 und die Rochade, der Bauer nach d4 kommt erst, wenn alles steht;
   der Läufer auf c4 zielt dabei auf f7. Fassung (Vorschlag): „Erst c3 und d3, dann rochieren – d4 kommt, wenn alles steht.“
+- **e-caro-kann** – Sachkern: Nach c6 und d5 kommt der helle Läufer heraus, bevor der Bauer nach e6 seine Diagonale schließt; danach greift
+  der Bauer nach c5 die Basis der weißen Kette an. Fassung (Vorschlag): „Erst der Läufer, dann e6 – und c5 greift die Kette an der Wurzel.“
 
 ## Nächster Schritt
 
-**07:55 Merge-Notiz 46dd04189b erledigt**: kn 397dd1b1 liegt auf main (7d508a3a); kb darauf rebased, Spur-Gate grün (1897 pass,
-check ok). `ready` = 0e1cfe2e (Inhalt e-italienisch nach kb-ital4, unverändert).
+**R4 fertig (30.12., Commit `feat(kb): e-caro-kann R4 …`)**: Nach Teil 1 stehen jetzt fünf Nebenteile, danach Teil 2 mit Wiedereinstieg.
+- Falle `stellen` „Der Springer schlägt auf f7“ (`fuer:'b'`, nicht tiefer, also im Film): s bis 5.Sg5, Köder h6, Ratesatz (Springer griffe
+  Dame d8 und Turm h8 an), 6.Sxf7?? mit `muster:['m-f7-f2']`, Kxf7, Bilanz (−2,14), endet in der Stellung des Einstiegs; verteidigung N5f3; haeufig n 239, 0,98.
+- Falle `meiden` „Der Läufer läuft nach h5“ (`fuer:'w'`, im Film, steht für sich): s bis 7.h3 im Abtausch, Ratesatz, 7…Lh5? (Verlust laut wert.json
+  passt zu „?“), g4 Lg6 Se5 Tc8 h4 h6 Lxc6+ bxc6 Sxg6 fxg6, Bilanz Material gleich, Bauern zerrissen, Weiß deutlich vorn (+1,68); verteidigung Lxf3; haeufig n 198, 0,40.
+- Vertiefungen (`tiefer`, stufe 1600): (A) „Der Abtausch auf d5“ mit Plan-Frage 1 q 7…Lxf3 (karte; ok Ld7, Lf5; w Lh5 kurz mit g4 Lg6 Se5),
+  Folge bis 9.0-0, Satz zu Carlsen–Rapport 2024 (Partie in `quellen`, art partie, aus `plan.partie`); (B) „Der Springer nach f3“ mit Tafel am Kern
+  (Sf3 fast jeder Dritte auf 1400, d4 steigt mit jeder Stufe), Folge bis Dxf3; (C) „Der Läufer nach c4“ mit Frage 7…Lh5 (diesmal richtig: Läufer auf b3 fesselt nicht, kein Bauer d4, nach 8.g4 Lg6 9.Se5? Sxe5 −4,9 – nicht die Rochade, die hat Weiß in (B) auch, und dort gewinnt die Jagd; ok Lxf3), bis 8.d4 (−0,44).
+- Tafeln: **Abweichung vom Plan** (weder (a) noch (b) aus Nachtrag R1): Film-Tafel am Anfang von Teil 2 nach dem Satz „Zurück zur Stellung nach deinem Bauern auf d5“,
+  Stellung nach 2…d5 (stat:true; e5 fast jeder Zweite, exd5 fast jeder Vierte auf 1400, GM öfter e5); `kurs-film --plan`: t0 246 s, Film 695,7 s. Zweite Tafel in (B).
+  Die geplante Tafel nach 3.e5 (Lf5/c5) entfällt: vor der Frage Lf5 verriete sie die Antwort, danach doppelt sie den ok-Text zu c5.
+- „Was du mitnimmst“: Satz über „drei Vertiefungen“ ersetzt durch das Motiv (Läufer von g4 tauscht auf f3 statt sich jagen zu lassen).
+- Test: `UNFERTIG.hinweise` nur noch „Merkspruch fehlt“; neue Tests Fallen (wie e-italienisch), Vertiefungen gegen `plan.abweichungen`, Tafeln und Film-Zeit.
+  wert.json neu (133 Stellungen). Spur-Gate grün (1924 pass, check ok). `ready` bleibt null bis R5.
 
-**e-caro-kann (Freigabe kb-weiter5)**: Plan und Hauptweg stehen oben unter „KB.5 Schritt 3“. Nächste Runde R1: Gerüst
-`kurse/e-caro-kann.json` mit den Teilen 1–4 (Einstieg „Wer steht besser?“ nach Sxf7 Kxf7, „Die Antwort auf e4“, „Der Läufer
-kommt vor e6 heraus“, „Weiß tauscht den Läufer“) und `tests/kurse-serie-e-caro-kann.test.mjs` (Vorlage
-`tests/kurse-serie-e-italienisch.test.mjs`; was erst mit allen Teilen gilt – Fragenzahl, Fallen, Übungen, Dauer – vorerst als
-`todo` markieren oder weglassen und in R5 scharf schalten). `node tools/kurs-pruef.mjs e-caro-kann` darf nur bekannte
-Hinweise zur Unvollständigkeit zeigen; dann Spur-Gate. `ready` erst, wenn der Kurs ganz ist (R5); bis dahin bleibt `ready`
-auf dem letzten e-italienisch-Stand, solange er nicht gemergt ist.
+**R5 fertig (30.12., Commits `feat(kb): e-caro-kann R5 …`, `stand` entwurf; `ready` bewusst null wegen kb-varianten8, siehe unten)**:
+- Neuer Teil „So gewinnst du daraus“ (Nr. 16, `art:'abweichung'`, nicht tiefer, also im Film; `fen` = Stellung nach 30…b6) vor „Was du mitnimmst“:
+  beste Verteidigung zuerst (ruhig, etwa 31.Kf1; Dame bleibt auf e3 und hält e2 im Blick; Stockfish Tiefe 26: Kf1/Df3/Kh2/Tc1 alle ±0,1),
+  dann der Fehler 31.Dh6? (droht nichts, Nullzug-Probe Tiefe 20: +0,2 für Weiß; Herkunft `E`, weil die Rechnung von Stockfish stammt,
+  Daten zur Stellung gibt es nicht, darum kein „viele“), Frage 31…Se2+ (karte; w Dxb3 mit Dd2: Chance vorbei, −0,16), 32.Kg2 Dd4 (einziger Zug,
+  Alternativen ≤ −0,5) 33.Ta2 Dd5+ 34.f3 Dxe5. Tiefe 26: nach 32.Kg2 −2,29, nach 34…Dxe5 −1,24; wert.json (5 s je Stellung) −1,15.
+  Bilanz darum ohne „klar“/„deutlich“: „Du hast einen Bauern mehr …, und Stockfish bewertet die Stellung mit gut einem Bauern für dich.“
+  Fehlantwort Dxb3 nennt den Mehrbauern („trotz deines Mehrbauern fast ausgeglichen“); der Ruhe-Schritt verrät e2 nicht mehr (Feld und Satz gestrichen).
+  Zur Stellung nach 30…b6 gibt es weder in human.json noch in kurse/stufen.json Daten (geprüft). Film-Tafel nach 2…d5: exd5 steht in der zweiten
+  Spalte, bei 390 px also sichtbar.
+- Übungen (Schwarz am Zug, `ziel:'remis'`): (1) Planstellung nach 20.a4, `zuege` 15, Wert +0,32; (2) nach 6.Sxf7, `zuege` 10, Wert aus Sicht Schwarz +2,45.
+- `kurzfassung` [2, 8, 10] („Die Antwort auf e4“, „Der Läufer kommt vor e6 heraus“, „Der Hebel gegen die Kette“): hochkant 150,9 s. Film quer 783,3 s.
+- Test: `UNFERTIG` entfernt, Merkspruch-Hinweis herausgefiltert wie bei e-italienisch; neue Tests Schlussteil, Übungen, Kurzfassung. `kurs-pruef --wert`: gut
+  (94 Schritte, 12 Fragen). Durchsicht 390×800 hell und dunkel (`KURS=e-caro-kann GROESSEN=390x800 node tests/kurse-serie-e-sicht.mjs`, FEHLZUG für
+  e-caro-kann ergänzt): 88 Messungen, „alles sichtbar“; Bilder `/tmp/kurse-serie-e-sicht/e-caro-kann/`. Spur-Gate grün (1930 pass, check ok).
+
+**kb-varianten8 (Eigentümer, 10:12, während R5 eingegangen)**: Für alle Eröffnungskurse, für e-caro-kann „von Anfang an“: ein ausgeglichenes Ende
+ist in Ordnung, aber ab Zug 8 bis 15 gehören sechs bis zehn Abzweigungen hinein, etwa halb für Weiß, halb für Schwarz, nach Häufigkeit ausgewählt,
+jede mit Warnzeichen, Plan, Durchführung bis Gewinn oder Matt und Widerlegung bzw. Gegenspiel bei richtiger Antwort, Stockfish ab Tiefe 24, als
+überspringbare Teile (`tiefer:true`). Darum ist `ready` null: nach dem Merge wäre der Wortlaut eingefroren und Schrittnummern verschöben sich für die Stimmen.
+Bestand: Vertiefungen Abtausch, Sf3, Lc4 setzen früh ein (Zug 2–3), Fallen Sxf7 (Weiß, Zug 6) und Lh5 (Schwarz, Zug 7), Schluss Dh6 (Weiß, Zug 31).
+Ab Zug 8 bis 15 gibt es noch keine Abzweigung.
+
+**Nächste Runde R6**: Abzweigungen planen (nur Plan, im Status unter „KB.5 Schritt 3“ als „Abzweigungen R6“): je Stellung der Hauptfolge von
+Halbzug 14 bis 30 (Zug 8–15) die Häufigkeit in human.json (n, Anteile) lesen; Kandidaten = häufige Abweichungen bzw. häufige Fehlzüge mit Verlust
+(beide Seiten), je Kandidat Stockfish Tiefe 24 (`/tmp/kbsf/sf.mjs Zeile von bis 24 4`, nicht im Repo; Zeile = Hauptfolge mit Abweichung) bis
+Gewinn/Matt bzw. Gegenspiel; sechs bis zehn auswählen, etwa halb Weiß, halb Schwarz (die drei Vertiefungen und zwei Fallen zählen mit, falls der
+Integrator das so sieht – sonst sechs neue). Dann R7ff je Runde zwei Abzweigungen bauen (Teile `tiefer:true`, `art:'abweichung'` bzw. `falle`), Test je
+Abzweigung (Häufigkeit aus human.json, Verlust aus wert.json, Durchführung endet mit |Wert| ≥ 300 oder Matt bzw. Widerlegung), Werte, Gate, Durchsicht,
+erst dann `ready`. Offener Punkt e-italienisch: ergänzt ka, dort nichts mehr ändern.
+
+**R6 fertig (30.12., nur Plan)**: „Abzweigungen R6“ oben unter KB.5 Schritt 3: sechs Abzweigungen (S1, W1, W2 mit Daten; S2, S3, W3 nur Stockfish),
+Erreichbarkeitsfilter, Endkriterium, Fragen, Takt. kb-q-var1 weiter offen (ohne Antwort gilt: sechs neue).
+**Nächste Runde R7**: S1 („Der Läufer nach g4 kostet die Figur“, an den Teil „Der Springer schlägt auf f7“ anschließend) und W1 („Weiß zieht h3 ohne Lb5“,
+Abtausch mit 6.Lf4) als Teile `tiefer:true`, `art:'abweichung'` bauen; je Linie zuerst Stockfish Tiefe 24 bis zum Endkriterium verlängern
+(`node /tmp/kbsf/sf.mjs "<Zeile>" von bis 24 3`; Werte nach dem letzten Zug mit `/tmp/kbsf/fen.mjs <fen> 24 3`; erzwungene Züge mit `/tmp/kbsf/forced.mjs`);
+Test je Abzweigung (Häufigkeit aus human.json, Endwert/Material), wert.json neu (`kurs-pruef --wert`), Gate. `ready` bleibt null bis R10.
+
+**R7 fertig (30.12., Commit `feat(kb): e-caro-kann R7 …`)**: zwei Abzweigungen als Teile `tiefer:true`, `art:'abweichung'`, `stufe` 1600:
+- **S1 „Nach dem Springer auf f7“** (Teil 4, direkt nach der Falle; `s` = Einstieg): 7.Sf3 (S), Warnsatz (Schach auf e5), Frage 7…c5 (karte, hk S;
+  ok e6, Sbd7 mit Grund; w Lg4 „Jeder vierte Spieler …“ mit Se5+ Ke8 Sxg4, Stockfish Tiefe 24 +5,35 bis +5,90), dann 8.Lc4+ e6 9.De2 Sc6 (E),
+  Bilanz Figur gegen Bauer, wert.json −242.
+- **W1 „Der Läufer nach f4“** (Teil 7, nach „Der Abtausch auf d5“): 6.Lf4 Lg4 (SS), Warnsatz d4, 7.h3?! (S, fast jeder Dritte, n 146; −95),
+  Frage 7…Lxf3 (Satz: gxf3 zerreißt die Bauern, Dame zurück kostet ebenso viel), 8.Dxf3 (−127), Frage 8…Sxd4, 9.Dd3 Sc6 10.0-0-0 e6 11.Kb1 Ld6
+  12.Lc1 0-0 (Tiefe 24 je −1,1 bis −1,3), Bilanz Mehrbauer, Schlusssatz „richtig wäre der Läufer nach e2“ (Tiefe 24 −0,06/−0,18; nicht in wert.json).
+- `kurzfassung` [2, 10, 12] (dieselben Teile, Nummern verschoben). Film quer 786,5 s. Tests: Vertiefungsliste mit fünf Teilen, je Abzweigung ein Test
+  (Daten, Material, Werte). `kurs-pruef --wert`: gut (113 Schritte, 15 Fragen, 165 Stellungen). Spur-Gate grün (1952 pass, check ok).
+**R7 Nachtrag (Gegenlesung)**: S1-Antwort und sonst sagten „keine Figur ungedeckt“ (falsch: Dame und Türme sind ungedeckt) → jetzt „ein Schach auf e5
+träfe keine deiner Figuren“; „seinen anderen Springer“ statt „den zweiten“. W1-Frage 7…Lxf3 hat jetzt w Lh5 (die Frage nennt den freien Springer c6,
+und in „Der Läufer nach c4“ war Lh5 richtig): g4 Lg6 Se5 Sd7 Sxg6 hxg6, der Bauer d4 deckt den Springer e5, Chance auf d4 vorbei (Tiefe 24 +0,14).
+S1-Endkriterium: Die +5,90 stehen nur in der w-Folge (Endstellung nicht in wert.json, Material im Test: Weiß +1 Bauer bei gleichen Leichtfiguren);
+der Hauptweg der Abzweigung (c5) endet bei −242 für Schwarz, Test ≤ −150. Film quer 786,5 s statt 783,3: jede `tiefer`-Stelle bekommt im Film eine
+Karte „Vertiefung …“ von 2 s (tools/kurs-film.mjs:124), so vorgesehen; das R10-Kriterium heißt darum „Film wächst nur um diese Karten“ (bei sechs
+Abzweigungen etwa +12 s, Grenze 960 s). Hochkant unverändert 150,9 s.
+**Nächste Runde R8**: W2 („Der Vorstoß mit c5“: 3.e5 c5 4.c3 Sc6 5.Sf3 cxd4 6.cxd4 Lg4 7.Le2 e6 8.h3?, Frage 8…Lxf3 9.Lxf3, Frage 9…Db6 (d4 und b2),
+10.0-0? Sxd4 11.Dxd4?? bzw. Le3 Dxb2; Daten in der Tabelle oben) und S2 (Hauptfolge bis 13.c3, 13…Dc7? 14.b4! +2,61, als Ratesatz nach der Frage
+13…Sxc5; Teil hinter „Den Bauern zurückholen“, `s` = Hauptfolge bis 13.c3). Je Linie Stockfish Tiefe 24 bis zum Endkriterium verlängern, Test je
+Abzweigung, wert.json neu, Gate. Einfügen hinter dem Teil, an dem die Linie abzweigt (W2 hinter „Der Läufer kommt vor e6 heraus“, Teil 10);
+`kurzfassung` dann mitziehen. R9 S3 und W3, R10 Durchsicht 390×800 und `ready`.
+
+**R8 fertig (30.12., Commit `feat(kb): e-caro-kann R8 …`)**: zwei Abzweigungen als Teile `tiefer:true`, `art:'abweichung'`, `stufe` 1600:
+- **W2 „Der Bauer sofort nach c5“** (Teil 11, nach „Der Läufer kommt vor e6 heraus“; `s` = bis 3…c5, dort ok-Antwort): 4.c3 Sc6 5.Sf3 cxd4 6.cxd4 Lg4 7.Le2 e6
+  (alle S; weiße Züge je ≥ 38 %, n ≥ 217), Warnsatz d4, 8.h3?! (S, jeder Vierte, n 217; −66), Frage 8…Lxf3, 9.Lxf3, Frage 9…Db6 (ok Sge7: Springer nach f5),
+  Satz „am besten Le3, gibt b2; Stockfish sieht dich etwas vorn“ (Tiefe 24 −0,45), 10.0-0? (E; −211), Frage 10…Dxd4 (w Sxd4: 11.Lxd5! exd5 12.Le3 Lc5 13.Sc3 Se6 14.Sa4,
+  Gabel, Tiefe 24 0,00), 11.Dxd4 Sxd4 12.Ld1 Sc6 13.f4 Lc5+ 14.Kh2 Sge7 (−180), Bilanz Mehrbauer ohne Damen. **Abweichung vom Plan R6**: Dort stand 10…Sxd4 11.Dxd4??;
+  Tiefe 24 zeigt, dass nach 10…Sxd4 11.Lxd5 ausgleicht und 10…Dxd4 der richtige Zug ist (−2,0 bis −2,2).
+- **S2 „Die Dame nach c7“** (Teil 15, nach „Den Bauern zurückholen“; `s` = Hauptfolge bis 13.c3): Ratesatz (e5 ein drittes Mal angreifen), 13…Dc7? (+240),
+  14.b4! (deckt c5), Satz: Schlagen auf e5 holt den Bauern, aber f4–f5 (Tiefe 24 +3,3 bis +4,4), 14…a6 15.Te1 Le7 16.a4 (+302), Bilanz Weiß Mehrbauer, Schlusssatz Springer.
+- `kurzfassung` [2, 10, 13]. Film quer 790,5 s (+4 s, zwei Karten), hochkant 150,9 s. Tests: Vertiefungsliste mit sieben Teilen, je Abzweigung ein Test.
+  `kurs-pruef --wert`: gut (137 Schritte, 18 Fragen, 196 Stellungen). Spur-Gate grün (1964 pass, check ok).
+**R8 Nachtrag (Durchsicht)**: W2-Texte berichtigt: w Sxd4 „Weiß bekommt genug Spiel für die Figur“ (nach 14.Sa4 Db5 15.Sxc5 Sxc5 16.Dxd5 holt Weiß die Figur nicht zurück, Tiefe 24 0,00);
+Hinweis der Frage Dxd4 „keine Zeit für einen Gegenschlag“; Le2 „hebt die Fesselung auf“; c3 „am häufigsten“ (45 %); Schlusssatz „im achten Zug die Rochade“. Gate grün (1964 pass).
+**Nächste Runde R9**: S3 (Hauptfolge bis 15.h4, 15…Le7? 16.h5 +1,85, 16…Sf8? +2,45; Ratesatz nach der Frage 15…h5; Teil hinter „Den Bauern zurückholen“ bzw. hinter S2)
+und W3 (Hauptfolge bis 14…Se4, 15.Sb5? a6 16.Sbd4 Dxc3 −1,41; Frage 15…a6 für Schwarz) wie W2/S2: je Linie Stockfish Tiefe 24 bis Endkriterium (|Wert| ≥ 100 und
+Mehrbauer, besser ≥ 300), Test je Abzweigung, wert.json neu, Gate. Dann R10 Durchsicht 390×800 und `ready`.
+
+**kb-q-var1 beantwortet (11:45)**: sechs neue Abzweigungen; die vorhandenen Vertiefungen, Fallen und der Schluss zählen zusätzlich. Ohne Daten nur, was ein Mensch
+plausibel spielt und dessen Widerlegung in ein bis zwei Sätzen erklärbar ist; sonst eine weitere häufige Abweichung an Zug 4–6 mit Daten. Mindestens zwei nach Zug 8
+(erfüllt: S2 13…Dc7, W3 15.Sb5, dazu W2 10.0-0), beide Seiten (erfüllt: S1, S2 / W1, W2, W3). Ohne Häufigkeit keine Zahl.
+
+**R9 fertig (30.12., Commit `feat(kb): e-caro-kann R9 …`)**: eine Abzweigung, Teil `tiefer:true`, `art:'abweichung'`, `stufe` 1600:
+- **W3 „Der Springer verlässt d4“** (Teil 16, nach „Die Dame nach c7“; `s` = Hauptfolge bis 14…Se4): Ratesatz, 15.Sb5? (E; +53 → −144), Warnsatz (c3 nur noch vom Springer b5 gedeckt),
+  Frage 15…a6 (karte; w Dxc3 mit Sxc3 Sxc3: Dame für Springer und Bauer, Tiefe 24 +9,08; w Sxc3 mit Sxc3 Dxc3 Ld2: Mehrbauer, aber ausgeglichen, Tiefe 24 0,00),
+  16.Sbd4 (erzwungen: Sd6+ −2,64, Sc7+ −6,66, Sa3 −6,82), Frage 16…Dxc3 (ok Sxc3: −1,01, De1 fesselt ihn an die Dame a5, Dc7 nötig; Satz: a6 deckt b5,
+  darum kein Db5+ – nach 15.h4 Dxc3?? 16.Db5+ +7,45), 17.Lb2 Da5 18.Tac1 Le7 19.Tc2 0-0 20.Tfc1 Db6 (Tiefe 22 −1,49; wert.json −149), Bilanz Mehrbauer, König sicher.
+- Test W3 (Abzweigstelle = Hauptfolge Halbzug 28, keine Zahl, Herkunft E, Verlust Sb5 ≥ 150, Dxc3-Folge kostet die Dame, Sxc3 ausgeglichen, Ende −1 Bauer und ≤ −100, Rochade);
+  Vertiefungsliste mit acht Teilen. `kurs-pruef --wert`: gut (148 Schritte, 20 Fragen, 211 Stellungen). `kurzfassung` [2, 10, 13] unverändert.
+- **S3 noch offen, Abweichung vom Plan R6**: 15…Le7? ist bei Tiefe 24 nur +1,35 (16.h5 Sh4 17.Sxh4 Lxh4 18.Le3 Lg5), ohne Materialgewinn → fällt durchs Endkriterium.
+  Kandidat statt dessen **15…Sxc3?** (Gier, im Hauptweg geht derselbe Schlag einen Zug später nach 16.Sg5): 16.De1! (einziger Zug, +3,58; Dd2/De3 0,00, Ld2/Lb2 −8)
+  fesselt den Springer an die Dame a5. Beste Verteidigung 16…Dc7 17.Le3 (+4,4) La3 18.h5 Sf8 (+4,5); Stockfish dann 19.Ld2 (+4,93) Se4 20.Sb5 (Gabel Dc7/La3) bzw.
+  19.Lb2 – noch keine saubere Linie „Figur verloren“ gefunden. Andere Antworten bei 15.h4: Tc8 +1,48, a6 +1,83, h5 +0,55.
+  Spur-Gate grün (1982 pass, check ok). `ready` bleibt null bis R10/R11.
+**R10 fertig (30.12., Commit `feat(kb): e-caro-kann R10 …`)**: sechste Abzweigung, Teil `tiefer:true`, `art:'abweichung'`, `stufe` 1600:
+- **S3 „Der Springer holt sich a2“** (Teil 18, nach „Das Feld e4“; `s` = Hauptfolge bis 17.Dc2, statt 17…Se4): Ratesatz (Dame a5 deckt a2), 17…Sxa2?? (E; +40 → +832),
+  Zählsatz (Turm a1 und Dame c2 greifen an, nur die Dame deckt), 18.Txa2 (+731; Tiefe 24 +7,16, beste Antwort Dc5), Bilanz „Figur für zwei Bauern“, Schlusssatz:
+  Se4 ist gedeckt und sperrt die Diagonale c2–g6; nach etwa 17…Sb5? schlägt der Springer von d4 auf e6, nach fxe6 Dxg6+ (Tiefe 24: Sb5 +4,66, Sxa2 +8,17, Se2+ +6,6 bei Tiefe 22).
+- Frage 15…h5 hat jetzt `w` Sxc3: 16.De1 fesselt an die Dame a5, 16…Dc7 17.Le3 (wert.json +256; Tiefe 22 nach Le3 +2,93), „klar vorn“, kein Figurengewinn behauptet.
+- **Verworfen**: 15…Sxc3 als eigene Abzweigung (Tiefe 22: nach 16.De1 Dc7 hält nur 17.Le3 den Vorteil, alle anderen ≈ 0; keine Linie bis Material). Häufige schwarze
+  Abweichungen an Zug 4–6 mit Daten sind alle gesund (Tiefe 20–22: nach 6.Dxd3 c5 0,08, Sd7 0,28, Se7 0,27, Lb4+ 0,65; nach 5.Ld3 Lg6 0,36, Se7 0,11, Lg4 0,48;
+  5…Se7 6.Lxf5 Sxf5 7.g4? −0,59 zu klein). 9…Lxc5 nach 9.dxc5 auch gesund (0,57). 17…Sb5 als Hauptlinie verworfen: beste Verteidigung 18…Se7 bleibt verwickelt.
+- Sechs neue Abzweigungen damit komplett: S1, S2, S3 (Schwarz) und W1, W2, W3 (Weiß); nach Zug 8: W2 10.0-0, S2 13…Dc7, W3 15.Sb5, S3 17…Sxa2.
+- Test S3 (Abzweigstelle Halbzug 33, keine Zahl, Herkunft E, Zeichen ??, Verlust ≥ 300, Angreifer a1/c2 gegen Verteidiger a5, Ende Material +1 und ≥ 300, Sb5-Motiv legal,
+  w Sxc3 ≥ 200); Vertiefungsliste mit neun Teilen. `kurs-pruef --wert`: gut (154 Schritte, 20 Fragen, 214 Stellungen). `kurzfassung` [2, 10, 13] unverändert.
+  Film quer 794,5 s (+2 s Karte). Spur-Gate grün (1994 pass, check ok). `ready` bleibt null bis R11.
+**R11 fertig (30.12., Commit `feat(kb): e-caro-kann R11 …`, `stand` entwurf, ready)**: letzte Runde vor der Übergabe.
+- **Pflichtpunkt Sxc3**: Antwort der Frage 16…Sxc3 („Das Feld e4“) um drei Sätze ergänzt: einen Zug vorher war das ein Fehler; jetzt deckt kein Springer von f3 mehr d4;
+  fesselt Weiß mit der Dame nach e1, greift der Läufer von c5 den Springer d4 an, und Weiß muss ihn mit dem Läufer nach e3 decken. Stockfish Tiefe 22 (forced.mjs):
+  nach 16.Sg5 Sxc3: 17.Dc2 +0,48 (Hauptweg), 17.De1 −0,21 (Lc5), 17.Dd3/Df3 0,00, 17.Db2 −1,29. Nach 17.De1 Lc5: Le3 −0,34 einziger Zug; Ld2 −4,04, Sgf3 −1,55, Sb5 −4,01.
+  Gegenprobe ohne Sg5 (15…Sxc3 16.De1): Lc5 +4,86 (17.Ld2, Springer f3 hält d4), Dc7 +2,99 – passt zum w-Text der Frage h5.
+- **Durchsicht 390×800** hell und dunkel, zweimal: lange w-Texte (S1 Lg4, W1 Lh5, W2 Sxd4) passten nicht in die Blase → gekürzt, im zweiten Lauf alle Fragen richtig und mit
+  Fehlzug sichtbar. Bleibt rot (beide Läufe, hell und dunkel): Tafel in der Vertiefung „Der Springer nach f3“ ist höher als der Sprechbereich, abgeschnitten bei „Am Brett
+  (Großmeister)“ (`/tmp/kurse-serie-e-sicht/e-caro-kann/390x800-light-tafel.png`). app.js, style.css, Tafeltext und Daten seit R5 unverändert; Layoutfrage für ku, unter
+  `wiring`, kein Hindernis für ready. Sichttest: FEHLZUG für die vier neuen Fragen ohne `w` ergänzt (e6, Lh5, Dc7, Le7).
+- **Texte am Stück gelesen** (Teile 4, 7, 11, 15, 16, 18): keine Wörter Film/App/Buch in Sätzen, Zahlen nur mit Daten. Doppelte Bilanz in W3 (gleich wie W1) ersetzt durch
+  „Du hast einen Bauern mehr, beide Könige haben rochiert …“; in „Der Bauer sofort nach c5“ „Schau wieder auf“ → „Schau auf … nur noch die Dame und der Springer“.
+- Geänderte Sätze für kf (Stimmen): t der Frage Sxc3 („Das Feld e4“), w Lg4 (Teil 4), w Lh5 (Teil 7), w Sxd4 (Teil 11), Bilanz W3 (Teil 16), Schritt „Schau auf“ (Teil 11).
+- `kurs-pruef --wert`: gut (154 Schritte, 20 Fragen, 214 Stellungen). Film quer 813,3 s (Grenze 960), `kurzfassung` [2, 10, 13]. Spur-Gate grün (2009 pass, check ok).
+
+**Nächste Runde**: e-caro-kann liegt als ready vor (Verdrahtung im Beiblatt). Weiter mit KB.5 `e-beschleunigter-drache`: Plan aus `kurse/plan/eroeffnungen.json` lesen, Plan und
+Hauptweg hier notieren (wie bei e-caro-kann), gleich mit sechs Abzweigungen nach kb-varianten8/kb-q-var1 planen. e-italienisch und e-caro-kann nicht mehr ändern.
