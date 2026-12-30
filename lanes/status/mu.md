@@ -11,7 +11,7 @@ MU.3: m-gabel und m-grundreihe geliefert (Rang 1, 2), zuletzt 1b5ace05.
 
 - node --test tests/kurs-plan-m*.test.mjs: 13/13 grün.
 - npm run check: Exit 0 (144 Lektionen, drei bestehende Hinweise).
-- Fremde Leser von muster.json: node --test tests/kurs-stufen.test.mjs tests/kurs-plan-e*.test.mjs: 41/41 grün. tools/stufen.mjs sammelt s/fen aus muster.json; die fünf neuen Gabelstellungen brauchen bei SF einen neuen Lauf `stufen.mjs bauen` (unter wiring).
+- Fremde Leser von muster.json (Stand Grundreihe): node --test tests/kurs-stufen.test.mjs: 17/17, tests/kurs-plan-e-*.test.mjs: 7/7 grün. Neue Stellungen brauchen bei SF einen neuen Lauf `stufen.mjs bauen` (unter wiring).
 - Volle Suite laut Integrator (mu-pilot) nicht in der Spur.
 
 ## Übergabe
