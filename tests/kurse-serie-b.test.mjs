@@ -5,7 +5,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';import {ENDSPIELE} from '../endspiele.js';import {TB_ABLAGE,serieDatei} from '../tools/kurs-tb.mjs';
 import {uebungEnde} from '../kurse-lauf.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer','n-turm-spiess','n-gedeckter-freibauer','n-turm-bauer','n-ungleiche-laeufer','n-turm-abtausch-freibauer','n-springergabel-turm','n-turm-aktiver-koenig','n-turm-abschneiden','n-turm-siebte-reihe','n-laeuferspiess-turm'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
+const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer','n-turm-spiess','n-gedeckter-freibauer','n-turm-bauer','n-ungleiche-laeufer','n-turm-abtausch-freibauer','n-springergabel-turm','n-turm-aktiver-koenig','n-turm-abschneiden','n-turm-siebte-reihe','n-laeuferspiess-turm','n-vierte-reihe-opposition'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
 const P=id=>plan.find(e=>e.id==id),ohne=s=>s.replace(/[!?]+$/,'');
 const ablage=(id,dir='serie')=>{try{
@@ -505,4 +505,39 @@ test('n-laeuferspiess-turm: Spieß gewinnt den Turm, helles Feld braucht den Kö
  assert.ok(zl(q.fen).filter(z=>z.tb=='loss'&&z.san!=q.m).every(z=>Math.abs(z.dtm)>dtm(q.fen,q.m)),'König d5 ist der schnellste Weg');
  const best=Math.min(...zl(p.fen).filter(z=>z.tb=='loss').map(z=>Math.abs(z.dtm)));
  assert.deepEqual(zl(p.fen).filter(z=>z.tb=='loss'&&Math.abs(z.dtm)==best).map(z=>z.san).sort(),[p.m,...Object.keys(p.ok)].sort());
+});
+
+// Rang 28: Schwarz hält ohne Bauern. Nicht Opposition als Dauerrezept lehren:
+// nach d6 muss der König wieder an den Bauern; auf d7 kann er ihn sofort schlagen.
+test('n-vierte-reihe-opposition: einzige Remiszüge, gedeckter Durchbruch und Abfangen der neuen Dame',()=>{
+ const k=K['n-vierte-reihe-opposition'],B=Ku.bilder(k),F=B.filter(b=>b.frage).map(b=>b.frage);
+ assert.equal(k.seite,'b');assert.equal(k.ziel,'remis');assert.equal(F.length,3);
+ const start=new Chess(k.fen);start.move(F[0].m);
+ assert.equal(start.get('c6')?.color,'b');assert.equal(start.get('c4')?.color,'w');assert.equal(start.get('c5'),undefined);
+ assert.equal(start.turn(),'w');assert.ok(!start.moves().includes('Kc5'),'Opposition versperrt c5');
+ const falsch=new Chess(F[0].fen);falsch.move('Ke6');assert.ok(falsch.moves().includes('Kc5'));
+ falsch.move('Kc5');assert.equal(falsch.get('d4')?.type,'p');assert.ok(falsch.isAttacked('d4','w'),'König c5 deckt den Bauern');
+ const q2=new Chess(F[1].fen);q2.move('Kc6');assert.ok(q2.isAttacked('d6','b'),'König c6 greift d6 an');
+ assert.ok(q2.isAttacked('d7','b'),'König c6 bewacht d7');
+ const weg=new Chess(F[1].fen);weg.move('Kb7');weg.move('Kd5');assert.ok(weg.isAttacked('d6','w'),'nach dem Rückzug deckt der König den Bauern');
+ const q3=new Chess(F[2].fen);assert.ok(!q3.isAttacked('d7','w'),'Bauer auf d7 ist ungedeckt');
+ const direkt=new Chess(q3.fen());direkt.move('Kxd7');assert.ok(direkt.isInsufficientMaterial());
+ q3.move('Kc7');q3.move('d8=Q+');assert.ok(q3.isCheck());assert.ok(q3.moves().includes('Kxd8'));
+ q3.move('Kxd8');assert.ok(q3.isInsufficientMaterial());
+ const zuweit=new Chess(F[2].fen);zuweit.move('Kd6');zuweit.move('d8=Q+');assert.ok(zuweit.isCheck());
+ assert.ok(!zuweit.moves().includes('Kxd8'),'König d6 erreicht die neue Dame nicht');
+ // Die Übung endet mit beiden legalen Rettungen, auch bevor eine neue Dame erscheint.
+ const c=new Chess(k.fen);let n=0;
+ for(const b of B.filter(b=>b.haupt&&b.zug)){
+  const m=c.move(b.zug.san);if(m.color==k.seite)n++;
+  const ende=uebungEnde(k.ueben[0],c,n,m);
+  if(c.isInsufficientMaterial())assert.equal(ende.bestanden,true);else assert.equal(ende,null);
+ }
+ assert.equal(uebungEnde(k.ueben[0],direkt,4,{color:'b'}).bestanden,true);
+});
+
+test('n-vierte-reihe-opposition: jeder haltende Königszug ist als Antwort zugelassen',{skip:!TB['n-vierte-reihe-opposition']&&'externe Tablebase-Ablage fehlt'},()=>{
+ const id='n-vierte-reihe-opposition',F=Ku.bilder(K[id]).filter(b=>b.frage).map(b=>b.frage),Z=TB[id].Z;
+ assert.deepEqual(F.map(q=>Z[Ku.epd(q.fen)].filter(z=>z.tb=='draw').map(z=>z.san).sort()),[['Kc6'],['Kc6'],['Kc7','Kxd7']]);
+ for(const q of F)assert.deepEqual([q.m,...Object.keys(q.ok||{})].sort(),Z[Ku.epd(q.fen)].filter(z=>z.tb=='draw').map(z=>z.san).sort());
 });
