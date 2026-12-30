@@ -43,7 +43,8 @@
       "stellungen": 446,
       "zugbesuche": 22647,
       "fallen": 4,
-      "fallenBesuche": 2765
+      "fallenBesuche": 2765,
+      "gelegenheiten": 1853
     },
     {
       "id": "m-griechisches-geschenk",
@@ -52,7 +53,8 @@
       "stellungen": 0,
       "zugbesuche": 0,
       "fallen": 0,
-      "fallenBesuche": 0
+      "fallenBesuche": 0,
+      "gelegenheiten": 10
     },
     {
       "id": "m-opfer-e6-f7",
@@ -61,7 +63,8 @@
       "stellungen": 514,
       "zugbesuche": 34457,
       "fallen": 4,
-      "fallenBesuche": 2765
+      "fallenBesuche": 2765,
+      "gelegenheiten": 2103
     },
     {
       "id": "m-gabel",
@@ -22052,6 +22055,48 @@
       ]
     },
     {
+      "id": "m-patt",
+      "name": "Patt als Rettung",
+      "familie": "Verteidigung",
+      "stufe": 1600,
+      "zeichen": [
+        "König ohne legalen Zug, eigene Bauern blockiert",
+        "Letzte bewegliche Schwerfigur kann sich mit Schach aufdrängen"
+      ],
+      "bedingungen": [
+        {
+          "k": "zugrecht",
+          "kurz": "Nach Wegfall der Opferfigur hat die Verteidigung keinen legalen Zug und steht nicht im Schach"
+        },
+        {
+          "k": "annahme",
+          "kurz": "Jede Annahme des Opfers ergibt Patt oder Dauerschach; Ablehnung und Ausweichen des Königs geprüft"
+        },
+        {
+          "k": "ausweg",
+          "kurz": "Geht nicht, wenn die stärkere Seite ein Feld freigeben oder mit einem Ruhezug das Patt vermeiden kann"
+        }
+      ],
+      "in": [
+        "e-caro-kann",
+        "e-slawisch",
+        "e-london"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.08,
+        "verlust": 0.45,
+        "uebertragbar": 0.6,
+        "geschaetzt": true
+      },
+      "endspiele": [
+        "n-patt-damenopfer",
+        "n-patt-turmopfer",
+        "n-matt-statt-patt"
+      ],
+      "gewicht": 0.0216,
+      "rang": 32
+    },
+    {
       "id": "m-festung",
       "name": "Festung",
       "familie": "Verteidigung",
@@ -22082,7 +22127,49 @@
         "geschaetzt": true
       },
       "gewicht": 0.020800000000000003,
-      "rang": 32
+      "rang": 33
+    },
+    {
+      "id": "m-unterverwandlung",
+      "name": "Unterverwandlung",
+      "familie": "Umwandlung",
+      "stufe": 1800,
+      "zeichen": [
+        "Bauer auf der vorletzten Reihe",
+        "Damenumwandlung setzt patt, verliert gegen Schach oder lässt eine Gabel aus"
+      ],
+      "bedingungen": [
+        {
+          "k": "dame",
+          "kurz": "Damenumwandlung konkret geprüft: Patt, Schach des Gegners oder verlorener Gewinn"
+        },
+        {
+          "k": "figur",
+          "kurz": "Turm vermeidet das Patt beziehungsweise Springer gibt Schach oder Gabel"
+        },
+        {
+          "k": "ausweg",
+          "kurz": "Geht nicht, wenn die Dame dasselbe erreicht oder der Bauer vorher geschlagen wird"
+        }
+      ],
+      "in": [
+        "e-caro-kann",
+        "e-spanisch",
+        "e-london"
+      ],
+      "lerngewinn": {
+        "haeufig": 0.02,
+        "verlust": 0.4,
+        "uebertragbar": 0.5,
+        "geschaetzt": true
+      },
+      "endspiele": [
+        "n-turmunterverwandlung",
+        "n-springerunterverwandlung-schach",
+        "n-springerunterverwandlung-gabel"
+      ],
+      "gewicht": 0.004,
+      "rang": 34
     }
   ]
 }
