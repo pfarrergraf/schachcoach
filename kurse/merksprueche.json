@@ -6,9 +6,9 @@
  "m-griechisches-geschenk": {"text": "Fehlt auf f6 das Pferd, ist h7 einen Blick wert.", "fuer": "m-griechisches-geschenk"},
  "n-opposition": {"text": "Könige Aug in Aug: Wer ziehen muss, der weicht.", "fuer": "n-opposition"},
  "n-quadrat": {"text": "Tritt der König ins Quadrat, kommt der Bauer nicht zur Tat.", "fuer": "n-quadrat"},
- "n-damenmatt": {"text": "Die Dame engt ein, der König setzt matt: Lass immer ein Feld.", "fuer": "n-damenmatt"},
+ "n-damenmatt": {"text": "Erst kommt der König, dann das Matt: Ohne freies Feld droht Patt.", "fuer": "n-damenmatt"},
  "n-sechste": {"text": "König auf der Sechsten vor dem Bauern gewinnt – nur nicht am Rand.", "fuer": "n-sechste"},
- "n-halten": {"text": "Geh gerade zurück, dann stell dich gegenüber: So hältst du das Remis.", "fuer": "n-halten"},
- "m-gabel": {"text": "Zwei Ziele, ein Zug: Meist kann der Gegner nur eines retten.", "fuer": "m-gabel"},
- "m-grundreihe": {"text": "Kein Luftloch, kein Verteidiger: Dann ist das Schach auf der Grundreihe Matt.", "fuer": "m-grundreihe"}
+ "n-halten": {"text": "Gerade zurück, dann gegenüber: So rettest du das Remis hinüber.", "fuer": "n-halten"},
+ "m-gabel": {"text": "Zwei Ziele, ein Zug: Für beide ist selten Zeit genug.", "fuer": "m-gabel"},
+ "m-grundreihe": {"text": "Ein Luftloch zur rechten Zeit, und das Matt ist weit.", "fuer": "m-grundreihe"}
 }
