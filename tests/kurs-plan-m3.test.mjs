@@ -1,11 +1,25 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {pruefeMuster3, zugfolge3, ziele, grundreihe, ueberlastet, abzug, spiele, MUSTER3, STELLEN3} from '../tools/kurs-muster.mjs';
+import {pruefeMuster3, zugfolge3, ziele, grundreihe, ueberlastet, abzug, ablenkung, spiele, MUSTER3, STELLEN3, redaktion3, paarinventar3} from '../tools/kurs-muster.mjs';
 
 const plan = JSON.parse(readFileSync(new URL('../kurse/plan/muster.json', import.meta.url), 'utf8'));
 const geliefert = plan.muster.filter(x => MUSTER3[x.id] && x.geht);
 const epd = fen => fen.split(' ').slice(0, 4).join(' ');
+
+test('MU.3 Ablenkung: nur legale Annahmen; ein zweiter Verteidiger bleibt sichtbar', () => {
+  const nach = fen => {const c = spiele('', fen); return ablenkung(c, c.move('f6'));};
+  const allein = nach('6k1/3n4/1q6/5P2/8/4B3/8/7K w - - 0 1');
+  assert.deepEqual(allein, [{von:'d7', annahme:'Nxf6', ziel:'b6', ersatz:[], schlag:['Bxb6']}]);
+  const ersatz = nach('6k1/b2n4/1q6/5P2/8/4B3/8/7K w - - 0 1');
+  assert.deepEqual(ersatz[0].ersatz, ['a7']);
+  // Läufer a7 ist an König a8 gefesselt: geometrische Deckung erlaubt keine Rücknahme.
+  assert.deepEqual(nach('k7/b2n4/1q6/5P2/8/4B3/8/R6K w - - 0 1')[0].ersatz, []);
+  // Springer d7 deckt geometrisch f6, darf aber die d-Linie zum König nicht räumen.
+  assert.deepEqual(nach('3k4/3n4/1q6/5P2/8/4B3/8/3R3K w - - 0 1'), []);
+  // Ohne Angriff auf das bisher gedeckte Ziel gibt es keine Ablenkung.
+  assert.deepEqual(nach('6k1/3n4/1q6/5P2/8/8/4B3/7K w - - 0 1'), []);
+});
 
 test('MU.3 Abzug: nur neu freigegebene Linien durch das Ausgangsfeld zählen', () => {
   const nach = (fen, san) => {const c = spiele('', fen); return abzug(c, c.move(san));};
@@ -211,4 +225,99 @@ test('MU.3 Abzug: drei Eröffnungen, freie Linie und tragfähiges Tempo', () => 
   const vertauscht = structuredClone(a);
   for (const s of vertauscht.gehtNicht) s.fehlt = s.fehlt === 'linie' ? 'tempo' : 'linie';
   assert.ok(pruefeMuster3(vertauscht).length > 0);
+});
+
+test('MU.3 Ablenkung: drei Eröffnungen; Annahme, Ablehnung und Ersatzdeckung belegt', () => {
+  const a = plan.muster.find(x => x.id === 'm-ablenkung');
+  const spec = MUSTER3[a.id];
+  assert.ok(a.geht.length >= 3 && a.gehtNicht.length >= 2);
+  assert.deepEqual(new Set(a.geht.map(s => s.aus)), new Set(['e-london', 'e-italienisch', 'e-caro-vorstoss']));
+  assert.deepEqual(new Set(a.gehtNicht.map(s => s.fehlt)), new Set(['zwang', 'ersatz']));
+  const geht = id => a.geht.find(s => s.id === 'ablenkung-' + id);
+  const nach = s => {const c = spiele(s.s); return {c, zug:c.move(s.m)};};
+  for (const [id, von, ziel, annahme] of [
+    ['london', 'd5', 'c4', 'dxe4'], ['italienisch', 'f6', 'e4', 'Nxg4'], ['caro-vorstoss', 'b6', 'c7', 'Qxb5'],
+  ]) {
+    const s = geht(id), {c, zug} = nach(s);
+    assert.ok(spec.motiv(c, zug), s.id);
+    assert.ok(ablenkung(c, zug).some(x => x.von === von && x.ziel === ziel && x.annahme === annahme && !x.ersatz.length));
+    assert.ok(s.rechnung.zweige.some(x => x.art === 'annahme' && x.s[1] === annahme));
+    assert.ok(s.rechnung.zweige.some(x => x.art === 'ablehnung'));
+  }
+  // Die Hauptvariante muss die beste Verteidigung zeigen; die angebotene Figur kann auch stehen bleiben.
+  assert.ok(spiele('Rxe4 dxe4 Nxc4', geht('london').fen));
+  assert.ok(spiele('Ng4 Nxg4 Rxe4', geht('italienisch').fen));
+  assert.ok(spiele('Nxb5 Qxb5 Bxc7', geht('caro-vorstoss').fen));
+  const ersatz = a.gehtNicht.find(s => s.fehlt === 'ersatz');
+  const e = nach(ersatz);
+  assert.ok(spec.fehlt.ersatz.brett(e.c, e.zug));
+  assert.deepEqual(ablenkung(e.c, e.zug).find(x => x.ziel === 'c4').ersatz, ['b5']);
+  assert.ok(spiele('Rxe4 dxe4 Nxc4 Qxc4', ersatz.fen));
+  const zwang = a.gehtNicht.find(s => s.fehlt === 'zwang');
+  const z = nach(zwang);
+  assert.ok(spec.fehlt.zwang.brett(z.c, z.zug));
+  assert.ok(spec.fehlt.zwang.antwort(zwang.folge[1], z.zug));
+  assert.ok(spiele('Ng4 Qxe2', zwang.fen));
+  assert.ok(!spiele('Ng4 Qxe2', zwang.fen).moves({verbose:true}).some(m => m.from === 'a1' && m.to === 'e2'));
+  for (const s of a.gehtNicht) {
+    const p = spiele(s.s), q = spiele(a.geht.find(x => x.id === s.paar).s), diff = [];
+    for (const f of 'abcdefgh') for (const r of '12345678') {
+      const sq = f + r;
+      if (JSON.stringify(p.get(sq)) !== JSON.stringify(q.get(sq))) diff.push(sq);
+    }
+    assert.equal(diff.length, 2);
+    const [u, v] = diff;
+    assert.deepEqual(p.get(u), q.get(v));
+    assert.deepEqual(p.get(v), q.get(u));
+    assert.ok(!p.get(u) || !p.get(v));
+  }
+  const bad = change => {
+    const p = structuredClone(a); change(p);
+    assert.ok(pruefeMuster3(p).length, 'beschädigter Ablenkungsbeleg muss scheitern');
+  };
+  bad(p => {p.geht[0].rechnung.zweige = [];});
+  bad(p => {p.geht[0].rechnung.zweige = p.geht[0].rechnung.zweige.filter(x => x.art !== 'annahme');});
+  bad(p => {p.geht[0].rechnung.zweige = p.geht[0].rechnung.zweige.filter(x => x.art !== 'ablehnung');});
+  bad(p => {p.geht[0].rechnung.zweige[0].art = 'falsch';});
+  bad(p => {p.geht[0].rechnung.zweige[0].rechnung.t = 25;});
+  bad(p => {p.geht[0].rechnung.zweige[0].s = ['a3', 'a6'];});
+  bad(p => {p.geht[0].rechnung.zweige.push(p.geht[0].rechnung.zweige[0]);});
+  bad(p => {for (const s of p.gehtNicht) s.fehlt = s.fehlt === 'zwang' ? 'ersatz' : 'zwang';});
+});
+
+
+test('MU Gegenlesung: gesprochene Felder enthalten Klartext und je Satz einen Gedanken', () => {
+  for (const p of geliefert) for (const s of [...p.geht, ...p.gehtNicht]) {
+    assert.deepEqual(redaktion3(s.warum), [], s.id);
+  }
+  for (const text of ['Nach Rxd1 flieht der König.', 'Da4+ trifft nur den König.', 'Nach Txd4 fällt der Bauer.', 'Es folgt axb5.', 'Dann 0-0.']) {
+    assert.ok(redaktion3(text).includes('Zugschrift im gesprochenen Feld'), text);
+  }
+  assert.ok(redaktion3('Ein Gedanke; ein zweiter Gedanke.').length);
+  assert.deepEqual(redaktion3('Der Turm auf d4 fällt. Der König flieht nach f2.'), []);
+});
+
+test('MU Gegenlesung: Inventarvergleich erkennt auch den stehen gebliebenen Bauern', () => {
+  const abweichend = [];
+  for (const p of geliefert) for (const s of p.gehtNicht) {
+    const ja = p.geht.find(y => y.id === s.paar);
+    if (!paarinventar3(s.fen, ja.fen)) abweichend.push(s.id);
+  }
+  assert.deepEqual(abweichend, ['grundreihe-drache-zweite-rb3']);
+});
+
+test('MU Gegenlesung: Lehrfolgen enden vor den beanstandeten späteren Fehlern', () => {
+  const stellen = geliefert.flatMap(p => [...p.geht, ...p.gehtNicht]);
+  const hole = id => stellen.find(s => s.id === id);
+  assert.deepEqual(hole('ueberlastung-slawisch').folge, ['Bxa5', 'Nxg3', 'hxg3']);
+  assert.deepEqual(hole('gabel-damengambit-d4').folge, ['Qa4+', 'b5', 'Qd1']);
+  for (const s of stellen.filter(x => STELLEN3.find(y => y.id === x.id)?.bis)) {
+    const quelle = STELLEN3.find(y => y.id === s.id);
+    assert.equal(s.folge.length, quelle.bis);
+    assert.deepEqual(s.folge, [s.m, ...s.rechnung.zug.varianten[0].folge].slice(0, quelle.bis));
+    // Die Rechnung bleibt als vollständiger Beleg erhalten.
+    assert.ok(s.rechnung.zug.varianten[0].folge.length >= s.folge.length);
+  }
+  assert.match(hole('grundreihe-drache-zweite-rb3').warum, /Fluchtfelder/);
+  assert.doesNotMatch(hole('gabel-damengambit-d4').warum, /nur den König/);
 });

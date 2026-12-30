@@ -76,9 +76,31 @@ test('Falle und Muster: Kennzeichen mit Seite, Musterzeile mit Titel des Musterk
  assert.ok(f.length);assert.ok(f.every(b=>b.marke==='Falle · Weiß stellt sie'));
  assert.ok(P.filter(b=>!b.falle).every(b=>b.marke===''));
  assert.equal(daten.musterTitel['probe-m'],lies('probe-m.json').titel);
- assert.ok(P.filter(b=>!b.tafel).every(b=>b.musterZeile==='Muster: '+lies('probe-m.json').titel));
+ const mit=P.filter(b=>!b.tafel&&(b.muster?.length||b.frage?.muster?.length));
+ assert.ok(mit.length);assert.ok(mit.every(b=>b.musterZeile==='Muster: '+lies('probe-m.json').titel));
+ assert.ok(P.filter(b=>(!b.muster?.length&&!b.frage?.muster?.length)||b.tafel).every(b=>b.musterZeile===''));
  // Ohne Musterdatei: Kennung ohne Vorsilbe, nie leer.
- assert.equal(kursbilder({...K,muster:['m-griechisches-geschenk']},W)[0].musterZeile,'Muster: griechisches geschenk');
+ const teil=structuredClone(K);teil.teile[0].muster=['m-griechisches-geschenk'];
+ assert.equal(kursbilder(teil,W)[0].musterZeile,'Muster: griechisches geschenk');
+});
+
+test('Musterzeile: nur am markierten Teil oder Schritt, ohne Übertrag auf Nachbarteile und Tafeln',()=>{
+ const kurs=structuredClone(K);kurs.teile[4].muster=['probe-m'];
+ for(const format of ['quer','hoch']){
+  const P=kursbilder(kurs,W,{...daten,format});
+  for(const b of P){
+   const bezug=!b.tafel&&(b.teil===4||b.muster?.includes('probe-m')||b.frage?.muster?.includes('probe-m'));
+   assert.equal(b.musterZeile,bezug?'Muster: '+lies('probe-m.json').titel:'',`${format}, Teil ${b.teil}, Schritt ${b.nr}`);
+  }
+  if(format==='quer')assert.equal(P[0].musterZeile,'');
+  assert.ok(P.some(b=>b.musterZeile),'markierte Schritte bleiben auch in der Kurzfassung sichtbar');
+  assert.ok(P.filter(b=>b.frage?.muster?.length).every(b=>b.musterZeile),'Verweis an der Frage gilt vor und nach der Antwort');
+ }
+ // Der echte London-Kurs nennt das Muster kursweit und am betreffenden Fallenteil, nicht beim Aufbau.
+ const L=lies('e-london.json'),P=kursbilder(L,lies('e-london.wert.json'),kursdaten(L));
+ assert.equal(P[0].musterZeile,'');
+ assert.ok(P.some(b=>b.musterZeile&&b.k==='Das griechische Geschenk'));
+ assert.ok(P.filter(b=>!b.tafel).every(b=>Boolean(b.musterZeile)===Boolean(b.muster?.length||b.frage?.muster?.length||L.teile[b.teil].muster?.length)));
 });
 
 test('Dauer: Kern quer unter 8 oder über 15 Minuten wird gemeldet, hochkant nicht; --plan ohne Ton',()=>{
@@ -88,7 +110,7 @@ test('Dauer: Kern quer unter 8 oder über 15 Minuten wird gemeldet, hochkant nic
  assert.equal(argumente(['probe-e','--plan']).plan,true);
 });
 
-test('Serie: Kurse aus dem Index je quer und hochkant, höchstens zwei zugleich, ein Fehler hält die anderen nicht auf',async()=>{
+test('Serie: Kurse aus dem Index nacheinander auf dem Spurport, ein Fehler hält die anderen nicht auf',async()=>{
  const a=serienauftraege(['--stumm'],()=>['n-a','n-b']);
  assert.deepEqual(a.map(x=>x.id+'.'+x.format),['n-a.quer','n-a.hoch','n-b.quer','n-b.hoch']);
  assert.deepEqual(a[1].args,['n-a','--format','hoch','--stumm']);
@@ -99,13 +121,13 @@ test('Serie: Kurse aus dem Index je quer und hochkant, höchstens zwei zugleich,
  const fs2=await import('node:fs'),os=await import('node:os'),path=await import('node:path');
  const tmp=fs2.mkdtempSync(path.join(os.tmpdir(),'kf-serie-'));let laufen=0,hoechst=0;const meta=[];
  try{
-  const r=await serie(['n-turmmatt','n-lucena','--stumm'],{parallel:2,
+  const r=await serie(['n-turmmatt','n-lucena','--stumm'],{
    einzeln:async args=>{laufen++;hoechst=Math.max(hoechst,laufen);await new Promise(r=>setTimeout(r,20));laufen--;
     if(args[0]==='n-lucena'&&args[2]==='hoch')throw Error('Hochkant länger als drei Minuten.');
     const z=path.join(tmp,args[0]+'.'+args[2]+'.json');fs2.writeFileSync(z,JSON.stringify([{nr:0,k:'A',t0:0,t1:5,frage:true},{nr:0,k:'A',t0:5,t1:9},{nr:1,k:'A',t0:9,t1:12,tafel:'merkspruch'}]));
     return {video:z.replace('.json','.mp4'),zeitleiste:z,sekunden:12,meldungen:[]}},
    meta:async args=>{meta.push(args.join(' '))},bilder:(video,zeit)=>standbildzeiten(zeit).map(([n])=>n)});
-  assert.equal(hoechst,2);
+  assert.equal(hoechst,1);
   assert.deepEqual(r.map(x=>x.fehler?'Fehler':x.standbilder.join('+')),['einstieg+frage+antwort+merkspruch','einstieg+frage+antwort+merkspruch','einstieg+frage+antwort+merkspruch','Fehler']);
   assert.match(r[3].fehler,/drei Minuten/);assert.equal(meta.length,3);assert.ok(meta.includes('n-lucena --format quer'));
  }finally{fs2.rmSync(tmp,{recursive:true,force:true})}

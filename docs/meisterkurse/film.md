@@ -104,8 +104,9 @@ ganzen Kurses (Links und App spielen den ganzen Kurs).
 - **Gegnerzug bei der Frage** (kf-index1): Während der Denkpause steht der letzte Zug des Gegners als blauer Pfeil
   (`GEGNERPFEIL`) samt Feldmarke auf dem Brett; ohne Zug davor (Kursbeginn ohne Vorgeschichte) bleibt das Brett leer.
 - **Falle**: gelbes Kennzeichen „Falle · Weiß stellt sie“ (`fuer`) über dem Kapitel, auf allen Bildern des Fallenteils.
-- **Muster**: kleine Zeile „Muster: <Titel>“ aus `kurse/<m-id>.json` (Verweise am Schritt und Teil, sonst am Kurs);
-  ohne Datei die Kennung ohne Vorsilbe.
+- **Muster**: kleine Zeile „Muster: <Titel>“ aus `kurse/<m-id>.json`, ohne Datei die Kennung ohne Vorsilbe.
+  Nur Verweise am konkreten Schritt, an der Frage oder am Teil erscheinen im Film. Kursweite Verweise gelten für Übersicht
+  und Metadaten; Vertiefungs- und Schlusstafeln zeigen keine Musterzeile.
 - **Dauer**: `node tools/kurs-film.mjs <id> --plan [--format quer|hoch]` rechnet Zeitleiste und Dauer ohne Rendern.
   Liegt der Kern quer unter 8 oder über 15 Minuten (Eröffnungen: 16 Minuten, Hauptfilm samt beiden Fallen; Entscheidung
   KAI 30.12.), meldet die CLI es auf stderr und im Ergebnis (`meldungen`). Abweichungen darüber tragen `tiefer:true` und
@@ -129,7 +130,8 @@ node tools/kurs-film.mjs --serie n-lucena e-london --stumm     # nur die genannt
 ```
 
 Ohne Kennungen nimmt die Serie jede Kennung aus `kurse/index.json`, je quer (Kern) und hochkant (`kurz`), höchstens
-zwei Renderläufe zugleich (jeder Lauf auf einem freien Loopback-Port). Je fertigem Film danach `tools/kurs-meta.mjs
+ein Renderlauf zugleich auf dem Spurport 8992. Browsertests verwenden ausdrücklich freie Loopback-Ports
+und die Renderprobe übergibt dafür `film(args, {port:0})`. Je fertigem Film danach `tools/kurs-meta.mjs
 <id> --format <f>` (nach `<Filmordner>/meta/`) und Standbilder nach `<Filmordner>/standbilder/<id>.<f>.<name>.png`:
 `einstieg` (erstes Bild), `frage` (mitten in der ersten Denkpause), `antwort` (ihre Auflösung), `statistik` (erste
 Statistiktafel, falls vorhanden), `merkspruch` (Schlusstafel, falls vorhanden). Ein Fehler, etwa

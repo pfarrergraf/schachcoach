@@ -12,7 +12,71 @@ Die drei Pilotendspiele sind vollständig gegen die Lichess-Tablebase geprüft
 Tiefe 30 berechnet. Für alle übrigen Einträge mit höchstens sieben Steinen
 prüft `node tools/kurs-tb.mjs --liste` das Urteil der Startstellung
 (`pruefung: "tablebase"`, `urteil` mit Quelle). Bisher ist das nur das Urteil:
-Lehrfolge, Fehler und Baum fehlen dort noch (KN.3).
+Lehrfolge, Fehler und Baum fehlen dort überwiegend noch (KN.3).
+
+### KN.6: erstes Serienpaket
+
+Für `n-opposition`, `n-quadrat`, `n-damenmatt`, `n-sechste` und `n-halten`
+erzeugt das Werkzeug zusätzlich die Vorführung und ein bis drei Fehlzugfragen.
+Bei Gewinn geht es bis zum Matt: `folge` endet gegebenenfalls schon bei der
+Umwandlung, `bisMatt` enthält dann den Rest. Im Remis endet die Vorführung
+mit Patt, Materialremis, Zugwiederholung oder der 50-Züge-Regel; das genaue
+Tablebase-Urteil bleibt nach jedem Halbzug erhalten.
+
+Die Pläne beginnen mit dem seitlichen Königsschritt in die Opposition,
+dem Lauf des entfernten Freibauern, dem Absperren mit der Dame, dem König
+vor dem Bauern beziehungsweise der direkten Opposition beim Halten.
+Jeder geplante Zug muss das Ziel halten. Danach folgt der kürzeste Gewinn,
+der Gegner wählt die längste Gegenwehr (DTM, falls vorhanden, sonst DTZ).
+Im Remis darf der Angreifer seinen Bauern vorbringen, solange das Remis
+erhalten bleibt; identische Stellungen bekommen identische Antworten.
+
+Im Repository stehen nur `plan`, `folge`, `bisMatt`, `ende`, `fehler` und
+das Starturteil. `auch`, `baum` und sämtliche Tablebase-Antworten liegen unter
+`~/.local/share/schachcoach/kurse/tb/serie/<id>.json`; ist die Hauptablage
+nicht beschreibbar, wird `/tmp/schachcoach-kurse/tb/serie/` verwendet.
+Die Alternativen und Gegenantworten umfassen auch den Abschnitt nach der
+Umwandlung. Fehlzugfragen betreffen falsche Königstempi, Bauernvorstöße
+und Pattfallen. Sie wiederholen weder dieselbe Frage an derselben Stellung
+noch denselben Fehlzug mehrfach und fragen keine themenfremden
+Unterverwandlungen ab. Beim Damenmatt steht die Pattfalle in einem eigens
+belegten Nebenweg (`fehler[].vor`): Der Hauptweg gegen zäheste Verteidigung
+enthält keine solche Gelegenheit. Der Nebenweg erhält bei jedem Aufbauzug
+das Gewinnurteil, behauptet aber keine zäheste Verteidigung.
+Die Widerlegung eines Fehlers zeigt bis zu vier beste Halbzüge mit
+anschließendem exaktem Tablebase-Urteil; sie behauptet kein erzwungenes Matt.
+
+Fortsetzbar wiederholen, stets unter der gemeinsamen Netzsperre:
+
+```sh
+flock "$HOME/.local/share/schachcoach/kurse/tb/netz.lock" node tools/kurs-tb.mjs --serie
+```
+
+Jedes fertige Endspiel wird einzeln gespeichert. Wiederholungen lesen den
+Rohcache; `--offline` verbietet neue Abfragen. Die Tests prüfen die legalen
+Folgen und Enden ohne Netz und vergleichen sie bei vorhandener externer
+Ablage zusätzlich mit jedem Tablebase-Beleg, den Alternativen und der
+zähesten Gegenwehr. Die bisherige Grenze von 40 Halbzügen nach der
+Umwandlung entfällt; der gesamte Lauf bleibt auf 240 Halbzüge begrenzt.
+
+Abgenommenes erstes Serienpaket (30.12.):
+
+| Kennung | Folge | Nach Umwandlung bis Matt | Ende | Fehler | Tablebase-Belege |
+| --- | ---: | ---: | --- | ---: | ---: |
+| n-opposition | 25 | 16 | Matt | 3 | 283 |
+| n-quadrat | 7 | 18 | Matt | 1 | 252 |
+| n-damenmatt | 17 | 0 | Matt | 1 | 244 |
+| n-sechste | 9 | 12 | Matt | 3 | 191 |
+| n-halten | 11 | 0 | blanke Könige nach e8=D+ Kxe8 | 3 | 35 |
+
+Längen sind Halbzüge. Das Paket belegt **1003 unterschiedliche Stellungen**;
+die Zählung umfasst die Alternativen und Fehlerwege. Diese Belege stammen
+aus zwischengespeicherten Tablebase-Abfragen, nicht aus Engine-Schätzungen.
+Die vollständige Liste mit 120 Einträgen belegt jetzt 165726 Bytes.
+Eine Offline-Wiederholung des Pakets erzeugt dieselbe Datei bytegleich und
+verursacht null neue Tablebase-Abfragen. Neue Belege wurden in mehreren
+fortsetzbaren Läufen ergänzt; die Zahl 1003 zählt daher die eindeutigen
+belegten Stellungen, nicht nur die Abfragen des letzten Teilaufrufs.
 
 Die 30 Stellungen des vierten Pakets wurden vor der Aufnahme gegen die
 Tablebase geprüft. Entwürfe, deren Ziel nicht stimmte, wurden gestrichen

@@ -1,73 +1,46 @@
-# Spur KN – viertes Paket (120 Endspiele), Tablebase-Urteil je Startstellung (30.12.)
+# Spur kn – KN.6, erstes Serienpaket
 
 ## Ergebnis
 
-Eine Scheibe von KN.1/KN.2, Commit 4d97f84c (`ready`).
+Fertig: `n-opposition`, `n-quadrat`, `n-damenmatt`, `n-sechste`, `n-halten`.
+Gewinnfolgen führen gegen zäheste Verteidigung bis Matt; das Remisbeispiel
+endet nach e8=D+ Kxe8 mit blanken Königen. Geprüfte Lehrzüge: Kd4, a5,
+Dd3, Kd6, Ke7. Jeder Aufbauzug hält das Tablebase-Urteil.
 
-- `kurse/plan/endspiele.json`: 30 neue Einträge, jetzt 120 von 200. Darunter
-  Turmspieß hinter dem Randbauern und als Gegenstück der König auf g7,
-  Philidor mit Schachs von hinten, Dame gegen Turm, Turm gegen Springer und
-  Turm gegen Läufer in der falschen Ecke, Turm und Leichtfigur gegen Turm,
-  die Festung gegen die Dame, Dauerschach, Matt statt Patt, Treppenmatt,
-  Randbauer, zwei gegen einen, Springerbauer und Gegenopposition auf der
-  vierten Reihe, gleichfarbige und ungleiche Läufer, Saavedra und der
-  rasende Turm. Je Eintrag: `stufe`, `muster` (nur aus muster.json) und
-  `lerngewinn` mit `gewicht`.
-- Jede neue Stellung wurde **vor** der Aufnahme gegen die Tablebase geprüft.
-  Zwei Entwürfe sind gestrichen. Zwei weitere sind mit neuem Titel und neuem
-  Ziel aufgenommen (ungleiche Läufer: die Bauern gewinnen; zwei Bauern auf
-  der zweiten Reihe gegen den Turm: die Bauern gewinnen).
-- `tools/kurs-tb.mjs --liste [--offline]`: fortsetzbar über den Cache.
-  - Ordnet nach Gewicht, bei Gleichstand nach Kennung. Bricht ab, falls sich
-    ein Pilotrang aus `kurse/n-*.json` verschieben würde (2/5/12 halten).
-  - Schreibt `pruefung:"tablebase"` und `urteil` {tb aus Sicht der Lernseite,
-    dtz, dtm, sicht, quelle} je Startstellung atomar.
-  - Erzeugt die Tabelle in docs/meisterkurse/endspiele.md neu.
-  - `--offline` reproduziert den Stand ohne neue Abfragen.
-- **101 von 120** haben ein belegtes Urteil. Der Durchbruch (8 Steine) bleibt
-  `engine`, jetzt auf Rang 38.
-- **15 ältere Einträge widersprechen der Tablebase** und bleiben `offen`.
-  Keiner davon stammt aus endspiele.js: n-koenigsdurchbruch,
-  n-turm-aktiver-koenig, n-turm-abschneiden, n-turm-siebte-reihe,
-  n-laeuferspiess-turm, n-bauernhebel, n-ferne-opposition,
-  n-turm-seitenschach, n-doppelbauer, n-dame-randbauer-remis,
-  n-randbauer-abgedraengt, n-turm-randbauer-remis,
-  n-laeufer-randbauer-richtig, n-springerunterverwandlung-gabel,
-  n-springerunterverwandlung-schach. Die Doku nennt die Art der Abweichung.
-- `--liste --offline` nach dem Commit: Arbeitsbaum unverändert (geprüft).
-- Tablebase-Abfragen gesamt: 754 eindeutige Stellungen (128 neu in dieser Runde).
-- Tests: Urteil gleich Ziel, Quelle samt URL, DTZ-Vorzeichen,
-  höchstens sieben Steine, viertes Paket vollständig und unter dem Gewicht
-  von Lucena, Motive am Brett (Patt nach Qd6, Saavedra c8=D patt / c8=T,
-  rasender Turm, Spieß, Dauerschach), Einheitstests für ordne/urteil mit
-  synthetischer Tablebase (cursed-win zählt nicht als Gewinn).
+Im Repo: Plan, Folge, gegebenenfalls bisMatt, Ende, Starturteil und 1–3
+Fehlzugfragen. Die Fragen betreffen das Kursmotiv vor der Umwandlung;
+keine wiederholten Fragen und keine beiläufigen Unterverwandlungen.
+Die Pattfalle des Damenmatts steht in einem ausdrücklich belegten Nebenweg
+(`fehler[].vor`), der keine zäheste Verteidigung behauptet.
 
-## Spur-Gate (gemäß kn-gate nur eigene Tests)
+Externe Ablage: `/home/benjamin_graf/.local/share/schachcoach/kurse/tb/serie/<id>.json`
+mit `eintrag`, `stellungen`, `auch`, `baum`. Kein Ausweichen nach /tmp nötig.
+1003 unterschiedliche Tablebase-Stellungen. Die gesamte Kursliste mit
+120 Einträgen belegt 165726 Bytes. Kein Shared File geändert; KN.6 ist erst
+für die ersten fünf fertig und bleibt deshalb in TASKS.md offen.
 
-- kurs-plan-n, kurs-plan-n-tb, kurse-pilot, kurse-pilot-muster,
-  kurse-nachtrag und kurse: 70 von 70 grün.
-- node tools/check.mjs: alles in Ordnung, 144 Lektionen, 3 bekannte Hinweise.
+## Prüfung
+
+- `node --test tests/kurs-plan-n*.mjs`: 45 bestanden, 0 Fehler, 0 übersprungen;
+  außerhalb der Sandbox mit Zugriff auf sämtliche externen Belege geprüft.
+- `node tools/check.mjs`: Exit 0, 144 Lektionen, drei vorhandene Hinweise.
+- `--serie --offline`: null neue Tablebase-Abfragen; Kursdatei bytegleich.
+- `node --test tests/*.test.mjs`: in der Sandbox ausgeführt, 169 von 179
+  Testdateien bestanden, zehn fremde Fehler. Gemäß Integratorantwort vom
+  30.12. 00:07 nicht erneut untersucht; für die Übergabe gelten eigene Tests
+  und check. Der Runner fährt das volle Gate vor dem Merge.
+- `git diff --check`: sauber.
+
+Protokolle: `/tmp/kn-own-tests.log`, `/tmp/kn-check.log`,
+`/tmp/kn-gate-tests.log`, `/tmp/kn-offline.log`.
+Kein Commit selbst ausgeführt. Bereit-Anforderung steht in
+`handoff/lanes/kn.commit.json`; die SHA setzt ausschließlich der Runner.
 
 ## Nächster Schritt
 
-1. Die 15 abweichenden Einträge berichtigen oder streichen. Die FEN wird so
-   geändert, dass Titel und Lehre stimmen; danach `node tools/kurs-tb.mjs --liste`
-   erneut laufen lassen, bis 0 abweichen. Nie das Ziel schönreden. Ein
-   gestrichener Eintrag wird durch einen geprüften neuen ersetzt, und das
-   Gewicht bleibt unter 0,036. **Ausnahme n-koenigsdurchbruch** (Rang 11,
-   Gewicht 0,036 wie Lucena, liegt nur wegen der Kennung davor): Nur die FEN
-   wird berichtigt, Kennung und lerngewinn bleiben, der Eintrag wird nicht
-   gestrichen. Sonst rutscht Lucena auf 11 und `--liste` bricht ab.
-   In der Doku nachtragen: vierte-reihe-opposition und zwei-gegen-einen
-   entstanden ebenfalls aus gescheiterten Entwürfen.
-2. Paket 5 (121–160), wie Paket 4: Entwürfe zuerst gegen die Tablebase prüfen,
-   dann aufnehmen und `--liste` laufen lassen.
-3. KN.3 für die Serie: Folge bis Matt, `auch`, `baum`, `fehler`. Zuerst die Größe
-   klären: Die Piloten belegen damit etwa 85 KB, bei 200 Einträgen wären es
-   mehrere MB, verlangt ist deutlich unter 200 KB. Vorschlag: `baum` und `auch`
-   in die Ablage, im Repo bleiben `folge`, `bisMatt` und `fehler`; notfalls als
-   Frage an den Integrator. Außerdem vorher anpassen:
-   - die Testgrenze `bisMatt.length<=40` lockern (Saavedra, Dame gegen Turm und
-     zwei Bauern gegen den Turm brauchen DTM 51 bis 58);
-   - bei `dtm:null` (6–7 Steine) den DTM-Minimum-Test anpassen und
-     `besterLernzug` auf DTZ zurückfallen lassen.
+KN.6, Paket 2: `n-turm-grundreihenmatt`, `n-fern`, `n-reserve-tempo`,
+`n-springergabel-turm`, `n-turm-hinter-freibauer`. Starturteile zuerst prüfen.
+`SERIE`/`SERIENPLAN` ergänzen, die ersten fünf samt Tests behalten. Dasselbe
+Werkzeug fortsetzbar unter der Netzsperre ausführen; nach je fünf ready.
+Kein neuer Listenblock 121–200 vor KN.6. Hinweise der vorherigen Runde zum
+Schach in der Startstellung von n-turm-siebte-reihe bleiben für später gültig.

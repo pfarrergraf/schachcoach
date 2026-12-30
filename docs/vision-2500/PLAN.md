@@ -963,3 +963,44 @@ aufnehmen kann oder eine eigene Website leichter ist.
 16. **Pilot nach dem Nachtrag:** Londoner System mit dem griechischen Geschenk (einmal geht es, einmal nicht), je einer
     Falle für jede Seite, der Tafel nach Stufen, einem belegten Partiebezug und einem Merkspruch; der Musterkurs
     `m-griechisches-geschenk`; drei Endspiele. Spuren: MU (Musterkatalog), SF (Statistik nach Stufen).
+17. **Regeln aus der Pilot-Abnahme (30.12., gelten für jeden Serienkurs).** (a) Statistik nur mit Pointe: höchstens zwei
+    Tafeln je Eröffnung, die erste nicht vor Minute zwei, je Tafel ein Satz, der etwas Überraschendes sagt; keine Tafel
+    und kein Satz über fehlende oder zu wenige Daten (das steht in `quellen`). (b) Kein Bezug auf eine Person („in
+    deinen Partien“): Die Kurse sind öffentlich und müssen für jeden stimmen. (c) Kurstexte sprechen nie über „App“
+    oder „Video“; derselbe Satz läuft an beiden Orten. (d) Merksprüche sollen im Ohr bleiben: Reim oder Rhythmus,
+    höchstens zwölf Wörter, sachlich richtig, nicht mehr versprechen, als wahr ist. Die Textspuren liefern den Sachkern,
+    **ein** Autor schreibt alle Sprüche, ein zweites Modell liest sie paketweise. Der Spruch steht am Kursende als
+    Schlusskarte über der letzten Stellung und wird gesprochen; kein Kurs endet mit einem nackten Zug. (e) Das Brett
+    behält bei Fragen seine Größe. (f) Im Film steht der Musterhinweis nur in den Teilen, die das Muster behandeln.
+    (g) Quer-Video einer Eröffnung = Hauptfilm und beide Fallen, höchstens 16 Minuten; Abweichungen sind Vertiefungen
+    (`tiefer:true`) und laufen auf Wunsch. (h) In gesprochenen Sätzen keine Zugschrift, deutsche Figurennamen; lange
+    Zugfolgen in Etappen von höchstens drei Halbzügen mit je einem Satz zum Plan. Was sich davon prüfen lässt, prüft
+    `kurse.js` (`regeln()`), nicht der Gegenleser.
+18. **Aufteilung der Serie.** Je Kurs eine Datei, je Art eine Textspur mit dem abgenommenen Vorbild: Eröffnungen nach
+    `e-london`, Muster nach `m-griechisches-geschenk`, Endspiele nach `n-lucena`, `n-turmmatt`, `n-schluesselfelder`.
+    Züge, Werte, Fallen und Quellen kommen nur aus den gerechneten Plandateien (`kurse/plan/*.json`), Zahlen nur aus
+    `kurse/stufen.json`; die Textspur rechnet nicht selbst und erfindet nichts. Takt: Kurs als `entwurf`, Wächter,
+    Durchsicht am Brett bei 390×800 (jede Frage richtig und mit dem verlockenden Fehler), Gegenlesung durch ein anderes
+    Modell, Berichtigung, `geprueft`, dann Ton und Film. Reihenfolge: Repertoire-Eröffnungen, Muster nach Rang und
+    Endspiele nach Rang im Wechsel; bei Zeitnot gehen Muster vor (Punkt 11).
+19. **Kurston und Platz.** Der Ton für rund 220 Kurse braucht nach der Messung am Pilot etwa 340 bis 420 MB; zusammen
+    mit der heutigen Seite wird die Grenze von 1 GB erreicht. Deshalb hat jeder Kurs einen eigenen Tonindex, damit der
+    Kurston später an einen anderen Ort ziehen kann, ohne die App zu ändern. Wohin (eigenes Repository, eigene Seite),
+    entscheidet der Eigentümer; bis dahin wird nur der Pilot vertont, alle anderen Kurse laufen stumm und interaktiv.
+20. **Sinnvolle Erweiterungen, nach Nutzen geordnet** (beim Bau aufgefallen, noch nicht begonnen):
+    - [ ] **Musterübung über Kurse hinweg.** „Geht das hier?“ mischt heute die Stellungen eines Musters. Mehr bringt
+      die Mischung mehrerer Muster („Welches Muster liegt hier, oder keines?“), gespeist aus dem Katalog. Das ist die
+      Übertragung, die der Nachtrag verlangt, und kostet nur Abspieler, keine neuen Texte.
+    - [ ] **Diagnose verweist auf Kurse.** Verliert jemand in eigenen Partien wiederholt an derselben Art Stellung
+      (Grundreihe, Turmendspiel mit Mehrbauer), schlägt die Auswertung den passenden Kurs mit Link auf die Stelle vor.
+      Die Kennungen der Muster und Endspiele sind dafür da.
+    - [ ] **Ziel „Plan halten“ für Übungen.** Eröffnungsübungen ab der Planstellung haben kein passendes Ziel (heute
+      behelfsweise Remis nach 15 Zügen). Ein Ziel „Bewertung nach n Zügen nicht schlechter als …“ macht sie ehrlich.
+    - [ ] **Häufigkeit unter der Zählschwelle.** Fehlzüge, die in `stufen.json` nicht ausgewiesen sind, brauchen eine
+      Form ohne erfundenen Anteil („selten“, ohne Zahl).
+    - [ ] **Kapitelmarken aus dem Drehbuch in die Kursübersicht**, sodass die lokale Seite je Kapitel direkt an die
+      Stelle zum Mitspielen führt; Grundlage einer späteren Website (Punkt 7).
+    - [ ] **Eröffnungskurse aus Sicht des Gegners.** Für jede Falle, in die die eigene Seite tappt, eine Karte in der
+      Wiederholung mit vertauschten Seiten.
+    - [ ] **Stufen 2000 bis 2500 füllen.** Die Vertiefungen heutiger Kurse reichen bis etwa 1800; darüber fehlen
+      Stoffe (Rechnen langer Varianten, Prophylaxe, Endspieltechnik mit mehreren Figuren). Erst nach der Serie.

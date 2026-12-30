@@ -288,10 +288,14 @@ Beim Einsammeln wird jedes Ergebnis gegen `SERIE`, Kern, Seite und die SHA-256 v
 | e-damenbauer-e6 | 60 (laenge) | B 1, S 11, E 48 | 3 | stellen ja, meiden ja | 4 | 2/4 | – |
 | e-wien | 60 (laenge) | B 1, S 15, E 44 | 3 | stellen ja, meiden ja | 4 | 2/4 | m-f7-f2, m-opfer-e6-f7 |
 | e-mittelgambit | 60 (laenge) | B 1, S 9, E 50 | 3 | stellen ja, meiden ja | 4 | 3/4 | m-opfer-e6-f7 |
+| e-englund | 60 (laenge) | B 1, S 8, E 51 | 3 | stellen ja, meiden ja | 4 | 3/4 | m-f7-f2, m-opfer-e6-f7 |
+| e-russisch | 60 (laenge) | B 3, S 13, E 44 | 3 | stellen ja, meiden ja | 4 | 3/4 | m-f7-f2, m-opfer-e6-f7 |
+| e-caro-sf3 | 60 (laenge) | B 35, S 5, E 20 | 3 | stellen ja, meiden ja | 2 | 2/4 | m-f7-f2, m-opfer-e6-f7 |
+| e-koenigsgambit | 60 (laenge) | B 1, S 5, E 54 | 3 | stellen ja, meiden ja | 4 | 2/4 | – |
 
 London: 2 häufigkeitsbelegte Fallen ergänzt (`fallenSerie`, `fallenSuche`, `statSerie`); Hauptfilm unverändert.
 
-Für sf noch nicht gezählt: e-italienisch falle (Halbzug 9); e-italienisch falle (Halbzug 10); e-caro-kann falle (Halbzug 10); e-caro-kann falle (Halbzug 13); e-beschleunigter-drache falle (Halbzug 12); e-beschleunigter-drache falle (Halbzug 11); e-slawisch falle (Halbzug 6); e-laeuferspiel falle (Halbzug 14); e-philidor falle (Halbzug 9); e-philidor falle (Halbzug 10); e-schottisch falle (Halbzug 9); e-indisch-gegen-london falle (Halbzug 5); e-indisch-gegen-london falle (Halbzug 8); e-spanisch falle (Halbzug 12); e-spanisch falle (Halbzug 7); e-damenbauer-e6 falle (Halbzug 9); e-damenbauer-e6 falle (Halbzug 8); e-wien falle (Halbzug 10); e-wien falle (Halbzug 9); e-mittelgambit falle (Halbzug 9).
+Für sf noch nicht gezählt: e-italienisch falle (Halbzug 9); e-italienisch falle (Halbzug 10); e-caro-kann falle (Halbzug 10); e-caro-kann falle (Halbzug 13); e-beschleunigter-drache falle (Halbzug 12); e-beschleunigter-drache falle (Halbzug 11); e-slawisch falle (Halbzug 6); e-laeuferspiel falle (Halbzug 14); e-philidor falle (Halbzug 9); e-philidor falle (Halbzug 10); e-schottisch falle (Halbzug 9); e-indisch-gegen-london falle (Halbzug 5); e-indisch-gegen-london falle (Halbzug 8); e-spanisch falle (Halbzug 12); e-spanisch falle (Halbzug 7); e-damenbauer-e6 falle (Halbzug 9); e-damenbauer-e6 falle (Halbzug 8); e-wien falle (Halbzug 10); e-wien falle (Halbzug 9); e-mittelgambit falle (Halbzug 9); e-englund falle (Halbzug 5); e-russisch falle (Halbzug 10); e-caro-sf3 falle (Halbzug 10); e-caro-sf3 falle (Halbzug 11); e-koenigsgambit falle (Halbzug 8); e-koenigsgambit falle (Halbzug 5).
 
 ### Meisterpartien je Eröffnung (ke-q1)
 
@@ -316,10 +320,10 @@ Die Partie ist der Bezug zur Eröffnung, nicht die Hauptfolge; `hauptfolgeGemein
 | e-damenbauer-e6 | [Wojtaszek, R. – Fedoseev, Vl3](https://explorer.lichess.ovh/masters/pgn/CLt0AoUA) | FIDE World Cup 2025, Goa IND, 2025.11.08 | 1-0 | klassisch | 39 | 2 | 3 |
 | e-wien | [Dubov, Daniil – Keymer, Vincent](https://explorer.lichess.ovh/masters/pgn/Ng8yM8in) | Tata Steel India Rapid, Kolkata IND, 2024.11.15 | 0-1 | schnell | 150 | 3 | 3 |
 | e-mittelgambit | [Pechac, Jergus – Fedoseev, Vl3](https://explorer.lichess.ovh/masters/pgn/CyREtBm4) | FIDE World Cup 2023, Baku AZE, 2023.08.04 | 0-1 | schnell | 102 | 3 | 4 |
-| e-englund | [Grinev, V. – Vinogradnik, V.](https://explorer.lichess.ovh/masters/pgn/0ve7NWm3) | Ukrainian Chess Warriors, Lviv UKR, 2024.03.15 | 1-0 | unbekannt | 51 | 2 | – |
-| e-russisch | [Carlsen, M. – Rapport, R.](https://explorer.lichess.ovh/masters/pgn/FSzHFHOH) | 85th Tata Steel Masters, Wijk aan Zee NED, 2023.01.21 | 1-0 | klassisch | 71 | 4 | – |
-| e-caro-sf3 | [Piorun, K. – Donchenko, Alexa](https://explorer.lichess.ovh/masters/pgn/LgpE3FNm) | 25th Sants Open 2024, Barcelona ESP, 2024.08.28 | 0-1 | klassisch | 80 | 3 | – |
-| e-koenigsgambit | [Pechac, Jergus – Tabatabaei, M.](https://explorer.lichess.ovh/masters/pgn/UyvfCll9) | Tata Steel Challengers, Wijk aan Zee NED, 2023.01.15 | 0-1 | klassisch | 90 | 3 | – |
+| e-englund | [Grinev, V. – Vinogradnik, V.](https://explorer.lichess.ovh/masters/pgn/0ve7NWm3) | Ukrainian Chess Warriors, Lviv UKR, 2024.03.15 | 1-0 | unbekannt | 51 | 2 | 3 |
+| e-russisch | [Carlsen, M. – Rapport, R.](https://explorer.lichess.ovh/masters/pgn/FSzHFHOH) | 85th Tata Steel Masters, Wijk aan Zee NED, 2023.01.21 | 1-0 | klassisch | 71 | 4 | 4 |
+| e-caro-sf3 | [Piorun, K. – Donchenko, Alexa](https://explorer.lichess.ovh/masters/pgn/LgpE3FNm) | 25th Sants Open 2024, Barcelona ESP, 2024.08.28 | 0-1 | klassisch | 80 | 3 | 4 |
+| e-koenigsgambit | [Pechac, Jergus – Tabatabaei, M.](https://explorer.lichess.ovh/masters/pgn/UyvfCll9) | Tata Steel Challengers, Wijk aan Zee NED, 2023.01.15 | 0-1 | klassisch | 90 | 3 | 5 |
 | e-vierspringer | [Caruana, F. – Firouzja, Alireza](https://explorer.lichess.ovh/masters/pgn/3FpbQwaw) | Chessable Masters Winners, chess.com INT, 2025.02.18 | 0-1 | schnell, online | 152 | 6 | – |
 | e-veresov | [Bortnyk, Olexandr – Hovhannisyan, R.](https://explorer.lichess.ovh/masters/pgn/ZBsBFTwy) | World Rapid 2025, Doha QAT, 2025.12.26 | 0-1 | schnell | 97 | 3 | – |
 | e-caro-vorstoss | [Caruana, F. – Carlsen, M.](https://explorer.lichess.ovh/masters/pgn/sm9dMfv9) | SuperUnited CRO Rapid 2025, Zagreb CRO, 2025.07.04 | 0-1 | schnell | 114 | 5 | – |

@@ -96,7 +96,8 @@ export function kursbilder(K,W,{format='quer',stufen=null,sprueche=null,musterTi
   const teil=teile[b.teil],nr=b.nr-start(V.teile,b.teil)+start(K.teile,teil);
   const cp=wertVon(W,b.fen);if(!Number.isFinite(cp))throw Error('Bewertung fehlt für Schritt '+nr);
   let tafel=null;if(b.stat){tafel=stattafel(stufen,b.stat,{seite:K.seite,...b.statStufen?.length?{wahl:b.statStufen}:{}});if(!tafel)meldungen.push(`Schritt ${nr}: keine Statistik für ${b.stat} in kurse/stufen.json, Tafel fehlt`)}
-  const ref=[...new Set([...(b.muster||[]),...(K.teile[teil].muster||[])])],mz=ref.length?ref:K.muster||[];
+  // Kursweite Verweise gehören in Übersicht und Metadaten; im Film nur den konkreten Bezug zeigen.
+  const mz=[...new Set([...(b.muster||[]),...(b.frage?.muster||[]),...(K.teile[teil].muster||[])])];
   if(!je.has(teil))je.set(teil,[]);
   je.get(teil).push({...b,nr,teil,frage:b.frage?{...b.frage,nr}:null,zeile:zugzeile(b.h),wert:leiste(cp),weiss:cp>=0,
    statTafel:tafel,...tafel?{a:statpfeile(tafel,b.stat,b.fen)}:{},marke:b.falle?`Falle · ${SEITE[b.falle.fuer]} stellt sie`:'',
@@ -108,7 +109,7 @@ export function kursbilder(K,W,{format='quer',stufen=null,sprueche=null,musterTi
   if(je.has(i)){o.push(...je.get(i));continue}
   if(T.tiefer!==true||!imFilm(i))continue;
   if(!o.length){meldungen.push(`Vertiefung „${T.k}“ steht vor jedem Kernteil: kein Hinweis im Film`);continue}
-  o.push(karte(o.at(-1),{tafel:'vertiefung',text:`Vertiefung für Stufe ${T.stufe}: Link in der Beschreibung`,vertiefung:{k:T.k,stufe:T.stufe,nr:start(K.teile,i)+1}}));
+  o.push(karte(o.at(-1),{tafel:'vertiefung',text:`Vertiefung für Stufe ${T.stufe}: Link in der Beschreibung`,musterZeile:'',vertiefung:{k:T.k,stufe:T.stufe,nr:start(K.teile,i)+1}}));
  }
  const spruch=merkspruch(K,sprueche);
  if(spruch&&o.length)o.push(karte(o.at(-1),{tafel:'merkspruch',text:spruch,musterZeile:''}));
@@ -238,7 +239,7 @@ export async function render(F,P,opt){
  const plan=drehplan(P,{format:opt.format,art:F.art,dauer:text=>ton(text).length/2/HZ});
  const tmp=fs.mkdtempSync(path.join(out,'render-'));let srv,ch;
  try{
-  srv=await filmserver(0);ch=filmbrowser(path.join(tmp,'profil'));
+  srv=await filmserver(opt.port??8992);ch=filmbrowser(path.join(tmp,'profil'));
   const {targetId}=await ch.cdp('Target.createTarget',{url:'about:blank'}),{sessionId}=await ch.cdp('Target.attachToTarget',{targetId,flatten:true});
   const c=(m,p)=>ch.cdp(m,p,sessionId),js=async expression=>{const r=await c('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||'Browser-JavaScript fehlgeschlagen');return r.result.value};
   await c('Emulation.setDeviceMetricsOverride',{...FORMATE[opt.format],deviceScaleFactor:1,mobile:false});
@@ -277,14 +278,14 @@ export function kursdaten(K,dir=path.join(ROOT,'kurse')){
  const musterTitel={};for(const id of refs)if(/^[a-z0-9-]+$/.test(id)){const M=kann(id+'.json');if(typeof M?.titel==='string')musterTitel[id]=M.titel}
  return {sprueche,stufen,musterTitel};
 }
-export async function film(args){
+export async function film(args,{port=8992}={}){
  const opt=argumente(args),file=path.join(ROOT,'kurse',opt.id+'.json');
  if(!fs.existsSync(file))throw Error('Kurs nicht gefunden: '+opt.id);
  const K=JSON.parse(fs.readFileSync(file,'utf8'));
  if(K.id!==opt.id)throw Error('Kurskennung passt nicht zur Datei.');
  const W=JSON.parse(fs.readFileSync(path.join(ROOT,'kurse',opt.id+'.wert.json'),'utf8'));
  const meldungen=[],P=kursbilder(K,W,{...opt,...kursdaten(K),meldungen});
- const r=opt.plan?(({sekunden,zeitleiste,meldungen})=>({sekunden,zeitleiste,meldungen}))(drehplan(P,{format:opt.format,art:K.art})):await render(K,P,opt);
+ const r=opt.plan?(({sekunden,zeitleiste,meldungen})=>({sekunden,zeitleiste,meldungen}))(drehplan(P,{format:opt.format,art:K.art})):await render(K,P,{...opt,port});
  r.meldungen=[...meldungen,...r.meldungen];return r;
 }
 // Standbilder je Film zum Ansehen: Einstieg, erste Frage (mitten in der Denkpause), ihre Auflösung, erste Statistiktafel, Schlusstafel mit Merkspruch.
@@ -311,7 +312,7 @@ export function serienauftraege(args,index=()=>JSON.parse(fs.readFileSync(path.j
  for(const a of auftraege)argumente(a.args);
  return auftraege;
 }
-export async function serie(args,{einzeln=film,meta=metaMain,bilder=standbilder,parallel=2}={}){
+export async function serie(args,{einzeln=film,meta=metaMain,bilder=standbilder,parallel=1}={}){
  const auftraege=serienauftraege(args),ergebnis=[];let n=0;
  const arbeiter=async()=>{while(n<auftraege.length){const a=auftraege[n++];
   try{const r=await einzeln(a.args);const fd=a.args.indexOf('--film-dir');

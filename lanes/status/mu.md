@@ -2,26 +2,30 @@
 
 ## Stand
 
-Eine Scheibe dieser Runde: MU.3 m-abzug (Rang 4) vollständig geliefert. Damit sind m-gabel, m-grundreihe, m-ueberlastung und m-abzug vorhanden; MU.3–MU.5 bleiben insgesamt offen.
+Eine Korrekturscheibe nach `mu-gegen1` und `mu-sparen1`: die vier Fehler der Gegenlesung und die gesprochenen Zugkürzel berichtigt. Keine neuen Muster begonnen; MU.3–MU.5 bleiben offen. TASKS.md bleibt unverändert.
 
-- Brettprüfung `abzug(c, zug)` in `tools/kurs-muster.mjs`: eigene Linienfigur greift nach dem Schlüsselzug durch dessen geräumtes Ausgangsfeld einen König, wertvolleren oder ungedeckten Stein an. Bereits offene Linien, verbleibende Blocker und der gezogene Angreifer selbst zählen nicht.
-- Drei geht: Italienisch Ng5 (+6,27), Caro-Kann-Vorstoß Nxf5 (+6,23), London mit Schwarz Nxd2 (−6,41 aus Weißsicht). Alle drei sind in der Wurzelrechnung bester Zug.
-- Zwei gehtNicht: Caro-Kann mit Läufer g5 statt e3 (`linie`, Nxf5 Qxg5, −2,67; Abstand 11,91; besser Bxd8); Italienisch mit Bauer e3 statt e4 (`tempo`, Ng5 Qxg5, −6,29; Abstand 7,07; besser e4). Beide Paare versetzen tatsächlich nur einen Stein, ohne Materialänderung.
-- Sämtliche Rechnungen: nativer Stockfish, Tiefe 26, MultiPV 3, vier Fäden, nice 15. Cache und Rohrechnungen dieser Runde: `/tmp/mu-abzug/t26/`. Kein Netz, keine GPU.
-- `kurse/plan/muster.json` und `docs/meisterkurse/muster.md` aus dem Werkzeug erzeugt. Tests prüfen die drei konkreten Abzugslinien, beste Verteidigungen, verletzte Bedingungen, reine Einzelstein-Paare und falsch vertauschte Bedingungen.
+- Grundreihen-Gegenbeispiel: Fluchtfelder der zweiten Reihe sind nicht mehr vom schwarzen Turm gesperrt. Der stehen gebliebene weiße Bauer c2 ist in der generierten Dokumentation ausdrücklich genannt; dieses Paar wird nicht mehr als reine Steinversetzung beschrieben.
+- Damengambit-Gegenbeispiel: Der Springer d4 wird vom Damenschach nicht mitangegriffen. Keine Behauptung mehr, die Dame greife ausschließlich den König an.
+- Lehrfolgen von Gabel und Überlastung enden beim Motivgewinn oder seiner Widerlegung, vor den beanstandeten späteren Verteidigungsfehlern. Vollständige Enginevarianten bleiben als Rechnungsbelege erhalten. Der Prüfer fordert weiterhin exakt das vorgesehene Präfix; beliebiges Kürzen wird abgewiesen.
+- Alle 27 MU.3-`warum`-Texte in Klartext ohne Zugkürzel und Semikolonketten. Überlastung spricht von einem Stein, einschließlich Bauern. Bedingungen von Grundreihe und Überlastung präzisiert. Beim Caro-Beispiel blockiert der eigene Läufer den e-Freibauern zunächst weiterhin ausdrücklich.
+- Werkzeug: Prüfung gesprochener Felder auf Zugschrift und Semikola; Vergleich des Figuren- und Bauerninventars. `--check` meldet das bekannte Grundreihenpaar als Inventarabweichung. Tests decken die Hinweise, die Ausnahme und die verkürzten Lehrfolgen ab.
+- Direkter Vergleich mit HEAD: bei allen 41 Stellungen s, fen, m, vollständige Rechnung, fehlt, besser und vergleich unverändert. Alle 32 Ränge, Gewichte und Rangfaktoren unverändert. Keine Neuberechnung, keine GPU, kein Netz.
 
 ## Prüfung
 
-- `node --test tests/kurs-plan-m*.test.mjs`: Exit 0, beide Testdateien bestanden.
+- `node --test tests/kurs-plan-m*.test.mjs`: Exit 0; beide eigenen Testdateien bestanden.
+- `node tools/kurs-muster.mjs --check`: Exit 0; Daten und Doku reproduzierbar. Ein dokumentierter Inventarhinweis.
 - `node tools/check.mjs`: Exit 0; 144 Lektionen, drei bekannte Hinweise.
-- `node --test tests/*.test.mjs`: Exit 1; 179 Testdateien, 170 bestanden, neun fehlgeschlagen (be-messung, kurs-film-bild, kurs-film, kurs-seite-browser, kurse-london, kurse-nachtrag, profil, syntax, varianten). Keine der fehlgeschlagenen Testdateien wurde geändert. Der Datei-Reporter nennt nur ERR_TEST_FAILURE; eine konkrete Sandbox-Ursache wird daher nicht behauptet. Fremde Tests gemäß mu-pilot nicht untersucht. Der Runner prüft das volle Gate vor dem Merge.
+- `node --test tests/*.test.mjs`: Exit 1; 179 Testdateien, 169 bestanden, zehn fehlgeschlagen. Dieselbe Fremdfehlerliste wie im übernommenen Status der vorigen Runde, keine zusätzlichen Fehler. Gemäß `mu-pilot` nicht weiter untersucht oder erneut einzeln aufgelistet; der Runner fährt das volle Gate vor dem Merge.
 - `git diff --check`: grün.
-- Protokolle: `/tmp/mu-abzug/own-tests.log`, `/tmp/mu-abzug/check.log`, `/tmp/mu-abzug/all-tests.log`, `/tmp/mu-abzug/t26.log`.
+- Protokolle: `/tmp/mu-korrektur-own.log`, `/tmp/mu-korrektur-repro.log`, `/tmp/mu-korrektur-gate-tests.log`, `/tmp/mu-korrektur-gate-check.log`. Vergleichsstand: `/tmp/mu-korrektur-vorher.json`.
 
 ## Übergabe
 
-`handoff/lanes/mu.commit.json` fordert den gezielten Commit der sechs geänderten Dateien und `ready: true` an. Die ready-SHA trägt ausschließlich der Runner ein. TASKS.md bleibt unverändert, weil noch kein weiterer vollständiger MU-Abnahmepunkt abgeschlossen ist.
+Gezielter Commit über `handoff/lanes/mu.commit.json`, `ready: true`; die SHA trägt ausschließlich der Runner ein. Nach dieser Korrekturscheibe Pause gemäß Integratorantwort `mu-sparen1`: `waits_on = ["Integrator: x1 sparen"]`.
+
+Noch offen aus WERKZEUG (`mu-gegen1`): unabhängige Neuberechnung späterer gegnerischer Entscheidungen gegen Alternativen sowie strukturierte Brettbehauptungen. Die aktuellen bekannten späteren Fehler erscheinen nicht mehr in den Lehrfolgen. Auch das zusätzliche reine Gabelbeispiel (`mu-gabel1`) und der Ersatz des Grundreihenpaars durch eine reine Steinversetzung bleiben für die Freigabe vorgemerkt.
 
 ## Nächster Schritt
 
-MU.3 m-ablenkung (Rang 5; Bedingungen zwang und ersatz) als nächste einzelne Scheibe liefern. Suchgrundlage: 81 legale verlängerte Partiefolgen unter `/tmp/mu-abzug/spiele.json` (dauerhaftes Original nur lesend unter `$HOME/.local/share/schachcoach/kurse/muster/mu3/ueber/spiele.json`). Vorgehen: Brettprüfung/MUSTER3-Eintrag, mindestens zwei geht und zwei reine Einzelstein-Gegenbeispiele aus drei Eröffnungen; beide Bedingungen abdecken; STELLEN3 ergänzen; nur neue Stellungen über `rechneMuster3(ordner, auswahl)` bei Tiefe 26 rechnen, `--uebernehmen3`, Tests und Doku. Danach mu-patt1: Patt als Rettung und Unterverwandlung aufnehmen, Rang des griechischen Geschenks prüfen.
+Auf Freigabe des Integrators zu `x1 sparen` warten, keine neue Mustersuche starten. Nach Freigabe zuerst die noch offenen Werkzeugpunkte aus `mu-gegen1` vor einem weiteren MU.3-Muster erledigen. Danach `mu-patt1`: Patt als Rettung und Unterverwandlung in den Katalog aufnehmen und die Häufigkeit des griechischen Geschenks prüfen. Anschließend MU.3 in Rangfolge fortsetzen. Die bisherigen Suchgrundlagen und Hinweise bleiben im Beiblatt erhalten.

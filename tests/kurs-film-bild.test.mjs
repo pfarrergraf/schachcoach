@@ -48,7 +48,11 @@ test('Bildabnahme: drei KU-Bilder je Kurs und Format, ganzes Brett, lesbarer Tex
     fs.writeFileSync(path.join(out,`${F.id}.${format}.${i+1}.png`),png);
    }
    // Alle echten KU-Szenen müssen vollständig ins Bild passen, auch die Kurzfassung.
-   for(const szene of plan.szenen)await js(`bild(${JSON.stringify(szene)})`);
+   for(const szene of plan.szenen){
+    await js(`bild(${JSON.stringify(szene)})`);
+    assert.equal(await js("document.querySelector('#muster').hidden"),!szene.musterZeile);
+    assert.equal(await js("document.querySelector('#muster').textContent"),szene.musterZeile||'');
+   }
    const i=plan.szenen.findIndex(b=>b.phase==='frage');
    const frage=plan.szenen[i],antwort=plan.szenen[i+1],b=antwort;
    await js(`bild(${JSON.stringify(frage)},0.5)`);
@@ -94,7 +98,7 @@ test('Bildabnahme: drei KU-Bilder je Kurs und Format, ganzes Brett, lesbarer Tex
      assert.equal(await js(`(()=>{const s=document.querySelector('#schluss').getBoundingClientRect(),b=document.querySelector('#board').getBoundingClientRect();
       return (s.left>=b.right||s.top>=b.bottom)&&[...document.querySelectorAll('#board .pc')].every(e=>{const r=e.getBoundingClientRect();return !document.querySelector('#schluss').contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2))})})()`),true);
      assert.ok(await js(`document.querySelectorAll('#board .pc').length`)>0)}
-    if(name==='falle'||name==='vertiefung')assert.match(sicht.muster,/^Muster: /);
+    assert.equal(sicht.muster,szene.musterZeile||'');
     const {data}=await c('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(out,`${F.id}.${format}.kf6-${name}.png`),Buffer.from(data,'base64'));
    }
   }
@@ -112,7 +116,7 @@ test('render: ganzer stummer Film eines Probekurses (fängt Fehler im Renderpfad
  const base='/tmp/schachcoach-kurse/film';fs.mkdirSync(base,{recursive:true});
  const out=fs.mkdtempSync(path.join(base,'kf-render-'));
  try{
-  const r=await film(['probe-n','--format','hoch','--stumm','--film-dir',out]);
+  const r=await film(['probe-n','--format','hoch','--stumm','--film-dir',out],{port:0});
   assert.ok(fs.statSync(r.video).size>0);
   assert.ok(JSON.parse(fs.readFileSync(r.zeitleiste,'utf8')).length>0);
   assert.ok(r.sekunden>0);

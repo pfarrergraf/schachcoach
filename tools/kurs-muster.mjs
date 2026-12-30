@@ -24,11 +24,11 @@ export const AUSWAHL = [
     ['e-italienisch', 'e-caro-kann', 'e-london']),
   m('grundreihe', 'Grundreihe', 'Mattnetz', 1400, [.30, .45, .95],
     ['König hinter eigenen Bauern', 'Turm oder Dame mit Zugang zur letzten Reihe'],
-    [['luft', 'Kein nutzbares Fluchtfeld'], ['zugang', 'Eindringfeld erreichbar; Zwischenstellungen prüfen']],
+    [['luft', 'Kein nutzbares Fluchtfeld'], ['zugang', 'Schlagen und Dazwischenziehen widerlegen den Einbruch nicht']],
     ['e-caro-kann', 'e-slawisch', 'e-spanisch']),
   m('ueberlastung', 'Überlastung', 'Verteidiger', 1600, [.32, .32, .95],
-    ['Eine Figur erfüllt mehrere Deckungsaufgaben', 'Matt- oder Materialdrohung bindet den Verteidiger'],
-    [['aufgaben', 'Zwei nicht gleichzeitig erfüllbare Aufgaben'], ['reihenfolge', 'Kein Gegenschach zwischen den Drohungen']],
+    ['Ein Stein erfüllt mehrere Deckungsaufgaben', 'Matt- oder Materialdrohung bindet den Verteidiger'],
+    [['aufgaben', 'Beide Aufgaben des Verteidigers benennen'], ['reihenfolge', 'Rücknahme, Ablehnung und wirksame Zwischenzüge prüfen']],
     ['e-london', 'e-italienisch', 'e-slawisch']),
   m('abzug', 'Abzugsangriff', 'Doppelangriff', 1400, [.28, .34, .95],
     ['Eigene Figur vor einer Linienfigur', 'Ziel hinter dem abziehenden Stein'],
@@ -492,6 +492,34 @@ export function abzug(c, zug) {
   return treffer;
 }
 
+// Ablenkung einer Schwerfigurendeckung: Ein legaler Schlag des Angebots entfernt
+// einen Verteidiger; danach kann eine billigere Figur das bisher gedeckte Ziel schlagen.
+// Auch Fälle mit Ersatzverteidiger bleiben sichtbar, damit Gegenbeispiele prüfbar sind.
+// Ersatz zählt nur, wenn auf jeden billigeren Schlag eine legale Rücknahme bleibt.
+// Das ist ein Erkennungszeichen, kein Gewinnbeweis (dafür die Rechnung).
+export function ablenkung(c, zug) {
+  const out = [], enemy = c.turn(), defenders = c.attackers(zug.to, enemy);
+  if (!defenders.length) return out;
+  const annahmen = c.moves({verbose:true}).filter(x => x.to === zug.to && x.captured);
+  for (const t of c.board().flat()) {
+    if (!t || t.color !== enemy || !'rq'.includes(t.type) || t.square === zug.to) continue;
+    if (!c.attackers(t.square, zug.color).some(s => WERT[c.get(s).type] < WERT[t.type])) continue;
+    const def = c.attackers(t.square, enemy).filter(s => defenders.includes(s));
+    for (const a of annahmen.filter(x => def.includes(x.from))) {
+      const d = new Chess(c.fen()); d.move(a.san);
+      const schlag = d.moves({verbose:true}).filter(x => x.to === t.square && x.captured && WERT[x.piece] < WERT[t.type]);
+      if (!schlag.length) continue;
+      const deckung = schlag.map(x => {
+        const e = new Chess(d.fen()); e.move(x.san);
+        return e.moves({verbose:true}).filter(y => y.captured && y.to === t.square).map(y => y.from);
+      });
+      out.push({von:a.from, annahme:a.san, ziel:t.square,
+        ersatz:deckung.every(x => x.length) ? [...new Set(deckung.flat())].sort() : [], schlag:schlag.map(x => x.san)});
+    }
+  }
+  return out;
+}
+
 // motiv: Brettbedingung jeder geht-Stellung nach dem Schlüsselzug.
 // fehlt[k].brett: gilt nach dem Schlüsselzug im Gegenbeispiel; fehlt[k].antwort: bester Gegenzug.
 export const MUSTER3 = {
@@ -528,72 +556,98 @@ export const MUSTER3 = {
       },
     },
   },
+  'm-ablenkung': {
+    motiv: (c, zug) => ablenkung(c, zug).some(x => !x.ersatz.length),
+    fehlt: {
+      zwang: {
+        brett: (c, zug) => ablenkung(c, zug).some(x => !x.ersatz.length),
+        antwort: (san, zug) => /x([a-h][1-8])/.exec(san)?.[1] !== zug.to,
+      },
+      ersatz: {brett: (c, zug) => ablenkung(c, zug).some(x => x.ersatz.length > 0)},
+    },
+  },
 };
 
 export const STELLEN3 = [
-  {muster:'m-gabel', id:'gabel-italienisch', aus:'e-italienisch', s:'e4 e5 Nf3 Nc6 Bc4 Be7 Ng5 h6', m:'Nxf7',
-    warum:'Läufer c4 deckt f7; der Springer greift Dame d8 und Turm h8 an'},
-  {muster:'m-gabel', id:'gabel-london', aus:'e-london', s:'d4 d5 Bf4 c5 e3 Nc6 Nc3 Nf6 Nb5 a6', m:'Nc7+',
-    warum:'Läufer f4 deckt c7; Schach auf e8 und Angriff auf Turm a8'},
-  {muster:'m-gabel', id:'gabel-damengambit', aus:'Damengambit', s:'d4 d5 c4 dxc4 Nc3 Nc6 d5 Nb4', m:'Qa4+',
-    warum:'Schach auf e8 und Angriff auf den ungedeckten Springer b4'},
-  {muster:'m-gabel', id:'gabel-london-d6', ja:'gabel-london', fehlt:'sicherheit', i:1, ersatz:'d6',
-    warum:'Bauer d6 verstellt die Diagonale f4–c7; die Dame schlägt den Springer auf c7',
+  {muster:'m-gabel', id:'gabel-italienisch', bis:4, aus:'e-italienisch', s:'e4 e5 Nf3 Nc6 Bc4 Be7 Ng5 h6', m:'Nxf7',
+    warum:'Der Springer greift die Dame und den Turm an. Die Dame hat kein Fluchtfeld und geht verloren. Der Läufer deckt den Springer.'},
+  {muster:'m-gabel', id:'gabel-london', bis:3, aus:'e-london', s:'d4 d5 Bf4 c5 e3 Nc6 Nc3 Nf6 Nb5 a6', m:'Nc7+',
+    warum:'Der Läufer deckt den Springer auf c7. Der Springer bietet Schach und greift den Turm an.'},
+  {muster:'m-gabel', id:'gabel-damengambit', bis:3, aus:'Damengambit', s:'d4 d5 c4 dxc4 Nc3 Nc6 d5 Nb4', m:'Qa4+',
+    warum:'Die Dame bietet Schach und greift den ungedeckten Springer auf b4 an.'},
+  {muster:'m-gabel', id:'gabel-london-d6', bis:2, ja:'gabel-london', fehlt:'sicherheit', i:1, ersatz:'d6',
+    warum:'Der Bauer auf d6 verstellt die Deckung des Springers durch den Läufer. Die Dame schlägt den Springer auf c7.',
     vergleich:'Schwarzer d-Bauer d6 statt d5'},
-  {muster:'m-gabel', id:'gabel-damengambit-d4', ja:'gabel-damengambit', fehlt:'ziele', i:7, ersatz:'Nd4',
-    warum:'Springer d4 steht außerhalb der Gabel; Da4+ trifft nur den König, Dxd4 gewinnt ihn direkt',
+  {muster:'m-gabel', id:'gabel-damengambit-d4', bis:3, ja:'gabel-damengambit', fehlt:'ziele', i:7, ersatz:'Nd4',
+    warum:'Der Springer auf d4 wird vom Damenschach nicht mitangegriffen. Die Dame kann ihn stattdessen sofort auf d4 schlagen.',
     vergleich:'Schwarzer Springer d4 statt b4'},
   {muster:'m-grundreihe', id:'grundreihe-caro-vorstoss', aus:'e-caro-vorstoss',
     s:'e4 c6 d4 d5 e5 Bf5 Be3 e6 Nd2 Ne7 Ngf3 Nd7 Be2 c5 O-O Nc6 c4 Be7 cxd5 exd5 dxc5 Bxc5 Bxc5 Nxc5 Nb3 Qb6 Nxc5 Qxc5 Rc1 Qb6 Qxd5 Qxb2 Rxc6 O-O Rd6 Rfd8', m:'Rxd8+',
-    warum:'König g8 ohne Luft hinter f7, g7, h7; d8 nur vom Turm a8 gedeckt, die Dame d5 deckt nach'},
+    warum:'Der König hat hinter seinen Bauern kein Fluchtfeld. Auf d8 schlägt der Turm mit Schach. Nach der Rücknahme setzt die Dame matt.'},
   {muster:'m-grundreihe', id:'grundreihe-slawisch', aus:'e-slawisch',
     s:'d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6 Nf3 e6 Bf4 Bb4 Rc1 O-O e3 Bxc3+ bxc3 Bd7 Ne5 a6 Be2 Bb5 c4 dxc4 Nxc4 Nbd7 O-O Rc8 Qd2 Ne4 Qb2 Bxc4 Rxc4 Rxc4 Bxc4 Qb6 Bb3 Rc8 Rc1 Ndf6', m:'Rxc8+',
-    warum:'König g8 ohne Luft; c8 ungedeckt, die Zwischenzüge Qd8 und Ne8 halten die Grundreihe nicht'},
+    warum:'Der König hat hinter seinen Bauern kein Fluchtfeld. Die Dame und der Springer können nur unter weiterem Materialverlust dazwischenziehen.'},
   {muster:'m-grundreihe', id:'grundreihe-drache', aus:'e-beschleunigter-drache',
     s:'e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nxc6 bxc6 Qd4 Nf6 e5 Nd5 Nc3 Bg7 Nxd5 cxd5 Qxd5 Rb8 Bc4 O-O O-O d6 exd6 Be6 dxe7 Qxe7 Qd3 Bxb2 Rb1 Bxc4 Qxc4 Rbc8 Qa6 Bxc1 Rfxc1 Rc3 Rb7 Qg5 Qf6', m:'Qxc1#',
-    warum:'Die Dame f6 greift die Dame g5 an, doch König g1 hat hinter f2, g2, h2 keine Luft; Turm c1 ist ungedeckt'},
+    warum:'Die Dame auf f6 greift die schwarze Dame an. Schwarz schlägt trotzdem den ungedeckten Turm auf c1 mit Matt. Der weiße König hat hinter seinen Bauern kein Fluchtfeld.'},
   {muster:'m-grundreihe', id:'grundreihe-drache-zweite', aus:'e-beschleunigter-drache',
     s:'e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 g6 Nxc6 bxc6 Qd4 Nf6 e5 Nd5 Nc3 Bg7 Nxd5 cxd5 Qxd5 Rb8 Bc4 O-O O-O d6 exd6 Be6 dxe7 Qxe7 Qd3 Bxb2 Rb1 Bxc4 Qxc4 Rbc8 Qa6 Bxc1 Rfxc1 Rc3 Rb7 Qg5 Rd1 h5 Qxa7 Qg4 Rdb1 Qf4 g3 Qe4 h4 Rxc2 a4 Kg7 R7b4 Qd3 Qb6 Rd8 f3', m:'Qd1+',
-    warum:'Turm c2 sperrt f2, g2, h2; die Dame opfert sich auf d1, nach Rxd1 Rxd1 hat König g1 kein Feld'},
-  {muster:'m-grundreihe', id:'grundreihe-slawisch-qa8', ja:'grundreihe-slawisch', fehlt:'zugang', i:35, ersatz:'Qa8',
-    warum:'Dame a8 deckt c8 über die achte Reihe; Rxc8+ Qxc8 tauscht nur den Turm',
+    warum:'Der Turm auf c2 sperrt die Fluchtfelder der zweiten Reihe. Die Dame opfert sich auf d1. Nach dem Turmtausch ist der König matt.'},
+  {muster:'m-grundreihe', id:'grundreihe-slawisch-qa8', bis:2, ja:'grundreihe-slawisch', fehlt:'zugang', i:35, ersatz:'Qa8',
+    warum:'Die Dame auf a8 deckt den Turm auf c8. Nach dem Schlag auf c8 nimmt sie zurück. Weiß hat damit nur die Türme getauscht.',
     vergleich:'Schwarze Dame a8 statt b6'},
-  {muster:'m-grundreihe', id:'grundreihe-drache-zweite-rb3', ja:'grundreihe-drache-zweite', fehlt:'luft', i:49, ersatz:'Rb3',
-    warum:'Turm b3 statt c2: die zweite Reihe ist frei; nach Qd1+ Rxd1 Rxd1+ flieht der König nach f2, Schwarz hat die Dame für einen Turm gegeben',
+  {muster:'m-grundreihe', id:'grundreihe-drache-zweite-rb3', bis:4, ja:'grundreihe-drache-zweite', fehlt:'luft', i:49, ersatz:'Rb3',
+    warum:'Der schwarze Turm sperrt die Fluchtfelder auf der zweiten Reihe nicht mehr. Nach dem Damenopfer und dem Turmtausch flieht der König nach f2. Schwarz hat die Dame für einen Turm gegeben.',
     vergleich:'Schwarzer Turm b3 statt c2, weißer Bauer c2'},
-  {muster:'m-ueberlastung', id:'ueberlastung-london', aus:'e-london',
+  {muster:'m-ueberlastung', id:'ueberlastung-london', bis:3, aus:'e-london',
     s:'d4 Nf6 Bf4 d5 e3 c5 Nf3 Nc6 Nbd2 cxd4 exd4 Bf5 c3 e6 Bg3 Bd6 a4 O-O Bb5 a6 Bxd6 Qxd6 Be2 Rfc8 h3 h6 O-O Qd8 Qb3 Ne4 Qd1 Qb6 Qb3 Qd8 Qd1 Nd6 Ne5 Qb6 Nxc6 Rxc6 Nb3 Ne4 a5 Qa7 Nc1 Nd6 Bd3 Qb8 Ra2 Bxd3 Nxd3 Ne4 Qg4 Rc7 Re1 Re7 Qf3 Qd6 Qf4 Qc6 Re3 Qb5 Ra3 Rc8 Qh4 Rec7 Qg4 Rc4 Qh4 Qe8 Ne5 Rd8', m:'Rxe4',
-    warum:'Bauer d5 deckt den Springer e4 und den Turm c4; nach dxe4 schlägt der Springer e5 den Turm c4'},
-  {muster:'m-ueberlastung', id:'ueberlastung-slawisch', aus:'e-slawisch',
+    warum:'Der Bauer auf d5 deckt den Springer und den Turm. Schlägt er den Turm auf e4 zurück, fällt sein eigener Turm auf c4.'},
+  {muster:'m-ueberlastung', id:'ueberlastung-slawisch', bis:3, aus:'e-slawisch',
     s:'d4 d5 c4 c6 cxd5 cxd5 Bf4 Nf6 e3 Bf5 Qb3 Qb6 Qxb6 axb6 Nc3 e6 Rc1 Bb4 a3 Bxc3+ Rxc3 Nc6 f3 O-O Ne2 Na5 g4 Bb1 g5 Nh5 Bc7 Rfc8 Ng3 b5', m:'Bxa5',
-    warum:'Bxa5 räumt c7: Turm c3 greift nun c8 an, Turm a8 muss a5 und c8 decken; nach Rxa5 setzt Rxc8 matt, also nimmt Schwarz nicht zurück und bleibt eine Figur zurück (Schlag mit Abzug)'},
-  {muster:'m-ueberlastung', id:'ueberlastung-caro-zweispringer', aus:'e-caro-kann',
+    warum:'Der Läufer räumt die c-Linie. Jetzt ist der schwarze Turm auf c8 angegriffen. Sein Nachbar kann nicht zugleich den Läufer schlagen und ihn schützen. Schwarz lehnt den Läuferschlag ab und bleibt eine Figur zurück.'},
+  {muster:'m-ueberlastung', id:'ueberlastung-caro-zweispringer', bis:3, aus:'e-caro-kann',
     s:'e4 c6 Nc3 d5 Nf3 Bg4 h3 Bxf3 Qxf3 Nf6 Be2 dxe4 Nxe4 Nbd7 Nxf6+ Nxf6 O-O e6 Rd1 Be7 d4 Qd5 Qe3 Qe4 c4 O-O Bf3 Qxe3 fxe3 h6 Bd2 Nh7 b4 a6 Be1 Ng5 Be2 f5 c5 Ne4 Kf1 Bg5 Bc4 Kf7 Bf2 Rad8 g3 g6 h4 Be7 a4 Ra8 Kg2 Rg8 Bd3 g5 Bxe4 fxe4 h5 g4 b5 Rgb8 Rf1 axb5 axb5 Bg5 Be1+ Ke8 Ba5 Rc8 b6 Bxe3 Bc3 e5 Ra5', m:'Rxa5',
-    warum:'Läufer c3 deckt den Turm a5 und den Bauern d4; nach Bxa5 schlägt exd4, und die Bauern d4 und e4 laufen'},
-  {muster:'m-ueberlastung', id:'ueberlastung-italienisch', aus:'e-italienisch',
+    warum:'Der Läufer deckt den Turm und den Bauern auf d4. Schlägt er den Turm zurück, fällt der Bauer. Schwarz erhält zwei verbundene Freibauern. Der eigene Läufer muss dem e-Bauern noch Platz machen.'},
+  {muster:'m-ueberlastung', id:'ueberlastung-italienisch', bis:3, aus:'e-italienisch',
     s:'e4 e5 Nf3 Nc6 Bc4 h6 O-O Nf6 d3 d6 c3 g5 Nbd2 Bg7 a4 a5 h3 g4 hxg4 Nxg4 Re1 Qf6 Nf1 h5 Bg5 Qg6 Qd2 Bf6 Bxf6 Nxf6 Qg5 Be6', m:'Qxg6',
-    warum:'Bauer f7 deckt die Dame g6 und den Läufer e6; nach fxg6 schlägt Bxe6'},
-  {muster:'m-ueberlastung', id:'ueberlastung-london-nf4', ja:'ueberlastung-london', fehlt:'aufgaben', i:70, ersatz:'Nf4',
-    warum:'Springer f4 greift den Turm c4 nicht an; d5 hat nur eine Aufgabe, dxe4 gewinnt die Qualität',
+    warum:'Der Bauer auf f7 deckt die Dame und den Läufer. Schlägt er die Dame zurück, fällt der Läufer.'},
+  {muster:'m-ueberlastung', id:'ueberlastung-london-nf4', bis:2, ja:'ueberlastung-london', fehlt:'aufgaben', i:70, ersatz:'Nf4',
+    warum:'Der Springer auf f4 greift den Turm auf c4 nicht an. Der Bauer auf d5 hat nur eine Deckungsaufgabe. Er schlägt den Turm auf e4 und gewinnt die Qualität.',
     vergleich:'Weißer Springer f4 statt e5'},
-  {muster:'m-ueberlastung', id:'ueberlastung-caro-zweispringer-rf5', ja:'ueberlastung-caro-zweispringer', fehlt:'reihenfolge', i:68, ersatz:'Rf5',
-    warum:'Turm f5 statt f1: nach Rxa5 schlägt Weiß zuerst Rxe5 mit Schach und nimmt danach a5',
+  {muster:'m-ueberlastung', id:'ueberlastung-caro-zweispringer-rf5', bis:4, ja:'ueberlastung-caro-zweispringer', fehlt:'reihenfolge', i:68, ersatz:'Rf5',
+    warum:'Der Turm auf f5 schlägt zuerst den Bauern auf e5 mit Schach. Danach schlägt der Läufer den Turm auf a5 zurück.',
     vergleich:'Weißer Turm f5 statt f1'},
   {muster:'m-abzug', id:'abzug-italienisch', aus:'e-italienisch',
     s:'e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Nh5', m:'Ng5',
-    warum:'Dame d1 greift nach dem Springerabzug h5 an; Springer g5 bedroht f7; Läufer c1 deckt g5'},
+    warum:'Nach dem Springerabzug greift die Dame den Springer auf h5 an. Der abziehende Springer bedroht f7. Der Läufer deckt ihn auf g5.'},
   {muster:'m-abzug', id:'abzug-caro-vorstoss', aus:'e-caro-vorstoss',
     s:'e4 c6 d4 d5 e5 Bf5 Nf3 e6 Be2 c5 Be3 cxd4 Nxd4 Bc5', m:'Nxf5',
-    warum:'Springer d4 schlägt den Läufer f5; Läufer e3 greift danach c5 an; nach dem Läufertausch nimmt Springer f5 auf e3 zurück'},
+    warum:'Der Springer schlägt den Läufer auf f5. Dadurch greift der Läufer auf e3 den anderen Läufer an. Nach dem Läufertausch nimmt der Springer auf e3 zurück.'},
   {muster:'m-abzug', id:'abzug-london', aus:'e-london',
     s:'d4 Nf6 Bf4 d5 e3 c5 Nf3 Nc6 Nbd2 cxd4 exd4 Bf5 c3 e6 Bg3 Bd6 a4 O-O Bb5 a6 Bxd6 Qxd6 Be2 Rfc8 h3 h6 O-O Qd8 Qb3 Ne4 Bd3', m:'Nxd2',
-    warum:'Springer e4 schlägt den Springer d2 und gibt die Diagonale f5–d3 frei; nach der Rücknahme fällt Läufer d3'},
+    warum:'Der Springer schlägt den Springer auf d2. Er gibt dabei die Diagonale zum Läufer auf d3 frei. Nach der Rücknahme fällt dieser Läufer.'},
   {muster:'m-abzug', id:'abzug-caro-vorstoss-bg5', ja:'abzug-caro-vorstoss', fehlt:'linie', i:10, ersatz:'Bg5',
-    warum:'Läufer g5 statt e3: kein Angriff über d4 auf c5; die Dame d8 schlägt zuerst den Läufer g5',
+    warum:'Der Läufer steht auf g5 statt auf e3. Er greift den Läufer auf c5 nicht an. Die Dame schlägt zuerst den Läufer auf g5.',
     vergleich:'Weißer Läufer g5 statt e3'},
   {muster:'m-abzug', id:'abzug-italienisch-e3', ja:'abzug-italienisch', fehlt:'tempo', i:0, ersatz:'e3',
-    warum:'Bauer e3 verstellt die Deckung von c1 nach g5; die Dame schlägt den abziehenden Springer und deckt dabei h5',
+    warum:'Der Bauer auf e3 verstellt die Deckung des Springers durch den Läufer. Die Dame schlägt den abziehenden Springer und deckt dabei den Springer auf h5.',
     vergleich:'Weißer Bauer e3 statt e4'},
+  {muster:'m-ablenkung', id:'ablenkung-london', aus:'e-london',
+    s:'d4 Nf6 Bf4 d5 e3 c5 Nf3 Nc6 Nbd2 cxd4 exd4 Bf5 c3 e6 Bg3 Bd6 a4 O-O Bb5 a6 Bxd6 Qxd6 Be2 Rfc8 h3 h6 O-O Qd8 Qb3 Ne4 Qd1 Qb6 Qb3 Qd8 Qd1 Nd6 Ne5 Qb6 Nxc6 Rxc6 Nb3 Ne4 a5 Qa7 Nc1 Nd6 Bd3 Qb8 Ra2 Bxd3 Nxd3 Ne4 Qg4 Rc7 Re1 Re7 Qf3 Qd6 Qf4 Qc6 Re3 Qb5 Ra3 Rc8 Qh4 Rec7 Qg4 Rc4 Qh4 Qe8 Ne5 Rb8', m:'Rxe4',
+    warum:'Der Turm schlägt den Springer auf e4. Nimmt der Bauer zurück, verliert der Turm auf c4 seine Deckung. Der weiße Springer schlägt ihn.'},
+  {muster:'m-ablenkung', id:'ablenkung-italienisch', aus:'e-italienisch',
+    s:'e4 e5 Nf3 Nc6 Bc4 Nf6 d3 Bc5 c3 d6 O-O a5 Re1 O-O h3 h6 Nbd2 Be6 a4 Ba7 Bb3 Qd7 Nc4 Rad8 Be3 Bxe3 Nxe3 Rfe8 Bxe6 Rxe6 Qb1 d5 Qc2 dxe4 dxe4 Qd3 Qb3 Qxe4 Qxb7 Rb8 Qxc7 Rb6', m:'Ng4',
+    warum:'Der Springer räumt die e-Linie und bietet sich auf g4 an. Nimmt der schwarze Springer das Angebot an, verliert die Dame auf e4 ihre Deckung. Der Turm schlägt sie.'},
+  {muster:'m-ablenkung', id:'ablenkung-caro-vorstoss', aus:'e-caro-vorstoss',
+    s:'e4 c6 d4 d5 e5 Bf5 Nc3 e6 g4 Bg6 Nge2 c5 h4 h5 Nf4 Bh7 Nxh5 Nc6 dxc5 Bxc5 Bg5 Qb6 Qd2 Nd4 O-O-O Bxc2 Nxg7+ Kf8 Nh5 Rc8 Nf6 Rc7 Nxg8 Rxg8 Bd8 Bxd1 Kxd1 Nb5', m:'Nxb5',
+    warum:'Der Springer schlägt den Springer auf b5. Nimmt die Dame zurück, verliert der Turm auf c7 seine einzige Deckung. Der Läufer schlägt ihn.'},
+  {muster:'m-ablenkung', id:'ablenkung-italienisch-re2', ja:'ablenkung-italienisch', fehlt:'zwang', i:30, ersatz:'Re2',
+    warum:'Der Turm steht auf e2 statt auf e1. Die Dame lehnt das Angebot ab und schlägt ihn. Der andere Turm kann auf e2 nicht zurückschlagen.',
+    vergleich:'Weißer Turm e2 statt e1; die Dame erreicht c7 weiterhin über c2 und b3'},
+  {muster:'m-ablenkung', id:'ablenkung-london-qb5', ja:'ablenkung-london', fehlt:'ersatz', i:69, ersatz:'Rd8',
+    warum:'Die Dame steht auf b5 statt auf e8. Nach dem Schlagabtausch auf e4 schlägt der Springer den Turm auf c4. Die Dame nimmt dort zurück. Den Turm sofort mit dem Springer zu schlagen ist besser.',
+    vergleich:'Schwarze Dame b5 statt e8; der eingeschobene Turmzug Rd8 endet nach Rb8 auf demselben Feld'},
+
 ];
 
 export function zugfolge3(x, stellen = STELLEN3) {
@@ -624,12 +678,23 @@ export async function rechneMuster3(ordner, stellen = STELLEN3) {
       // Kanonisches SAN in der eigenen Stellung: das Schach des Partners kann hier kein Matt sein.
       const m = new Chess(fen).move(x.ja ? stellen.find(y => y.id === x.ja).m : x.m).san;
       const vorher = await rechnung(fen);
-      c.move(m);
+      const zug = c.move(m);
       const r = {motor, vorher, zug:await rechnung(c.fen())};
+      if (x.muster === 'm-ablenkung') {
+        const legal = c.moves({verbose:true});
+        const annahmen = legal.filter(a => a.captured && a.to === zug.to).map(a => a.san);
+        const ablehnung = r.zug.varianten.map(v => v.folge[0]).find(san => !annahmen.includes(san)) ?? x.ablehnung;
+        if (legal.some(a => !annahmen.includes(a.san)) && !ablehnung) throw new Error(x.id + ': explizite Ablehnung erforderlich');
+        r.zweige = [];
+        for (const san of [...annahmen, ...(ablehnung ? [ablehnung] : [])]) {
+          const d = new Chess(c.fen()); d.move(san);
+          r.zweige.push({art:annahmen.includes(san) ? 'annahme' : 'ablehnung', s:[m, san], rechnung:await rechnung(d.fen())});
+        }
+      }
       const w = wertung3(fen, m, r);
       Object.assign(r, {zugwert:w.zugwert, verlustCp:w.verlustCp, zugwertAus:w.zugwertAus});
       const aus = x.ja ? stellen.find(y => y.id === x.ja).aus : x.aus;
-      const stelle = {id:x.id, paar:x.ja ?? x.id, fen, s, aus, m, folge:[m, ...(r.zug.varianten[0]?.folge ?? [])], warum:x.warum,
+      const stelle = {id:x.id, paar:x.ja ?? x.id, fen, s, aus, m, folge:[m, ...(r.zug.varianten[0]?.folge ?? [])].slice(0, x.bis), warum:x.warum,
         ...(x.ja ? {fehlt:x.fehlt, besser:vorher.varianten[0].folge[0], vergleich:x.vergleich} : {}), rechnung:r};
       const ok = x.ja ? w.verlustCp >= 150 && w.sign * centi(w.zugwert) < motor.klarGewinnCp
         : w.sign * centi(w.zugwert) >= motor.klarGewinnCp && w.sign * centi(r.zug.varianten[0]?.wert ?? w.zugwert) >= motor.klarGewinnCp && w.verlustCp <= 30;
@@ -650,6 +715,20 @@ export async function rechneMuster3(ordner, stellen = STELLEN3) {
 }
 
 const epd = fen => fen.split(' ').slice(0, 4).join(' ');
+// Redaktionelle Hinweise sind von den gerechneten Schachurteilen getrennt.
+export function redaktion3(text) {
+  const hinweise = [];
+  if (/\b(?:[KQRBNDTLS][a-h1-8]?x?[a-h][1-8][+#]?|[a-h]x[a-h][1-8](?:=[QRBNDTLS])?[+#]?|[O0]-[O0](?:-[O0])?)[.!?,;:]?(?=\s|$)/u.test(text)) hinweise.push('Zugschrift im gesprochenen Feld');
+  if (text.includes(';')) hinweise.push('Mehrere Gedanken mit Semikolon');
+  return hinweise;
+}
+
+export function paarinventar3(fen, partnerFen) {
+  const inventar = fen => spiele('', fen).board().flat().filter(Boolean)
+    .map(p => p.color + p.type).sort().join(' ');
+  return inventar(fen) === inventar(partnerFen);
+}
+
 export function pruefeMuster3(p, seen = new Set()) {
   const spec = MUSTER3[p?.id];
   if (!spec) return ['Unbekanntes Muster ' + p?.id];
@@ -666,6 +745,7 @@ export function pruefeMuster3(p, seen = new Set()) {
       if (seen.has(epd(x.fen))) fail(label + ': doppelte Stellung');
       seen.add(epd(x.fen));
       if (!x.aus || !x.warum || !x.paar) fail(label + ': Beschreibung');
+      for (const hinweis of redaktion3(x.warum ?? '')) fail(label + ': ' + hinweis);
       const r = x.rechnung;
       if (!r?.motor || r.motor.t !== 26 || r.motor.multi !== 3 || r.motor.threads !== 4 ||
           r.motor.nice !== 15 || r.motor.sicht !== 'weiss' || !/^[0-9a-f]{64}$/.test(r.motor.sha256)) {
@@ -678,8 +758,28 @@ export function pruefeMuster3(p, seen = new Set()) {
       const w = wertung3(x.fen, x.m, r);
       if (JSON.stringify(r.zugwert) !== JSON.stringify(w.zugwert) || r.verlustCp !== w.verlustCp ||
           r.zugwertAus !== w.zugwertAus) fail(label + ': Abstand/Wertquelle');
-      if (JSON.stringify(x.folge) !== JSON.stringify([x.m, ...(r.zug.varianten[0]?.folge ?? [])])) fail(label + ': beste Verteidigung');
+      const pv = [x.m, ...(r.zug.varianten[0]?.folge ?? [])];
+      const quelle = STELLEN3.find(y => y.id === x.id);
+      const erwartet = quelle?.bis ? pv.slice(0, quelle.bis) : pv;
+      if (JSON.stringify(x.folge) !== JSON.stringify(erwartet)) fail(label + ': beste Verteidigung');
       spiele(x.folge, x.fen);
+      if (p.id === 'm-ablenkung') {
+        const legal = c.moves({verbose:true});
+        const annahmen = legal.filter(a => a.captured && a.to === zug.to).map(a => a.san);
+        const zweige = r.zweige ?? [], zugesehen = new Set();
+        for (const z of zweige) {
+          if (!Array.isArray(z.s) || z.s.length !== 2 || z.s[0] !== x.m || zugesehen.has(z.s[1])) {fail(label + ': Ablenkungszweig'); continue;}
+          zugesehen.add(z.s[1]);
+          const d = spiele(z.s, x.fen);
+          if (z.art !== (annahmen.includes(z.s[1]) ? 'annahme' : 'ablehnung')) fail(label + ': Annahme/Ablehnung falsch bezeichnet');
+          errors.push(...pruefeRechnung(z.rechnung, d.fen(), label + ' ' + z.s[1]));
+          if (group === 'geht' && w.sign * centi(z.rechnung.varianten[0]?.wert ?? {cp:0}) < 200) fail(label + ': Ablenkungszweig gewinnt nicht');
+        }
+        if (!annahmen.length || annahmen.some(san => !zugesehen.has(san))) fail(label + ': Annahme nicht berechnet');
+        if (legal.some(a => !annahmen.includes(a.san)) && !zweige.some(z => z.art === 'ablehnung')) fail(label + ': Ablehnung nicht berechnet');
+        const besteAblehnung = r.zug.varianten.map(v => v.folge[0]).find(san => !annahmen.includes(san));
+        if (besteAblehnung && !zugesehen.has(besteAblehnung)) fail(label + ': beste MultiPV-Ablehnung fehlt');
+      }
       if (group === 'geht') {
         if (x.paar !== x.id || x.fehlt || x.besser) fail(label + ': geht ohne Gegenbeispielfelder');
         if (!spec.motiv(c, zug)) fail(label + ': Motiv am Brett fehlt');
@@ -735,7 +835,14 @@ export function erstelle(pilot = gespeicherterPilot(), lieferungen = gespeichert
       .filter(k => pilot[k]).map(k => [k, pilot[k]])));
   // Keine Stellung doppelt, auch nicht zwischen Pilot und MU.3.
   const seen = new Set([...(pilot.geht ?? []), ...(pilot.gehtNicht ?? [])].map(x => epd(x.fen)));
-  for (const l of lieferungen) {
+  for (const l of structuredClone(lieferungen)) {
+    for (const x of [...l.geht, ...l.gehtNicht]) {
+      const quelle = STELLEN3.find(y => y.id === x.id);
+      if (quelle) {
+        x.warum = quelle.warum;
+        x.folge = [x.m, ...(x.rechnung.zug.varianten[0]?.folge ?? [])].slice(0, quelle.bis);
+      }
+    }
     const errors = pruefeMuster3(l, seen);
     if (errors.length) throw new Error(errors.join('\n'));
     const ziel = muster.find(x => x.id === l.id);
@@ -810,12 +917,20 @@ function mu3Dokument(plan) {
 
 Je Muster mindestens zwei Stellungen, in denen der Schlüsselzug geht, und zwei ähnliche, in denen er nicht geht,
 aus mindestens drei Eröffnungen. Gleiche Schwellen und Rechnung wie im Pilot (Tiefe 26, MultiPV 3, Werte aus Weißsicht).
-Jedes Gegenbeispiel ändert genau eine Zugentscheidung seines Partners, ein Stein steht anders,
-und nennt die verletzte Bedingung; höchstens zwei Gegenbeispiele je Bedingung.
+Jedes Gegenbeispiel ändert genau eine Zugentscheidung seines Partners und nennt die verletzte Bedingung.
+Beim Paar grundreihe-drache-zweite-rb3 bleibt dabei zusätzlich der weiße Bauer auf c2 stehen;
+dies ist keine reine Steinversetzung. Die übrigen Paare versetzen einen Stein ohne Materialänderung; höchstens zwei Gegenbeispiele je Bedingung.
 Ein Gegenbeispiel verliert mindestens 1,50 gegenüber dem besten Zug und gewinnt selbst nicht mehr klar (unter 2,00 für die ziehende Seite).
 Setzt der Schlüsselzug sofort matt, bleibt die Rechnung nach dem Zug leer; Wert und Folge stammen aus der Rechnung davor.
 Der Mechanismus der Bedingung ist geprüft: am Brett nach dem Schlüsselzug oder als bester Gegenzug der Rechnung.
+Bei Ablenkung werden sämtliche legalen Annahmen des Angebots sowie eine Ablehnung als eigene Zweige gerechnet
+(\`rechnung.zweige\`, jeweils Tiefe 26, MultiPV 3). Die Ablehnung ist die beste in den drei Hauptvarianten enthaltene;
+fehlt dort eine legale Ablehnung, muss die Suchvorlage sie ausdrücklich nennen. Die Hauptrechnung nach dem Angebot
+bleibt unbeschränkt und bestimmt die beste Verteidigung über alle Züge. Ersatzdeckung zählt nur mit legaler Rücknahme
+auf jeden billigeren Schlag des Ziels; die Zugfolge und der gerechnete Abstand entscheiden über das Urteil.
 In der JSON heißen die Felder \`zug\`, \`zugwert\` und \`zugwertAus\`; im Pilot \`opfer\`, \`opferwert\` und \`opferwertAus\`.
+Die gezeigten Folgen enden beim Motivgewinn beziehungsweise seiner Widerlegung.
+Die vollständigen Enginevarianten bleiben als Rechnungsbelege erhalten; spätere Züge darin sind keine Lehrfolge.
 Alle Beispiele sind konstruierte legale Übungsstellungen; keine Aussage über Häufigkeit.
 
 ${liste.map(x => `### ${x.rang}. ${x.name} (${x.id})
@@ -929,6 +1044,12 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   const files = [['kurse/plan/muster.json', JSON.stringify(plan, null, 2) + '\n'],
     ['docs/meisterkurse/muster.md', dokument(plan)]];
   if (process.argv.includes('--check')) {
+    for (const p of plan.muster.filter(x => MUSTER3[x.id] && x.geht)) {
+      for (const x of p.gehtNicht) {
+        const ja = p.geht.find(y => y.id === x.paar);
+        if (ja && !paarinventar3(x.fen, ja.fen)) console.warn(x.id + ': Paar mit geändertem Figuren-/Bauerninventar (siehe Dokumentation).');
+      }
+    }
     for (const [file, text] of files) if (read(file) !== text) throw new Error(`${file}: neu erzeugen`);
     console.log(`MU: ${plan.muster.length} Muster, Auswahl und Rechnung aktuell.`);
   } else {

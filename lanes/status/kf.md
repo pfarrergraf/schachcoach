@@ -160,4 +160,34 @@ Zwölf tatsächlich angesehene Standbilder unter `/tmp/schachcoach-kurse/film/kf
 
 ## Nächster Schritt
 
-KF.1–KF.7 abgehakt; Endspiele, e-london und m-griechisches-geschenk quer gerendert. Offen: `m-griechisches-geschenk` hochkant, sobald ka eine `kurzfassung` auf main hat (`kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie m-griechisches-geschenk --stumm`, rendert beide Formate samt Metadaten und Standbildern), Standbilder ansehen, Tabelle ergänzen. Ändert sich eine Kursdatei später, genügt derselbe Aufruf mit der Kennung.
+KF.8 bleibt offen. Produktionsrenderer jetzt auf Port **8992**, Serie standardmäßig nacheinander; Browsertests bleiben auf freien Ports. Zuerst `kai gpu run --klasse stapel --name kf --nicht-warten -- node tools/kurs-film.mjs --serie m-griechisches-geschenk --stumm` versuchen (voller KAI-Pfad wie im Auftrag). Bei belegter fremder KF-Reservierung keine Sperre verändern: an KF.8c weiterarbeiten (neue/geänderte Kurse erkennen, externen Ton je Kurs automatisch wählen). Bei erfolgreichem Render beide Filme und Standbilder abnehmen: Einstieg Troja, Prüfliste quer, Gegenbeispiel „Ein Bauer Unterschied“ je Format; Plan 319,6 s quer und 168,2 s hoch. Anschließend London aus aktuellem KB-Stand und Indexserie. KF.8 erst nach vollständiger Abnahme abhaken.
+
+## Runde x1, 30.12.2026: Musterzeile auf den betreffenden Abschnitt begrenzt
+
+Genau eine Scheibe aus `kf-pilotok1`/KF.8a: `kursbilder()` verwendet für die Musterzeile nur Verweise am konkreten Teil, Schritt oder an der Frage. Kursweite Verweise bleiben für Metadaten und Übersicht verfügbar. Frage und Auflösung tragen den zugehörigen Verweis; Vertiefungshinweise übernehmen keine Musterzeile vom vorherigen Bild. Keine Kursdateien geändert, keine Filme in dieser Runde gerendert.
+
+Regressionen für beide Formate: markierte und unmarkierte Teile, Fragen und Antworten, Kurzfassung und Tafeln; zusätzlich echter London-Kurs (Aufbau ohne Musterzeile, Geschenk-Falle mit Musterzeile). Browserprüfung vergleicht Text und Ausblendung der Musterzeile für alle Szenen. Dokumentation angepasst.
+
+Prüfungen:
+
+- Eigene Testdateien direkt mit `node` ausgeführt: **29 bestanden, vier Sandbox-Fehler** (`listen EPERM: operation not permitted 127.0.0.1` bei Bildabnahme, Renderprobe, Filmserver und Kursseiten-Browserprüfung). Log `/tmp/kf-eigene-tests.log`. Bildabnahme/Renderprobe einmal wiederholt, identisches EPERM: `/tmp/kf-browser-wiederholung.log`. Browser konnten deshalb keine neuen Bilder erzeugen; keine visuelle Abnahme behauptet.
+- Neuer/angepasster Kerntest abschließend **7/7 grün**, `/tmp/kf-muster-final.log`.
+- Vorgeschriebenes `node --test tests/*.test.mjs` gestartet, Log `/tmp/kf-gate-tests.log`; ohne abschließendes Ergebnis nach ausbleibendem Fortschritt mit Strg-C beendet (Exit 130). Kein grünes Gesamtgate behauptet; der Runner führt das volle Gate aus. Eigene Tests separat wie oben verifiziert.
+- `node tools/check.mjs` mit `STOCKFISH=/home/benjamin_graf/.local/bin/stockfish`: **Exit 0**, 144 Lektionen, drei bestehende Gambit-Hinweise. Log `/tmp/kf-gate-check.log`. `git diff --check` grün.
+
+Bereit-Auftrag gemäß der ausdrücklich erlaubten Sandbox-Ausnahme. `TASKS.md` unverändert: Der in der Antwort genannte KF.8-Punkt ist im lokalen Abschnitt noch nicht vorhanden; vorhandene KF.1–KF.7 sind bereits abgehakt. Keine neuen Abhängigkeiten.
+
+## Runde x1, 30.12.2026: Produktionsport korrigiert, Render durch bestehende Reservierung blockiert
+
+Vor dem vorgesehenen KF.8b-Render entdeckt: Der Produktionsrenderer verwendete ebenso wie die Tests Port 0. Für die Vorgabe „lokaler Testserver nur Port 8992“ verwendet `render` nun standardmäßig 8992. Die Serie arbeitet standardmäßig nacheinander, damit beide Formate denselben Port sicher wiederverwenden. Die Renderprobe injiziert `film(args, {port:0})`; die übrigen Browsertests behalten ihre freien Ports gemäß Integratorantwort `kf-port1`. Dokumentation und Serientest angepasst. Keine Kursdaten oder Shared Files geändert. KF.8 bleibt offen.
+
+Render versucht mit dem autorisierten vollständigen KAI-Aufruf für `--serie m-griechisches-geschenk --stumm`. Zunächst verweigerte die Sandbox das Schreiben von KAIs GPU-Sperrdatei; derselbe Aufruf mit erweiterter Ausführung startete die Warteschleife. Anschließend zeigte `kai gpu status` bereits eine bestehende Reservierung `stapel kf` (Restlaufzeit 9 Minuten); `kai gpu frei --klasse stapel --name kf` bestätigte `belegt: kf (stapel)`. Wartenden eigenen Aufruf beendet (Exit 130), bestehende Reservierung unverändert. **Keine neuen MP4, Standbilder oder Metadaten erzeugt, keine visuelle Abnahme behauptet.** Der reine Filmplan ohne Render bestätigt quer **319,6 s (5:19,6)**, hoch **168,2 s (2:48,2)**. Quer erwarteter Hinweis unter acht Minuten; hoch unter drei Minuten. Logs `/tmp/kf-muster-render.log`, `/tmp/kf-muster-{quer,hoch}-plan.json`.
+
+Prüfungen:
+
+- Eigene Tests: `node --test tests/kurs-film*.test.mjs tests/kurs-seite*.test.mjs` mit erweiterter Ausführung **33/33 grün**, einschließlich Browserbildern und vollständiger Renderprobe; `/tmp/kf-eigene-aktuell.log`. Der erste Sandbox-Versuch schlug fehl, die einmalige Wiederholung war vollständig grün.
+- `STOCKFISH=/home/benjamin_graf/.local/bin/stockfish node tools/check.mjs`: **Exit 0**, 144 Lektionen, drei bestehende Gambit-Hinweise; `/tmp/kf-check-aktuell.log`.
+- Vorgeschriebenes `node --test tests/*.test.mjs` in der Sandbox versucht. Fremder Fehler `tests/be-messung.test.mjs`, danach ohne weiteren Fortschritt beendet (Exit 130); `/tmp/kf-vollgate-aktuell.log`. Kein grünes Gesamtgate behauptet; keine fremden Tests untersucht. Der Integrator verlangt in `kf-gate` ausdrücklich nur eigene Tests und Schachprüfung; der Runner fährt das volle Gate vor dem Merge.
+- `git diff --check` grün. Keine neuen Abhängigkeiten.
+
+Übergabe dieser abgegrenzten Portkorrektur über `handoff/lanes/kf.commit.json`; kein eigener Commit. Die Filmabnahme ist nicht Teil dieser Bereitmeldung.
