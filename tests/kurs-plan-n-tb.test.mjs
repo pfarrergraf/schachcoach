@@ -545,6 +545,22 @@ test('KN.6 Turm gegen Bauer: der Bauer fällt mit Schach, dann Turmmatt',()=>{
  }
 });
 
+test('KN.6 Opposition nach f6+: tauschen, dann nimmt nur Kf5 die Opposition',()=>{
+ const e=liste.find(e=>e.id==='n-opposition-bauernopfer'),c=new Chess(e.fen);
+ assert.ok(c.isCheck(),'Weiß steht im Schach durch f6');
+ assert.equal(e.urteil.tb,'win');assert.equal(e.urteil.dtm,25);
+ assert.deepEqual(e.folge.slice(0,3),['gxf6+','Kf7','Kf5']);assert.equal(e.ende,'umwandlung');
+ for(const san of e.folge)c.move(san);assert.equal(c.history({verbose:true}).at(-1).promotion,'q');
+ for(const san of e.bisMatt)c.move(san);assert.ok(c.isCheckmate());
+ // Beide Fehler geben die Opposition ab: f5 statt Kf5, fxg5 statt Kxg5.
+ assert.deepEqual(e.fehler.map(f=>[f.vor,f.m,f.tb]),[[['gxf6+','Kf7'],'f5','draw'],[['Kf5','fxg5'],'fxg5','draw']]);
+ for(const f of e.fehler){
+  const a=new Chess(e.fen);for(const san of f.vor)a.move(san);assert.equal(a.fen(),f.fen);
+  a.move(f.m);assert.equal(a.moves({verbose:true}).some(m=>m.san===f.widerlegung[0]),true);
+ }
+ assert.equal(e.fehler[1].widerlegung[0],'Kf7','nach fxg5 hat Schwarz die Opposition');
+});
+
 test('KN.6 Ablage nach Inhalt: Name aus Kennung und sha256 des Eintrags',()=>{
  const e={id:'n-x',fen:'8/8/8/8/8/8/8/K6k w - - 0 1'};
  assert.match(serieName(e),/^n-x\.[0-9a-f]{8}\.json$/);
