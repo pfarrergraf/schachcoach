@@ -1326,12 +1326,14 @@ function kursTafel(T,{seite='w',ep=''}={}){const el=(t,c,x)=>{const e=document.c
 const kurKat=()=>K;   // der Katalog (in kursStart verdeckt K den Kurs)
 // Wiederholungskarte aus einem Meisterkurs (Ln.kursFrage): Frage des Kurses, Zug auf dem Brett; ok zählt als richtig, w nennt den Grund;
 // nach zwei Fehlversuchen Tipp (der Tipp der Frage, sonst das Startfeld), nach dem dritten die Lösung mit Erklärung. Vor dem ersten Satz der Ton des Kurses (ku-ton2)
-async function kursKarte(k){if(k.kurs)V.kursTon?.(k.kurs);const side=k.seite,ohne=x=>String(x).replace(/[!?]+$/,'').replace(/[+#]$/,''),fd=(o,m)=>Object.entries(o||{}).find(([x])=>ohne(x)==ohne(m))?.[1],t0=performance.now();let tipp=false,fehl=0,sek=null;
+// KU.7b: Merkspruch des Kurses auf der Wiederholungskarte (k.merk = Kennung in kurse/merksprueche.json, Probekurse aus probe-merksprueche.json); fehlt er, bleibt die Karte ohne
+const kursMerk=k=>k.merk?Promise.all([import('./kurse.js'),load(String(k.kurs).startsWith('probe-')?'kurse/probe-merksprueche.json':'kurse/merksprueche.json')]).then(([m,s])=>m.merkspruch({merksatz:k.merk},s)).catch(()=>null):Promise.resolve(null);
+async function kursKarte(k){if(k.kurs)V.kursTon?.(k.kurs);const mp=kursMerk(k),merk=async()=>{const t=await mp;alive();if(t)say(t,'merk')},side=k.seite,ohne=x=>String(x).replace(/[!?]+$/,'').replace(/[+#]$/,''),fd=(o,m)=>Object.entries(o||{}).find(([x])=>ohne(x)==ohne(m))?.[1],t0=performance.now();let tipp=false,fehl=0,sek=null;
  const zt=()=>{tipp=true;if(k.h)say(`Tipp: ${k.h}`,'stat');else B.hint(new Chess(k.fen).move(k.san).from)};B.set(k.fen,{side});ask(k.q||'Dein Zug.');
  for(;;){acts([['Tipp',zt]]);const{m}=await input(side);alive();acts([]);sek??=(performance.now()-t0)/1e3;const ja=ohne(m.san)==ohne(k.san),ok=ja?null:fd(k.ok,m.san);
-  if(ja||ok){ask('');if(ok)say(`${de(m.san)}. ${ok}`,'good');say(`${de(k.san)}. ${k.t||'Richtig.'}`,ja?'good':'');return{ok:!fehl,tipp,fehl,sek}}
+  if(ja||ok){ask('');if(ok)say(`${de(m.san)}. ${ok}`,'good');say(`${de(k.san)}. ${k.t||'Richtig.'}`,ja?'good':'');await merk();return{ok:!fehl,tipp,fehl,sek}}
   fehl++;const w=fd(k.w,m.san);say(w?[].concat(w)[0]:`${de(m.san)} ist es nicht.`,'trap');
-  if(fehl>=3){const c=new Chess(k.fen),z=c.move(k.san);B.set(c.fen(),{side,last:z});say(`${de(k.san)}. ${k.t||''}`.trim());return{ok:false,tipp,fehl,sek}}
+  if(fehl>=3){const c=new Chess(k.fen),z=c.move(k.san);B.set(c.fen(),{side,last:z});say(`${de(k.san)}. ${k.t||''}`.trim());await merk();return{ok:false,tipp,fehl,sek}}
   if(fehl==2)zt();await pause(900);alive();B.set(k.fen,{side})}}
 // Präfix '#kurs=' prüfen, das Format liest Ku.ausLink (eine Quelle mit Ku.link)
 const kursLink=async()=>{if(!location.hash.startsWith('#kurs='))return;const p=(await import('./kurse.js')).ausLink(location.hash);try{history.replaceState(null,'',location.pathname+location.search)}catch{}if(p)kursStart(p.id,p.nr)};
