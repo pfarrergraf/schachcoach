@@ -1,13 +1,17 @@
 {
   "lane": "mu",
-  "ready": "20f851e",
+  "ready": "aa069fcb22dc9c71b3aa9aa791bb07f328002cb4",
   "done": false,
   "waits_on": [],
   "wiring": [
     "KE/KA: London-Paar unter kurse/plan/muster.json → m-griechisches-geschenk verfügbar (london-ja/london-nein). Zusätzliche Abweichung, nicht Stellung des Hauptfilms; für den Pilotfilm eigenen Abweichungsteil verwenden. Kein Hash der Hauptfolge mehr (mu-hash1): die Prüfung 'außerhalb der Hauptfolge' rechnet aus den aktuellen Daten.",
-    "KU/SF: Pilot liefert geht/gehtNicht im vereinbarten Stelle-Format mit s, fen, aus, m, folge, warum sowie fehlt/besser bei Gegenbeispielen; zusätzliche Felder id, paar, vergleich, rechnung (motor, vorher, opfer, zweige, opferwert, verlustCp). Werte aus Weißsicht, Tiefe 26."
+    "KU/SF: Pilot liefert geht/gehtNicht im vereinbarten Stelle-Format mit s, fen, aus, m, folge, warum sowie fehlt/besser bei Gegenbeispielen; zusätzliche Felder id, paar, vergleich, rechnung (motor, vorher, opfer, zweige, opferwert, verlustCp). Werte aus Weißsicht, Tiefe 26. Griechisches Geschenk jetzt 6 geht / 8 gehtNicht; fehlt ∈ {g5, f6, flucht, dame}. Mehrere gehtNicht können denselben paar-Partner haben (colle, london)."
   ],
   "questions": [],
-  "next": "mu-vielfalt in Arbeit: drei neue Gegenbeispiele für m-griechisches-geschenk (fehlt f6: Colle Nc6→Ne8 gegen colle-ja; fehlt flucht: London e5 Nd7→Nh5 gegen london-ja, Widerlegung Kh6; fehlt dame: Alapin Qe2 (neu geht) gegen Qb3). rechnePilot/pruefePilot auf fehlt-abhängige Widerlegungszweige verallgemeinern, d26 in /tmp/schachcoach-kurse/muster/t26, --uebernehmen. Danach MU.3; Gabel-WIP liegt in /tmp/schachcoach-kurse/muster/gabel-wip.patch (alle drei Paare fehlt:'sicherheit' – vorher streuen).",
-  "round": {"turns": 20, "minutes": 40, "account": "c3"}
+  "next": "MU.3: erste Fünfergruppe nach Rang (m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung) als ein fortsetzbarer Skriptlauf. Je Muster ≥2 geht und ≥2 gehtNicht aus ≥3 Eröffnungen, Gegenbeispiele über Bedingungen gestreut (je Bedingung höchstens zwei), Mechanismus je Bedingung als bester Zug prüfbar (Vorbild zweigeFuer/MECHANISMUS im Pilot). Ausgangspunkt: Gabel-Entwurf /tmp/schachcoach-kurse/muster/gabel-wip.patch (alle drei Paare fehlt:'sicherheit' – streuen; pruefePaare hart auf m-gabel/sicherheit) und Kandidatensuche /tmp/schachcoach-kurse/muster/vielfalt/suche.mjs. Tiefe 26 / MultiPV 3, Stockfish 4 Fäden, nice -n 15, Rechnungen nur unter /tmp/schachcoach-kurse/muster/. Nur eigene Tests + npm run check fahren.",
+  "round": {
+    "turns": 35,
+    "minutes": 75,
+    "account": "c3"
+  }
 }
