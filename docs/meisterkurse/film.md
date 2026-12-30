@@ -294,6 +294,9 @@ vollständigen Kurses und der Kurzfassung auf Überlauf. Ausgabe:
 Er prüft die tatsächlichen PNG-Maße, Bildgrenzen und Überlauf aller Textkästen, das quadratische
 vollständige Brett einschließlich Figuren und Koordinaten sowie Anzahl und gültige Geometrie
 der Kurspfeile. Ein absichtlich überlanger Text muss den Überlaufwächter auslösen.
+Ein weiterer Test unterdrückt Animationsframes wie in einem inaktiven Tab: `bild()` muss
+trotzdem das fertige Layout liefern und ein Screenshot muss aufnehmbar sein. Standbilder
+warten deshalb nicht auf `requestAnimationFrame`; die Layoutprüfung erfolgt vor der Aufnahme.
 Eine echte KU-Frage samt Antwort prüft die Seite am Zug, den Pausenbalken und
 das Verbergen der Lösungspfeile bis zur Auflösung, jeweils in beiden Formaten.
 Fehlen ffmpeg oder Chromium, wird die Bildabnahme ausdrücklich mit Grund übersprungen.
@@ -437,10 +440,22 @@ reichen hier nicht. Der Index erklärt die Herkunft als Stimme B; eine Stimmerke
 nicht statt. Fehlende Segmente führen zum Abbruch. Jeder ausgegebene Planabschnitt enthält
 den absoluten Dateipfad, frische SHA256 und gemessene Dauer.
 
-Die Ausgabe trägt ausdrücklich `codecGeprueft:false`. Codec-Kompatibilität, Schlüsselbildanfang,
+Nach erfolgreicher Prüfung trägt die Ausgabe `codecGeprueft:true` und `segmentformat`
+mit den verglichenen Bild-/Tonparametern. Jedes Segment braucht H.264 in 1920×1080,
+yuv420p, 30 fps und AAC-LC. Codec, Profil, Codec-Tag, Zeitbasis und SHA256 der
+Codec-Konfiguration müssen zwischen allen Filmen und Ansagen übereinstimmen; beim Bild
+zusätzlich Level, Seitenverhältnis und Halbbildfolge, beim Ton Abtastrate, Kanäle und
+Kanalanordnung. Fehlende Angaben führen zum Abbruch. Die Prüfung ist bewusst streng:
+Auch möglicherweise umpackbare Unterschiede werden gemeldet statt ungeprüft akzeptiert.
+Das erste Videopaket muss ein Schlüsselbild mit Präsentationszeit null (Toleranz 1 ms)
+sein. Negative Dekodierzeiten durch B-Frames sind erlaubt.
+
 Trennererzeugung, Anhören der Ansagen und echter Zusammenschnitt sind weiterhin offen.
-Unmittelbar vor dem späteren Zusammenbau erneut prüfen; der Plan ist keine Freigabe und
-kein Nachweis eines fertigen Reihenfilms. Tests: `tests/kurs-film-reihe.test.mjs`, einschließlich
-Dateien aus temporären Probedaten, veränderter Quellen und simulierter ffprobe-Messwerte.
-Ein echter Segment-/Codec-Test steht noch aus. ffprobe wird zusätzlich zum bestehenden
-Node.js-/Filmwerkzeug benötigt; keine neuen npm-Pakete.
+Unmittelbar vor dem späteren Zusammenbau erneut prüfen; `codecGeprueft` beschreibt die
+Vorprüfung, keine Veröffentlichungserlaubnis oder Abnahme eines fertigen Reihenfilms.
+Tests: `tests/kurs-film-reihe.test.mjs`, einschließlich falscher Zeitbasen, abweichender
+Codec-Konfiguration und fehlender Schlüsselbilder. Der echte Segmenttest kürzt den externen
+Film `n-opposition.quer.mp4` zweimal per Streamkopie nach `/tmp` (kein Rendern), liest beide
+MP4 mit ffprobe und vergleicht ihre Formate. Fehlen externer Film oder ffmpeg/ffprobe,
+überspringt er diese Probe mit Hinweis; Unterprozessfehler bleiben sichtbar.
+ffprobe wird zusätzlich zum bestehenden Node.js-/Filmwerkzeug benötigt; keine neuen npm-Pakete.
