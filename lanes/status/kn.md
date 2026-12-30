@@ -2,7 +2,7 @@
 
 ## Ergebnis
 
-Bereit: b9249ff9. Neu: `n-bauernrennen` (Rang 8, Gewinn). Damit sind die zehn
+Bereit: 8c732212 (auf b9249ff9). Neu: `n-bauernrennen` (Rang 8, Gewinn). Damit sind die zehn
 Endspiele aus der Vorgabe des Integrators vom 30.12. 04:10 fertig
 (`n-dame-gegen-bauer-siebte` fehlt in `endspiele.json`, dafür die nach Rang
 nächste Kennung `n-bauernrennen`); insgesamt 15 Serien-Endspiele.
@@ -23,7 +23,7 @@ Ein Kurs `kurse/n-bauernrennen.json` existiert noch nicht (auch nicht auf main).
 - `node tools/check.mjs`: alles in Ordnung (3 vorhandene Hinweise), 144 Lektionen.
 - `--serie` unter der Netzsperre: 282 neue Abfragen (Erkundung vorher 5 außerhalb des Repos);
   `--serie --offline` zweimal: 0 Abfragen, bytegleich; die übrigen Einträge unverändert.
-- 2590 eindeutige belegte Stellungen; `endspiele.json` 180654 Bytes.
+- 2590 eindeutige belegte Stellungen; `endspiele.json` 180653 Bytes.
 
 ## Nächster Schritt
 
