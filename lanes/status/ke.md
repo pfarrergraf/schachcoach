@@ -288,7 +288,14 @@ bitten, die Zeitgrenze lastfester zu machen (be.test.mjs gehört nicht ke).
 
 ## Nächster Schritt
 
-Nächste Scheibe: n-turm-siebte-reihe (Rang 19) aus den vorhandenen KN.6-Offline-Belegen bauen (Absicht/Hoffnung vorher notieren). n-turm-spiess und n-turm-bauer warten für die Matt-Vertiefung auf KU/KN (wiring Runde 53); keine halbe Textscheibe. Neue Lesebefunde gehen vor neuen Kursen. Keine Live-Aufrufe.
+n-turm-siebte-reihe ist bereit (Runde 55). Nächste Scheibe: nächster Kurs nach Rang aus kurse/plan/endspiele.json, für den eine KN.6-Ablage unter ~/.local/share/schachcoach/kurse/tb/serie/ liegt und noch kein kurse/<id>.json existiert (Absicht/Hoffnung vorher notieren). n-turm-spiess und n-turm-bauer warten für die Matt-Vertiefung auf KU/KN (wiring Runde 53); keine halbe Textscheibe. Neue Lesebefunde gehen vor neuen Kursen. Keine Live-Aufrufe.
+
+## Runde 55 · n-turm-siebte-reihe (Rang 19) aus der KN.6-Ablage (30.12., Konto c1)
+
+- Vorher notiert: Absicht des Schülers: den Schach gebenden, ungedeckten Bauern g6 mit dem König schlagen, den Turm auf der siebten Reihe lassen (er sperrt den schwarzen König auf der Grundreihe), den a-Bauern von a7 aus decken und beide Bauern vorschieben; läuft der schwarze König zum a-Bauern, rennt der g-Bauer. Hoffnung des Gegners: Weiß lässt den Bauern g6 stehen oder eilt zum a-Bauern (Ke5 Rxa2, remis); später Schachs von der Seite und von hinten, ein ungedeckter Bauer g5 oder ein König, der sich am Rand selbst einsperrt (g6?? Rh5#).
+- Kurs aus `serie/n-turm-siebte-reihe.03386b49.json` (keine Live-Aufrufe): drei Fragen. Frage 1 Start (Weiß im Schach durch g6): nur Kxg6 gewinnt, w Ke5 mit KN.6-Widerlegung Rxa2 Kd4 Ra1 Kc3, „sonst“ remis. Frage 2 nach Rc5 (g5 angegriffen): Kh6, ok genau Ra8+ (gleich schnell, Schwarz kann im Schach nicht schlagen), Kg6, Rg7; w a5 (g5 fällt, Text ohne Zugfolge, weil die Ablage die Stellung nicht kennt) und g6 mit Rh5# (chess.js). Frage 3 nach Kd8: g6, w Rc7/Re7 (remis, a6 ungedeckt) und Rd7+ (verliert), „sonst“ „gewinnt noch, aber langsamer“ (alle übrigen 11 Züge gewinnen, dtm ≥ 32 > 29). Keine Frage an der Ra7-Stellung (19 Gewinnzüge). Hauptfilm = folge bis g8=Q+, Bis zum Matt = bisMatt (Spieß Ra8+ und Turmgewinn, dann Matt) in zwei Einträgen plus Schlusssatz. Übungsbaum unverändert aus der Ablage, 56 Werte aus derselben T-Map wie `tb()`. Kein `muster` (kurse/m-turm-siebte.json gibt es nicht).
+- Test: IDS um n-turm-siebte-reihe ergänzt, eigener Test (Schach vom ungedeckten Bauern, Turm sperrt f7/g7/h7, Mattdrohung von b8, a7 deckt a2, g6 läuft ins Matt, nach a5 Rxg5, nach dem Schach kein Schlagen, a6 nach Rc7/Re7/Rd7+ ungedeckt, ok-Mengen gegen die Ablage).
+- Kursprüfung: gut (31 Schritte, 3 Fragen, Hinweis nur Merkspruch). Spur-Gate: `node --test tests/*.test.mjs` 2089/2089 grün, 0 Skips; `node tools/check.mjs` grün (144 Lektionen, 3 Hinweise).
 
 ## Runde 54 · ke-abtausch13 umgesetzt: n-turm-abtausch-freibauer auf neuer Startstellung (30.12., Konto c3)
 
