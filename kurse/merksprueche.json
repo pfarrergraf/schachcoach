@@ -34,5 +34,6 @@
  "m-zwischenzug": {"text": "Vor dem Rückschlag ein Schach, wenn dein Ziel nicht fliehen kann.", "fuer": "m-zwischenzug"},
  "n-springergabel-turm": {"text": "Nach der Gabel zählt die Ecke: Sperr seinem König den Weg dorthin.", "fuer": "n-springergabel-turm"},
  "n-turm-aktiver-koenig": {"text": "Weich dem Schach zum Bauern hin aus, nie von ihm weg.", "fuer": "n-turm-aktiver-koenig"},
- "m-koenig-im-zentrum": {"text": "Rochiert er nicht, opfere nur bei freier Linie und Schach danach.", "fuer": "m-koenig-im-zentrum"}
+ "m-koenig-im-zentrum": {"text": "Rochiert er nicht, opfere nur bei freier Linie und Schach danach.", "fuer": "m-koenig-im-zentrum"},
+ "n-turm-abschneiden": {"text": "Sein König bleibt jenseits der Turmlinie, deiner bringt den Bauern durch.", "fuer": "n-turm-abschneiden"}
 }

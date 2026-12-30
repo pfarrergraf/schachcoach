@@ -255,5 +255,5 @@ Stand 30.12.2026 (Konto c1).
 
 ## Nächster Schritt
 
-30.12. 16:40: Neuer Kurs n-turm-aktiver-koenig (ke) hatte keinen Merkspruch. Eingetragen: „Weich dem Schach zum Bauern hin aus, nie von ihm weg.“ (11 Wörter; Vorschlag von ke „Bleib beim Bauern, auch im Schach.“ nicht übernommen, weil man im Schach nicht bleiben kann; der Kurs zeigt: Ausweichen auf die h-Linie verliert, Kf7/Kf5 beim Bauern gewinnt). Index neu erzeugt (35 Kurse, n-turm-aktiver-koenig entwurf, 22 Schritte).
-In 55f76ef1, Spur-Gate grün (2061 Tests, 0 fail; check ok), ready. Offen: nichts in KU; neue Kurse auf main weiter mit Spruch und Index versorgen.
+30.12. 17:00: Neuer Kurs m-koenig-im-zentrum (ka) hatte keinen Merkspruch. Eingetragen: „Rochiert er nicht, opfere nur bei freier Linie und Schach danach.“ (11 Wörter; trägt beide Bedingungen des Kurses: linien = Linie frei, opfer = nach der Annahme sofort Schach. Vorschlag von ka „… opfere – mit Nachschlag dabei.“ nicht übernommen, weil „Nachschlag“ im Schach eher das Zurückschlagen des Gegners meint). Index neu erzeugt (36 Kurse, m-koenig-im-zentrum entwurf, 29 Schritte).
+In 10887703, Spur-Gate grün (2065 Tests, 2061 pass, 0 fail; check ok), ready. Offen: nichts in KU; neue Kurse auf main weiter mit Spruch und Index versorgen.
