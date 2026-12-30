@@ -47,6 +47,8 @@ window.__sw=navigator.serviceWorker.register('sw.js').then(()=>navigator.service
 </script>`;
 const STUB=`window.__gespielt=[];window.__fehler=[];addEventListener('error',e=>__fehler.push(String(e.message)));addEventListener('unhandledrejection',e=>__fehler.push(String(e.reason)));
 {const ce=console.error;console.error=(...a)=>{__fehler.push(a.join(' '));ce(...a)}}HTMLMediaElement.prototype.canPlayType=()=>'probably';
+// src nur merken: lädt das echte Element den Text als Ton, meldet es error (= Clipende in voice.js) und die Blob-Adresse ist widerrufen, bevor fetch ihn liest (Gate unter Last)
+Object.defineProperty(HTMLMediaElement.prototype,'src',{configurable:true,get(){return this.__src||''},set(v){this.__src=v}});
 HTMLMediaElement.prototype.play=function(){const s=this.src;fetch(s).then(r=>r.text()).then(t=>{window.__gespielt.push(t);setTimeout(()=>this.onended?.())});return Promise.resolve()};`;
 const server=f=>new Promise((ok,no)=>{const s=http.createServer(f);s.once('error',no);s.listen(0,'127.0.0.1',()=>ok(s))});
 
