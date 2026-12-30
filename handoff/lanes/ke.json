@@ -1,21 +1,20 @@
 {
   "lane": "ke",
-  "ready": "2219bca3",
+  "ready": null,
   "done": false,
-  "waits_on": [
-    "Rechnung: Serienlauf"
-  ],
+  "waits_on": [],
   "questions": [],
   "wiring": [
     "Keine Shared Files geändert. TASKS.md KE.2–KE.5 bleiben offen bis alle 20 Eröffnungen fertig sind.",
-    "sf: Paket 1–3 eingesammelt; stat-EPDs mit status 'stellung-nicht-erfasst' in kurse/plan/eroeffnungen.json (stat, bei London statSerie): e-italienisch falle Halbzug 9 und 10, e-caro-kann falle 10 und 13, e-beschleunigter-drache falle 11 und 12, e-slawisch falle 6, e-laeuferspiel falle 14, e-philidor falle 9 und 10, e-schottisch falle 9, e-indisch-gegen-london falle 5 und 8, e-spanisch falle 7 und 12, e-damenbauer-e6 falle 8 und 9, e-wien falle 9 und 10, e-mittelgambit falle 9. Bitte in kurse/stufen.json zählen; Liste am Ende von docs/meisterkurse/eroeffnungen.md (Abschnitt Serienkurse).",
+    "sf: Paket 1–3 eingesammelt; stat-EPDs mit status 'stellung-nicht-erfasst' in kurse/plan/eroeffnungen.json (stat, bei London statSerie): e-italienisch falle Halbzug 9 und 10, e-caro-kann falle 10 und 13, e-beschleunigter-drache falle 11 und 12, e-slawisch falle 6, e-laeuferspiel falle 14, e-philidor falle 9 und 10, e-schottisch falle 9, e-indisch-gegen-london falle 5 und 8, e-spanisch falle 7 und 12, e-damenbauer-e6 falle 8 und 9, e-wien falle 9 und 10, e-mittelgambit falle 9. Bitte in kurse/stufen.json zählen; Liste am Ende von docs/meisterkurse/eroeffnungen.md (Abschnitt Serienkurse). Paket 4 zusätzlich: e-englund falle 5, e-russisch falle 10, e-caro-sf3 falle 10 und 11, e-koenigsgambit falle 5 und 8; EPD jeweils in stat, status stellung-nicht-erfasst.",
     "mu: Die London-Musterstellen (MU_LONDON) bleiben unverändert.",
-    "ka: partie je Serienkurs ist Bezug zur Eröffnung (nicht die Hauptfolge); Felder tempo, online, kernBei, hauptfolgeGemeinsamBis; Tabelle in docs/meisterkurse/eroeffnungen.md (Meisterpartien je Eröffnung)."
+    "ka: partie je Serienkurs ist Bezug zur Eröffnung (nicht die Hauptfolge); Felder tempo, online, kernBei, hauptfolgeGemeinsamBis; Tabelle in docs/meisterkurse/eroeffnungen.md (Meisterpartien je Eröffnung).",
+    "Gate Paket 4: node --test tests/*.test.mjs beendet mit 170/179, 9 fremde Testdateien fehlgeschlagen: be-messung, kurs-film-bild, kurs-film, kurs-seite-browser, kurse-london, kurse-nachtrag, profil, syntax, varianten (je ERR_TEST_FAILURE ohne Detailursache im Log /tmp/ke-tests.log). Keine dieser Dateien geändert; nicht weiter untersucht gemäß ke-liefern. KE-eigene Tests 8/8, Generator --check und tools/check.mjs grün. Runner bitte volles Gate außerhalb der Sandbox prüfen."
   ],
-  "next": "Paket 3 ist eingesammelt (2219bca3, ready; Spanisch, Damenbauer e6, Wien, Mittelgambit). Serie rechnet weiter (pid in $D/serie.pid, NICHT stoppen); D=~/.local/share/schachcoach/kurse/serie. Stand 30.12. 03:20: e-englund läuft. Schon eingesammelt (paket1–3): london, italienisch, caro-kann, beschleunigter-drache, slawisch, laeuferspiel, philidor, schottisch, indisch-gegen-london, spanisch, damenbauer-e6, wien, mittelgambit. Sobald vier neue <id>.json (ohne .cache, nicht in paket1–3) in $D liegen (erwartet: englund, russisch, caro-sf3, koenigsgambit): P=$D/paket4; mkdir -p $P; cp nur die vier neuen <id>.json nach $P. Trockenlauf node /tmp/ke-dry.mjs $PWD $P <ids> (Skript ggf. neu anlegen: einsammeln+erstelle+pruefeKurs). node tools/kurs-linien.mjs --einsammeln $P; Ausgabe 'Eingesammelt:' muss alle vier nennen. Gate: node --test tests/kurs-plan-e*.test.mjs > Datei; node tools/check.mjs; node tools/kurs-linien.mjs --check. Commit feat(ke): Paket 4 (…), ready; wiring sf um neue stellung-nicht-erfasst-Stellen ergänzen (Liste am Ende von docs/meisterkurse/eroeffnungen.md). Danach waits_on [\"Rechnung: Serienlauf\"]. Bei FEHLER im serie.log: Ursache beheben, Test, <id>.json löschen, Neustart: cd Worktree && STOCKFISH=$HOME/.local/bin/stockfish setsid nohup nice -n 15 node tools/kurs-linien.mjs --serie $D >> $D/serie.log 2>&1 < /dev/null &. Kein Warten mit sleep; der Wecker ke-wecker weckt bei 17 fertigen.",
+  "next": "Paket 4 (Englund, Russisch, Caro Sf3, Königsgambit) eingesammelt; nun 17/20. Serienprozess nicht stoppen oder neu starten. Paket 5 erst bei fertigen e-vierspringer.json, e-veresov.json, e-caro-vorstoss.json aus ~/.local/share/schachcoach/kurse/serie einsammeln (nur Ergebnisdateien, keine Cache-Dateien). Als nächste unabhängige Scheibe gilt Antwort ke-serieB1 (30.12. 03:54): KE.6 Endspieltexte Paket B, zuerst n-turm-grundreihenmatt und n-fern. Vorher n-lucena.json, n-turmmatt.json, n-schluesselfelder.json ganz lesen, KA.5 und KB.5 prüfen. KE.6 fehlt im aktuellen TASKS.md dieser Runde noch; nach Runner-Rebase prüfen. Nach zwei Kursen ready und waits_on Integrator liest Paket B. Keine Wartesperre Rechnung: Serienlauf, damit diese neue Aufgabe starten kann. Gate immer nach aktuellem Runner-Prompt.",
   "round": {
-    "turns": 14,
-    "minutes": 8,
-    "account": "c3"
+    "turns": 1,
+    "minutes": 10,
+    "account": "x1"
   }
 }
