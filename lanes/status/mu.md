@@ -2,11 +2,11 @@
 
 ## Ergebnis dieser Runde
 
-mu-patt1 erledigt (Commit ecc5f07d):
+mu-patt1 erledigt (Commits ecc5f07d und Nachbesserung):
 
 - Neue Katalogeinträge in MU.1-Form: `m-patt` „Patt als Rettung“ (Verteidigung, 1600, H 0,08 · V 0,45 · Ü 0,6 → Rang 32) und `m-unterverwandlung` (Umwandlung, 1800, H 0,02 · V 0,40 · Ü 0,5 → Rang 34). Je drei Bedingungen, darunter `ausweg` (wann es nicht geht). Zusatzfeld `endspiele` mit Kennungen aus `kurse/plan/endspiele.json` (Patt: n-patt-damenopfer, n-patt-turmopfer, n-matt-statt-patt; Unterverwandlung: n-turmunterverwandlung, n-springerunterverwandlung-schach, n-springerunterverwandlung-gabel). `in` nennt drei Eröffnungskennungen (keine Daten dazu, Endspiele entstehen aus jeder Eröffnung).
 - Rangfolge: Ränge 1–31 unverändert; `m-festung` rückt von 32 auf 33. Katalog jetzt 34 Muster.
-- Griechisches Geschenk: `zaehlung` trägt je SAN-Regel zusätzlich `gelegenheiten`/`gelegenheitBesuche` (EPDs, in denen ein passender Zug legal ist, gespielt oder nicht). Bxh7+/Bxh2+ ist in 10 EPDs legal (1392 Besuche) und wird in keiner gespielt. `human.json` reicht dafür nicht tief genug; der geschätzte Faktor H 0,16 meint bereits jede Prüfgelegenheit. Rang 26 bleibt; Begründung steht in `docs/meisterkurse/muster.md` unter den zählbaren Teilbeobachtungen.
+- Griechisches Geschenk: `zaehlung` trägt je SAN-Regel zusätzlich `gelegenheiten` (EPDs, in denen ein passender Zug legal ist, gespielt oder nicht). Bxh7+/Bxh2+ ist in 10 EPDs legal und wird in keiner gespielt (keine Besuchssumme, weil eine Partie viele solche EPDs durchläuft). `human.json` reicht dafür nicht tief genug; der geschätzte Faktor H 0,16 meint bereits jede Prüfgelegenheit. Rang 26 bleibt; Begründung steht in `docs/meisterkurse/muster.md` unter den zählbaren Teilbeobachtungen.
 
 ## Vollständige Stellungsreihen in Rangfolge
 
