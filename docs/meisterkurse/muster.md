@@ -1,7 +1,7 @@
 # Musterkatalog – MU.1 und Pilot MU.2
 
 34 Muster; Stichpunkte, Bedingungen und Schätzrechnung. Keine Lehrtexte oder Merksprüche.
-Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung, m-bauernhebel, m-zwischenzug, m-koenig-im-zentrum, m-f7-f2, m-zugzwang.
+Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung, m-bauernhebel, m-zwischenzug, m-koenig-im-zentrum, m-freibauer, m-f7-f2, m-zugzwang.
 
 ## Rechnung und Grenzen
 
@@ -165,7 +165,7 @@ Eröffnungen: e-italienisch; e-schottisch; e-mittelgambit; e-caro-kann; Holländ
 
 Zeichen: Kein gegnerischer Bauer vor dem Bauern auf gleicher oder benachbarter Linie; Umwandlungsfeld als Ziel.
 
-- blockade: Blockade und Königsdistanz geprüft
+- blockade: Kein gegnerischer Bauer oder König stoppt den Vorstoß durch Schlagen
 - rennen: Gegnerisches Bauernrennen nicht schneller
 
 Eröffnungen: e-caro-kann; e-slawisch; e-spanisch.
@@ -491,6 +491,17 @@ Das Caro-Paar enthält zusätzliche legale Turm-/Springertempi zum Vergleich Tur
 es behauptet keine historische Partiefolge. Das Gegenbeispiel auf e2 verliert nach Annahme des Damenopfers.
 Im Staunton-Paar steht derselbe g-Bauer auf g5 beziehungsweise g6; auf g6 unterbricht er die Schachdiagonale.
 
+Freibauer: vier positive Stellungen aus Slawisch, Spanisch und Caro-Kann sowie zwei Einzelsteinpaare.
+Die legalen Analysefortsetzungen stammen aus denselben Eröffnungsspuren wie die Zugzwang-Beispiele,
+behaupten aber keine historische Partie. Die Brettprüfung betrachtet die gleiche und beide Nachbarlinien
+in Laufrichtung nach dem Schlüsselzug, einschließlich neu gebildeter Freibauern und Umwandlungen.
+Legale Rücknahmen auf dem Zielfeld und sämtliche sofortigen gegnerischen Umwandlungen werden geprüft.
+Im Durchbruchspaar steht der schwarze Bauer auf h5 beziehungsweise h6: Nur von h6 kann er den Vorstoß schlagen.
+Im Rennpaar steht der weiße König auf g2 beziehungsweise f2: Nur auf g2 kann er die auf h1 entstehende Figur nehmen.
+Die beste Verteidigung im positiven Rennbeispiel zieht stattdessen den König; die Folge endet bei der weißen Umwandlung.
+Die Umwandlungsvarianten sind Brettmerkmale, keine isolierten Gewinnbeweise. Das Urteil liefern die gespeicherten
+Stockfish-Rechnungen mit den unveränderten Gewinn- und Verlustschwellen, keine neu abgefragte Tablebase.
+
 Ausnahme Zugzwang: drei positive Stellungen und zwei Gegenbeispiele, höchstens sieben Steine.
 Das Urteil stammt aus der Lichess-Tablebase und gilt aus Sicht der jeweils ziehenden Seite.
 Vor dem Schlüsselzug gewinnt der Angreifer; danach verliert der Verteidiger bei jedem legalen Zug.
@@ -586,6 +597,17 @@ Beim erneuten `--rechnen3` werden die Tablebase-Belege aus der vorhandenen JSON 
 | zentrum-spanisch | geht | e-spanisch | Qxe4+ | -6.31 | 0 | – | – | – |
 | zentrum-caro-re2 | geht nicht | e-caro-kann | Qd8+ | -10.48 | 18.83 | opfer | Rxe4 | Weißer Turm e2 statt d1. |
 | zentrum-hollaendisch-g6 | geht nicht | Holländisch: Staunton-Gambit | Qh5 | -9.63 | 14.16 | linien | fxg6 | Schwarzer Bauer g6 statt g5. |
+
+### 9. Freibauer (m-freibauer)
+
+| Stellung | Urteil | Eröffnung | Zug | Wert | Abstand | Fehlt | Besser | Unterschied |
+| --- | --- | --- | --- | ---: | ---: | --- | --- | --- |
+| frei-caro-durchbruch | geht | e-caro-kann | g5 | 9.52 | 0 | – | – | – |
+| frei-slawisch | geht | e-slawisch | g8=Q+ | Matt 4 | 0 | – | – | – |
+| frei-spanisch | geht | e-spanisch | d8=Q+ | Matt 6 | 0 | – | – | – |
+| frei-caro | geht | e-caro-kann | b7 | Matt 17 | 0.2 | – | – | – |
+| frei-caro-durchbruch-h6 | geht nicht | e-caro-kann | g5 | 0.00 | 5.16 | blockade | Kf4 | Schwarzer Bauer h6 statt h5. |
+| frei-caro-kf2 | geht nicht | e-caro-kann | b7 | 0.00 | 4.85 | rennen | Kg2 | Weißer König f2 statt g2. |
 
 ### 11. Schwäche f7/f2 (m-f7-f2)
 

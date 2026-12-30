@@ -1,25 +1,45 @@
 # Spur MU – Musterkatalog
 
-Stand: 2026-12-30T10:40:45.717Z · Konto x2 · eine Scheibe: mu-ablenkung1
+Stand: 2026-12-30T11:03:42.320304+00:00 · Konto x2 · eine Scheibe: MU.3 m-freibauer
 
 ## Ergebnis dieser Runde
 
-- Gegenlesung bestätigt: Die drei alten Materialbeispiele vermischten Ablenkung mit hängendem Material, Abzug beziehungsweise Überlastung. Nach Freigabe ersetzt.
-- Drei echte Ablenkungen aus Italienisch, London und Caro-Kann-Vorstoß: Qg8+ Rxg8 Nf7#. Der Turm muss die Deckung von f7 aufgeben. Alle drei T26/MultiPV 3, Matt in zwei, Abstand null.
-- Gesonderte T26-Rechnung beweist: Nf7+ ohne Ablenkung wird durch Rxf7 widerlegt; Weißwerte -4,53 / -1,99 / -5,55. Auch die beiden besten Alternativen zum Opfer bleiben unter +2,00.
-- Zwei Gegenbeispiele, je genau ein Springer versetzt: e3 statt h6 (Folgeschritt fehlt), e7 statt b8 (zweite Annahme Nxg8 erhält den Turm f8). Fehlzugverluste 9,71 und 6,25.
-- Neues Brettprädikat mattablenkung, zusätzlicher Ursachenbeleg rechnung.ablenkung, vollständige Annahmeprüfung. 24 MU.3-Tests einschließlich beschädigter Belege und der drei verworfenen Materialbeispiele grün.
-- Vollständiger JSON-Vergleich: übrige 33 Muster unverändert. Keine Shared Files geändert. MU.3/MU.4/MU.5 bleiben als Gesamtabnahmen offen; kein Häkchen vorzeitig gesetzt.
+- Vier positive Freibauer-Stellungen aus Slawisch, Spanisch und Caro-Kann. Zwei Gegenbeispiele als Einzelsteinpaare mit gleichem Inventar. Ausschließlich legale Analysefortsetzungen, keine Partiequellen.
+- Durchbruch g5: schwarzer Bauer h5 lässt den Freibauern zu, Bauer h6 schlägt ihn. Positiv +9,52, Abstand null; Gegenbeispiel remis statt +5,16.
+- Rennen b7: Weißer König g2 kann die auf h1 entstehende Figur schlagen, König f2 nicht. Positiv Matt in 17, Abstand 0,20; Gegenbeispiel remis statt +4,85. Besser Kg2. Beste Verteidigung positiv Kf6, danach b8=D.
+- Slawisch und Spanisch: sofortige Umwandlung mit Schach, erzwungenes Matt in vier bzw. sechs Zügen, Abstand null.
+- Brettprädikat freibauernzug: gegnerische Bauern auf gleicher/Nachbarlinie in Laufrichtung, legale Rücknahmen und sämtliche sofortigen gegnerischen Umwandlungen samt möglicher Königsschläge. Zwei neue Tests einschließlich Schwarzrichtung, neuem Freibauern, nicht passierten Bauern, Umwandlung und beschädigten Bedingungen.
+- Übrige 33 Muster unverändert. Keine Shared Files geändert. MU.3/MU.4/MU.5 bleiben als Gesamtabnahmen offen; kein Häkchen vorzeitig gesetzt.
 
 ## Prüfungen
 
-- node --test tests/kurs-plan-m*.mjs: 3/3 eigene Testdateien grün.
-- node tests/kurs-plan-m3.test.mjs: 24/24 Einzelprüfungen grün.
-- node --test tests/*.test.mjs: 173/187 Testdateien bestanden; exakt dieselben 14 bereits im vorherigen Status belegten fremden Sandbox-Ausnahmen. Keine erneute Fremduntersuchung. Diese Runde ändert keine der betroffenen Testdateien. Gegenüber dem inzwischen weitergelaufenen main weicht tests/kurse-serie-e-italienisch.test.mjs ab; kein lokaler Diff an dieser Datei.
-- node tools/check.mjs: grün, 144 Lektionen, drei bekannte Hinweise.
+- node tests/kurs-plan-m3.test.mjs: 26/26 Einzelprüfungen grün (Exit 0).
+- node --test tests/kurs-plan-m*.mjs: 3/3 Testdateien grün.
+- node --test tests/*.test.mjs: 175/190 Testdateien bestanden (Exit 1). Die 15 Fehler liegen in fremden Tests und wurden einmal einzeln nachgeprüft: listen EPERM bei lokalen Browser-/Filmservern, spawnSync git/ffmpeg/node EPERM, schreibgeschützter uv-Cache. Bei nachtrag/profil/varianten bleibt infolge synchroner Unterprozesse die erwartete Ausgabe leer. Separater Minimalaufruf spawnSync(node --version) meldet ebenfalls error=EPERM. Kein eigener Muster-Test unter den Fehlern.
+- node tools/check.mjs mit STOCKFISH=$HOME/.local/bin/stockfish: Exit 0, 144 Lektionen, drei bekannte Hinweise.
+- node tools/kurs-muster.mjs --check: grün, JSON und Dokumentation aktuell.
+- Vollständiger JSON-Vergleich gegen HEAD: ausschließlich m-freibauer geändert; alle übrigen 33 Muster unverändert.
 - git diff --check: grün.
-- Logs: /tmp/mu-eigene-tests.log, /tmp/mu-m3-direkt.log, /tmp/mu-gate-tests.log, /tmp/mu-check.log, /tmp/mu-ablenkung-rechnen.log, /tmp/mu-vergleich.log.
-- Gemäß Sandbox-Regel bereit; Runner wiederholt das volle Gate außerhalb der Sandbox und trägt die Commit-SHA ein.
+- Logs: /tmp/mu-gate-tests.log, /tmp/mu-gate-exits.log, /tmp/mu-check.log, /tmp/mu-m3-final.log, /tmp/mu-fremd-zusammenfassung.log, /tmp/mu-fremd-<testdatei>.log, /tmp/mu-generator-check.log. Rechnungen: /tmp/schachcoach-kurse/muster/freibauer/t26/muster3.json.
+- Gemäß Sandbox-Ausnahme bereit; Runner wiederholt das volle Gate außerhalb der Sandbox und trägt die Commit-SHA ein.
+
+Betroffene fremde Testdateien:
+
+- tests/be-messung.test.mjs
+- tests/kurs-film-bild.test.mjs
+- tests/kurs-film-kern.test.mjs
+- tests/kurs-film-meta.test.mjs
+- tests/kurs-film.test.mjs
+- tests/kurs-seite-browser.test.mjs
+- tests/kurse-london.test.mjs
+- tests/kurse-nachtrag.test.mjs
+- tests/kurse-pilot-muster.test.mjs
+- tests/kurse-serie-e-italienisch.test.mjs
+- tests/kurse-serie-m.test.mjs
+- tests/kurse-ton-adresse.test.mjs
+- tests/profil.test.mjs
+- tests/syntax.test.mjs
+- tests/varianten.test.mjs
 
 ## Stellungsbelege in Rangfolge
 
@@ -35,13 +55,13 @@ Vollständig für die Stellungs-Scheibe (geht / gehtNicht, gerechnete Belege; ei
 | 6 | m-bauernhebel | 3 | 2 |
 | 7 | m-zwischenzug | 3 | 2 |
 | 8 | m-koenig-im-zentrum | 3 | 2 |
+| 9 | m-freibauer | 4 | 2 |
 | 11 | m-f7-f2 | 3 | 2 |
 | 26 | m-griechisches-geschenk | 6 | 8 |
 | 31 | m-zugzwang | 3 | 2 |
 
 Noch ohne Stellungsbelege, in Rangfolge:
 
-- 9: m-freibauer
 - 10: m-spiess
 - 12: m-hinlenkung
 - 13: m-springervorposten
@@ -67,4 +87,4 @@ Noch ohne Stellungsbelege, in Rangfolge:
 
 ## Nächster Schritt
 
-MU.3 nächste einzelne Scheibe: m-freibauer (Rang 9), danach m-spiess (10). Je drei geht aus drei Eröffnungen und zwei gehtNicht als Einzelsteinpaare mit gleichem Inventar, T26/MultiPV 3, Folge bis zum Motivgewinn. Zuerst neueste Antwortdatei lesen, dann Katalog-Bedingungsschlüssel, Brettprädikat und MUSTER3/STELLEN3 ergänzen. rechneMuster3 auf das neue Muster filtern, Zwischenstände unter /tmp/schachcoach-kurse/muster/, dann --uebernehmen3. Vorhandene Stellungen unverändert lassen. Eine Scheibe je Runde; MU.4-Zweiquellenbelege bleiben offen. mu-ablenkung1 ist mit dieser Runde abgeschlossen; Rechnung /tmp/schachcoach-kurse/muster/ablenkung-neu/t26/muster3.json.
+MU.3 nächste einzelne Scheibe: m-spiess (Rang 10), danach m-hinlenkung (12). Je mindestens drei geht aus drei Eröffnungen und zwei gehtNicht als Einzelsteinpaare mit gleichem Inventar, T26/MultiPV 3. Zuerst neueste Antwortdatei lesen. Vorhandene Stellungen unverändert lassen. MUSTER3/STELLEN3 und Brettprädikate in tools/kurs-muster.mjs ergänzen, neues Muster isoliert rechnen und --uebernehmen3. Eine Scheibe je Runde. MU.4-Zweiquellenbelege bleiben offen. m-freibauer ist mit dieser Runde abgeschlossen; Rechnung /tmp/schachcoach-kurse/muster/freibauer/t26/muster3.json.

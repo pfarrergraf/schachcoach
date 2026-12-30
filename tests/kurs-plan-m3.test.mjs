@@ -1,11 +1,52 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {pruefeMuster3, gegnerabweichung3, brett3, zugfolge3, ziele, grundreihe, ueberlastet, abzug, ablenkung, mattablenkung, hebel, hebellinie, zwischenzug, zentrumschach, spiele, MUSTER3, STELLEN3, redaktion3, paarinventar3} from '../tools/kurs-muster.mjs';
+import {pruefeMuster3, gegnerabweichung3, brett3, zugfolge3, ziele, grundreihe, ueberlastet, abzug, ablenkung, mattablenkung, hebel, hebellinie, zwischenzug, zentrumschach, spiele, freibauernzug, MUSTER3, STELLEN3, redaktion3, paarinventar3} from '../tools/kurs-muster.mjs';
 
 const plan = JSON.parse(readFileSync(new URL('../kurse/plan/muster.json', import.meta.url), 'utf8'));
 const geliefert = plan.muster.filter(x => MUSTER3[x.id] && x.geht);
 const epd = fen => fen.split(' ').slice(0, 4).join(' ');
+
+test('MU.3 Freibauer: freie Nachbarlinien, Umwandlung und legale Rücknahmen', () => {
+  const nach = (fen, san) => {const c = spiele('', fen); return freibauernzug(c, c.move(san));};
+  const frei = nach('k7/8/8/7p/5KP1/8/8/8 w - - 0 1', 'g5');
+  assert.ok(frei.frei);
+  assert.deepEqual(frei.blockade, []);
+  const gesperrt = nach('k7/8/7p/8/5KP1/8/8/8 w - - 0 1', 'g5');
+  assert.ok(!gesperrt.frei);
+  assert.deepEqual(gesperrt.blockade, ['hxg5+']);
+  // Auch auf derselben Linie bleibt ein Bauer vor dem Schlüsselbauern ein Hindernis.
+  assert.ok(!nach('k7/6p1/8/8/5KP1/8/8/8 w - - 0 1', 'g5').frei);
+  // Ein bereits zurückliegender Bauer sperrt die benachbarte Linie nicht mehr.
+  assert.ok(nach('k7/8/8/8/5KPp/8/8/8 w - - 0 1', 'g5').frei);
+  // Schwarz läuft in die andere Richtung; die Prüfung gilt auch nach der Umwandlung.
+  assert.equal(nach('8/8/8/8/5kp1/8/7P/K7 b - - 0 1', 'g3').frei, false);
+  assert.ok(nach('8/8/8/8/8/8/6p1/K3k3 b - - 0 1', 'g1=Q+').frei);
+  assert.equal(nach('k7/8/8/7p/5KP1/8/8/8 w - - 0 1', 'Ke4'), null);
+});
+
+test('MU.3 Freibauer: ein Königsfeld entscheidet das Umwandlungsrennen', () => {
+  const a = plan.muster.find(x => x.id === 'm-freibauer');
+  assert.ok(a.geht.length >= 3 && a.gehtNicht.length >= 2);
+  assert.equal(new Set(a.geht.map(x => x.aus)).size, 3);
+  assert.deepEqual(new Set(a.gehtNicht.map(x => x.fehlt)), new Set(['blockade', 'rennen']));
+  const nach = x => {const c = spiele(x.s); return freibauernzug(c, c.move(x.m));};
+  for (const x of a.geht) {
+    const c = spiele(x.s), zug = c.move(x.m);
+    assert.ok(MUSTER3[a.id].motiv(c, zug), x.id);
+  }
+  const ja = a.geht.find(x => x.id === 'frei-caro');
+  const nein = a.gehtNicht.find(x => x.fehlt === 'rennen');
+  assert.equal(nach(ja).rennen.length, 4);
+  assert.ok(nach(ja).rennen.every(x => x.koenigSchlaegt));
+  assert.ok(nach(nein).rennen.every(x => !x.koenigSchlaegt));
+  assert.equal(nein.besser, 'Kg2');
+  assert.ok(nein.rechnung.zugwert.cp < 200);
+  assert.ok(nach(a.gehtNicht.find(x => x.fehlt === 'blockade')).blockade.length);
+  const falsch = structuredClone(a);
+  for (const x of falsch.gehtNicht) x.fehlt = x.fehlt === 'rennen' ? 'blockade' : 'rennen';
+  assert.ok(pruefeMuster3(falsch).length > 0);
+});
 
 test('MU.3 König im Zentrum: Linienzug, Blockade, Flügelkönig und zentrales Endspiel', () => {
   const nach = (fen, san) => {const c = spiele('', fen); return zentrumschach(c, c.move(san));};
