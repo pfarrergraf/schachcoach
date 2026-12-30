@@ -10,8 +10,8 @@ const anteil=(r,z)=>r?.[1]?.find(x=>x[0]==z)?.[1]??0;
 
 test('e-italienisch: Prüfung mit Werten und Buch ohne Fehler, nur die erwarteten Hinweise',()=>{
  assert.deepEqual(Ku.pruefe(K,{wert:W,buch}),[]);
- // Merkspruch schreibt der Integrator; zwei Abzweigungen ab Zug 8 haben keine Zahl (ka-ital7, siehe quellen); den Verweis auf m-f7-f2 bekommt der Kurs erst, wenn der Musterkurs auf main liegt (kb-ital1)
- assert.deepEqual(Ku.hinweise(K,{sprueche:lies('kurse/merksprueche.json'),stufen:S}).filter(h=>!/^(Merkspruch e-italienisch fehlt|kein Verweis auf ein Muster|Falle „Der Springer nach f4“ ohne haeufig|Falle „Der Springer verlässt f3“ ohne haeufig)/.test(h)),[]);
+ // Merkspruch schreibt der Integrator; vier Abzweigungen ab Zug 8 haben keine Zahl (ka-ital7, siehe quellen); den Verweis auf m-f7-f2 bekommt der Kurs erst, wenn der Musterkurs auf main liegt (kb-ital1)
+ assert.deepEqual(Ku.hinweise(K,{sprueche:lies('kurse/merksprueche.json'),stufen:S}).filter(h=>!/^(Merkspruch e-italienisch fehlt|kein Verweis auf ein Muster|Falle „Der Springer nach f4“ ohne haeufig|Falle „Der Springer verlässt f3“ ohne haeufig|Falle „Der Läufer schlägt auf f2“ ohne haeufig|Falle „Mit dem Bauern zurück“ ohne haeufig)/.test(h)),[]);
  assert.equal(K.stand,'entwurf');assert.equal(K.seite,'w');assert.ok(!JSON.stringify(K).includes('m-f7-f2'))});
 
 test('e-italienisch: Hauptfilm ist die Hauptfolge von ke bis Zug 30, mit ihrer Herkunft',()=>{
@@ -143,7 +143,9 @@ test('e-italienisch: Abzweigungen ab Zug 6 (ka-ital7), Fehler beider Seiten mit 
   'Zu früh nach d5':{fuer:'w',fehler:'d5',strafe:['exd5','Nxd5','Qb3','Be6','Qxb7'],wv:20,cp:200},
   'Der Bauer rückt nach b5':{fuer:'b',fehler:'b5',strafe:['Na5','Bb3','d5','exd5','Nxb3','axb3','Nxd5'],wv:20,cp:-120},
   'Der Springer nach f4':{fuer:'w',fehler:'Nf4',strafe:['Nxe5','Nxe5','Rxe5','Bd6','Bxf4'],wv:20,cp:100,ohneZahl:true},
-  'Der Springer verlässt f3':{fuer:'b',fehler:'Nxe5',strafe:['Nxe5','Bxd5','Bg4','Qb3','Nxd3'],wv:20,cp:-300,ohneZahl:true}};
+  'Der Springer verlässt f3':{fuer:'b',fehler:'Nxe5',strafe:['Nxe5','Bxd5','Bg4','Qb3','Nxd3'],wv:20,cp:-300,ohneZahl:true},
+  'Der Läufer schlägt auf f2':{fuer:'w',fehler:'Bxf2+',strafe:['Kxf2','Bg4','Kg1'],wv:20,cp:300,ohneZahl:true},
+  'Mit dem Bauern zurück':{fuer:'b',fehler:'gxf3',strafe:['Qh4','d4','Rad8','Re4','Qxh3','Qf1','Qxf1+','Kxf1','exd4'],wv:20,cp:-300,ohneZahl:true}};
  assert.deepEqual(Ab.map(T=>T.k),Object.keys(soll));
  const i=K.teile.findIndex(T=>T.k=='Was du mitnimmst');assert.equal(i,K.teile.length-1);
  for(const T of Ab){const o=soll[T.k],wo=T.k;assert.equal(T.fuer,o.fuer,wo);assert.equal(T.gesund,true,wo);assert.ok(T.stufe>K.stufe,wo);
@@ -217,5 +219,22 @@ test('e-italienisch: Abzweigungen ab Zug 6 (ka-ital7), Fehler beider Seiten mit 
  const g4=P.find(x=>x.teil==ti('Der Springer verlässt f3')&&x.zug?.san=='Bg4'),v9=new Chess(g4.fen);assert.ok(v9.attackers('d1','b').includes('g4'));
  const e8=new Chess(P.filter(x=>x.teil==ti('Der Springer verlässt f3')).at(-1).fen),fig8=(f,t)=>e8.board().flat().filter(x=>x&&x.color==f&&x.type==t).length;
  assert.equal(wert(e8,'b')-wert(e8,'w'),2);assert.equal(fig8('b','r')-fig8('w','r'),1);assert.equal(fig8('w','n')-fig8('b','n'),1);
+ // Läufer schlägt auf f2: vorher deckt nur der König f2 und der Springer steht auf d5; Frage Kxf2, weicht der König aus, fällt der Turm e1; am Ende Läufer für Bauer
+ const s6=P.find(x=>x.teil==ti('Der Läufer schlägt auf f2')&&x.zug?.san=='Bxf2+'),v10=new Chess(s6.zug.before);
+ assert.deepEqual(v10.attackers('f2','w'),['g1']);assert.equal(v10.get('e1')?.type+v10.get('e1')?.color,'rw');assert.equal(v10.get('d5')?.type+v10.get('d5')?.color,'nb');
+ const q6=fragen.find(b=>b.teil==ti('Der Läufer schlägt auf f2'));assert.equal(q6.frage.m,'Kxf2');assert.ok(q6.frage.karte);
+ assert.equal([].concat(q6.frage.w.Kh1)[1],'Bxe1 Qxe1');assert.equal([].concat(q6.frage.w.Kf1)[1],'Bxe1 Nxe1');
+ const e9=new Chess(P.filter(x=>x.teil==ti('Der Läufer schlägt auf f2')).at(-1).fen);assert.equal(wert(e9,'w')-wert(e9,'b'),2);assert.equal(e9.get('g1')?.type,'k');
+ // Mit dem Bauern zurück: Köder 9…Lxf3, nach 10.gxf3 fehlt g2 vor dem König; am Ende zwei Bauern weniger ohne Damen
+ const w5=P.find(x=>x.teil==ti('Mit dem Bauern zurück')&&x.zug?.san=='gxf3'),v11=new Chess(w5.zug.after);
+ assert.equal(v11.get('g2'),undefined);assert.equal(v11.get('h3')?.type+v11.get('h3')?.color,'pw');assert.equal(v11.get('c5')?.type+v11.get('c5')?.color,'bb');
+ const e10=new Chess(P.filter(x=>x.teil==ti('Mit dem Bauern zurück')).at(-1).fen),bau10=f=>e10.board().flat().filter(x=>x&&x.color==f&&x.type=='p').length;
+ assert.equal(wert(e10,'b')-wert(e10,'w'),2);assert.equal(bau10('b')-bau10('w'),2);assert.ok(!/q/i.test(e10.fen().split(' ')[0]));
+ // Mit der Dame zurück: Entscheidungsfrage direkt nach dem Teil, an der Stellung vor 10.gxf3, Fehlzug gxf3 mit der Folge bis zum Bauern h3
+ const r3=K.teile[ti('Mit dem Bauern zurück')+1];assert.equal(r3.k,'Mit der Dame zurück');assert.equal(r3.tiefer,true);assert.ok(!r3.art);
+ const qd=fragen.find(b=>b.teil==ti('Mit der Dame zurück'));assert.equal(qd.frage.m,'Qxf3');assert.ok(qd.frage.karte);
+ assert.equal(Ku.epd(qd.fen),Ku.epd(w5.zug.before));assert.equal([].concat(qd.frage.w.gxf3)[1],'Qh4 d4 Rad8 Re4 Qxh3');
+ // Schluss nennt die zehn Abzweigungen
+ assert.match(K.teile.at(-1).z.join(' '),/zehn Abzweigungen/);
  // keine zwei Karten mit gleicher Stellung und gleichem Zug
  const ids=Ku.karten(K).map(c=>c.id);assert.equal(new Set(ids).size,ids.length)});
