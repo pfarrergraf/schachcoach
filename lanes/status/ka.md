@@ -9,7 +9,7 @@
 - n-opposition und n-quadrat: freigegeben in `kurse/merksprueche.json` (KAI), keine eigene Fassung mehr.
 - n-quadrat: Tritt der König ins Quadrat, kommt der Bauer nicht zur Tat. Sachkern: Kann der König am Zug ins Quadrat vom Bauern bis zur letzten Reihe treten, holt er ihn ein, sonst nicht. Der Kurstext sagt genau das („Was du mitnimmst“, Satz 1).
 
-## Stand 30.12. 09:20 (KA.6 m-f7-f2, ready)
+## Stand 30.12. 08:52 (KA.6 m-f7-f2, ready ac827ab0)
 
 - Neu `kurse/m-f7-f2.json` (Rang 11, Stufe 1400, „Der schwache Punkt f7“) mit `.wert.json`; alle Stellungen aus `kurse/plan/muster.json` (mu), folge = Liste ohne ersten Zug.
 - Teile: Nur der König deckt f7 (Läuferspiel, Dxf7 matt; verlockender Fehler Dxe5+ Sxe5) · Ein Springer Unterschied (h6 statt f6: Dxf7+?? Sxf7, roter Pfeil, Bilanz: vorher +0,2, danach −9,8; besser Sc3) · Der Springer auf f7 (Zweispringer nach h6?, Sxf7 De7 Sxh8, +6,7; h6 war der Fehler, richtig vorher d5) · Ein Läufer Unterschied (b5 statt c4: Sxf7?? Kxf7; schon vorher −0,4, danach −5,2; besser Sf3) · Schach auf f7 (Philidor/Légal: Lxf7+ Ke7 Sd5 matt; Lxd1 war der Fehler, nach dxe5 Dxg4 steht Weiß etwa +2,5, Stockfish Tiefe 22) · Was Schwarz vorher tut (abweichung, 4…d5 sperrt c4–f7, Wert +0,1) · Prüfliste (Deckung, Stütze, Ziel). Kurzfassung [1,2,7].
