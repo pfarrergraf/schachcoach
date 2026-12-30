@@ -70,8 +70,8 @@ export const AUSWAHL = [
     ['e-caro-kann', 'e-slawisch', 'e-spanisch']),
   m('doppelschach', 'Doppelschach', 'Doppelangriff', 1600, [.16, .45, .85],
     ['Abziehende Figur gibt selbst Schach', 'Linienfigur gibt gleichzeitig Schach'],
-    [['doppelt', 'Beide Schachgebote nach dem Zug vorhanden'], ['koenig', 'Alle legalen Königszüge geprüft']],
-    ['e-italienisch', 'e-russisch', 'e-koenigsgambit']),
+    [['doppelt', 'Beide Schachgebote nach dem Zug vorhanden; der angegriffene Schachgeber darf nicht geschlagen werden'], ['koenig', 'Alle legalen Königszüge geprüft; nach jedem folgt Matt']],
+    ['e-italienisch', 'e-russisch', 'e-koenigsgambit', 'e-schottisch']),
   m('turm-siebte', 'Turm auf der siebten Reihe', 'Turmaktivität', 1600, [.30, .22, .9],
     ['Offene Einbruchslinie', 'Bauern auf der vorletzten Reihe oder abgeschnittener König'],
     [['einbruch', 'Turm sicher auf der siebten beziehungsweise zweiten Reihe'], ['aktivitaet', 'Ziele vorhanden; gegnerisches Gegenspiel geprüft']],
@@ -520,6 +520,19 @@ export function koenigshinlenkung(c, zug) {
   return out;
 }
 
+// Doppelschach: Der gezogene Stein und eine zweite eigene Figur geben zugleich Schach.
+// haengt: der gezogene Stein ist angegriffen (nur das Doppelschach verbietet das Schlagen).
+// flucht: Königszüge, nach denen der Angreifer kein Matt in einem Zug hat.
+export function doppelschach(c, zug) {
+  if (!c.inCheck()) return null;
+  const k = c.board().flat().find(t => t?.type === 'k' && t.color === c.turn()).square;
+  const flucht = c.moves({verbose:true}).filter(a => a.piece === 'k').filter(a => {
+    const d = new Chess(c.fen()); d.move(a.san);
+    return !d.moves().some(n => n.endsWith('#'));
+  }).map(a => a.san);
+  return {geber:c.attackers(k, zug.color), haengt:c.attackers(zug.to, c.turn()).length > 0, flucht};
+}
+
 // Strenge Teilmenge der Vorposten: ruhiger Springerzug auf die fünfte/sechste
 // (für Schwarz vierte/dritte) Reihe. Ein gegnerischer Nachbarbauer vor dem Feld
 // zählt bereits als möglicher Vertreiber, auch wenn sein Vorstoß noch Zeit kostet.
@@ -749,6 +762,29 @@ export const MUSTER3 = {
       },
     },
   },
+  'm-doppelschach': {
+    motiv: (c, zug) => {
+      const d = doppelschach(c, zug);
+      return d?.geber.length >= 2 && d.geber.includes(zug.to) && d.haengt && !d.flucht.length;
+    },
+    // Nur Königszüge, danach Matt.
+    folge: x => {
+      const h = spiele(x.folge, x.fen).history({verbose:true});
+      return spiele(x.folge, x.fen).isCheckmate() && (x.folge.length === 1 || h[1].piece === 'k');
+    },
+    fehlt: {
+      // Einfaches Schach: Der gezogene Stein wird geschlagen.
+      doppelt: {
+        brett: (c, zug) => {const d = doppelschach(c, zug); return d?.geber.length === 1 && d.haengt;},
+        antwort: (san, zug) => /x([a-h][1-8])/.exec(san)?.[1] === zug.to,
+      },
+      // Doppelschach, aber ein Königszug entkommt dem Matt.
+      koenig: {
+        brett: (c, zug) => {const d = doppelschach(c, zug); return d?.geber.length >= 2 && d.flucht.length > 0;},
+        antwort: (san, zug) => doppelschach(new Chess(zug.after), zug).flucht.includes(san),
+      },
+    },
+  },
   'm-hinlenkung': {
     motiv: (c, zug) => koenigshinlenkung(c, zug).some(x => x.doppelschach.length),
     folge: x => {
@@ -902,6 +938,12 @@ export const STELLEN3 = [
   {"muster": "m-springervorposten", "id": "vorposten-london-tausch-d3", "ja": "vorposten-london-tausch", "fehlt": "deckung", "i": 0, "ersatz": "d3", "bis": 2, "vergleich": "Weißer Bauer d3 statt d4.", "warum": "Der Bauer steht auf d3. Nach dem Läuferschlag fehlt die Rücknahme mit einem Bauern."},
 
   // Dasselbe konstruierte Mattnetz; keine unabhängigen Häufigkeitsbelege.
+  {"muster": "m-doppelschach", "id": "doppel-italienisch", "aus": "e-italienisch", "s": "e4 e5 Nf3 Nc6 Bc4 Nf6 d4 exd4 O-O Nxe4 Re1 d5 Bxd5 Qxd5 Nc3 Qa5 Nxe4 Bf5", "m": "Nf6+", "bis": 3, "warum": "Der Springer zieht nach f6 und gibt Schach. Zugleich gibt der Turm e1 Schach. Der Bauer g7 darf den Springer im Doppelschach nicht schlagen. Nach dem Königszug setzt der Turm auf e8 matt."},
+  {"muster": "m-doppelschach", "id": "doppel-schottisch", "aus": "e-schottisch", "s": "e4 e5 Nf3 Nc6 d4 exd4 Bc4 Nf6 O-O Nxe4 Re1 d5 Bxd5 Qxd5 Nc3 Qh5 Nxe4 Bg4", "m": "Nf6+", "bis": 3, "warum": "Springer und Turm geben gemeinsam Schach. Nur ein Königszug ist erlaubt. Danach setzt der Turm auf e8 matt."},
+  {"muster": "m-doppelschach", "id": "doppel-schottisch-dame", "aus": "e-schottisch", "s": "e4 e5 Nf3 Nc6 d4 exd4 Bc4 Nf6 O-O Nxe4 Re1 d5 Bxd5 Qxd5 Nc3 Qd6 Nxe4 Bg4", "m": "Nf6+", "bis": 3, "warum": "Der Springer auf f6 und der Turm e1 geben zugleich Schach. Der König muss nach d8. Der Turm setzt auf e8 matt."},
+  {"muster": "m-doppelschach", "id": "doppel-russisch", "aus": "e-russisch", "s": "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 Nc3 Nxc3 dxc3 Nd7 Bd3 b6 O-O Bb7 Nd2 a6 Ne4 h6 Qe2 b5", "m": "Nxd6#", "bis": 1, "warum": "Der Springer schlägt auf d6 und gibt Schach. Die Dame e2 gibt zugleich Schach. Bauer c7 und Läufer f8 dürfen den Springer im Doppelschach nicht schlagen. Die Stellung ist matt."},
+  {"muster": "m-doppelschach", "id": "doppel-italienisch-be6", "ja": "doppel-italienisch", "fehlt": "doppelt", "i": 17, "ersatz": "Be6", "bis": 2, "vergleich": "Schwarzer Läufer e6 statt f5.", "warum": "Der Läufer e6 sperrt die e-Linie. Der Springer gibt nur einfach Schach. Der Bauer g7 schlägt den Springer."},
+  {"muster": "m-doppelschach", "id": "doppel-schottisch-dame-bd7", "ja": "doppel-schottisch-dame", "fehlt": "koenig", "i": 17, "ersatz": "Bd7", "bis": 2, "vergleich": "Schwarzer Läufer d7 statt g4.", "warum": "Der Läufer auf d7 deckt e8. Nach dem Königszug nach d8 ist der Turmzug nach e8 kein Matt. Besser schlägt der Springer die Dame auf d6."},
   {"muster": "m-hinlenkung", "id": "hin-caro", "aus": "e-caro-kann", "s": "e4 c6 d4 d5 Nc3 dxe4 Nxe4 Nf6 Qd3 e5 dxe5 Qa5+ Bd2 Qxe5 O-O-O Nxe4 a3 a6 Re1 Nd6 Rd1 Ne4 Nf3 Qb5 Ng1 Qe5", "m": "Qd8+", "bis": 5, "warum": "Das Damenopfer lenkt den König auf die d-Linie. Der Läufer zieht mit Doppelschach ab. Danach setzt der Turm oder der Läufer matt."},
   {"muster": "m-hinlenkung", "id": "hin-mittelgambit", "aus": "e-mittelgambit", "s": "e4 e5 d4 d5 exd5 Qxd5 Nc3 Qe6 dxe5 Nf6 Ne4 Qxe5 Qd3 Nxe4 Bd2 a6 O-O-O h6", "m": "Qd8+", "bis": 5, "warum": "Der König nimmt die Dame auf d8. Der Läufer räumt die Turmlinie mit Doppelschach. Nach dem Königszug setzt der Turm matt."},
   {"muster": "m-hinlenkung", "id": "hin-russisch", "aus": "e-russisch", "s": "e4 e5 Nf3 Nf6 d4 d5 exd5 Qxd5 Nc3 Qe6 dxe5 a6 Ne4 Qxe5 Qd3 Nxe4 Ng1 h6 Bd2 a5 O-O-O b6", "m": "Qd8+", "bis": 5, "warum": "Das Damenopfer zieht den König auf die d-Linie. Das folgende Doppelschach erzwingt einen Königszug. Danach folgt Matt."},

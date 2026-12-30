@@ -1,7 +1,7 @@
 # Musterkatalog – MU.1 und Pilot MU.2
 
 34 Muster; Stichpunkte, Bedingungen und Schätzrechnung. Keine Lehrtexte oder Merksprüche.
-Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung, m-bauernhebel, m-zwischenzug, m-koenig-im-zentrum, m-freibauer, m-spiess, m-f7-f2, m-hinlenkung, m-springervorposten, m-zugzwang.
+Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung, m-bauernhebel, m-zwischenzug, m-koenig-im-zentrum, m-freibauer, m-spiess, m-f7-f2, m-hinlenkung, m-springervorposten, m-doppelschach, m-zugzwang.
 
 ## Rechnung und Grenzen
 
@@ -210,10 +210,10 @@ Eröffnungen: e-london; e-caro-kann; e-spanisch; e-slawisch.
 
 Zeichen: Abziehende Figur gibt selbst Schach; Linienfigur gibt gleichzeitig Schach.
 
-- doppelt: Beide Schachgebote nach dem Zug vorhanden
-- koenig: Alle legalen Königszüge geprüft
+- doppelt: Beide Schachgebote nach dem Zug vorhanden; der angegriffene Schachgeber darf nicht geschlagen werden
+- koenig: Alle legalen Königszüge geprüft; nach jedem folgt Matt
 
-Eröffnungen: e-italienisch; e-russisch; e-koenigsgambit.
+Eröffnungen: e-italienisch; e-russisch; e-koenigsgambit; e-schottisch.
 
 ### 15. Dauerschach als Rettung (m-dauerschach)
 
@@ -676,6 +676,17 @@ Beim erneuten `--rechnen3` werden die Tablebase-Belege aus der vorhandenen JSON 
 | vorposten-london-tausch | geht | e-london | Ne5 | 2.29 | 0.04 | – | – | – |
 | vorposten-london-f6 | geht nicht | e-london | Ne5 | -4.19 | 5.71 | halt | Bxh6 | Schwarzer Bauer f6 statt f5. |
 | vorposten-london-tausch-d3 | geht nicht | e-london | Ne5 | -3.76 | 5.61 | deckung | d4 | Weißer Bauer d3 statt d4. |
+
+### 14. Doppelschach (m-doppelschach)
+
+| Stellung | Urteil | Eröffnung | Zug | Wert | Abstand | Fehlt | Besser | Unterschied |
+| --- | --- | --- | --- | ---: | ---: | --- | --- | --- |
+| doppel-italienisch | geht | e-italienisch | Nf6+ | Matt 2 | 0 | – | – | – |
+| doppel-schottisch | geht | e-schottisch | Nf6+ | Matt 2 | 0 | – | – | – |
+| doppel-schottisch-dame | geht | e-schottisch | Nf6+ | Matt 2 | 0 | – | – | – |
+| doppel-russisch | geht | e-russisch | Nxd6# | Matt 1 | 0 | – | – | – |
+| doppel-italienisch-be6 | geht nicht | e-italienisch | Nf6+ | -7.75 | 7.77 | doppelt | Neg5 | Schwarzer Läufer e6 statt f5. |
+| doppel-schottisch-dame-bd7 | geht nicht | e-schottisch | Nf6+ | 0.61 | 12.49 | koenig | Nxd6+ | Schwarzer Läufer d7 statt g4. |
 
 ### 31. Zugzwang (m-zugzwang)
 
