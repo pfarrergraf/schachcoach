@@ -132,7 +132,7 @@ export const SERIE=['n-opposition','n-quadrat','n-damenmatt','n-sechste','n-halt
  'n-gedeckter-freibauer','n-laeuferspiess-turm','n-turm-bauer',
  'n-ungleiche-laeufer','n-randbauer','n-turm-abtausch-freibauer','n-vierte-reihe-opposition','n-ferne-opposition',
  'n-dame-spiess','n-matt-statt-patt','n-dame-schlaegt-turm','n-bauernrennen-schach','n-zwei-gegen-einen','n-dame-dauerschach',
- 'n-damentausch-freibauer','n-turm-bauern-viertere'];
+ 'n-damentausch-freibauer','n-turm-bauern-viertere','n-dame-bauer'];
 // Vorrang haben die übertragbaren Lehrzüge; die Tablebase darf sie ablehnen.
 export const SERIENPLAN={
  'n-opposition':['Kd4'],
@@ -192,7 +192,9 @@ export const SERIENPLAN={
  // Aus dem Schach heraus die Damen tauschen; der König geht vor dem Bauern.
  'n-damentausch-freibauer':['Qxd8+','Kf7'],
  // Die Bauern ziehen gemeinsam; gegen das Seitenschach deckt der Turm auf d4.
- 'n-turm-bauern-viertere':['g5','Rd4']
+ 'n-turm-bauern-viertere':['g5','Rd4'],
+ // Mit Schach den König vor den Bauern zwingen; erst dann den eigenen heranführen.
+ 'n-dame-bauer':['Qe4+','Qd3+','Qe3+','Kd4']
 };
 const SERIENFEHLER={
  // Nach Ra7 genügt h6: Luft, das Matt ist weg, Schwarz behält zwei Mehrbauern.
@@ -255,7 +257,11 @@ const SERIENFEHLER={
  // g6 zerreißt das Bauernpaar: Kxf6, und ein Bauer allein gewinnt nicht mehr.
  // f7 sieht nach Umwandlung aus, lässt aber den Turm auf e7 hängen.
  'n-turm-bauern-viertere':[{vor:['g5','Ra4+','Rd4','Ra1','f5','Re1+','Kf4','Rf1+','Kg4','Ra1','f6+','Ke6'],m:'g6'},
-  {vor:['g5','Ra4+','Rd4','Ra1','f5','Re1+','Kf4','Rf1+','Kg4','Ra1','f6+','Ke6','Re4+','Kf7','Re7+','Kf8'],m:'f7'}]
+  {vor:['g5','Ra4+','Rd4','Ra1','f5','Re1+','Kf4','Rf1+','Kg4','Ra1','f6+','Ke6','Re4+','Kf7','Re7+','Kf8'],m:'f7'}],
+ // König zu früh heranführen: Der Bauer wandelt um, das Damenendspiel ist remis.
+ 'n-dame-bauer':[{vor:[],m:'Kc4'},
+  {vor:['Qe4+','Kf1'],m:'Kd4'},
+  {vor:['Qe4+','Kf1','Qd3+','Ke1'],m:'Ke4'}]
 };
 
 // Remis-Kurse: Lehrbuchversuche des Angreifers; jede Wahl gilt je Stellung

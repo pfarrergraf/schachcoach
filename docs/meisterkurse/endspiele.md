@@ -691,3 +691,25 @@ Rang 45 `n-springer-bauer-gabel` ist zurückgestellt: Der Rohcache
 enthält nur die Pendellinie `Ka2 h4 Ka1 h3 Nf6+`; für die Gabel
 `Nf6+` und `Nxh5` fehlen 108 Stellungen (an `/tmp/kn-fehlt-2.txt`
 angehängt).
+
+## KN.6: Dame gegen Bauer auf der vorletzten Reihe (Rang 47)
+
+`n-dame-bauer` ist vollständig offline belegt (Matt in 15).
+Die Lehrfolge beginnt mit `Qe4+ Kf1 Qd3+ Ke1 Qe3+ Kd1 Kd4`:
+Die Dame zwingt den schwarzen König auf das Umwandlungsfeld vor den
+Bauern. Erst dann rückt der eigene König heran, während der schwarze
+König den Bauern blockiert. Nach `Kc2 Qc3+ Kd1 Ke3 Ke1 Qxd2+ Kf1 Qf2#`
+ist die Verwertung abgeschlossen.
+
+Drei verlockende Königszüge sind separat belegt: sofort `Kc4`, nach
+`Qe4+ Kf1` zu früh `Kd4` und nach `Qd3+ Ke1` zu früh `Ke4`.
+Jeder erlaubt `d1=Q` (bei `Kd4` mit Schach) und hält nur noch remis.
+Die letzte Widerlegung führt über den Damentausch zu blanken Königen.
+
+139 Stellungsbelege samt allen erhaltenden Alternativen und bester
+Gegenwehr liegen in der externen Ablage
+`serie/n-dame-bauer.b2a0c3cb.json` (in dieser Sandbox unter
+`/tmp/schachcoach-kurse/tb/`). Zwei Erzeugungsläufe sind bytegleich,
+0 Netzabfragen. Plan-Datei jetzt 214094 Bytes; die bereits gemeldete
+Größenentscheidung bleibt beim Integrator. Vollständige Antworttabellen
+stehen weiterhin ausschließlich außerhalb des Repositories.
