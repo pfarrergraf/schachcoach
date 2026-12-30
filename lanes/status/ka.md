@@ -2,6 +2,7 @@
 
 ## Sprüche
 
+- m-spiess (neu, fehlt noch in `kurse/merksprueche.json`): Sachkern: Ein Spieß gewinnt nur, wenn der vordere Stein weichen muss (keiner kann den Angreifer schlagen oder dazwischenziehen) und der hintere danach ungedeckt ist. Vorschlag: „Vorne muss weichen, hinten deckt keiner – dann trifft der Spieß.“ (10 Wörter). Der Kurs trägt ihn: Einstieg („Vorn steht ein wertvoller Stein, der weichen muss“), die Paare Läufer a6/c8 (`hinten`) und Dame c8/g8 (`zwang`), Prüfliste Punkt 2 und 3.
 - m-freibauer (neu, fehlt noch in `kurse/merksprueche.json`): Sachkern: Ein Freibauer läuft nur los, wenn ihn kein gegnerischer Bauer mehr schlagen kann, der König nicht mehr vor ihn kommt und ein gegnerischer Bauer nicht zuerst ankommt (oder dein König steht schon vor ihm). Vorschlag: „Kein Wächter, kein schnellerer Lauf – dann zieh zur Dame hinauf.“ (10 Wörter). Der Kurs trägt ihn: Einstieg („Aufhalten kann ihn dann nur noch der König“), die Paare Bauer h5/h6 (blockade) und König g2/f2 (rennen), Prüfliste Punkt 1 bis 3 und Schlusssatz („hol zuerst deinen König heran“).
 - m-koenig-im-zentrum (neu, fehlt noch in `kurse/merksprueche.json`): Sachkern: Ein Opfer gegen den König in der Mitte trägt nur, wenn die Linie zu ihm wirklich frei ist (kein Bauer darauf) und auf die Annahme sofort der nächste Schlag mit Schach oder Matt folgt. Vorschlag: „Rochiert er nicht und ist die Linie frei, opfere – mit Nachschlag dabei.“ (12 Wörter). Der Kurs trägt ihn: Einstieg („Dann zählt die Zeit mehr als das Material“), die Paare Turm d1/e2 (kein Nachschlag) und Bauer g5/g6 (Linie zu), Prüfliste Punkt 1 und 2.
 - m-ablenkung (neu, fehlt noch in `kurse/merksprueche.json`): Sachkern: Eine Ablenkung lohnt sich nur, wenn allein der Wächter dein Angebot annehmen kann (am sichersten mit Schach) und danach dein nächster Zug sofort gewinnt. Vorschlag: „Lock den Wächter fort, dann triffst du seinen Ort.“ (9 Wörter). Der Kurs trägt ihn: „Der Wächter auf f8“, „Ein zweiter Verteidiger“ (nur der Wächter darf annehmen), Prüfliste.
@@ -15,6 +16,16 @@
 - m-grundreihe: Spruch aus `kurse/merksprueche.json` („Ein Luftloch zur rechten Zeit, und das Matt ist weit.“). Der Kurs trägt ihn: verlockender Fehler h3 in „Dazwischen hilft nicht“ (Luftloch, aber jetzt fehlt die Zeit), „Die zweite Reihe“ (Luftloch hilft nur, wenn der Gegner es nicht beherrscht), Schlusssatz der Prüfliste.
 - n-opposition und n-quadrat: freigegeben in `kurse/merksprueche.json` (KAI), keine eigene Fassung mehr.
 - n-quadrat: Tritt der König ins Quadrat, kommt der Bauer nicht zur Tat. Sachkern: Kann der König am Zug ins Quadrat vom Bauern bis zur letzten Reihe treten, holt er ihn ein, sonst nicht. Der Kurstext sagt genau das („Was du mitnimmst“, Satz 1).
+
+## Stand 30.12. 17:45 (KA.6 m-spiess gebaut)
+
+- Kurs `kurse/m-spiess.json` (+ `.wert.json`, 30 Stellungen), Commit e7650f9f. Stellungen nur aus `kurse/plan/muster.json` (mu 2145d525): geht Spanisch (23.Th8+ Kd7 24.Txa8), Caro-Kann mit 2.d3 (Schwarz: 38…Ta4+ 39.Kb3 Txh4), Italienisch, Ungarische Verteidigung (18.Lg5+ Kg7 19.Lxe7); gehtNicht Läufer c8 statt a6 (`hinten`, besser Kxg2) und Dame g8 statt c8 (`zwang`, besser Df5+). Beide Paare mit genau einem Stein Unterschied; Zeichen nach kurs-pruef `??` beim Läufer c8 (39 Prozentpunkte) und bei Sh4 (42).
+- Prüfung eine Stelle vorher (Stockfish Tiefe 22): Spanisch vor 22…La6 Schwarz +5,1 (Ke7 oder Kd7; der Läufer b7 deckt a8 und g2) = Verteidigerteil `abweichung`; Caro vor 38.Sh4 bei fast jedem Zug 0,00, nur Sh4 verliert (−6,6) → Teil „Der Spieß trifft dich“ aus Sicht von Weiß; Italienisch vor 17…Kf6 Schwarz −3,0 (Kg7), danach −6,5.
+- Befunde zur Liste: Spanisch: Der Turm g2 hängt schon (Kxg2 +6,5 gegen Th8+ +7,8) → in der Frage `ok`, der Kurs sagt es. Italienisch: b3 ist gleich stark wie Lg5+ (+6,5, dazu Sa3, f3, Sd2 knapp dahinter) → Teil ohne Frage, der Schlusssatz sagt es. Caro hat kein gehtNicht-Paar und Schwarz am Zug → eigener Teil an der Stellung davor.
+- Fragen (2, beide Karte, beide mit w-Fehlzug samt Folge): Spanisch Th8+ (ok Kxg2; Fehlzug Txe5+ mit dxe5 Kxg2 Lb7+, ausgeglichen); Dame g8: Df5+ (ok Sd2; Fehlzug Lg5+ mit Dxg5 Dxg5+ Kxg5, −5,6). In der Grundstellung mit der Dame auf c8 wäre Df5+ falsch (Dxf5) – das Paar trennt genau das.
+- Teile: Schach mit Folgen · Ein Läuferfeld Unterschied · Auf der Diagonale · Die Dame steht auf g8 · Der Spieß trifft dich · Was Schwarz vorher tut (abweichung, Ke7) · Die Prüfliste. Kurzfassung Teile 1, 2, 7. Satzanfänge gegen alle m-/n-Kurse geprüft.
+- Eigener Test in `tests/kurse-serie-m.test.mjs` (LISTE + m-spiess). Durchsicht 390x800 light voll: alles sichtbar. Spur-Gate grün auf e7650f9f (2052 pass, check ok).
+- Damit hat jedes Muster der Liste mit Stellungen einen Kurs (Rang 1–11). Ab Rang 12 (m-hinlenkung) fehlen Stellungen von mu.
 
 ## Stand 30.12. 16:55 (KA.6 m-freibauer gebaut)
 
@@ -444,4 +455,4 @@ Kurs `kurse/m-ablenkung.json`: Der Wächter auf f8 (Frage, Fehlzüge Nf7+ Rxf7 Q
 
 ## Nächster Schritt
 
-m-freibauer ist gebaut (314bbd76). Weiter mit KA.6: m-spiess (Rang 10, kurse/plan/muster.json 3 geht / 2 gehtNicht, mu 2145d525), danach das nächste Muster nach Rang mit Stellungen und ohne Kurs (ab Rang 12 hat mu noch keine Stellungen). Jede geht-Stellung vorher prüfen (zeigt sie das Muster, hängt vorher nichts, Paar mit einem Stein Unterschied, Stellung eine Stelle vorher mit Stockfish, zweiter Gewinnzug → ok). Offen in e-italienisch (eigene Runde, wenn der Integrator die Frage im Beiblatt bejaht): w-Fehlzüge für die 11 älteren Fragen.
+m-spiess ist gebaut (e7650f9f). Alle Muster mit Stellungen haben einen Kurs; für m-hinlenkung (Rang 12) und folgende wartet ka auf mu. Bis dahin eigene Arbeit in e-italienisch: w-Fehlzüge samt Widerlegung für die 11 älteren Fragen (ka-sicht meldet „kein legaler Fehlzug“ bei f6, f9, f46, f49, f59, f61, f64, f70, f73, f79, f82), je Runde etwa vier, jeden Fehlzug mit Stockfish Tiefe 22 belegt, Hauptweg unverändert. Sobald mu Stellungen für Rang 12 liefert, geht das vor.
