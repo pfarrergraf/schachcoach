@@ -134,7 +134,7 @@ export const SERIE=['n-opposition','n-quadrat','n-damenmatt','n-sechste','n-halt
  'n-dame-spiess','n-matt-statt-patt','n-dame-schlaegt-turm','n-bauernrennen-schach','n-zwei-gegen-einen','n-dame-dauerschach',
  'n-damentausch-freibauer','n-turm-bauern-viertere','n-dame-bauer','n-laeufer-diagonale','n-dame-springerbauer','n-dreieck','n-turm-spiess-randbauer',
  'n-turm-umwandlung-schach','n-turm-verbundene-bauern','n-turm-bauer-mit-schach',
- 'n-opposition-bauernopfer','n-passiv-laeuferbauer','n-philidor-von-hinten','n-turm-randbauer-g7'];
+ 'n-opposition-bauernopfer','n-passiv-laeuferbauer','n-philidor-von-hinten','n-turm-randbauer-g7','n-springer-bauer-gabel'];
 // Vorrang haben die übertragbaren Lehrzüge; die Tablebase darf sie ablehnen.
 export const SERIENPLAN={
  'n-opposition':['Kd4'],
@@ -218,7 +218,9 @@ export const SERIENPLAN={
  // Rückenschach treibt den König zurück; danach bleibt das Umwandlungsfeld e8 gedeckt.
  'n-philidor-von-hinten':['Rf1+'],
  // g7 und h7 halten die Umwandlung unter Kontrolle; der Turm weicht dem nahenden König aus.
- 'n-turm-randbauer-g7':['Kh7','Kg7']
+ 'n-turm-randbauer-g7':['Kh7','Kg7'],
+ // Nach h3 gewinnt das Schach ein Tempo: Der Springer erreicht über g4 das Feld h2.
+ 'n-springer-bauer-gabel':['Ka2','Ka1','Nf6+','Ng4','Nxh2']
 };
 const SERIENFEHLER={
  // Nach Ra7 genügt h6: Luft, das Matt ist weg, Schwarz behält zwei Mehrbauern.
@@ -306,7 +308,10 @@ const SERIENFEHLER={
  // Ohne Rückenschach gewinnt Rh8+; vor e8 darf der König später nicht weichen.
  'n-philidor-von-hinten':[{vor:[],m:'Kd8'},{vor:['Rf1+','Ke5','Kd8','e7+'],m:'Kc7'}],
  // Zur f-Linie oder zur sechsten Reihe weichen erlaubt die Befreiung des Turms auf a8.
- 'n-turm-randbauer-g7':[{vor:['Kf1'],m:'Kf7'},{vor:['Kf1','Kh7','Ke1'],m:'Kg6'}]
+ 'n-turm-randbauer-g7':[{vor:['Kf1'],m:'Kf7'},{vor:['Kf1','Kh7','Ke1'],m:'Kg6'}],
+ // Ein Königszug statt des Springertempos lässt den Randbauern umwandeln.
+ 'n-springer-bauer-gabel':[{vor:['Ka2','h4','Ka1','h3'],m:'Kb2',n:3},
+  {vor:['Ka2','h4','Ka1','h3','Nf6+','Kg6','Ng4','h2'],m:'Ka2',n:3}]
 };
 
 // Remis-Kurse: Lehrbuchversuche des Angreifers; jede Wahl gilt je Stellung

@@ -909,6 +909,28 @@ test('KN.6 Durchbruch: externe Engine-Zugtabellen belegen Alternativen und Gegen
  }
 });
 
+test('KN.6 Springer gegen Randbauer: Schachtempo rettet, Königszüge erlauben die Umwandlung',()=>{
+ const e=liste.find(e=>e.id==='n-springer-bauer-gabel'),c=new Chess(e.fen);
+ assert.equal(e.ziel,'remis');assert.equal(e.urteil.tb,'draw');
+ for(const san of e.folge){
+  c.move(san);
+  if(san==='Nf6+')assert.ok(c.isCheck(),'das Schach muss ein Tempo gewinnen');
+ }
+ assert.ok(c.isInsufficientMaterial(),'der Bauer fällt, König und Springer gewinnen nicht');
+ assert.equal(e.ende,'materialremis');
+ assert.equal(e.fehler.length,2);
+ for(const f of e.fehler){
+  const a=new Chess(e.fen);for(const san of f.vor)a.move(san);
+  assert.equal(epd(a.fen()),epd(f.fen));
+  assert.ok(['Nf6+','Nxh2'].some(san=>a.moves().includes(san)),
+   'vor dem Fehler bleibt ein aktiver Springerzug möglich');
+  a.move(f.m);let verwandelt=false;
+  for(const san of f.widerlegung){const m=a.move(san);if(m.promotion==='q')verwandelt=true;}
+  assert.ok(verwandelt,'die Widerlegung zeigt die Umwandlung auf dem Brett');
+  assert.equal(f.tb,'loss');assert.ok(!a.isGameOver(),'kein erzwungenes Matt behaupten');
+ }
+});
+
 test('KN.1 --liste: Rang nach Lerngewinn, Gleichstand nach Kennung, Pilotrang als Schranke',()=>{
  const e=(id,h)=>({id,lerngewinn:{haeufig:h,verlust:0.5,uebertragbar:1,geschaetzt:true}});
  const l=ordne([e('n-b',0.1),e('n-c',0.2),e('n-a',0.1)]);

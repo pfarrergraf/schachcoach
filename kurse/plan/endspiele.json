@@ -6973,7 +6973,78 @@
         "stand": "2026-12-30T01:42:18.065Z",
         "sha256": "087e8aa60304b376b9b34df9ab4a9989ce73c7315354187b06a195ca82e22443"
       }
-    }
+    },
+    "plan": [
+      "Ka2",
+      "Ka1",
+      "Nf6+",
+      "Ng4",
+      "Nxh2"
+    ],
+    "folge": [
+      "Ka2",
+      "h4",
+      "Ka1",
+      "h3",
+      "Nf6+",
+      "Kg6",
+      "Ng4",
+      "h2",
+      "Nxh2"
+    ],
+    "ende": "materialremis",
+    "fehler": [
+      {
+        "fen": "8/7k/8/3N4/8/7p/8/K7 w - - 0 3",
+        "vor": [
+          "Ka2",
+          "h4",
+          "Ka1",
+          "h3"
+        ],
+        "m": "Kb2",
+        "tb": "loss",
+        "widerlegung": [
+          "h2",
+          "Ka1",
+          "h1=Q+"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F7k%2F8%2F3N4%2F8%2F8%2F8%2FK6q%20w%20-%20-%200%201",
+          "stand": "2026-12-30T11:30:06.839Z",
+          "sha256": "00f1b9ac0855970570362c5b345f01f658afd2d7a2c52090abd99182057501df"
+        }
+      },
+      {
+        "fen": "8/8/6k1/8/6N1/8/7p/K7 w - - 0 5",
+        "vor": [
+          "Ka2",
+          "h4",
+          "Ka1",
+          "h3",
+          "Nf6+",
+          "Kg6",
+          "Ng4",
+          "h2"
+        ],
+        "m": "Ka2",
+        "tb": "loss",
+        "widerlegung": [
+          "h1=Q",
+          "Nf6",
+          "Kxf6"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F5k2%2F8%2F8%2F8%2FK7%2F7q%20w%20-%20-%200%201",
+          "stand": "2026-12-30T11:30:11.846Z",
+          "sha256": "e4c4d4cd001e5f533db7f3cb9f26e3262e5afe5351d8aec2db85a28eae8fc03c"
+        }
+      }
+    ]
   },
   {
     "id": "n-turm-bauern-viertere",
