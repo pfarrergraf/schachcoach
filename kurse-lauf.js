@@ -14,6 +14,7 @@
 // In der Pause zusätzlich „Link zu dieser Stelle“ (nur mit ctx.link): ctx.link(nr) mit der Nummer des Schritts, der gerade steht (KU.3).
 // Verweis (KU.7b): Ku.verweisAm(K, P, n, ctx.index, ctx.namen) je Bild; beim ersten Auftreten im Teil „Das kennst du aus „…“.“ (SAETZE.kennst), solange das Bild steht
 // je Kurs aus dem Index ein Knopf (SAETZE.zumKurs) → ctx.verweis(id, nr) mit der Nummer des Schritts (Rückweg macht die App); ohne Kurs nur der Satz. Ohne ctx.index kein Verweis.
+// Falle (KU.7b): am ersten Bild des Falle-Teils, das keine Frage ist, einmal je Teil falleSaetze(b.falle, K.seite) vor dem Satz des Bilds (wer stellt sie, gesund oder nicht).
 // ctx = {B, say, acts, bar, line, tick, alive, talk, hush, quiet, input, wert?(fen|null), engine?(fen), stelle?(nr), frage?(ergebnis), stufen?, tafel?(zeilen, {seite, ep}), tiefer?(nr, wahl?), link?(nr), index?, namen?, verweis?(id, nr)}.
 // Liefert {fertig:true, fragen:[{nr, versuche, fehl, tipp, erst, geloest}]} (erst = richtig beim ersten Versuch ohne Tipp; für KU.4).
 import {Chess} from './chess.js';import {de} from './explain.js';import * as Ku from './kurse.js';
@@ -33,7 +34,11 @@ export const SAETZE={richtig:'Richtig.',loesung:'Ich zeige dir die Lösung.',son
  ueMatt:'Matt. Geschafft.',ueMattGegner:'Matt. Diesmal gewinnt der Gegner. Versuch es noch einmal.',ueDurch:'Der Bauer ist durch. Geschafft.',ueGehalten:'Gehalten. Geschafft.',
  ueGewinn:'Geschafft. Du stehst auf Gewinn.',ueGewinnNicht:'Die Züge sind um, und du stehst noch nicht auf Gewinn. Versuch es noch einmal.',ueZuegeUm:'Die Züge sind um. Versuch es noch einmal.',
  ueZuEnde:'Die Partie ist zu Ende, aber das Ziel ist nicht erreicht. Versuch es noch einmal.',ueVerloren:'Die Stellung ist jetzt verloren. Versuch es noch einmal.',
- ohneWert:'Ich kann die Stellung gerade nicht bewerten. Versuch es später noch einmal.',kennst:'Das kennst du aus „{t}“.',zumKurs:'Zu „{t}“'};
+ ohneWert:'Ich kann die Stellung gerade nicht bewerten. Versuch es später noch einmal.',kennst:'Das kennst du aus „{t}“.',zumKurs:'Zu „{t}“',
+ falleDu:'Achtung, eine Falle: Du stellst sie.',falleGegner:'Achtung, eine Falle: Der Gegner stellt sie dir.',falleW:'Achtung, eine Falle: Weiß stellt sie.',falleS:'Achtung, eine Falle: Schwarz stellt sie.',
+ falleGesund:'Die Falle ist gesund: Wer sie stellt, verliert nichts, auch wenn der andere richtig antwortet.',falleUngesund:'Die Falle ist nicht gesund: Wer richtig antwortet, steht danach besser als der, der sie stellt.'};
+// Kennzeichen einer Falle f = b.falle aus Sicht des Kurses (seite = K.seite; ohne Seite nach Farbe): wer sie stellt, dann gesund oder nicht
+export const falleSaetze=(f,seite)=>[seite?(f.fuer==seite?SAETZE.falleDu:SAETZE.falleGegner):f.fuer=='w'?SAETZE.falleW:SAETZE.falleS,f.gesund?SAETZE.falleGesund:SAETZE.falleUngesund];
 const UCI=/^[a-h][1-8][a-h][1-8][qrbn]?$/;
 const mache=(c,s)=>{try{return typeof s!='string'?null:UCI.test(s)?c.move({from:s.slice(0,2),to:s.slice(2,4),promotion:s[4]}):c.move(s.replace(/[!?]+$/,''))}catch{return null}};
 
@@ -95,9 +100,10 @@ export async function spiele(ctx,K,{ab=1,warte=ms=>new Promise(r=>setTimeout(r,m
   gesprungen=false;
   const b=P[i],n=i;zeig(b);if(b.zug)tick();bar((i+1)/P.length);line(b.k,b.frage?null:{history:()=>b.h});ctx.stelle?.(b.nr);
   const T=b.stat&&ctx.tafel?Ku.tafel(ctx.stufen,b.stat,{seite:K.seite}):null,mehr=T?T.length*1500:0;
-  if(b.text||T){if(!behalte)talk.replaceChildren();if(b.m&&b.zug)say(`${de(b.zug.san)}${b.m}`,FARBE[b.m],null);if(b.text)say(b.text);if(T)ctx.tafel(T,{seite:K.seite||b.stat.split(' ')[1],ep:b.stat})}behalte=false;
+  const fs=b.falle&&!b.frage&&!VG.has(b.teil+'|falle')?(VG.add(b.teil+'|falle'),falleSaetze(b.falle,K.seite)):[];
+  if(b.text||T||fs.length){if(!behalte)talk.replaceChildren();if(b.m&&b.zug)say(`${de(b.zug.san)}${b.m}`,FARBE[b.m],null);for(const t of fs)say(t,'trap');if(b.text)say(b.text);if(T)ctx.tafel(T,{seite:K.seite||b.stat.split(' ')[1],ep:b.stat})}behalte=false;
   const v=ctx.index&&!b.frage?Ku.verweisAm(K,P,n,ctx.index,ctx.namen):[];if(v.map(x=>x.id).join()!=vw.map(x=>x.id).join()){vw=v;knoepfe()}
-  let vt='';for(const x of v)if(!VG.has(b.teil+'|'+x.id)){VG.add(b.teil+'|'+x.id);const t=SAETZE.kennst.replace('{t}',x.titel);vt+=' '+t;say(t,'stat')}
+  let vt=fs.map(t=>' '+t).join('');for(const x of v)if(!VG.has(b.teil+'|'+x.id)){VG.add(b.teil+'|'+x.id);const t=SAETZE.kennst.replace('{t}',x.titel);vt+=' '+t;say(t,'stat')}
   if(b.frage){fest=true;const w=await frage(b,n);fest=false;if(w=='weiter'&&i==n)i++;knoepfe();continue}
   let w=await(b.text||vt?lese(b.text+vt,(b.antwort?2500:1000)+mehr):Promise.race([new Promise(r=>weck=r),warte(1300+mehr)]));alive();
   while(w!='sprung'&&aus){w=await new Promise(r=>weck=r);alive()}

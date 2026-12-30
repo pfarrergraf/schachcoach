@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
-import {Chess} from '../chess.js';import * as Ku from '../kurse.js';import {spiele,uebe,uebung as spieleUebung,uebungEnde,SAETZE,GEWINN,WEITER_MS} from '../kurse-lauf.js';
+import {Chess} from '../chess.js';import * as Ku from '../kurse.js';import {spiele,uebe,uebung as spieleUebung,uebungEnde,SAETZE,GEWINN,WEITER_MS,falleSaetze} from '../kurse-lauf.js';
 const lade=id=>JSON.parse(fs.readFileSync(new URL(`../kurse/${id}.json`,import.meta.url)));
 const w=()=>new Promise(r=>setImmediate(r));
 
@@ -70,6 +70,26 @@ test('Kurslauf: probe-e mit Nebenteilen, Statistik und Falle läuft durch',async
  const r=await spiele(o.ctx,K,{warte:w});assert.equal(r.fertig,true);assert.ok(r.fragen.every(f=>f.erst));
  assert.equal(new Set(o.stellen).size,Ku.anzahl(K),'jeder Schritt kommt dran, auch Nebenteile');
  assert.ok(o.hints.length>0||!P.some(b=>b.felder.length),'Felder werden markiert')});
+
+// KU.7b: Kennzeichen einer Falle – einmal je Teil, vor dem Satz des ersten Bilds, nie an einer Frage
+test('Falle: falleSaetze nach Seite des Kurses und gesund',()=>{
+ assert.deepEqual(falleSaetze({fuer:'w',gesund:true},'w'),[SAETZE.falleDu,SAETZE.falleGesund]);
+ assert.deepEqual(falleSaetze({fuer:'w',gesund:false},'b'),[SAETZE.falleGegner,SAETZE.falleUngesund]);
+ assert.deepEqual(falleSaetze({fuer:'b',gesund:true}),[SAETZE.falleS,SAETZE.falleGesund]);assert.deepEqual(falleSaetze({fuer:'w',gesund:false},null)[0],SAETZE.falleW);
+ for(const k of['falleDu','falleGegner','falleW','falleS','falleGesund','falleUngesund'])assert.ok(!SAETZE[k].includes('{'),'feste Sätze ohne Platzhalter für den Ton')});
+
+test('Falle im Film: Kennzeichen einmal am ersten Bild des Teils, vor dessen Satz; nicht an einer Frage',async()=>{const K=lade('probe-e'),P=Ku.bilder(K);
+ const M=P.filter(b=>b.frage).map(b=>b.frage.m.replace(/[!?]+$/,''));let o=ctxFuer(M);await spiele(o.ctx,K,{warte:w});
+ const [wer,gesund]=falleSaetze(P.find(b=>b.falle).falle,K.seite),T=texte(o);assert.equal(wer,SAETZE.falleDu);
+ assert.equal(T.filter(t=>t==wer).length,1,'einmal je Teil');assert.equal(T.filter(t=>t==gesund).length,1);
+ const erst=P.find(b=>b.falle&&b.text);assert.equal(T.indexOf(gesund)+1,T.indexOf(erst.text),'direkt vor dem Satz des ersten Bilds');
+ assert.equal(o.ges.find(g=>g.t==wer).c,'trap');
+ // Falle beginnt mit einer Frage: das Kennzeichen kommt erst am Antwortbild, nicht bei offener Frage
+ const E=structuredClone(K),F=E.teile.find(t=>t.art=='falle');F.z.shift();F.z[0]={q:'Was spielt Schwarz hier gern?',m:'b6',t:'Der Läufer will nach b7.',h:'Schau auf den Läufer c8.',sonst:'Das ist nicht der Zug, den Schwarz gern spielt.',hk:'S'};
+ assert.ok(!Ku.pruefe(E).some(f=>f.includes('Falle mit b6')),Ku.pruefe(E).join());const Q=Ku.bilder(E);{const N=Q.filter(b=>b.frage).map(b=>b.frage.m.replace(/[!?]+$/,''));o=ctxFuer(N);let offen=false;
+  o.ctx.input=((inp)=>s=>{offen=true;return inp(s).then(r=>{offen=false;return r})})(o.ctx.input);
+  const say=o.ctx.say;o.ctx.say=(t,c,v)=>{if(t==wer)assert.equal(offen,false,'nicht bei offener Frage');say(t,c,v)};
+  await spiele(o.ctx,E,{warte:w});assert.equal(texte(o).filter(t=>t==wer).length,1)}});
 
 // Selbst spielen: druckBei(text, knopf) drückt einmal, sobald der Satz gesagt wird
 const druckBei=(o,t,k)=>{const n=o.ges.filter(g=>g.t==t).length;if(n==1&&o.ges.at(-1).t==t)setImmediate(()=>o.druck(k))};
