@@ -5,7 +5,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';import {ENDSPIELE} from '../endspiele.js';import {TB_ABLAGE,serieDatei} from '../tools/kurs-tb.mjs';
 import {uebungEnde} from '../kurse-lauf.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer','n-turm-spiess','n-gedeckter-freibauer'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
+const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer','n-turm-spiess','n-gedeckter-freibauer','n-turm-bauer'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
 const P=id=>plan.find(e=>e.id==id),ohne=s=>s.replace(/[!?]+$/,'');
 const ablage=(id,dir='serie')=>{try{
@@ -301,4 +301,37 @@ test('n-gedeckter-freibauer: Randbauer zuerst, Deckung und Königshilfe bis zur 
  vorWarte.move('e5');assert.ok(vorWarte.moves({verbose:true}).every(m=>m.from=='d8'&&m.to!='d8'));
  const falsch=new Chess(k.fen);falsch.move('Kc4');for(const s of Q[0].w.Kc4[1].split(' '))falsch.move(s);
  assert.equal(falsch.get('h2')?.type,'p');assert.ok(falsch.moves().includes('h1=Q'));
+});
+
+// KE.6: Die Reihensperre verschafft Zeit; ein sofortiger Angriff von hinten
+// lässt den König vor den Bauern. Geschlagen wird erst ohne Königsdeckung.
+test('n-turm-bauer: Reihensperre, Königshilfe und sicherer Bauerngewinn',()=>{
+ const k=K['n-turm-bauer'],B=Ku.bilder(k),Q=B.filter(b=>b.frage).map(b=>b.frage);
+ assert.deepEqual(Q.map(q=>q.m),['Rf5','Kg7']);
+ assert.deepEqual(Object.keys(Q[1].ok).sort(),['Kg8','Kh7']);
+ const c=new Chess(k.fen);assert.equal(c.get('h8')?.type,'k');
+ c.move(Q[0].m);
+ for(const f of ['b5','c5','d5','e5','g5','h5'])assert.ok(c.isAttacked(f,'w'),f+': fünfte Reihe gesperrt');
+ assert.ok(!c.moves({verbose:true}).some(m=>m.piece=='k'&&m.to[1]=='5'));
+ const aussen=new Chess(c.fen());aussen.move('Kb6');aussen.move('Kg7');
+ assert.ok(aussen.moves().includes('Ka5'),'über a5 bleibt der Umweg offen; b5 unterbricht die Turmlinie');
+ // Der Bauer könnte allein vor, doch der König bleibt hinter der Sperre.
+ const allein=new Chess(c.fen());allein.move('b4');assert.ok(!allein.isAttacked('b4','b'));
+ const falsch=new Chess(k.fen);falsch.move('Rb1');falsch.move('Kc5');
+ assert.ok(falsch.isAttacked('b4','b'));assert.ok(falsch.isAttacked('b5','b'));
+ for(const s of Q[0].w.Rb1[1].split(' ').slice(1))falsch.move(s);
+ assert.equal(falsch.get('b4')?.type,'p');assert.ok(falsch.isAttacked('b4','b'));
+ // Das verlockende Schlagen mit Schach kostet den Turm und endet sofort remis.
+ const opfer=new Chess(Q[1].fen);opfer.move('Rxb5+');assert.ok(opfer.inCheck());
+ opfer.move('Kxb5');assert.ok(opfer.isInsufficientMaterial());
+ const partie=new Chess(k.fen);
+ for(const b of B.filter(b=>b.haupt&&b.zug)){
+  if(b.zug.san=='Rxb5'){
+   assert.equal(partie.get('c2')?.type,'k');assert.ok(!partie.isAttacked('b5','b'));
+  }
+  partie.move(b.zug.san);
+ }
+ assert.ok(partie.isCheckmate());assert.equal(partie.get('a1')?.type,'r');
+ for(const f of ['b2','b3','b4'])assert.ok(partie.isAttacked(f,'w'),f+': Fluchtfeld gesperrt');
+ assert.equal(k.ueben[0].ziel,'matt');
 });

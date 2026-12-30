@@ -186,6 +186,8 @@ nicht rebasen, jetzt auf 8e045d47).
 
 ## Sprüche
 
+- n-turm-bauer, Sachkern für den Integrator: Der Turm sperrt die fünfte Reihe bis zum b-Bauern. Der schwarze König muss außen herum, während der eigene König herankommt. Erst ohne Königsdeckung wird der Bauer sicher geschlagen. Bitte genau einen kurzen Spruch schreiben.
+
 - n-gedeckter-freibauer, Sachkern für den Integrator: Der Bauer e4 deckt den Freibauern d5. Dieser Schutz gibt dem König Zeit, zuerst den entfernten h-Bauern aufzuhalten. Danach übernimmt der König die Deckung vor dem Freibauern und begleitet ihn zur Umwandlung. Bitte genau einen kurzen Spruch schreiben.
 
 - n-turm-spiess, Sachkern für den Integrator: Steht der König vor seinem ungedeckten Turm auf derselben Linie, vertreibt ein Turmschach den König und legt das zweite Ziel frei. Ein Schach auf einer anderen Linie genügt nicht. Bitte genau einen kurzen Spruch schreiben.
@@ -276,7 +278,7 @@ der Remisstellung.
 
 ## Nächster Schritt
 
-n-gedeckter-freibauer zur Lesung übergeben; Integrator schreibt den Merkspruch und ergänzt den Index als Entwurf. Nächste Scheibe: n-turm-bauer offline aus kurse/plan/endspiele.json und passender versionierter Ablage (serieDatei(planEintrag)). Zuerst Absicht des Schülers und Hoffnung des Gegners im Status notieren. n-springergabel-turm NICHT beginnen; keine Live-Aufrufe.
+n-turm-bauer zur Lesung übergeben; Integrator schreibt den Merkspruch und ergänzt den Index als Entwurf. Nächste Scheibe: n-ungleiche-laeufer offline aus kurse/plan/endspiele.json und passender versionierter Ablage (serieDatei(planEintrag)). Zuerst Absicht des Schülers und Hoffnung des Gegners im Status notieren. n-springergabel-turm NICHT beginnen; keine Live-Aufrufe.
 
 ## Runde 30 · n-koenigsdurchbruch (ke-weiter4, 30.12.)
 
@@ -628,3 +630,74 @@ außerhalb der Sandbox ausführen. Integrator: genau einen Merkspruch nach dem
 Sachkern unter „Sprüche“ schreiben und den Indexeintrag als Entwurf ergänzen
 (je ein Eintrag). KE.6 bleibt offen; weitere Kurse fehlen. Nächste Scheibe:
 n-turm-bauer mit der passenden versionierten Offline-Ablage.
+
+## Runde 36 · n-turm-bauer: Absicht vor dem Bau
+
+Der Schüler soll erkennen: Der entfernte eigene König braucht Zeit. Nur Turm f5
+gewinnt; die fünfte Reihe trennt den schwarzen König vom Vormarsch seines
+Bauern. Danach kommt der eigene König heran, und erst ohne gegnerische
+Königsdeckung wird der Bauer geschlagen. Schwarz hofft, den Bauern mit seinem
+König begleiten zu dürfen. Turm b1 sieht wie ein naheliegender Angriff auf den
+Bauern aus, erlaubt aber König c5 und hält nur remis bei bester Gegenwehr.
+Quelle ausschließlich serieDatei(planEintrag): n-turm-bauer.b72981c7.json,
+310 Stellungen und ein Übungsbaum mit 283 Verteidigungsstellungen. Keine
+Live-Abfragen. Hauptfolge einschließlich Matt bleibt genau wie im Plan.
+
+### Ergebnis Runde 36
+
+n-turm-bauer ist zur Lesung fertig: sieben Teile, 23 Schritte, zwei Kartenfragen,
+34 Texte und 45 Stellungswerte aus der passenden Offline-Ablage. Hauptfolge
+bis zum Matt und Fehlzug folgen KN.6. Die Übung spielt mit dem vollständigen
+Baum (283 Verteidigungsstellungen) bis zum Matt. Kein historischer oder
+Muster-Bezug ergänzt. Keine Shared Files geändert. KE.6 bleibt offen, weil
+weitere Kurse fehlen.
+
+Die erste Frage prüft die einzige gewinnende Reihensperre. Die zweite fragt
+nach der Königshilfe und akzeptiert alle drei gewinnenden Königszüge. Die
+Brettprüfung präzisiert die Grenze der Sperre: b5 unterbricht die Turmlinie,
+also bleibt Schwarz der Umweg über a5. Der Text behauptet keine vollständige
+Sperre bis zum a-Rand. Der Regressionstest prüft diesen Umweg, den gedeckten
+Bauern nach dem verlockenden Turm b1, das sofortige Remis nach vorzeitigem
+Schlagen auf b5, den später sicheren Bauerngewinn und die Mattstellung.
+
+- Eigene Tests: `node tests/kurse-serie-b.test.mjs`: 19/19 grün, null Skips.
+  Log `/tmp/ke-turm-bauer-direkt.log`.
+- `node tools/kurs-pruef.mjs n-turm-bauer`: gut (23 Schritte, zwei Fragen), nur
+  der erwartete fehlende Merkspruch. Log `/tmp/ke-turm-bauer-pruef.log`.
+- `node tools/check.mjs` mit STOCKFISH=/home/benjamin_graf/.local/bin/stockfish:
+  grün, 144 Lektionen, drei vorhandene Hinweise.
+  Log `/tmp/ke-turm-bauer-gate-check.log`.
+- Browserdurchsicht 390×800 durch zweimaliges Socket-EPERM auf 8995 blockiert;
+  Log `/tmp/ke-turm-bauer-browser.log`. Separate Unterprozessprobe bestätigt
+  `spawnSync /usr/bin/node EPERM`, Log `/tmp/ke-turm-bauer-sandbox.log`.
+- Keine neuen Abhängigkeiten, keine GPU, keine Live-Aufrufe.
+
+Integrator: genau einen Merkspruch nach dem Sachkern unter „Sprüche“ schreiben
+und n-turm-bauer in kurse/index.json als Entwurf ergänzen (je ein Eintrag).
+Nächste Scheibe: n-ungleiche-laeufer aus Plan und passender Offline-Ablage.
+- Endgültiger isolierter Aufruf `node --test tests/kurse-serie-b.test.mjs`:
+  grün (Testdatei 1/1, keine Skips). Log `/tmp/ke-turm-bauer-isoliert.log`.
+  Der erste Gesamtlauf hatte den noch unkorrigierten a5-Test eingelesen;
+  deshalb wurde das vollständige Gate mit dem endgültigen Stand neu gestartet.
+
+Abschließendes Spur-Gate am endgültigen Stand:
+
+- `node --test tests/*.test.mjs`: 175/190 Testdateien grün, 15 rot, keine
+  Skips, 230,2 Sekunden. Eigene Serie B auch hier grün (39,3 Sekunden).
+  Log `/tmp/ke-turm-bauer-gate-final.log`.
+- Rote fremde Dateien: be-messung, kurs-film-bild, kurs-film-kern,
+  kurs-film-meta, kurs-film, kurs-seite-browser, kurse-london, kurse-nachtrag,
+  kurse-pilot-muster, kurse-serie-e-italienisch, kurse-serie-m,
+  kurse-ton-adresse, profil, syntax, varianten. Keine davon wurde geändert;
+  der Vergleich dieser Dateien gegen main ist leer. Die ersten 14 bekannten
+  Sandboxfälle aus Runde 35 sind erneut dabei, zusätzlich kurse-ton-adresse.
+  Fremde Fehler gemäß Antwort ke-liefern nicht weiter untersucht. Bestätigte
+  aktuelle Sandbox-Sperren: spawnSync EPERM und zweimal listen EPERM.
+- `node tools/check.mjs`: grün, 144 Lektionen, drei vorhandene Hinweise.
+- `git diff --check`: grün.
+
+Bereitmeldung nach Sandbox-/Fremdbefund-Regel. Das vollständige Gate und die
+Browserdurchsicht müssen außerhalb dieser Sandbox bestätigt werden. Der
+Commit-Auftrag enthält nur die zwei Kursdateien, den eigenen Pakettest und
+die Spurübergabe. Der Runner committet und trägt die SHA ein. Kein eigener
+Commit, Merge, Push oder Veröffentlichung.
