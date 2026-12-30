@@ -151,7 +151,7 @@ test('e-italienisch: Abzweigungen ab Zug 6 (ka-ital7), Fehler beider Seiten mit 
   const ws=e=>{const w=W.k[e];assert.ok(w,e);return w.cp};
   assert.ok(Math.abs(ws(Ku.epd(fz.fen)))<=60,wo);
   const zz=P.filter(x=>x.teil==K.teile.indexOf(T)&&x.zug).map(x=>x.zug.san);const k=zz.indexOf(o.fehler);
-  assert.deepEqual(zz.slice(k+1,k+1+o.strafe.length).length?zz.slice(k+1).filter(z=>o.strafe.includes(z)).slice(0,o.strafe.length):[],o.strafe,wo);
+  assert.deepEqual(zz.slice(k+1,k+1+o.strafe.length),o.strafe,wo);
   const ende=P.filter(x=>x.teil==K.teile.indexOf(T)).at(-1);const we=ws(Ku.epd(ende.fen));assert.ok(o.cp>0?we>=o.cp:we<=o.cp,`${wo}: ${we}`);
   const satz=T.z.filter(x=>typeof x=='string').join(' ');assert.match(satz,/Die Bilanz: /,wo);assert.match(satz,/Stockfish/,wo);assert.match(satz,/Falle ist gesund/,wo);
   assert.match(JSON.stringify(T.z),/Warnzeichen/,wo)}
