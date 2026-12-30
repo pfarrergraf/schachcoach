@@ -5819,16 +5819,14 @@
         "m": "Kd4",
         "tb": "draw",
         "widerlegung": [
-          "Kxe6",
-          "d7",
-          "Kxd7"
+          "Kxe6"
         ],
-        "ende": "materialremis",
+        "ende": "tablebase",
         "quelle": {
           "art": "tablebase",
-          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F3k4%2F8%2F8%2F3K4%2F8%2F8%2F8%20w%20-%20-%200%201",
-          "stand": "2026-12-30T19:13:19.258Z",
-          "sha256": "c127a6296e143992b3987a0f2a2444bc29e80f1d679fcf7301edb8eeae4a3b2c"
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F3Pk3%2F8%2F3K4%2F8%2F8%2F8%20w%20-%20-%200%201",
+          "stand": "2026-12-30T19:13:18.257Z",
+          "sha256": "bcc3c4bcedf820f60039cc125c155772de41c3b60120caba46abaf1c37dae303"
         }
       },
       {
@@ -5844,16 +5842,14 @@
         "m": "e8=Q+",
         "tb": "draw",
         "widerlegung": [
-          "Kxe8",
-          "d7+",
-          "Kxd7"
+          "Kxe8"
         ],
-        "ende": "materialremis",
+        "ende": "tablebase",
         "quelle": {
           "art": "tablebase",
-          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F3k4%2F8%2F8%2F8%2F2K5%2F8%2F8%20w%20-%20-%200%201",
-          "stand": "2026-12-30T19:13:21.257Z",
-          "sha256": "7d19debff72b5737137105caa648ec05b2ac950ff75aa3a385aa83275b5aff0a"
+          "url": "https://tablebase.lichess.ovh/standard?fen=4k3%2F8%2F3P4%2F8%2F8%2F2K5%2F8%2F8%20w%20-%20-%200%201",
+          "stand": "2026-12-30T19:13:20.258Z",
+          "sha256": "3bac11400ae0029fcceb98102bff0a8d21c965282a931cb1d3745d5360de8f03"
         }
       }
     ]

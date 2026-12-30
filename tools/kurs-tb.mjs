@@ -333,9 +333,10 @@ const SERIENFEHLER={
  'n-turm-frontal':[{vor:[],m:'Re7',n:1},{vor:['Rd6+','Kc5','Rd8','e4','Rc8+','Kd6'],m:'Rd8+',n:1}],
  // Nebenweg: Weiß holt erst den König, Schwarz greift e6 an. Nebeneinander decken sich die Bauern
  // nicht: Jeder Königszug hält nur remis (Kxe6), nur der Vorstoß gewinnt. Danach deckt d6 den Bauern
- // e7; die Umwandlung mit Schach gibt diese Deckung auf (Kxe8, d7+ Kxd7).
- 'n-verbundene-freibauern':[{vor:['Kb2','Kg6','Kc3','Kf6'],m:'Kd4'},
-  {vor:['Kb2','Kg6','Kc3','Kf6','e7','Kf7'],m:'e8=Q+'}]
+ // e7; die Umwandlung mit Schach gibt diese Deckung auf (Kxe8). Widerlegung je ein Halbzug: Danach
+ // hält jeder weiße Zug remis, das Werkzeug gäbe sonst ohne Not auch den zweiten Bauern her.
+ 'n-verbundene-freibauern':[{vor:['Kb2','Kg6','Kc3','Kf6'],m:'Kd4',n:1},
+  {vor:['Kb2','Kg6','Kc3','Kf6','e7','Kf7'],m:'e8=Q+',n:1}]
 };
 
 // Remis-Kurse: Lehrbuchversuche des Angreifers; jede Wahl gilt je Stellung

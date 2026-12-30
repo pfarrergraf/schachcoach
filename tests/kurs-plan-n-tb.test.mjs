@@ -997,8 +997,8 @@ test('KN.6 Verbundene Freibauern: der angegriffene Bauer zieht vor, dann deckt d
  assert.equal(e.folge.join(' '),'e7 Kg6 d7 Kf5 d8=Q');assert.equal(e.ende,'umwandlung');
  const c=new Chess(e.fen);for(const san of [...e.folge,...e.bisMatt])c.move(san);assert.ok(c.isCheckmate());
  assert.deepEqual(e.fehler.map(f=>[f.vor,f.m,f.tb,f.widerlegung,f.ende]),[
-  [['Kb2','Kg6','Kc3','Kf6'],'Kd4','draw',['Kxe6','d7','Kxd7'],'materialremis'],
-  [['Kb2','Kg6','Kc3','Kf6','e7','Kf7'],'e8=Q+','draw',['Kxe8','d7+','Kxd7'],'materialremis']]);
+  [['Kb2','Kg6','Kc3','Kf6'],'Kd4','draw',['Kxe6'],'tablebase'],
+  [['Kb2','Kg6','Kc3','Kf6','e7','Kf7'],'e8=Q+','draw',['Kxe8'],'tablebase']]);
  for(const f of e.fehler){const a=new Chess(e.fen);for(const san of f.vor)a.move(san);assert.equal(epd(a.fen()),epd(f.fen));}
  // Gedeckt durch d6: Nach einem Königszug darf Schwarz e7 nicht schlagen.
  const b=new Chess(e.fehler[1].fen);b.move('Kd4');assert.ok(!b.moves().includes('Kxe7'));
@@ -1011,6 +1011,10 @@ test('KN.6 Verbundene Freibauern: der angegriffene Bauer zieht vor, dann deckt d
  const danach=r.stellungen[epd(e.fehler[1].fen)].zuege;
  assert.ok(danach.filter(z=>z.tb==='loss').every(z=>z.san.startsWith('K')));
  assert.ok(danach.filter(z=>!z.san.startsWith('K')).every(z=>z.tb==='draw'));
+ // Nach Kxe6 hält jeder weiße Zug remis: d7 (Bauer weg) ist nicht erzwungen, Kc5 behält ihn.
+ const c5=new Chess(e.fehler[0].fen);c5.move('Kd4');c5.move('Kxe6');
+ const rest=r.stellungen[epd(c5.fen())].zuege;assert.ok(rest.every(z=>z.tb==='draw'));
+ assert.ok(rest.some(z=>z.san==='Kc5'));
 });
 
 test('KN.1 --liste: Rang nach Lerngewinn, Gleichstand nach Kennung, Pilotrang als Schranke',()=>{

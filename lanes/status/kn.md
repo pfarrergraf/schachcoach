@@ -9,12 +9,14 @@ gelisteten FENs lagen schon im Rohcache). Rang 33 `n-verbundene-freibauern`:
 - Zwei Fehler auf dem belegten Nebenweg `Kb2 Kg6 Kc3 Kf6`: `Kd4` (König
   holen, während e6 angegriffen ist; nur `e7`/`d7` gewinnen) und nach `e7
   Kf7` die Umwandlung mit Schach `e8=Q+` (gibt die Deckung durch d6 auf);
-  beide remis, Widerlegung bis Materialremis.
+  beide remis, Widerlegung je ein Halbzug (`Kxe6` bzw. `Kxe8`), weil danach
+  jeder weiße Zug hält und das Werkzeug sonst ohne Not `d7` spielte.
 - Allgemeine Prüfung in `tests/kurs-plan-n-tb.test.mjs` verbot jedes `=`
   im Fehlzug; jetzt nur Unterverwandlungen (`=R/B/N`), wie die Meldung sagt.
-- Ablage `serie/n-verbundene-freibauern.cf519520.json`, 200 Belege. 37 neue
+- Ablage `serie/n-verbundene-freibauern.684d3231.json`, 196 Belege (die
+  erste Fassung `cf519520` mit langer Widerlegung bleibt liegen). 37 neue
   Abfragen für Erkundung, Serienlauf 0, zwei Offline-Läufe bytegleich;
-  Diff in `kurse/plan/endspiele.json` nur Rang 33 (jetzt 242270 Bytes).
+  Diff in `kurse/plan/endspiele.json` nur Rang 33 (jetzt 242196 Bytes).
 - Regressionstest `KN.6 Verbundene Freibauern` (Motiv aus den Belegen:
   vor dem Vorstoß gewinnen nur Bauernzüge, danach nur Königszüge).
 

@@ -952,18 +952,22 @@ den König holt und Schwarz herankommt (`Kb2 Kg6 Kc3 Kf6`):
 
 - Greift der König e6 an, decken sich die nebeneinander stehenden Bauern
   nicht. Nur `e7` und `d7` gewinnen; jeder Königszug hält nur remis.
-  Fehler `Kd4`, Widerlegung `Kxe6 d7 Kxd7` (Materialremis).
+  Fehler `Kd4`, Widerlegung `Kxe6` (Tablebase-Remis).
 - Nach `e7 Kf7` deckt d6 den Bauern e7; jetzt gewinnen nur Königszüge.
   Die verlockende Umwandlung mit Schach `e8=Q+` gibt die Deckung auf:
-  `Kxe8 d7+ Kxd7` (Materialremis). Ebenso hält `d7` nur remis.
+  `Kxe8` (Tablebase-Remis). Ebenso hält `d7` nur remis.
+
+Beide Widerlegungen sind auf einen Halbzug gekürzt (`n: 1`): Danach hält
+jeder weiße Zug remis, das Werkzeug wählte sonst alphabetisch `d7` und
+gäbe ohne Not auch den zweiten Bauern her (`Kc5` behält ihn).
 
 Die allgemeine Prüfung verbot bisher jedes `=` im Fehlzug; gemeint ist
 die themenfremde Unterverwandlung. Sie verbietet jetzt nur `=R`, `=B`
 und `=N`, die Damenumwandlung mit Schach ist hier das Thema.
 
-Alle Alternativen und besten Antworten liegen mit 200 Stellungsbelegen
-in `serie/n-verbundene-freibauern.cf519520.json` in der gemeinsamen
+Alle Alternativen und besten Antworten liegen mit 196 Stellungsbelegen
+in `serie/n-verbundene-freibauern.684d3231.json` in der gemeinsamen
 Ablage. Serienlauf ohne neue Abfrage, zwei Offline-Läufe bytegleich.
 Für Netztest, Erkundung und Trockenläufe waren 37 neue
 Tablebase-Abfragen nötig (einzeln unter `flock`). `kurse/plan/endspiele.json`
-hat jetzt 242270 Bytes.
+hat jetzt 242196 Bytes.
