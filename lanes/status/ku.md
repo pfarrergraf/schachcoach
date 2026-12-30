@@ -201,10 +201,13 @@ Stand 30.12.2026 (Konto c1).
   „Zurück zu „…““ (Hauptknopf) an dieselbe Stelle. Tests +3 in tests/kurse-lauf.test.mjs. Browserprobe 390 und 1280 auf 8990 (Skript /tmp/ku-probe/verweis.mjs):
   e-london Schritt 32 → Satz und Knopf sichtbar → Sprung in m-griechisches-geschenk → Schlusswahl mit „Zurück zu …“ → wieder bei Schritt 32, keine Konsolenfehler.
   Gate 1928/1928, `check` in Ordnung. Neue Sätze `kennst`, `zumKurs` unter `wiring` für den Stimm-Agenten.
+  Brett springt nicht (KU.9a): Breite bei Schritt 31 (ohne Knopf), 32 (mit Knopf), an der Frage und danach gleich, 390×800: 360, 412×790: 382, 1280×800: 645.
+  `KURSE=e-london OHNE_LISTE=1 node tests/kurse-sicht.mjs`: 79 Ansichten ok, alles sichtbar. Links gehen auch auf Kurse im Stand `entwurf`, wie die Liste „Meisterkurse“.
 
 ## Nächster Schritt
 
 Wenn `grep "bedingungKurz\|SAETZE.besser\|KURS.besser" tools/stimme.mjs` trifft: in `uebe` Überschrift `SAETZE.fehlt='Bedingung: {t}'` mit `Ku.bedingungKurz(b)` und nach dem
 besseren Zug `SAETZE.besser` mit `Ku.zugWorte(…)`. Sonst Rest KU.7b (2): Kennzeichen einer Falle im Abspieler aus `b.falle` (`fuer`: wer stellt sie, `gesund`: ist der Köderzug
 gesund oder nicht; Satz als `SAETZE`-Vorlage, einmal je Teil wie `kennst`, nicht an einer Frage), Test in tests/kurse-lauf.test.mjs (probe-e hat eine Falle), dann KU.7 in
-TASKS.md abhaken. Optional danach: im Musterkurs die Eröffnungen aus `in` als Link/Text (`Ku.inKurse`, Namen über `planNamen`) zeigen.
+TASKS.md **noch nicht** abhaken: vorher (3) im Musterkurs die Eröffnungen aus `in` als Link (Kurs im Index) oder Text (Name über `planNamen`, eroeffnungen `name`) zeigen,
+am ersten Bild oder auf der Schlusskarte, über `ctx.verweis` (Auftrag ku-index2). Erst dann KU.7 `- [x]`.
