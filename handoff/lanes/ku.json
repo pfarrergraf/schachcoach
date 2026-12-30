@@ -1,6 +1,6 @@
 {
  "lane": "ku",
- "ready": "69d5833b",
+ "ready": "434c0208",
  "done": false,
  "waits_on": [],
  "wiring": [
@@ -36,13 +36,14 @@
   "Stimm-Agent und TASKS.md Schnittstelle (nur Text, 1 Zeile, KU.7b (1) in 81938fe7): kurse.js verweisAm(K,P,n,index,namen) und planNamen(...plaene); kurse-lauf.js ctx.index?, ctx.namen?, ctx.verweis?(id,nr); app.js kursStart(id,ab,zu) mit 'Zurück zu …' am Ende des Musterkurses. Neue SAETZE-Vorlagen kennst 'Das kennst du aus „{t}“.' ({t} = Titel aus kurse/index.json bzw. Name aus kurse/plan/muster.json/eroeffnungen.json, je Kurs mit muster an Teil oder Schritt; heute e-london → 'Das griechische Geschenk') und zumKurs 'Zu „{t}“' (nur Knopf, nicht gesprochen, in STUMM). Volltext format.md.",
   "TASKS.md Schnittstelle Meisterkurse (nur Text, 1 Zeile, ku-ton8 in 4cfb4d79): kurse.js standNeu(sauber,vorher,frei); kurs-pruef alle --index schreibt geprueft nur ohne Fehler/Hinweise und wenn der Kurs schon geprueft war oder mit --frei=<id>[,<id>] nach der Gegenlesung freigegeben ist, neue Kurse kommen als entwurf; --index mit einer einzelnen Kennung bricht ab (kürzte vorher den Index auf einen Kurs; ke-wiring nennt diesen Aufruf, bitte künftig alle --index).",
   "Integrator/KAI (nur Text, ku-ton8 (1) in 4cfb4d79): Bitte gegenlesen, Stand entwurf: m-zugzwang „Hat er keinen Wartezug mehr, schadet ihm jeder Zug sehr.“ · m-f7-f2 „Deckt nur der König f7, greif es mit zwei Figuren an.“ · m-ueberlastung „Ein Wächter, zwei Aufgaben: Greif beide an, er hält nur eine.“ · m-abzug „Zieht der vordere Stein mit Drohung fort, trifft der hintere dort.“ · m-bauernhebel „Erst rechnen, dann hebeln: Wem nützt die Linie, die sich öffnet?“ · n-philidor „Erst die Sechste sperren, nach dem Bauernzug Schach von hinten.“ (fast gleich dem eigenen kurz) · n-koenigsdurchbruch „Weicht sein König zur Seite, dringt deiner auf der anderen ein.“ · n-bauernrennen „Zähl die Schritte, dann prüf: Deckt deine neue Dame sein Umwandlungsfeld?“ (ohne ‚wer am Zug ist‘ und den Schachfall aus dem Sachkern). Nach Abnahme: node tools/kurs-pruef.mjs alle --index --frei=<ids> (macht KU auf Zuruf). Die Merkspruch-/Index-Einträge in den Beiblättern ka (m-zugzwang, m-f7-f2, m-ueberlastung, m-abzug, index) und ke (n-halten, n-damenmatt, n-sechste, n-turm-grundreihenmatt, n-reserve-tempo, n-bauernrennen, n-fern, n-koenigsdurchbruch, n-philidor) sind damit erledigt; m-bauernhebel aus dem ka-Status ebenso.",
-  "Stimm-Agent (nur Text, ku-ton8 (1)): acht neue gesprochene Merksprüche (Liste im Eintrag davor), Text über Ku.merkspruch aus kurse/merksprueche.json; brauchen Clips je Kurs."
+  "Stimm-Agent (nur Text, ku-ton8 (1)): acht neue gesprochene Merksprüche (Liste im Eintrag davor), Text über Ku.merkspruch aus kurse/merksprueche.json; brauchen Clips je Kurs.",
+  "voice.js (Spur st/Integrator, nur Kommentar, 1 Zeile bei KURSTON): 'Umzug: absolute Adresse mit / am Ende, zugleich KT in sw.js gleich setzen (tests/kurse-ton-adresse.test.mjs prüft es), Server mit Access-Control-Allow-Origin.' Funktional braucht voice.js nichts. Vorschlag, nicht nötig (1 Zeile): kursTon lädt bei opt.on die Pakete der gefundenen Kursindizes vor (pack(b+p) je x.packs), damit ein Kurs offline vollständig ist; heute liegt offline nur Gesprochenes vor."
  ],
  "questions": [],
- "next": "ku-ton8 (2) Kurston auf zweite Adresse VORBEREITEN (nichts anlegen/veröffentlichen): Konstante existiert schon in voice.js:55 KURSTON (Stimm-Agent), Laden voice.js:59 kursTon, Offline in sw.js (Nummer/FASSUNG nicht ändern). Erst klären, was in KU-Dateien geht; Nötiges in voice.js/sw.js (absolute Basis, fetch cors, Cache-Schlüssel fremder Adresse, Fehlerfall ohne Konsolenfehler) als wiring. Test mit zwei Ursprüngen auf einem Port (localhost:8990 vs 127.0.0.1:8990, CORS-Kopf), Test ins Gate. Danach KU.7b (2)/(3) wie im Statusbericht „Nächster Schritt“ (SAETZE.fehlt/besser nicht abwarten: Integrator gibt sie an die Stimme; Fallen-Kennzeichen; Eröffnungen aus in als Link/Text), erst dann KU.7 - [x]. Laufend: KU pflegt kurse/index.json und kurse/merksprueche.json (neue Kurse: Merkspruch nach Sachkern, alle --index → entwurf, nach Gegenlesung --frei=<id>).",
+ "next": "KU.7b (2) wie im Statusbericht 'Nächster Schritt': erst grep 'bedingungKurz|SAETZE.besser|KURS.besser' in tools/stimme.mjs; trifft es, in uebe Überschrift SAETZE.fehlt mit Ku.bedingungKurz(b) und nach dem besseren Zug SAETZE.besser mit Ku.zugWorte (nicht auf die Stimme warten); sonst Fallen-Kennzeichen aus b.falle im Abspieler (Test in tests/kurse-lauf.test.mjs, probe-e). Dann (3) Eröffnungen aus in als Link/Text über ctx.verweis, erst dann KU.7 - [x]. Laufend: kurse/index.json und kurse/merksprueche.json pflegen (alle --index → entwurf, nach Gegenlesung --frei=<id>).",
  "round": {
-  "turns": 30,
-  "minutes": 35,
+  "turns": 35,
+  "minutes": 40,
   "account": "c1"
  }
 }
