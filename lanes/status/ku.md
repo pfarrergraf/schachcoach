@@ -255,5 +255,5 @@ Stand 30.12.2026 (Konto c1).
 
 ## Nächster Schritt
 
-30.12.: Index nachgezogen: e-italienisch hat nach der Berichtigung durch ka (758f2002) 213 statt 189 Schritte; Merkspruch passt weiter (Plan c3, d3, Rochade, dann d4 unverändert). Sonst kein Kurs ohne Spruch oder Indexeintrag.
-In 883e408f, Spur-Gate grün (2046 Tests, 0 fail; check ok), ready. Offen: nichts in KU; neue Kurse auf main weiter mit Spruch und Index versorgen.
+30.12. 15:55: Neuer Kurs m-ablenkung (ka) hatte keinen Merkspruch. Eingetragen: „Lock den einzigen Wächter fort, dann gehört dir, was er bewacht.“ (11 Wörter; Vorschlag von ka „… dann triffst du seinen Ort“ nicht übernommen, weil der Turm auf f8 steht, das Matt aber auf f7 fällt, dem Feld, das er bewacht; „einzigen“ trägt die Bedingung aus „Ein zweiter Verteidiger“). Index neu erzeugt (34 Kurse, m-ablenkung entwurf, 25 Schritte).
+In bfc7d8a5, Spur-Gate grün (2052 Tests, 0 fail; check ok), ready. Offen: nichts in KU; neue Kurse auf main weiter mit Spruch und Index versorgen.
