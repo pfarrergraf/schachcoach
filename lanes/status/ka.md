@@ -26,7 +26,7 @@
 - Befunde zur Liste: Die Abstände zum zweitbesten Zug sind klein (London Lxh6 0,7 dahinter, Slawisch cxd5 gleich stark, Caro Sb3 0,4, London c4: Se5 nur dritter hinter c5 und Lxh6, alle innerhalb 0,1). Darum Slawisch nur in „Geht das hier?“, London c4 als Teil ohne Frage (der Kurs sagt, dass c5 und Lxh6 ebenso gut sind). Se5 greift in drei Stellungen den Turm f7 an; der Kurstext stellt das Feld in den Vordergrund, nicht den Turmangriff. gehtNicht d3 beginnt mit 1.d3 und ist kein London-System; ka schreibt `aus` „Mieses-Eröffnung mit Läufer f4“.
 - Fragen (2, beide Karte, beide mit w-Fehlzug samt Folge): London Se5 (ok Lxh6; Fehlzug Sg5 mit Lxg5 Lxg5 Dxg5, −6,1); Bauer d3: erst d4 (ok Lxh6; Fehlzug Se5 mit Lxe5, −3,7).
 - Teile: Ein Loch auf e5 · Ein Bauernfeld Unterschied · Getauscht und doch gut · Der Bauer steht auf d3 · Dasselbe Loch in Caro-Kann · Was Schwarz vorher tut (abweichung, Sf7) · Die Prüfliste. Kurzfassung Teile 1, 2, 7. Satzanfänge gegen alle m-/n-Kurse geprüft.
-- Eigener Test in `tests/kurse-serie-m.test.mjs` (LISTE + m-springervorposten). Durchsicht 390x800 light voll: alles sichtbar (29 Bilder). Spur-Gate grün auf 39e3c337 (2118 pass, check ok).
+- Eigener Test in `tests/kurse-serie-m.test.mjs` (LISTE + m-springervorposten). Durchsicht 390x800 light voll: alles sichtbar (29 Bilder). Spur-Gate grün auf 39e3c337 (2118 pass, check ok). Wortlaut af1fd507: die Bauern d5 und f5 statt „kein schwarzer Bauer“ (g7 kann nach Lxf6 gxf6 noch nach f6), Gate erneut grün.
 
 ## Stand 30.12. 17:45 (KA.6 m-spiess gebaut)
 
