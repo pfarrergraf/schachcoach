@@ -391,7 +391,7 @@ Zwölf tatsächlich angesehene Standbilder unter `/tmp/schachcoach-kurse/film/kf
 
 ## Nächster Schritt
 
-Nächste Scheibe: `n-reserve-tempo` quer und hoch mit Ton. Die frühere Synchronisierungssperre ist entfallen: Kursdatei bei dieser Runde im Worktree und auf main Blob `5addd4dfd7c268828a46da1980c8840f130fcd42`, Tonexport liegt vor. Vor dem Start erneut `git diff --quiet main -- kurse/n-reserve-tempo.json` prüfen, dann `/home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-reserve-tempo > /tmp/kf-serie14.log 2>&1`. Danach Dauer, Blob, Tonprüfung und je drei angesehene Standbilder dokumentieren. `m-grundreihe` ist in Serie 13 vollständig fertig (unten). `n-halten` hoch wartet weiter auf ke: lokale Kurzfassung noch `[1,2,3,4]`, vereinbart `[1,3,4]`; keine Kursdatei selbst ändern. Später: Bauernendspiel-Reihe aus fertigen Einzelfilmen planen (Antwort kf-reihen8), nichts hochladen.
+Nächste Scheibe: `n-halten` mit Ton fertigstellen. Die bisherige Blockade ist entfallen: `kurzfassung` ist jetzt `[1,3,4]`, Kursblob `aaeae9cda0459f4b87198f777928bdab8e0004d5` im Worktree wie auf main (geprüft). Vor dem Start erneut `git diff --quiet main -- kurse/n-halten.json` prüfen, dann `/home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-halten > /tmp/kf-serie15.log 2>&1`. Der Serienlauf frischt bei geänderten Eingaben auch quer auf. Danach Dauer, Blob, Tonprüfung und je drei angesehene Standbilder dokumentieren. `n-reserve-tempo` ist in Serie 14 mit Ton vollständig fertig. Anschließend Bauernendspiel-Reihe aus fertigen Einzelfilmen planen gemäß Antwort kf-reihen8; nichts hochladen.
 
 ## Runde c3, 30.12.2026: kf-film8 Punkt 2 und 3
 
@@ -522,3 +522,37 @@ Prüfungen:
 - `git diff --check`: grün.
 
 Alle KF-Haken waren schon gesetzt; TASKS.md und Shared Files unverändert. Bereit-Auftrag für diese abgeschlossene Render-Scheibe nach grünem eigenem Gate gemäß Integratorantwort `kf-gate`; keine neue Paketabhängigkeit. Nächste Scheibe: n-reserve-tempo, keine Synchronisierungsblockade mehr.
+
+
+## Runde x1, 30.12.2026: Serie 14 – n-reserve-tempo mit Ton
+
+Genau eine Scheibe aus KF.8c: `n-reserve-tempo` quer und hochkant mit vorhandenem Stimme-B-Export gerendert. Kursdatei vor Start mit `git diff --quiet main -- kurse/n-reserve-tempo.json` geprüft (Exit 0). Aufruf: `/home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-reserve-tempo`, nacheinander auf Port 8992, Software-Chromium und CPU/libx264. Erster Sandboxversuch scheiterte am Schreibschutz von KAIs Sperrdatei; derselbe autorisierte Aufruf außerhalb der Sandbox endete mit Exit 0. Log: `/tmp/kf-serie14.log`. Keine Reservierung fremder Spuren verändert.
+
+Ablage: `/home/benjamin_graf/.local/share/schachcoach/kurse/film/`.
+
+| Film | Dauer | Bytes | Bild / Ton laut ffprobe | gesprochene Szenen | längste Stille |
+| --- | --- | --- | --- | --- | --- |
+| `n-reserve-tempo.quer.mp4` | 147,000 s (2:27) | 4.375.051 | 147,000 / 147,000 s | 14, keine ohne Ton | 8,112 s |
+| `n-reserve-tempo.hoch.mp4` | 145,000 s (2:25) | 4.307.177 | 145,000 / 145,000 s | 14, keine ohne Ton | 8,112 s |
+
+Beide Renderberichte: `pruefung.ok:true`, Tonspur vorhanden, keine Fehler. Quer 1920×1080, hoch 1080×1920, je 30 fps (ffprobe). Hochkant unter drei Minuten. Bestehender Dauerhinweis quer: Kern unter acht Minuten; keine Lesezeit und kein Kursinhalt geändert.
+
+Blobs aus beiden `<id>.<format>.render.json` (Kurs, Bewertung und Merksprüche vom Serienlauf gegen main geprüft):
+
+- Kurs `5addd4dfd7c268828a46da1980c8840f130fcd42`.
+- Bewertung `d722e7a80adca0d5b79b16335622530f07c3ec2f`.
+- Merksprüche `33ccd3c29b6dc44898411eb26ee738f040e03400`.
+- Tonindex `7d91c8f58b5fdf237eefc419e06299a1fe2ad4da`.
+
+Sechs Standbilder tatsächlich angesehen: `standbilder/n-reserve-tempo.<quer|hoch>.<frage|antwort|merkspruch>.png` im Filmordner. In beiden Formaten vollständiges Brett und lesbare Texte. Frage ohne Bewertungsleiste, mit „Weiß am Zug“ und Denkpausenbalken. Auflösung mit Pfeil h2–h3, markierten Feldern d5/e4 und sichtbarer Leiste. Merkspruch samt Brett der Schlussstellung vollständig im Bild. Metadaten unter `meta/n-reserve-tempo.<quer|hoch>.{json,txt}` und lokale Filmübersicht vom Serienlauf neu geschrieben. Nichts hochgeladen.
+
+Prüfungen:
+
+- Eigene Tests `node --test tests/kurs-film*.mjs tests/kurs-seite*.mjs` außerhalb der Sandbox: **41/41 bestanden**, nichts übersprungen; `/tmp/kf-own-r14.log`.
+- Vorgeschriebener Gesamtbefehl `node --test tests/*.test.mjs` exakt in der Sandbox gestartet: `tests/be-messung.test.mjs` mit Exit 1; danach gemäß Integratorantwort `kf-gate` beendet (Strg-C, Exit 130). Kein grünes Gesamtgate behauptet; fremden Test nicht untersucht. Log `/tmp/kf-gate-tests-r14.log`. Runner prüft das volle Gate vor Merge.
+- `node tools/check.mjs` mit `STOCKFISH=/home/benjamin_graf/.local/bin/stockfish`: **Exit 0**, 144 Lektionen, drei bestehende Gambit-Hinweise; `/tmp/kf-gate-check-r14.log`.
+- `git diff --check`: grün.
+
+Alle KF-Haken waren schon gesetzt; TASKS.md und Shared Files unverändert. Bereit-Auftrag für diese abgeschlossene Render-Scheibe nach grünem eigenem Gate gemäß Integratorantwort `kf-gate`. Keine neuen Abhängigkeiten.
+
+Die alte Blockade zu `n-halten` wurde live geprüft und ist entfallen: Kurzfassung `[1,3,4]`, Blob `aaeae9cda0459f4b87198f777928bdab8e0004d5`, kein Unterschied zu main. Entsprechenden alten Eintrag aus `waits_on` und `wiring` entfernt; nächste Scheibe siehe oben.
