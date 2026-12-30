@@ -1,7 +1,44 @@
 ## Nächster Schritt
 
-Nächste Scheibe kf-reihen8: Trenner-/Ansagesegmente aus Stimme-B-Export bauen und/oder geprüfte Segmente per Streamkopie zusammensetzen. reihendateien prüft jetzt Codec-Konfiguration, Zeitbasis und Schlüsselbildanfang und liefert codecGeprueft:true samt segmentformat. Vor Zusammenbau erneut prüfen; konservativ identische Codec-Konfiguration erforderlich. Weiterhin fehlende Einzelfilme/Ansagen anhand externer Exporte prüfen, kein Upload.
+1. Sobald ke die Kurzfassungen geändert hat (wiring): `n-fern` hochkant mit Ton bauen (`kai gpu run … node tools/kurs-film.mjs --serie n-fern`; quer entsteht dabei neu, weil die Serienkennung den ganzen Kurs samt kurzfassung enthält; der Ton passt weiter, der Text ändert sich nicht). `n-koenigsdurchbruch` bleibt vorerst nur quer.
+2. Danach weiter kf-reihen8: Trenner-/Ansagesegmente aus dem Stimme-B-Export bauen und/oder geprüfte Segmente per Streamkopie zusammensetzen (`--reihenplan`, prüft Codec, Zeitbasis, Schlüsselbild). Vor dem Zusammenbau erneut prüfen, kein Upload.
 
+
+## Runde c3, 30.12.2026: Serie 15 – sechs Kurse mit Ton (kf-ton9)
+
+Genau eine Scheibe: die sechs Kurse aus kf-ton9 (main 498217d6 im Worktree, nachgesehen mit `git merge-base --is-ancestor`) quer und hochkant mit Ton gebaut. Vorher je Kurs `git diff --quiet main -- kurse/<id>.json` (alle Exit 0). Aufruf: `/home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie m-zugzwang m-f7-f2 m-ueberlastung m-abzug n-fern n-koenigsdurchbruch`, nacheinander auf Port 8992. Wartete bis 12:26 auf den Stapelplatz (schach-zug), Ende gegen 12:50. Exit 1 nur wegen der zwei erwarteten Hochkant-Ablehnungen. Log `/tmp/kf-serie15.log`.
+
+Ablage `/home/benjamin_graf/.local/share/schachcoach/kurse/film/`. Werte aus den `<id>.<format>.render.json` und der Dateigröße:
+
+| Film | Dauer | Bytes | Bild / Ton | Szenen, ohne Ton | längste Stille | Kurs-Blob | Ton-Index |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| m-zugzwang.quer | 305,4 s (5:05) | 8.686.902 | 305,433 / 305,433 | 38, 0 | 7,5 s | dd530b80 | 9494e2b7 |
+| m-zugzwang.hoch | 127,6 s (2:08) | 3.629.214 | 127,633 / 127,633 | 17, 0 | 6,4 s | dd530b80 | 9494e2b7 |
+| m-f7-f2.quer | 254,3 s (4:14) | 8.499.913 | 254,333 / 254,333 | 28, 0 | 6,4 s | 7825e434 | b15917b1 |
+| m-f7-f2.hoch | 117,4 s (1:57) | 3.963.619 | 117,433 / 117,433 | 13, 0 | 6,4 s | 7825e434 | b15917b1 |
+| m-ueberlastung.quer | 317,1 s (5:17) | 10.101.467 | 317,133 / 317,133 | 39, 0 | 6,1 s | d6863721 | 21b445d0 |
+| m-ueberlastung.hoch | 131,0 s (2:11) | 4.226.355 | 130,967 / 130,966 | 14, 0 | 6,1 s | d6863721 | 21b445d0 |
+| m-abzug.quer | 267,5 s (4:27) | 8.891.821 | 267,467 / 267,466 | 31, 0 | 6,4 s | a4b9a95c | 11edf9fe |
+| m-abzug.hoch | 140,8 s (2:21) | 4.629.718 | 140,767 / 140,766 | 15, 0 | 6,4 s | a4b9a95c | 11edf9fe |
+| n-fern.quer | 304,9 s (5:05) | 8.924.206 | 304,9 / 304,9 | 24, 0 | 8,4 s | a7bcc6d3 | ad08db97 |
+| n-fern.hoch | **fehlt**: über drei Minuten | | | | | a7bcc6d3 | |
+| n-koenigsdurchbruch.quer | 245,2 s (4:05) | 7.354.492 | 245,2 / 245,2 | 20, 0 | 8,8 s | ba095620 | d2f3d5e7 |
+| n-koenigsdurchbruch.hoch | **fehlt**: über drei Minuten | | | | | ba095620 | |
+
+Alle zehn Renderberichte `pruefung.ok:true`, Tonspur vorhanden, keine Szene ohne Ton. Merksprüche-Blob in allen 00379b78. Hinweis des Werkzeugs bei allen Querfassungen: Kern unter acht Minuten (keine Lesezeit, kein Inhalt geändert). Metadaten `meta/<id>.<format>.{json,txt}` und `uebersicht.json` vom Serienlauf neu geschrieben. Nichts hochgeladen.
+
+Standbilder tatsächlich angesehen: `m-zugzwang.quer.frage` (keine Bewertungsleiste, „Weiß am Zug“, Denkpausenbalken), `m-zugzwang.hoch.merkspruch`, `m-abzug.quer.antwort` (Pfeile g5–f7 und d1–h5, Leiste +6,4), `n-fern.quer.merkspruch` (Leiste „Sieg“), `m-ueberlastung.hoch.frage`. Brett jeweils ganz im Bild, kein Text abgeschnitten.
+
+Kürzung hochkant (nicht schneller abspielen, nur Teilauswahl; Zeitplan ist für quer und hoch gleich, gesprochene Länge lag bei m-zugzwang ~1 % über der Lesezeit-Planung). Nachgerechnet mit `kursbilder`+`drehplan` und geänderter `kurzfassung` (Skript außerhalb des Repos, `/tmp/kf-kurz/sim.mjs`):
+
+- `n-fern`: jetzt `[1,2,3,5,7]` → über 180 s (Teile 39,6+42,4+26,4+54,8+20,6 s). Vorschlag **`[1,2,5,7]` ≈ 155 s**: Köder, beide Könige schlagen („dein g-Bauer hat freie Bahn“), Gegenbeispiel Randbauer, Mitnehmen. Entfällt nur „Der g-Bauer wird Dame“ (das Durchlaufen). Lehrgedanke und Gegenbeispiel bleiben. Alternative `[1,2,3,7]` ≈ 127 s ohne Gegenbeispiel.
+- `n-koenigsdurchbruch`: jetzt `[1,2,3,5]` ≈ 202 s. Der Lehrgedanke braucht 1 (Opposition), 2 (Ausweichen, a-Bauer fällt) und 3 (Köder) nacheinander; jede Teilauswahl darunter bricht die Kette (Teil 3 setzt die Stellung aus Teil 2 voraus). `[1,2,3]` ≈ 176 s ohne „Was du mitnimmst“ ist zu knapp unter der Grenze und verliert die Zusammenfassung. Daher **nur quer gebaut**. Möglich wäre nur, dass ke Teil 2 (59,6 s, fünf Schritte) im Text strafft; das bräuchte neuen Ton.
+
+Spur-Gate im Worktree, genau die geforderten Befehle:
+- `node --test tests/*.test.mjs`: **1972/1972 bestanden**, 0 Fehler, 0 übersprungen, Exit 0; `/tmp/kf-gate-r15.log`.
+- `node tools/check.mjs`: **Exit 0**, 144 Lektionen, drei bestehende Gambit-Hinweise; `/tmp/kf-check-r15.log`.
+
+Kein Code geändert; diese Scheibe besteht aus den Filmen (außerhalb des Repos), Status und Beiblatt. TASKS.md und Shared Files unverändert (KF.1–KF.8 schon abgehakt).
 
 ## Runde x2, 30.12.2026: Gate-Reparatur nach d029288148
 

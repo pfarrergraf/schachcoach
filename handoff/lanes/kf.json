@@ -6,13 +6,15 @@
   "wiring": [
     "KU/Integrator (kurse.js, Shared): Statistik-Schritt soll optional stufen:['1400','2000','GM'] tragen dürfen (Prüfung Zeile ~192 lässt nur stat,text,muster zu) und bilder() reicht es als statStufen durch. tools/kurs-film.mjs nimmt dann diese höchstens drei Stufen, sonst 1400/2000/GM. Etwa 2 Zeilen.",
     "KU/Integrator: tools/kurs-pruef.mjs --index soll je Eintrag die optionalen Felder stufe (K.stufe) und merkspruch (Text aus kurse/merksprueche.json über K.merksatz) schreiben. kurse-seite.js liest sie und kommt ohne sie aus. Etwa 2 Zeilen.",
-    "KAI/Integrator, Stimme B: Für die geplante Bauernendspiel-Reihe sieben kurze Kapitelansagen gemäß Tabelle in docs/meisterkurse/film.md bereitstellen (oder vorhandene passende B-Clips wiederverwenden). Außerdem fehlt der externe Tonexport für n-fern. Kein Upload; Zusammenbau erst nach vollständigen Einzelfilmen."
+    "KAI/Integrator, Stimme B: Für die geplante Bauernendspiel-Reihe sieben kurze Kapitelansagen gemäß Tabelle in docs/meisterkurse/film.md bereitstellen (oder vorhandene passende B-Clips wiederverwenden). Außerdem fehlt der externe Tonexport für n-fern. Kein Upload; Zusammenbau erst nach vollständigen Einzelfilmen.",
+    "ke/Integrator (kurse/n-fern.json, Feld kurzfassung): hochkant über drei Minuten. Vorschlag [1,2,5,7] statt [1,2,3,5,7] (≈155 s; entfällt nur 'Der g-Bauer wird Dame', Gegenbeispiel Randbauer bleibt). 1 Zeile. Danach baut kf n-fern quer und hoch neu (Ton passt weiter).",
+    "ke (kurse/n-koenigsdurchbruch.json): keine Teilauswahl unter drei Minuten ohne Bruch der Kette Opposition → Ausweichen → Köder ([1,2,3,5] ≈ 202 s, [1,2,3] ≈ 176 s ohne Zusammenfassung). Vorerst nur quer gebaut. Möglich nur: Teil 2 (59,6 s) im Text straffen, dann neuer Ton nötig. Entscheidung bei ke/KAI."
   ],
   "questions": [],
-  "next": "Nächste Scheibe kf-reihen8: Trenner-/Ansagesegmente aus Stimme-B-Export bauen und/oder geprüfte Segmente per Streamkopie zusammensetzen. reihendateien prüft jetzt Codec-Konfiguration, Zeitbasis und Schlüsselbildanfang und liefert codecGeprueft:true samt segmentformat. Vor Zusammenbau erneut prüfen; konservativ identische Codec-Konfiguration erforderlich. Weiterhin fehlende Einzelfilme/Ansagen anhand externer Exporte prüfen, kein Upload.",
+  "next": "Sobald ke die kurzfassung von n-fern geändert hat (wiring): kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-fern (quer und hoch neu). n-koenigsdurchbruch bleibt nur quer, bis ke kürzt. Sonst weiter kf-reihen8: Trenner-/Ansagesegmente aus Stimme-B-Export bauen und/oder geprüfte Segmente per Streamkopie zusammensetzen (--reihenplan prüft Codec, Zeitbasis, Schlüsselbild); kein Upload.",
   "round": {
     "turns": 1,
-    "minutes": 18,
-    "account": "x2"
+    "minutes": 45,
+    "account": "c3"
   }
 }
