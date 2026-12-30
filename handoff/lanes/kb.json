@@ -1,11 +1,25 @@
 {
   "lane": "kb",
-  "ready": "dd5fffca",
-  "ready_base": "580406e",
+  "ready": "b017c67e",
+  "ready_base": "f0a19d4e",
   "done": false,
   "waits_on": [],
-  "wiring": [],
-  "questions": [],
-  "next": "KB.2 in kurse/e-london.json: Merkspruch e-london in kurse/merksprueche.json (nur dieser Eintrag; liegt bisher auf ka), Fallen london-greek (fuer w) und london-queen-trap (fuer b) aus kurse/plan/eroeffnungen.json kurse[0].fallen, Muster m-griechisches-geschenk geht/geht nicht aus kurse[0].muster (im Gegenbeispiel zuerst Sg5+ und warum es scheitert), 2-3 Abweichungen aus kurse[0].abweichungen, ke-Frage 1 (De1 statt Tc5) als Abweichung, Vertiefung tiefer:true ab 1800, kurzfassung, zwei Uebungen; danach STOCKFISH=/home/benjamin_graf/.local/bin/stockfish nice -n 15 node tools/kurs-pruef.mjs e-london --wert und Zugzeichen an die eigenen Werte anpassen. Stand und Details: lanes/status/kb.md",
-  "round": {"turns": 45, "minutes": 50, "account": "c1"}
+  "wiring": [
+    "kurse/stufen.json (Spur sf): Stellung nach 1.d4 Sf6 2.Lf4 d5 3.e3 c5 4.Sf3 Sc6 5.c3 Db6 6.Db3 c4 7.Dc2 Lf5 (EPD r3kb1r/pp2pppp/1qn2n2/3p1b2/2pP1B2/2P1PN2/PPQ2PPP/RN2KB1R w KQkq -) mitzählen, damit die Falle „Der vergiftete Läufer“ ein haeufig bekommt. Achtung: Sobald sf diese EPD zählt, wird tests/kurse-london.test.mjs rot (erwartet dort keinen Eintrag), bis e-london haeufig trägt; dann meldet kb das nach.",
+    "kurse/m-griechisches-geschenk.json (mu/ka): Musterkurs fehlt noch; e-london verweist darauf (Hinweis in kurs-pruef)",
+    "docs/meisterkurse/format.md / kurse.js (Integrator): Formatlücke: Übung ab der Planstellung hat kein passendes ziel ('den Plan halten'); e-london nimmt vorläufig ziel:'remis' mit zuege:15"
+  ],
+  "questions": [
+    {
+      "id": "kb-q1",
+      "text": "Das Quer-Video von e-london (kern() = alles außer tiefer) dauert mit drei Abweichungen und zwei Fallen 19:38 min; der Hauptfilm allein 13:16 min, die Nebenteile 6:28 min. kurs-film meldet 'länger als 15 Minuten'. Gilt 'Kern 8 bis 15 Minuten' für den Hauptfilm oder für das Video? Falls für das Video: Nebenteile im Quer-Video weglassen (kurs-film) oder einzelne Nebenteile als tiefer markieren?",
+      "since": "2026-12-30"
+    }
+  ],
+  "next": "KB.3: Durchsicht am Brett wie KA.3 (Playwright, 390x800, 412x790, 1280x800, hell und dunkel; jede Frage einmal richtig, einmal mit dem verlockenden Fehler; 13 Fragen, davon 5 in Nebenteilen), Bilder in lanes/status/kb.md, Schwächen des Werkzeugs unter wiring. Testserver nur Port 9000. Vorher Antwort auf kb-q1 in handoff/answers/kb.md lesen (Videolänge). Dann ready und done.",
+  "round": {
+    "turns": 50,
+    "minutes": 65,
+    "account": "c1"
+  }
 }
