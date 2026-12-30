@@ -5,7 +5,7 @@
  "rang": 26,
  "stufe": 1600,
  "titel": "Das griechische Geschenk",
- "kurz": "Wann das Läuferopfer auf h7 trägt und wann ein einziger Bauer es verbietet",
+ "kurz": "Wann das Läuferopfer auf h7 trägt und woran es scheitert",
  "seite": "w",
  "gruppe": "Königsangriff",
  "merksatz": "m-griechisches-geschenk",
@@ -13,7 +13,7 @@
   {
    "k": "sf",
    "art": "engine",
-   "text": "Stockfish (Entwicklungsstand Dezember 2026): Rechnungen der Musterliste (Tiefe 26, drei Linien) und Werte in m-griechisches-geschenk.wert.json"
+   "text": "Stockfish (Entwicklungsstand Dezember 2026): Rechnungen der Musterliste und Werte in m-griechisches-geschenk.wert.json; Nachprüfung einzelner Linien mit Tiefe 24"
   },
   {
    "k": "vergil-aeneis",
@@ -35,13 +35,13 @@
   {
    "k": "lasker-bauer-chessfolio",
    "art": "buch",
-   "text": "Zweite Quelle zur Zugfolge Lasker gegen Johann Bauer, Amsterdam 1889: chessfolio (abgerufen 2026-12-30), gleiche Zugfolge einschließlich 6.Sc3 Lb7 7.Sf3",
+   "text": "Zweite Quelle zur Zugfolge Lasker gegen Johann Hermann Bauer, Amsterdam 1889: chessfolio (abgerufen 2026-12-30), gleiche Zugfolge einschließlich 6.Sc3 Lb7 7.Sf3",
    "url": "https://chessfolio.io/library/lasker-bauer-amsterdam-1889"
   },
   {
    "k": "lasker-bauer-playstockfish",
    "art": "buch",
-   "text": "Dritte Quelle zur Zugfolge Lasker gegen Johann Bauer, Amsterdam 1889: playstockfish (abgerufen 2026-12-30), Zugumstellung 6.Sf3 Lb7 7.Sc3, ab Zug 8 bis 38.Dxd3 1-0 gleich",
+   "text": "Dritte Quelle zur Zugfolge Lasker gegen Johann Hermann Bauer, Amsterdam 1889: playstockfish (abgerufen 2026-12-30), Zugumstellung 6.Sf3 Lb7 7.Sc3, ab Zug 8 bis 38.Dxd3 1-0 gleich",
    "url": "https://www.playstockfish.com/grandmastergames/game/lasker-vs-bauer-j-1889-c03bc493f188"
   },
   {
@@ -59,13 +59,13 @@
  "bedingungen": [
   {
    "k": "diagonale",
-   "text": "Dein Läufer schlägt auf h7 mit Schach.",
+   "text": "Voraussetzung, die in jedem Beispiel erfüllt ist: Dein Läufer schlägt auf h7 mit Schach.",
    "f": "d3 h7",
    "a": "d3h7"
   },
   {
    "k": "springer",
-   "text": "Nach Kxh7 springt dein Springer mit Schach nach g5.",
+   "text": "Voraussetzung, die in jedem Beispiel erfüllt ist: Nach dem Schlagen springt dein Springer mit Schach nach g5.",
    "f": "f3 g5",
    "a": "f3g5"
   },
@@ -76,7 +76,7 @@
   },
   {
    "k": "f6",
-   "text": "Kein schwarzer Springer kommt nach f6, um h7 zu decken. Dein Bauer e5 hält das Feld.",
+   "text": "Auf f6 steht kein schwarzer Springer, der h7 deckt, und höchstens einer kann noch hin. Dein Bauer e5 greift das Feld an.",
    "f": "e5 f6"
   },
   {
@@ -114,7 +114,7 @@
     "Ne4",
     "h5+"
    ],
-   "warum": "Nimmt der Läufer e7 auf g5, schlägt dein Bauer h4 zurück und öffnet dem Turm die h-Linie. Gegen Kg6 hilft der zweite Springer über f3."
+   "warum": "Nimmt der Läufer e7 auf g5, schlägt dein Bauer h4 zurück und öffnet dem Turm die h-Linie. Geht der König nach g6, hilft der zweite Springer über f3."
   },
   {
    "fen": "rnbq1rk1/pppn1ppp/4p3/3pP3/1b1P4/2NB1N2/PPP2PPP/R1BQK2R w KQ - 5 7",
@@ -133,7 +133,7 @@
     "Nxf6",
     "Bxf6"
    ],
-   "warum": "Der schwarze Läufer steht auf b4, nicht auf e7: Niemand schlägt den Springer auf g5. Nach Kg8 Dh5 muss Schwarz die Dame für den Springer geben."
+   "warum": "Der schwarze Läufer steht auf b4, nicht auf e7, also deckt kein Läufer g5. Geht der König zurück nach g8 und kommt deine Dame nach h5, muss Schwarz seine Dame für den Springer geben."
   },
   {
    "fen": "r2q1rk1/pb1nbppp/1pn1p3/3pP3/3P3P/P2B1N2/1P1N1PP1/R1BQK2R w KQ - 1 12",
@@ -152,7 +152,7 @@
     "Nxe5",
     "f4"
    ],
-   "warum": "Bauer e5, Bauer h4, Läufer d3: Alles steht bereit. Schwarz nimmt am besten gar nicht und spielt Kh8, aber auch dann bleibt Weiß klar vorn."
+   "warum": "Bauer e5, Bauer h4, Läufer d3: Alles steht bereit. Schwarz kann ablehnen und den König nach h8 stellen, doch auch dann bleibt Weiß klar vorn."
   },
   {
    "fen": "r1bq1rk1/pp1p1ppp/2n1p3/3nP3/1b1P4/2NB1N2/PP3PPP/R1BQK2R w KQ - 5 9",
@@ -171,12 +171,12 @@
     "b6",
     "O-O"
    ],
-   "warum": "Der Läufer b4 deckt g5 nicht. Nach Kg8 kommt die Dame über d3 nach h3, und Schwarz muss wieder die Dame für den Springer geben."
+   "warum": "Der Läufer b4 deckt g5 nicht. Geht der König zurück nach g8, kommt die Dame über d3 nach h3, und Schwarz muss wieder seine Dame für den Springer geben."
   },
   {
    "fen": "r1bq1rk1/ppppbppp/2n1p3/3nP3/3P3P/3B1N2/PPP2PP1/RNBQK2R w KQ - 1 7",
    "s": "e4 e6 d4 Nf6 Bd3 Nc6 Nf3 Be7 h4 O-O e5 Nd5",
-   "aus": "Französisch",
+   "aus": "1.e4 e6 ohne d5",
    "m": "Bxh7+",
    "folge": [
     "Kxh7",
@@ -190,7 +190,7 @@
     "Bg5",
     "Bxg5+"
    ],
-   "warum": "Der Läufer e7 deckt zwar g5, doch dein Bauer h4 schlägt dort zurück. Nach Kg6 kommt die Dame über g4 dazu."
+   "warum": "Am zähesten nimmt Schwarz gar nicht und stellt den König nach h8; auch dann steht Weiß laut Stockfish gut sechs Bauern besser. Nimmt er, deckt der Läufer e7 zwar g5, doch dein Bauer h4 schlägt dort zurück, und gegen den König auf g6 kommt die Dame über g4 dazu."
   },
   {
    "fen": "r1bq1rk1/p2p1ppp/1pn1p3/3nP3/1b1P4/2NB1N2/PP2QPPP/R1B1K2R w KQ - 0 10",
@@ -209,7 +209,7 @@
     "Bxc3+",
     "bxc3"
    ],
-   "warum": "Deine Dame steht auf e2: Sobald der Springer f3 nach g5 springt, ist der Weg nach h5 frei. Der Läufer b4 deckt g5 nicht."
+   "warum": "Deine Dame steht auf e2. Sobald der Springer nach g5 springt, ist ihr Weg nach h5 frei, und der Läufer b4 deckt g5 nicht."
   }
  ],
  "gehtNicht": [
@@ -230,7 +230,7 @@
     "Qe8",
     "h6"
    ],
-   "warum": "Der Läufer e7 deckt g5, und dein Bauer steht auf h3: Nach Sg5+ Lxg5 schlägt niemand zurück. Besser ist die kurze Rochade.",
+   "warum": "Der Läufer e7 deckt g5, und dein Bauer steht auf h3. Springt der Springer mit Schach nach g5, schlägt ihn der Läufer, und niemand schlägt zurück. Besser ist die kurze Rochade.",
    "fehlt": "g5",
    "besser": "O-O"
   },
@@ -251,7 +251,7 @@
     "c5",
     "dxc5"
    ],
-   "warum": "Der Läufer e7 schlägt nach Sg5+ den Springer, und dein h-Bauer steht noch auf h2. Bereite das Opfer erst mit h4 vor.",
+   "warum": "Springt der Springer mit Schach nach g5, schlägt ihn der Läufer e7. Dein h-Bauer steht noch auf h2, also schlägt kein Bauer zurück. Bereite das Opfer erst mit h4 vor.",
    "fehlt": "g5",
    "besser": "h4"
   },
@@ -272,7 +272,7 @@
     "Kg8",
     "Re1"
    ],
-   "warum": "Dein Bauer steht auf h3, nicht auf h4. Nach Sg5+ Lxg5 fehlt die Rücknahme. Besser spielst du am Damenflügel mit b4.",
+   "warum": "Dein Bauer steht auf h3, nicht auf h4. Schlägt der Läufer e7 den Springer auf g5, fehlt die Rücknahme. Besser spielst du am Damenflügel mit b4.",
    "fehlt": "g5",
    "besser": "b4"
   },
@@ -293,14 +293,14 @@
     "Ncxe7",
     "h5"
    ],
-   "warum": "Der Läufer steht auf e7 und deckt g5. Spiel erst h4: Dann kann der Bauer später auf g5 zurückschlagen.",
+   "warum": "Der Läufer steht auf e7 und deckt g5, und kein Bauer schlägt dort zurück. Spiel erst h4: Dann kann der Bauer später auf g5 zurückschlagen.",
    "fehlt": "g5",
    "besser": "h4"
   },
   {
    "fen": "r1bq1rk1/ppppbppp/2n1p3/3nP3/3P4/3B1N1P/PPP2PP1/RNBQK2R w KQ - 1 7",
    "s": "e4 e6 d4 Nf6 Bd3 Nc6 Nf3 Be7 h3 O-O e5 Nd5",
-   "aus": "Französisch",
+   "aus": "1.e4 e6 ohne d5",
    "m": "Bxh7+",
    "folge": [
     "Kxh7",
@@ -314,7 +314,7 @@
     "Nxe5",
     "Nxe5"
    ],
-   "warum": "Bauer h3 statt h4: Der Läufer e7 nimmt den Springer auf g5, und niemand schlägt zurück. Besser ist die kurze Rochade.",
+   "warum": "Bauer h3 statt h4: Der Läufer e7 nimmt den Springer auf g5, und kein Bauer schlägt zurück. Besser ist die kurze Rochade.",
    "fehlt": "g5",
    "besser": "O-O"
   },
@@ -335,7 +335,7 @@
     "Qc7",
     "Ndf3"
    ],
-   "warum": "Der Springer steht auf e8. Nach Kg8 Dh5 springt er nach f6, nach exf6 kommt der zweite Springer nach, und h7 bleibt gedeckt. Stärker ist Sg5 ohne Opfer.",
+   "warum": "Der Springer steht auf e8. Kommt deine Dame nach h5, springt er nach f6, nach dem Schlagen kommt der zweite Springer nach, und h7 bleibt gedeckt. Stärker ist der Springerzug nach g5 ohne Opfer.",
    "fehlt": "f6",
    "besser": "Ng5"
   },
@@ -356,7 +356,7 @@
     "Ba6+",
     "Kg1"
    ],
-   "warum": "Der Springer h5 greift deinen Läufer g3 an und deckt f4. Nach Sg5+ flieht der König nach h6, und dein Angriff läuft ins Leere. Besser rettest du den Läufer mit Lh2.",
+   "warum": "Der Springer h5 greift deinen Läufer g3 an und deckt f4. Springt dein Springer mit Schach nach g5, flieht der König nach h6, und dein Angriff läuft ins Leere. Besser rettest du den Läufer nach h2.",
    "fehlt": "flucht",
    "besser": "Bh2"
   },
@@ -377,7 +377,7 @@
     "exd5",
     "cxd5"
    ],
-   "warum": "Deine Dame steht auf b3 und erreicht h5 nicht. Nach Sg5+ Kg8 kommt sie nicht rechtzeitig dazu. Besser ist die kurze Rochade.",
+   "warum": "Deine Dame steht auf b3 und erreicht h5 nicht. Geht der König nach dem Springerschach zurück nach g8, kommt sie nicht rechtzeitig dazu. Besser ist die kurze Rochade.",
    "fehlt": "dame",
    "besser": "O-O"
   }
@@ -390,11 +390,11 @@
     "Woher der Name kommt, weiß niemand genau. Er erinnert an das Trojanische Pferd. In Vergils Aeneis heißt es dazu: „Ich fürchte die Griechen, auch wenn sie Geschenke bringen.“",
     "Hier ist das Geschenk dein Läufer. Er zielt auf h7, dein Springer steht auf f3, die Dame wartet auf d1. Und Schwarz hat keinen Springer mehr auf f6.",
     {
-     "q": "Drei Figuren stehen bereit, vor dem schwarzen König steht nur der Bauer h7. Wie greifst du an?",
+     "q": "Drei deiner Figuren zielen auf den schwarzen König. Wie greifst du an?",
      "m": "Bxh7+",
      "t": "Der Läufer schlägt h7 mit Schach. Das ist das griechische Geschenk: Eine Figur ist weg, dafür liegt der König offen.",
      "h": "Den Bauern h7 deckt nur noch der König.",
-     "sonst": "Damit lässt du den Moment aus. Hier trägt das Opfer auf h7, Stockfish sieht Weiß danach mehr als drei Bauern vorn.",
+     "sonst": "Damit lässt du den Moment aus. Hier trägt das Opfer auf h7, Stockfish sieht Weiß danach rund vier Bauern vorn.",
      "hk": "E",
      "karte": true,
      "a": "d3h7"
@@ -411,12 +411,12 @@
      "m": "Ng5+",
      "t": "Der Springer springt mit Schach nach g5. Als Nächstes will die Dame nach h5.",
      "h": "Der Springer f3 erreicht ein Feld mit Schach.",
-     "sonst": "So verpufft der Angriff, und die geopferte Figur fehlt dir. Nur Sg5+ hält ihn am Leben.",
+     "sonst": "So verpufft der Angriff, und die geopferte Figur fehlt dir. Nur das Springerschach auf g5 hält ihn am Leben.",
      "hk": "E",
      "karte": true,
      "a": "f3g5 d1h5"
     },
-    "Gegen Kg8 und Lxg5 setzt du schnell matt. Die zäheste Antwort ist Kg6.",
+    "Geht der König zurück nach g8 oder schlägt der Läufer auf g5, setzt du schnell matt: Die Dame kommt nach h5, und die h-Linie öffnet sich. Am zähesten geht der König nach g6.",
     [
      "Kg6",
      "Der König geht nach vorn.",
@@ -426,7 +426,7 @@
     ],
     [
      "Ndf3",
-     "Der zweite Springer kommt nach.",
+     "Der zweite Springer kommt nach. Auch das Damenschach von c2 gewinnt; das zeigt der London-Kurs.",
      {
       "h": "E"
      }
@@ -440,7 +440,7 @@
     ],
     [
      "Kh6 Nf7+",
-     "Kf5 und Kf6 laufen ins Matt, also geht der König nach h6. Jetzt gabelt der Springer König und Dame.",
+     "Nach f5 oder f6 läuft der König ins Matt, also geht er nach h6. Jetzt gabelt der Springer König und Dame.",
      {
       "h": "EE",
       "a": "f7h6 f7d8"
@@ -453,7 +453,7 @@
       "h": "EEE"
      }
     ],
-    "Ehrlich gerechnet: Vor dem Opfer steht Weiß laut Stockfish mehr als drei Bauern besser, aber nur mit dem Opfer. Ruhige Züge wie Tc1 bringen gut einen Bauern."
+    "Ehrlich gerechnet: Vor dem Opfer steht Weiß laut Stockfish rund vier Bauern besser, aber nur mit dem Opfer. Ruhige Züge wie der Turm nach c1 bringen gut einen Bauern."
    ]
   },
   {
@@ -463,7 +463,7 @@
    "z": [
     [
      "Bxg5",
-     "Lxg5 sieht nach Befreiung aus. Stärker wäre Kg6.",
+     "Den Springer zu schlagen sieht nach Befreiung aus. Stärker wäre der König nach g6.",
      {
       "h": "E",
       "m": "??"
@@ -500,7 +500,7 @@
    "z": [
     [
      "Kg8?? Qh5",
-     "Kg8 ist ein Fehler, und es folgt das klassische Bild: Die Dame droht Matt auf h7, der Springer g5 deckt h7.",
+     "Der König zurück nach g8 ist ein Fehler. Es folgt das klassische Bild: Die Dame droht Matt auf h7, und der Springer g5 deckt h7.",
      {
       "h": "EE",
       "a": "h5h7"
@@ -508,14 +508,14 @@
     ],
     [
      "Bxg5 hxg5",
-     "Nimmt Schwarz jetzt den Springer, öffnet hxg5 die h-Linie.",
+     "Nimmt Schwarz jetzt den Springer, schlägt dein Bauer zurück und öffnet die h-Linie.",
      {
       "h": "EE"
      }
     ],
     [
      "f5 g6",
-     "Gegen Dh7 und Dh8 hat Schwarz keine Verteidigung mehr.",
+     "Gegen die Dame auf h7 und h8 hat Schwarz keine Verteidigung mehr.",
      {
       "h": "EE"
      }
@@ -529,7 +529,7 @@
    "z": [
     [
      "h6",
-     "Schwarz nimmt dir das Geschenk vorher weg: Statt Lb7 spielt er rechtzeitig h6. Dann steht auf h7 kein Bauer mehr, und der Bauer h6 deckt g5.",
+     "Schwarz nimmt dir das Geschenk vorher weg: Statt den Läufer nach b7 zu stellen, spielt er rechtzeitig h6. Dann steht auf h7 kein Bauer mehr, und der Bauer h6 deckt g5.",
      {
       "h": "E",
       "f": "h7 g5",
@@ -554,14 +554,14 @@
     ],
     [
      "Bxg5",
-     "Doch Schwarz nimmt einfach den Springer. Dein Bauer auf h3 kann nicht auf g5 zurückschlagen, die h-Linie bleibt zu, und der Dame fehlt das Ziel.",
+     "Doch Schwarz nimmt einfach den Springer. Dein Bauer auf h3 kann nicht auf g5 zurückschlagen. Die h-Linie bleibt zu, und deine Dame kommt nicht an den König.",
      {
       "a": "e7g5r",
       "f": "g5 h3",
       "h": "E"
      }
     ],
-    "Ehrlich gerechnet: Vor dem Opfer stand es fast ausgeglichen. Nach Lxh7+ Kxh7 steht Schwarz laut Stockfish gut vier Bauern besser, auch mit dem besten Schach Dc2+ statt Sg5+. Nach Sg5+ Lxg5 sind es fast acht. Besser ist hier die kurze Rochade."
+    "Ehrlich gerechnet: Vor dem Opfer stand es fast ausgeglichen. Nach dem Opfer steht Schwarz laut Stockfish gut vier Bauern besser, auch mit dem besten Schach, der Dame nach c2. Schlägt der Läufer den Springer auf g5, sind es fast acht. Besser ist hier die kurze Rochade."
    ]
   },
   {
@@ -572,11 +572,11 @@
     {
      "q": "Der Läufer e7 wartet auf deinen Springer. Wie machst du das Opfer möglich?",
      "m": "h4",
-     "t": "h4 bereitet alles vor. Kommt später Sg5 und Lxg5, schlägt der Bauer zurück und öffnet die h-Linie für den Turm.",
+     "t": "h4 bereitet alles vor. Springt später dein Springer nach g5 und schlägt ihn der Läufer, nimmt der Bauer zurück und öffnet die h-Linie für den Turm.",
      "h": "Welcher Bauer könnte später auf g5 zurückschlagen?",
      "w": {
       "Bxh7+": [
-       "Noch zu früh: Nach Sg5+ schlägt der Läufer e7 den Springer, und kein Bauer nimmt zurück.",
+       "Noch zu früh: Springt dein Springer mit Schach nach g5, schlägt ihn der Läufer e7, und kein Bauer nimmt zurück.",
        "Kxh7 Ng5+ Bxg5"
       ]
      },
@@ -584,7 +584,23 @@
      "hk": "E",
      "karte": true,
      "f": "h4 g5"
-    }
+    },
+    [
+     "f5",
+     "Die beste Antwort: Schwarz sperrt mit f5 die Diagonale zu h7. Jetzt geht das Opfer gar nicht mehr.",
+     {
+      "h": "E",
+      "f": "f5 h7",
+      "a": "d3h7r"
+     }
+    ],
+    [
+     "Ng5 Bxg5 Bxg5",
+     "Dann tauschst du über g5, und der Läufer c1 nimmt zurück. Weiß steht laut Stockfish trotzdem klar besser.",
+     {
+      "h": "EEE"
+     }
+    ]
    ]
   },
   {
@@ -593,7 +609,7 @@
    "stufe": 1800,
    "fen": "r4rk1/1b2bppp/ppq1p3/2ppB2n/5P2/1P1BP3/P1PPQ1PP/R4RK1 w - - 0 15",
    "z": [
-    "Amsterdam 1889, Emanuel Lasker gegen Johann Hermann Bauer. Ein Verwandter des griechischen Geschenks: Lasker opfert auf h7, aber ohne Springer.",
+    "Amsterdam 1889, Emanuel Lasker gegen Johann Hermann Bauer. Ein Verwandter des griechischen Geschenks: Lasker opfert auf h7, aber ohne Springer auf f3.",
     [
      "Bxh7+ Kxh7 Qxh5+",
      "Erst nimmt der Läufer h7, dann holt sich die Dame den Springer h5 mit Schach.",
@@ -624,7 +640,7 @@
     ],
     [
      "Qd7",
-     "Zum Schluss die Gabel: Die Dame greift beide schwarzen Läufer an. Lasker gewann die Partie.",
+     "Dann die Gabel: Die Dame greift beide schwarzen Läufer an. Lasker gewann die Partie.",
      {
       "h": "M",
       "a": "d7e7 d7b7"
@@ -647,7 +663,7 @@
     ],
     [
      "",
-     "Zweitens: Nach Kxh7 springt dein Springer mit Schach nach g5.",
+     "Zweitens: Nach dem Schlagen springt dein Springer mit Schach nach g5.",
      {
       "a": "f3g5",
       "f": "g5"
@@ -663,7 +679,7 @@
     ],
     [
      "",
-     "Viertens: g5 und f6 sind geklärt. Schlägt ein Läufer auf g5, nimmt dein Bauer h4 zurück. Und dein Bauer e5 hält das Feld f6, von dem aus ein Springer h7 decken würde.",
+     "Viertens: g5 und f6 sind geklärt. Schlägt ein Läufer auf g5, nimmt dein Bauer h4 zurück. Auf f6 steht kein Springer, und dein Bauer e5 hält das Feld f6: Kommt einer hin, schlägst du ihn.",
      {
       "a": "e7g5r h4g5 e5f6",
       "f": "g5 f6 e5"
@@ -673,5 +689,9 @@
    ]
   }
  ],
- "ueben": []
+ "ueben": [],
+ "kurzfassung": [
+  1,
+  8
+ ]
 }
