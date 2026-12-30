@@ -221,6 +221,20 @@ test('KN.6 Damentausch: aus dem Schach tauschen, dann geht der König vor den Ba
  assert.equal(sperre.tb,'loss');assert.deepEqual(sperre.widerlegung,['Qxd1']);
 });
 
+test('KN.6 Zwei verbundene Bauern: gemeinsam vor, der Turm deckt das Seitenschach',()=>{
+ const e=liste.find(e=>e.id==='n-turm-bauern-viertere');
+ assert.equal(e.ziel,'gewinn');assert.equal(e.urteil.tb,'win');
+ assert.deepEqual(e.folge.slice(0,3),['g5','Ra4+','Rd4']);
+ assert.ok(e.folge.includes('Rxc8'),'Der Spieß Rh8+ gewinnt den Turm');
+ const c=new Chess(e.fen);for(const san of [...e.folge,...e.bisMatt])c.move(san);
+ assert.ok(c.isCheckmate());
+ const riss=e.fehler.find(f=>f.m==='g6');assert.ok(riss);
+ assert.equal(riss.tb,'draw');assert.equal(riss.widerlegung[0],'Kxf6','Der König frisst den abgehängten Bauern');
+ const haengt=e.fehler.find(f=>f.m==='f7');assert.ok(haengt);
+ assert.equal(haengt.tb,'loss');assert.equal(haengt.widerlegung[0],'Kxe7');
+ for(const f of e.fehler){const a=new Chess(e.fen);for(const san of f.vor)a.move(san);assert.equal(a.fen(),f.fen);}
+});
+
 test('KN.6 Damenspieß: erst Schach geben, dann die Dame gewinnen',()=>{
  const e=liste.find(e=>e.id==='n-dame-spiess');
  assert.deepEqual(e.plan,['Qb2+','Qxh8']);
