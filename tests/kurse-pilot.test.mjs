@@ -99,7 +99,7 @@ test('ka-lucena3: In Sätzen deutsche Figurenbuchstaben (K D T L S), englische n
   if(v&&typeof v==='object')for(const[k,x]of Object.entries(v))if(!daten.includes(k))lauf(x,ort+'.'+k)};
  for(const id of[...IDS,'m-griechisches-geschenk'])lauf(lies(`kurse/${id}.json`),id);
  assert.deepEqual(treffer,[]);
- assert.match(JSON.stringify(K['n-lucena']),/nach Td4\..*wählt aber Tf2\..*droht weiter Ta8\./s);
+ assert.match(JSON.stringify(K['n-lucena']),/als dein Turm nach d4 ging\..*zieht aber den Turm nach f2\..*droht weiter, nach a8 zu gehen\./s);
 });
 
 test('ka-gegen2 (C): Bei „Nur ein Zug gewinnt“ (Kf3) hat der verfrühte Bauernzug e3 einen eigenen Grund, nicht den Satz über den König',()=>{
