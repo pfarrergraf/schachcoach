@@ -2,6 +2,7 @@
 
 ## Stand
 
+Merge-Notiz erledigt (9345861): main in mu gemergt; Konflikte in docs/meisterkurse/muster.md und kurse/plan/muster.json zugunsten mu gelöst (Hash der London-Hauptfolge bleibt gestrichen, mu-hash1).
 mu-hash1 erledigt (20f851e): hauptfilmSha256 und die Hash-Behauptung im Test gestrichen; die Prüfung, dass London-Stellungen außerhalb der Hauptfolge liegen, rechnet aus den aktuellen Daten.
 mu-vielfalt erledigt (aa069fc): m-griechisches-geschenk hat jetzt 6 geht und 8 gehtNicht; Gegenbeispiele streuen über g5 (5, bestehend), f6, flucht, dame.
 - colle-f6-nein (Partner colle-ja): Springer e8 statt c6; nach Kg8 Dh5 gehen zwei Springer nach f6. Verlust 5,53; bester Zug im Zweig Sef6.
@@ -13,16 +14,14 @@ Gabel-Entwurf für MU.3 zurückgestellt unter /tmp/schachcoach-kurse/muster/gabe
 
 ## Prüfung
 
-- node --test tests/kurs-plan-m.test.mjs: 8/8 grün.
-- npm run check: Exit 0 (144 Lektionen, drei bestehende Hinweise).
+- node --test tests/kurs-plan-m.test.mjs tests/kurs-plan-e-abweichung.test.mjs tests/muster.test.mjs: 21/21 grün.
+- node tools/check.mjs: Exit 0 (144 Lektionen, drei bestehende Hinweise).
 - node tools/kurs-muster.mjs --check: JSON und Dokumentation reproduzierbar.
-- git diff --check: grün. Volle Suite laut Integrator (mu-pilot) nicht in der Spur.
+- Volle Suite laut Integrator (mu-pilot) nicht in der Spur.
 
 ## Übergabe
 
-Commit-Auftrag handoff/lanes/mu.commit.json mit ready:true. Kein eigener Commit, kein Push.
-Beiblatt ready bleibt null; die Commit-SHA trägt ausschließlich der Runner ein. MU.3–MU.5 bleiben offen.
-Keine neuen Pakete. Native Stockfish-Datei nur zum erneuten Rechnen erforderlich. Keine GPU, kein Testserver, keine Live-Aufrufe.
+ready = 9345861 (Merge-Commit, enthält a72407d). MU.3–MU.5 bleiben offen. Keine GPU, kein Testserver, keine Live-Aufrufe.
 
 ## Nächster Schritt
 
