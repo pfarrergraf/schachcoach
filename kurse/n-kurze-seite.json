@@ -1,0 +1,225 @@
+{
+ "v": 1,
+ "id": "n-kurze-seite",
+ "art": "endspiel",
+ "rang": 35,
+ "stufe": 1800,
+ "titel": "Die kurze Seite",
+ "kurz": "König auf die kurze Seite, Turmschachs mit Abstand von der langen Seite",
+ "seite": "b",
+ "gruppe": "Turmendspiele",
+ "fen": "4k3/R7/4K3/4P3/8/8/8/1r6 b - - 0 1",
+ "ziel": "remis",
+ "merksatz": "n-kurze-seite",
+ "quellen": [
+  {
+   "k": "tb",
+   "art": "tablebase",
+   "text": "Lichess-Tablebase: Urteile und beste Gegenwehr aus der KN.6-Ablage",
+   "url": "https://tablebase.lichess.ovh/standard?fen=4k3%2FR7%2F4K3%2F4P3%2F8%2F8%2F8%2F1r6%20b%20-%20-%200%201"
+  }
+ ],
+ "teile": [
+  {
+   "k": "Zwei Seiten des Bauern",
+   "z": [
+    "Weiß hat einen Bauern mehr und seinen König schon auf der sechsten Reihe. Du hältst mit Schwarz remis, wenn König und Turm zusammenarbeiten.",
+    {
+     "q": "Der weiße König steht vor seinem Bauern. Wohin gehst du mit deinem König, damit seitliche Turmschachs möglich bleiben?",
+     "m": "Kf8",
+     "t": "Nach f8, rechts vom e-Bauern. Auf dieser kurzen Seite braucht dein König wenig Platz; links bleibt die lange Seite für deinen Turm. So hältst du remis.",
+     "h": "Rechts vom e-Bauern liegen drei Linien, links vier. Dein Turm braucht die Seite mit mehr Abstand.",
+     "ok": {
+      "Rb6+": "Auch das hält remis. Dein Turm gibt schon jetzt von b6 aus ein seitliches Schach mit Abstand zum weißen König."
+     },
+     "w": {
+      "Kd8": [
+       "Auf d8 steht dein König auf der langen Seite. Weiß gibt mit dem Turm auf a8 Schach; bei genauem Spiel gewinnt Weiß.",
+       "Ra8+"
+      ]
+     },
+     "sonst": "Damit kann Weiß gewinnen. Geh mit dem König auf die kurze Seite oder gib mit dem Turm sofort seitlich Schach.",
+     "hk": "T",
+     "karte": true
+    },
+    [
+     "Ra8+",
+     "Weiß gibt auf der achten Reihe Schach. Er hofft, deinen König auf die lange Seite zu treiben.",
+     {
+      "h": "T"
+     }
+    ],
+    [
+     "Kg7",
+     "Dein König weicht nach g7 aus. Nur dieser Zug hält hier remis: Der König bleibt rechts vom Bauern und außerhalb der achten Reihe.",
+     {
+      "h": "T"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Schach mit Abstand",
+   "z": [
+    [
+     "Ke7",
+     "Der weiße König geht nach e7. Er möchte den Bauern weiter nach vorn begleiten.",
+     {
+      "h": "T"
+     }
+    ],
+    {
+     "q": "Weiß will seinen Bauern vorziehen. Wie zwingst du den König auf e7 sofort zum Ausweichen?",
+     "m": "Rb7+",
+     "t": "Dein Turm gibt von b7 aus seitlich Schach. Der König muss ausweichen, statt den Bauern vorzubringen. Nur dieses Schach hält hier remis.",
+     "h": "Dein Turm bleibt auf der b-Linie und sucht die Reihe des weißen Königs.",
+     "w": {
+      "Re1": [
+       "Der stille Turmzug gibt Weiß Zeit für den Bauern nach e6. Ohne das seitliche Schach kann Weiß seinen Bauern weiter unterstützen und gewinnt.",
+       "e6"
+      ]
+     },
+     "sonst": "Damit geht das Remis verloren. Dein Turm muss jetzt auf der siebten Reihe Schach geben, bevor der weiße Bauer weiterkommt.",
+     "hk": "T",
+     "karte": true
+    },
+    [
+     "Kd6 Rb6+",
+     "Der König weicht nach d6 aus. Dein Turm geht auf b6 mit und gibt wieder seitlich Schach; zwischen beiden bleiben zwei freie Felder.",
+     {
+      "h": "TT"
+     }
+    ],
+    [
+     "Kd7 Rb7+",
+     "Weiß geht nach d7. Dein Turm schwenkt zurück auf die siebte Reihe und gibt erneut Schach.",
+     {
+      "h": "TT"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Der König kommt nicht weiter",
+   "z": [
+    [
+     "Kd6",
+     "Zum zweiten Mal steht der weiße König auf d6, dein Turm auf b7. Mit demselben Schach hältst du ihn wieder auf Abstand.",
+     {
+      "h": "T"
+     }
+    ],
+    [
+     "Rb6+ Kd7",
+     "Dein Turm gibt auf b6 Schach, und der König kehrt nach d7 zurück. Der weiße Bauer steht noch immer auf e5.",
+     {
+      "h": "TT"
+     }
+    ],
+    [
+     "Rb7+ Kd6",
+     "Du gibst auf b7 wieder Schach. Nach dem Königszug steht dieselbe Stellung zum dritten Mal auf dem Brett: remis durch Stellungswiederholung.",
+     {
+      "h": "TT"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Was du mitnimmst",
+   "z": [
+    "Bei seitlichen Turmschachs braucht dein Turm Abstand zum gegnerischen König. Hier gehört der König auf die kurze Seite rechts vom e-Bauern, der Turm auf die lange Seite links davon.",
+    "Gib rechtzeitig Schach. Ein stiller Turmzug nach e1 lässt den Bauern vorankommen und verliert das Remis."
+   ]
+  }
+ ],
+ "kurzfassung": [
+  1,
+  2,
+  4
+ ],
+ "ueben": [
+  {
+   "fen": "4k3/R7/4K3/4P3/8/8/8/1r6 b - - 0 1",
+   "seite": "b",
+   "ziel": "remis",
+   "text": "Jetzt mit Schwarz: Halte mit König auf der kurzen Seite und seitlichen Turmschachs remis.",
+   "baum": {
+    "4k3/R7/1r2K3/4P3/8/8/8/8 w - -": [
+     "Kd5",
+     "Kf5"
+    ],
+    "5k2/R7/4K3/4P3/8/8/8/1r6 w - -": [
+     "Ra2",
+     "Ra3",
+     "Ra4",
+     "Ra5",
+     "Ra6",
+     "Rc7",
+     "Rd7",
+     "Rf7+",
+     "Rh7",
+     "Ra8+",
+     "Kd5",
+     "Kf5",
+     "Kd6",
+     "Kf6",
+     "Kd7"
+    ],
+    "R7/6k1/4K3/4P3/8/8/8/1r6 w - -": [
+     "Ra2",
+     "Ra3",
+     "Ra4",
+     "Ra5",
+     "Ra6",
+     "Ra7+",
+     "Rc8",
+     "Rd8",
+     "Re8",
+     "Kd5",
+     "Kf5",
+     "Kd6",
+     "Kd7",
+     "Ke7"
+    ],
+    "R7/1r2K1k1/8/4P3/8/8/8/8 w - -": [
+     "Kd6",
+     "Ke6",
+     "Kd8",
+     "Ke8"
+    ],
+    "R7/6k1/1r1K4/4P3/8/8/8/8 w - -": [
+     "Kc5",
+     "Kd5",
+     "Kc7",
+     "Kd7",
+     "Ke7"
+    ],
+    "R7/3K1k2/1r6/4P3/8/8/8/8 w - -": [
+     "e6+",
+     "Ra1",
+     "Ra2",
+     "Ra3",
+     "Ra4",
+     "Ra5",
+     "Ra7",
+     "Rc8",
+     "Rd8",
+     "Re8",
+     "Rh8",
+     "Kc7",
+     "Kc8",
+     "Kd8"
+    ],
+    "R7/1r1K2k1/8/4P3/8/8/8/8 w - -": [
+     "Kc6",
+     "Kd6",
+     "Ke6",
+     "Kc8",
+     "Kd8",
+     "Ke8"
+    ]
+   }
+  }
+ ]
+}

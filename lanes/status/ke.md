@@ -288,7 +288,7 @@ bitten, die Zeitgrenze lastfester zu machen (be.test.mjs gehört nicht ke).
 
 ## Nächster Schritt
 
-Neue Lesebefunde in /mnt/c/ai/Schachcoach/handoff/answers/ke.md gehen vor. Sonst n-kurze-seite (Rang 35), genau eine Scheibe. Ränge 33/34 haben noch keine KN.6-Folge. Vorher Serie-A-Test auf Remis-/Kurzfolgen-Korrektur prüfen; dann n-randbauer (26) nachholen. Keine fremden Tests ändern. Absicht und Gegnerhoffnung vor dem Schreiben notieren; ausschließlich vorhandene KN.6-Belege via serieDatei(planEintrag). n-dame-spiess ist gebaut, freiwilliger Mattteil wartet wie n-turm-spiess/n-turm-bauer auf KN/KU (wiring Runde 60). Keine Live-Aufrufe.
+Neue Lesebefunde in /mnt/c/ai/Schachcoach/handoff/answers/ke.md gehen vor. Sonst n-dame-schlaegt-turm (Rang 40), genau eine Scheibe; vorher KN.6-Folge und versionierte Offline-Ablage prüfen. n-randbauer (26) und n-matt-statt-patt (36) warten auf Remis-/Kurzfolgen-Regeln im fremden Serie-A-Test; keine fremden Tests ändern. Rang 38 n-durchbruch hat Engine-Belege statt Tablebase und braucht eine eigene passende Prüfung, nicht als Tablebase ausgeben. Absicht und Gegnerhoffnung vor dem Schreiben notieren; ausschließlich vorhandene KN.6-Belege via serieDatei(planEintrag). Keine Live-Aufrufe.
 
 ## Runde 58 · Absicht vor dem Schreiben (Konto x1)
 
@@ -979,3 +979,23 @@ n-dame-spiess: Sachkern: Ein Damenschach auf der Diagonale zwingt den König vor
 - Exaktes Spur-Gate Runde 60: `node --test tests/*.test.mjs` abgeschlossen, 179/197 Testdateien bestanden, 18 fehlgeschlagen, 148,0 s, kein Skip im Datei-Isolationsbericht. Eigene Paket-B-Datei darin grün. Log `/tmp/ke-r60/gate-tests.log`. Die 18 fremden Fehlerdateien entsprechen der Liste aus Runde 59; keine davon in dieser Runde geändert. Fremde Fehler gemäß Integratoranweisung nicht erneut untersucht. `node tools/check.mjs` separat grün. Bereitmeldung nach Sandbox-/Fremdbefund-Regel; Runner muss das volle Gate und die Browserdurchsicht außerhalb der Sandbox bestätigen.
 - Fremde rote Dateien: be-messung.test.mjs, kurs-film-bild.test.mjs, kurs-film-kern.test.mjs, kurs-film-meta.test.mjs, kurs-film-reihe.test.mjs, kurs-film.test.mjs, kurs-seite-browser.test.mjs, kurse-london.test.mjs, kurse-nachtrag.test.mjs, kurse-pilot-muster.test.mjs, kurse-serie-e-beschleunigter-drache.test.mjs, kurse-serie-e-caro-kann.test.mjs, kurse-serie-e-italienisch.test.mjs, kurse-serie-m.test.mjs, kurse-ton-adresse.test.mjs, profil.test.mjs, syntax.test.mjs, varianten.test.mjs.
 - Runner-Auftrag: `feat(ke): Endspielkurs zum Damenspieß ergänzen`. Keine eigenen Commits, kein Merge, keine Veröffentlichung. Keine neuen Abhängigkeiten.
+
+
+## Runde 61 · Absicht vor dem Schreiben (Konto x1)
+
+- Schülerabsicht: Mit Schwarz das Turmendspiel remis halten. Der König geht rechts vom e-Bauern auf die kurze Seite; der Turm bleibt links auf der langen Seite und gibt mit Abstand seitliche Schachs. König und Turm brauchen dafür getrennte Seiten des Bauern.
+- Gegnerhoffnung: Weiß hofft auf den Königszug nach d8 auf die lange Seite oder auf einen stillen Turmzug nach e1 statt des nötigen Schachs. Dann gewinnt Weiß. Die Vorführfolge zeigt haltende Antworten und endet mit dreifacher Stellungswiederholung; ausschließlich vorhandene KN.6-Belege.
+- n-randbauer weiterhin zurückgestellt: Der fremde Serie-A-Test verlangt Gewinnantworten sowie mindestens 25 Werte und zehn T-Halbzüge. Keine fremden Tests ändern.
+
+
+### Sprüche · Runde 61
+
+n-kurze-seite: Sachkern: Der König verteidigt auf der kurzen Seite des Bauern. Der Turm braucht auf der langen Seite Abstand für seitliche Schachs; ein stiller Zug kann das Remis verlieren. Vorschlag: König kurz, Turm mit Weite: Schachs von der langen Seite.
+
+- Ergebnis Runde 61: neuer Entwurf `kurse/n-kurze-seite.json` und `.wert.json`, vier Teile, 13 Schritte, zwei Kartenfragen, 13 verschiedene bewertete Stellungen. Die 14 Halbzüge und der Übungsbaum mit sieben Verteidigungsstellungen stammen unverändert aus `serieDatei(planEintrag)`; wiederholte Stellungen bekommen keinen erfundenen zweiten Wert. Kurzfassung [1,2,4]. Kein Mattteil im Remiskurs. Alle haltenden Antworten sind zugelassen; beide KN.6-Fehlzüge mit belegtem Widerlegungspräfix. Keine Live-Abfragen.
+- Zwei neue Tests: Königsweg nach f8/g7 rechts vom e-Bauern, seitliche Turmschachs von b6/b7 mit Abstand, Bauer bleibt auf e5, beide Fehlerfolgen, dreifache Wiederholung und bestandenes Remis-Übungsziel; zusätzlich jeder Wert inklusive DTZ/DTM, alle haltenden Antworten, Herkunft T, Fehler, Folge und Baum gegen die Offline-Belege. Beide Tests ohne Skip bestanden. Die Mindestzahl der Werte im eigenen Sammeltest zählt jetzt verschiedene Hauptstellungen statt wiederholte Halbzüge; die vollständige Wertabdeckung bleibt zwingend.
+- Eigene Testdatei: `node --test tests/kurse-serie-b.test.mjs` grün; direkter Lauf 30 bestanden, 0 Fehler, vier bestehende Sammelprüfungen wegen unvollständiger externer Belege übersprungen. Logs `/tmp/ke-r61/eigene.log` und `eigene-direkt.log`. Kursprüfung gut (nur fehlender Merkspruch), `/tmp/ke-r61/kurs.log`. `node tools/check.mjs` grün, 144 Lektionen und drei bestehende Hinweise, `/tmp/ke-r61/gate-check.log`.
+- Browserdurchsicht auf Port 8995 durch zweimal bestätigtes Socket-EPERM blockiert. Runner/Integrator: 390×800, jede Frage einmal richtig und falsch prüfen. Integrator ergänzt einen Merkspruch nach obigem Sachkern und danach `kurse/index.json` als Entwurf (je ein Eintrag). Alle Kurstexte sind neu für die Nachvertonung. Keine Shared Files und keine TASKS-Haken geändert; KE.6 ist bereits abgehakt. Keine neuen Abhängigkeiten.
+
+- Exaktes Spur-Gate Runde 61: `node --test tests/*.test.mjs` abgeschlossen, 179/197 Testdateien bestanden, 18 fehlgeschlagen, 108,8 s. Eigene Paket-B-Datei darin grün. Log `/tmp/ke-r61/gate-tests.log`. Die 18 fremden Fehlerdateien sind dieselben wie in Runde 60; keine davon geändert, gemäß Integratoranweisung nicht erneut untersucht. `node tools/check.mjs` grün. Bereitmeldung nach Sandbox-/Fremdbefund-Regel; Runner muss das volle Gate und die Browserdurchsicht außerhalb der Sandbox bestätigen.
+- Runner-Auftrag: `feat(ke): Endspielkurs zur kurzen Seite ergänzen`. Beiblatt `ready:null`; Commit-Auftrag `ready:true`, SHA setzt ausschließlich der Runner. Kein eigener Commit, kein Merge, keine Veröffentlichung.
