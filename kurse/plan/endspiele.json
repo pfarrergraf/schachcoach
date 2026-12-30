@@ -6169,7 +6169,50 @@
         "stand": "2026-12-30T01:42:16.558Z",
         "sha256": "1d3d2dc825228661638b51dc75ccdaf89cba1183aa028d53534bff271019ec9e"
       }
-    }
+    },
+    "plan": [
+      "Qxd8+"
+    ],
+    "folge": [
+      "Qxd8+",
+      "Kg7",
+      "Ka2",
+      "Kg6",
+      "Kb3",
+      "Kf5",
+      "Kc4",
+      "Kf4",
+      "Qf6+",
+      "Ke3",
+      "Qf5",
+      "Ke2",
+      "Kd4",
+      "Kd1",
+      "Kd3",
+      "Kc1",
+      "Kc3",
+      "Kd1",
+      "Qf1#"
+    ],
+    "ende": "matt",
+    "fehler": [
+      {
+        "fen": "3r3k/8/8/8/8/8/8/K2Q4 w - - 0 1",
+        "vor": [],
+        "m": "Kb1",
+        "tb": "loss",
+        "widerlegung": [
+          "Rxd1+"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=7k%2F8%2F8%2F8%2F8%2F8%2F8%2F1K1r4%20w%20-%20-%200%201",
+          "stand": "2026-12-30T11:22:18.244Z",
+          "sha256": "3977f03de07a83e5e8a9325107fdcb2e875cee6b2f31c285146aa458cad15dab"
+        }
+      }
+    ]
   },
   {
     "id": "n-bauernrennen-schach",
