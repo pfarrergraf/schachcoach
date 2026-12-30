@@ -1,6 +1,6 @@
 # Spur ku – Meisterkurse: Format, Prüfung, Abspieler (Abschnitt KU)
 
-Stand 30.12.2026 04:05 (Konto c1).
+Stand 30.12.2026 (Konto c1).
 
 ## Erledigt
 
@@ -76,6 +76,21 @@ Stand 30.12.2026 04:05 (Konto c1).
   (Abschnitt Übungen; stand bisher nur in TASKS.md). Der Abspieler spielt Übungen noch nicht als eigene Aufgabe ab (nur „Selbst spielen“ mit `baum`): das kommt mit dem Start
   eines Kurses (KU.3). Gate: alle Tests, die `kurse.js`/`kurse/` lesen (189/189), `kurs-pruef alle` ohne Fehler, `check` in Ordnung.
 
+- **ku-index1 (Integrator 06:17), 679e748f:** Gleicher Satzanfang ist keine Meldung von `quer` mehr, sondern `Ku.anfaenge(Ks)` als Info ohne Wirkung auf den Stand;
+  gemeldet nur ab mehr als einem Drittel der Kurse (mindestens 5) oder mehr als dreimal im selben Kurs. `kurs-pruef` zeigt sie als „Info:“. `kurse/index.json` neu erzeugt
+  (14 Kurse): alle bisher abgenommenen bleiben `geprueft`, neu `geprueft` auch n-schluesselfelder, n-opposition, n-quadrat, n-damenmatt, n-sechste, n-halten,
+  n-turm-grundreihenmatt, m-gabel; `entwurf` e-italienisch (muster-Verweis m-f7-f2 ohne Musterkurs) und n-fern (Merkspruch fehlt). Heute Infos „mehr als dreimal im Kurs“ in
+  e-italienisch („der bauer geht nach“ 10×), e-london, n-halten; kursübergreifend keine. Volles Gate 1881/1881, `check` in Ordnung.
+
+- **ku-sicht1 (3), ceaceba6:** Statistik-Tafel in der App: `Ku.tafel(S,ep,{seite})` dreht die Punkte auf die Seite des Lernenden (1 − p, wenn die andere Seite zieht) und
+  liefert `von`/`nach` je Zug; `ctx.tafel(zeilen,{seite,ep})`. Kopf „wie oft · Punkte für Weiß/Schwarz“; jede Zeile mit Zahlen ist ein Knopf (aria-pressed), Antippen zeigt ihre
+  sichtbaren Züge (am Handy zwei, breit drei) als Pfeile in den Farben der Zugnamen, erneutes Antippen nimmt sie weg; nur solange das Brett die Tafelstellung zeigt.
+  Kurstitel im Kurs zweizeilig (`h1.zwei`, 15 px; sichtbar, wenn die Filmleiste fehlt, z. B. „Geht das hier?“, Übung, Pause). `tests/kurse-sicht.mjs`: Tafelkopf, Pfeile
+  (in der Pause), `titelGanz` je Bild; `bisEnde` sagt bei weiteren Vertiefungsfragen „Ja, zeigen“ und wartet bis 300 s; Bild `-haengt.png`, wenn das Ende nicht kommt;
+  der Nein-Weg entfällt (vermerkt) bei Filmen über 100 Bilder (e-london 208 Bilder: nach 600 s erst bei zwei Dritteln). Sichttest probe-n, probe-e, probe-m, n-turmmatt hell:
+  146 ok, 0 FEHL; e-london, m-griechisches-geschenk hell: 90 ok, 0 FEHL. Bekannte Grenze: in der Pause (eine Knopfzeile mehr) passt die Probetafel mit sieben Stufen bei
+  412×790 nicht ganz ins Gesprächsfeld (GM-Zeile verdeckt); im Film passt sie. Spur-Gate 1890/1891, einziger Fehler extern (KN.6 n-fern, siehe waits_on); `check` in Ordnung.
+
 ## Annahmen (selbst entschieden)
 
 - `in:` gegen `linien.json`: ein System `<id>` gilt als Kennung `e-<id>` (`e-alapin`, aber auch `e-ital`, `e-carovor`, die anders heißen als in der Planliste);
@@ -137,7 +152,30 @@ Stand 30.12.2026 04:05 (Konto c1).
   (rund 20 Sätze mit den Stichwörtern, keiner gemeldet; ob (d) dort echte Fehler übersieht, ist nicht von Hand geprüft). Tests +6 in `tests/kurse-nachtrag.test.mjs` (je Regel ein Gegenbeispiel,
   dazu „kein Wurf über alle Kurse“). Gate: volle Suite 1759/1760 bei Last 32; der eine Fehler `tests/profil.test.mjs` BE.29 (fremde Datei, Zeit) einzeln 29/29 grün; `check` in Ordnung.
 
+- **Eigentümer ku-bilanz1** (nur Ort und Vorschlag, die Stelle liegt in fremden Dateien, nichts geändert): Der Satz entsteht in
+  `widerlegung.js:324` `ergebnis(start, ende, a, S)` (Spur WL, `FEST.gewinntFuer`), aufgerufen über `app.js:458` `zeile(fen, pv)` → `Wl.vorschau(f, …)` aus
+  `chance()` (`app.js:1227`, „Stark! …“). `start` ist dort die Stellung **nach** dem Fehlzug Sxf7, der geschlagene Bauer f7 fehlt deshalb. Nachgerechnet:
+  heute `{art:'figur', n:1, satz:'Schwarz gewinnt einen Läufer und einen Springer für einen Turm.'}`; zählt man ab der Stellung **vor** Sxf7, liefert dieselbe
+  Funktion `{art:'nichts', n:0, satz:'Auf dem Brett ist noch kein Material gewonnen.'}`, auch das stimmt nicht. Vorschlag für WL (eine Scheibe mit Test):
+  (a) `zeile`/`vorschau` bekommen optional `vor` (Stellung vor dem Fehlzug, in `chance()` die Stellung vor `x.bad`); hat der Fehlzug geschlagen, zählt `ergebnis`
+  ab `vor`. Neue Art `tausch`, wenn beide Seiten etwas abgeben und |n| ≤ 1: „Schwarz bekommt Läufer und Springer, Weiß bekam Turm und Bauer. Nach Zählpunkten
+  6 gegen 6.“ (b) Nur bei `tausch` und Bewertung ≥ 1,5 Bauern für die Seite ein Grund aus geprüften Merkmalen: Leichtfiguren je Seite (Unterschied ≥ 2),
+  Damen noch auf dem Brett (= Mittelspiel), je gegnerischem Turm: offene oder halboffene Linie ja/nein (kein eigener Bauer auf der Linie). Satz
+  „Zwei Leichtfiguren sind im Mittelspiel meist stärker als Turm und Bauer“, mit „Der Turm hat noch keine offene Linie“ nur, wenn das Merkmal stimmt;
+  am Brett Felder der Leichtfiguren und des Turms markieren. Test: diese Stellung (Sätze wie oben) und ein Gegenbeispiel mit Turm auf offener Linie (ohne
+  Turmsatz). Eintrag unter `wiring` im Beiblatt.
+
+- **Integrator ku-sicht1 (1)+(2) stumm**: (1) war schon erledigt: tests/kurse-sicht.mjs läuft bei m-griechisches-geschenk bis zur Vertiefungsfrage
+  (Schritt 28 vor dem tiefer-Teil ist keine Frage mehr; 39 Ansichten ok). (2) „Geht das hier?“: nach der Antwort bleibt die Stelle stehen, Knöpfe **Weiter** und
+  Beenden (Beenden dort zählt die Stelle schon); bei gehtNicht werden die Felder markiert, die `warum` nennt (`Ku.felderIn`), bevor die Widerlegung läuft; der
+  bessere Zug kommt mit grünem Pfeil. Neu in `kurse.js`: `zugWorte(fen, san)` (Zug in Worten ohne Notation), `felderIn(t)`, `bedingungKurz(b)`, Feld `kurz?` je
+  Bedingung (höchstens 40 Zeichen, geht in `texte`). **Noch nicht gesprochen**: „Bedingung: …“ statt „Dafür fehlt: …“ und „Besser ist: …“, weil
+  `tests/stimme-kurse.test.mjs` „Dafür fehlt: “ fest abfragt und jeden gesprochenen Satz in der Sammlung von `tools/stimme.mjs` verlangt (beides Stimm-Agent,
+  Vorschlag unter `wiring`). Tests +3 in tests/kurse-lauf.test.mjs (Weiter wartet, Beenden zählt; Pfeil und Felder; Hilfsfunktionen). Sichttest
+  probe-m und m-griechisches-geschenk, 390/412/1280, hell und dunkel: 162 Ansichten ok, Bilder `/tmp/kurse-sicht/*-geht-weiter.png`.
+  Gate: 1891/1892, der eine Fehler `tests/kg-warnung.test.mjs` (Zeit 365 ms unter Last, fremde Datei) einzeln 5/5 grün; `check` in Ordnung.
+
 ## Nächster Schritt
 
-ku-aria1 fertig, ready aba38668: leere Bewertungsleiste trägt aria-label 'Bewertung ausgeblendet'; tests/kurse-sicht.mjs prüft das Label (probe-e, n-turmmatt: 128 Ansichten ok).
-Schmales Gate 839 grün, check ok. Weiter mit Rest ku-sicht1, dann KU.5, KU.6, Rest KU.7b. Einzelheiten im Beiblatt (`next`).
+ku-sicht1 fertig bis auf die zwei Sätze in `uebe`, die auf den Stimm-Agenten warten (`grep "bedingungKurz\|besser" tools/stimme.mjs`): dann Überschrift
+`SAETZE.fehlt='Bedingung: {t}'` mit `Ku.bedingungKurz(b)` und nach dem besseren Zug `SAETZE.besser` mit `Ku.zugWorte(…)`. Sonst weiter mit KU.5, KU.6, Rest KU.7b.

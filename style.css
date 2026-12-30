@@ -22,6 +22,7 @@ i{display:inline-block;flex:none;background:currentColor;-webkit-mask:var(--i) c
 /* Navigationsleiste */
 header{display:flex;align-items:center;gap:4px;min-height:calc(44px + env(safe-area-inset-top));padding:env(safe-area-inset-top) max(6px,env(safe-area-inset-right)) 0 max(6px,env(safe-area-inset-left));background:var(--bar-bg);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);z-index:3}
 header h1{flex:1;margin:0;text-align:center;font-size:17px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1.zwei{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;font-size:15px;line-height:1.2}/* ku-sicht1: langer Kurstitel zweizeilig */
 header button{background:none;color:var(--tint);min-width:44px;padding:0 10px;font-weight:400}
 #back i{width:20px;height:20px;--i:url(icons/chevron-left.svg)}
 #voice{margin-left:auto}#voice i,#set i{width:24px;height:24px;--i:url(icons/speaker.svg)}#voice[data-off] i{--i:url(icons/speaker-off.svg)}#set i{--i:url(icons/gear.svg)}body:has(#stage:not([hidden])) #set{display:none}
@@ -248,5 +249,6 @@ dialog.zg input[aria-invalid=true]{box-shadow:0 0 0 2px var(--red)}
 #talk p:has(+.tafel){font-size:15px;line-height:1.35;padding:7px 12px}#talk:has(.tafel){gap:6px}
 .tafel .gr{display:flex;justify-content:space-between;gap:8px;margin-top:3px;padding-top:2px;border-top:.5px solid var(--sep);font-size:12px;font-weight:600;color:var(--sec)}.tafel .gr:first-child{margin-top:0;padding-top:0;border-top:0}.tafel .gr span+span{font-weight:400}
 .tafel .z{display:grid;grid-template-columns:3.3em 3.7em repeat(3,minmax(0,1fr));gap:0 6px;align-items:baseline}
+.tafel .z[role=button]{cursor:pointer;margin:0 -4px;padding:0 4px;border-radius:6px}.tafel .z.an{background:color-mix(in srgb,var(--tint) 13%,transparent)}.tafel .z[role=button]:focus-visible{outline:2px solid var(--tint);outline-offset:-1px}
 .tafel .z small{font-size:11px;color:var(--sec)}.tafel .z>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tafel .z .wenig{grid-column:3/-1;font-size:13px;color:var(--sec)}
 @container (max-width:470px){.tafel .z{grid-template-columns:3.3em 3.7em repeat(2,minmax(0,1fr))}.tafel .z>span:nth-of-type(3){display:none}}
