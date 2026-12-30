@@ -909,7 +909,7 @@ Nicht: Dateien von st, `folgen.js`, `zeigen.js`, `board.js` (nur lesen und benut
 Ausgabe nur nach `$HOME/.local/share/schachcoach/kurse/film/` (sonst `/tmp/schachcoach-kurse/film/`), nie ins Repo. Rendern höchstens zwei zugleich; NVENC nur über `kai gpu run`, sonst
 libx264. Keine Effekte, keine Filter. Nichts hochladen, kein Konto, kein Schlüssel. Bis `kurse.js` auf main liegt: Layout und Ablauf mit `Fo.bilder` an vorhandenen Folgen bauen (ein Kurs ohne
 Fragen hat dieselbe Form), danach auf `kurse.bilder` umstellen. Stockfish nicht nötig.
-**Fertig heißt:** `npm test` und `npm run check` grün; Abnahmen KF.1 bis KF.5.
+**Fertig heißt:** `npm test` und `npm run check` grün; Abnahmen KF.1 bis KF.7.
 
 - [x] KF.1 `tools/kurs-film.mjs <id> --format quer|hoch [--stumm]`: quer mit Brett links und Text rechts (Kapitel, Zugzeile, Satz groß genug für den Fernseher und für das Handy quer),
   hochkant wie `tools/film.html`. Bewertungsleiste, Pfeile, Felder, Zeichen. Eine Frage zeigt „Was spielst du?“ mit sichtbarer Denkpause (fünf Sekunden, Balken), dann die Auflösung mit Begründung;
@@ -930,6 +930,12 @@ Fragen hat dieselbe Form), danach auf `kurse.bilder` umstellen. Stockfish nicht 
   (drei Sekunden, quer und hochkant), Musterverweis als kleine Zeile („Muster: griechisches Geschenk“). Metadaten: Stufe im Titel oder in der ersten Zeile, Muster als Stichwörter,
   Partiebezug mit Quelle in der Beschreibung, Kapitelmarken auch für Fallen. Kursübersicht: dritte Gruppe „Muster“, Filter nach Stufe, je Kurs der Merkspruch. Dauer des Kerns im Status
   nennen (Ziel 8 bis 15 Minuten; liegt ein Kurs darüber oder darunter, meldet `tools/kurs-film.mjs` es).
+- [ ] KF.7 **Pilotfilme (ab 30.12. 01:20, `kurse/index.json` liegt auf main):** `n-turmmatt`, `n-schluesselfelder`, `n-lucena` je quer (Kern) und hochkant (`kurz`), stumm, nach
+  `$HOME/.local/share/schachcoach/kurse/film/` (nicht `/tmp`), samt Zeitleiste und Metadaten (`tools/kurs-meta.mjs alle`). Höchstens zwei Renderläufe zugleich. Vorher im Werkzeug:
+  (a) bei offener Frage keine Bewertungsleiste im Bild (sie verrät die Antwort), erst mit der Auflösung wieder; (b) keine Notationszeile, höchstens der letzte Zug in Worten;
+  (c) Statistiktafel mit Herkunft je Zeile und echten Daten aus `kurse/stufen.json` (antworten/kf.md, kf-bilder1). Je Film drei Standbilder ansehen (Frage, Auflösung, Schlusstafel
+  mit Merkspruch), Dauer des Kerns und Pfade im Status. `e-london` und `m-griechisches-geschenk` folgen als zweite Scheibe, sobald sie im Index stehen; die Texte der Endspiele
+  bekommen noch eine Nacharbeit (Teil „Bis zum Matt“), danach genügt ein erneuter Aufruf: den Lauf als ein Skript mit Liste halten.
 
 
 ## KE – Meisterkurse: die 20 Eröffnungen, Zugfolgen und Rechnungen (Nachtauftrag 29.12.)
