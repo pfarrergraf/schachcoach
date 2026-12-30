@@ -4,7 +4,7 @@
 //   node tools/kurs-pruef.mjs <id> --texte         Sätze für die Stimme (JSON-Liste)
 //   node tools/kurs-pruef.mjs alle --index         kurse/index.json neu schreiben (ohne Probekurse, mit stufe, merkspruch, schritte, vorhanden; committet nur der Integrator)
 // Musterkurse dürfen in `in` Eröffnungen ohne Kurs nennen, wenn sie in kurse/plan/eroeffnungen.json oder linien.json stehen (Info, kein Hinweis).
-// Zusätzlich Hinweise des Nachtrags (Merkspruch, Fallen, Muster, Statistik, Partie …; bei „alle“ auch kursübergreifend). Ein Hinweis zählt als Fehler,
+// Zusätzlich Hinweise des Nachtrags (Merkspruch, Fallen, Muster, Statistik, Partie …; bei „alle“ auch kursübergreifend; gleiche Satzanfänge nur als Info). Ein Hinweis zählt als Fehler,
 // wenn kurse/index.json den Kurs als geprueft führt; im Index steht geprueft nur ohne Fehler und ohne Hinweise.
 // Dazu Hinweise der Gegenlesung (Ku.regeln: Notation, Bedingungen, aus gegen s, Schlag- und Deckungssätze, gleiche Fragen); sie zählen nie als Fehler
 // und ändern den Stand im Index nicht.
@@ -35,7 +35,7 @@ const alleK={};for(const id of ids()){try{alleK[id]=lies(id+'.json')}catch{}}
 const plan0=kann('plan/eroeffnungen.json'),linien=JSON.parse(fs.readFileSync(new URL('../linien.json',import.meta.url),'utf8')),plan=Ku.eroeffnungen(plan0,linien);
 const vorhanden=new Map((kann('plan/endspiele.json')||[]).filter(e=>e.vorhanden).map(e=>[e.id,e.vorhanden]));
 const geprueft=new Set((kann('index.json')||[]).filter(e=>e.stand=='geprueft').map(e=>e.id));
-const Q=ziel=='alle'?Ku.quer(Object.values(alleK).filter(K=>K?.id),{sprueche:{...sp,...psp}}):{};
+const KS=Object.values(alleK).filter(K=>K?.id),Q=ziel=='alle'?Ku.quer(KS,{sprueche:{...sp,...psp}}):{},A=ziel=='alle'?Ku.anfaenge(KS,{sprueche:{...sp,...psp}}):{};
 
 let schlecht=0;const index=[];
 for(const id of liste){let K;try{K=lies(id+'.json')}catch(e){console.log(`${id}: nicht lesbar (${e.message})`);schlecht++;continue}
@@ -47,6 +47,7 @@ for(const id of liste){let K;try{K=lies(id+'.json')}catch(e){console.log(`${id}:
  if(F.length){schlecht++;console.log(`${id}: ${F.length} Fehler`);for(const x of F)console.log('  '+x)}else console.log(`${id}: gut (${Ku.anzahl(K)} Schritte, ${Ku.bilder(K).filter(b=>b.frage).length} Fragen)${H.length?`, ${H.length} Hinweise`:''}`);
  for(const x of H)console.log('  Hinweis: '+x);
  for(const x of Ku.regeln(K,{plan:plan0,linien}))console.log('  Hinweis (Lesung): '+x);
+ for(const x of A[K.id]||[])console.log('  Info: '+x);
  for(const r of Ku.inKurse(K,alleK))if(!r.kurs&&plan.has(r.id))console.log(`  Info: in ${r.id} noch ohne Kurs (Verweis als Text)`);
  if(!K.probe)index.push(Ku.eintrag(K,F.length||H.length?'entwurf':'geprueft',daten(K).sprueche,vorhanden.get(id)))}
 if(flag('--index')){index.sort((a,b)=>a.art.localeCompare(b.art)||a.rang-b.rang);fs.writeFileSync(new URL('index.json',D),'[\n'+index.map(e=>JSON.stringify(e)).join(',\n')+'\n]\n');console.log('kurse/index.json:',index.length,'Kurse')}
