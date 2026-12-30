@@ -391,7 +391,7 @@ Zwölf tatsächlich angesehene Standbilder unter `/tmp/schachcoach-kurse/film/kf
 
 ## Nächster Schritt
 
-Die fünf älteren Filme sind mit kf-film8 neu (Serie 12, oben). Offen ist nur n-halten hochkant: erst, wenn ke die `kurzfassung` in `kurse/n-halten.json` gekürzt hat (Vorschlag `[1,3,4]`) und das auf main liegt; dann `git diff --quiet main -- kurse/n-halten.json`, `ls ~/.local/share/schachcoach/kurse/stimme/n-halten/` und `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-halten` (quer wird dabei wegen geänderter Kursdatei ebenfalls neu gerendert). Noch nicht gerendert (Stand 10:15, per `ls` belegt): **n-reserve-tempo** (Ton liegt seit 08:20 unter `stimme/`, aber main hat mit cab49c0c einen neueren Kurstext, der in kf fehlt; erst nach Rebase durch den Integrator), **m-grundreihe** (Kurs = main 70ceb90f, Ton liegt seit 07:53 unter `stimme/`; nicht freigegeben in kf-serie9, deshalb nicht von selbst gerendert), **n-fern** und **e-italienisch** (kein Ton unter `stimme/`). Nächste Scheibe, sobald kf auf main steht: `--serie m-grundreihe n-reserve-tempo` mit Ton (Blob vorher gegen main), dann Dauer, Blob, Tonprüfung, Standbild hier.
+Nächste Scheibe: `n-reserve-tempo` quer und hoch mit Ton. Die frühere Synchronisierungssperre ist entfallen: Kursdatei bei dieser Runde im Worktree und auf main Blob `5addd4dfd7c268828a46da1980c8840f130fcd42`, Tonexport liegt vor. Vor dem Start erneut `git diff --quiet main -- kurse/n-reserve-tempo.json` prüfen, dann `/home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-reserve-tempo > /tmp/kf-serie14.log 2>&1`. Danach Dauer, Blob, Tonprüfung und je drei angesehene Standbilder dokumentieren. `m-grundreihe` ist in Serie 13 vollständig fertig (unten). `n-halten` hoch wartet weiter auf ke: lokale Kurzfassung noch `[1,2,3,4]`, vereinbart `[1,3,4]`; keine Kursdatei selbst ändern. Später: Bauernendspiel-Reihe aus fertigen Einzelfilmen planen (Antwort kf-reihen8), nichts hochladen.
 
 ## Runde c3, 30.12.2026: kf-film8 Punkt 2 und 3
 
@@ -490,3 +490,35 @@ Gate dieser Runde:
 - Ergänzend eigene Tests `node --test tests/kurs-film*.mjs tests/kurs-seite*.mjs`: Exit 1, 1/6 Dateitests grün, 5/6 fehlgeschlagen; `/tmp/kf-own-20261230.log`. Direkter Kerntest `node tests/kurs-film-kern.test.mjs`: 10/12 grün, die zwei übrigen scheitern mit `spawnSync git EPERM` und `spawnSync ffmpeg EPERM`; `/tmp/kf-own-direct-20261230.log`. Diese direkte Diagnose belegt Sandboxfehler für diese beiden Prüfungen, nicht für sämtliche fremden Fehler.
 
 Übergabe nur der Spurdateien. `ready: null`, kein `ready: true` im Commitauftrag, weil die eigentliche Render-Scheibe noch offen ist. Keine neuen Abhängigkeiten.
+
+
+## Runde x2, 30.12.2026: Serie 13 – m-grundreihe mit Ton
+
+Genau eine Scheibe aus KF.8c: `m-grundreihe` quer und hochkant erstmals mit dem vorhandenen Stimme-B-Export gerendert. Aufruf über `/home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie m-grundreihe`, nacheinander auf Port 8992, Software-Chromium und CPU/libx264. Erster Sandboxversuch scheiterte am Schreibschutz von KAIs Sperrdatei; derselbe autorisierte Aufruf außerhalb der Sandbox wartete auf `schach-ton` und endete anschließend mit Exit 0. Keine fremde Reservierung verändert. Log: `/tmp/kf-serie13.log`.
+
+Ablage: `/home/benjamin_graf/.local/share/schachcoach/kurse/film/`.
+
+| Film | Dauer | Bytes | Bild / Ton laut ffprobe | gesprochene Szenen | längste Stille |
+| --- | --- | --- | --- | --- | --- |
+| `m-grundreihe.quer.mp4` | 293,467 s (4:53,5) | 9.054.774 | 293,467 / 293,466 s | 38, keine ohne Ton | 7,156 s |
+| `m-grundreihe.hoch.mp4` | 172,733 s (2:52,7) | 5.291.561 | 172,733 / 172,733 s | 22, keine ohne Ton | 6,420 s |
+
+Beide `<id>.<format>.render.json` melden `pruefung.ok:true`, Tonspur vorhanden, keine Fehler. Quer 1920×1080, hoch 1080×1920, je 30 fps (Rendererprüfung). Hochkant unter drei Minuten. Bestehender Dauerhinweis quer: Kern unter acht Minuten; keine Lesezeit gekürzt, kein Kursinhalt geändert.
+
+Blobs aus beiden Renderberichten (Kurs, Bewertung und Merksprüche vor dem Lauf gegen main geprüft):
+
+- Kurs `70ceb90f3e28d590b5f9231f882d514cad518b27`.
+- Bewertung `8c0134a7864c3dda6fb512d368df71c48ea6e607`.
+- Merksprüche `33ccd3c29b6dc44898411eb26ee738f040e03400`.
+- Tonindex `c43881d0c012600f9c4e0bd284a12c7e6263bca4`.
+
+Sechs Standbilder tatsächlich angesehen: `standbilder/m-grundreihe.<quer|hoch>.<frage|antwort|merkspruch>.png` im Filmordner. In beiden Formaten vollständiges Brett und lesbare Texte. Frage ohne Bewertungsleiste, mit „Weiß am Zug“ und Denkpausenbalken. Auflösung mit Pfeil d6–d8, markierten Bauern f7/g7/h7 und sichtbarer Leiste. Merkspruch samt Brett vollständig im Bild. Metadaten unter `meta/m-grundreihe.<quer|hoch>.{json,txt}` und lokale Filmübersicht vom Serienlauf neu geschrieben. Nichts hochgeladen.
+
+Prüfungen:
+
+- Eigene Tests `node --test tests/kurs-film*.mjs tests/kurs-seite*.mjs` außerhalb der Sandbox: **41/41 bestanden**, nichts übersprungen; `/tmp/kf-own-r13.log`.
+- Vorgeschriebener Gesamtbefehl `node --test tests/*.test.mjs` exakt in der Sandbox gestartet: fremde Datei `tests/be-messung.test.mjs` mit Exit 1; danach ohne weiteren Fortschritt beendet (Strg-C, Exit 130). Kein grünes Gesamtgate behauptet; fremden Fehler gemäß Integratorantwort `kf-gate` nicht untersucht. Log `/tmp/kf-gate-tests-r13.log`. Runner prüft das volle Gate vor Merge.
+- `node tools/check.mjs` mit `STOCKFISH=/home/benjamin_graf/.local/bin/stockfish`: **Exit 0**, 144 Lektionen, drei bestehende Gambit-Hinweise; `/tmp/kf-gate-check-r13.log`.
+- `git diff --check`: grün.
+
+Alle KF-Haken waren schon gesetzt; TASKS.md und Shared Files unverändert. Bereit-Auftrag für diese abgeschlossene Render-Scheibe nach grünem eigenem Gate gemäß Integratorantwort `kf-gate`; keine neue Paketabhängigkeit. Nächste Scheibe: n-reserve-tempo, keine Synchronisierungsblockade mehr.

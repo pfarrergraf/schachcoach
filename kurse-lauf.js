@@ -12,7 +12,9 @@
 // Zurück oder ein Link in den Teil spielt ihn ohne Frage.
 // Ohne ctx.tiefer keine Frage, die Vertiefung läuft mit.
 // In der Pause zusätzlich „Link zu dieser Stelle“ (nur mit ctx.link): ctx.link(nr) mit der Nummer des Schritts, der gerade steht (KU.3).
-// ctx = {B, say, acts, bar, line, tick, alive, talk, hush, quiet, input, wert?(fen|null), engine?(fen), stelle?(nr), frage?(ergebnis), stufen?, tafel?(zeilen, {seite, ep}), tiefer?(nr, wahl?), link?(nr)}.
+// Verweis (KU.7b): Ku.verweisAm(K, P, n, ctx.index, ctx.namen) je Bild; beim ersten Auftreten im Teil „Das kennst du aus „…“.“ (SAETZE.kennst), solange das Bild steht
+// je Kurs aus dem Index ein Knopf (SAETZE.zumKurs) → ctx.verweis(id, nr) mit der Nummer des Schritts (Rückweg macht die App); ohne Kurs nur der Satz. Ohne ctx.index kein Verweis.
+// ctx = {B, say, acts, bar, line, tick, alive, talk, hush, quiet, input, wert?(fen|null), engine?(fen), stelle?(nr), frage?(ergebnis), stufen?, tafel?(zeilen, {seite, ep}), tiefer?(nr, wahl?), link?(nr), index?, namen?, verweis?(id, nr)}.
 // Liefert {fertig:true, fragen:[{nr, versuche, fehl, tipp, erst, geloest}]} (erst = richtig beim ersten Versuch ohne Tipp; für KU.4).
 import {Chess} from './chess.js';import {de} from './explain.js';import * as Ku from './kurse.js';
 
@@ -31,7 +33,7 @@ export const SAETZE={richtig:'Richtig.',loesung:'Ich zeige dir die Lösung.',son
  ueMatt:'Matt. Geschafft.',ueMattGegner:'Matt. Diesmal gewinnt der Gegner. Versuch es noch einmal.',ueDurch:'Der Bauer ist durch. Geschafft.',ueGehalten:'Gehalten. Geschafft.',
  ueGewinn:'Geschafft. Du stehst auf Gewinn.',ueGewinnNicht:'Die Züge sind um, und du stehst noch nicht auf Gewinn. Versuch es noch einmal.',ueZuegeUm:'Die Züge sind um. Versuch es noch einmal.',
  ueZuEnde:'Die Partie ist zu Ende, aber das Ziel ist nicht erreicht. Versuch es noch einmal.',ueVerloren:'Die Stellung ist jetzt verloren. Versuch es noch einmal.',
- ohneWert:'Ich kann die Stellung gerade nicht bewerten. Versuch es später noch einmal.'};
+ ohneWert:'Ich kann die Stellung gerade nicht bewerten. Versuch es später noch einmal.',kennst:'Das kennst du aus „{t}“.',zumKurs:'Zu „{t}“'};
 const UCI=/^[a-h][1-8][a-h][1-8][qrbn]?$/;
 const mache=(c,s)=>{try{return typeof s!='string'?null:UCI.test(s)?c.move({from:s.slice(0,2),to:s.slice(2,4),promotion:s[4]}):c.move(s.replace(/[!?]+$/,''))}catch{return null}};
 
@@ -43,9 +45,10 @@ export async function spiele(ctx,K,{ab=1,warte=ms=>new Promise(r=>setTimeout(r,m
  // W = Wahl je tiefer-Teil (Schlüssel tn: erste Schrittnummer des Teils); nach „Nein“ gehört der Teil nicht mehr zum Weg; hinter = erstes Bild ab n, das zum Weg gehört
  const W=new Map,kap=Ku.kapitel(K),tn=n=>kap[P[n].teil].nr,weg=n=>!!P[n]?.tiefer&&W.get(tn(n))===false,hinter=n=>{while(n<P.length&&weg(n))n++;return n};
  const zurueck=()=>{let n=anf(Math.max(0,anf(i)-1));while(n>0&&weg(n))n=anf(n-1);geh(weg(n)?anf(i):n)},vor=()=>{if(!P[i])return;let n=i<ende(i)?ende(i):i+1;if(weg(n))n=hinter(n);if(aus&&n<P.length)n=ende(n);geh(n);gesprungen=false};
+ let vw=[];const VG=new Set,vwKnoepfe=()=>ctx.verweis?vw.filter(v=>v.kurs).map(v=>[SAETZE.zumKurs.replace('{t}',v.titel),()=>{if(P[i]){hush();ctx.verweis(v.id,P[i].nr)}}]):[];
  const selbstKnopf=['Selbst spielen',()=>{if(!P[i])return;wunsch=true;geh(i)}];
  const klein=l=>Object.assign(l,{art:'klein'}),knoepfe=()=>acts(klein([['Zurück',zurueck],aus?['Weiter',()=>{aus=false;knoepfe();weck('sprung')},1]:['Pause',()=>{aus=true;hush();knoepfe();weck('halt')}],['Vor',vor],selbstKnopf,
-  ...aus&&ctx.link?[['Link zu dieser Stelle',()=>{if(P[i])ctx.link(P[i].nr)}]]:[]]));
+  ...aus&&ctx.link?[['Link zu dieser Stelle',()=>{if(P[i])ctx.link(P[i].nr)}]]:[],...vwKnoepfe()]));
  // Stumm oder ohne Clip: Zeit zum Lesen statt Zeit zum Hören
  const lese=(t,nach=1000)=>{const t0=Date.now();return Promise.race([new Promise(r=>weck=r),(async()=>{await quiet();const d=Date.now()-t0;if(d<t.length*25)await warte(Math.max(1800,t.length*62)-d);await warte(nach)})()])};
  const zeig=b=>{B.set(b.fen,{side:K.seite,last:b.last});if(b.a.length)B.arrows(b.a);if(b.m&&b.zug)B.badge(b.last.to,b.m,FARBE[b.m]);if(b.felder.length)B.hint(b.felder);ctx.wert?.(b.frage?null:b.fen)};
@@ -91,8 +94,10 @@ export async function spiele(ctx,K,{ab=1,warte=ms=>new Promise(r=>setTimeout(r,m
   const b=P[i],n=i;zeig(b);if(b.zug)tick();bar((i+1)/P.length);line(b.k,b.frage?null:{history:()=>b.h});ctx.stelle?.(b.nr);
   const T=b.stat&&ctx.tafel?Ku.tafel(ctx.stufen,b.stat,{seite:K.seite}):null,mehr=T?T.length*1500:0;
   if(b.text||T){if(!behalte)talk.replaceChildren();if(b.m&&b.zug)say(`${de(b.zug.san)}${b.m}`,FARBE[b.m],null);if(b.text)say(b.text);if(T)ctx.tafel(T,{seite:K.seite||b.stat.split(' ')[1],ep:b.stat})}behalte=false;
+  const v=ctx.index&&!b.frage?Ku.verweisAm(K,P,n,ctx.index,ctx.namen):[];if(v.map(x=>x.id).join()!=vw.map(x=>x.id).join()){vw=v;knoepfe()}
+  let vt='';for(const x of v)if(!VG.has(b.teil+'|'+x.id)){VG.add(b.teil+'|'+x.id);const t=SAETZE.kennst.replace('{t}',x.titel);vt+=' '+t;say(t,'stat')}
   if(b.frage){const w=await frage(b,n);if(w=='weiter'&&i==n)i++;knoepfe();continue}
-  let w=await(b.text?lese(b.text,(b.antwort?2500:1000)+mehr):Promise.race([new Promise(r=>weck=r),warte(1300+mehr)]));alive();
+  let w=await(b.text||vt?lese(b.text+vt,(b.antwort?2500:1000)+mehr):Promise.race([new Promise(r=>weck=r),warte(1300+mehr)]));alive();
   while(w!='sprung'&&aus){w=await new Promise(r=>weck=r);alive()}
   if(w!='sprung'&&i==n)i++}
  hush();return{fertig:true,fragen:[...E.values()]}}

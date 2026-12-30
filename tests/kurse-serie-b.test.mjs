@@ -5,7 +5,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';import {ENDSPIELE} from '../endspiele.js';import {TB_ABLAGE} from '../tools/kurs-tb.mjs';
 import {uebungEnde} from '../kurse-lauf.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
+const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
 const P=id=>plan.find(e=>e.id==id),ohne=s=>s.replace(/[!?]+$/,'');
 const ablage=(id,dir='serie')=>{try{return JSON.parse(fs.readFileSync(path.join(TB_ABLAGE,dir,id+'.json'),'utf8'))}catch{return null}};
@@ -225,4 +225,23 @@ test('n-philidor: sechste Reihe, ungedeckter König nach e6 und gesichertes Remi
   if(i==zuege.length-1)assert.equal(ende.bestanden,true);else assert.equal(ende,null);
  }
  assert.deepEqual(K['n-halten'].kurzfassung,[1,3,4]);
+});
+
+// KE.6: Rückendeckung, freies Königsfeld b7 und die Zwischenzugfolge nach der Umwandlung.
+test('n-turm-hinter-freibauer: erst decken, König vor den Bauern, dann Zwischenzug zum Turmgewinn',()=>{
+ const k=K['n-turm-hinter-freibauer'],B=Ku.bilder(k),Q=B.filter(b=>b.frage).map(b=>b.frage);
+ assert.equal(Q.length,2);
+ const c=new Chess(k.fen);assert.equal(c.get('b5')?.type,'p');
+ assert.ok(c.isAttacked('b5','b'));assert.ok(!c.isAttacked('b5','w'));
+ c.move(Q[0].m);assert.equal(c.get('b1')?.type,'r');assert.ok(c.isAttacked('b5','w'));
+ c.move('Kg6');c.move('b6');assert.ok(c.isAttacked('b6','w'),'Turm deckt auch den vorgerückten Bauern');
+ c.move('Kf5');assert.equal(Ku.epd(c.fen()),Ku.epd(Q[1].fen));
+ assert.equal(c.get('b7'),undefined);const frueh=new Chess(c.fen());frueh.move('b7');assert.equal(frueh.get('b7')?.type,'p');
+ const v=new Chess(k.fen);for(const b of B.filter(b=>b.haupt&&b.zug))v.move(b.zug.san);
+ assert.equal(v.get('b8')?.type,'q');assert.ok(v.inCheck());
+ v.move('Rxb8');assert.equal(v.get('b8')?.color,'b');assert.ok(!v.moves().includes('Kxb8'),'König c7 deckt den Turm zunächst');
+ v.move('Rc1+');assert.ok(v.inCheck());v.move('Kd6');assert.ok(v.moves().includes('Kxb8'));
+ v.move('Kxb8');assert.equal(v.board().flat().filter(p=>p?.type=='r'&&p.color=='b').length,0);
+ assert.equal(v.board().flat().filter(p=>p?.type=='r'&&p.color=='w').length,1);
+ assert.equal(k.ueben[0].ziel,'umwandlung');
 });
