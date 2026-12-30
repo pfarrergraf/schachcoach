@@ -1,6 +1,32 @@
-# Spur KF – Stand 30.12.2026 (KF.7, zweite Scheibe: e-london quer)
+# Spur KF – Stand 30.12.2026 (KF.7 abgehakt: sechs Endspielfilme; e-london als Probe)
 
-## Diese Runde: Statistiktafel, 16 Minuten, zügige Folgen (kf-stat1, kf-laenge1)
+## Diese Runde: sechs Endspielfilme, Renderfehler behoben (kf-weiter2)
+
+main hereingeholt (fast-forward auf `4be8d7f`, Kurzfassungen von ka `3db1dac6`). **KF.7 abgehakt:** alle drei Endspiele quer (Kern) und hochkant (`kurzfassung`), stumm, mit Zeitleiste, Metadaten und Standbildern.
+
+- **Fehler im eigenen Werkzeug behoben** (`b57eb34`): `render()` las seit `ba02ff0` die Kursart aus einem undefinierten `K` („K is not defined“); `--plan` und die Unit-Tests rechnen ohne `render()` und sahen es nicht. Neuer Test im Bildtest rendert `probe-n` hochkant ganz (ffmpeg, ffprobe, Chrome; 23 s), ohne Fix rot, mit Fix grün.
+- Aufruf: `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-turmmatt n-schluesselfelder n-lucena --stumm` (zwei Läufe zugleich), exit 0.
+
+### Pilotfilme der Endspiele (stumm, libx264)
+
+Unter `~/.local/share/schachcoach/kurse/film/`, je mit `.json`-Zeitleiste; Metadaten `meta/<id>.<format>.{json,txt}`; Standbilder `standbilder/<id>.<format>.<einstieg|frage|antwort|merkspruch>.png`.
+
+| Film | Dauer | Bytes |
+| --- | ---: | ---: |
+| `n-turmmatt.quer.mp4` | 184,0 s (3:04) | 2.335.509 |
+| `n-turmmatt.hoch.mp4` (kurzfassung 1,3,4,5,6) | 159,8 s (2:40) | 1.986.536 |
+| `n-schluesselfelder.quer.mp4` | 187,0 s (3:07) | 2.532.364 |
+| `n-schluesselfelder.hoch.mp4` (1,2,3,5) | 152,6 s (2:33) | 2.103.015 |
+| `n-lucena.quer.mp4` | 267,6 s (4:28) | 3.763.110 |
+| `n-lucena.hoch.mp4` (1,2,3,5) | 146,6 s (2:27) | 1.965.451 |
+
+Kern quer je unter acht Minuten (bei Endspielen erwartet, CLI meldet es als Hinweis); n-lucena wuchs mit der Nacharbeit von ka von 3:53 auf 4:28. Hochkant alle unter drei Minuten.
+
+**Standbilder (angesehen):** n-lucena hoch Frage (ohne Leiste, „Was spielst du? · Weiß am Zug“, Brett ganz), n-turmmatt hoch Auflösung (grüner Pfeil, Kastenfelder, Schachmarke, „Weiß: Turm nach a6, Schach“, Leiste mit #), n-schluesselfelder quer Merkspruch („Der König geht voran, der Bauer kommt nach.“ neben dem Brett der Schlussstellung). Nichts abgeschnitten.
+
+**Prüfung:** `node --test tests/kurs-film*.test.mjs tests/kurs-seite*.test.mjs` **32/32 grün**; `node tools/check.mjs` grün (144 Lektionen, drei bestehende Gambit-Hinweise); `git diff --check` sauber.
+
+## Vorrunde: Statistiktafel, 16 Minuten, zügige Folgen (kf-stat1, kf-laenge1)
 
 - **Tafel im Film höchstens drei Zeilen:** Stufen des Schritts (`statStufen`, sobald `kurse.js` es durchreicht, siehe wiring), sonst 1400, 2000, Großmeister; fehlt eine oder hat sie unter 100 Partien, rückt die nächste Stufe mit Zahlen nach. Reihenfolge wie `stufen[]`.
 - **Punkte aus Sicht des Lernenden:** „Weiß holt 52 %“ bzw. „Schwarz holt …“ nach `K.seite`; zieht der Gegner, 1 − Punkte des Ziehenden.

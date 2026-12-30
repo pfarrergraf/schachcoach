@@ -930,7 +930,7 @@ Fragen hat dieselbe Form), danach auf `kurse.bilder` umstellen. Stockfish nicht 
   (drei Sekunden, quer und hochkant), Musterverweis als kleine Zeile („Muster: griechisches Geschenk“). Metadaten: Stufe im Titel oder in der ersten Zeile, Muster als Stichwörter,
   Partiebezug mit Quelle in der Beschreibung, Kapitelmarken auch für Fallen. Kursübersicht: dritte Gruppe „Muster“, Filter nach Stufe, je Kurs der Merkspruch. Dauer des Kerns im Status
   nennen (Ziel 8 bis 15 Minuten; liegt ein Kurs darüber oder darunter, meldet `tools/kurs-film.mjs` es).
-- [ ] KF.7 **Pilotfilme (ab 30.12. 01:20, `kurse/index.json` liegt auf main):** `n-turmmatt`, `n-schluesselfelder`, `n-lucena` je quer (Kern) und hochkant (`kurz`), stumm, nach
+- [x] KF.7 **Pilotfilme (ab 30.12. 01:20, `kurse/index.json` liegt auf main):** `n-turmmatt`, `n-schluesselfelder`, `n-lucena` je quer (Kern) und hochkant (`kurz`), stumm, nach
   `$HOME/.local/share/schachcoach/kurse/film/` (nicht `/tmp`), samt Zeitleiste und Metadaten (`tools/kurs-meta.mjs alle`). Höchstens zwei Renderläufe zugleich. Vorher im Werkzeug:
   (a) bei offener Frage keine Bewertungsleiste im Bild (sie verrät die Antwort), erst mit der Auflösung wieder; (b) keine Notationszeile, höchstens der letzte Zug in Worten;
   (c) Statistiktafel mit Herkunft je Zeile und echten Daten aus `kurse/stufen.json` (antworten/kf.md, kf-bilder1). Je Film drei Standbilder ansehen (Frage, Auflösung, Schlusstafel
