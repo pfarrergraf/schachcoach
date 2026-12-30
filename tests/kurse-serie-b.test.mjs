@@ -5,7 +5,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';import {ENDSPIELE} from '../endspiele.js';import {TB_ABLAGE,serieDatei} from '../tools/kurs-tb.mjs';
 import {uebungEnde} from '../kurse-lauf.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer','n-turm-spiess','n-gedeckter-freibauer','n-turm-bauer','n-ungleiche-laeufer','n-turm-abtausch-freibauer','n-springergabel-turm','n-turm-aktiver-koenig','n-turm-abschneiden','n-turm-siebte-reihe','n-laeuferspiess-turm','n-vierte-reihe-opposition','n-ferne-opposition','n-dame-spiess','n-kurze-seite'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
+const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer','n-turm-spiess','n-gedeckter-freibauer','n-turm-bauer','n-ungleiche-laeufer','n-turm-abtausch-freibauer','n-springergabel-turm','n-turm-aktiver-koenig','n-turm-abschneiden','n-turm-siebte-reihe','n-laeuferspiess-turm','n-vierte-reihe-opposition','n-ferne-opposition','n-dame-spiess','n-kurze-seite','n-dame-schlaegt-turm'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
 const P=id=>plan.find(e=>e.id==id),ohne=s=>s.replace(/[!?]+$/,'');
 const ablage=(id,dir='serie')=>{try{
@@ -664,4 +664,55 @@ test('n-kurze-seite: alle Remisantworten, Werte, Herkunft, Widerlegungen und Bau
   assert.ok(q?.w[f.m]);assert.deepEqual(q.w[f.m][1].split(' '),f.widerlegung.slice(0,q.w[f.m][1].split(' ').length))}
  for(const b of B.filter(b=>b.zug)){assert.equal(b.hk,'T');assert.ok(Z[Ku.epd(b.zug.before)]?.some(z=>z.san==b.zug.san),b.zug.san);
   if(b.haupt)assert.equal(T[Ku.epd(b.zug.after)].tb,'draw',b.zug.san+' muss remis halten')}
+});
+
+
+// Die offene d-Linie bedroht beide Schwerfiguren; der sofortige Schlag mit Schach
+// gewinnt am schnellsten. Nach dem Turmgewinn bleibt die Dame vor dem König geschützt.
+test('n-dame-schlaegt-turm: gegenseitiger Angriff, Turmgewinn mit Schach, Königshilfe und Damenverlust',()=>{
+ const k=K['n-dame-schlaegt-turm'],B=Ku.bilder(k),Q=B.filter(b=>b.frage).map(b=>b.frage);
+ assert.equal(Q.length,2);
+ const start=new Chess(k.fen);assert.ok(start.isAttacked('d8','w'));assert.ok(start.isAttacked('d1','b'));
+ assert.equal(Q[0].m,'Qxd8+');const schlag=start.move(Q[0].m);assert.equal(schlag.captured,'r');assert.ok(start.isCheck());
+ assert.ok(start.moves({verbose:true}).every(m=>m.piece=='k'),'Schwarz muss mit dem König ausweichen');
+ assert.equal(start.board().flat().filter(p=>p?.color=='b').length,1);
+ const falsch=new Chess(k.fen);falsch.move('Kb1');const r=falsch.move(Q[0].w.Kb1[1]);
+ assert.equal(r.captured,'q');assert.ok(falsch.isCheck());assert.equal(falsch.get('d1').type,'r');
+ assert.equal(Q[1].m,'Ka2');const hilfe=new Chess(Q[1].fen);hilfe.move(Q[1].m);assert.equal(hilfe.get('a2').type,'k');
+ const opfer=new Chess(Q[1].fen);assert.ok(opfer.move('Qf6+').san.endsWith('+'));
+ assert.equal(opfer.move('Kxf6').captured,'q');assert.ok(opfer.isInsufficientMaterial(),'ungedecktes Schach verschenkt den Gewinn');
+ const c=new Chess(k.fen);let n=0;
+ for(const b of B.filter(b=>b.haupt&&b.zug)){
+  const m=c.move(b.zug.san);if(m.color==k.seite)n++;
+  const ende=uebungEnde(k.ueben[0],c,n,m);
+  if(c.isCheckmate())assert.equal(ende.bestanden,true);else assert.equal(ende,null,'Übung läuft nach dem Turmgewinn bis Matt');
+ }
+ assert.ok(c.isCheckmate());assert.equal(c.get('c3').type,'k');assert.equal(c.get('f1').type,'q');assert.equal(c.get('d1').type,'k');
+ const frei=new Chess(c.fen());frei.remove('d1'); // Der König verdeckt vor dem Wegziehen den Damenstrahl nach c1.
+ for(const f of ['c1','c2','d2','e1','e2'])assert.ok(frei.isAttacked(f,'w'),f+': kein Fluchtfeld');
+ assert.equal(k.teile.at(-1).k,'Was du mitnimmst');assert.equal(typeof k.teile.at(-1).z.at(-1),'string');
+});
+
+test('n-dame-schlaegt-turm: alle Gewinnantworten, Schachfallen, Werte, Herkunft, Widerlegung und Baum aus KN.6',{skip:!TB['n-dame-schlaegt-turm']&&'externe Tablebase-Ablage fehlt'},()=>{
+ const id='n-dame-schlaegt-turm',k=K[id],p=P(id),A=ablage(id),{T,Z}=TB[id],B=Ku.bilder(k),Q=B.filter(b=>b.frage).map(b=>b.frage);
+ assert.deepEqual(A.eintrag,p,'versionsgebundene Belege passen zum Plan');
+ assert.deepEqual(B.filter(b=>b.haupt&&b.zug).map(b=>b.zug.san),p.folge);
+ assert.deepEqual(k.ueben[0].baum,A.baum);assert.deepEqual(Ku.pruefe(k,{wert:W[id],buch}),[]);
+ for(const f of Ku.stellungen(k)){const e=Ku.epd(f),t=T[e];assert.ok(t,e+' ohne Beleg');const s=f.split(' ')[1]=='w'?1:-1;
+  assert.deepEqual(W[id].k[e],{tb:weiss(f,t),dtz:s*(t.dtz??0)||0,dtm:s*(t.dtm??0)||0},e)}
+ for(const q of Q){const zl=Z[Ku.epd(q.fen)];
+  assert.deepEqual([q.m,...Object.keys(q.ok||{})].sort(),zl.filter(z=>z.tb=='loss').map(z=>z.san).sort(),q.q);
+  for(const w of Object.keys(q.w||{}))assert.notEqual(zl.find(z=>z.san==w)?.tb,'loss',w);
+ }
+ const zl=Z[Ku.epd(k.fen)];assert.equal(zl.find(z=>z.san=='Qb1').tb,'draw');
+ assert.ok(zl.filter(z=>z.tb=='loss'&&z.san!=Q[0].m).every(z=>Math.abs(z.dtm)>Math.abs(zl.find(z=>z.san==Q[0].m).dtm)),'Turmgewinn ist schnellster Gewinnweg');
+ assert.equal(zl.find(z=>z.san=='Kb1').tb,'win');
+ assert.deepEqual(Q[0].w.Kb1[1].split(' '),p.fehler[0].widerlegung);
+ const z2=Z[Ku.epd(Q[1].fen)];
+ assert.deepEqual(z2.filter(z=>z.tb=='draw').map(z=>z.san).sort(),['Qf6+','Qf8+','Qg8+','Qh8+']);
+ for(const san of z2.filter(z=>z.tb=='draw').map(z=>z.san)){const c=new Chess(Q[1].fen);c.move(san);
+  const schlaege=c.moves({verbose:true}).filter(z=>z.piece=='k'&&z.captured=='q');assert.equal(schlaege.length,1);
+  c.move(schlaege[0].san);assert.ok(c.isInsufficientMaterial(),san+': Damenschlag endet mit bloßen Königen');
+ }
+ for(const b of B.filter(b=>b.zug)){assert.equal(b.hk,'T');assert.ok(Z[Ku.epd(b.zug.before)]?.some(z=>z.san==b.zug.san),b.zug.san)}
 });
