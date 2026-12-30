@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {bilder} from '../kurse.js';
 import {kapitelmarken} from '../tools/kurs-meta.mjs';
-import {kursbilder,drehplan,stattafel,dauerHinweis,kursdaten,argumente,serienauftraege,serie,standbildzeiten} from '../tools/kurs-film.mjs';
+import {kursbilder,drehplan,stattafel,statpfeile,STATFARBEN,dauerHinweis,kursdaten,argumente,serienauftraege,serie,standbildzeiten} from '../tools/kurs-film.mjs';
 
 const lies=n=>JSON.parse(fs.readFileSync(new URL('../kurse/'+n,import.meta.url)));
 const K=lies('probe-e.json'),W=lies('probe-e.wert.json'),daten=kursdaten(K);
@@ -40,23 +40,33 @@ test('Merkspruch als Schlusstafel: genau drei Sekunden, quer und hochkant, ohne 
  assert.ok(!P.some(b=>b.tafel==='merkspruch'));assert.ok(meldungen.some(m=>/Merkspruch fehlt/.test(m)));
 });
 
-test('Statistiktafel: Stufen in Dateireihenfolge mit Herkunft, Punktquote ab 100 Partien je Zug, unter 100 keine Anteile, fehlende Stellung gemeldet',()=>{
+test('Statistiktafel: höchstens drei Stufen in Dateireihenfolge mit Herkunft, Punkte aus Sicht des Lernenden ab 100 Partien je Zug, Züge als Pfeile, fehlende Stellung gemeldet',()=>{
+ const ep='4k3/8/8/8/8/8/8/4K3 b - -';
  const st={stufen:[{k:'1400',art:'online'},{k:'2500+',art:'online'},{k:'GM',art:'brett'},{k:'2000',art:'online',quelle:'Probedaten'}],
-  k:{x:{GM:[40],'1400':[520,[['Nf3',0.314,0.5],['cxd4',0.22,0.48],['h6',0.12,0.55],['a6',0.1,0.5]]],'2500+':[1,[['b6',1,1]]],'2000':[300,[['e5',0.5,0.6]]]},leer:{}}};
- assert.deepEqual(stattafel(st,'x'),[
-  {stufe:'1400',herkunft:'Lichess online',partien:520,zuege:[{zug:'Sf3 31 %',punkte:'punktet 50 %'},{zug:'cxd4 22 %',punkte:'punktet 48 %'},{zug:'h6 12 %',punkte:''}]},
-  {stufe:'2500+',herkunft:'Lichess online',partien:1,zuege:[]},
+  k:{[ep]:{GM:[40],'1400':[520,[['Kd7',0.314,0.5],['Kf7',0.22,0.48],['Ke7',0.12,0.55],['Kd8',0.1,0.5]]],'2500+':[1,[['Kf8',1,1]]],'2000':[300,[['Kf8',0.5,0.6]]]},leer:{}}};
+ // Voreinstellung 1400, 2000, Großmeister; Großmeister hat unter 100 Partien, es gibt keine andere Stufe mit Zahlen, also bleibt er.
+ assert.deepEqual(stattafel(st,ep,{seite:'w'}),[
+  {stufe:'1400',herkunft:'Lichess online',partien:520,zuege:[{san:'Kd7',zug:'Kd7 31 %',farbe:STATFARBEN[1],punkte:'Weiß holt 50 %'},{san:'Kf7',zug:'Kf7 22 %',farbe:STATFARBEN[2],punkte:'Weiß holt 52 %'},{san:'Ke7',zug:'Ke7 12 %',farbe:STATFARBEN[3],punkte:''}]},
   {stufe:'Großmeister',herkunft:'am Brett',partien:40,zuege:[]},
-  {stufe:'2000',herkunft:'Probedaten',partien:300,zuege:[{zug:'e5 50 %',punkte:'punktet 60 %'}]}]);
- assert.equal(stattafel(st,'y'),null);assert.equal(stattafel(null,'x'),null);
+  {stufe:'2000',herkunft:'Probedaten',partien:300,zuege:[{san:'Kf8',zug:'Kf8 50 %',farbe:STATFARBEN[0],punkte:'Weiß holt 40 %'}]}]);
+ // Lernender zieht selbst: Punkte unverändert; Stufen des Schritts gehen vor, eine ohne Zahlen rückt hinter Stufen mit Zahlen.
+ const selbst=stattafel(st,ep,{seite:'b',wahl:['2500+','1400']});
+ assert.deepEqual(selbst.map(z=>z.stufe),['1400','2500+','2000']);assert.equal(selbst[0].zuege[0].punkte,'Schwarz holt 50 %');
+ // Pfeile nur zur Stellung auf dem Brett: häufigster kräftig, die anderen blasser, Farbe wie in der Tafel.
+ const tafel=stattafel(st,ep,{seite:'w'}),fen=ep+' 0 1';
+ assert.deepEqual(statpfeile(tafel,ep,fen),[['e8','f8',STATFARBEN[0]],['e8','d7',STATFARBEN[1]+'8c'],['e8','f7',STATFARBEN[2]+'8c'],['e8','e7',STATFARBEN[3]+'8c']]);
+ assert.deepEqual(statpfeile(tafel,ep,'4k3/8/8/8/8/8/8/4K3 w - - 0 1'),[]);
+ assert.equal(stattafel(st,'y'),null);assert.equal(stattafel(null,ep),null);
  assert.equal(stattafel(st,'leer'),null,'leerer Eintrag zählt als fehlend');
- // Echte Daten: jede Zeile trägt die Herkunft, Großmeister nur am Brett.
- const echt=JSON.parse(fs.readFileSync(new URL('../kurse/stufen.json',import.meta.url))),ep=Object.keys(echt.k).find(e=>echt.k[e].GM&&echt.k[e]['1400']?.[1]);
- const zeilen=stattafel(echt,ep);assert.ok(zeilen.every(z=>z.herkunft===(z.stufe==='Großmeister'?'am Brett':'Lichess online')));
+ // Echte Daten: jede Zeile trägt die Herkunft, Großmeister nur am Brett, nie mehr als drei Zeilen.
+ const echt=JSON.parse(fs.readFileSync(new URL('../kurse/stufen.json',import.meta.url))),ek=Object.keys(echt.k).find(e=>echt.k[e].GM&&echt.k[e]['1400']?.[1]);
+ const zeilen=stattafel(echt,ek);assert.ok(zeilen.length<=3);assert.ok(zeilen.every(z=>z.herkunft===(z.stufe==='Großmeister'?'am Brett':'Lichess online')));
  const P=kursbilder(K,W,daten),b=P.find(b=>b.stat);
- assert.ok(b.statTafel.length>=2);assert.equal(b.statTafel[0].stufe,'1400');
+ assert.ok(b.statTafel.length>=2&&b.statTafel.length<=3);assert.equal(b.statTafel[0].stufe,'1400');
+ assert.ok(b.statTafel.every(z=>z.zuege.every(x=>!x.punkte||x.punkte.startsWith(K.seite==='b'?'Schwarz holt':'Weiß holt'))));
+ assert.ok(b.a.length>=1,'Züge der Tafel als Pfeile');
  const plan=drehplan(P),s=plan.szenen.find(x=>x.stat);
- assert.ok(s.frames>=60+3*45,'Tafel bekommt Lesezeit je Zeile');
+ assert.ok(s.frames>=60+b.statTafel.length*45,'Tafel bekommt Lesezeit je Zeile');
  const meldungen=[],ohne=kursbilder(K,W,{...daten,stufen:{k:{}},meldungen});
  assert.equal(ohne.find(b=>b.stat).statTafel,null);assert.ok(meldungen.some(m=>/keine Statistik/.test(m)));
 });
@@ -73,7 +83,7 @@ test('Falle und Muster: Kennzeichen mit Seite, Musterzeile mit Titel des Musterk
 
 test('Dauer: Kern quer unter 8 oder über 15 Minuten wird gemeldet, hochkant nicht; --plan ohne Ton',()=>{
  assert.match(dauerHinweis(479),/kürzer als 8 Minuten/);assert.equal(dauerHinweis(479.6),'Kern dauert 7:59 min, kürzer als 8 Minuten');assert.equal(dauerHinweis(480),null);assert.equal(dauerHinweis(900),null);
- assert.match(dauerHinweis(901),/länger als 15 Minuten/);assert.equal(dauerHinweis(100,'hoch'),null);
+ assert.match(dauerHinweis(901),/länger als 15 Minuten/);assert.equal(dauerHinweis(960,'quer','eroeffnung'),null);assert.match(dauerHinweis(961,'quer','eroeffnung'),/länger als 16 Minuten/);assert.match(dauerHinweis(901,'quer','endspiel'),/15 Minuten/);assert.equal(dauerHinweis(100,'hoch'),null);
  assert.match(drehplan(kursbilder(K,W,daten)).meldungen[0],/kürzer als 8 Minuten/);
  assert.equal(argumente(['probe-e','--plan']).plan,true);
 });

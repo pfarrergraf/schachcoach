@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {Chess} from '../chess.js';
-import {FORMATE,kursbilder,drehplan,filmserver,filmbrowser,kursdaten,GEGNERPFEIL} from '../tools/kurs-film.mjs';
+import {FORMATE,kursbilder,drehplan,filmserver,filmbrowser,kursdaten,GEGNERPFEIL,STATFARBEN} from '../tools/kurs-film.mjs';
 
 test('Bildabnahme: drei KU-Bilder je Kurs und Format, ganzes Brett, lesbarer Text und Frage ohne Lösung',async t=>{
  try{execFileSync('ffmpeg',['-version'],{stdio:'ignore'})}catch(e){if(e.code==='ENOENT'){t.skip('ffmpeg fehlt: Browser-Bildabnahme übersprungen');return}throw e}
@@ -73,18 +73,20 @@ test('Bildabnahme: drei KU-Bilder je Kurs und Format, ganzes Brett, lesbarer Tex
    const voll=kern.find(x=>x.statTafel);
    const tafeln={stat:voll,
     stat7:{...voll,text:'Schau auf die Zahlen: Je stärker die Spieler, desto seltener kommt b6, und die Großmeister spielen fast immer h6 oder nehmen auf d4.',
-     statTafel:['1400','1600','1800','2000','2200','2500+','Großmeister'].map((stufe,i)=>({stufe,herkunft:i<6?'Lichess online':'am Brett',partien:i<5?190612-i*1200:9301405,zuege:['Sxd4','cxd4','0-0-0'].map((z,j)=>({zug:z+' '+(31-j*9)+' %',punkte:'punktet '+(52+j)+' %'}))}))},falle:kern.find(x=>x.marke&&!x.statTafel&&x.zug&&x.text),vertiefung:kern.find(x=>x.tafel==='vertiefung'),merkspruch:kern.find(x=>x.tafel==='merkspruch')};
+     statTafel:['1400','1600','1800','2000','2200','2500+','Großmeister'].map((stufe,i)=>({stufe,herkunft:i<6?'Lichess online':'am Brett',partien:i<5?190612-i*1200:9301405,zuege:['Sxd4','cxd4','0-0-0'].map((z,j)=>({san:z,zug:z+' '+(31-j*9)+' %',farbe:STATFARBEN[j],punkte:'Weiß holt '+(52+j)+' %'}))}))},falle:kern.find(x=>x.marke&&!x.statTafel&&x.zug&&x.text),vertiefung:kern.find(x=>x.tafel==='vertiefung'),merkspruch:kern.find(x=>x.tafel==='merkspruch')};
    for(const [name,szene]of Object.entries(tafeln)){
     assert.ok(szene,name+' fehlt im Kern');
     await js(`bild(${JSON.stringify(szene)})`);assert.deepEqual(await js('pruefe()'),[],format+' '+name);
     const sicht=await js(`(()=>{const q=s=>document.querySelector(s),r=s=>q(s).getBoundingClientRect();return {tafel:!q('#tafel').hidden,zeilen:q('#tafel').querySelectorAll('b').length,
      marke:q('#marke').hidden?'':q('#marke').textContent,schluss:!q('#schluss').hidden,spruch:q('#spruch').textContent,phase:q('#phase').textContent,muster:q('#muster').textContent,
      unterBrett:r('#tafel').top>=r('#board').bottom-.5,rechts:r('#tafel').left>=r('#board').right,schrift:parseFloat(getComputedStyle(q('#tafel')).fontSize),
-     luecke:r('#tafel').top-r('#text').bottom,herkunft:[...q('#tafel').querySelectorAll('span')].map(e=>e.textContent)}})()`);
+     luecke:r('#tafel').top-r('#text').bottom,farben:q('#tafel').querySelectorAll('.z i').length,pfeile:document.querySelectorAll('#board svg path').length,herkunft:[...q('#tafel').querySelectorAll('span')].map(e=>e.textContent)}})()`);
     assert.equal(sicht.tafel,name.startsWith('stat'));assert.equal(sicht.schluss,name==='merkspruch');
     if(name.startsWith('stat')){assert.equal(sicht.zeilen,szene.statTafel.length);assert.ok(sicht.schrift>=27);assert.ok(format==='hoch'?sicht.unterBrett:sicht.rechts)
      // Jede Zeile nennt ihre Herkunft; quer steht die Tafel direkt unter dem Satz (kein leeres Drittel dazwischen).
-     assert.ok(sicht.herkunft.every((h,i)=>h.startsWith(szene.statTafel[i].herkunft)));if(format==='quer')assert.ok(sicht.luecke<=40,'Lücke '+sicht.luecke)}
+     assert.ok(sicht.herkunft.every((h,i)=>h.startsWith(szene.statTafel[i].herkunft)));
+     // Jeder farbige Zug der Tafel trägt sein Farbfeld; die Pfeile stehen auf dem Brett.
+     assert.equal(sicht.farben,szene.statTafel.flatMap(z=>z.zuege).filter(x=>x.farbe).length);assert.equal(sicht.pfeile,szene.a.length);if(format==='quer')assert.ok(sicht.luecke<=40,'Lücke '+sicht.luecke)}
     if(name!=='vertiefung'&&name!=='merkspruch')assert.equal(sicht.marke,'Falle · Weiß stellt sie');
     if(name==='vertiefung')assert.equal(sicht.phase,'Vertiefung');
     if(name==='merkspruch'){assert.equal(sicht.spruch,szene.text);

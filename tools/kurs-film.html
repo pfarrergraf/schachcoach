@@ -26,7 +26,7 @@ body.hoch{width:1080px;height:1920px}
 .hoch #hinweis{left:36px;right:74px;bottom:55px;font-size:27px}
 #marke{flex:none;align-self:flex-start;font-size:30px;font-weight:750;color:#1b1206;background:#ffc861;border-radius:10px;padding:4px 16px}
 #tafel{flex:none;font-size:28px;line-height:1.2;background:#18222b;border:2px solid #364350;border-radius:12px;padding:12px 18px;display:grid;grid-template-columns:auto 1fr 1fr 1fr;gap:4px 18px;align-items:start}
-#tafel>small{grid-column:1/-1;color:#9ec1ff;font-size:24px;font-weight:700}#tafel b{font-weight:750;display:block}#tafel span{color:#bbc6cf;font-size:.8em;display:block;white-space:nowrap}#tafel .z{white-space:nowrap}#tafel .z small{display:block;color:#bbc6cf;font-size:.8em}#tafel .wenig{grid-column:2/-1;color:#bbc6cf}
+#tafel>small{grid-column:1/-1;color:#9ec1ff;font-size:24px;font-weight:700}#tafel b{font-weight:750;display:block}#tafel span{color:#bbc6cf;font-size:.8em;display:block;white-space:nowrap}#tafel .z{white-space:nowrap}#tafel .z small{display:block;color:#bbc6cf;font-size:.8em}#tafel .z i{display:inline-block;width:.7em;height:.7em;border-radius:4px;margin-right:9px;vertical-align:.02em}#tafel .wenig{grid-column:2/-1;color:#bbc6cf}
 #muster{flex:none;font-size:26px;color:#bbc6cf;line-height:1.3}
 /* Merkspruch-Tafel neben (quer) bzw. unter (hochkant) dem Brett der Schlussstellung; sie deckt nur den Textbereich ab. */
 #schluss{position:absolute;left:1010px;right:52px;top:162px;bottom:140px;z-index:1000;background:#101418;display:flex;flex-direction:column;justify-content:center;gap:34px}
@@ -34,8 +34,9 @@ body.hoch{width:1080px;height:1920px}
 .hoch #tafel{order:-1;font-size:30px}.hoch #marke{font-size:30px}.hoch #schluss{left:36px;right:36px;top:1180px;bottom:124px;gap:26px}.hoch #spruch{font-size:66px}
 body.mit-tafel #phase:empty,body.mit-tafel #pause,body.mit-tafel #muster,body.mit-tafel #zugzeile{display:none}body.mit-tafel #inhalt{gap:16px}body.mit-tafel #text{flex:0 1 auto}
 body.mit-tafel.hoch #tafel{font-size:30px;padding:12px 16px}
-/* Hochkant mit Tafel: kleineres Brett, damit sieben Stufen samt Punktquote unter das Brett passen. */
-body.mit-tafel.hoch #brett{left:142px}body.mit-tafel.hoch #board{width:740px!important;height:740px!important}body.mit-tafel.hoch #inhalt{top:984px}
+/* Hochkant mit Tafel: etwas kleineres Brett für drei Stufen (Film), noch kleiner, falls mehr Zeilen kommen. */
+body.mit-tafel.hoch #brett{left:82px}body.mit-tafel.hoch #board{width:860px!important;height:860px!important}body.mit-tafel.hoch #inhalt{top:1100px}
+body.viele.hoch #brett{left:142px}body.viele.hoch #board{width:740px!important;height:740px!important}body.viele.hoch #inhalt{top:984px}
 [hidden]{display:none!important}
 </style></head><body>
 <header id="kopf"><small>Schachcoach · Meisterkurs</small><h1 id="titel"></h1></header>
@@ -62,12 +63,13 @@ window.bild=async (b,rest=1)=>{
  const marke=$('#marke');marke.textContent=b.marke||'';marke.hidden=!b.marke;
  const muster=$('#muster');muster.textContent=b.musterZeile||'';muster.hidden=!b.musterZeile;
  // Statistik als Text in festen Zellen; die Daten kommen fertig aus Node.
- const tafel=$('#tafel'),zeilen=b.statTafel||[];tafel.hidden=!zeilen.length;document.body.classList.toggle('mit-tafel',!!zeilen.length);tafel.replaceChildren();
+ const tafel=$('#tafel'),zeilen=b.statTafel||[];tafel.hidden=!zeilen.length;document.body.classList.toggle('mit-tafel',!!zeilen.length);document.body.classList.toggle('viele',zeilen.length>3);tafel.replaceChildren();
  if(zeilen.length){const neu=(tag,t,cls)=>{const e=document.createElement(tag);if(t!=null)e.textContent=t;if(cls)e.className=cls;return e};
   tafel.append(neu('small','So wird hier gespielt · Zahl = Partien'));
   for(const z of zeilen){const kopf=neu('div');kopf.append(neu('b',z.stufe),neu('span',z.herkunft+' · '+z.partien));tafel.append(kopf);
    if(!z.zuege.length){tafel.append(neu('div','zu wenige für Anteile','wenig'));continue}
-   for(let i=0;i<3;i++){const c=neu('div',z.zuege[i]?.zug||'','z');if(z.zuege[i]?.punkte)c.append(neu('small',z.zuege[i].punkte));tafel.append(c)}}}
+   // Farbe wie der Pfeil des Zugs auf dem Brett.
+   for(let i=0;i<3;i++){const x=z.zuege[i],c=neu('div',null,'z');if(x?.farbe){const f=neu('i');f.style.background=x.farbe;c.append(f)}c.append(x?.zug||'');if(x?.punkte)c.append(neu('small',x.punkte));tafel.append(c)}}}
  const schluss=$('#schluss');schluss.hidden=b.phase!=='merkspruch';$('#spruch').textContent=b.phase==='merkspruch'?b.text:'';
  $('#text').textContent=b.text||'';$('#pause').style.visibility=b.phase==='frage'?'visible':'hidden';$('#pause i').style.width=Math.max(0,Math.min(1,rest))*100+'%';
  passe($('#text'),F.format==='hoch'?49:42,30);if(!schluss.hidden)passe($('#spruch'),F.format==='hoch'?66:64,40);passe($('#zugzeile'),F.format==='hoch'?29:31,23);
