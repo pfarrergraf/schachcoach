@@ -1,9 +1,13 @@
 {"probe":true,"v":1,
 "stufen":[
 {"k":"1400","von":1300,"bis":1499,"art":"online","quelle":"Probedaten","partien":0},
+{"k":"1600","von":1500,"bis":1699,"art":"online","quelle":"Probedaten","partien":0},
+{"k":"1800","von":1700,"bis":1899,"art":"online","quelle":"Probedaten","partien":0},
 {"k":"2000","von":1900,"bis":2099,"art":"online","quelle":"Probedaten","partien":0},
-{"k":"GM","von":2500,"bis":2900,"art":"brett","quelle":"Probedaten","partien":0}
+{"k":"2200","von":2100,"bis":2399,"art":"online","quelle":"Probedaten","partien":0},
+{"k":"2500+","von":2500,"bis":null,"art":"online","quelle":"Probedaten","partien":0},
+{"k":"GM","von":null,"bis":null,"art":"brett","quelle":"Probedaten","partien":0}
 ],
 "k":{
-"r1bq1rk1/pp3ppp/2n1pn2/2pp4/3P4/2PBPNP1/PP1N1PP1/R2QK2R b KQ -":{"1400":[520,[["b6",0.31,0.41],["cxd4",0.22,0.5],["h6",0.12,0.55]]],"2000":[180,[["h6",0.35,0.52],["cxd4",0.3,0.5]]],"GM":[40]}
+"r1bq1rk1/pp3ppp/2n1pn2/2pp4/3P4/2PBPNP1/PP1N1PP1/R2QK2R b KQ -":{"1400":[520,[["b6",0.31,0.41],["cxd4",0.22,0.5],["h6",0.12,0.55]]],"1600":[64],"1800":[1310,[["b6",0.26,0.44,341],["h6",0.24,0.53,314],["cxd4",0.06,null,79]]],"2000":[180,[["h6",0.35,0.52],["cxd4",0.3,0.5]]],"2200":[140,[["h6",0.41,null,57],["Qc7",0.18,null,25]]],"2500+":[2410,[["h6",0.52,0.53,1253],["cxd4",0.21,0.49,506],["b6",0.07,0.36,169]]],"GM":[40]}
 }}

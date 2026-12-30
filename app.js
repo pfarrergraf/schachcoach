@@ -1286,10 +1286,20 @@ if('serviceWorker'in navigator&&isSecureContext){const alt=navigator.serviceWork
 // KU.4: lernen() lädt den Lernstand nebenher (kein Warten beim Link-Einstieg); stelle und frage schreiben Fortschritt und Karten hinein, sobald er da ist (LP merkt sich das Laden)
 function kursStart(id,ab=1){start('Meisterkurs',async()=>{const a=alive,[Kl,Ku]=await Promise.all([import('./kurse-lauf.js'),import('./kurse.js')]),K=await load('kurse/'+id+'.json').catch(()=>null);a();
  if(!K?.teile)throw new Error('Diesen Kurs gibt es nicht.');$('#title').textContent=K.titel;const W=await load('kurse/'+id+'.wert.json').catch(()=>null);a();lernen().catch(()=>{});const KK=Ku.karten(K);
+ const ST=Ku.bilder(K).some(b=>b.stat)?Ku.stufenFuer(K,await load('kurse/stufen.json').catch(()=>null),K.probe?await load('kurse/probe-stufen.json').catch(()=>null):null):null;a();
  for(;;){await Kl.spiele({B,say,acts,bar,line,tick,alive:a,talk:$('#talk'),hush:V.hush,quiet:V.quiet,input,wert:f=>wert(f?Ku.wertVon(W,f):null),
    stelle:nr=>lernen().then(()=>{if(Ln.kursGesehen(LZ,id,nr))Ln.speichern(LZ)}).catch(()=>{}),frage:e=>lernen().then(()=>{Ln.kursFrage(LZ,kurKat(),id,e,KK.find(k=>k.nr==e.nr)||null);save()}).catch(()=>{}),
-   engine:async f=>{const r=await rechne(f,{ms:400});a();return r?.best}},K,{ab});a();ab=1;
+   engine:async f=>{const r=await rechne(f,{ms:400});a();return r?.best},stufen:ST,tafel:kursTafel},K,{ab});a();ab=1;
   const v=await choose([['Noch einmal','w',1],['Fertig','x']]);a();if(v=='x')return tab('lessons')}})}
+// KU.7b: Tafel des Statistik-Schritts (Ku.tafel) unter dem Satz; online und am Brett getrennt, je Zug Anteil und Punkte (ohne Punkte die Zahl der Partien)
+function kursTafel(T){const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},pz=x=>Math.round(x*100)+' %',d=el('div','tafel');
+ for(const[art,t]of[['online','Online (Lichess-Wertung)'],['brett','Am Brett (Großmeister)']]){const R=T.filter(r=>r.art==art);if(!R.length)continue;const g=el('div','gr');g.append(el('span','',t));
+  if(!d.children.length)g.append(el('span','',' Zug · wie oft · Punkte'));d.append(g);
+  for(const r of R){const z=el('div','z');z.append(el('b','',r.k),el('small','',`n ${r.n}`));
+   if(r.wenig)z.append(el('span','wenig','zu wenig Partien'));
+   else for(const m of r.zuege){const s=el('span');s.append(el('b','',de(m.san)),` ${pz(m.anteil)} `,el('small','',m.punkte!=null?m.punkte.toFixed(2).replace('.',','):m.anzahl!=null?`n ${m.anzahl}`:''));z.append(s)}
+   d.append(z)}}
+ const k=$('#talk');k.append(d);if(d.getBoundingClientRect().bottom>k.getBoundingClientRect().bottom)k.scrollTop=k.scrollHeight}
 const kurKat=()=>K;   // der Katalog (in kursStart verdeckt K den Kurs)
 // Wiederholungskarte aus einem Meisterkurs (Ln.kursFrage): Frage des Kurses, Zug auf dem Brett; ok zählt als richtig, w nennt den Grund;
 // nach zwei Fehlversuchen Tipp (der Tipp der Frage, sonst das Startfeld), nach dem dritten die Lösung mit Erklärung
