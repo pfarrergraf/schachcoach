@@ -1,6 +1,6 @@
 {
   "lane": "ke",
-  "ready": "94e13090654e8dca423180cc065093de0effa423",
+  "ready": "e83d93755328e3dcf1c5b14db2b5964bdebdd21d",
   "done": false,
   "waits_on": [
     "kn: kn-fern1 – Belege für n-fern (8/8/3k2p1/8/P3K1P1/8/8/8 w: folge, bisMatt, fehler, Baum) sowie Remisbeispiel 8/8/2k5/8/1P1K3p/7P/8/8 w und Zwilling 8/8/2k5/8/1P1K2p1/6P1/8/8 w auf main. kn arbeitet daran (Worktree kn hat ungestagte Änderungen an kurse/plan/endspiele.json)."
@@ -19,12 +19,13 @@
     "ke-tempo1: alle zehn Berichtigungen an n-reserve-tempo umgesetzt; neue zweite Frage bei angegriffenem d4 statt wiederholter h4-Frage, Übung bis Umwandlung. Keine Shared Files. ke-fern1 hat Priorität, wurde aber wegen fehlender Offline-Belege und Live-Verbot nicht geändert; Tempo-Korrektur als unabhängige Scheibe vorgezogen. Integrator/kn: bitte neue Hauptfolge samt Baum und Remis-Gegenbeispiel lokal bereitstellen; Plan/Serie enthält weiterhin die alte Quadrat-Stellung. Keine neue Kursscheibe begonnen. Gate mit erweiterter Berechtigung vollständig grün: 1882/1882, 0 Skip; check grün (144 Lektionen, 3 vorhandene Hinweise). Runner-Commit-Auftrag ready:true.",
     "n-bauernrennen fertig (ke-weiter4, 8c904451 + 94e13090): 18 Schritte, 2 Fragen, 31 Tablebase-Werte, Übung mit dem Baum der Ablage; Formprüfung automatisch über tests/kurse-serie-a.test.mjs, Textaussagen in tests/kurse-serie-b.test.mjs. Keine Shared Files. Integrator: Merkspruch nach Sachkern unter Sprüche in lanes/status/ke.md (1 Eintrag), dann kurse/index.json als Entwurf (1 Eintrag). ka: n-bauernrennen ist von ke gebaut, bitte nicht doppelt. Volles Gate 1892/1893, 0 Skip; einziger Fehler fremd (kg-warnung Zeitgrenze bei Last 74), einzeln grün; check grün.",
     "Wunsch an KU (kurse-lauf.js uebungEnde, 1 Zeile): bei ziel 'umwandlung' nur m.promotion=='q' als bestanden werten; sonst gilt in n-bauernrennen a8=S (verliert) und a8=T/L (remis) als bestanden, ebenso in n-quadrat.",
-    "ka/Integrator: tests/kurse-serie-a.test.mjs (Datei von ka) prüft Fragen nur mit sieg(m), ohne Remis-Zweig wie in serie-b. n-philidor (seite b, ziel remis) steht in deren LISTE und wird dort rot, sobald kurse/n-philidor.json existiert. Bitte Remis-Zweig ergänzen (wie serie-b, ca. 6 Zeilen) oder n-philidor aus der LISTE nehmen, dann prüft ke ihn in serie-b."
+    "ka/Integrator: tests/kurse-serie-a.test.mjs (Datei von ka) prüft Fragen nur mit sieg(m), ohne Remis-Zweig wie in serie-b. n-philidor (seite b, ziel remis) steht in deren LISTE und wird dort rot, sobald kurse/n-philidor.json existiert. Bitte Remis-Zweig ergänzen (wie serie-b, ca. 6 Zeilen) oder n-philidor aus der LISTE nehmen, dann prüft ke ihn in serie-b.",
+    "Merge-Notiz 48b28458ee: einziger Fehler kg-warnung (fremd, Zeitgrenze 409 ms bei Last ~60), einzeln grün. ready neu auf e83d9375 (= 94e13090 nach Rebase). Spur-Gate 07:50: check grün; unit 1888/1893, 1 Fehler + 4 Skip, beide fremd und vorübergehend: kn hat tb/serie/n-fern.json extern schon auf die neue Stellung umgeschrieben, der Plan dazu liegt noch ungestagt im Worktree kn. Dadurch ist 'KN.6 n-fern … gegen externe Belege' auf main genauso rot (Plan und n-fern.json auf ke = main). Löst sich mit dem kn-Commit; Integrator: bitte kn-fern1 zuerst mergen, danach ke-fern1."
   ],
-  "next": "Zuerst prüfen, ob kn die n-fern-Belege auf main hat (grep -c '3k2p1/8/P3K1P1' kurse/plan/endspiele.json > 0): dann ke-fern1 (Abschnitt 'Entwurf n-fern' in lanes/status/ke.md in kurse/n-fern.json umsetzen, offline, .wert.json, Test, Gate, ready). Sonst nach ke-weiter4 n-koenigsdurchbruch (Plan + Ablage tb/serie/n-koenigsdurchbruch.json; erst Absicht und Hoffnung notieren; Maßstab n-opposition, n-quadrat, n-bauernrennen; Kurs fällt NICHT unter tests/kurse-serie-a, also in tests/kurse-serie-b.test.mjs IDS aufnehmen), danach n-philidor (steht in der serie-a-LISTE, deren Fragentest hat keinen Remis-Zweig: erst bauen, wenn ka/Integrator das laut wiring gelöst hat, sonst wird serie-a rot). Live verboten, n-springergabel-turm NICHT beginnen.",
+  "next": "Zuerst prüfen, ob kn die n-fern-Belege auf main hat (git show main:kurse/plan/endspiele.json | grep -c '3k2p1/8/P3K1P1' > 0). Dann SOFORT ke-fern1: Abschnitt 'Entwurf n-fern' in lanes/status/ke.md in kurse/n-fern.json umsetzen (offline, Züge nur aus Plan und tb/serie/n-fern.json bzw. Zusatz-Belegen), .wert.json, tests/kurse-serie-b.test.mjs (n-fern steht in IDS; Skip 'Zusatz-Belege fehlen' muss danach weg sein), Gate, ready. Solange die Belege fehlen: Spur-Gate ist durch kn vorübergehend rot (siehe Status Runde 28); dann n-koenigsdurchbruch (Plan + Ablage tb/serie/n-koenigsdurchbruch.json; erst Absicht und Hoffnung notieren; Maßstab n-opposition, n-quadrat, n-bauernrennen; in tests/kurse-serie-b.test.mjs IDS aufnehmen), danach n-philidor (erst, wenn ka/Integrator den Remis-Zweig in serie-a gelöst hat). Live verboten, n-springergabel-turm NICHT beginnen.",
   "round": {
-    "turns": 30,
-    "minutes": 20,
+    "turns": 22,
+    "minutes": 25,
     "account": "c3"
   }
 }

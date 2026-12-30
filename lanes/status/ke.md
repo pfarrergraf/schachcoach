@@ -263,6 +263,9 @@ der Remisstellung.
 
 ## Nächster Schritt
 
+Wenn die kn-Belege für n-fern auf main sind, wird ke-fern1 dringend: Danach passt der alte Kurs
+`kurse/n-fern.json` nicht mehr zum Plan, und serie-b wird rot bzw. überspringt (siehe Runde 28).
+
 Zuerst prüfen, ob kn die n-fern-Belege auf main gebracht hat:
 `grep -c "3k2p1/8/P3K1P1" kurse/plan/endspiele.json` (> 0). Dann geht `ke-fern1` vor: Abschnitt
 „Entwurf n-fern“ in `kurse/n-fern.json` umsetzen (Züge nur aus den Belegen, offline), `.wert.json`,
@@ -270,6 +273,22 @@ Tests in tests/kurse-serie-b.test.mjs, Gate, ready. Sonst nach ke-weiter4 der n�
 auf main: `n-koenigsdurchbruch` (Plan rang 11, folge 39 Halbzüge, bisMatt 10, Fehler Kd2 remis;
 Ablage tb/serie/n-koenigsdurchbruch.json), danach `n-philidor`. Je Kurs zuerst Absicht und Hoffnung des
 Verteidigers notieren. Live bleibt verboten. `n-springergabel-turm` NICHT beginnen.
+
+## Runde 28 · Merge-Notiz 48b28458ee (30.12. 07:50)
+
+Volles Gate auf 48b28458ee rot nur an `tests/kg-warnung.test.mjs` (fremd, kg): Zeitgrenze
+„langsamste Warnung 409 ms“ < 300 bei Last ~60. Einzeln im Worktree grün (5/5). Nach dem Rebase ist
+die Arbeit von 94e13090 jetzt `e83d9375` (n-bauernrennen nachgelesen); `ready` darauf neu gesetzt.
+
+Spur-Gate jetzt: check grün (144 Lektionen, 3 Hinweise); unit 1888/1893, 1 Fehler, 4 Skip, beide
+Ursachen fremd und vorübergehend: kn hat um 07:38 die externe Ablage `tb/serie/n-fern.json` schon auf
+die neue Stellung 8/8/3k2p1/8/P3K1P1/8/8/8 w umgeschrieben, Plan und Commit liegen aber erst
+ungestagt im Worktree kn. Darum (a) `KN.6 n-fern: … gegen externe Belege` (Test von kn) rot,
+(b) vier Paket-B-Prüfungen in tests/kurse-serie-b.test.mjs übersprungen (alter n-fern-Kurs hat
+Teil-fen ohne Beleg in der neuen Ablage). `kurse/plan/endspiele.json` und `kurse/n-fern.json` sind auf
+ke und main gleich, also ist main gleich rot. Nicht von ke behebbar; löst sich mit dem kn-Commit,
+danach ist ke-fern1 sofort dran (der alte n-fern-Kurs passt dann nicht mehr zum Plan).
+Gewartet bis 07:49 auf kn, ohne Ergebnis.
 
 ## Runde 27 · n-bauernrennen (ke-weiter4, 30.12. 07:25)
 
