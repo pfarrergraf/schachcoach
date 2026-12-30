@@ -1,6 +1,6 @@
 {
   "lane": "kn",
-  "ready": "4d97f84cd6e8adb02745480d59d993018e989637",
+  "ready": "ef47890762995783ac8b2110cd547abc744fde03",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -9,10 +9,10 @@
     "mu: Patt als Rettung und Unterverwandlung haben in kurse/plan/muster.json keine Kennung (betrifft u. a. n-saavedra, n-rasender-turm, n-matt-statt-patt)."
   ],
   "questions": [],
-  "next": "Zuerst die 15 Einträge, deren Ziel der Tablebase widerspricht (Liste in lanes/status/kn.md und docs/meisterkurse/endspiele.md, Abschnitt Stand), berichtigen oder streichen: FEN so ändern, dass Titel und Lehre stimmen, oder den Eintrag durch einen geprüften neuen ersetzen (Gewicht < 0,036). Ausnahme: n-koenigsdurchbruch (Rang 11, Gewicht 0,036 = Lucena, liegt nur wegen der Kennung davor) nur an der FEN berichtigen, Kennung und lerngewinn behalten, nicht streichen, sonst rutscht Lucena auf 11 und --liste bricht ab. Danach node tools/kurs-tb.mjs --liste, bis 0 abweichen. In der Doku nachtragen: vierte-reihe-opposition und zwei-gegen-einen entstanden ebenfalls aus gescheiterten Entwürfen. Dann Paket 5 (121–160): Entwürfe zuerst gegen die Tablebase prüfen (Tablebase-Klasse aus tools/kurs-tb.mjs), mit stufe, muster und lerngewinn aufnehmen, --liste. Vor KN.3 in der Serie klären: Die Piloten belegen mit auch/baum/fehler etwa 85 KB, bei 200 Einträgen wären es mehrere MB, der Integrator verlangt deutlich unter 200 KB. Vorschlag: baum und auch in die Ablage, im Repo nur folge, bisMatt und fehler; notfalls als Frage an den Integrator. Dann bisMatt-Testgrenze lockern; bei dtm:null den DTM-Minimum-Test und besterLernzug (DTZ-Rückfall) anpassen.",
+  "next": "Alle 15 abweichenden Einträge berichtigt, --liste: 0 offen (Commits cf92dd19, ef478907). Weiter mit Paket 5 (121–160): Entwürfe zuerst gegen die Tablebase prüfen (nur ein Tablebase-Prozess zugleich), mit stufe, muster und lerngewinn (Gewicht < 0,036) aufnehmen, dann node tools/kurs-tb.mjs --liste. Danach KN.3 in Serie, zuerst die Größe klären (baum/auch in die Ablage, im Repo folge/bisMatt/fehler, Ziel deutlich < 200 KB; sonst Frage an den Integrator), bisMatt-Testgrenze lockern, dtm:null mit DTZ-Rückfall. Hinweis: bei n-turm-siebte-reihe steht Weiß schon in der Startstellung im Schach, nur Kxg6 gewinnt; das in KN.3 prüfen.",
   "round": {
-    "turns": 50,
-    "minutes": 55,
+    "turns": 75,
+    "minutes": 85,
     "account": "c3"
   }
 }
