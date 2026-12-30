@@ -1,7 +1,7 @@
 # Musterkatalog – MU.1 und Pilot MU.2
 
-32 Muster; Stichpunkte, Bedingungen und Schätzrechnung. Keine Lehrtexte oder Merksprüche.
-Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung, m-f7-f2, m-zugzwang.
+34 Muster; Stichpunkte, Bedingungen und Schätzrechnung. Keine Lehrtexte oder Merksprüche.
+Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung, m-bauernhebel, m-f7-f2, m-zugzwang.
 
 ## Rechnung und Grenzen
 
@@ -32,13 +32,19 @@ Fallenbesuche = Summe `n` der Treffer, ohne Gewichtung mit der Fehlzughäufigkei
 Ein Schlag auf f7 ist weder automatisch ein Opfer noch ein korrektes Motiv.
 Die Bxh7+/Bxh2+-Spur beweist insbesondere kein griechisches Geschenk.
 Ein fehlender Treffer bedeutet keine Abwesenheit des Motivs.
+Legal = EPDs, in denen ein passender Zug legal ist, gespielt oder nicht; ohne Besuchssumme, weil eine Partie viele solche EPDs durchläuft.
 
-| Kennung | Regel (SAN oder Label) | EPDs | Zugbesuche ≈ | Fallen | Fallenbesuche |
-| --- | --- | ---: | ---: | ---: | ---: |
-| m-f7-f2 | ^[BNRQ]xf[27][+#]?$ | 446 | 22647 | 4 | 2765 |
-| m-griechisches-geschenk | ^Bxh[27]\+$ | 0 | 0 | 0 | 0 |
-| m-opfer-e6-f7 | ^[BNRQ]x(e6\|f7\|e3\|f2)[+#]?$ | 514 | 34457 | 4 | 2765 |
-| m-gabel | motiv=Gabel | – | – | 1 | 255 |
+| Kennung | Regel (SAN oder Label) | EPDs | Zugbesuche ≈ | Legal | Fallen | Fallenbesuche |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| m-f7-f2 | ^[BNRQ]xf[27][+#]?$ | 446 | 22647 | 1853 | 4 | 2765 |
+| m-griechisches-geschenk | ^Bxh[27]\+$ | 0 | 0 | 10 | 0 | 0 |
+| m-opfer-e6-f7 | ^[BNRQ]x(e6\|f7\|e3\|f2)[+#]?$ | 514 | 34457 | 2103 | 4 | 2765 |
+| m-gabel | motiv=Gabel | – | – | – | 1 | 255 |
+
+Griechisches Geschenk (mu-patt1): Gezählt sind auch alle Stellungen, in denen Bxh7+/Bxh2+ legal ist und das Opfer also zu prüfen wäre,
+nicht nur die gespielten: legal in 10 EPDs, gespielt in 0.
+`human.json` reicht nur bis in die frühe Eröffnung, in der rochierter König und Läufer auf d3 noch selten zusammentreffen; die breitere Zählung kann den Faktor daher weder stützen noch anheben.
+Die geschätzte Häufigkeit 0.16 meint bereits jede Prüfgelegenheit, auch die, in denen das Opfer nicht geht; deshalb bleibt Rang 26.
 
 ## Rang und Rechnung
 
@@ -77,7 +83,9 @@ H = Häufigkeit; V = Verlust an Gewinnaussicht; Ü = Übertragbarkeit. Alle gesc
 | 29 | m-ersticktes-matt | Ersticktes Matt | Mattnetz | 1600 | 0.1 | 0.45 | 0.7 | 0.03150 |
 | 30 | m-minoritaetsangriff | Minoritätsangriff | Bauernstruktur | 1800 | 0.18 | 0.2 | 0.75 | 0.02700 |
 | 31 | m-zugzwang | Zugzwang | Verteidigung | 2000 | 0.12 | 0.32 | 0.7 | 0.02688 |
-| 32 | m-festung | Festung | Verteidigung | 2200 | 0.08 | 0.4 | 0.65 | 0.02080 |
+| 32 | m-patt | Patt als Rettung | Verteidigung | 1600 | 0.08 | 0.45 | 0.6 | 0.02160 |
+| 33 | m-festung | Festung | Verteidigung | 2200 | 0.08 | 0.4 | 0.65 | 0.02080 |
+| 34 | m-unterverwandlung | Unterverwandlung | Umwandlung | 1800 | 0.02 | 0.4 | 0.5 | 0.00400 |
 
 ## Erkennungszeichen, Bedingungen und Übertragung
 
@@ -366,7 +374,19 @@ Zeichen: Jeder Zug gibt eine Deckung oder ein Schlüsselfeld auf; Wenige freie T
 
 Eröffnungen: e-caro-kann; e-slawisch; e-spanisch.
 
-### 32. Festung (m-festung)
+### 32. Patt als Rettung (m-patt)
+
+Zeichen: König ohne legalen Zug, eigene Bauern blockiert; Letzte bewegliche Schwerfigur kann sich mit Schach aufdrängen.
+
+- zugrecht: Nach Wegfall der Opferfigur hat die Verteidigung keinen legalen Zug und steht nicht im Schach
+- annahme: Jede Annahme des Opfers ergibt Patt oder Dauerschach; Ablehnung und Ausweichen des Königs geprüft
+- ausweg: Geht nicht, wenn die stärkere Seite ein Feld freigeben oder mit einem Ruhezug das Patt vermeiden kann
+
+Eröffnungen: e-caro-kann; e-slawisch; e-london.
+
+Endspiele: n-patt-damenopfer; n-patt-turmopfer; n-matt-statt-patt.
+
+### 33. Festung (m-festung)
 
 Zeichen: Materielles Ungleichgewicht ohne Einbruchsfeld; Stabile Blockade und Wartezüge.
 
@@ -374,6 +394,18 @@ Zeichen: Materielles Ungleichgewicht ohne Einbruchsfeld; Stabile Blockade und Wa
 - halten: Verteidigungsaufstellung gegen Zugzwang haltbar
 
 Eröffnungen: e-caro-kann; e-spanisch; Damengambit.
+
+### 34. Unterverwandlung (m-unterverwandlung)
+
+Zeichen: Bauer auf der vorletzten Reihe; Damenumwandlung setzt patt, verliert gegen Schach oder lässt eine Gabel aus.
+
+- dame: Damenumwandlung konkret geprüft: Patt, Schach des Gegners oder verlorener Gewinn
+- figur: Turm vermeidet das Patt beziehungsweise Springer gibt Schach oder Gabel
+- ausweg: Geht nicht, wenn die Dame dasselbe erreicht oder der Bauer vorher geschlagen wird
+
+Eröffnungen: e-caro-kann; e-spanisch; e-london.
+
+Endspiele: n-turmunterverwandlung; n-springerunterverwandlung-schach; n-springerunterverwandlung-gabel.
 
 ## Pilot MU.2 – griechisches Geschenk
 
@@ -505,6 +537,16 @@ Beim erneuten `--rechnen3` werden die Tablebase-Belege aus der vorhandenen JSON 
 | ablenkung-caro-vorstoss | geht | e-caro-vorstoss | Nxb5 | 8.45 | 0 | – | – | – |
 | ablenkung-italienisch-re2 | geht nicht | e-italienisch | Ng4 | 0.20 | 5.28 | zwang | Qxb6 | Weißer Turm e2 statt e1; die Dame erreicht c7 weiterhin über c2 und b3 |
 | ablenkung-london-qb5 | geht nicht | e-london | Rxe4 | 1.07 | 1.84 | ersatz | Nxc4 | Schwarze Dame b5 statt e8; der eingeschobene Turmzug Rd8 endet nach Rb8 auf demselben Feld |
+
+### 6. Bauernhebel (m-bauernhebel)
+
+| Stellung | Urteil | Eröffnung | Zug | Wert | Abstand | Fehlt | Besser | Unterschied |
+| --- | --- | --- | --- | ---: | ---: | --- | --- | --- |
+| hebel-spanisch | geht | e-spanisch | d5 | -4.73 | 0 | – | – | – |
+| hebel-caro-vorstoss | geht | e-caro-vorstoss | dxc5 | 5.02 | 0 | – | – | – |
+| hebel-slawisch | geht | e-slawisch | dxe5 | 4.02 | 0 | – | – | – |
+| hebel-spanisch-nh6 | geht nicht | e-spanisch | d5 | -0.11 | 3.18 | ruecknahme | Nxg4 | Schwarzer Springer h6 statt f6 |
+| hebel-caro-vorstoss-bh6 | geht nicht | e-caro-vorstoss | dxc5 | -2.88 | 3.67 | oeffnung | Be3 | Weißer Läufer h6 statt e3 |
 
 ### 11. Schwäche f7/f2 (m-f7-f2)
 

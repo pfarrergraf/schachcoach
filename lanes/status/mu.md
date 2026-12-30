@@ -1,12 +1,14 @@
-# Spur MU – Abschlussstand nach mu-schluss1
+# Spur MU – Stand nach mu-patt1 (30.12.)
 
 ## Ergebnis dieser Runde
 
-Die jüngste Integratorantwort `mu-schluss1` (30.12., 06:36) verlangt nach der laufenden Scheibe einen Stopp. Der letzte Daten-Nachtrag `mu-gabel1` ist bereits mit `2e779e9de4b5d78add6d86e7ac6c44653f0e0fc4` gemergt. Deshalb keine neue Musterscheibe begonnen. Diese Runde übergibt nur den Abschlussstand; Daten, Werkzeuge, Tests und Shared Files bleiben unverändert.
+mu-patt1 erledigt (Commits ecc5f07d und Nachbesserung):
+
+- Neue Katalogeinträge in MU.1-Form: `m-patt` „Patt als Rettung“ (Verteidigung, 1600, H 0,08 · V 0,45 · Ü 0,6 → Rang 32) und `m-unterverwandlung` (Umwandlung, 1800, H 0,02 · V 0,40 · Ü 0,5 → Rang 34). Je drei Bedingungen, darunter `ausweg` (wann es nicht geht). Zusatzfeld `endspiele` mit Kennungen aus `kurse/plan/endspiele.json` (Patt: n-patt-damenopfer, n-patt-turmopfer, n-matt-statt-patt; Unterverwandlung: n-turmunterverwandlung, n-springerunterverwandlung-schach, n-springerunterverwandlung-gabel). `in` nennt drei Eröffnungskennungen (keine Daten dazu, Endspiele entstehen aus jeder Eröffnung).
+- Rangfolge: Ränge 1–31 unverändert; `m-festung` rückt von 32 auf 33. Katalog jetzt 34 Muster.
+- Griechisches Geschenk: `zaehlung` trägt je SAN-Regel zusätzlich `gelegenheiten` (EPDs, in denen ein passender Zug legal ist, gespielt oder nicht). Bxh7+/Bxh2+ ist in 10 EPDs legal und wird in keiner gespielt (keine Besuchssumme, weil eine Partie viele solche EPDs durchläuft). `human.json` reicht dafür nicht tief genug; der geschätzte Faktor H 0,16 meint bereits jede Prüfgelegenheit. Rang 26 bleibt; Begründung steht in `docs/meisterkurse/muster.md` unter den zählbaren Teilbeobachtungen.
 
 ## Vollständige Stellungsreihen in Rangfolge
-
-„Vollständig“ bezeichnet hier die positiven und negativen Stellungen mit gespeicherten Rechnungen; es bedeutet keine vollständige Abnahme MU.4/MU.5. Stockfish-Belege: Tiefe 26, MultiPV 3. Zugzwang zusätzlich mit gespeicherten Tablebase-Originalantworten.
 
 | Rang | Muster | geht | gehtNicht | Beleg |
 | ---: | --- | ---: | ---: | --- |
@@ -15,59 +17,30 @@ Die jüngste Integratorantwort `mu-schluss1` (30.12., 06:36) verlangt nach der l
 | 3 | m-ueberlastung | 4 | 2 | Stockfish |
 | 4 | m-abzug | 3 | 2 | Stockfish |
 | 5 | m-ablenkung | 3 | 2 | Stockfish |
+| 6 | m-bauernhebel | 3 | 2 | Stockfish |
 | 11 | m-f7-f2 | 3 | 2 | Stockfish |
 | 26 | m-griechisches-geschenk | 6 | 8 | Stockfish |
 | 31 | m-zugzwang | 3 | 2 | Stockfish und Tablebase |
 
-Acht Stellungsreihen, insgesamt 52 Stellungen (30 geht, 22 gehtNicht). Der Gabel-Nachtrag hängt eine echte König-Turm-Gabel an; bisherige Kennungen und Stellungen bleiben erhalten.
+Neun Stellungsreihen, 57 Stellungen (33 geht, 24 gehtNicht).
 
 ## Offene Stellungsreihen in Rangfolge
 
-Die folgenden 24 Muster haben Katalogeinträge, aber noch keine geht-/gehtNicht-Reihe und keine Stellungsrechnungen:
-
-- Rang 6: `m-bauernhebel`
-- Rang 7: `m-zwischenzug`
-- Rang 8: `m-koenig-im-zentrum`
-- Rang 9: `m-freibauer`
-- Rang 10: `m-spiess`
-- Rang 12: `m-hinlenkung`
-- Rang 13: `m-springervorposten`
-- Rang 14: `m-doppelschach`
-- Rang 15: `m-dauerschach`
-- Rang 16: `m-fesselung-e-linie`
-- Rang 17: `m-turm-siebte`
-- Rang 18: `m-ungleiche-rochaden`
-- Rang 19: `m-offene-linie`
-- Rang 20: `m-laeuferpaar`
-- Rang 21: `m-schlechter-laeufer`
-- Rang 22: `m-offene-h-linie`
-- Rang 23: `m-isolierter-damenbauer`
-- Rang 24: `m-schwache-felderfarbe`
-- Rang 25: `m-opfer-e6-f7`
-- Rang 27: `m-rueckstaendiger-bauer`
-- Rang 28: `m-blockade`
-- Rang 29: `m-ersticktes-matt`
-- Rang 30: `m-minoritaetsangriff`
-- Rang 32: `m-festung`
+Rang 7 `m-zwischenzug`, 8 `m-koenig-im-zentrum`, 9 `m-freibauer`, 10 `m-spiess`, 12 `m-hinlenkung`, 13 `m-springervorposten`, 14 `m-doppelschach`, 15 `m-dauerschach`, 16 `m-fesselung-e-linie`, 17 `m-turm-siebte`, 18 `m-ungleiche-rochaden`, 19 `m-offene-linie`, 20 `m-laeuferpaar`, 21 `m-schlechter-laeufer`, 22 `m-offene-h-linie`, 23 `m-isolierter-damenbauer`, 24 `m-schwache-felderfarbe`, 25 `m-opfer-e6-f7`, 27 `m-rueckstaendiger-bauer`, 28 `m-blockade`, 29 `m-ersticktes-matt`, 30 `m-minoritaetsangriff`, 32 `m-patt`, 33 `m-festung`, 34 `m-unterverwandlung`.
 
 ## Weitere offene Abnahmen
 
-- MU.3 bleibt offen; nächster Eintrag nach erneuter Arbeitsfreigabe: m-bauernhebel (Rang 6).
-- mu-patt1 bleibt offen: Patt als Rettung und Unterverwandlung sind noch nicht im Katalog; außerdem die Häufigkeit des griechischen Geschenks überprüfen. Keine manuelle Rangkorrektur.
-- MU.4 bleibt offen: Nur der Pilot enthält einen Partiebezug (Lasker–Bauer 1889), mit einer gespeicherten Quelle. Der seit mu-weiter1 geforderte Zweiquellen-Beleg ist damit auch dort nicht erfüllt; die übrigen Familien haben keinen eigenen Partiebeleg. Verweis auf dieselbe Königsangriff-Familie bei f7/f2 ist kein zusätzlicher Beleg.
-- MU.5 bleibt insgesamt offen; die Tests prüfen die gelieferten Teilmengen. TASKS.md bleibt ohne weiteres Häkchen.
+- MU.4: nur der Pilot hat einen Partiebezug (eine Quelle); der Zweiquellen-Beleg fehlt überall.
+- MU.3/MU.5 bleiben offen; keine TASKS-Häkchen.
 
 ## Gate
 
-Prüfung nach der ausdrücklichen Gate-Anpassung in handoff/answers/mu.md (mu-pilot, 00:12): eigene Tests und check, keine erneute volle Suite. Der Runner fährt das volle Gate vor dem Merge.
-
-- `node --test tests/kurs-plan-m*.mjs`: 3/3 Testdateien grün.
+- `node --test tests/*.test.mjs`: 1906 Tests, 1902 bestanden, 0 Fehler (Rest übersprungen).
 - `node tools/check.mjs`: grün, 144 Lektionen, drei vorhandene Hinweise.
-- `git diff --check`: grün.
-- Übergabe als `ready:true` im Commitauftrag; SHA trägt ausschließlich der Runner ein.
+- `node tools/kurs-muster.mjs --check`: aktuell (34 Muster).
 
-Logs: `/tmp/mu-schluss-tests.log`, `/tmp/mu-schluss-check.log`.
+Suchwerkzeuge und Kandidaten (nicht im Repo): `~/.local/share/schachcoach/kurse/muster/mu3/hebel*.mjs`, `/tmp/schachcoach-kurse/muster/hebel/`. T26-Cache: `~/.local/share/schachcoach/kurse/muster/mu3/t26`.
 
 ## Nächster Schritt
 
-Anhalten gemäß mu-schluss1. Auf erneute Freigabe des Integrators warten; keine neue Scheibe beginnen. Danach zuerst m-bauernhebel, anschließend mu-patt1; MU.4/MU.5 bleiben offen. Datenstand und Kennungen der gelieferten Reihen beibehalten.
+MU.3 weiter nach Rang: `m-zwischenzug` (Rang 7), drei geht und zwei gehtNicht als Einzelsteinpaare mit gleichem Inventar, Tiefe 26 / MultiPV 3, Folge bis zum Motivgewinn. Vorlage: Suchwerkzeuge `~/.local/share/schachcoach/kurse/muster/mu3/hebel*.mjs` und `lauf-hebel.mjs` (STELLEN3 filtern), dann `--uebernehmen3 <ordner>/muster3.json`. Prüfprädikat für Zwischenzug in `tools/kurs-muster.mjs` ergänzen (MUSTER3-Eintrag).

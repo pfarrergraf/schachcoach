@@ -4,7 +4,7 @@
 // nr = laufende Nummer des Schritts über alle Teile, ab 1. Hauptfilm = alle Teile ohne art:'abweichung'|'falle' und ohne tiefer:true (Nebenteile).
 // Nachtrag 29.12.: Stufen, Vertiefung (tiefer), Musterkurse (art:'muster', mischung), Fallen, Statistik-Schritt {stat}, belegte Partien, Merksprüche
 // als Kennung in kurse/merksprueche.json. pruefe() liefert harte Fehler; hinweise() und quer() die zusätzlichen Meldungen (Fehler nur bei stand:'geprueft').
-import {Chess} from './chess.js';import {beziehung} from './zeigen.js';
+import {Chess} from './chess.js';import {beziehung,saetze as zSaetze} from './zeigen.js';import {segments,moveParts,norm} from './voice.js';
 
 export const ANFANG='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 export const HERKUNFT={B:'Buch/Theorie',M:'Meisterpartie',S:'Statistik',E:'Stockfish',T:'Tablebase'};
@@ -69,7 +69,7 @@ export function texte(K,{sprueche}={}){const o=[];for(const T of K.teile){for(co
   else if(istStat(x))o.push(x.text);else o.push(x.q,x.h,x.t,...Object.values(x.ok||{}),...Object.values(x.w||{}).map(w=>[].concat(w)[0]),x.sonst)}
   o.push(T.verteidigung?.t)}
  o.push(merkspruch(K,sprueche),...(K.ueben||[]).flatMap(u=>[u.text,zielText(u)]));
- if(K.art=='muster')o.push(...(K.zeichen||[]),...(K.bedingungen||[]).map(b=>b.text),...[...(K.geht||[]),...(K.gehtNicht||[])].map(S=>S.warum));
+ if(K.art=='muster')o.push(...(K.zeichen||[]),...(K.bedingungen||[]).flatMap(b=>b.kurz?[b.text,b.kurz]:[b.text]),...[...(K.geht||[]),...(K.gehtNicht||[])].map(S=>S.warum));
  return[...new Set(o.filter(t=>typeof t=='string'&&t.trim()))]}
 
 // Wiederholungskarten aus Fragen mit karte:true. id stabil über Kurs, Stellung und Zug.
@@ -104,13 +104,25 @@ export function mischung(M,n,zufall=Math.random,vorn=[]){const V=new Set(vorn);c
   if(!C.length)C=frei.length?frei:rest;if(C.some(S=>V.has(S.id)))C=C.filter(S=>V.has(S.id));const S=C[Math.min(C.length-1,Math.floor(zufall()*C.length))];o.push(S);rest=rest.filter(x=>x!==S)}
  return o}
 
+// „Geht das hier?“ bei Nein (ku-sicht1): Überschrift „Bedingung: …“ der verletzten Bedingung = b.kurz, sonst b.text (so sammelt tools/stimme.mjs den Satz ein).
+export const bedingungKurz=b=>String(b?.kurz||'').trim()||String(b?.text||'').trim();
+// Felder, die ein Satz nennt (in der Reihenfolge, ohne Doppel), zum Markieren am Brett
+export const felderIn=t=>[...new Set(String(t||'').match(/(?<![\p{L}\d-])[a-h][1-8](?![\p{L}\d-])/gu)||[])];
+// Zug in Worten ohne Notation, für „Besser ist: …“: „die kurze Rochade“, „Der Springer zieht von f3 nach g5“, „Der Läufer schlägt auf h7, mit Schach“, Umwandlung „… und wird Dame“
+const WORT={p:'Der Bauer',n:'Der Springer',b:'Der Läufer',r:'Der Turm',q:'Die Dame',k:'Der König'},ZU_W={q:'Dame',r:'Turm',b:'Läufer',n:'Springer'};
+export function zugWorte(fen,s){let m;try{m=new Chess(fen).move(String(s).replace(/[!?]+$/,''))}catch{return null}
+ const t=m.san.startsWith('O-O-O')?'die lange Rochade':m.san.startsWith('O-O')?'die kurze Rochade':`${WORT[m.piece]} ${m.captured?`schlägt von ${m.from} auf ${m.to}`:`zieht von ${m.from} nach ${m.to}`}${m.promotion?` und wird ${ZU_W[m.promotion]}`:''}`;
+ return t+(m.san.endsWith('#')?', matt':m.san.endsWith('+')?', mit Schach':'')}
+
 // Tafel des Statistik-Schritts aus kurse/stufen.json S für die EPD ep: Zeilen in der Reihenfolge von S.stufen, je Stufe
 // {k, art:'online'|'brett', n, wenig, zuege:[{san, anteil, punkte, anzahl}]}. Zug alt [san, anteil, punkte], neu [san, anteil, punkte|null, anzahl];
-// wenig = unter 100 Besuchen (dann steht nur [n]). Fehlt die Stellung: null.
-export function tafel(S,ep,{zuege=3}={}){const e=S?.k?.[ep];if(!obj(e))return null;const A=new Map((S.stufen||[]).map(s=>[s.k,s]));
+// wenig = unter 100 Besuchen (dann steht nur [n]). Fehlt die Stellung: null. punkte gelten für die Seite am Zug, mit seite für diese Seite
+// (ku-sicht1: Punkte aus Sicht des Lernenden); von/nach für die Pfeile am Brett (null, wenn der Zug in ep nicht geht).
+export function tafel(S,ep,{zuege=3,seite=null}={}){const e=S?.k?.[ep];if(!obj(e))return null;const A=new Map((S.stufen||[]).map(s=>[s.k,s])),dreh=!!seite&&seite!=ep.split(' ')[1];
+ const vn=san=>{try{const m=new Chess(ep+' 0 1').move(san.replace(/[!?]+$/,''));return{von:m.from,nach:m.to}}catch{return{von:null,nach:null}}};
  const o=[...new Set([...A.keys(),...Object.keys(e)])].filter(k=>Array.isArray(e[k])&&Number.isInteger(e[k][0])).map(k=>{const[n,z=[]]=e[k];
   return{k,art:A.get(k)?.art||(k=='GM'?'brett':'online'),n,wenig:n<100||!z.length,
-   zuege:n<100?[]:z.slice(0,zuege).map(([san,anteil,punkte,anzahl])=>({san,anteil,punkte:punkte??null,anzahl:anzahl??null}))}});
+   zuege:n<100?[]:z.slice(0,zuege).map(([san,anteil,punkte,anzahl])=>({san,anteil,punkte:punkte==null?null:dreh?+(1-punkte).toFixed(4):punkte,anzahl:anzahl??null,...vn(san)}))}});
  return o.length?o:null}
 // Probekurse lesen zusätzlich kurse/probe-stufen.json (wie tools/kurs-pruef.mjs): Stufen und Stellungen dazu, echte zuerst
 export const stufenFuer=(K,echt,probe)=>!K?.probe||!probe?echt:{...echt,stufen:[...(echt?.stufen||[]),...(probe.stufen||[]).filter(s=>!(echt?.stufen||[]).some(t=>t.k==s.k))],k:{...echt?.k,...probe.k}};
@@ -275,7 +287,7 @@ export function pruefe(K,{wert,buch}={}){const F=[],f=t=>F.push(t);
 function muster(K,f){
  if(!Array.isArray(K.zeichen)||!K.zeichen.length||K.zeichen.some(z=>!str(z)))f('zeichen: Liste von Sätzen');
  const ks=new Set;if(!Array.isArray(K.bedingungen)||!K.bedingungen.length)f('bedingungen fehlt');
- else for(const b of K.bedingungen){if(!str(b?.k)||ks.has(b.k))f('Bedingung ohne eindeutiges k');ks.add(b?.k);if(!str(b?.text))f(`Bedingung ${b?.k}: text fehlt`);
+ else for(const b of K.bedingungen){if(!str(b?.k)||ks.has(b.k))f('Bedingung ohne eindeutiges k');ks.add(b?.k);if(!str(b?.text))f(`Bedingung ${b?.k}: text fehlt`);if(b?.kurz!=null&&!(str(b.kurz)&&b.kurz.length<=40))f(`Bedingung ${b.k}: kurz höchstens 40 Zeichen`);
   if(b?.a!=null&&!(typeof b.a=='string'&&PF.test(b.a.trim())))f(`Bedingung ${b.k}: Pfeile ${b.a}`);if(b?.f!=null&&!(typeof b.f=='string'&&FF.test(b.f.trim())))f(`Bedingung ${b.k}: Felder ${b.f}`)}
  if(!Array.isArray(K.in)||K.in.some(r=>!/^(e|probe)-[a-z0-9-]+$/.test(r)))f('in: Liste von Kennungen e-<name>');
  for(const[art,nicht]of[['geht',false],['gehtNicht',true]]){if(!Array.isArray(K[art])){f(art+' fehlt (Liste)');continue}
@@ -342,6 +354,11 @@ function schlagSaetze(text,vor,nach){const o=[];
   for(const q of Q){if(d){const c=new Chess(nach),p=c.get(q);if(p&&c.isAttacked(q,p.color))o.push(`${auszug(s)}: ${q} ist gedeckt`)}
    if(k&&schlaege(vor,q).length&&schlaege(nach,q).length)o.push(`${auszug(s)}: auf ${q} geht ein Schlagzug (${schlaege(nach,q)[0].san})`)}}
  return o}
+// KU.6 Stimme: tools/stimme.mjs nimmt jeden Satz aus texte(K) (zerlegt wie zeigen.js saetze) als Clip auf, Züge kommen aus dem Paket zuege.
+// stimmLuecken(K, opt) → Texte, die voice.js segments() mit genau diesen Clips nicht zerlegen kann (der Satz bliebe stumm). opt wie texte().
+export function stimmLuecken(K,opt={}){if(!obj(K)||!Array.isArray(K.teile))return[];const T=texte(K,opt),C=new Set;
+ for(const t of T){for(const x of zSaetze(t))C.add(norm(x.text));for(const w of t.split(/\s+/)){const m=moveParts(w.replace(/^[(„"»]+/,'').replace(/^(?:\d+\.(?:\.\.|…)?|\.\.\.|…)/,''));if(m)for(const p of m.parts)C.add(norm(p))}}
+ return T.filter(t=>!segments(t,k=>C.has(k)))}
 export function regeln(K,{plan,linien}={}){const H=[],h=t=>H.push(t);if(!obj(K)||!Array.isArray(K.teile))return H;
  for(const t of texte(K))if(deutsch(t).length)for(const m of t.matchAll(DEUTSCH)){const a=Math.max(0,m.index-30),e=m.index+m[0].length+30;h(`Notation ${m[0]} in „${a?'…':''}${t.slice(a,e)}${e<t.length?'…':''}“ (in Worten sagen)`)}
  for(const t of texte({...K,zeichen:[]}))for(const x of strich(t))h(`Strich ${x.s} in ${auszug(t)} (sagen: von ${x.von} nach ${x.nach})`);

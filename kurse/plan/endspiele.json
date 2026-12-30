@@ -2238,7 +2238,6 @@
       "Kxe8"
     ],
     "ende": "materialremis",
-    "bisMatt": [],
     "fehler": [
       {
         "fen": "4k3/8/8/4K3/4P3/8/8/8 b - - 0 1",
@@ -4596,7 +4595,7 @@
     "rang": 21,
     "gruppe": "bauernendspiele",
     "titel": "Der gedeckte Freibauer",
-    "fen": "8/5k2/8/3Pp3/3KP3/8/8/8 w - - 0 1",
+    "fen": "8/8/3k4/3Pp3/4P2p/3K4/8/8 w - - 0 1",
     "seite": "w",
     "ziel": "gewinn",
     "lerngewinn": {
@@ -4613,16 +4612,99 @@
     ],
     "urteil": {
       "tb": "win",
-      "dtz": 1,
-      "dtm": 27,
+      "dtz": 7,
+      "dtm": 51,
       "sicht": "am-zug",
       "quelle": {
         "art": "tablebase",
-        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F5k2%2F8%2F3Pp3%2F3KP3%2F8%2F8%2F8%20w%20-%20-%200%201",
-        "stand": "2026-12-30T01:42:09.034Z",
-        "sha256": "81d540ecd858859ba79f191a7ca627527a8ecd24a2d3fd37e9c2bc90946fb77e"
+        "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F3k4%2F3Pp3%2F4P2p%2F3K4%2F8%2F8%20w%20-%20-%200%201",
+        "stand": "2026-12-30T07:13:57.348Z",
+        "sha256": "9a207cea6f88665d91297bc922f4ea760af52963d50f261966ef78bd017ea4b2"
       }
-    }
+    },
+    "plan": [
+      "Ke3",
+      "Kf3",
+      "Kg3",
+      "Kxh2"
+    ],
+    "folge": [
+      "Ke3",
+      "Ke7",
+      "Kf3",
+      "h3",
+      "Kg3",
+      "h2",
+      "Kxh2",
+      "Kf6",
+      "Kg2",
+      "Kg5",
+      "Kf1",
+      "Kf6",
+      "Ke2",
+      "Ke7",
+      "Kd3",
+      "Kd7",
+      "Kc4",
+      "Kd6",
+      "Kb4",
+      "Kd7",
+      "Kc5",
+      "Kc7",
+      "d6+",
+      "Kd7",
+      "Kd5",
+      "Kd8",
+      "Kxe5",
+      "Kd7",
+      "Kd5",
+      "Kd8",
+      "Kc6",
+      "Kc8",
+      "d7+",
+      "Kd8",
+      "e5",
+      "Ke7",
+      "Kc7",
+      "Ke6",
+      "d8=Q"
+    ],
+    "ende": "umwandlung",
+    "bisMatt": [
+      "Kf5",
+      "e6",
+      "Ke4",
+      "e7",
+      "Ke3",
+      "e8=Q+",
+      "Kf2",
+      "Qc8",
+      "Kf1",
+      "Qe3",
+      "Kg2",
+      "Qch3#"
+    ],
+    "fehler": [
+      {
+        "fen": "8/8/3k4/3Pp3/4P2p/3K4/8/8 w - - 0 1",
+        "vor": [],
+        "m": "Kc4",
+        "tb": "loss",
+        "widerlegung": [
+          "h3",
+          "Kb3",
+          "h2",
+          "Ka2"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F3k4%2F3Pp3%2F4P3%2F8%2FK6p%2F8%20b%20-%20-%200%201",
+          "stand": "2026-12-30T07:21:55.407Z",
+          "sha256": "e868279ba7e28a26a8c4bb82bcce4f59f783dca1e4632484c20156d23ba07e2b"
+        }
+      }
+    ]
   },
   {
     "id": "n-laeuferspiess-turm",
@@ -4655,7 +4737,68 @@
         "stand": "2026-12-30T02:00:20.721Z",
         "sha256": "1b84eb2e82d6015b9dd8df55474f9d6c2f95b97fca2aabbee1cb8b4635c59c96"
       }
-    }
+    },
+    "plan": [
+      "Bb2+",
+      "Bxh8"
+    ],
+    "folge": [
+      "Bb2+",
+      "Ke6",
+      "Bxh8",
+      "Kd5",
+      "Bd4",
+      "Kd6",
+      "c4",
+      "Kc6",
+      "c5",
+      "Kb5",
+      "Kd3",
+      "Kc6",
+      "Kc4",
+      "Kc7",
+      "Kd5",
+      "Kd7",
+      "Be3",
+      "Kc7",
+      "c6",
+      "Kc8",
+      "Bb6",
+      "Kb8",
+      "Kc5",
+      "Ka8",
+      "Kd6",
+      "Kb8",
+      "Kd7",
+      "Ka8",
+      "Bc5",
+      "Kb8",
+      "c7+",
+      "Kb7",
+      "c8=Q#"
+    ],
+    "ende": "matt",
+    "fehler": [
+      {
+        "fen": "7r/8/5k2/8/8/4K3/2P5/2B5 w - - 0 1",
+        "vor": [],
+        "m": "Kf4",
+        "tb": "draw",
+        "widerlegung": [
+          "Rh1",
+          "Ba3",
+          "Rb1",
+          "Bc5"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F5k2%2F2B5%2F5K2%2F8%2F2P5%2F1r6%20b%20-%20-%200%201",
+          "stand": "2026-12-30T07:25:50.150Z",
+          "sha256": "65a028e81ccfb7418df6a4a9b12a3c434db83dbce309430b6cb6624da0b2dece"
+        }
+      }
+    ]
   },
   {
     "id": "n-turm-bauer",
@@ -4687,7 +4830,75 @@
         "stand": "2026-12-30T01:42:10.036Z",
         "sha256": "ad4741ba58f2934d4db458613e8b346f1c829d52b76e2172b758bb4063caf257"
       }
-    }
+    },
+    "plan": [
+      "Rf5"
+    ],
+    "folge": [
+      "Rf5",
+      "Kb6",
+      "Kg7",
+      "Ka5",
+      "Rf7",
+      "Kb6",
+      "Kf6",
+      "Kc5",
+      "Ke5",
+      "Kc4",
+      "Ke4",
+      "Kc5",
+      "Rf8",
+      "Kc6",
+      "Ke5",
+      "Kc5",
+      "Rc8+",
+      "Kb4",
+      "Kd4",
+      "Kb3",
+      "Ra8",
+      "Kb4",
+      "Ra1",
+      "Kb3",
+      "Rb1+",
+      "Kc2",
+      "Rxb5",
+      "Kd2",
+      "Rb2+",
+      "Kc1",
+      "Re2",
+      "Kd1",
+      "Kd3",
+      "Kc1",
+      "Kc3",
+      "Kb1",
+      "Re1+",
+      "Ka2",
+      "Rc1",
+      "Ka3",
+      "Ra1#"
+    ],
+    "ende": "matt",
+    "fehler": [
+      {
+        "fen": "7K/8/2k5/1p6/8/8/8/5R2 w - - 0 1",
+        "vor": [],
+        "m": "Rb1",
+        "tb": "draw",
+        "widerlegung": [
+          "Kc5",
+          "Kg7",
+          "b4",
+          "Kf6"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F8%2F5K2%2F2k5%2F1p6%2F8%2F8%2F1R6%20b%20-%20-%200%201",
+          "stand": "2026-12-30T07:30:51.721Z",
+          "sha256": "e64f9ae525fe924829b1eac180ffc8533b6503c7403c93a210bc5fb5005bf669"
+        }
+      }
+    ]
   },
   {
     "id": "n-ungleiche-laeufer",

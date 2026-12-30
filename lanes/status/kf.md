@@ -1,4 +1,21 @@
-# Spur KF – Stand 30.12.2026 07:25 (London, Schlüsselfelder und Lucena aus aktuellem main mit Ton fertig; kf-film8 als Nächstes)
+# Spur KF – Stand 30.12.2026 (n-damenmatt, n-sechste, n-opposition mit Ton fertig; m-gabel, n-quadrat, n-turm-grundreihenmatt, n-halten als Nächstes)
+
+## Runde c3, 30.12.2026: n-damenmatt, n-sechste, n-opposition mit Ton (kf-serie9)
+
+Aufruf: `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-damenmatt n-sechste n-opposition` (Ton automatisch aus `~/.local/share/schachcoach/kurse/stimme/<id>/`), exit 0, Log `/tmp/kf-serie10.log`. Kursblob im Worktree = main (`git rev-parse HEAD:kurse/<id>.json` gegen `main:`), von `--serie` erneut geprüft und in `<id>.<format>.render.json` geschrieben. Renderer-Stand mit kf-film8 (Mattangaben „M8“/„Matt in 8“, geschützter Bindestrich).
+
+| Film | Kursblob | Dauer | Tonprüfung (render.json) |
+|---|---|---|---|
+| n-damenmatt quer | d9d878d4 | 195,3 s (3:15) | ok, Ton = Bild, längste Stille 8,1 s, keine stumme Szene |
+| n-damenmatt hoch | d9d878d4 | 171,2 s (2:51) | ok, längste Stille 8,1 s |
+| n-sechste quer | 8a1a3e65 | 159,3 s (2:39) | ok, längste Stille 7,9 s |
+| n-sechste hoch | 8a1a3e65 | 157,3 s (2:37) | ok, längste Stille 7,9 s |
+| n-opposition quer | fd303620 | 179,1 s (2:59) | ok, längste Stille 7,7 s |
+| n-opposition hoch | fd303620 | 139,9 s (2:20) | ok, längste Stille 7,7 s |
+
+Die längste Stille (7,7–8,1 s) ist jeweils die Denkpause einer Frage (5 s Pause plus Übergang). Hinweis des Werkzeugs bei allen Querfilmen: „kürzer als 8 Minuten“ (Endspielkurse sind kurz, kein Fehler). Standbilder unter `~/.local/share/schachcoach/kurse/film/standbilder/<id>.<format>.{einstieg,frage,antwort,merkspruch}.png`; angesehen: `n-damenmatt.quer.antwort.png` (Kasten e4–h8 grün, Pfeile der Dame, „Sieg“ an der Leiste, Text lesbar), `n-opposition.hoch.einstieg.png` (Titel einzeilig, Text vollständig).
+
+**n-halten hochkant, Vorschlag für `kurzfassung` an ke** (gerechnet mit dem echten Ton aus `stimme/n-halten/`, Lesezeit unverändert): jetzt `[1,2,3,4]` = 196,2 s (über drei Minuten). Vorschlag `[1,3,4]` (Gegenüber, Gerade zurück, Was du mitnimmst) = 140,0 s. Alternativen: `[1,2,4]` 137,4 s, `[1,3]` 115,8 s (ohne Merkteil). Steht unter `wiring`.
 
 ## Runde c3, 30.12.2026 07:12–07:25: n-lucena mit Ton gerendert
 
@@ -335,7 +352,25 @@ Zwölf tatsächlich angesehene Standbilder unter `/tmp/schachcoach-kurse/film/kf
 
 ## Nächster Schritt
 
-Die drei Punkte aus kf-film8, je eine Runde, Code in `tools/kurs-film.mjs`/Filmseite mit Test, danach nicht automatisch alle Filme neu rendern, sondern im Status melden, welche betroffen sind: (1) Bewertung „+#8“ → Klartext „Matt in 8“ im Textfeld bzw. an der Leiste, schmale Leiste hochkant „M8“ statt nur „#“ (gesehen in n-schluesselfelder und n-lucena hoch, Einstiegsbild); (2) geschützter Bindestrich (U+2011) im Hochkant-Titel „WM-Kampf“; (3) London-Statistikszene (quer 75,4–85,7 s, 3,6 s Ton bei zwei Sätzen) prüfen, fehlenden Satz unter wiring melden. Danach n-damenmatt, n-sechste, n-opposition mit Ton (Ton seit 56d0c127 auf main), Blob vorher gegen main prüfen.
+Querfilm und Hochkantfilm mit Ton für m-gabel, n-quadrat, n-turm-grundreihenmatt (Ton seit f0cc30b3 auf main, Ordner `stimme/<id>/` vorhanden) und n-halten nur quer (hochkant erst nach neuer `kurzfassung` von ke): `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie m-gabel n-quadrat n-turm-grundreihenmatt n-halten` (n-halten hochkant bricht dort mit „Hochkant länger als drei Minuten“ ab, ohne die übrigen Filme aufzuhalten; der Querfilm entsteht). Danach die schon gerenderten Filme mit dem neuen Renderer neu (n-schluesselfelder, n-turmmatt, n-lucena, e-london, m-griechisches-geschenk); `--serie` überspringt nichts, weil sich die Inhaltskennung geändert hat.
+
+## Runde c3, 30.12.2026: kf-film8 Punkt 2 und 3
+
+Punkt 2: `tools/kurs-film.html` setzt im Filmtitel und im Schlusstitel jeden Bindestrich zwischen zwei Buchstaben als U+2011 (nur Anzeige; `kurse/e-london.json` unverändert, Titel dort weiter „WM-Kampf“). Browser-Test in `tests/kurs-film-bild.test.mjs`: London hochkant, Titel bricht um (128,5 px hoch bei 61,25 px Zeilenhöhe), „WM‑Kampf“ steht auf einer Zeile, Schlusstitel gleich; Glyphe vorhanden (U+2011 15,6 px wie „-“ 15,6 px, Ersatzkasten wäre 29,2 px); `pruefe()` ohne Befund; Gegenprobe mit normalem Bindestrich bricht nach „WM-“ (zwei Zeilen). Commit d67687d8.
+
+Punkt 3: geprüft, **kein fehlender Satz, nichts für wiring.** Die Statistikszene quer 75,4–85,7 s (Zeitleiste `e-london.quer.json` Nr. 16, `stat:true`) trägt nur den einen Satz „Je stärker die Spieler, desto öfter kommt jetzt der Bauer nach c5.“ (Kursschritt `{"stat":true,…}` in „Die Pyramide“); gesprochen 3,584 s, ganz. Die übrigen ~6,7 s sind Lesezeit für die Tafel. Die zwei Sätze „Auf Stufe 1400 kam diese Stellung 737 Mal vor. Nur 8 Prozent spielten den Bauern nach c5, so wie die Meister.“ sind der nächste Schritt (Nr. 17, 85,7–96,2 s, 9,472 s Ton; `ladeStimme` bricht ab, wenn ein Teilsatz keinen Clip hat). Belegt mit `drehplan` über den Kurs (Blob 0356f24a = main) und zwei Standbildern aus dem Film bei 80 s und 90 s.
+
+Gate: `node --test tests/*.test.mjs` 1897 bestanden, 0 fehlgeschlagen; `node tools/check.mjs` Exit 0 (144 Lektionen, drei bestehende Hinweise). Nichts gerendert.
+
+## Runde 30.12.: kf-film8 Punkt 1, Mattangaben ohne Schachzeichen
+
+`filmwert(cp,fen)` in `tools/kurs-film.mjs` ersetzt im Film `leiste()` aus `folgen.js` (Shared File, unverändert): Engine-Matt heißt an der Leiste „M8“, die Zugzeile ergänzt „Matt in 8 für Weiß“ (bzw. „für Schwarz“). Befund dabei: Das nackte „#“ im Lucena-Hochkant-Einstieg war kein abgeschnittenes „+#8“, sondern ein Tablebase-Gewinn (`wertVon` liefert ±1e4 ohne Entfernung). Dort jetzt „Sieg“ mit „Weiß gewinnt“, keine Zahl (die gespeicherte `dtm` ist teils 0 bei Gewinn, Einheit nicht geprüft). Matt auf dem Brett: „Matt“. Vierstellige Beschriftungen in kleinerer Schrift. Der Klartext hängt am Wert, verschwindet also bei offener Frage mit der Leiste. Doku `docs/meisterkurse/film.md` ergänzt.
+
+Prüfungen: neuer Kerntest (alle Kurse aus `kurse/index.json`, beide Formate: kein „#“, Mattwerte nur als M<n>/Matt/Sieg, London mit M<n>, Lucena mit Sieg, Fragen ohne Wert) grün; Bildabnahme mit neuen Browserprüfungen (Beschriftung „M12“, „Sieg“, „Matt“ innerhalb der Leiste quer 54 px und hoch 60 px, Klartext in der Zugzeile, Frage ohne Klartext) grün; Sichtprüfung an zwei Probebildern (Lucena hoch „Sieg“, London quer „M8“). Vorabprüfung aller 16 Kurse aus `kurse/index.json`, beide Formate, jede Szene durch `bild()` der Filmseite: 1139 Szenen, 0 Abbrüche, keine umbrechende Zugzeile mit Klartext (erster Wortlaut „Weiß gewinnt (Endspieldatenbank)“ brach in 124 Szenen um, deshalb gekürzt). Gate-Ergebnisse unten.
+
+Betroffene Filme (Szenen mit |Wert| > 9000 je quer/hoch, per Skript über `kursbilder` gezählt): bereits gerendert und damit neu zu rendern: n-schluesselfelder 39/22, n-turmmatt 39/33, n-lucena 45/25, e-london 38/3, m-griechisches-geschenk 12/0 (nur quer). Noch nicht gerendert, mit Mattangaben: n-opposition, n-quadrat, n-damenmatt, n-sechste, n-fern, n-turm-grundreihenmatt, n-reserve-tempo, m-grundreihe. Ohne Mattangaben: n-halten, e-italienisch, m-gabel. In dieser Runde nichts gerendert.
+
+Gate: `node --test tests/*.test.mjs` 1893 Tests, 1888 bestanden, 4 übersprungen, **1 fremder Fehler**: `KN.6 n-fern: alle Züge, Alternativen und Fehler gegen externe Belege` (`tests/kurs-plan-n-tb.test.mjs:182`, `bisMatt` weicht ab). Derselbe Fehler auf dem unveränderten HEAD 578899fe (eigene Änderungen beiseitegelegt, Datei allein: 59/1); main 3e1bba70 ändert weder n-fern noch den Test. Nicht untersucht (Spur kn). `node tools/check.mjs` mit Stockfish: Exit 0, 144 Lektionen, drei bestehende Hinweise. Logs `/tmp/kf-gate-tests.log`, `/tmp/kf-gate-check.log`, `/tmp/kf-ntb-head.log`.
 
 ## Runde x1, 30.12.2026: Musterzeile auf den betreffenden Abschnitt begrenzt
 

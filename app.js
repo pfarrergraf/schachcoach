@@ -56,7 +56,7 @@ const vtAn=()=>{VTN={run,schon:new Set};vtEl.hidden=true;opens().catch(()=>{})};
 const vtArt=(l,wahl)=>l.filter(Boolean).length<=3?'paar':wahl?'reihe':'klein';let VTL=0;const vtMehr=E=>{if(VTL)return;VTL=1;$('#stage').classList.add('vtl');const g=[[...$('#acts').children],[...$('#talk').children]],k=$('#task'),kk=[k.textContent,k.className,k.hidden,k.onclick],f=B.game.fen(),sd=B.side,om=B.onmove,cn=B.can,pd=pend,id=run;Vl.mehrWissen({B,say,ask,acts:l=>acts(l.art?l:Object.assign(l,{art:vtArt(l)})),choose:l=>choose(l,vtArt(l,1)),input,pause,tick,alive:()=>alive(),line,bar,talk:$('#talk'),hush:V.hush,quiet:V.quiet,rechne:(c=>(x,o={})=>rechner(URTEIL_BIS,c)(x,o))(new Map),coach:coQuellen},E).then(r=>{if(LZ&&K){Vl.uebergabe(LZ,K,E,r);save()}if(id!==run)return;$('#acts').replaceChildren(...g[0]);$('#talk').replaceChildren(...g[1]);[k.textContent,k.className,k.hidden,k.onclick]=kk;B.set(f,{side:sd});B.onmove=om;B.can=cn;pend=pd;line('')},e=>{if(!(e instanceof Stop))console.error(e)}).finally(()=>{VTL=0;$('#stage').classList.remove('vtl')})};
 // BE.36 (e): q.fens = Stellungen einer Vorrat-Folge (die späteste zuerst); ohne Eintrag zur Folge gilt der Eintrag der Stellung
 const vtKnopf=q=>need('vt','vertiefung.json',{}).then(d=>{const E=Vt.fuer(d,q)[0]?.[1]||q.fens?.map(f=>Vt.eintrag(d,f)).find(Boolean);if(!E||!Vt.wege(E).length)return;const b=document.createElement('button');b.className='vt-mehr';b.textContent='Möchtest du mehr wissen?';b.onclick=()=>vtMehr(E);$('#talk').append(b)}).catch(()=>{});
-function start(title,fn){const id=++run;halt=null;UEBEN=null;Vr.aus();if(!since)since=Date.now();fin(false);V.hush();vfAus();zgP=false;zgWeck();Md.aus();B.can=null;wert(null);ask('');line('');try{if(!history.state?.st)history.pushState({st:1},'')}catch{}alive=()=>{if(id!==run)throw new Stop};$('#page').hidden=true;$('#stage').hidden=false;$('#back').hidden=false;$('#nav').hidden=true;$('#title').textContent=title;$('#talk').replaceChildren();acts([]);bar(null);warm();$('#title').focus({preventScroll:true});
+function start(title,fn){const id=++run;halt=null;UEBEN=null;Vr.aus();if(!since)since=Date.now();fin(false);V.hush();vfAus();zgP=false;zgWeck();Md.aus();B.can=null;wert(null);ask('');line('');try{if(!history.state?.st)history.pushState({st:1},'')}catch{}alive=()=>{if(id!==run)throw new Stop};$('#page').hidden=true;$('#stage').hidden=false;$('#back').hidden=false;$('#nav').hidden=true;$('#title').textContent=title;$('#title').classList.remove('zwei');$('#talk').replaceChildren();acts([]);bar(null);warm();$('#title').focus({preventScroll:true});
  return (async()=>{try{await fn();}catch(e){if(!(e instanceof Stop)){console.error(e);ask('');say(e.message||'Da ist etwas schiefgelaufen.','trap',null);acts([['Erneut versuchen',()=>start(title,fn),1],['Zurück',()=>tab(cur)]])}}})()}
 function bar(v){$('#bar').hidden=v==null;if(v!=null){$('#bar i').style.width=Math.round(v*100)+'%';$('#bar').setAttribute('aria-valuenow',Math.round(v*100))}}
 // Bewertungsleiste neben dem Brett. w: Bauern-Hundertstel aus Sicht von Weiß, Matt = ±(10000-10n), null: ausblenden
@@ -1285,7 +1285,8 @@ if('serviceWorker'in navigator&&isSecureContext){const alt=navigator.serviceWork
 // a = alive dieses Laufs (nicht das jeweils aktuelle): ein neuer Link bei offener App beendet den alten Film
 // KU.4: lernen() lädt den Lernstand nebenher (kein Warten beim Link-Einstieg); stelle und frage schreiben Fortschritt und Karten hinein, sobald er da ist (LP merkt sich das Laden)
 function kursStart(id,ab=1){start('Meisterkurs',async()=>{wert(null,1);const a=alive,[Kl,Ku]=await Promise.all([import('./kurse-lauf.js'),import('./kurse.js')]),K=await load('kurse/'+id+'.json').catch(()=>null);a();
- if(!K?.teile)throw new Error('Diesen Kurs gibt es nicht.');$('#title').textContent=K.titel;V.preload('kurs-'+id);V.kursTon?.(id);const W=await load('kurse/'+id+'.wert.json').catch(()=>null);a();lernen().catch(()=>{});const KK=Ku.karten(K),kw=w=>wert(w,1);kw(null);   // KU.9a: im Kurs bleibt der Platz der Leiste immer da (leer bei Fragen), das Brett springt nicht
+ if(!K?.teile)throw new Error('Diesen Kurs gibt es nicht.');$('#title').textContent=K.titel;$('#title').classList.add('zwei');   // ku-sicht1: langer Kurstitel zweizeilig
+ V.preload('kurs-'+id);V.kursTon?.(id);const W=await load('kurse/'+id+'.wert.json').catch(()=>null);a();lernen().catch(()=>{});const KK=Ku.karten(K),kw=w=>wert(w,1);kw(null);   // KU.9a: im Kurs bleibt der Platz der Leiste immer da (leer bei Fragen), das Brett springt nicht
  const MS=Ku.merkspruch(K,await load(K.probe?'kurse/probe-merksprueche.json':'kurse/merksprueche.json').catch(()=>null));a();
  const ST=Ku.bilder(K).some(b=>b.stat)?Ku.stufenFuer(K,await load('kurse/stufen.json').catch(()=>null),K.probe?await load('kurse/probe-stufen.json').catch(()=>null):null):null;a();
  for(;;){await Kl.spiele({B,say,acts,bar,line,tick,alive:a,talk:$('#talk'),hush:V.hush,quiet:V.quiet,input,wert:f=>kw(f?Ku.wertVon(W,f):null),
@@ -1308,23 +1309,31 @@ function kursStart(id,ab=1){start('Meisterkurs',async()=>{wert(null,1);const a=a
     muster:e=>{if(LZ){Ln.kursMuster(LZ,id,e);Ln.speichern(LZ)}}},K,Ku.mischung(K,undefined,Math.random,LZ?Ln.kursMuster(LZ,id):[]));a();$('#title').textContent=K.titel;
    u=await choose([['Noch einmal üben','g',1],['Zurück zum Kurs','w'],['Fertig','x']]);a();if(u=='x')return tab('lessons');ab=1}}})}
 // KU.7b: Tafel des Statistik-Schritts (Ku.tafel) unter dem Satz; online und am Brett getrennt, je Zug Anteil und Punkte (ohne Punkte die Zahl der Partien)
-function kursTafel(T){const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},pz=x=>Math.round(x*100)+' %',d=el('div','tafel');
+// ku-sicht1: Punkte aus Sicht des Lernenden (seite, im Kopf genannt); Antippen einer Zeile zeigt deren sichtbare Züge als Pfeile, solange das Brett die Stellung ep zeigt
+const TAFELFARBEN=['#e8892b','#a35fd8','#1fa8a0'];
+function kursTafel(T,{seite='w',ep=''}={}){const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e},pz=x=>Math.round(x*100)+' %',d=el('div','tafel');
+ const zeige=z=>{if(B.game.fen().split(' ').slice(0,4).join(' ')!=ep)return;const an=!z.classList.contains('an');d.querySelectorAll('.z.an').forEach(x=>{x.classList.remove('an');x.setAttribute('aria-pressed','false');x.querySelectorAll('b[style]').forEach(b=>b.removeAttribute('style'))});
+  const P=[];if(an){z.classList.add('an');z.setAttribute('aria-pressed','true');for(const s of z.querySelectorAll('span[data-von]')){if(getComputedStyle(s).display=='none')continue;const c=TAFELFARBEN[P.length];P.push([s.dataset.von,s.dataset.nach,c]);s.firstChild.style.color=c}}
+  B.arrows(P)};
  for(const[art,t]of[['online','Online (Lichess-Wertung)'],['brett','Am Brett (Großmeister)']]){const R=T.filter(r=>r.art==art);if(!R.length)continue;const g=el('div','gr');g.append(el('span','',t));
-  if(!d.children.length)g.append(el('span','',' Zug · wie oft · Punkte'));d.append(g);
+  if(!d.children.length)g.append(el('span','',` wie oft · Punkte für ${seite=='b'?'Schwarz':'Weiß'}`));d.append(g);
   for(const r of R){const z=el('div','z');z.append(el('b','',r.k),el('small','',`n ${r.n}`));
    if(r.wenig)z.append(el('span','wenig','zu wenig Partien'));
-   else for(const m of r.zuege){const s=el('span');s.append(el('b','',de(m.san)),` ${pz(m.anteil)} `,el('small','',m.punkte!=null?m.punkte.toFixed(2).replace('.',','):m.anzahl!=null?`n ${m.anzahl}`:''));z.append(s)}
+   else for(const m of r.zuege){const s=el('span');if(m.von){s.dataset.von=m.von;s.dataset.nach=m.nach}s.append(el('b','',de(m.san)),` ${pz(m.anteil)} `,el('small','',m.punkte!=null?m.punkte.toFixed(2).replace('.',','):m.anzahl!=null?`n ${m.anzahl}`:''));z.append(s)}
+   if(z.querySelector('span[data-von]')){z.tabIndex=0;z.setAttribute('role','button');z.setAttribute('aria-pressed','false');z.onclick=()=>zeige(z);z.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();zeige(z)}}}
    d.append(z)}}
  const k=$('#talk');k.append(d);if(d.getBoundingClientRect().bottom>k.getBoundingClientRect().bottom)k.scrollTop=k.scrollHeight}
 const kurKat=()=>K;   // der Katalog (in kursStart verdeckt K den Kurs)
 // Wiederholungskarte aus einem Meisterkurs (Ln.kursFrage): Frage des Kurses, Zug auf dem Brett; ok zählt als richtig, w nennt den Grund;
 // nach zwei Fehlversuchen Tipp (der Tipp der Frage, sonst das Startfeld), nach dem dritten die Lösung mit Erklärung. Vor dem ersten Satz der Ton des Kurses (ku-ton2)
-async function kursKarte(k){if(k.kurs)V.kursTon?.(k.kurs);const side=k.seite,ohne=x=>String(x).replace(/[!?]+$/,'').replace(/[+#]$/,''),fd=(o,m)=>Object.entries(o||{}).find(([x])=>ohne(x)==ohne(m))?.[1],t0=performance.now();let tipp=false,fehl=0,sek=null;
+// KU.7b: Merkspruch des Kurses auf der Wiederholungskarte (k.merk = Kennung in kurse/merksprueche.json, Probekurse aus probe-merksprueche.json); fehlt er, bleibt die Karte ohne
+const kursMerk=k=>k.merk?Promise.all([import('./kurse.js'),load(String(k.kurs).startsWith('probe-')?'kurse/probe-merksprueche.json':'kurse/merksprueche.json')]).then(([m,s])=>m.merkspruch({merksatz:k.merk},s)).catch(()=>null):Promise.resolve(null);
+async function kursKarte(k){if(k.kurs)V.kursTon?.(k.kurs);const mp=kursMerk(k),merk=async()=>{const t=await mp;alive();if(t)say(t,'merk')},side=k.seite,ohne=x=>String(x).replace(/[!?]+$/,'').replace(/[+#]$/,''),fd=(o,m)=>Object.entries(o||{}).find(([x])=>ohne(x)==ohne(m))?.[1],t0=performance.now();let tipp=false,fehl=0,sek=null;
  const zt=()=>{tipp=true;if(k.h)say(`Tipp: ${k.h}`,'stat');else B.hint(new Chess(k.fen).move(k.san).from)};B.set(k.fen,{side});ask(k.q||'Dein Zug.');
  for(;;){acts([['Tipp',zt]]);const{m}=await input(side);alive();acts([]);sek??=(performance.now()-t0)/1e3;const ja=ohne(m.san)==ohne(k.san),ok=ja?null:fd(k.ok,m.san);
-  if(ja||ok){ask('');if(ok)say(`${de(m.san)}. ${ok}`,'good');say(`${de(k.san)}. ${k.t||'Richtig.'}`,ja?'good':'');return{ok:!fehl,tipp,fehl,sek}}
+  if(ja||ok){ask('');if(ok)say(`${de(m.san)}. ${ok}`,'good');say(`${de(k.san)}. ${k.t||'Richtig.'}`,ja?'good':'');await merk();return{ok:!fehl,tipp,fehl,sek}}
   fehl++;const w=fd(k.w,m.san);say(w?[].concat(w)[0]:`${de(m.san)} ist es nicht.`,'trap');
-  if(fehl>=3){const c=new Chess(k.fen),z=c.move(k.san);B.set(c.fen(),{side,last:z});say(`${de(k.san)}. ${k.t||''}`.trim());return{ok:false,tipp,fehl,sek}}
+  if(fehl>=3){const c=new Chess(k.fen),z=c.move(k.san);B.set(c.fen(),{side,last:z});say(`${de(k.san)}. ${k.t||''}`.trim());await merk();return{ok:false,tipp,fehl,sek}}
   if(fehl==2)zt();await pause(900);alive();B.set(k.fen,{side})}}
 // Präfix '#kurs=' prüfen, das Format liest Ku.ausLink (eine Quelle mit Ku.link)
 const kursLink=async()=>{if(!location.hash.startsWith('#kurs='))return;const p=(await import('./kurse.js')).ausLink(location.hash);try{history.replaceState(null,'',location.pathname+location.search)}catch{}if(p)kursStart(p.id,p.nr)};

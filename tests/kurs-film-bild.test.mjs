@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {Chess} from '../chess.js';
-import {FORMATE,kursbilder,drehplan,filmserver,filmbrowser,kursdaten,GEGNERPFEIL,STATFARBEN,film} from '../tools/kurs-film.mjs';
+import {FORMATE,filmwert,kursbilder,drehplan,filmserver,filmbrowser,kursdaten,GEGNERPFEIL,STATFARBEN,film} from '../tools/kurs-film.mjs';
 
 test('Bildabnahme: drei KU-Bilder je Kurs und Format, ganzes Brett, lesbarer Text und Frage ohne Lösung',async t=>{
  try{execFileSync('ffmpeg',['-version'],{stdio:'ignore'})}catch(e){if(e.code==='ENOENT'){t.skip('ffmpeg fehlt: Browser-Bildabnahme übersprungen');return}throw e}
@@ -71,6 +71,15 @@ test('Bildabnahme: drei KU-Bilder je Kurs und Format, ganzes Brett, lesbarer Tex
    // Der Wächter muss echten Überlauf erkennen, nicht nur gute Bilder bestätigen.
    assert.ok((await js("document.querySelector('#text').textContent='Wort '.repeat(4000);pruefe()" )).some(f=>f.includes('läuft über')));
    await assert.rejects(()=>js(`bild(${JSON.stringify({...b,text:'Wort '.repeat(4000)})})`),/Text passt nicht/);
+   // kf-film8: Mattangaben passen in die schmale Leiste, Klartext in der Zugzeile; bei offener Frage weder Leiste noch Klartext.
+   for(const wert of [filmwert(1e4-120,b.fen),filmwert(1e4,b.fen),{...filmwert(1e4,b.fen),t:'Matt',klar:undefined}]){
+    await js(`bild(${JSON.stringify({...b,wert})})`);assert.deepEqual(await js('pruefe()'),[],format+' '+wert.t);
+    const l=await js(`(()=>{const w=document.querySelector('#wert').getBoundingClientRect(),z=document.querySelector('#wert b'),r=z.getBoundingClientRect(),g=document.createRange();g.selectNodeContents(z);const t=g.getBoundingClientRect();
+     return {t:z.textContent,innen:t.left>=w.left&&t.right<=w.right&&r.top>=w.top&&r.bottom<=w.bottom,zeile:document.querySelector('#zugzeile').textContent}})()`);
+    assert.equal(l.t,wert.t);assert.ok(l.innen,format+' '+wert.t+' ragt aus der Leiste');
+    assert.equal(l.zeile,[b.zeile,wert.klar].filter(Boolean).join(' · '));
+   }
+   await js(`bild(${JSON.stringify({...frage,wert:null})},0.5)`);assert.ok(!/ · |Matt in|gewinnt/.test(await js("document.querySelector('#zugzeile').textContent")));
    // KF.6: Statistiktafel, Falle, Vertiefungshinweis und Merkspruch-Schlusstafel in beiden Formaten (aus dem Kern quer).
    if(id!=='probe-e')continue;
    const kern=drehplan(kursbilder(F,werte,kursdaten(F))).szenen;
@@ -103,6 +112,26 @@ test('Bildabnahme: drei KU-Bilder je Kurs und Format, ganzes Brett, lesbarer Tex
    }
   }
   }
+  // kf-film8: Hochkant bricht der Titel nicht nach „WM-“; der geschützte Bindestrich hat eine echte Glyphe (kein Ersatzkasten).
+  const london=JSON.parse(fs.readFileSync(new URL('../kurse/e-london.json',import.meta.url)));
+  assert.ok(london.titel.includes('WM-Kampf'),'Kurs trägt weiter den normalen Bindestrich');
+  await c('Emulation.setDeviceMetricsOverride',{...FORMATE.hoch,deviceScaleFactor:1,mobile:false});
+  await c('Page.navigate',{url:`http://127.0.0.1:${srv.address().port}/tools/kurs-film.html`});
+  for(let i=0;!await js('window.bereit||false');i++){if(i>100)throw Error('Filmseite lädt nicht');await new Promise(r=>setTimeout(r,100))}
+  await js(`lade(${JSON.stringify({titel:london.titel,side:london.seite,format:'hoch'})})`);
+  const zeilen=`(()=>{const h=document.querySelector('#titel'),n=h.firstChild,i=n.data.indexOf('WM'),g=document.createRange();g.setStart(n,i);g.setEnd(n,i+8);
+   return new Set([...g.getClientRects()].filter(r=>r.width>0).map(r=>Math.round(r.top))).size})()`;
+  const titel=await js(`(()=>{const h=document.querySelector('#titel'),m=t=>{const s=document.createElement('span');s.textContent=t;h.append(s);const w=s.getBoundingClientRect().width;s.remove();return w};
+   return {text:h.textContent,schluss:document.querySelector('#schlusstitel').textContent,hoehe:h.getBoundingClientRect().height,zeile:parseFloat(getComputedStyle(h).lineHeight),
+    geschuetzt:m('\u2011'),normal:m('-'),kasten:m('\uE000')}})()`);
+  assert.ok(titel.text.includes('WM\u2011Kampf')&&!titel.text.includes('WM-'),titel.text);assert.equal(titel.schluss,titel.text);
+  assert.ok(titel.hoehe>titel.zeile*1.5,'Titel bricht hochkant überhaupt um (sonst prüft der Test nichts)');
+  assert.equal(await js(zeilen),1,'„WM‑Kampf“ steht auf einer Zeile');
+  assert.ok(Math.abs(titel.geschuetzt-titel.normal)<=titel.normal*.5&&Math.abs(titel.geschuetzt-titel.kasten)>.5,JSON.stringify(titel));
+  t.diagnostic("kf-film8 Titelbreiten: "+JSON.stringify(titel));
+  assert.deepEqual(await js('pruefe()'),[]);
+  // Gegenprobe: mit normalem Bindestrich bricht dieselbe Zeile nach „WM-“.
+  assert.equal(await js(`document.querySelector('#titel').textContent=${JSON.stringify(london.titel)};${zeilen}`),2);
   t.diagnostic('Zwölf KU-Standbilder und zehn KF.6-Tafeln: '+out);
  }finally{
   if(ch)await ch.close();if(srv)await new Promise(r=>srv.close(r));

@@ -20,8 +20,9 @@ Für `n-opposition`, `n-quadrat`, `n-damenmatt`, `n-sechste`, `n-halten`,
 `n-turm-grundreihenmatt`, `n-fern`, `n-reserve-tempo`, `n-springergabel-turm`
 `n-turm-hinter-freibauer`, `n-philidor`, `n-vancura`, `n-kurze-seite`,
 `n-falscher-laeufer`, `n-bauernrennen`, `n-koenigsdurchbruch`,
-`n-turm-aktiver-koenig`, `n-turm-abschneiden`, `n-turm-siebte-reihe` und
-`n-turm-spiess` erzeugt das Werkzeug zusätzlich die Vorführung und ein bis drei Fehlzugfragen.
+`n-turm-aktiver-koenig`, `n-turm-abschneiden`, `n-turm-siebte-reihe`,
+`n-turm-spiess`, `n-gedeckter-freibauer`, `n-laeuferspiess-turm` und
+`n-turm-bauer` erzeugt das Werkzeug zusätzlich die Vorführung und ein bis drei Fehlzugfragen.
 Bei Gewinn geht es bis zum Matt: `folge` endet gegebenenfalls schon bei der
 Umwandlung, `bisMatt` enthält dann den Rest. Im Remis endet die Vorführung
 mit Patt, Materialremis, Zugwiederholung oder der 50-Züge-Regel; das genaue
@@ -88,6 +89,18 @@ b7 sperrt dabei die siebte Reihe; Ke5 statt Schlagen hält nur remis.
 Turmspieß: Th1+ zwingt den König von der h-Linie und gewinnt den Turm
 auf h8. Das Schach Te5+ verpasst den Spieß und hält nur remis.
 
+Gedeckter Freibauer (neue Startstellung 8/8/3k4/3Pp3/4P2p/3K4/8/8 w,
+Matt in 51 Halbzügen; die alte Stellung hatte den weißen König im Schach
+durch e5, jeder Zug gewann und Kxe5 nahm die Idee vorweg): e4 deckt d5,
+der schwarze König muss vor dem Bauern bleiben. Nur Ke2 und Ke3 gewinnen,
+der König holt den h-Bauern (Kxh2) und kehrt dann über c4 und c5 zurück.
+Der Fehlzug Kc4 stützt den Freibauern, statt den h-Bauern aufzuhalten, und
+verliert (h3, h2, h1=D). Läuferspieß: Lb2+ spießt König und Turm auf der
+langen Diagonale, Lxh8, der c-Bauer läuft bis zur Umwandlung mit Matt (c8=D#);
+Kf4 statt des Schachs hält nur remis. Turm gegen Bauer: Tf5 sperrt die
+fünfte Reihe, der Bauer läuft ohne seinen König, Matt in 41 Halbzügen;
+Tb1 hinter den Bauern lässt den König nach vorn und hält nur remis.
+
 Entfernter Freibauer (neue Startstellung 8/8/3k2p1/8/P3K1P1/8/8/8 w,
 Matt in 29): a5 ist der Köder, Weiß geht mit Kf4, Kg5 zum g-Bauern,
 Schwarz nimmt a5, Kxg6 und der g-Bauer läuft durch. Die Stellung verzeiht
@@ -137,14 +150,17 @@ Serienpakete einschließlich der beiden aktiven Könige (30.12.):
 | n-turm-abschneiden | 25 | 28 | Matt | 1 | 325 |
 | n-turm-siebte-reihe | 29 | 18 | Matt | 1 | 305 |
 | n-turm-spiess | 33 | 0 | Matt | 1 | 299 |
+| n-gedeckter-freibauer | 39 | 12 | Matt | 1 | 314 |
+| n-laeuferspiess-turm | 33 | 0 | Matt (c8=D#) | 1 | 230 |
+| n-turm-bauer | 41 | 0 | Matt | 1 | 310 |
 
-Längen sind Halbzüge. Die siebzehn Endspiele belegen **3172 unterschiedliche Stellungen**;
+Längen sind Halbzüge. Die 23 Endspiele belegen **5021 unterschiedliche Stellungen**;
 die Zählung umfasst die Alternativen und Fehlerwege. Diese Belege stammen
 aus zwischengespeicherten Tablebase-Abfragen, nicht aus Engine-Schätzungen.
-Die vollständige Liste mit 120 Einträgen belegt jetzt 183528 Bytes.
+Die vollständige Liste mit 120 Einträgen belegt jetzt 193660 Bytes.
 Eine Offline-Wiederholung des Pakets erzeugt dieselbe Datei bytegleich und
 verursacht null neue Tablebase-Abfragen. Neue Belege wurden in mehreren
-fortsetzbaren Läufen ergänzt; die Zahl 3172 zählt daher die eindeutigen
+fortsetzbaren Läufen ergänzt; die Zahl 5021 zählt daher die eindeutigen
 belegten Stellungen, nicht nur die Abfragen des letzten Teilaufrufs.
 
 Die 30 Stellungen des vierten Pakets wurden vor der Aufnahme gegen die
@@ -284,7 +300,7 @@ Die Spalte Ziel bezieht sich auf die Seite des Lernenden; die Zugfarbe steht in 
 | 18 | Turm hinter dem eigenen Freibauern | turmendspiele | w | gewinn | win | 5 | 0,08 × 0,4 × 0,8 = 0,0256 | 1600 | m-freibauer |
 | 19 | Der Turm auf der siebten Reihe | turmendspiele | w | gewinn | win | 7 | 0,08 × 0,4 × 0,75 = 0,024 | 1600 | m-turm-siebte |
 | 20 | Der Turmspieß gegen den ungedeckten Turm | turmendspiele | w | gewinn | win | 4 | 0,05 × 0,6 × 0,8 = 0,024 | 1400 | m-spiess |
-| 21 | Der gedeckte Freibauer | bauernendspiele | w | gewinn | win | 5 | 0,08 × 0,4 × 0,7 = 0,0224 | 1600 | m-freibauer |
+| 21 | Der gedeckte Freibauer | bauernendspiele | w | gewinn | win | 6 | 0,08 × 0,4 × 0,7 = 0,0224 | 1600 | m-freibauer |
 | 22 | Der Läuferspieß gewinnt den Turm | leichtfiguren | w | gewinn | win | 5 | 0,04 × 0,6 × 0,9 = 0,0216 | 1400 | m-spiess |
 | 23 | Turm gegen Bauer | turmendspiele | w | gewinn | win | 4 | 0,06 × 0,5 × 0,7 = 0,021 | 1600 | – |
 | 24 | Ungleichfarbige Läufer | leichtfiguren | w | remis | draw | 6 | 0,06 × 0,5 × 0,7 = 0,021 | 1600 | m-festung, m-blockade |

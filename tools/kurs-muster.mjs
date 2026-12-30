@@ -148,6 +148,21 @@ export const AUSWAHL = [
     ['Jeder Zug gibt eine Deckung oder ein Schlüsselfeld auf', 'Wenige freie Tempozuege'],
     [['vollstaendig', 'Alle legalen Wartezüge geprüft'], ['tempo', 'Zugrecht, Opposition und Bauernreserven berücksichtigt']],
     ['e-caro-kann', 'e-slawisch', 'e-spanisch']),
+  // Endspielmuster (mu-patt1); endspiele: Kennungen aus kurse/plan/endspiele.json.
+  {...m('patt', 'Patt als Rettung', 'Verteidigung', 1600, [.08, .45, .6],
+    ['König ohne legalen Zug, eigene Bauern blockiert', 'Letzte bewegliche Schwerfigur kann sich mit Schach aufdrängen'],
+    [['zugrecht', 'Nach Wegfall der Opferfigur hat die Verteidigung keinen legalen Zug und steht nicht im Schach'],
+      ['annahme', 'Jede Annahme des Opfers ergibt Patt oder Dauerschach; Ablehnung und Ausweichen des Königs geprüft'],
+      ['ausweg', 'Geht nicht, wenn die stärkere Seite ein Feld freigeben oder mit einem Ruhezug das Patt vermeiden kann']],
+    ['e-caro-kann', 'e-slawisch', 'e-london']),
+    endspiele: ['n-patt-damenopfer', 'n-patt-turmopfer', 'n-matt-statt-patt']},
+  {...m('unterverwandlung', 'Unterverwandlung', 'Umwandlung', 1800, [.02, .40, .5],
+    ['Bauer auf der vorletzten Reihe', 'Damenumwandlung setzt patt, verliert gegen Schach oder lässt eine Gabel aus'],
+    [['dame', 'Damenumwandlung konkret geprüft: Patt, Schach des Gegners oder verlorener Gewinn'],
+      ['figur', 'Turm vermeidet das Patt beziehungsweise Springer gibt Schach oder Gabel'],
+      ['ausweg', 'Geht nicht, wenn die Dame dasselbe erreicht oder der Bauer vorher geschlagen wird']],
+    ['e-caro-kann', 'e-spanisch', 'e-london']),
+    endspiele: ['n-turmunterverwandlung', 'n-springerunterverwandlung-schach', 'n-springerunterverwandlung-gabel']},
   m('festung', 'Festung', 'Verteidigung', 2200, [.08, .40, .65],
     ['Materielles Ungleichgewicht ohne Einbruchsfeld', 'Stabile Blockade und Wartezüge'],
     [['durchbruch', 'Alle Bauernhebel und Opferdurchbrüche geprüft'], ['halten', 'Verteidigungsaufstellung gegen Zugzwang haltbar']],
@@ -176,6 +191,13 @@ export function zaehle(human, traps, spuren = SPUREN) {
       zugbesuche: san ? Math.round(zugbesuche) : null,
       fallen: t.length, fallenBesuche: t.reduce((n, x) => n + x.n, 0)};
   });
+}
+
+// Breitere Zählung: EPDs, in denen ein passender Zug legal ist, gespielt oder nicht. Keine Besuchssumme:
+// eine Partie durchläuft viele solche EPDs und würde mehrfach zählen.
+export function gelegenheiten(human, san) {
+  const muster = new RegExp(san);
+  return {gelegenheiten: Object.keys(human).filter(epd => new Chess(epd + ' 0 1').moves().some(z => muster.test(z))).length};
 }
 
 // Je Paar genau eine veränderte Figurenstellung; die s-Folgen bleiben legal.
@@ -522,6 +544,28 @@ export function ablenkung(c, zug) {
   return out;
 }
 
+// Bauernhebel: Ein Bauer schlägt einen Bauern oder greift nach dem Zug einen gegnerischen Bauern an.
+// Ein Bauer, der eine Figur schlägt, ist kein Hebel.
+export function hebel(c, zug) {
+  if (zug.piece !== 'p' || (zug.captured && zug.captured !== 'p')) return false;
+  if (zug.captured) return true;
+  const f = zug.to.charCodeAt(0), r = String(Number(zug.to[1]) + (zug.color === 'w' ? 1 : -1));
+  return [-1, 1].some(d => {
+    const t = 'abcdefgh'.includes(String.fromCharCode(f + d)) && '12345678'.includes(r) ? c.get(String.fromCharCode(f + d) + r) : null;
+    return t?.type === 'p' && t.color !== zug.color;
+  });
+}
+// Geöffnete Linie: Eine eigene Linienfigur sieht nach dem Hebel durch das geräumte Ausgangsfeld hindurch.
+export function hebellinie(c, zug) {
+  const xy = s => [s.charCodeAt(0) - 97, Number(s[1]) - 1], [fx, fy] = xy(zug.from), out = [];
+  for (const s of c.attackers(zug.from, zug.color)) {
+    if (!'brq'.includes(c.get(s).type)) continue;
+    const [ax, ay] = xy(s), bx = fx + Math.sign(fx - ax), by = fy + Math.sign(fy - ay);
+    if (bx >= 0 && bx < 8 && by >= 0 && by < 8 && c.attackers(String.fromCharCode(97 + bx) + (by + 1), zug.color).includes(s)) out.push(s + zug.from);
+  }
+  return out;
+}
+
 // f7/f2: Schlag auf das Feld neben dem König der Grundstellung; deckung = andere Verteidiger als der König.
 const f7f2 = (c, zug) => !!zug.captured && zug.to === (zug.color === 'w' ? 'f7' : 'f2');
 const f7deckung = (c, zug) => c.attackers(zug.to, c.turn()).filter(q => c.get(q).type !== 'k');
@@ -572,6 +616,17 @@ export const MUSTER3 = {
         antwort: (san, zug) => /x([a-h][1-8])/.exec(san)?.[1] !== zug.to,
       },
       ersatz: {brett: (c, zug) => ablenkung(c, zug).some(x => x.ersatz.length > 0)},
+    },
+  },
+  'm-bauernhebel': {
+    motiv: (c, zug) => hebel(c, zug) && hebellinie(c, zug).length > 0,
+    fehlt: {
+      oeffnung: {brett: (c, zug) => hebel(c, zug) && !hebellinie(c, zug).length},
+      // Die Linie öffnet sich, aber der Gegner schlägt den Hebelbauern mit Vorteil.
+      ruecknahme: {
+        brett: (c, zug) => hebel(c, zug) && hebellinie(c, zug).length > 0,
+        antwort: (san, zug) => /x([a-h][1-8])/.exec(san)?.[1] === zug.to,
+      },
     },
   },
   'm-f7-f2': {
@@ -664,6 +719,21 @@ export const STELLEN3 = [
   {muster:'m-ablenkung', id:'ablenkung-london-qb5', bis:4, ja:'ablenkung-london', fehlt:'ersatz', i:69, ersatz:'Rd8',
     warum:'Die Dame steht auf b5 statt auf e8. Nach dem Schlagabtausch auf e4 schlägt der Springer den Turm auf c4. Die Dame nimmt dort zurück. Den Turm sofort mit dem Springer zu schlagen ist besser.',
     vergleich:'Schwarze Dame b5 statt e8; der eingeschobene Turmzug Rd8 endet nach Rb8 auf demselben Feld'},
+  {muster:'m-bauernhebel', id:'hebel-spanisch', bis:3, aus:'e-spanisch',
+    s:'e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O a4 b4 g4', m:'d5',
+    warum:'Der Bauer greift den Bauern auf e4 an. Er räumt die Diagonale des Läufers. Der Läufer schlägt den Bauern auf g4. Er fesselt den Springer auf f3 an die Dame.'},
+  {muster:'m-bauernhebel', id:'hebel-caro-vorstoss', bis:3, aus:'e-caro-vorstoss',
+    s:'e4 c6 d4 d5 e5 Bf5 Be3 e6 Nd2 Ne7 Ngf3 Nd7 Be2 c5 O-O b5', m:'dxc5',
+    warum:'Der Bauer schlägt auf c5. Der Läufer auf e3 sieht jetzt bis c5 und hält den Bauern.'},
+  {muster:'m-bauernhebel', id:'hebel-slawisch', bis:3, aus:'e-slawisch',
+    s:'d4 d5 c4 c6 cxd5 cxd5 Nc3 Nf6 Nf3 e5', m:'dxe5',
+    warum:'Der Bauer schlägt auf e5 und öffnet die d-Linie. Die Dame greift den Bauern auf d5 an.'},
+  {muster:'m-bauernhebel', id:'hebel-spanisch-nh6', bis:2, ja:'hebel-spanisch', fehlt:'ruecknahme', i:7, ersatz:'Nh6',
+    warum:'Der Springer steht auf h6 statt auf f6. Er deckt den Bauern auf d5 nicht. Der Läufer schlägt ihn.',
+    vergleich:'Schwarzer Springer h6 statt f6'},
+  {muster:'m-bauernhebel', id:'hebel-caro-vorstoss-bh6', bis:2, ja:'hebel-caro-vorstoss', fehlt:'oeffnung', i:6, ersatz:'Bh6',
+    warum:'Der Läufer steht auf h6 statt auf e3. Durch das geräumte Feld sieht keine weiße Figur. Der Bauer auf g7 schlägt den Läufer.',
+    vergleich:'Weißer Läufer h6 statt e3'},
   {muster:'m-f7-f2', id:'f7-laeuferspiel', aus:'e-laeuferspiel', s:'e4 e5 Bc4 Nc6 Qh5 Nf6', m:'Qxf7#',
     warum:'Den Bauern auf f7 deckt nur der König. Der Läufer auf c4 stützt die Dame. Sie schlägt auf f7 und setzt matt.'},
   {muster:'m-f7-f2', id:'f7-philidor-legall', aus:'e-philidor', s:'e4 e5 Nf3 d6 Bc4 Bg4 Nc3 g6 Nxe5 Bxd1', m:'Bxf7+',
@@ -1056,7 +1126,7 @@ function gespeicherteTablebase3() {
 }
 
 export function erstelle(pilot = gespeicherterPilot(), lieferungen = gespeicherteLieferungen()) {
-  const h = read('human.json'), t = read('traps.json');
+  const h = read('human.json'), t = read('traps.json'), human = JSON.parse(h);
   const muster = structuredClone(AUSWAHL).map(x => ({...x,
     gewicht: x.lerngewinn.haeufig * x.lerngewinn.verlust * x.lerngewinn.uebertragbar,
   })).sort((a, b) => b.gewicht - a.gewicht || a.id.localeCompare(b.id, 'en'))
@@ -1094,7 +1164,7 @@ export function erstelle(pilot = gespeicherterPilot(), lieferungen = gespeichert
     verlust: 'Geschätzte verlorene Gewinnaussicht beim Verkennen der Gelegenheit, 0 bis 1; keine Centipawns.',
     uebertragbar: 'Geschätzter Nutzwert über Eröffnungen und Phasen, 0 bis 1; 1 = sehr breit.',
     gleichstand: 'Kennung aufsteigend',
-  }, zaehlung: zaehle(JSON.parse(h), JSON.parse(t)), muster};
+  }, zaehlung: zaehle(human, JSON.parse(t)).map(z => z.san ? {...z, ...gelegenheiten(human, z.san)} : z), muster};
 }
 
 function pilotDokument(p) {
@@ -1188,6 +1258,15 @@ ${[...x.geht, ...x.gehtNicht].map(s => `| ${s.id} | ${s.fehlt ? 'geht nicht' : '
 `).join('\n')}`;
 }
 
+function griechischDokument(plan) {
+  const z = plan.zaehlung.find(x => x.id === 'm-griechisches-geschenk');
+  const g = plan.muster.find(x => x.id === 'm-griechisches-geschenk');
+  return `Griechisches Geschenk (mu-patt1): Gezählt sind auch alle Stellungen, in denen Bxh7+/Bxh2+ legal ist und das Opfer also zu prüfen wäre,
+nicht nur die gespielten: legal in ${z.gelegenheiten} EPDs, gespielt in ${z.stellungen}.
+\`human.json\` reicht nur bis in die frühe Eröffnung, in der rochierter König und Läufer auf d3 noch selten zusammentreffen; die breitere Zählung kann den Faktor daher weder stützen noch anheben.
+Die geschätzte Häufigkeit ${g.lerngewinn.haeufig} meint bereits jede Prüfgelegenheit, auch die, in denen das Opfer nicht geht; deshalb bleibt Rang ${g.rang}.`;
+}
+
 export function dokument(plan) {
   const zahl = x => x.toFixed(5);
   return `# Musterkatalog – MU.1 und Pilot MU.2
@@ -1221,10 +1300,13 @@ Fallenbesuche = Summe \`n\` der Treffer, ohne Gewichtung mit der Fehlzughäufigk
 Ein Schlag auf f7 ist weder automatisch ein Opfer noch ein korrektes Motiv.
 Die Bxh7+/Bxh2+-Spur beweist insbesondere kein griechisches Geschenk.
 Ein fehlender Treffer bedeutet keine Abwesenheit des Motivs.
+Legal = EPDs, in denen ein passender Zug legal ist, gespielt oder nicht; ohne Besuchssumme, weil eine Partie viele solche EPDs durchläuft.
 
-| Kennung | Regel (SAN oder Label) | EPDs | Zugbesuche ≈ | Fallen | Fallenbesuche |
-| --- | --- | ---: | ---: | ---: | ---: |
-${plan.zaehlung.map(z => `| ${z.id} | ${z.san ? z.san.replaceAll('|', '\\|') : 'motiv=' + z.motiv} | ${z.stellungen ?? '–'} | ${z.zugbesuche ?? '–'} | ${z.fallen} | ${z.fallenBesuche} |`).join('\n')}
+| Kennung | Regel (SAN oder Label) | EPDs | Zugbesuche ≈ | Legal | Fallen | Fallenbesuche |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+${plan.zaehlung.map(z => `| ${z.id} | ${z.san ? z.san.replaceAll('|', '\\|') : 'motiv=' + z.motiv} | ${z.stellungen ?? '–'} | ${z.zugbesuche ?? '–'} | ${z.gelegenheiten ?? '–'} | ${z.fallen} | ${z.fallenBesuche} |`).join('\n')}
+
+${griechischDokument(plan)}
 
 ## Rang und Rechnung
 
@@ -1243,7 +1325,7 @@ Zeichen: ${x.zeichen.join('; ')}.
 ${x.bedingungen.map(b => `- ${b.k}: ${b.kurz}`).join('\n')}
 
 Eröffnungen: ${x.in.join('; ')}.
-`).join('\n')}
+${x.endspiele ? `\nEndspiele: ${x.endspiele.join('; ')}.\n` : ''}`).join('\n')}
 ${pilotDokument(plan.muster.find(x => x.id === 'm-griechisches-geschenk'))}
 ${mu3Dokument(plan)}
 ## Noch offene Belege

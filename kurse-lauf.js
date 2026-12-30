@@ -5,14 +5,14 @@
 // Jederzeit „Selbst spielen“: ab der Stellung des aktuellen Bilds zieht der Lernende (ctx.input(K.seite)); der Gegner antwortet aus
 // K.ueben[].baum[epd], sonst mit ctx.engine(fen) (UCI oder SAN), ohne beides kommt ein Hinweis. „Zurück zum Film“ führt an dieselbe Stelle.
 // Während einer offenen Frage bleibt die Bewertungsleiste aus (ctx.wert(null)) und die Notationszeile leer; die Lösung steht erst nach der Antwort.
-// Statistik-Schritt: ctx.tafel(Ku.tafel(ctx.stufen, b.stat)) nach dem Satz, je Stufe 1,5 s mehr Lesezeit; ohne Eintrag oder ohne ctx.tafel nur der Satz.
+// Statistik-Schritt: ctx.tafel(Ku.tafel(ctx.stufen, b.stat, {seite}), {seite, ep}) nach dem Satz (Punkte aus Sicht von K.seite), je Stufe 1,5 s mehr Lesezeit; ohne Eintrag oder ohne ctx.tafel nur der Satz.
 // Vertiefung (tiefer-Teil): kommt der Film im Fluss an seinem ersten Bild an, fragt er „Ja, zeigen“ / „Nein, weiter“; die Wahl gilt je Teil (KU.9c) und wird über
 // ctx.tiefer(nr, wahl) gemerkt, nr = erste Schrittnummer des Teils (Ku.kapitel); ctx.tiefer(nr) liefert die gemerkte Wahl oder null. Nein springt hinter den Teil
 // (und hinter folgende schon abgelehnte), meldet den letzten übersprungenen Schritt als gesehen, und Zurück/Vor lassen ihn dann ebenfalls aus. Vor zählt als Fluss;
 // Zurück oder ein Link in den Teil spielt ihn ohne Frage.
 // Ohne ctx.tiefer keine Frage, die Vertiefung läuft mit.
 // In der Pause zusätzlich „Link zu dieser Stelle“ (nur mit ctx.link): ctx.link(nr) mit der Nummer des Schritts, der gerade steht (KU.3).
-// ctx = {B, say, acts, bar, line, tick, alive, talk, hush, quiet, input, wert?(fen|null), engine?(fen), stelle?(nr), frage?(ergebnis), stufen?, tafel?(zeilen), tiefer?(nr, wahl?), link?(nr)}.
+// ctx = {B, say, acts, bar, line, tick, alive, talk, hush, quiet, input, wert?(fen|null), engine?(fen), stelle?(nr), frage?(ergebnis), stufen?, tafel?(zeilen, {seite, ep}), tiefer?(nr, wahl?), link?(nr)}.
 // Liefert {fertig:true, fragen:[{nr, versuche, fehl, tipp, erst, geloest}]} (erst = richtig beim ersten Versuch ohne Tipp; für KU.4).
 import {Chess} from './chess.js';import {de} from './explain.js';import * as Ku from './kurse.js';
 
@@ -89,8 +89,8 @@ export async function spiele(ctx,K,{ab=1,warte=ms=>new Promise(r=>setTimeout(r,m
    if(W.get(tk)===false){const n=hinter(i);ctx.stelle?.(P[n-1].nr);i=n;continue}}
   gesprungen=false;
   const b=P[i],n=i;zeig(b);if(b.zug)tick();bar((i+1)/P.length);line(b.k,b.frage?null:{history:()=>b.h});ctx.stelle?.(b.nr);
-  const T=b.stat&&ctx.tafel?Ku.tafel(ctx.stufen,b.stat):null,mehr=T?T.length*1500:0;
-  if(b.text||T){if(!behalte)talk.replaceChildren();if(b.m&&b.zug)say(`${de(b.zug.san)}${b.m}`,FARBE[b.m],null);if(b.text)say(b.text);if(T)ctx.tafel(T)}behalte=false;
+  const T=b.stat&&ctx.tafel?Ku.tafel(ctx.stufen,b.stat,{seite:K.seite}):null,mehr=T?T.length*1500:0;
+  if(b.text||T){if(!behalte)talk.replaceChildren();if(b.m&&b.zug)say(`${de(b.zug.san)}${b.m}`,FARBE[b.m],null);if(b.text)say(b.text);if(T)ctx.tafel(T,{seite:K.seite||b.stat.split(' ')[1],ep:b.stat})}behalte=false;
   if(b.frage){const w=await frage(b,n);if(w=='weiter'&&i==n)i++;knoepfe();continue}
   let w=await(b.text?lese(b.text,(b.antwort?2500:1000)+mehr):Promise.race([new Promise(r=>weck=r),warte(1300+mehr)]));alive();
   while(w!='sprung'&&aus){w=await new Promise(r=>weck=r);alive()}
@@ -99,10 +99,12 @@ export async function spiele(ctx,K,{ab=1,warte=ms=>new Promise(r=>setTimeout(r,m
 
 // Übung „Geht das hier?“ eines Musterkurses M (KU.7b) über L = Ku.mischung(M, n, zufall, vorn). Je Stelle erst Ja/Nein (das Brett nimmt noch keinen Zug),
 // dann der Zug: bei geht der Schlüsselzug m, bei gehtNicht der bessere Zug besser (fehlt er, endet die Stelle nach der Erklärung). gehtNicht: die verletzte
-// Bedingung mit ihren Feldern und Pfeilen, dann warum zur Widerlegung (m und folge, rote Pfeile); geht: nach dem Zug warum mit der folge. Falsche Züge wie
+// Bedingung mit ihren Feldern und Pfeilen, dann warum mit den Feldern, die es nennt (Ku.felderIn), dann die Widerlegung (m und folge, rote Pfeile); nach dem
+// besseren Zug dieser mit grünem Pfeil. geht: nach dem Zug warum mit der folge. Danach „Weiter“ zur nächsten Stelle. Falsche Züge wie
 // an einer Frage des Films: sonst, nach zwei Fehlversuchen der Tipp (Startfeld markiert), nach dem dritten oder mit „Lösung“ die Lösung. Bewertungsleiste aus,
 // keine Notation. ctx.muster?(e) je Stelle; „Beenden“ hört auf. Liefert {fertig, stellen:[{id, muster, geht, jaNein, zug, erst}]}
 // (zug = richtiger Zug ohne Hilfe, null ohne Zugfrage; erst = Ja/Nein richtig und Zug ohne Hilfe, für Ln.kursMuster).
+export const WEITER_MS=6e5;
 export async function uebe(ctx,M,L,{warte=ms=>new Promise(r=>setTimeout(r,ms))}={}){const{B,say,acts,line,tick,alive,talk,hush,quiet}=ctx,R=[],name=String(M.titel||'').replace(/^Probe:\s*/,'');
  let weck=()=>{},aus=false;const warten=()=>new Promise(r=>weck=r),halt=[SAETZE.beenden,()=>{aus=true;hush();B.can=null;weck('aus')}],klein=l=>Object.assign(l,{art:'klein'});
  const lese=(t,nach=1000)=>{const t0=Date.now();return Promise.race([warten(),(async()=>{await quiet();const d=Date.now()-t0;if(d<t.length*25)await warte(Math.max(1800,t.length*62)-d);await warte(nach)})()])};
@@ -123,13 +125,18 @@ export async function uebe(ctx,M,L,{warte=ms=>new Promise(r=>setTimeout(r,ms))}=
   if(S.geht)say(jaNein?SAETZE.gehtJa:SAETZE.gehtDoch,jaNein?'good':'trap');
   else{say(jaNein?SAETZE.nichtJa:SAETZE.nichtDoch,jaNein?'good':'trap');const b=S.bedingung;
    if(b){const t=SAETZE.fehlt.replace('{t}',b.text),f=b.f?.trim().split(/\s+/)||[],p=b.a?.trim().split(/\s+/).map(q=>[q.slice(0,2),q.slice(2,4),'#15781b'])||[];
-    say(t,'stat');if(f.length)B.hint(f);if(p.length)B.arrows(p);if(await lese(t)=='aus')break}
-   if(S.warum){say(S.warum,'trap');await vorspielen(S,[S.m,...S.folge||[]],'#d62b1f');if(aus||await lese(S.warum,800)=='aus')break}}
+    say(t,'stat');if(f.length)B.hint(f);if(p.length)B.arrows(p);if(await lese(t,400)=='aus')break}
+   // warum an dieser Stellung zuerst mit den Feldern, die es nennt, dann die Widerlegung
+   if(S.warum){const fw=Ku.felderIn(S.warum);B.set(S.fen,{side:S.seite});say(S.warum,'trap');if(fw.length)B.hint(fw);if(await Promise.race([warten(),warte(1500)])=='aus')break;
+    await vorspielen(S,[S.m,...S.folge||[]],'#d62b1f');if(aus||await lese(S.warum,800)=='aus')break}}
   let r=null;
   if(ziel){say(S.geht?SAETZE.spielZug:SAETZE.stattdessen,'stat');r=await zug(S,ziel);if(r===null)break;
    if(S.geht){if(S.warum)say(S.warum,'good');await vorspielen(S,[S.m,...S.folge||[]],'#15781b');if(aus||await lese(S.warum||'',1200)=='aus')break}
-   else{await vorspielen(S,[ziel],'#15781b');if(aus||await Promise.race([warten(),warte(1600)])=='aus')break}}
-  const e={id:S.id,muster:S.muster??M.id,geht:S.geht,jaNein,zug:ziel?r:null,erst:jaNein&&r!==false};R.push(e);ctx.muster?.(e)}
+   else{const z=mache(new Chess(S.fen),ziel);B.set(S.fen,{side:S.seite});B.arrows([[z.from,z.to,'#15781b']]);if(await Promise.race([warten(),warte(1200)])=='aus')break;
+    await vorspielen(S,[ziel],'#15781b');if(aus)break}}
+  const e={id:S.id,muster:S.muster??M.id,geht:S.geht,jaNein,zug:ziel?r:null,erst:jaNein&&r!==false};R.push(e);ctx.muster?.(e);
+  // nach der Antwort bleibt die Stelle stehen, bis „Weiter“ (oder „Beenden“); WEITER_MS nur als Rückfall
+  if(!aus){acts(klein([['Weiter',()=>weck('weiter'),1],halt]));if(await Promise.race([warten(),warte(WEITER_MS)])=='aus')break;acts(klein([halt]))}}
  hush();ctx.bar?.(1);return{fertig:!aus,stellen:R}}
 
 // Übung nach dem Film (u aus K.ueben): Ende einer Übung als reine Funktion. c = Partie nach dem Zug m, n = eigene Züge bisher, cp = Bewertung aus Sicht von Weiß

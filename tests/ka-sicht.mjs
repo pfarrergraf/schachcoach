@@ -42,7 +42,9 @@ for(const[w,h]of GROESSEN)for(const cs of SCHEMA){const ctx=await br.newContext(
  const n=process.env.VOLL||w==390?L.length:3;
  for(const[x,S]of L.slice(0,n).entries()){await knopf(p,'Ja').waitFor({timeout:30000});await p.waitForTimeout(400);if(x<2)await bild(`geht${x+1}`);
   const recht=x%2==0,ja=recht==S.geht;await knopf(p,ja?'Ja':'Nein').click();await p.waitForTimeout(2500);await bild(`geht${x+1}-${recht?'richtig':'falsch'}`);
-  const ziel=S.geht?S.m:S.besser;if(ziel){await knopf(p,'Lösung').waitFor({timeout:60000});await p.waitForTimeout(300);await zieh(p,S.fen,ziel,S.seite);await p.waitForTimeout(1500);if(x<4)await bild(`geht${x+1}-zug`)}}
+  const ziel=S.geht?S.m:S.besser;if(ziel){await knopf(p,'Lösung').waitFor({timeout:60000});await p.waitForTimeout(300);await zieh(p,S.fen,ziel,S.seite);await p.waitForTimeout(1500);if(x<4)await bild(`geht${x+1}-zug`)}
+  // nach der Antwort bleibt die Stelle stehen, bis „Weiter“ (seit f6b35311)
+  await knopf(p,'Weiter').click({timeout:60000})}
  if(n<L.length){await knopf(p,'Beenden').click();}
  await knopf(p,'Noch einmal üben').waitFor({timeout:120000});await p.waitForTimeout(400);await bild('geht-ende');
  await ctx.close()}

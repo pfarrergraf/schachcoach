@@ -1,67 +1,63 @@
-# Spur kn – KN.6: n-fern neu (Vorrang kn-fern1) und drei Turmmotive
+# Spur kn – KN.6: gedeckter Freibauer, Läuferspieß, Turm gegen Bauer (Rang 21 bis 23)
 
 ## Ergebnis
 
-n-fern steht auf der neuen Startstellung 8/8/3k2p1/8/P3K1P1/8/8/8 w
-(Tablebase: Gewinn, Matt in 29). Dazu sind die drei Turmmotive aus der
-Vorrunde fertig; jetzt 20 Serien-Endspiele.
+Drei weitere Serien-Endspiele; jetzt 23. Alle gegen die Tablebase belegt,
+Folge gegen längste Gegenwehr bis zum Matt.
 
 | Kennung | Rang | Bis Umwandlung | Danach bis Matt | Fehler | Belegte Stellungen |
 | --- | ---: | ---: | ---: | --- | ---: |
-| n-fern | 9 | 17 Halbzüge | 14 Halbzüge | Kf4 hält nur remis (Nebenweg) | 328 |
-| n-turm-abschneiden | 17 | 25 | 28 | e6 hält nur remis | 325 |
-| n-turm-siebte-reihe | 19 | 29 | 18 | Ke5 hält nur remis | 305 |
-| n-turm-spiess | 20 | 33 (Matt) | – | Te5+ hält nur remis | 299 |
+| n-gedeckter-freibauer | 21 | 39 | 12 | Kc4 verliert (h3, h2, h1=D) | 314 |
+| n-laeuferspiess-turm | 22 | 33 (c8=D#) | – | Kf4 hält nur remis | 230 |
+| n-turm-bauer | 23 | 41 (Matt, keine Umwandlung) | – | Tb1 hält nur remis | 310 |
 
-n-fern, Vorführfolge: a5 Kc5 Kf4 Kb5 Kg5 Kxa5 Kxg6 … g8=D, dann bis Matt.
-Der a-Bauer ist Köder, Schwarz nimmt ihn, Weiß schlägt auf g6 und verwandelt
-den g-Bauern. Schwarz wählt stets die längste Gegenwehr (Kxa5 ist gleich zäh).
+- **n-gedeckter-freibauer: neue Startstellung** 8/8/3k4/3Pp3/4P2p/3K4/8/8 w
+  (Matt in 51 Halbzügen). Die alte Stellung 8/5k2/8/3Pp3/3KP3/8/8/8 w hatte
+  den weißen König im Schach durch e5; jeder Zug gewann, Kxe5 nahm die Idee
+  vorweg, es gab keinen Fehlzug. Jetzt deckt e4 den Freibauern d5, der
+  schwarze König bleibt gebunden; nur Ke2 und Ke3 gewinnen (Weiß holt den
+  h-Bauern: Ke3 Ke7 Kf3 h3 Kg3 h2 Kxh2 …). Kc4 (den Freibauern stützen)
+  verliert. Kein Kurs, kein endspiele.js-Eintrag betroffen (nicht `vorhanden`).
+  Zwei verworfene Versuche (Tablebase remis): c4/d5 gegen g5/h5 bzw. g6/h5
+  (Schwarz greift c4 an) und d5/e4 gegen e5/h5 (h-Bauer zu weit).
+- n-laeuferspiess-turm: Lb2+ Ke6 Lxh8, der c-Bauer läuft bis c8=D#.
+- n-turm-bauer (Stellung unverändert, `vorhanden: turm-bauer`): Tf5 sperrt die
+  fünfte Reihe; Tb1 hinter den Bauern hält nur remis. Passt zu den Tipps in
+  endspiele.js.
 
-Befund: Die neue Startstellung verzeiht früh jeden Zug. Drei Breitensuchen
-(rund 740 Abfragen, alle Zugfolgen bis zum dritten weißen Zug, auch nach
-1.a5 g5, 1.Kf4 g5+, 1.a5 Ke6, 1.g5 Ke6) fanden keinen einzigen weißen Zug,
-der den Gewinn abgibt. Der einzige Fehlzug steht deshalb auf einem belegten
-Nebenweg (vor: a5 Kc6 Kd4 Kb5 g5 Kxa5 Ke5 Kb5 Kf6 Kc6 Kxg6 Kd7 Kf5 Kd6):
-Bauer g5 und König f5 gegen König d6; Kf4 lässt Ke6 zu, remis. Als
-Lernkontrast eignen sich die Gegenbeispiele besser.
-
-Gegenbeispiele im Feld `vergleich` des n-fern-Eintrags, jeder Halbzug belegt:
-
-- 8/8/2k5/8/1P1K3p/7P/8/8 w: remis bestätigt. b5+ Kxb5 Ke4 Kc6 Kf4 Kd7 Kg4
-  Ke7 Kxh4 Kf7 Kg5 Kg8 Kh6 Kh8 – Schwarz steht in der Ecke, Tablebase remis.
-- 8/8/2k5/8/1P1K2p1/6P1/8/8 w: Gewinn, Matt in 37 bestätigt. b5+ Kxb5 Ke4
-  Kc4 Kf4 Kd5 Kxg4 Ke6 Kg5 Kf7 Kh6 Ke6 g4 Kf7 g5 Kg8 Kg6 Kf8 Kh7 Ke7 g6 Kd6
-  g7 Kc5 g8=D, längste Gegenwehr.
-
-Belege in /home/benjamin_graf/.local/share/schachcoach/kurse/tb/serie/n-fern.json
-(auch die der Gegenbeispiele). Die alte Ablage liegt als Sicherung unter
-/tmp/kn-x/n-fern.alt.json.
-
-Wichtig für ke und den Integrator: Weil serie/n-fern.json jetzt die neue
-Stellung belegt, findet tests/kurse-serie-b.test.mjs die Stellungen des alten
-Kurses kurse/n-fern.json nicht mehr und überspringt seine vier
-Tablebase-Tests (Skip „Zusatz-Belege fehlen“), überall, auch auf main.
-Rot wird nichts. Erst wenn ke n-fern neu baut, laufen sie wieder; dann
-prüfen sie auch k.fen gegen endspiele.js (fern), das der Integrator
-nachziehen muss (siehe wiring).
+Werkzeug, zwei kleine Berichtigungen in `serie()`:
+- Ist die Umwandlung selbst Matt, heißt das Ende `matt`, ohne leeres
+  `bisMatt` (Läuferspieß).
+- Ein `bisMatt` aus einem früheren Lauf bleibt nicht stehen, wenn die neue
+  Folge keines hat. Das betrifft außerdem **n-halten**: dort stand ein leeres
+  `bisMatt: []`, das jetzt fehlt. Damit hat n-halten einen neuen
+  Ablage-Namen (serie/n-halten.ec130018.json, schon geschrieben; der alte
+  bleibt liegen). ke prüft nur `bisMatt?.length`, also unverändert.
 
 ## Prüfung
 
-- Eigene Tests (kurs-plan-n-tb, kurs-plan-n): 81 bestanden, 0 Fehler.
-- Offline-Wiederholung des ganzen Serienlaufs: 0 neue Abfragen,
-  endspiele.json bytegleich. Log /tmp/kn-offline.log.
-- node tools/check.mjs: alles in Ordnung (3 bekannte Hinweise).
-- Volles Gate node --test tests/*.test.mjs: 1894 Tests, 1890 bestanden,
-  0 Fehler, 4 übersprungen (die Paket-B-Tablebase-Tests von ke, s. o.).
-  Log /tmp/kn-gate-tests.log.
-- 287 neue Tablebase-Abfragen im Serienlauf plus Erkundung, alles unter
-  flock netz.lock, nacheinander. endspiele.json 189936 Bytes.
+- 207 neue Tablebase-Abfragen, alle unter flock netz.lock nacheinander;
+  der erste Lauf wurde nach 10 Minuten vom Zeitlimit beendet und aus dem
+  Zwischenspeicher fortgesetzt.
+- Zwei Offline-Läufe: 0 Abfragen, endspiele.json bytegleich (193660 Bytes).
+  Geändert gegenüber main nur n-halten (s. o.) und die drei neuen Einträge.
+- Eigene Tests (kurs-plan-n-tb, kurs-plan-n): 89 von 89 bestanden.
+- Gate: node --test tests/*.test.mjs 1912 Tests, 1908 bestanden, 0 Fehler,
+  4 übersprungen (ke, Paket B, wie bisher); node tools/check.mjs grün.
+
+## Größe
+
+endspiele.json hat jetzt 193660 Bytes. Die nächsten drei Gewinn-Endspiele
+überschreiten 200 KB. Remis-Einträge sind kurz (etwa 0,6 KB). Entscheidung
+offen (wiring): bisMatt/vergleich in die Ablage verlagern?
 
 ## Nächster Schritt
 
-Antwortdatei lesen. Wartet ke auf weitere Daten zu n-fern (andere
-Vorführfolge, anderer Fehlzug), zuerst das. Sonst KN.6 in Rangfolge mit dem
-nächsten Endspiel ohne Serien-Daten weiter (je zwei bis drei, dann ready),
-Abfragen nur unter flock. Paket 5 (121 bis 160) bleibt liegen.
+Nach dem Merge Antwortdatei lesen (Größe!). Dann KN.6 nach Rang:
+n-ungleiche-laeufer (24, remis, vorhanden), n-bauernhebel (25),
+n-randbauer (26, remis, vorhanden), n-turm-abtausch-freibauer (27).
+Ohne Antwort zur Größe zuerst die zwei Remis-Einträge 24 und 26.
+Abfragen nur unter flock; Läufe mit langem Zeitlimit im Hintergrund.
+Paket 5 (121 bis 160) bleibt liegen.
 
-Stand: 30.12.2026, rund 08:00 Uhr; Konto c3 (claude).
+Stand: 30.12.2026, rund 09:00 Uhr; Konto c3 (claude).

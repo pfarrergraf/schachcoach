@@ -4,7 +4,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const LISTE=['m-gabel','m-grundreihe','m-zugzwang','m-ueberlastung'];
+const LISTE=['m-gabel','m-grundreihe','m-zugzwang','m-f7-f2','m-ueberlastung','m-abzug'];
 const IDS=LISTE.filter(id=>fs.existsSync(new URL(`../kurse/${id}.json`,import.meta.url)));
 const buch=lies('book.json'),sprueche=lies('kurse/merksprueche.json'),plan=lies('kurse/plan/muster.json').muster,linien=lies('linien.json'),eroeff=lies('kurse/plan/eroeffnungen.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
@@ -16,10 +16,12 @@ test('Serie M: Prüfung ohne Fehler, Werte vollständig, nur Hinweise auf noch f
  const ids=[...eroeff.kurse,...eroeff.auswahl.kandidaten].map(k=>k.id);
  for(const id of IDS){const k=K[id];assert.deepEqual(Ku.pruefe(k,{wert:W[id],buch}),[],id);
   for(const f of Ku.stellungen(k))assert.ok(Ku.wertVon(W[id],f)!=null||new Chess(f).isGameOver(),`${id}: Wert fehlt für ${f}`);
-  const H=Ku.hinweise(k,{sprueche,stufen:{k:{}},kurse:{...K}});assert.ok(H.every(h=>/^in: Kurs e-[a-z-]+ gibt es nicht$/.test(h)),id+': '+H.join(' | '));
+  // Den Merkspruch schreibt der Integrator; fehlt er noch, ist genau dieser Hinweis erlaubt (Wunsch steht im Beiblatt unter wiring)
+  const H=Ku.hinweise(k,{sprueche,stufen:{k:{}},kurse:{...K}}),offen=h=>!sprueche[id]&&h==`Merkspruch ${id} fehlt in kurse/merksprueche.json`;
+  assert.ok(H.every(h=>/^in: Kurs e-[a-z-]+ gibt es nicht$/.test(h)||offen(h)),id+': '+H.join(' | '));
   assert.deepEqual(Ku.regeln(k,{plan:eroeff,linien}),[],id);
   assert.ok(k.in.length>=3&&k.in.every(i=>ids.includes(i)),id+': in nur mit Kennungen der Eröffnungsliste');
-  assert.equal(k.art,'muster');assert.equal(k.merksatz,id);assert.equal(sprueche[id]?.fuer,id);
+  assert.equal(k.art,'muster');assert.equal(k.merksatz,id);if(sprueche[id])assert.equal(sprueche[id].fuer,id);
   for(const f of['stufe','rang'])assert.equal(k[f],P(id)[f],`${id}: ${f} wie die Liste`)}});
 
 test('Serie M: Stellen aus der Liste von mu, Folge wie die Rechnung, ehrliche Einordnung, jede Bedingung mit Feldern und Gegenbeispiel',()=>{
@@ -29,8 +31,9 @@ test('Serie M: Stellen aus der Liste von mu, Folge wie die Rechnung, ehrliche Ei
    assert.equal(S.m,q.m);assert.equal(S.s,q.s);assert.deepEqual(S.folge,q.folge.slice(1,1+S.folge.length),`${q.id}: folge wie die Liste`);
    // Werte der Liste aus Sicht von Weiß (Matt in n = ±(10000-10n)), hier aus Sicht der Seite am Zug
    const cp=v=>v.matt!=null?Math.sign(v.matt)*(1e4-10*Math.abs(v.matt)):v.cp,s=S.fen.split(' ')[1]=='w'?1:-1,w=s*cp(q.rechnung.zugwert);
-   if(nicht){assert.equal(S.fehlt,q.fehlt);assert.equal(S.besser,q.besser);const b=s*cp(q.rechnung.vorher.varianten[0].wert);
-    assert.equal(q.rechnung.vorher.varianten[0].folge[0],q.besser);assert.ok(w<200&&b-w>=150,`${q.id}: ${w} gegen ${b}`)}else assert.ok(w>=200,`${q.id}: ${w}`);
+   // besser: eine der Varianten der Liste, mindestens 150 Punkte über dem Zug (zugzwang-caro-kann-reserve: b4 544 ist dritte Variante hinter Kb7 545, Kd8 0)
+   if(nicht){assert.equal(S.fehlt,q.fehlt);assert.equal(S.besser,q.besser);const v=q.rechnung.vorher.varianten.find(v=>v.folge[0]==q.besser);
+    assert.ok(v,`${q.id}: ${q.besser} nicht unter den Varianten`);const b=s*cp(v.wert);assert.ok(w<200&&b-w>=150,`${q.id}: ${w} gegen ${b}`)}else assert.ok(w>=200,`${q.id}: ${w}`);
    assert.ok(!/Französisch/.test(S.aus)||S.s.startsWith('e4 e6 d4 d5'),S.s)}
   for(const b of k.bedingungen){assert.ok(b.f||b.a,`${id}: Bedingung ${b.k} ohne Felder`);assert.ok(k.gehtNicht.some(S=>S.fehlt==b.k)||/^Voraussetzung/.test(b.text),`${id}: Bedingung ${b.k} ohne Gegenbeispiel`)}}});
 
@@ -64,7 +67,7 @@ test('Serie M: Kurzfassung ohne Vertiefung, hochkant höchstens drei Minuten, en
  const {execFileSync}=await import('node:child_process');
  for(const id of IDS){const k=K[id];assert.ok(k.kurzfassung.length&&k.kurzfassung.every(n=>k.teile[n-1]&&!k.teile[n-1].tiefer&&!k.teile[n-1].art));
   const r=JSON.parse(execFileSync(process.execPath,[new URL('../tools/kurs-film.mjs',import.meta.url).pathname,id,'--plan','--format','hoch'],{encoding:'utf8'}));
-  assert.ok(r.sekunden<=180,`${id}: ${r.sekunden} s`);assert.equal(r.zeitleiste.at(-1).tafel,'merkspruch')}});
+  assert.ok(r.sekunden<=180,`${id}: ${r.sekunden} s`);if(sprueche[id])assert.equal(r.zeitleiste.at(-1).tafel,'merkspruch')}});
 
 test('m-gabel: London-Paar d5/d6, Italienisch nennt den Springerfehler, Lxg5 statt h6, Damenschach ohne zweites Ziel',{skip:!K['m-gabel']},()=>{
  const k=K['m-gabel'],w=W['m-gabel'],B=Ku.bilder(k);
@@ -100,3 +103,93 @@ test('m-grundreihe: Paare Dame a8/b6 und Bauer g2/g3, zweite Reihe, Verteidiger 
  // Luftloch zu spät: nach h3 deckt die Dame d8 die Grundreihe, Weiß hat das Matt aus der Hand gegeben
  const Q=Ku.bilder(k).find(b=>b.frage?.w?.h3);const h=new Chess(Q.fen);h.move('h3');assert.ok(Ku.wertVon(w,h.fen())<300);h.move('Qd8');assert.ok(!h.moves().some(m=>/#/.test(m)));
  assert.ok(G(ja.fen)&&G(zw.fen))});
+
+test('m-zugzwang: Aussetzen hielte (Tablebase der Liste), Paare König e8/f7 und Bauer a5/a6, Gegenzug mit dem Wartezug, Verteidiger zählt die Züge',{skip:!K['m-zugzwang']},()=>{
+ const k=K['m-zugzwang'],w=W['m-zugzwang'],p=P('m-zugzwang');
+ // jede Stelle, wo es geht: nach dem Zug verliert Schwarz mit jedem Zug, mit gedachtem Aussetzen wäre es remis
+ for(const S of k.geht){const q=p.geht.find(x=>x.fen==S.fen),t=q.rechnung.tablebase;assert.equal(t.nullzug.tb,'draw',q.id);assert.equal(t.zug.tb,'loss',q.id);
+  assert.ok(t.zug.zuege.every(z=>z.tb=='win'),q.id+': jeder Zug von Schwarz verliert');assert.equal(t.vorher.zuege.find(z=>z.san==S.m).tb,'loss',q.id)}
+ // gehtNicht: Schwarz hat nach dem Zug einen Zug, der hält (vollständig: Königszug, tempo: Bauernzug)
+ for(const S of k.gehtNicht){const q=p.gehtNicht.find(x=>x.fen==S.fen),t=q.rechnung.tablebase.zug;assert.equal(t.tb,'draw',q.id);const halt=t.zuege.filter(z=>z.tb=='draw').map(z=>z.san);
+  assert.deepEqual(halt,S.folge,q.id);assert.equal(/^[a-h]/.test(halt[0]),S.fehlt=='tempo',q.id)}
+ const N=x=>k.gehtNicht.find(S=>S.fehlt==x),G=a=>k.geht.find(S=>S.aus==a);
+ assert.deepEqual(unterschied(G('e-slawisch').fen,N('vollstaendig').fen),['e8','f7']);assert.deepEqual(unterschied(G('e-caro-kann').fen,N('tempo').fen),['a5','a6']);
+ // in der Caro-Kann-Stellung kann kein schwarzer Bauer ziehen, in der Gegenstellung schon
+ const bauer=f=>new Chess(f.replace(' w ',' b ')).moves({verbose:true}).some(m=>m.piece=='p');assert.ok(!bauer(G('e-caro-kann').fen));assert.ok(bauer(N('tempo').fen));
+ // Verteidiger: dasselbe Bild (König e5 gegen e7) ist mit Schwarz am Zug verloren, mit Weiß am Zug remis
+ const V=k.teile.find(T=>T.art=='abweichung'),c=new Chess(V.fen);for(const z of V.z)for(const m of z[0].split(' '))c.move(m);
+ assert.equal(c.fen().split(' ')[0],'8/4k3/8/4K3/6P1/8/8/8');assert.equal(c.turn(),'w');assert.ok(Math.abs(Ku.wertVon(w,c.fen()))<100);
+ assert.ok(Ku.wertVon(w,c.fen().replace(' w ',' b '))==null||Ku.wertVon(w,c.fen().replace(' w ',' b '))>=200);
+ // Fragen: jeder Gewinnzug der Liste ist m oder ok, nie ein Fehlzug
+ for(const b of Ku.bilder(k).filter(b=>b.frage)){const F=b.frage,q=[...p.geht,...p.gehtNicht].find(x=>x.fen==b.fen);if(!q)continue;
+  const gew=q.rechnung.tablebase.vorher.zuege.filter(z=>z.tb=='loss').map(z=>z.san);assert.deepEqual([F.m.replace(/[!?]+/g,''),...Object.keys(F.ok||{})].sort(),gew.sort(),F.q);
+  assert.ok(Object.keys(F.w||{}).every(m=>!gew.includes(m)),F.q)}});
+
+test('m-f7-f2: Paare Springer f6/h6 und Läufer c4/b5, Légal endet matt, Verteidiger sperrt mit d5 die Linie nach f7',{skip:!K['m-f7-f2']},()=>{
+ const k=K['m-f7-f2'],w=W['m-f7-f2'],N=x=>k.gehtNicht.find(S=>S.fehlt==x),G=m=>k.geht.find(S=>S.m==m);
+ const greift=(f,von,nach)=>new Chess(f.replace(/ [wb] /,' '+brett(f)[von][0]+' ')).moves({verbose:true}).some(m=>m.from==von&&m.to==nach);
+ // deckung: nur der Springer steht anders; von h6 deckt er f7, von f6 nicht
+ const de=N('deckung'),ja=G('Qxf7#');assert.deepEqual(unterschied(ja.fen,de.fen),['f6','h6']);
+ const f7=f=>{const c=new Chess(f.replace(/ [wb] /,' w '));c.remove('f7');c.put({type:'q',color:'w'},'f7');return c.fen().replace(' w ',' b ')};
+ assert.ok(greift(f7(de.fen),'h6','f7'));assert.ok(!greift(f7(ja.fen),'f6','f7'));
+ const a=new Chess(de.fen);a.move('Qxf7+');assert.ok(a.moves().includes('Nxf7'));const b=new Chess(ja.fen);b.move('Qxf7#');assert.ok(b.isCheckmate());
+ // angreifer: nur der Läufer steht anders; von c4 deckt er f7, von b5 nicht, dort schlägt der König zurück
+ const an=N('angreifer'),zw=G('Nxf7');assert.deepEqual(unterschied(zw.fen,an.fen),['b5','c4']);
+ assert.ok(greift(zw.fen,'c4','f7'));assert.ok(!greift(an.fen,'b5','f7'));
+ const c=new Chess(an.fen);c.move('Nxf7');assert.ok(c.moves().includes('Kxf7'));const d=new Chess(zw.fen);d.move('Nxf7');assert.ok(!d.moves().includes('Kxf7'));
+ // Légal: nach dem Läuferschach hat der König nur e7, dann matt
+ const e=new Chess(G('Bxf7+').fen);e.move('Bxf7+');assert.deepEqual(e.moves(),['Ke7']);e.move('Ke7');e.move('Nd5#');assert.ok(e.isCheckmate());
+ // Verteidiger: d5 vor h6 sperrt die Diagonale c4–f7, Stellung etwa ausgeglichen
+ const V=k.teile.find(T=>T.art=='abweichung');assert.equal(V.z[0][0],'d5');const v=new Chess(V.fen);v.move('d5');
+ assert.ok(!v.moves({verbose:true}).some(m=>m.from=='c4'&&['e6','f7'].includes(m.to)));assert.ok(Math.abs(Ku.wertVon(w,v.fen()))<100);
+ const z=new Chess();for(const m of zw.s.split(' ').slice(0,7))z.move(m);assert.equal(z.fen(),V.fen,'Abweichung eine Stelle vor h6');
+ // Bilanzen mit dem richtigen Vorzeichen: vor dem Fehlschlag kein Verlust für Weiß über einen Bauern, danach Figur oder Dame weg
+ for(const S of k.gehtNicht){const x=new Chess(S.fen);x.move(S.m);x.move(S.folge[0]);assert.ok(Ku.wertVon(w,S.fen)>-100&&Ku.wertVon(w,x.fen())<-400,S.m)}});
+
+test('m-ueberlastung: Paare Springer e5/f4 und Turm f1/f5, Bauer d5 mit zwei Aufgaben, Matt auf c8, Zwischenschach, Verteidiger zieht den Turm zurück',{skip:!K['m-ueberlastung']},()=>{
+ const k=K['m-ueberlastung'],w=W['m-ueberlastung'],N=x=>k.gehtNicht.find(S=>S.fehlt==x),G=m=>k.geht.find(S=>S.m==m);
+ const greift=(f,von,nach)=>new Chess(f.replace(/ [wb] /,' '+brett(f)[von][0]+' ')).moves({verbose:true}).some(m=>m.from==von&&m.to==nach);
+ const nach=(f,L)=>{const c=new Chess(f);for(const m of L)c.move(m);return c};
+ // aufgaben: nur der Springer steht anders; von e5 greift er den Turm c4 an, von f4 nicht; der Bauer d5 deckt c4 und e4
+ const ja=G('Rxe4'),au=N('aufgaben');assert.deepEqual(unterschied(ja.fen,au.fen),['e5','f4']);
+ assert.ok(greift(ja.fen,'e5','c4'));assert.ok(!greift(au.fen,'f4','c4'));
+ const d5=f=>{const c=new Chess(f.replace(' w ',' b '));return['c4','e4'].every(q=>{const x=new Chess(c.fen());x.remove(q);x.put({type:'n',color:'w'},q);return x.moves({verbose:true}).some(m=>m.from=='d5'&&m.to==q)})};
+ assert.ok(d5(ja.fen));assert.ok(greift(ja.fen,'e3','e4'));
+ // Slawisch: nimmt der Turm a8 den Läufer, ist der Turm auf c8 ungedeckt und es ist matt
+ const sl=G('Bxa5'),m=nach(sl.fen,['Bxa5','Rxa5','Rxc8+']);assert.ok(m.isCheckmate());
+ // reihenfolge: nur der weiße Turm steht anders; von f5 schlägt er nach dem Turmtausch zuerst e5 mit Schach
+ const ca=G('Rxa5'),re=N('reihenfolge');assert.deepEqual(unterschied(ca.fen,re.fen),['f1','f5']);
+ const z=nach(re.fen,['Rxa5','Rxe5+']);assert.ok(z.inCheck());assert.ok(!nach(ca.fen,['Rxa5']).moves().some(x=>x.startsWith('Rxe5')));
+ // Verteidiger: eine Stelle vor dem Turmzug nach d8 geht der Turm von c4 nach c7 zurück, danach etwa ausgeglichen
+ const V=k.teile.find(T=>T.art=='abweichung'),s=new Chess();for(const x of ja.s.split(' ').slice(0,-1))s.move(x);assert.equal(s.fen(),V.fen);
+ assert.equal(V.z[0][0],'R4c7');assert.ok(Math.abs(Ku.wertVon(w,nach(V.fen,['R4c7']).fen()))<100);
+ // Bilanzen: London vorher ausgeglichen, nach dem Schlag Weiß über vier Bauern zurück; Caro vorher Schwarz klar besser, nach dem Zwischenschach ausgeglichen
+ assert.ok(Math.abs(Ku.wertVon(w,au.fen))<100&&Ku.wertVon(w,nach(au.fen,['Rxe4','dxe4']).fen())<-400);
+ assert.ok(Ku.wertVon(w,re.fen)<-500&&Math.abs(Ku.wertVon(w,nach(re.fen,['Rxa5',...re.folge]).fen()))<100);
+ // ok in der London-Frage: auch der Springerschlag auf c4 gewinnt etwa gleich viel
+ const F=Ku.bilder(k).find(b=>b.frage?.m=='Rxe4').frage;assert.ok(F.ok.Nxc4);assert.ok(Ku.wertVon(w,nach(ja.fen,['Nxc4']).fen())>600)});
+
+test('m-abzug: Paare Bauer e4/e3 und Läufer e3/g5, Linie frei nach dem Abzug, abziehender Stein gedeckt, Fehlzüge Nh4 und Rochade, London gegen dich, Verteidiger lässt den Springer auf f6',{skip:!K['m-abzug']},()=>{
+ const k=K['m-abzug'],w=W['m-abzug'],N=x=>k.gehtNicht.find(S=>S.fehlt==x),G=m=>k.geht.find(S=>S.m==m);
+ const nach=(f,L)=>{const c=new Chess(f);for(const m of L)c.move(m);return c},kann=(f,von,nach)=>new Chess(f.replace(/ [wb] /,' '+brett(f)[von][0]+' ')).moves({verbose:true}).some(m=>m.from==von&&m.to==nach);
+ // tempo: nur der Bauer steht anders; mit e4 deckt der Läufer c1 den Springer auf g5, mit e3 nicht
+ const it=G('Ng5'),te=N('tempo');assert.deepEqual(unterschied(it.fen,te.fen),['e3','e4']);
+ const a=nach(it.fen,['Ng5']);assert.ok(kann(a.fen(),'d1','h5'),'Dame greift h5 an');assert.ok(!kann(it.fen,'d1','h5'),'vorher verdeckt');
+ assert.ok(nach(it.fen,['Ng5','Qxg5']).moves().includes('Bxg5'));assert.ok(!nach(te.fen,['Ng5','Qxg5']).moves().includes('Bxg5'));
+ assert.ok(nach(it.fen,['Ng5','g6','Bxf7+']).moves().join()=='Ke7');
+ // Fehlzug Nh4: auch Abzug, aber die Dame schlägt den Springer und deckt h5
+ const F=Ku.bilder(k).filter(b=>b.frage).map(b=>b.frage);assert.equal(F[0].w.Nh4[1],'Qxh4');const h=nach(it.fen,['Nh4','Qxh4']);assert.ok(Ku.wertVon(w,nach(it.fen,['Nh4']).fen())<-300);
+ assert.ok(nach(h.fen(),['Qxh5']).moves().includes('Qxh5'),'Dame h4 deckt h5');
+ // linie: nur der Läufer steht anders; von e3 trifft er nach dem Schlag auf f5 den Läufer c5, von g5 nicht, und vorher verdeckt der Springer die Linie
+ const ca=G('Nxf5'),li=N('linie');assert.deepEqual(unterschied(ca.fen,li.fen),['e3','g5']);
+ assert.ok(!kann(ca.fen,'e3','c5'));assert.ok(kann(nach(ca.fen,['Nxf5']).fen(),'e3','c5'));assert.ok(!kann(nach(li.fen,['Nxf5']).fen(),'g5','c5'));
+ assert.ok(Ku.wertVon(w,nach(ca.fen,['Bb5+']).fen())>400,'ok Bb5+');assert.equal(F[1].w['O-O'][1],'Bxd4');assert.ok(Math.abs(Ku.wertVon(w,nach(ca.fen,['O-O']).fen()))<100);
+ // London: Schwarz zieht ab, der Läufer auf d3 ist danach ungedeckt
+ const lo=G('Nxd2');assert.ok(!kann(lo.fen,'f5','d3'));const l=nach(lo.fen,['Nxd2','Nxd2']);assert.ok(l.moves().includes('Bxd3'));
+ l.move('Bxd3');assert.ok(!l.moves({verbose:true}).some(m=>m.to=='d3'),'niemand deckt d3');
+ // Verteidiger: eine Stelle vor Sh5 entwickelt Schwarz den Läufer nach e7, etwa ausgeglichen
+ const V=k.teile.find(T=>T.art=='abweichung'),s=new Chess();for(const x of it.s.split(' ').slice(0,-1))s.move(x);assert.equal(s.fen(),V.fen);
+ assert.equal(V.z[0][0],'Be7');assert.ok(Math.abs(Ku.wertVon(w,nach(V.fen,['Be7']).fen()))<100);
+ // Bilanzen: e3 vorher leicht besser, nach dem Damenschlag eine Figur zurück; g5 vorher Gewinn, nach dem Damenschlag schlechter
+ assert.ok(Ku.wertVon(w,te.fen)>0&&Ku.wertVon(w,te.fen)<150&&Ku.wertVon(w,nach(te.fen,['Ng5','Qxg5']).fen())<-400);
+ assert.ok(Ku.wertVon(w,li.fen)>600&&Ku.wertVon(w,nach(li.fen,['Nxf5','Qxg5']).fen())<-100)});

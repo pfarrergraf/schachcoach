@@ -2,10 +2,45 @@
 
 ## Sprüche
 
+- m-ueberlastung (neu, fehlt noch in `kurse/merksprueche.json`): Sachkern: Ein Verteidiger mit zwei Aufgaben erfüllt nur eine; greif beide gedeckten Steine an, wenn der Gegner keinen Zwischenzug hat. Vorschlag: „Wer zwei Herren dienen soll, dient keinem voll.“ (8 Wörter). Der Kurs trägt ihn: Einstieg („kann nicht an zwei Orten zugleich sein“), Teil 1 („Der Bauer konnte nur eine seiner beiden Aufgaben erfüllen“), Prüfliste Punkt 1 und Schlusssatz.
+- m-f7-f2 (neu, fehlt noch in `kurse/merksprueche.json`): Sachkern: Auf f7 schlägst du nur zu, wenn allein der König den Punkt deckt und ein zweiter Stein den Schlag stützt. Vorschlag: „Deckt nur der König f7, tut ein gestützter Schlag dort weh.“ (11 Wörter). Der Kurs trägt ihn: Teil 1 („Wer deckt den Bauern dort? Nur der König“), die Paare Springer h6/f6 (Deckung) und Läufer b5/c4 (Stütze), Prüfliste Punkt 1 und 2.
+- m-zugzwang (neu, fehlt noch in `kurse/merksprueche.json`): Sachkern: Zugzwang gibt es nur, wenn der Gegner aussetzen möchte und keinen Wartezug mehr hat. Vorschlag: „Wer gern aussetzen will und nicht darf, verliert.“ (8 Wörter). Der Kurs trägt ihn: Prüfliste Punkt 1 („Würde Schwarz jetzt gern aussetzen?“) und Punkt 3 (Wartezüge), Schlusssatz („hebst du dir einen Wartezug auf“).
 - m-gabel: Spruch aus `kurse/merksprueche.json` („Zwei Ziele, ein Zug: Für beide ist selten Zeit genug.“). Der Kurs trägt ihn: „Für den Turm war keine Zeit mehr“, „Für den Springer blieb keine Zeit“, Prüfliste Punkt 2 „Dann die Zeit“.
 - m-grundreihe: Spruch aus `kurse/merksprueche.json` („Ein Luftloch zur rechten Zeit, und das Matt ist weit.“). Der Kurs trägt ihn: verlockender Fehler h3 in „Dazwischen hilft nicht“ (Luftloch, aber jetzt fehlt die Zeit), „Die zweite Reihe“ (Luftloch hilft nur, wenn der Gegner es nicht beherrscht), Schlusssatz der Prüfliste.
 - n-opposition und n-quadrat: freigegeben in `kurse/merksprueche.json` (KAI), keine eigene Fassung mehr.
 - n-quadrat: Tritt der König ins Quadrat, kommt der Bauer nicht zur Tat. Sachkern: Kann der König am Zug ins Quadrat vom Bauern bis zur letzten Reihe treten, holt er ihn ein, sonst nicht. Der Kurstext sagt genau das („Was du mitnimmst“, Satz 1).
+
+## Stand 30.12. 09:15 (KA.6 m-ueberlastung, ready f04e07ad)
+
+- Neu `kurse/m-ueberlastung.json` (Rang 3, Stufe 1600, „Die Überlastung“, Gruppe Verteidiger) mit `.wert.json`; alle Stellungen aus `kurse/plan/muster.json` (mu), folge = Liste ohne ersten Zug.
+- Teile: Ein Bauer, zwei Aufgaben (Italienisch, Dxg6 fxg6 Lxe6; verlockender Fehler Lxe6 Dxg5, danach nur +1,75) · Der Bauer auf d5 (London, Td8 war der Fehler, richtig Tc4 nach c7; Txe4 dxe4 Sxc4, +7,2; ok Sxc4, ebenso gut; Fehler Dxe4 dxe4, −2,8) · Ein Springer Unterschied (f4 statt e5: Txe4?? dxe4, roter Pfeil; vorher +0,1, danach −4,3; besser Sh5) · Der Turm auf a8 (Slawisch, Lxa5; nimmt der Turm a8 den Läufer, setzt Txc8 matt; Schwarz tauscht Sxg3 hxg3, +7,5; Fehler Lb6: Schwarz tauscht Springer und Türme auf c3, dann Sb3, 0,0) · Dein Läufer hat zwei Aufgaben (Caro-Kann, Schwarz am Zug: Txa5 Lxa5 exd4, verbundene Freibauern, −8,1) · Ein Turm Unterschied (Tf5 statt Tf1: Txa5?? Txe5+ Kf7 Lxa5, Zwischenschach; vorher −8,0, danach 0,0; besser exd4) · Was Schwarz vorher tut (abweichung, vor Td8: Turm c4 nach c7 zurück, 0,0, Stockfish Tiefe 22) · Prüfliste (Aufgaben, Angriff, Antworten). Kurzfassung [2,3,8].
+- Txa5 im Caro-Paar trägt `??`, nicht `?`: kurs-pruef verlangt ab 14 Prozentpunkten Gewinnverlust `??` (hier 45, vom Gewinn zum Remis).
+- `aus` der beiden London-Stellungen ist im Kurs „London-System mit Springer f6 und d5“: die Zugfolge 1.d4 Sf6 2.Lf4 d5 trifft die Kernstellung von e-london (1.d4 d5 2.Lf4, Schwarz am Zug) nicht, kurs-pruef meldete es als Lesehinweis. `in`: e-italienisch, e-london, e-slawisch, e-caro-kann.
+- Kein Partiebezug (keiner belegt). Keine Statistik-Tafel.
+- Test: `tests/kurse-serie-m.test.mjs` eigener Test (Paare e5/f4 und f1/f5, Bauer d5 deckt c4 und e4, Txa5 Txc8 matt, Zwischenschach nur mit Tf5, Abweichung eine Stelle vor Td8, Bilanzen mit Vorzeichen, ok Sxc4).
+- Durchsicht 390x800 hell, VOLL=1: 34 Bilder ok (Fragen richtig und mit Fehlzug, Prüfliste, Geht das hier? 6 von 6). Gate grün (1912 pass, 0 fail, 4 übersprungen; check.mjs in Ordnung).
+- Für KAI zum Sprechen: m-ueberlastung ganz (neu).
+
+## Stand 30.12. 08:52 (KA.6 m-f7-f2, ready ac827ab0)
+
+- Neu `kurse/m-f7-f2.json` (Rang 11, Stufe 1400, „Der schwache Punkt f7“) mit `.wert.json`; alle Stellungen aus `kurse/plan/muster.json` (mu), folge = Liste ohne ersten Zug.
+- Teile: Nur der König deckt f7 (Läuferspiel, Dxf7 matt; verlockender Fehler Dxe5+ Sxe5) · Ein Springer Unterschied (h6 statt f6: Dxf7+?? Sxf7, roter Pfeil, Bilanz: vorher +0,2, danach −9,8; besser Sc3) · Der Springer auf f7 (Zweispringer nach h6?, Sxf7 De7 Sxh8, +6,7; h6 war der Fehler, richtig vorher d5) · Ein Läufer Unterschied (b5 statt c4: Sxf7?? Kxf7; schon vorher −0,4, danach −5,2; besser Sf3) · Schach auf f7 (Philidor/Légal: Lxf7+ Ke7 Sd5 matt; Lxd1 war der Fehler, nach dxe5 Dxg4 steht Weiß etwa +2,5, Stockfish Tiefe 22) · Was Schwarz vorher tut (abweichung, 4…d5 sperrt c4–f7, Wert +0,1) · Prüfliste (Deckung, Stütze, Ziel). Kurzfassung [1,2,7].
+- `aus` des Gegenbeispiels f7-zweispringer-bb5 ist im Kurs `e-spanisch` (Zugfolge e4 e5 Sf3 Sc6 Lb5), in der Liste von mu steht `e-italienisch` (Wunsch an mu im Beiblatt). `in`: e-laeuferspiel, e-italienisch, e-philidor (e-russisch weggelassen, der Kurs zeigt keine Stellung daraus).
+- Kein Partiebezug: Légals Matt ohne gesicherte Quelle, daher ohne Namen.
+- Test: `tests/kurse-serie-m.test.mjs` LISTE + eigener Test (Paare f6/h6 und c4/b5, Deckung/Stütze am Brett, Légal einziger Zug Ke7 und matt, Abweichung eine Stelle vor h6 und Diagonale gesperrt, Bilanzen mit Vorzeichen).
+- Durchsicht 390x800 hell, VOLL=1: 33 Bilder ok, alles sichtbar. Gate grün (1904 pass, 0 fail; check.mjs in Ordnung).
+- Für KAI zum Sprechen: m-f7-f2 ganz (neu).
+
+## Stand 30.12. 08:29 (KA.6 m-zugzwang nach ka-weiter6, ready)
+
+Neuer Musterkurs `kurse/m-zugzwang.json` (Stufe 2000, Rang 31 wie die Liste), Stellungen und Rechnung nur aus `kurse/plan/muster.json` (mu): drei `geht` (Slawisch, Caro-Kann, Spanisch), zwei `gehtNicht`.
+Jeder gezeigte Zug, jede Alternative (ok) und jeder Fehlzug (w) samt Antwort mit der Lichess-Tablebase nachgeprüft (Cache unter TB_ABLAGE/roh); die Stockfish-Werte in `m-zugzwang.wert.json` widersprechen ihr an keiner der 40 Stellungen.
+- Teile: „Aussetzen verboten“ (nur der König nach f5 gewinnt; Aussetzen wäre remis), „Ein Stein Unterschied“ (König e8 statt f7: Kf5?? Kf7, Bilanz), „Den Weg versperren“ (Frage: König nach f6, ok e6), „Kein Bauernzug mehr“ (zwei Fragen: d8 mit ok b7/b8, w b4; dann c8 mit ok e8, w e7 → Kc7 remis und w b4 → axb4), „Ein Bauer Unterschied“ (Bauer a6 statt a5: Kd8?? a5, besser b4), „Zurück ist auch ein Zug“ (Spanisch: c4 mit ok e4/e5, w c3; zurück nach d4), Abweichung „Was Schwarz vorher tut“ (König f7 statt e7: dasselbe Bild e5/e7, nur mit Weiß am Zug, remis), „Die Prüfliste“ (aussetzen, jeder Zug, Wartezüge).
+- Fragen: jeder Gewinnzug der Tablebase ist `m` oder `ok`, nie ein Fehlzug (Test).
+- Kein Haken und keine Partie: nichts Belegtes zur Hand, darum weggelassen. kurzfassung [1,2,8].
+- `kurs-pruef m-zugzwang`: gut (38 Schritte, 6 Fragen; `kurs-pruef alle`: kein Satzanfang kursübergreifend doppelt), einziger Hinweis: Merkspruch fehlt (Integrator). Durchsicht 390×800 hell: 48 Bilder ok (jede Frage richtig, mit Fehlzug, Widerlegung; Prüfliste; „Geht das hier?“ 5 von 5), Bilder unter ~/.local/share/schachcoach/kurse/sicht/ka/m-zugzwang-*.
+- Test `tests/kurse-serie-m.test.mjs`: fehlt der Merkspruch, ist genau dieser Hinweis erlaubt (prüft wieder voll, sobald er eingetragen ist); `besser` darf eine der Varianten der Liste sein (zugzwang-caro-kann-reserve: b4 544 ist die dritte Variante hinter Kb7 545); neuer Test m-zugzwang (Aussetzen = remis laut Liste, Paare e8/f7 und a5/a6, Verteidiger, Gewinnzüge nie als Fehler).
+- Gate (nach Rebase auf main b43bbaad): `node --test tests/*.test.mjs` 1899 ok, 0 rot; `node tools/check.mjs` in Ordnung.
 
 ## Stand 30.12. 07:25 (ka-grund1: Berichtigung m-grundreihe)
 
@@ -236,4 +271,4 @@ Alle Punkte aus ka-gegen1 sind in einem Durchgang berichtigt (Commits 2ccce197 u
 
 ## Nächster Schritt
 
-Ab 07:30 nichts Neues (ka-grund1): kein neuer Kurs, m-ueberlastung nicht begonnen. Nur noch Antworten in handoff/answers/ka.md nach 07:06 abarbeiten (kleine Berichtigungen an fertigen Kursen), je ready.
+KA.6 weiter: m-abzug (Rang 4; Stellungen in kurse/plan/muster.json, 3 geht, 2 gehtNicht), danach m-ablenkung und m-bauernhebel. m-zugzwang, m-f7-f2 und m-ueberlastung warten nur auf den Merkspruch (Integrator).

@@ -9,7 +9,7 @@ body{display:block;position:relative;width:1920px;height:1080px}
 #kopf small{display:block;color:#9ec1ff;font-size:28px}#titel{white-space:normal;text-align:left;overflow:visible;text-overflow:clip;flex:none;padding-bottom:6px;font-size:44px;line-height:1.25;margin:6px 0 0}
 #brett{position:absolute;left:48px;top:162px;width:906px;--wb:0px!important;justify-content:flex-start}
 #board{width:840px!important;height:840px!important;border-radius:8px;overflow:hidden}
-#wert{width:54px;margin-left:12px;border-radius:6px}#wert b{font-size:23px}#wert b.u{bottom:12px}#wert b.o{top:12px}
+#wert{width:54px;margin-left:12px;border-radius:6px}#wert b{font-size:23px}#wert b.u{bottom:12px}#wert b.o{top:12px}#wert b.lang{font-size:17px;letter-spacing:-.02em}
 .pc{transition:none!important}.co{font-size:24px;padding:5px 7px}.bdg::after{font-size:32px}
 #inhalt{position:absolute;left:1010px;right:52px;top:162px;bottom:140px;display:flex;flex-direction:column;gap:26px;overflow:visible}
 #kapitel{flex:none;padding-bottom:3px;font-size:34px;color:#9ec1ff;font-weight:700;line-height:1.2}
@@ -50,7 +50,9 @@ const $=s=>document.querySelector(s), B=new Board($('#board'));let F;
 const still=()=>document.getAnimations().forEach(a=>a.finish());
 // Vollständiger Text bleibt sichtbar. Zu große Texte brechen den Renderlauf ab.
 function passe(el,max,min){for(let n=max;n>=min;n--){el.style.fontSize=n+'px';if(el.scrollHeight<=el.clientHeight&&el.scrollWidth<=el.clientWidth)return}throw Error('Text passt nicht ins Bild: '+el.id)}
-window.lade=async f=>{F=f;document.body.className=f.format;$('#titel').textContent=f.titel;$('#schlusstitel').textContent=f.titel;
+// kf-film8: Bindestrich zwischen Buchstaben als geschützter Bindestrich (U+2011), damit „WM-Kampf“ nicht nach „WM-“ bricht; nur Anzeige.
+const schutz=t=>String(t??'').replace(/(\p{L})-(?=\p{L})/gu,'$1\u2011');
+window.lade=async f=>{F=f;document.body.className=f.format;$('#titel').textContent=schutz(f.titel);$('#schlusstitel').textContent=schutz(f.titel);
  await Promise.all(['w','b'].flatMap(c=>[...'KQRBNP'].map(p=>{const i=new Image;i.src=`pieces/${c+p}.svg`;return i.decode()})));
  await document.fonts.ready;return true};
 window.bild=async (b,rest=1)=>{
@@ -58,8 +60,8 @@ window.bild=async (b,rest=1)=>{
  if(b.m&&b.last)B.badge(b.last.to,b.m,b.m.includes('?')?'trap':'good');
  const wert=$('#wert'),zahl=wert.querySelector('b'),we=b.weiss,dr=F.side==='b';wert.classList.toggle('dreh',dr);
  // Offene Frage: keine Bewertungsleiste, sie verriete die Antwort.
- wert.style.visibility=b.wert?'visible':'hidden';if(b.wert){wert.style.setProperty('--w',b.wert.p+'%');zahl.textContent=b.wert.t;zahl.className=(we!==dr?'u ':'o ')+(we?'we':'sw')}
- $('#kapitel').textContent=b.k;$('#zugzeile').textContent=b.zeile;$('#phase').textContent=b.phase==='frage'?'Was spielst du? · '+(b.fen.split(' ')[1]==='w'?'Weiß':'Schwarz')+' am Zug':b.phase==='antwort'?'Auflösung':b.phase==='vertiefung'?'Vertiefung':'';
+ wert.style.visibility=b.wert?'visible':'hidden';if(b.wert){wert.style.setProperty('--w',b.wert.p+'%');zahl.textContent=b.wert.t;zahl.className=(we!==dr?'u ':'o ')+(we?'we':'sw')+(b.wert.t.length>3?' lang':'')}
+ $('#kapitel').textContent=b.k;$('#zugzeile').textContent=[b.zeile,b.wert?.klar].filter(Boolean).join(' · ');$('#phase').textContent=b.phase==='frage'?'Was spielst du? · '+(b.fen.split(' ')[1]==='w'?'Weiß':'Schwarz')+' am Zug':b.phase==='antwort'?'Auflösung':b.phase==='vertiefung'?'Vertiefung':'';
  const marke=$('#marke');marke.textContent=b.marke||'';marke.hidden=!b.marke;
  const muster=$('#muster');muster.textContent=b.musterZeile||'';muster.hidden=!b.musterZeile;
  // Statistik als Text in festen Zellen; die Daten kommen fertig aus Node.

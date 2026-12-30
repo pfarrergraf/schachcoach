@@ -91,11 +91,20 @@ test('Musterübung: Ergebnis je Stelle in stand.ku[id].g, zuletzt falsche kommen
  const M=new Map,st={getItem:k=>M.get(k)??null,setItem:(k,v)=>M.set(k,v)};Ln.speichern(S,st);assert.deepEqual(Ln.kursMuster(Ln.laden(st),'probe-m'),['probe-m|nicht|2'],'übersteht Speichern und Laden');
  Ln.kursMuster(S,'probe-m',{id:'probe-m|nicht|2',erst:true});assert.deepEqual(Ln.kursMuster(S,'probe-m'),[]);assert.equal(Ln.kursStand(S,'probe-m').beantwortet,0,'zählt nicht als Frage des Films')});
 // ku-ton2: kursKarte aus app.js mit Attrappen; der Kurston wird vor dem ersten Satz geholt, eine Karte ohne Kurs ruft ihn nicht
-const kursKarteLauf=log=>{const app=fs.readFileSync(new URL('../app.js',import.meta.url),'utf8'),code=app.slice(app.indexOf('async function kursKarte('),app.indexOf('\n// Präfix',app.indexOf('async function kursKarte(')));
+const kursKarteLauf=(log,merk=null)=>{const app=fs.readFileSync(new URL('../app.js',import.meta.url),'utf8'),code=app.slice(app.indexOf('async function kursKarte('),app.indexOf('\n// Präfix',app.indexOf('async function kursKarte(')));
  const B={set:()=>log.push('brett'),hint:()=>{}},V={kursTon:id=>{log.push('kursTon:'+id);return Promise.resolve()}};
- return new Function('V','B','Chess','de','ask','say','acts','input','alive','pause',code+'\nreturn kursKarte')(V,B,Chess,x=>x,t=>log.push('ask:'+t),t=>log.push('say:'+t),()=>{},async()=>({m:{san:log.zug}}),()=>{},async()=>{})};
+ return new Function('V','B','Chess','de','ask','say','acts','input','alive','pause','kursMerk',code+'\nreturn kursKarte')(V,B,Chess,x=>x,t=>log.push('ask:'+t),(t,c)=>log.push('say:'+t+(c?'|'+c:'')),()=>{},async()=>({m:{san:log.zug}}),()=>{},async()=>{},k=>{log.push('kursMerk:'+k.merk);return Promise.resolve(merk)})};
 test('Wiederholungskarte aus einem Kurs: kursTon(Kurs) vor dem ersten gesprochenen Satz, ohne Kurs kein Aufruf',async()=>{const N=lade('probe-n'),S=Ln.neuerStand(),k=Ku.karten(N)[0];
  Ln.kursFrage(S,kat(),N.id,ergebnis(k.nr,true),k,{jetzt:T0});const a=Ln.karteAus(kat(),S,k.id),log=[];log.zug=a.san;
  const r=await kursKarteLauf(log)(a);assert.equal(r.ok,true);
  const i=log.indexOf('kursTon:probe-n'),s=log.findIndex(x=>/^(ask|say):/.test(x));assert.ok(i>=0,'kursTon gerufen');assert.ok(s>i,'vor dem ersten Satz');assert.equal(log.filter(x=>x.startsWith('kursTon')).length,1);
  const ohne=[];ohne.zug=a.san;const{kurs,...b}=a;await kursKarteLauf(ohne)(b);assert.ok(!ohne.some(x=>x.startsWith('kursTon')))});
+
+// KU.7b (3): Merkspruch auf der Wiederholungskarte – nach der Lösung als Blase merk (gesprochen über say), richtig wie falsch; ohne Spruch keine Blase
+test('Wiederholungskarte aus einem Kurs: Merkspruch nach der Lösung, auch nach drei Fehlversuchen; ohne Spruch keine Blase',async()=>{const N=lade('probe-n'),S=Ln.neuerStand(),k=Ku.karten(N)[0];
+ Ln.kursFrage(S,kat(),N.id,ergebnis(k.nr,true),k,{jetzt:T0});const a=Ln.karteAus(kat(),S,k.id);assert.equal(a.merk,'probe-n','Karte trägt die Kennung des Merkspruchs');
+ const sp=JSON.parse(fs.readFileSync(new URL('../kurse/probe-merksprueche.json',import.meta.url))),t=Ku.merkspruch({merksatz:a.merk},sp);assert.equal(t,sp['probe-n'].text);
+ const log=[];log.zug=a.san;assert.equal((await kursKarteLauf(log,t)(a)).ok,true);
+ const m=log.indexOf(`say:${t}|merk`),l=log.findIndex(x=>x.startsWith('say:'+a.san));assert.ok(log.includes('kursMerk:probe-n'));assert.ok(l>=0&&m>l,'Merkspruch nach dem Lösungssatz');assert.equal(m,log.length-1,'Merkspruch zuletzt');
+ const f=[];f.zug='Ka1';const r=await kursKarteLauf(f,t)(a);assert.equal(r.ok,false);assert.equal(r.fehl,3);assert.equal(f.at(-1),`say:${t}|merk`,'auch nach drei Fehlversuchen');
+ const o=[];o.zug=a.san;await kursKarteLauf(o,null)(a);assert.ok(!o.some(x=>x.endsWith('|merk')),'ohne Spruch keine Blase')});

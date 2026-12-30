@@ -886,9 +886,9 @@ Nicht: Dateien von st, `folgen.js`, `zeigen.js`, `board.js` (nur lesen und benut
   Endspiele aus `endspiele.js` erscheinen in derselben Liste und werden nicht doppelt gebaut.
 - [x] KU.4 Wiederholung: Fragen mit `karte:true` werden Karten in `lernen.js` (Kennung stabil, gleiche Stellung nie doppelt mit vorhandenen Zugkarten); falsche Antworten kommen früher wieder.
   Fortschritt je Kurs (gesehen bis, Fragen richtig beim ersten Versuch) im Stand der App.
-- [ ] KU.5 Browserprüfung `tests/kurse-sicht.mjs` (Playwright wie `tests/*-sicht.mjs`): beide Probekurse bei 390×800, 412×790 und 1280×800, hell und dunkel, je ein Bild von Film, Frage,
+- [x] KU.5 Browserprüfung `tests/kurse-sicht.mjs` (Playwright wie `tests/*-sicht.mjs`): beide Probekurse bei 390×800, 412×790 und 1280×800, hell und dunkel, je ein Bild von Film, Frage,
   falscher Antwort mit Widerlegung, Selberspielen und Link-Einstieg; Bilder ansehen (nichts überlappt, Text ohne Scrollen lesbar, Brett nicht verdeckt). Pfade der Bilder im Status.
-- [ ] KU.6 Stimme vorbereiten: `texte(K)` so, dass `voice.js` jeden Satz zerlegen kann (Zug am Satzanfang oder nach Doppelpunkt); Liste der Sätze je Kurs für den Integrator
+- [x] KU.6 Stimme vorbereiten: `texte(K)` so, dass `voice.js` jeden Satz zerlegen kann (Zug am Satzanfang oder nach Doppelpunkt); Liste der Sätze je Kurs für den Integrator
   (`node tools/kurs-pruef.mjs <id> --texte`), Zahl unter `wiring`. Ohne Clips läuft der Film stumm mit Lesezeit.
 - [ ] KU.7 **Nachtrag (Schnittstelle, letzter Punkt). Reihenfolge: KU.1 → `ready` → KU.7a → `ready` → KU.2 und weiter.**
   (a) `kurse.js`: `pruefe`, `bilder`, `schritte`, `texte`, `karten`, `kurz` kennen `stufe`, `tiefer`, `muster`, `art:'muster'` (`zeichen`, `bedingungen`, `geht`, `gehtNicht`, `in`),
