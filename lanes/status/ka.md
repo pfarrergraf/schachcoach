@@ -1,13 +1,13 @@
 # Spur KA – Meisterkurse: Pilot
 
-## Stand 30.12. (Musterkurs nach ka-muster2, ready c78b032c)
+## Stand 30.12. (Musterkurs nach ka-muster2, ready c6feb721)
 
-Fünf Nacharbeiten aus ka-muster2 am Musterkurs `m-griechisches-geschenk`, Commit c78b032c. `kurs-pruef` gibt „gut“ (38 Schritte, 3 Fragen). Als Hinweise bleiben nur e-colle und e-alapin in `in`.
+Fünf Nacharbeiten aus ka-muster2 am Musterkurs `m-griechisches-geschenk`, Commits c78b032c und c6feb721. `kurs-pruef` gibt „gut“ (38 Schritte, 3 Fragen). Als Hinweise bleiben nur e-colle und e-alapin in `in`.
 
-- **(1) Einstieg:** Erster Satz zum Namen: das Trojanische Pferd und Vergils Vers „Ich fürchte die Griechen, auch wenn sie Geschenke bringen.“ Die Quelle steht in `quellen` (`vergil-aeneis`, Aeneis II, Vers 49). Greco ist **weggelassen**, weil die Spur ohne Netz arbeitet und im Repo keine Quelle mit Zugfolge liegt. Hinweis an den Integrator: Die Stelle geht[4] (Französisch, Züge e4 e6 d4 Sf6 Ld3 Sc6 Sf3 Le7 h4 O-O e5 Sd5) ist die Folge, die meist Greco zugeschrieben wird. Bringt der Integrator eine Quelle, kommt ein Satz dazu.
+- **(1) Einstieg:** Erster Satz zum Namen: das Trojanische Pferd und Vergils Vers „Ich fürchte die Griechen, auch wenn sie Geschenke bringen.“ Die Quelle steht in `quellen` (`vergil-aeneis`, Aeneis II, Vers 49). Greco ist **weggelassen**, weil die Spur ohne Netz arbeitet und im Repo keine Quelle mit Zugfolge liegt. Bringt der Integrator eine Quelle für Greco, kommt ein Satz dazu (optional, siehe Offen).
 - **(2) Name:** Statt „Bauer gab die Dame“ steht jetzt „Schwarz gab die Dame“. Der Quellentext nennt „Emanuel Lasker gegen Johann Hermann Bauer“. Ein Test verbietet „gegen Bauer“ und „Bauer gab/nahm/…“ am Satzanfang.
-- **(3) Prüfliste:** Neuer letzter Teil „Die Prüfliste“ ab der Stellung london-ja. Er enthält vier gesprochene Punkte, jeder mit Pfeil und Feld: d3h7, f3g5, d1h5 sowie g5/f6 mit dem roten Pfeil e7g5 und h4g5. Der Teil steht hinter der Lasker-Vertiefung, also bietet die App direkt danach „Geht das hier?“ an (`Kl.uebe`, app.js:1300). Der Merkspruch lautet jetzt „Schach auf h7, Schach auf g5, Dame nach h5, g5 und f6 im Griff.“
-- **(4) Verteidiger:** Neue Abweichung „Was Schwarz dagegen tut“ ab der Stellung vor Lb7. Schwarz spielt h6 (Stockfishs erste Wahl, E): Auf h7 steht dann kein Bauer mehr, und h6 deckt g5. Weiß steht danach laut Werten +0,76, nach Lb7 +3,44. Das ist absichtlich kein `art:'falle'`, denn ohne Häufigkeit gäbe es einen Hinweis, und eine Zahl gibt es nicht.
+- **(3) Prüfliste:** Neuer letzter Teil „Die Prüfliste“ ab der Stellung london-ja. Er enthält vier gesprochene Punkte, jeder mit Pfeil und Feld: d3h7, f3g5, d1h5 sowie g5/f6 mit dem roten Pfeil e7g5, h4g5 und e5f6. Der vierte Punkt begründet f6 so: „dein Bauer e5 hält das Feld f6, von dem aus ein Springer h7 decken würde“. Das widerspricht nicht dem ersten Teil, in dem Sxf6 erst nach exf6 kommt. Der Teil steht hinter der Lasker-Vertiefung, also bietet die App direkt danach „Geht das hier?“ an (`Kl.uebe`, app.js:1300). Der Merkspruch lautet jetzt „Schach auf h7, Schach auf g5, Dame nach h5, g5 und f6 im Griff.“
+- **(4) Verteidiger:** Neue Abweichung „Was Schwarz dagegen tut“ ab der Stellung vor Lb7. Sie steht direkt nach den beiden London-Abweichungen. Schwarz spielt h6 (Stockfishs erste Wahl, E): Auf h7 steht dann kein Bauer mehr, und h6 deckt g5. Weiß steht danach laut Werten +0,76, nach Lb7 +3,44. Das ist absichtlich kein `art:'falle'`, denn ohne Häufigkeit gäbe es einen Hinweis, und eine Zahl gibt es nicht.
 - **(5) Lasker–Bauer:** Eine zweite unabhängige Quelle ist in der Spur ohne Netz nicht zu bekommen. muster.md:415 nennt dieselbe Wikipedia-Seite. Die Partie bleibt drin; dafür steht ein Eintrag unter `waits_on` für den Integrator.
 - **Gate:** `node --test tests/*.test.mjs` 1715 von 1715 grün, `node tools/check.mjs` grün.
 
@@ -93,8 +93,10 @@ Alle Punkte aus ka-gegen1 sind in einem Durchgang berichtigt (Commits 2ccce197 u
 
 ## Offen
 
+- Optional (kein Blocker): Greco im Einstieg, nur wenn der Integrator eine Quelle mit Zugfolge liefert.
+
 - KA.3: Durchsicht am Brett per Link `#kurs=<id>&zug=<nr>` für n-turmmatt, n-schluesselfelder, n-lucena und m-griechisches-geschenk, bei 390×800, 412×790 und 1280×800. `e-london` baut seit 30.12. 01:15 die Spur kb.
 
 ## Nächster Schritt
 
-KA.3 (ka-muster2 ist in c78b032c erledigt): Durchsicht am Brett. Testserver auf Port 8997, Playwright. Für jeden der vier Kurse jede Frage einmal richtig und einmal mit dem verlockenden Fehler beantworten. Bilder in den Status, Schwächen des Werkzeugs unter `wiring` (für KU, KF). Danach `ready`, dann KA.3 in TASKS.md abhaken.
+KA.3 (ka-muster2 ist in c6feb721 erledigt): Durchsicht am Brett. Testserver auf Port 8997, Playwright. Für jeden der vier Kurse jede Frage einmal richtig und einmal mit dem verlockenden Fehler beantworten. Bilder in den Status, Schwächen des Werkzeugs unter `wiring` (für KU, KF). Danach `ready`, dann KA.3 in TASKS.md abhaken.
