@@ -239,7 +239,7 @@ export async function render(F,P,opt){
  const plan=drehplan(P,{format:opt.format,art:F.art,dauer:text=>ton(text).length/2/HZ});
  const tmp=fs.mkdtempSync(path.join(out,'render-'));let srv,ch;
  try{
-  srv=await filmserver(0);ch=filmbrowser(path.join(tmp,'profil'));
+  srv=await filmserver(opt.port??8992);ch=filmbrowser(path.join(tmp,'profil'));
   const {targetId}=await ch.cdp('Target.createTarget',{url:'about:blank'}),{sessionId}=await ch.cdp('Target.attachToTarget',{targetId,flatten:true});
   const c=(m,p)=>ch.cdp(m,p,sessionId),js=async expression=>{const r=await c('Runtime.evaluate',{expression,returnByValue:true,awaitPromise:true});if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||'Browser-JavaScript fehlgeschlagen');return r.result.value};
   await c('Emulation.setDeviceMetricsOverride',{...FORMATE[opt.format],deviceScaleFactor:1,mobile:false});
@@ -278,14 +278,14 @@ export function kursdaten(K,dir=path.join(ROOT,'kurse')){
  const musterTitel={};for(const id of refs)if(/^[a-z0-9-]+$/.test(id)){const M=kann(id+'.json');if(typeof M?.titel==='string')musterTitel[id]=M.titel}
  return {sprueche,stufen,musterTitel};
 }
-export async function film(args){
+export async function film(args,{port=8992}={}){
  const opt=argumente(args),file=path.join(ROOT,'kurse',opt.id+'.json');
  if(!fs.existsSync(file))throw Error('Kurs nicht gefunden: '+opt.id);
  const K=JSON.parse(fs.readFileSync(file,'utf8'));
  if(K.id!==opt.id)throw Error('Kurskennung passt nicht zur Datei.');
  const W=JSON.parse(fs.readFileSync(path.join(ROOT,'kurse',opt.id+'.wert.json'),'utf8'));
  const meldungen=[],P=kursbilder(K,W,{...opt,...kursdaten(K),meldungen});
- const r=opt.plan?(({sekunden,zeitleiste,meldungen})=>({sekunden,zeitleiste,meldungen}))(drehplan(P,{format:opt.format,art:K.art})):await render(K,P,opt);
+ const r=opt.plan?(({sekunden,zeitleiste,meldungen})=>({sekunden,zeitleiste,meldungen}))(drehplan(P,{format:opt.format,art:K.art})):await render(K,P,{...opt,port});
  r.meldungen=[...meldungen,...r.meldungen];return r;
 }
 // Standbilder je Film zum Ansehen: Einstieg, erste Frage (mitten in der Denkpause), ihre Auflösung, erste Statistiktafel, Schlusstafel mit Merkspruch.
@@ -312,7 +312,7 @@ export function serienauftraege(args,index=()=>JSON.parse(fs.readFileSync(path.j
  for(const a of auftraege)argumente(a.args);
  return auftraege;
 }
-export async function serie(args,{einzeln=film,meta=metaMain,bilder=standbilder,parallel=2}={}){
+export async function serie(args,{einzeln=film,meta=metaMain,bilder=standbilder,parallel=1}={}){
  const auftraege=serienauftraege(args),ergebnis=[];let n=0;
  const arbeiter=async()=>{while(n<auftraege.length){const a=auftraege[n++];
   try{const r=await einzeln(a.args);const fd=a.args.indexOf('--film-dir');

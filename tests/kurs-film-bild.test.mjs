@@ -116,7 +116,7 @@ test('render: ganzer stummer Film eines Probekurses (fängt Fehler im Renderpfad
  const base='/tmp/schachcoach-kurse/film';fs.mkdirSync(base,{recursive:true});
  const out=fs.mkdtempSync(path.join(base,'kf-render-'));
  try{
-  const r=await film(['probe-n','--format','hoch','--stumm','--film-dir',out]);
+  const r=await film(['probe-n','--format','hoch','--stumm','--film-dir',out],{port:0});
   assert.ok(fs.statSync(r.video).size>0);
   assert.ok(JSON.parse(fs.readFileSync(r.zeitleiste,'utf8')).length>0);
   assert.ok(r.sekunden>0);
