@@ -5,7 +5,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';import {ENDSPIELE} from '../endspiele.js';import {TB_ABLAGE,serieDatei} from '../tools/kurs-tb.mjs';
 import {uebungEnde} from '../kurse-lauf.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer','n-turm-spiess','n-gedeckter-freibauer','n-turm-bauer'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
+const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer','n-turm-spiess','n-gedeckter-freibauer','n-turm-bauer','n-ungleiche-laeufer'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
 const P=id=>plan.find(e=>e.id==id),ohne=s=>s.replace(/[!?]+$/,'');
 const ablage=(id,dir='serie')=>{try{
@@ -334,4 +334,39 @@ test('n-turm-bauer: Reihensperre, Königshilfe und sicherer Bauerngewinn',()=>{
  assert.ok(partie.isCheckmate());assert.equal(partie.get('a1')?.type,'r');
  for(const f of ['b2','b3','b4'])assert.ok(partie.isAttacked(f,'w'),f+': Fluchtfeld gesperrt');
  assert.equal(k.ueben[0].ziel,'matt');
+});
+
+
+// Zwei getrennte Aufgaben, unterschiedliche Feldfarben und die tatsächliche Wiederholung:
+// Auf d1 blockiert der Läufer; von c2 aus kann er jede Umwandlung schlagen.
+test('n-ungleiche-laeufer: Blockade, sichere Diagonale und dreifache Wiederholung',()=>{
+ const k=K['n-ungleiche-laeufer'],B=Ku.bilder(k),Q=B.filter(b=>b.frage).map(b=>b.frage);
+ assert.equal(k.ziel,'remis');assert.deepEqual(Q.map(q=>q.m),['Bf3','Bg4']);
+ const c=new Chess(k.fen),farbe=f=>(f.charCodeAt(0)-97+Number(f[1])-1)%2;
+ assert.equal(c.get('g2')?.type,'b');assert.equal(c.get('e5')?.type,'b');
+ assert.notEqual(farbe('g2'),farbe('e5'));assert.equal(farbe('d1'),farbe('g2'));
+ assert.ok(c.isAttacked('b4','w'));assert.ok(!c.moves().includes('Kxb4'),'b4 ist noch vom schwarzen König gedeckt');
+ const falsch=new Chess(Q[0].fen);falsch.move('Ka4');falsch.move('Kc4');
+ for(const f of ['b3','b4'])assert.ok(falsch.isAttacked(f,'b'),f+': Rückweg versperrt');
+ const geschenkt=new Chess(Q[1].fen);geschenkt.move('Bd5');assert.equal(geschenkt.move('Kxd5').captured,'b');
+ assert.equal(geschenkt.board().flat().filter(p=>p?.color=='w'&&p.type=='b').length,0);
+ const blockiert=new Chess(k.fen);for(const s of ['Bf3','d3','Bg4','d2','Bd1'])blockiert.move(s);
+ assert.equal(blockiert.get('d1')?.color,'w');assert.equal(blockiert.get('d2')?.type,'p');
+ assert.ok(!blockiert.moves({verbose:true}).some(m=>m.from=='d2'),'Bauer kann nicht geradeaus schlagen');
+ assert.ok(!blockiert.isAttacked('d1','b'),'auch der schwarze Läufer greift d1 nicht an');
+ blockiert.move('Kd4');blockiert.move('Bc2');
+ assert.ok(blockiert.isAttacked('d1','w'));
+ for(const figur of ['Q','R','B','N']){
+  const d=new Chess(blockiert.fen());d.move('d1='+figur);
+  assert.equal(d.move('Bxd1').captured,figur.toLowerCase(),'jede Umwandlungsfigur kann geschlagen werden');
+ }
+ blockiert.move('Ke3');for(const f of ['c2','d1'])assert.ok(!blockiert.isAttacked(f,'b'),f+': Läufer bleibt sicher');
+ const zug=B.filter(b=>b.haupt&&b.zug);let wiederholung=0;
+ for(let i=0;i<zug.length;i++){
+  c.move(zug[i].zug.san);assert.equal(c.get('b3')?.type,'k','König hält seinen Posten');
+  if(c.isThreefoldRepetition()){wiederholung++;assert.equal(i,zug.length-1,'Remis erst am erklärten Ende')}
+ }
+ assert.equal(wiederholung,1);assert.ok(c.isThreefoldRepetition());
+ assert.equal(c.isCheckmate(),false);assert.equal(c.isStalemate(),false);
+ assert.equal(c.get('d1')?.type,'b');assert.equal(c.get('d4')?.type,'k');
 });

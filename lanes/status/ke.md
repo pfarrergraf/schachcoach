@@ -186,6 +186,8 @@ nicht rebasen, jetzt auf 8e045d47).
 
 ## Sprüche
 
+- n-ungleiche-laeufer, Sachkern für den Integrator: Der König hält den b-Bauern, der Läufer den d-Bauern. Auf d1 blockiert der Läufer, von c2 aus bewacht er das Umwandlungsfeld. Der gegnerische Läufer kann diese weißen Felder nicht angreifen; auf den gegnerischen König muss Weiß weiter achten. Bitte genau einen kurzen Spruch schreiben.
+
 - n-turm-bauer, Sachkern für den Integrator: Der Turm sperrt die fünfte Reihe bis zum b-Bauern. Der schwarze König muss außen herum, während der eigene König herankommt. Erst ohne Königsdeckung wird der Bauer sicher geschlagen. Bitte genau einen kurzen Spruch schreiben.
 
 - n-gedeckter-freibauer, Sachkern für den Integrator: Der Bauer e4 deckt den Freibauern d5. Dieser Schutz gibt dem König Zeit, zuerst den entfernten h-Bauern aufzuhalten. Danach übernimmt der König die Deckung vor dem Freibauern und begleitet ihn zur Umwandlung. Bitte genau einen kurzen Spruch schreiben.
@@ -278,7 +280,7 @@ der Remisstellung.
 
 ## Nächster Schritt
 
-n-turm-bauer zur Lesung übergeben; Integrator schreibt den Merkspruch und ergänzt den Index als Entwurf. Nächste Scheibe: n-ungleiche-laeufer offline aus kurse/plan/endspiele.json und passender versionierter Ablage (serieDatei(planEintrag)). Zuerst Absicht des Schülers und Hoffnung des Gegners im Status notieren. n-springergabel-turm NICHT beginnen; keine Live-Aufrufe.
+n-ungleiche-laeufer zur Lesung übergeben; Integrator schreibt den Merkspruch und ergänzt den Index als Entwurf. Nächste Scheibe: n-turm-abtausch-freibauer offline aus kurse/plan/endspiele.json und passender versionierter Ablage (serieDatei(planEintrag)). Zuerst Absicht des Schülers und Hoffnung des Gegners im Status notieren. n-springergabel-turm NICHT beginnen; keine Live-Aufrufe.
 
 ## Runde 30 · n-koenigsdurchbruch (ke-weiter4, 30.12.)
 
@@ -701,3 +703,67 @@ Browserdurchsicht müssen außerhalb dieser Sandbox bestätigt werden. Der
 Commit-Auftrag enthält nur die zwei Kursdateien, den eigenen Pakettest und
 die Spurübergabe. Der Runner committet und trägt die SHA ein. Kein eigener
 Commit, Merge, Push oder Veröffentlichung.
+
+## Runde 37 · n-ungleiche-laeufer: Absicht vor dem Bau
+
+Weiß soll die Aufgaben verteilen: Der König hält den b-Bauern auf, der
+weißfeldrige Läufer bewacht das Umwandlungsfeld d1 des anderen Bauern.
+Der schwarze Läufer läuft auf schwarzen Feldern und kann den weißen Läufer
+auf d1 nicht vertreiben. Schwarz hofft, Weiß mit dem Vormarsch des d-Bauern
+von dieser Aufgabenteilung abzubringen. König a4 verliert nach König c4;
+der Läufer darf nicht ungedeckt neben den schwarzen König ziehen.
+Alle haltenden Antworten kommen in ok; kein allein richtiger Zug wird
+behauptet. Die Hauptfolge endet durch dreifache Wiederholung, nicht durch
+eine bloße Behauptung, Schwarz könne nichts mehr versuchen.
+
+Quelle ausschließlich die passende Offline-Ablage aus serieDatei(planEintrag):
+/tmp/schachcoach-kurse/tb/serie/n-ungleiche-laeufer.5afd4f90.json,
+45 Stellungen und 36 Verteidigungsstellungen. Keine Live-Abfragen.
+
+
+### Ergebnis Runde 37
+
+n-ungleiche-laeufer ist zur Lesung fertig: sechs Teile, 15 Schritte, zwei
+Kartenfragen, 41 Texte und 29 Offline-Stellungswerte. Hauptfolge genau KN.6,
+Übung mit dem vollständigen Baum (36 Verteidigungsstellungen), Ziel remis.
+Alle haltenden Antworten sind ausdrücklich angenommen. Kein Musterverweis
+auf die fehlenden m-festung/m-blockade, keine unbelegte historische Szene.
+Keine Shared Files geändert. KE.6 bleibt offen; weitere Kurse fehlen.
+
+Die eigene Brettprüfung verifiziert die zwei Aufgaben, den versperrten
+Rückweg nach König a4 und König c4, den sofortigen Läuferverlust auf d5,
+die echte Blockade auf d1, das Schlagen jeder Umwandlungsfigur von c2 aus
+und das Remis genau am letzten Halbzug durch dreifache Wiederholung.
+
+- Eigene Pakettests: `node tests/kurse-serie-b.test.mjs`: 20/20 grün,
+  null Skips. Log `/tmp/ke-ungleiche-direkt.log`.
+- `node tools/kurs-pruef.mjs n-ungleiche-laeufer`: gut (15 Schritte,
+  zwei Fragen); einziger Hinweis ist der noch fehlende Merkspruch.
+  Log `/tmp/ke-ungleiche-pruef.log`.
+- Browserdurchsicht auf Port 8995 durch zweimaliges Socket-EPERM blockiert.
+  Log `/tmp/ke-ungleiche-browser.log`. Außerhalb der Sandbox nachholen.
+- Keine neuen Abhängigkeiten, keine GPU, keine Live-Aufrufe.
+
+Integrator: genau einen Merkspruch nach dem Sachkern unter „Sprüche“ schreiben
+und n-ungleiche-laeufer in kurse/index.json als Entwurf ergänzen (je ein Eintrag).
+Neue Texte danach im üblichen Stimm-Lauf nachvertonen. Nächste Scheibe:
+n-turm-abtausch-freibauer aus Plan und passender Offline-Ablage.
+
+Abschließendes Spur-Gate am endgültigen Stand:
+
+- `node --test tests/*.test.mjs`: 175/190 Testdateien grün, 15 rot,
+  null Skips, 193,3 Sekunden. Eigene Serie B auch hier grün.
+  Log `/tmp/ke-ungleiche-gate-tests.log`. Genau dieselben 15 fremden
+  Fehlerdateien wie Runde 36; alle gegenüber main unverändert.
+  Gemäß ke-liefern nicht weiter untersucht und nicht einzeln erneut gemeldet.
+- `node tools/check.mjs` mit STOCKFISH=/home/benjamin_graf/.local/bin/stockfish:
+  grün, 144 Lektionen, drei vorhandene Hinweise.
+  Log `/tmp/ke-ungleiche-gate-check.log`.
+- Separate aktuelle Unterprozessprobe bestätigt `spawnSync /usr/bin/node EPERM`.
+  Log `/tmp/ke-ungleiche-sandbox.log`.
+- `git diff --check`: grün.
+
+Bereitmeldung nach Sandbox-/Fremdbefund-Regel. Runner bitte das vollständige
+Gate und die Browserdurchsicht außerhalb der Sandbox bestätigen. Der
+Commit-Auftrag enthält nur die zwei neuen Kursdateien, den eigenen Pakettest
+und die Spurübergabe. Kein eigener Commit, Merge, Push oder Veröffentlichung.
