@@ -971,7 +971,7 @@ function rechenDokument(r) {
 // Halbzug 60, bei Mattwert weiter bis Matt (höchstens 120). Keine Netzabfrage.
 export const SERIE = {v: 1, tiefe: 22, schluesseltiefe: 26, multi: 3, laenge: 60, mattLaenge: 120,
   nMin: 100, anteilMin: .05, sVerlust: 5, fallenVerlust: 10, frageVerlust: 5, abwAnzahl: 3, abwLaenge: 12,
-  gesund: 5, fragenMax: 4, fragenMin: 2, ersatzFragenScan: 20};
+  gesund: 5, fragenMax: 4, fragenMin: 2, ersatzFragenScan: 20, fallenScanMax: 400};
 
 export function serieBuch(linienText, seite) {
   return JSON.parse(linienText).systeme.filter(s => s.seite === seite).flatMap(s => s.linien.map(l => {
@@ -1154,12 +1154,61 @@ export async function serieKandidaten(kurs, linien, ctx) {
   return kand.sort((a, b) => b.besuche - a.besuche || a.zug.localeCompare(b.zug));
 }
 
+// Ersatz, wenn die Linien für eine Seite keine Falle liefern: der ganze human.json-Teilbaum
+// ab dem Kern (Knoten n ≥ 100, erreichbar über Züge mit Anteil ≥ 5 %). Paare (Knoten, Zug)
+// nach Besuchen absteigend; je Seite endet die Suche beim ersten Paar mit Verlust ab 10 –
+// dasselbe Ergebnis wie alles rechnen und sortieren, nur billiger. Höchstens fallenScanMax Paare.
+export function serieBaum(kurs, ctx) {
+  const c = new Chess(), kern = kurs.z.split(' ');
+  kern.forEach(m => c.move(m));
+  const besucht = new Set(), paare = [], q = [{fen: c.fen(), z: kern}];
+  while (q.length) {
+    const {fen, z} = q.shift(), b = new Chess(fen), key = epd(b), d = ctx.human[key];
+    if (besucht.has(key) || !d || d[0] < SERIE.nMin || b.isGameOver()) continue;
+    besucht.add(key);
+    for (const [zug, anteil] of [...d[1]].sort(nachHaeufigkeit)) {
+      if (anteil < SERIE.anteilMin) continue;
+      const x = new Chess(fen); x.move(zug);
+      paare.push({fen, epd: key, z, zug, anteil, n: d[0], besuche: Math.round(d[0] * anteil), seite: b.turn()});
+      q.push({fen: x.fen(), z: [...z, zug]});
+    }
+  }
+  return paare.sort((a, b) => b.besuche - a.besuche || a.zug.localeCompare(b.zug) || a.epd.localeCompare(b.epd));
+}
+
+async function baumKandidat(kurs, fehlerSeite, ctx) {
+  const paare = serieBaum(kurs, ctx), alle = paare.filter(p => p.seite === fehlerSeite);
+  let gescannt = 0;
+  for (const p of alle) {
+    if (gescannt >= SERIE.fallenScanMax) break;
+    gescannt++;
+    const x = new Chess(p.fen); x.move(p.zug);
+    if (x.isGameOver()) continue;
+    const v = verlust((await wertVon(ctx, p.fen)).cp, (await wertVon(ctx, x.fen())).cp, fehlerSeite);
+    if (v < SERIE.fallenVerlust) continue;
+    const vor = new Chess(); p.z.slice(0, -1).forEach(m => vor.move(m));
+    // Weg ab dem Kern: B = Buchzug der Seite des Lernenden an dieser Stellung, S = nur Häufigkeit.
+    const w = new Chess(), kern = kurs.z.split(' ').length;
+    const weg = p.z.map(m => { const h = buchZuege(ctx.buch, epd(w)).has(m) ? 'B' : 'S'; w.move(m); return h; }).slice(kern).join('');
+    return {kand: {ort: {art: 'baum', at: p.z.length}, fen: p.fen, epd: p.epd, vorFen: vor.fen(), stellen: p.z.at(-1),
+      vorZ: p.z, zug: p.zug, anteil: p.anteil, n: p.n, besuche: p.besuche, fehlerFen: x.fen(), seite: fehlerSeite,
+      verlust22: v, weg}, gescannt, gesamt: alle.length};
+  }
+  return {kand: null, gescannt, gesamt: alle.length};
+}
+
 export async function serieFallen(kurs, kand, ctx) {
   const fallen = [], suche = [];
   for (const art of ['stellen', 'meiden']) {
     const fehlerSeite = art === 'stellen' ? (kurs.seite === 'w' ? 'b' : 'w') : kurs.seite;
-    const f = kand.find(k => k.seite === fehlerSeite && k.verlust22 >= SERIE.fallenVerlust);
-    suche.push({art, fehlerSeite, gefunden: Boolean(f), kandidaten: kand.filter(k => k.seite === fehlerSeite && k.verlust22 >= SERIE.fallenVerlust).length});
+    let f = kand.find(k => k.seite === fehlerSeite && k.verlust22 >= SERIE.fallenVerlust);
+    const eintrag = {art, fehlerSeite, gefunden: Boolean(f), kandidaten: kand.filter(k => k.seite === fehlerSeite && k.verlust22 >= SERIE.fallenVerlust).length};
+    if (!f) {
+      const b = await baumKandidat(kurs, fehlerSeite, ctx);
+      f = b.kand;
+      Object.assign(eintrag, {gefunden: Boolean(f), baum: {gescannt: b.gescannt, gesamt: b.gesamt, max: SERIE.fallenScanMax}});
+    }
+    suche.push(eintrag);
     if (!f) continue;
     const setzer = fehlerSeite === 'w' ? 'b' : 'w';
     const vor = await wertVon(ctx, f.vorFen, SERIE.schluesseltiefe, SERIE.multi);
@@ -1168,7 +1217,8 @@ export async function serieFallen(kurs, kand, ctx) {
     const anderer = vor.varianten.find(v => v.z[0] !== f.stellen);
     const abstand = anderer ? verlust(anderer.cp, gestellt.cp, setzer) : 0;
     fallen.push({id: `${kurs.id}-falle-${art}`, art, seite: setzer, fehlerSeite,
-      quelle: {datei: 'human.json', art: 'suche', ort: f.ort, regel: `n ≥ ${SERIE.nMin}, Anteil ≥ ${SERIE.anteilMin * 100} %, Verlust ab ${SERIE.fallenVerlust} Punkten bei Tiefe ${SERIE.tiefe}`},
+      quelle: {datei: 'human.json', art: 'suche', ort: f.ort, ...(f.weg !== undefined ? {weg: f.weg} : {}),
+        regel: `${f.ort.art === 'baum' ? `Teilbaum ab dem Kern nach Besuchen (höchstens ${SERIE.fallenScanMax} Paare), ` : ''}n ≥ ${SERIE.nMin}, Anteil ≥ ${SERIE.anteilMin * 100} %, Verlust ab ${SERIE.fallenVerlust} Punkten bei Tiefe ${SERIE.tiefe}`},
       z: f.vorZ.slice(0, -1), fen: f.vorFen, epd: epd(new Chess(f.vorFen)), stellen: f.stellen,
       gestellt: {fen: f.fen, epd: f.epd, at: f.vorZ.length},
       fehler: f.zug, haeufigkeit: fehlzugStatistik(f.fen, f.zug, ctx.human), besuche: f.besuche, verlust22: f.verlust22,

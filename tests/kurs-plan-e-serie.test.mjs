@@ -5,7 +5,7 @@ import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {Chess} from '../chess.js';
-import {epd, verlust, SERIE, serieBuch, rechneSerienKurs, rechneSerie} from '../tools/kurs-linien.mjs';
+import {epd, verlust, SERIE, serieBuch, serieBaum, serieFallen, rechneSerienKurs, rechneSerie} from '../tools/kurs-linien.mjs';
 
 const read = f => readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const texte = {plan: read('kurse/plan/eroeffnungen.json'), human: read('human.json'), linien: read('linien.json')};
@@ -43,6 +43,23 @@ function ctxFuer(k) {
     return cache.get(key);
   };
   return {human, buch: serieBuch(texte.linien, k.seite), suche};
+}
+
+// Baumfalle: Weg beginnt mit dem Kern, jeder Zug danach an einem Knoten n ≥ 100 mit Anteil ≥ 5 %.
+function pruefeBaumweg(k, f) {
+  const kern = k.z.split(' '), weg = [...f.z, f.stellen, f.fehler];
+  assert.deepEqual(weg.slice(0, kern.length), kern, 'Baumfalle ab dem Kern (Stellzug darf der letzte Kernzug sein)');
+  assert.equal(f.quelle.weg.length, f.z.length + 1 - kern.length); assert.match(f.quelle.weg, /^[BS]*$/);
+  const c = new Chess();
+  weg.forEach((m, i) => {
+    if (i >= kern.length) {
+      const d = human[epd(c)], a = d?.[1].find(x => x[0] === m);
+      assert.ok(d && d[0] >= SERIE.nMin && a && a[1] >= SERIE.anteilMin, `Baumzug ${i + 1} ${m} belegt`);
+    }
+    c.move(m);
+  });
+  assert.equal(f.gestellt.at, f.z.length + 1);
+  assert.match(f.quelle.regel, /Teilbaum ab dem Kern/);
 }
 
 function pruefeKurs(k, r) {
@@ -84,7 +101,8 @@ function pruefeKurs(k, r) {
     assert.equal(a.folge.stellungen.length, a.folge.z.length + 1);
   }
   for (const f of r.fallen) {
-    assert.ok(f.gestellt.at >= (f.quelle.ort.art === 'hauptfilm' ? p.kern : r.abweichungen[f.quelle.ort.rang - 1].z.length), 'Falle erst ab dem Kern');
+    if (f.quelle.ort.art === 'baum') pruefeBaumweg(k, f);
+    else assert.ok(f.gestellt.at >= (f.quelle.ort.art === 'hauptfilm' ? p.kern : r.abweichungen[f.quelle.ort.rang - 1].z.length), 'Falle erst ab dem Kern');
     const vor = replay(new Chess().fen(), f.z);
     assert.equal(vor.fen(), f.fen);
     vor.move(f.stellen); assert.equal(vor.fen(), f.gestellt.fen);
@@ -124,6 +142,34 @@ test('KE-Serie: London nur Fallen, Hauptfilm bleibt unberührt', async () => {
   assert.equal(r.nurFallen, true); assert.equal(r.hauptfolge, undefined);
   assert.equal(r.fallenSuche.length, 2);
   for (const f of r.fallen) assert.equal(f.haeufigkeit.status, 'belegt');
+});
+
+test('KE-Serie: Baumsuche nach Besuchen, Abbruch beim ersten Treffer gleich der vollen Suche', async () => {
+  const k = kurs('e-london'), ctx = ctxFuer(k), paare = serieBaum(k, ctx);
+  assert.ok(paare.length > 100);
+  paare.forEach((p, i) => {
+    assert.ok(p.n >= SERIE.nMin && p.anteil >= SERIE.anteilMin);
+    if (i) assert.ok(paare[i - 1].besuche >= p.besuche);
+    assert.deepEqual(p.z.slice(0, 3), k.z.split(' '));
+    assert.equal(epd(replay(new Chess().fen(), p.z)), p.epd);
+  });
+  // Volle Suche: alle Paare rechnen, je Seite das mit den meisten Besuchen und Verlust ab 10.
+  const voll = {};
+  for (const p of paare) {
+    const x = new Chess(p.fen); x.move(p.zug);
+    if (x.isGameOver() || voll[p.seite]) continue;
+    const v = verlust((await ctx.suche(p.fen, SERIE.tiefe, 1)).cp, (await ctx.suche(x.fen(), SERIE.tiefe, 1)).cp, p.seite);
+    if (v >= SERIE.fallenVerlust) voll[p.seite] = p;
+  }
+  const r = await serieFallen(k, [], ctx);
+  for (const f of r.fallen) {
+    pruefeBaumweg(k, f);
+    assert.equal(f.fehler, voll[f.fehlerSeite].zug); assert.equal(f.gestellt.epd, voll[f.fehlerSeite].epd);
+  }
+  for (const s of r.fallenSuche) {
+    assert.ok(s.baum.gescannt <= SERIE.fallenScanMax && s.baum.gescannt <= s.baum.gesamt);
+    assert.equal(s.gefunden, Boolean(voll[s.fehlerSeite]) || s.baum.gescannt === SERIE.fallenScanMax);
+  }
 });
 
 test('KE-Serie: externer Ordner, fortsetzbar, kein zweites Rechnen', async () => {
