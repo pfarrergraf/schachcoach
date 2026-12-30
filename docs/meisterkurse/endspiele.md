@@ -22,7 +22,8 @@ Für `n-opposition`, `n-quadrat`, `n-damenmatt`, `n-sechste`, `n-halten`,
 `n-falscher-laeufer`, `n-bauernrennen`, `n-koenigsdurchbruch`,
 `n-turm-aktiver-koenig`, `n-turm-abschneiden`, `n-turm-siebte-reihe`,
 `n-turm-spiess`, `n-gedeckter-freibauer`, `n-laeuferspiess-turm` und
-`n-turm-bauer` erzeugt das Werkzeug zusätzlich die Vorführung und ein bis drei Fehlzugfragen.
+`n-turm-bauer`, `n-ungleiche-laeufer`, `n-randbauer` und
+`n-turm-abtausch-freibauer` erzeugt das Werkzeug zusätzlich die Vorführung und ein bis drei Fehlzugfragen.
 Bei Gewinn geht es bis zum Matt: `folge` endet gegebenenfalls schon bei der
 Umwandlung, `bisMatt` enthält dann den Rest. Im Remis endet die Vorführung
 mit Patt, Materialremis, Zugwiederholung oder der 50-Züge-Regel; das genaue
@@ -60,6 +61,13 @@ Ra7 lenkt auf die siebte Reihe ab und verpasst den zwingenden Gewinn;
 die Widerlegung ist nur h6 (Luft): Gegen Turm und zwei Mehrbauern fällt
 das Tablebase-Urteil auf Verlust, nicht bloß auf Remis.
 Kuratierte Fehlzugfragen ersetzen die automatisch gesammelten Königstempi.
+Beim Turmtausch vor der Umwandlung lautet der belegte Lehrweg
+`Rxd8+ Kxd8 Kf7 Kc7 e7 Kb6 e8=Q`: Nach dem Tausch muss der König zuerst
+vor den Bauern. Sofortiges `e7+` nach dem Tausch hält nur remis.
+Das verfrühte `e7` in der Startstellung verliert dagegen nach `Rxd1`
+und `Kxe7`. Die Vorführung umfasst sieben Halbzüge bis zur Umwandlung und
+14 weitere bis Matt; 206 Stellungen sind offline belegt. Zwei bytegleiche
+Erzeugungsläufe benötigten jeweils null neue Tablebase-Abfragen.
 Beim Reservetempo gewinnt nur h3: Nach h4 h5 hat Weiß kein Tempo mehr und
 steht selbst im Zugzwang (Verlust). Bei der Springergabel lässt a4 das
 Schach Sf6+ aus und hält nur remis. Beim Turm hinter dem Freibauern sind

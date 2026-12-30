@@ -2,9 +2,7 @@
   "lane": "kn",
   "ready": null,
   "done": false,
-  "waits_on": [
-    "Integrator: Offline-Tablebase-Belege für Rang 27 und 28 ergänzen oder die aktuelle Vorgabe „keine Live-Aufrufe“ für die lesende Tablebase-Abfrage ausdrücklich ausnehmen."
-  ],
+  "waits_on": [],
   "wiring": [
     "kurse/index.json: rang n-turmmatt 5, n-schluesselfelder 2, n-lucena 12 (unverändert).",
     "endspiele.js:13 (Integrator): Eintrag fern auf die neue n-fern-Startstellung 8/8/3k2p1/8/P3K1P1/8/8/8 w - - 0 1 umstellen, Text/Tipps passend (a-Bauer als Köder, König holt g6). 1 Zeile. Danach nimmt kn die Ausnahme in tests/kurs-plan-n.test.mjs:87 wieder heraus.",
@@ -12,14 +10,16 @@
     "Integrator/ke: Die Ablage ist jetzt nach Inhalt benannt. Jede Änderung an einem Serieneintrag in kurse/plan/endspiele.json (auch rang über --liste, stufe, muster, Text) ändert den Dateinamen; dann überspringen die Ablage-Tests von kn und ke (Skip-Text nennt die Zahl), bis kn node tools/kurs-tb.mjs --serie --offline laufen lässt (0 Abfragen). Bitte solche Änderungen kn melden.",
     "Vorschlag für ka/ku: die Gleichheitsprüfung k.rang===p.rang in tests/kurse-pilot.test.mjs:49 streichen und den Rang im Index aus kurse/plan/endspiele.json nehmen.",
     "mu: Patt als Rettung und Unterverwandlung haben in kurse/plan/muster.json keine Kennung (betrifft u. a. n-saavedra, n-rasender-turm, n-matt-statt-patt).",
-    "Größe: kurse/plan/endspiele.json hat jetzt 195837 Bytes (25 Serien-Endspiele). n-bauernhebel (25, dtm 29) bringt die Datei vermutlich über 200 KB. Bitte entscheiden, ob bisMatt/vergleich in die Ablage wandern. Bis dahin nimmt kn nur kleine Einträge (n-turm-abtausch-freibauer, dtm 3).",
-    "ka/kb (fdb34905): n-ungleiche-laeufer (24) und n-randbauer (26) sind als Remis-Kurse fertig, Stellungen unverändert wie in endspiele.js. Ablage serie/n-ungleiche-laeufer.5afd4f90.json, serie/n-randbauer.f9a39319.json."
+    "ka/kb (fdb34905): n-ungleiche-laeufer (24) und n-randbauer (26) sind als Remis-Kurse fertig, Stellungen unverändert wie in endspiele.js. Ablage serie/n-ungleiche-laeufer.5afd4f90.json, serie/n-randbauer.f9a39319.json.",
+    "ka/kb: Rang 27 n-turm-abtausch-freibauer vollständig: folge Rxd8+ Kxd8 Kf7 Kc7 e7 Kb6 e8=Q, bisMatt 14 Halbzüge, 1 Fehlzug e7 (Verlust nach Rxd1 und Kxe7). 206 Belege in serie/n-turm-abtausch-freibauer.8242c98b.json, auch in /tmp/schachcoach-kurse/tb/serie. Wichtig: Der alte Wunschplan Rxd8+, e7, e8=Q+ ist falsch; sofortiges e7+ nach dem Tausch hält nur remis, nur Kf7 gewinnt. Beide Offline-Läufe bytegleich, 0 Netzabfragen.",
+    "Größe: kurse/plan/endspiele.json hat nach Rang 27 196855 Bytes (26 Serien-Endspiele). n-bauernhebel (25, dtm 29) bringt die Datei vermutlich über 200 KB. Bitte entscheiden, ob bisMatt/vergleich in die Ablage wandern. Rang 25 bleibt bis dahin zurückgestellt.",
+    "Gate Rang 27: node tools/check.mjs grün (144 Lektionen, 3 vorhandene Hinweise); node --test tests/*.test.mjs beendet mit 171/187 Testdateien grün, 16 rot, alle KN-Tests grün. Einzelproben bestätigen Sandbox-Sperren (uv-Cache schreibgeschützt, spawnSync node/git/ffmpeg EPERM, listen EPERM). kg-warnung und kg-gegner laufen einzeln grün (kg-gegner: 12/12). Details und genaue Liste im Status, Logs /tmp/kn-gate-tests.log und /tmp/kn-diagnose-*.log. Runner muss das volle Gate außerhalb der Sandbox ausführen."
   ],
   "questions": [],
-  "next": "KN.6 fortsetzen: n-turm-abtausch-freibauer (27) zuerst. Offline-Probe mit serie() scheitert schon am Beleg 3rk3/8/4PK2/8/8/8/8/7R b - - 0 1 (Gewinnalternative Rh1); Rang 28 n-vierte-reihe-opposition ebenso am Beleg 8/8/2k5/8/2KP4/8/8/8 w - - 0 1. Keine Daten oder Werkzeuge geändert, kein neuer bereit-Stand. Nach Ergänzung der Offline-Belege Lehrplan Rxd8+, e7, e8=Q+ prüfen, als Fehlzug das verfrühte e7 prüfen. Danach zweimal offline bytegleich, eigene Tests und aktuelles Spur-Gate. Größenentscheidung bleibt offen; n-bauernhebel (25) und Paket 5 weiter liegen lassen.",
+  "next": "KN.6 Rang 28 n-vierte-reihe-opposition als nächste einzelne Scheibe offline erzeugen (KAI bestätigt in kn-tb10 die Belege für Ränge 27–31). Danach 29 n-ferne-opposition, 30 n-philidor-von-hinten, 31 n-turm-seitenschach. Bei fehlendem Lehrplan-Beleg FEN nach /tmp/kn-fehlt-2.txt anhängen und sofort nächsten belegten Rang nehmen. Keine Live-Abfrage bei weiter gesperrtem Netz. Paket 5 bleibt liegen. Größenentscheidung zu Rang 25 weiter offen; Gesamtdatei nach Rang 27 prüfen.",
   "round": {
     "turns": 1,
-    "minutes": 10,
+    "minutes": 12,
     "account": "x2 (codex)"
   }
 }
