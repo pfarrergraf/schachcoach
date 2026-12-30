@@ -1,0 +1,314 @@
+{
+ "v": 1,
+ "id": "n-halten",
+ "art": "endspiel",
+ "rang": 7,
+ "stufe": 1400,
+ "titel": "Bauernendspiel halten",
+ "kurz": "Dem König gegenüber bleiben, vor dem Bauern gerade zurückweichen und mit dem Patt das Remis retten",
+ "seite": "b",
+ "gruppe": "Bauernendspiele",
+ "fen": "4k3/8/8/4K3/4P3/8/8/8 b - - 0 1",
+ "ziel": "remis",
+ "merksatz": "n-halten",
+ "quellen": [
+  {
+   "k": "tb",
+   "art": "tablebase",
+   "text": "Lichess-Tablebase: Urteile und beste Gegenwehr",
+   "url": "https://tablebase.lichess.ovh/standard?fen=4k3%2F8%2F8%2F4K3%2F4P3%2F8%2F8%2F8%20b%20-%20-%200%201"
+  }
+ ],
+ "teile": [
+  {
+   "k": "Gegenüber",
+   "z": [
+    "Du hast einen Bauern weniger. Der weiße König steht schon auf e5, vor seinem Bauern. Weiß hofft, mit dem König an deinem vorbeizukommen und den Bauern zur Dame zu führen.",
+    {
+     "q": "Der weiße König will nach vorn. Mit welchem Zug hältst du ihn auf?",
+     "m": "Ke7",
+     "t": "Nach e7, dem weißen König gegenüber, mit einem Feld dazwischen. Von dort bewacht dein König d6, e6 und f6, und der weiße König kommt nicht vorbei. So bleibt es remis.",
+     "h": "Stell dich dem König direkt gegenüber.",
+     "w": {
+      "Kd7": [
+       "Schräg zur Seite. Jetzt ist f6 frei: Der weiße König geht dorthin, vor seinen Bauern, und Weiß gewinnt.",
+       "Kf6"
+      ]
+     },
+     "sonst": "Nur von e7 aus bewacht dein König d6, e6 und f6 zugleich. Jeder andere Zug lässt den weißen König auf eines dieser Felder.",
+     "hk": "T",
+     "karte": true,
+     "f": "d6 e6 f6"
+    },
+    [
+     "Kd4",
+     "Der weiße König weicht nach d4 aus und sucht einen Weg an der Seite vorbei.",
+     {
+      "h": "T"
+     }
+    ],
+    {
+     "q": "Der weiße König steht jetzt auf d4. Wo hältst du ihn wieder fern?",
+     "m": "Kd6",
+     "t": "Nach d6, wieder gegenüber. Jetzt bewacht dein König c5, d5 und e5, und der weiße König findet keinen Weg nach vorn. Es bleibt remis.",
+     "h": "Wieder gegenüber, ein Feld dazwischen.",
+     "ok": {
+      "Ke6": "Das hält ebenfalls remis: Auf e6 steht dein König direkt vor dem Bauern und versperrt ihm den Weg.",
+      "Kd8": "Auch der Rückzug nach d8 hält remis, denn der Bauer ist noch weit weg und dein König rechtzeitig zurück.",
+      "Ke8": "Nach e8 zurück hält ebenso remis. Dein König bleibt auf der Linie des Bauern und vor ihm."
+     },
+     "w": {
+      "Kf6": [
+       "Zu weit zur Seite. Der weiße König geht nach d5 und drängt nach vorn, und jetzt gewinnt Weiß.",
+       "Kd5"
+      ]
+     },
+     "sonst": "Das verliert: Dein König kommt nicht rechtzeitig gegenüber, und der weiße König rückt an ihm vorbei nach vorn.",
+     "hk": "T",
+     "f": "c5 d5 e5"
+    }
+   ]
+  },
+  {
+   "k": "Der Bauer läuft allein",
+   "z": [
+    [
+     "e5+ Kc6",
+     "Der Bauer gibt auf e5 Schach, und Schwarz weicht nach c6 aus. Das hält hier, weil der weiße König auf d4 hinter seinem Bauern bleibt. Gerade zurück nach d7 hielte ebenso.",
+     {
+      "h": "TT"
+     }
+    ],
+    [
+     "e6",
+     "Weiß schiebt den Bauern ohne seinen König nach e6.",
+     {
+      "h": "T"
+     }
+    ],
+    {
+     "q": "Der Bauer ist ohne Begleitung nach e6 gelaufen. Wohin geht dein König jetzt?",
+     "m": "Kd6",
+     "t": "Nach d6. Dein König greift den Bauern an, und der weiße König auf d4 kann ihn nicht mehr decken. Remis.",
+     "h": "Greif den Bauern an.",
+     "w": {
+      "Kc7": [
+       "Zu passiv. Der weiße König geht nach c5 und hält deinen König von d6 fern. Dann läuft der Bauer mit seiner Hilfe durch.",
+       "Kc5"
+      ]
+     },
+     "sonst": "Das verliert: Dein König entfernt sich vom Bauern, und der läuft ungestört bis zur Umwandlung.",
+     "hk": "T",
+     "f": "e6"
+    },
+    [
+     "e7 Kd7",
+     "Der Bauer geht nach e7. Dein König stellt sich auf d7 und bewacht e8; ihn gleich auf e7 zu schlagen, hielte genauso.",
+     {
+      "h": "TT",
+      "f": "e8"
+     }
+    ],
+    [
+     "e8=Q+ Kxe8",
+     "Der Bauer wird zur Dame, doch dein König schlägt sie sofort auf e8.",
+     {
+      "h": "TT"
+     }
+    ],
+    "König gegen König: Keiner kann mehr matt setzen. Das Remis ist gerettet."
+   ]
+  },
+  {
+   "k": "Gerade zurück",
+   "art": "abweichung",
+   "fen": "8/4k3/4P3/3K4/8/8/8/8 b - - 0 1",
+   "z": [
+    "Jetzt eine Stellung, in der es eng wird: Der weiße König steht auf d5 und deckt seinen Bauern auf e6. Weiß hofft, dass du zur Seite ausweichst.",
+    {
+     "q": "Dein König steht auf e7, direkt vor dem Bauern. Welches Feld rettet das Remis?",
+     "m": "Ke8",
+     "t": "Gerade zurück nach e8, auf das Feld vor dem Bauern. Kommt der weiße König jetzt vor, stellst du dich ihm gegenüber, und es bleibt remis.",
+     "h": "Musst du zurück, geh gerade nach hinten und nicht zur Seite.",
+     "w": {
+      "Kd8": [
+       "Schräg zurück. Der weiße König geht nach d6 und steht dir gegenüber, aber du bist am Zug und musst weichen.",
+       "Kd6"
+      ]
+     },
+     "sonst": "Das verliert: Weichst du schräg oder zur Seite aus, kommt der weiße König vor seinen Bauern und begleitet ihn zur Dame.",
+     "hk": "T",
+     "karte": true,
+     "f": "e8"
+    },
+    [
+     "Kd6 Kd8",
+     "Der weiße König rückt nach d6. Dein König geht nach d8, ihm gegenüber.",
+     {
+      "h": "TT",
+      "f": "d8"
+     }
+    ],
+    [
+     "e7+ Ke8",
+     "Der Bauer gibt auf e7 Schach. Wieder gerade zurück, nach e8.",
+     {
+      "h": "TT"
+     }
+    ],
+    [
+     "Ke6",
+     "Der weiße König deckt den Bauern, doch du bist patt: Dein König hat kein Feld mehr und steht nicht im Schach.",
+     {
+      "h": "T",
+      "f": "d8 f8"
+     }
+    ],
+    "Gerade zurück, dann gegenüber: Mehr als ein Patt bekommt Weiß nicht."
+   ]
+  },
+  {
+   "k": "Was du mitnimmst",
+   "z": [
+    "Stell dich dem weißen König gegenüber, mit einem Feld dazwischen. Dann kommt er nicht vor seinen Bauern.",
+    "Drängt dich der Bauer zurück, geh gerade nach hinten auf das Feld vor ihm, nicht schräg zur Seite.",
+    "Rückt der weiße König nach, stellst du dich ihm wieder gegenüber. Am Ende bleibt Weiß nur das Patt."
+   ]
+  }
+ ],
+ "kurzfassung": [
+  1,
+  2,
+  3,
+  4
+ ],
+ "ueben": [
+  {
+   "fen": "4k3/8/8/4K3/4P3/8/8/8 b - - 0 1",
+   "seite": "b",
+   "ziel": "remis",
+   "text": "Jetzt du: Halte das Remis. Bleib dem weißen König gegenüber.",
+   "baum": {
+    "8/4k3/8/4K3/4P3/8/8/8 w - -": [
+     "Kd4",
+     "Kf4",
+     "Kd5",
+     "Kf5"
+    ],
+    "8/8/4k3/8/3KP3/8/8/8 w - -": [
+     "e5",
+     "Kc3",
+     "Kd3",
+     "Ke3",
+     "Kc4",
+     "Kc5"
+    ],
+    "3k4/8/8/8/3KP3/8/8/8 w - -": [
+     "e5",
+     "Kc3",
+     "Kd3",
+     "Ke3",
+     "Kc4",
+     "Kc5",
+     "Kd5",
+     "Ke5"
+    ],
+    "4k3/8/8/8/3KP3/8/8/8 w - -": [
+     "e5",
+     "Kc3",
+     "Kd3",
+     "Ke3",
+     "Kc4",
+     "Kc5",
+     "Kd5",
+     "Ke5"
+    ],
+    "8/8/3k4/8/3KP3/8/8/8 w - -": [
+     "e5+",
+     "Kc3",
+     "Kd3",
+     "Ke3",
+     "Kc4"
+    ],
+    "8/8/4k3/4P3/3K4/8/8/8 w - -": [
+     "Kc3",
+     "Kd3",
+     "Ke3",
+     "Kc4",
+     "Ke4",
+     "Kc5"
+    ],
+    "8/2k5/8/4P3/3K4/8/8/8 w - -": [
+     "e6",
+     "Kc3",
+     "Kd3",
+     "Ke3",
+     "Kc4",
+     "Ke4",
+     "Kc5",
+     "Kd5"
+    ],
+    "8/3k4/8/4P3/3K4/8/8/8 w - -": [
+     "e6+",
+     "Kc3",
+     "Kd3",
+     "Ke3",
+     "Kc4",
+     "Ke4",
+     "Kc5",
+     "Kd5"
+    ],
+    "8/4k3/8/4P3/3K4/8/8/8 w - -": [
+     "e6",
+     "Kc3",
+     "Kd3",
+     "Ke3",
+     "Kc4",
+     "Ke4",
+     "Kc5",
+     "Kd5"
+    ],
+    "8/8/2k5/4P3/3K4/8/8/8 w - -": [
+     "e6",
+     "Kc3",
+     "Kd3",
+     "Ke3",
+     "Kc4",
+     "Ke4"
+    ],
+    "8/8/3kP3/8/3K4/8/8/8 w - -": [
+     "e7",
+     "Kc3",
+     "Kd3",
+     "Ke3",
+     "Kc4",
+     "Ke4"
+    ],
+    "8/4k3/8/8/3K4/8/8/8 w - -": [
+     "Kc3",
+     "Kd3",
+     "Ke3",
+     "Kc4",
+     "Ke4",
+     "Kc5",
+     "Kd5",
+     "Ke5"
+    ],
+    "8/3kP3/8/8/3K4/8/8/8 w - -": [
+     "e8=B+",
+     "e8=N",
+     "e8=Q+",
+     "e8=R",
+     "Kc3",
+     "Kd3",
+     "Ke3",
+     "Kc4",
+     "Ke4",
+     "Kc5",
+     "Kd5",
+     "Ke5"
+    ]
+   }
+  }
+ ]
+}
