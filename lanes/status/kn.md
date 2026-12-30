@@ -1,52 +1,67 @@
-# Spur kn – KN.6: zwei aktive Könige
+# Spur kn – KN.6: n-fern neu (Vorrang kn-fern1) und drei Turmmotive
 
 ## Ergebnis
 
-Zwei weitere Endspiele vollständig; jetzt 17 Serien-Endspiele. Der Runner
-bekommt einen Commit-Auftrag mit ready: true und setzt die Commit-SHA selbst.
+n-fern steht auf der neuen Startstellung 8/8/3k2p1/8/P3K1P1/8/8/8 w
+(Tablebase: Gewinn, Matt in 29). Dazu sind die drei Turmmotive aus der
+Vorrunde fertig; jetzt 20 Serien-Endspiele.
 
 | Kennung | Rang | Bis Umwandlung | Danach bis Matt | Fehler | Belegte Stellungen |
 | --- | ---: | ---: | ---: | --- | ---: |
-| n-koenigsdurchbruch | 11 | 39 Halbzüge | 10 Halbzüge | Kd2 hält nur remis | 215 |
-| n-turm-aktiver-koenig | 16 | 33 Halbzüge | 30 Halbzüge | Ta8+ hält nur remis | 376 |
+| n-fern | 9 | 17 Halbzüge | 14 Halbzüge | Kf4 hält nur remis (Nebenweg) | 328 |
+| n-turm-abschneiden | 17 | 25 | 28 | e6 hält nur remis | 325 |
+| n-turm-siebte-reihe | 19 | 29 | 18 | Ke5 hält nur remis | 305 |
+| n-turm-spiess | 20 | 33 (Matt) | – | Te5+ hält nur remis | 299 |
 
-Lehrzüge: Kd4 beziehungsweise Kf6. Beide Linien halten nach jedem Halbzug den
-Gewinn und zeigen die zäheste Gegenwehr. Je ein Fehlzug in der Startstellung
-mit vier Halbzügen Widerlegung und Tablebase-Quelle. Auch die Alternativen
-nach der Umwandlung sind belegt. Vollständige Bäume und Belege:
-/home/benjamin_graf/.local/share/schachcoach/kurse/tb/serie/<id>.json.
+n-fern, Vorführfolge: a5 Kc5 Kf4 Kb5 Kg5 Kxa5 Kxg6 … g8=D, dann bis Matt.
+Der a-Bauer ist Köder, Schwarz nimmt ihn, Weiß schlägt auf g6 und verwandelt
+den g-Bauern. Schwarz wählt stets die längste Gegenwehr (Kxa5 ist gleich zäh).
 
-581 neue Tablebase-Abfragen unter flock/netz.lock, nacheinander und mit
-Zwischenspeicher. Insgesamt 3172 eindeutige belegte Serien-Stellungen.
-Die Liste bleibt bei 120 Einträgen (183528 Bytes); genau die beiden oben
-benannten Einträge sind geändert, die bisherigen Einträge unverändert.
-Keine Shared Files geändert. KN.6 bleibt offen, Paket 5 bleibt liegen.
+Befund: Die neue Startstellung verzeiht früh jeden Zug. Drei Breitensuchen
+(rund 740 Abfragen, alle Zugfolgen bis zum dritten weißen Zug, auch nach
+1.a5 g5, 1.Kf4 g5+, 1.a5 Ke6, 1.g5 Ke6) fanden keinen einzigen weißen Zug,
+der den Gewinn abgibt. Der einzige Fehlzug steht deshalb auf einem belegten
+Nebenweg (vor: a5 Kc6 Kd4 Kb5 g5 Kxa5 Ke5 Kb5 Kf6 Kc6 Kxg6 Kd7 Kf5 Kd6):
+Bauer g5 und König f5 gegen König d6; Kf4 lässt Ke6 zu, remis. Als
+Lernkontrast eignen sich die Gegenbeispiele besser.
+
+Gegenbeispiele im Feld `vergleich` des n-fern-Eintrags, jeder Halbzug belegt:
+
+- 8/8/2k5/8/1P1K3p/7P/8/8 w: remis bestätigt. b5+ Kxb5 Ke4 Kc6 Kf4 Kd7 Kg4
+  Ke7 Kxh4 Kf7 Kg5 Kg8 Kh6 Kh8 – Schwarz steht in der Ecke, Tablebase remis.
+- 8/8/2k5/8/1P1K2p1/6P1/8/8 w: Gewinn, Matt in 37 bestätigt. b5+ Kxb5 Ke4
+  Kc4 Kf4 Kd5 Kxg4 Ke6 Kg5 Kf7 Kh6 Ke6 g4 Kf7 g5 Kg8 Kg6 Kf8 Kh7 Ke7 g6 Kd6
+  g7 Kc5 g8=D, längste Gegenwehr.
+
+Belege in /home/benjamin_graf/.local/share/schachcoach/kurse/tb/serie/n-fern.json
+(auch die der Gegenbeispiele). Die alte Ablage liegt als Sicherung unter
+/tmp/kn-x/n-fern.alt.json.
+
+Wichtig für ke und den Integrator: Weil serie/n-fern.json jetzt die neue
+Stellung belegt, findet tests/kurse-serie-b.test.mjs die Stellungen des alten
+Kurses kurse/n-fern.json nicht mehr und überspringt seine vier
+Tablebase-Tests (Skip „Zusatz-Belege fehlen“), überall, auch auf main.
+Rot wird nichts. Erst wenn ke n-fern neu baut, laufen sie wieder; dann
+prüfen sie auch k.fen gegen endspiele.js (fern), das der Integrator
+nachziehen muss (siehe wiring).
 
 ## Prüfung
 
-- Eigene Tests: 73 bestanden, keine Fehler, keine übersprungen; mit Zugriff
-  auf die externe Ablage einschließlich aller Tablebase-Belege, Alternativen
-  und Gegenantworten. Log: /tmp/kn-eigene-tests.log.
-- Offline-Wiederholung des gesamten Serienlaufs: null neue Abfragen,
-  endspiele.json bytegleich. Log: /tmp/kn-offline.log.
-- node tools/check.mjs: alles in Ordnung, drei vorhandene Hinweise,
-  144 Lektionen. Log: /tmp/kn-check.log.
-- Vorgeschriebenes node --test tests/*.test.mjs versucht: fremde Datei
-  tests/be-messung.test.mjs mit Exit 1 / ERR_TEST_FAILURE. Gegenüber main
-  unverändert (git diff geprüft); Ursache nicht untersucht. Danach über
-  drei Minuten kein neuer Output, Lauf mit SIGINT beendet (Exit 130).
-  Das volle Gate ist hier deshalb nicht grün; der Runner muss es vor dem
-  Merge ausführen. Log: /tmp/kn-gate-tests.log. Fremdbefund hindert gemäß
-  Spurenregel die Übergabe nicht; eigene Tests und Schachprüfung grün.
+- Eigene Tests (kurs-plan-n-tb, kurs-plan-n): 81 bestanden, 0 Fehler.
+- Offline-Wiederholung des ganzen Serienlaufs: 0 neue Abfragen,
+  endspiele.json bytegleich. Log /tmp/kn-offline.log.
+- node tools/check.mjs: alles in Ordnung (3 bekannte Hinweise).
+- Volles Gate node --test tests/*.test.mjs: 1894 Tests, 1890 bestanden,
+  0 Fehler, 4 übersprungen (die Paket-B-Tablebase-Tests von ke, s. o.).
+  Log /tmp/kn-gate-tests.log.
+- 287 neue Tablebase-Abfragen im Serienlauf plus Erkundung, alles unter
+  flock netz.lock, nacheinander. endspiele.json 189936 Bytes.
 
 ## Nächster Schritt
 
-Freigabe vom 30.12. 06:13 gilt. Nach Runner-Commit/Merge und Lesen der
-aktuellen Antwortdatei die nächsten drei fehlenden Endspiele nach Rang:
-n-turm-abschneiden (17), n-turm-siebte-reihe (19), n-turm-spiess (20).
-Damit wären die nächsten fünf aus dieser Freigabe vollständig. Wieder
-Vorführung bis Matt oder gesichertes Remis, Fehlzüge und externe Bäume;
-Netz nur unter flock, nach zwei bis drei Endspielen ready. Ab 07:30 nichts
-Neues beginnen, offene Kennungen festhalten. KN.1/Paket 5 nicht anfangen.
+Antwortdatei lesen. Wartet ke auf weitere Daten zu n-fern (andere
+Vorführfolge, anderer Fehlzug), zuerst das. Sonst KN.6 in Rangfolge mit dem
+nächsten Endspiel ohne Serien-Daten weiter (je zwei bis drei, dann ready),
+Abfragen nur unter flock. Paket 5 (121 bis 160) bleibt liegen.
 
-Stand: 30.12.2026, rund 06:31 Uhr; Konto x2 (codex).
+Stand: 30.12.2026, rund 08:00 Uhr; Konto c3 (claude).
