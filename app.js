@@ -139,7 +139,7 @@ function zeigText(p,sch,tipp){const t=p.textContent,o=[];let a=0;p.replaceChildr
 // Nicht für Aufgabenkasten, Statistik und Texte, deren Rest nach dem ersten Satz kurz ist. Kurz: erster Satz für Text, Stimme und
 // Vorführung, dazu „Ausführlich“.
 let zgMarke,zgOffA=null,zgFehl=false;const zgOffen=new Set;
-function zgKurz(t,v,c,fen,voll){try{const e1=Zg.erster(t);if(/\bstat\b/.test(c)||t.length-e1.length<25||!LZ)return null;const Z=LZ.zg??={},r=Zg.neueAntworten(LZ.log,zgMarke);zgMarke=r.marke;
+function zgKurz(t,v,c,fen,voll){try{const e1=Zg.erster(t);if(/\b(stat|merk)\b/.test(c)||t.length-e1.length<25||!LZ)return null;const Z=LZ.zg??={},r=Zg.neueAntworten(LZ.log,zgMarke);zgMarke=r.marke;
  if(r.oks.length){zgFehl=!r.oks.every(Boolean);Zg.verbuche(Z,zgOffen,!zgFehl);zgOffen.clear()}if(zgOffA!==alive){zgOffen.clear();zgOffA=alive;zgFehl=false}
  const k=Zg.kennung(t,fen||B.game.fen()),kurz=!voll&&!zgFehl&&Zg.kurz(Z[k]);Zg.gezeigt(Z,k,{voll:!kurz,tag:Ln.tag()});zgOffen.add(k);
  zgJ={k,a:alive};if(!kurz&&zgBis&&zgSpr===alive){zgSpr=null;zgBis=false}zgMeld();return kurz?[e1,v&&Zg.erster(v)]:null}catch{return null}}
@@ -1284,7 +1284,7 @@ if('serviceWorker'in navigator&&isSecureContext){const alt=navigator.serviceWork
 // nachgeladen (nicht in der Startliste); der Link verschwindet aus der Adresse, damit Zurück nicht wieder in den Kurs führt
 // a = alive dieses Laufs (nicht das jeweils aktuelle): ein neuer Link bei offener App beendet den alten Film
 // KU.4: lernen() lädt den Lernstand nebenher (kein Warten beim Link-Einstieg); stelle und frage schreiben Fortschritt und Karten hinein, sobald er da ist (LP merkt sich das Laden)
-function kursStart(id,ab=1){start('Meisterkurs',async()=>{const a=alive,[Kl,Ku]=await Promise.all([import('./kurse-lauf.js'),import('./kurse.js')]),K=await load('kurse/'+id+'.json').catch(()=>null);a();
+function kursStart(id,ab=1){start('Meisterkurs',async()=>{wert(null,1);const a=alive,[Kl,Ku]=await Promise.all([import('./kurse-lauf.js'),import('./kurse.js')]),K=await load('kurse/'+id+'.json').catch(()=>null);a();
  if(!K?.teile)throw new Error('Diesen Kurs gibt es nicht.');$('#title').textContent=K.titel;V.preload('kurs-'+id);V.kursTon?.(id);const W=await load('kurse/'+id+'.wert.json').catch(()=>null);a();lernen().catch(()=>{});const KK=Ku.karten(K),kw=w=>wert(w,1);kw(null);   // KU.9a: im Kurs bleibt der Platz der Leiste immer da (leer bei Fragen), das Brett springt nicht
  const MS=Ku.merkspruch(K,await load(K.probe?'kurse/probe-merksprueche.json':'kurse/merksprueche.json').catch(()=>null));a();
  const ST=Ku.bilder(K).some(b=>b.stat)?Ku.stufenFuer(K,await load('kurse/stufen.json').catch(()=>null),K.probe?await load('kurse/probe-stufen.json').catch(()=>null):null):null;a();
