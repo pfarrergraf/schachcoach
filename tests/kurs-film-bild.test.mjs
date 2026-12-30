@@ -112,6 +112,26 @@ test('Bildabnahme: drei KU-Bilder je Kurs und Format, ganzes Brett, lesbarer Tex
    }
   }
   }
+  // kf-film8: Hochkant bricht der Titel nicht nach „WM-“; der geschützte Bindestrich hat eine echte Glyphe (kein Ersatzkasten).
+  const london=JSON.parse(fs.readFileSync(new URL('../kurse/e-london.json',import.meta.url)));
+  assert.ok(london.titel.includes('WM-Kampf'),'Kurs trägt weiter den normalen Bindestrich');
+  await c('Emulation.setDeviceMetricsOverride',{...FORMATE.hoch,deviceScaleFactor:1,mobile:false});
+  await c('Page.navigate',{url:`http://127.0.0.1:${srv.address().port}/tools/kurs-film.html`});
+  for(let i=0;!await js('window.bereit||false');i++){if(i>100)throw Error('Filmseite lädt nicht');await new Promise(r=>setTimeout(r,100))}
+  await js(`lade(${JSON.stringify({titel:london.titel,side:london.seite,format:'hoch'})})`);
+  const zeilen=`(()=>{const h=document.querySelector('#titel'),n=h.firstChild,i=n.data.indexOf('WM'),g=document.createRange();g.setStart(n,i);g.setEnd(n,i+8);
+   return new Set([...g.getClientRects()].filter(r=>r.width>0).map(r=>Math.round(r.top))).size})()`;
+  const titel=await js(`(()=>{const h=document.querySelector('#titel'),m=t=>{const s=document.createElement('span');s.textContent=t;h.append(s);const w=s.getBoundingClientRect().width;s.remove();return w};
+   return {text:h.textContent,schluss:document.querySelector('#schlusstitel').textContent,hoehe:h.getBoundingClientRect().height,zeile:parseFloat(getComputedStyle(h).lineHeight),
+    geschuetzt:m('\u2011'),normal:m('-'),kasten:m('\uE000')}})()`);
+  assert.ok(titel.text.includes('WM\u2011Kampf')&&!titel.text.includes('WM-'),titel.text);assert.equal(titel.schluss,titel.text);
+  assert.ok(titel.hoehe>titel.zeile*1.5,'Titel bricht hochkant überhaupt um (sonst prüft der Test nichts)');
+  assert.equal(await js(zeilen),1,'„WM‑Kampf“ steht auf einer Zeile');
+  assert.ok(Math.abs(titel.geschuetzt-titel.normal)<=titel.normal*.5&&Math.abs(titel.geschuetzt-titel.kasten)>.5,JSON.stringify(titel));
+  t.diagnostic("kf-film8 Titelbreiten: "+JSON.stringify(titel));
+  assert.deepEqual(await js('pruefe()'),[]);
+  // Gegenprobe: mit normalem Bindestrich bricht dieselbe Zeile nach „WM-“.
+  assert.equal(await js(`document.querySelector('#titel').textContent=${JSON.stringify(london.titel)};${zeilen}`),2);
   t.diagnostic('Zwölf KU-Standbilder und zehn KF.6-Tafeln: '+out);
  }finally{
   if(ch)await ch.close();if(srv)await new Promise(r=>srv.close(r));
