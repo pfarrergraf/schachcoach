@@ -29,7 +29,7 @@ for(const id of KURSE){const K=JSON.parse(readFileSync(new URL(`../kurse/${id}.j
    console.log(ok?'ok  ':'FEHL',`${tag}-${n}`,JSON.stringify(m))};
   await p.goto(URL0+Ku.link(K,1));await p.waitForTimeout(3200);await bild('film');
   // KU.3: in der Pause der Knopf „Link zu dieser Stelle“ (fünf kleine Knöpfe, alle im Bild)
-  await p.getByRole('button',{name:'Pause',exact:true}).click();await p.getByRole('button',{name:'Link zu dieser Stelle',exact:true}).waitFor({timeout:5000});await bild('pause');
+  await p.locator('#acts').getByRole('button',{name:'Pause',exact:true}).click();await p.getByRole('button',{name:'Link zu dieser Stelle',exact:true}).waitFor({timeout:5000});await bild('pause');
   await p.getByRole('button',{name:'Weiter',exact:true}).click();
   // KU.7b: Statistik-Schritt mit Tafel (Probedaten, sieben Stufen): ganz im Gesprächsfeld, ohne Scrollen, kein Zug abgeschnitten
   const st=Ku.bilder(K).find(b=>b.stat);if(st){await p.evaluate(h=>location.hash=h,Ku.link(K,st.nr));await p.locator('#talk .tafel').waitFor({timeout:15000});await p.waitForTimeout(600);await bild('tafel')}
@@ -43,8 +43,14 @@ for(const id of KURSE){const K=JSON.parse(readFileSync(new URL(`../kurse/${id}.j
   await p.getByRole('button',{name:'Zurück zum Film',exact:true}).click();await p.getByRole('button',{name:'Lösung',exact:true}).waitFor({timeout:15000});await p.waitForTimeout(600);await bild('zurueck');
   // KU.9a: Lösung zeigen – die Leiste kommt zurück, das Brett behält seine Breite (vor, in und nach der Frage gleich)
   await p.getByRole('button',{name:'Lösung',exact:true}).click();await p.waitForTimeout(2500);await bild('loesung');
+  // KU.9b: Kursende – Schlusskarte mit dem Merkspruch über den Knöpfen (Link auf den letzten Schritt; steht dort eine Frage, erst „Lösung“)
+  {const SP=JSON.parse(readFileSync(new URL(`../kurse/${K.probe?'probe-':''}merksprueche.json`,import.meta.url))),ms=Ku.merkspruch(K,SP);
+   await p.evaluate(h=>location.hash=h,Ku.link(K,Ku.anzahl(K)));const fertig=p.getByRole('button',{name:'Fertig',exact:true}),loes=p.getByRole('button',{name:'Lösung',exact:true});
+   for(let t=0;t<40&&!await fertig.isVisible();t++){if(await loes.isVisible())await loes.click();await p.waitForTimeout(1000)}await fertig.waitFor({timeout:5000});await p.waitForTimeout(600);await bild('ende');
+   const karte=await p.evaluate(()=>{const e=document.querySelector('#talk p.merk'),a=document.querySelector('#acts');return e?{t:e.textContent,ueber:e.getBoundingClientRect().bottom<=a.getBoundingClientRect().top+1}:null});
+   if(ms&&!(karte?.t.startsWith(ms)&&karte.ueber)){fehler++;console.log('FEHL',`${tag} Merkspruch`,JSON.stringify({ms,karte}))}else console.log('ok  ',`${tag} Merkspruch`,ms?'auf der Schlusskarte':'(keiner)')}
   // KU.7b: Musterkurs – nach dem Film „Geht das hier?“: Frage mit Ja/Nein, dann nach Ja die Erklärung (Bedingung mit Feldern oder Zugaufforderung)
-  if(K.art=='muster'){await p.evaluate(h=>location.hash=h,Ku.link(K,Ku.anzahl(K)));await p.getByRole('button',{name:'Geht das hier?',exact:true}).click({timeout:30000});
+  if(K.art=='muster'){await p.getByRole('button',{name:'Geht das hier?',exact:true}).click({timeout:30000});
    await p.getByRole('button',{name:'Ja',exact:true}).waitFor({timeout:15000});await p.waitForTimeout(600);await bild('geht');
    await p.getByRole('button',{name:'Ja',exact:true}).click();await p.waitForTimeout(2500);await bild('geht-antwort');
    await p.getByRole('button',{name:'Beenden',exact:true}).click();await p.getByRole('button',{name:'Noch einmal üben',exact:true}).click({timeout:15000});await p.getByRole('button',{name:'Ja',exact:true}).waitFor({timeout:15000});await p.waitForTimeout(400);await bild('geht-wieder')}

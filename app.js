@@ -1286,11 +1286,14 @@ if('serviceWorker'in navigator&&isSecureContext){const alt=navigator.serviceWork
 // KU.4: lernen() lädt den Lernstand nebenher (kein Warten beim Link-Einstieg); stelle und frage schreiben Fortschritt und Karten hinein, sobald er da ist (LP merkt sich das Laden)
 function kursStart(id,ab=1){start('Meisterkurs',async()=>{const a=alive,[Kl,Ku]=await Promise.all([import('./kurse-lauf.js'),import('./kurse.js')]),K=await load('kurse/'+id+'.json').catch(()=>null);a();
  if(!K?.teile)throw new Error('Diesen Kurs gibt es nicht.');$('#title').textContent=K.titel;V.preload('kurs-'+id);V.kursTon?.(id);const W=await load('kurse/'+id+'.wert.json').catch(()=>null);a();lernen().catch(()=>{});const KK=Ku.karten(K),kw=w=>wert(w,1);kw(null);   // KU.9a: im Kurs bleibt der Platz der Leiste immer da (leer bei Fragen), das Brett springt nicht
+ const MS=Ku.merkspruch(K,await load(K.probe?'kurse/probe-merksprueche.json':'kurse/merksprueche.json').catch(()=>null));a();
  const ST=Ku.bilder(K).some(b=>b.stat)?Ku.stufenFuer(K,await load('kurse/stufen.json').catch(()=>null),K.probe?await load('kurse/probe-stufen.json').catch(()=>null):null):null;a();
  for(;;){await Kl.spiele({B,say,acts,bar,line,tick,alive:a,talk:$('#talk'),hush:V.hush,quiet:V.quiet,input,wert:f=>kw(f?Ku.wertVon(W,f):null),
    stelle:nr=>lernen().then(()=>{if(Ln.kursGesehen(LZ,id,nr))Ln.speichern(LZ)}).catch(()=>{}),frage:e=>lernen().then(()=>{Ln.kursFrage(LZ,kurKat(),id,e,KK.find(k=>k.nr==e.nr)||null);save()}).catch(()=>{}),
    engine:async f=>{const r=await rechne(f,{ms:400});a();return r?.best},stufen:ST,tafel:kursTafel,link:nr=>kursKopie(location.origin+location.pathname+Ku.link(K,nr)),
    tiefer:v=>v===undefined?Promise.race([lernen().then(()=>Ln.kursTiefer(LZ,id)),new Promise(r=>setTimeout(r,1500,null))]).catch(()=>null):lernen().then(()=>{Ln.kursTiefer(LZ,id,v);Ln.speichern(LZ)}).catch(()=>{})},K,{ab});a();ab=1;
+  // KU.9b: Schlusskarte mit dem Merkspruch über den Knöpfen, gesprochen; das Brett der letzten Stellung bleibt stehen
+  if(MS){$('#talk').replaceChildren();say(MS,'merk')}
   // Vertiefung ausgelassen: „Vertiefung ansehen“ merkt Ja und startet am ersten tiefer-Teil
   const tn=LZ&&Ln.kursTiefer(LZ,id)===false&&Ku.kapitel(K).find(t=>t.tiefer)?.nr;
   const mu=K.art=='muster'&&(K.geht?.length||K.gehtNicht?.length),ue=K.ueben?.length?K.ueben:null;
