@@ -6,6 +6,7 @@ import {Chess} from '../chess.js';import {warnung,geschenkt,zug,zufall} from '..
 const nach=z=>{const c=new Chess();for(const m of z.split(' ').filter(Boolean))c.move(m);return c.fen()};
 const art=(fen,u)=>warnung(fen,u)?.art??null;
 
+const cpuMs=()=>{const u=process.cpuUsage();return(u.user+u.system)/1000};   // Rechenzeit statt Uhrzeit: hält auch auf einem ausgelasteten Rechner
 test('warnt vor den drei groben Fehlern',()=>{
  // 1.d4 e5 2.Lg5?? – der Läufer steht ungedeckt, die Dame d8 nimmt ihn.
  let w=warnung(nach('d4 e5'),'c1g5');assert.equal(w.art,'figur');assert.deepEqual(w.felder,['g5','d8']);assert.match(w.text.k8,/Läufer ist nicht gedeckt/);
@@ -51,8 +52,8 @@ test('in Kinderpartien: jede Warnung stimmt am Brett, kurzer Text ohne Felder un
  let n=0,max=0;const arten=new Set();
  // Mit Gedächtnis verschenkt der Gegner ab und zu etwas (höchstens eins in vier Zügen) – das gibt Stoff für Warnungen.
  for(let p=0;p<4;p++){const c=new Chess(),rng=zufall(500+p),g={w:{},b:{}};
-  while(!c.isGameOver()&&c.history().length<80){const fen=c.fen(),u=zug(fen,{staerke:1+p%3,rng,gedaechtnis:g[c.turn()]}),t=performance.now(),w=warnung(fen,u);
-   max=Math.max(max,performance.now()-t);c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(!w)continue;n++;arten.add(w.art);
+  while(!c.isGameOver()&&c.history().length<80){const fen=c.fen(),u=zug(fen,{staerke:1+p%3,rng,gedaechtnis:g[c.turn()]}),t=cpuMs(),w=warnung(fen,u);
+   max=Math.max(max,cpuMs()-t);c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});if(!w)continue;n++;arten.add(w.art);
    for(const s of Object.values(w.text)){assert.ok(s.split(/\s+/).length<=12,s);assert.doesNotMatch(s,/[a-h][1-8]|besser|zieh/i,s)}
    const antwort=c.moves({verbose:true});
    if(w.art=='matt')assert.ok(antwort.some(m=>{if(m.to!=w.felder[0])return false;c.move(m);const t=c.isCheckmate();c.undo();return t}),fen+' '+u);

@@ -11,9 +11,10 @@ const STELLUNGEN=['rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1',
  '8/5pk1/6p1/8/3Q4/6K1/8/q7 w - - 0 50','6k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 30','7k/8/6K1/8/8/8/8/1Q6 w - - 0 60'];
 const legal=(fen,u)=>{const c=new Chess(fen);try{c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]});return true}catch{return false}};
 
+const cpuMs=()=>{const u=process.cpuUsage();return(u.user+u.system)/1000};   // Rechenzeit statt Uhrzeit: hält auch auf einem ausgelasteten Rechner
 test('jede Stärke zieht legal und ohne Engine bis 5 unter einer Sekunde',()=>{let max=0;
- for(let s=1;s<=5;s++)for(const fen of STELLUNGEN)for(let i=0;i<3;i++){const t=performance.now(),u=zug(fen,{staerke:s,rng:zufall(s*10+i)});
-  max=Math.max(max,performance.now()-t);assert.equal(typeof u,'string');assert.ok(legal(fen,u),s+' '+fen+' '+u)}
+ for(let s=1;s<=5;s++)for(const fen of STELLUNGEN)for(let i=0;i<3;i++){const t=cpuMs(),u=zug(fen,{staerke:s,rng:zufall(s*10+i)});
+  max=Math.max(max,cpuMs()-t);assert.equal(typeof u,'string');assert.ok(legal(fen,u),s+' '+fen+' '+u)}
  assert.ok(max<1000,'langsamster Zug '+max.toFixed(0)+' ms')});
 
 test('gleicher Zufall, gleicher Zug',()=>{for(let s=1;s<=5;s++)for(const fen of STELLUNGEN)
