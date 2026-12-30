@@ -176,7 +176,8 @@ gerendert. Derselbe Aufruf setzt also eine abgebrochene Serie fort.
 
 Stand auf main: Vor dem ersten Film vergleicht die Serie für jeden Kurs `kurse/<id>.json`, `kurse/<id>.wert.json`
 und `kurse/merksprueche.json` im Worktree (`git hash-object`) mit dem Blob auf main (`git rev-parse main:<pfad>`).
-Weicht eine Datei ab oder fehlt sie auf einer Seite, bricht die ganze Serie ab, bevor etwas gerendert wird; die
+Bei `merksprueche.json` zählt nur der Eintrag des Kurses: Unterscheidet sich die Datei nur in fremden Sprüchen, läuft
+die Serie weiter. Weicht eine Datei ab oder fehlt sie auf einer Seite, bricht die ganze Serie ab, bevor etwas gerendert wird; die
 Meldung nennt Datei und beide Hashes, danach `git merge main` und neu starten. Der Einzelaufruf ohne `--plan` prüft
 ebenso. Die Blob-Hashes stehen in `render.json` unter `blobs` (die drei Pfade, dazu `ton`: Git-Blob-Hash der
 `index.json` des Tonexports oder `null` bei stumm), nachprüfbar mit `git hash-object`.

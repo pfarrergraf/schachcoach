@@ -1,6 +1,6 @@
 ## Nächster Schritt
 
-1. Die übrigen 13 Kurse (26 Filme) neu rendern. Ihre Kennung ist durch 346669d9 (Änderung an `tools/kurs-film.mjs`) veraltet, ihr Inhalt nicht: `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie` (ohne IDs, alle aus dem Index; die sieben Bauernendspiele überspringt die Serie, weil ihre Kennung aktuell ist). `n-koenigsdurchbruch` bricht dabei erwartet mit „Stimme-B-Clip fehlt“ ab (siehe 2).
+1. Die übrigen zwölf Kurse mit Ton neu rendern, IDs ausdrücklich nennen (ein `--serie` ohne IDs nähme auch Kurse ohne Tonexport und `n-koenigsdurchbruch` hochkant mit). Ihre Kennung ist durch 346669d9 (Änderung an `tools/kurs-film.mjs`) veraltet, ihr Inhalt nicht: `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie e-london m-abzug m-f7-f2 m-gabel m-griechisches-geschenk m-grundreihe m-ueberlastung m-zugzwang n-damenmatt n-lucena n-turm-grundreihenmatt n-turmmatt`.
 2. Sobald KAI neuen Ton für `n-koenigsdurchbruch` (Kurs-Blob 5f024e52) meldet: `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs n-koenigsdurchbruch --format quer --clips-dir ~/.local/share/schachcoach/kurse/stimme/n-koenigsdurchbruch`. Nur quer.
 3. Sobald KAI die sieben Ansageclips (Stimme B, Texte in `docs/meisterkurse/film.md`) liefert: Trenner bauen (Einstiegsbild plus Ansage, Format wie die Filme), Ansagen-Index schreiben, `--reihenplan` laufen lassen, danach den Zusammenbau per Streamkopie. Kein Upload.
 
