@@ -2,8 +2,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
-import {BASIS, metadaten, kapitelmarken, zeitmarke, alsText, pruefeFilmordner, main} from '../tools/kurs-meta.mjs';
+import {BASIS, metadaten, kapitelmarken, zeitmarke, alsText, pruefeFilmordner, vorschaubild, vorschaubildPNG, main} from '../tools/kurs-meta.mjs';
 
 const K = {v:1, id:'e-probe', titel:'Das Zentrum festigen', art:'eroeffnung', seite:'w', gruppe:'Zentrum',
   kurz:'Du stärkst dein Zentrum. Ein weiterer Satz gehört nicht in den Vorspann.', merksatz:'Entwickle deine Figuren.',
@@ -127,4 +128,53 @@ test('Kurs-Metadaten KF.6: Kern-Zeitleiste des Probekurses mit Stufe, Falle, Ver
   const Mu = metadaten({...lies('probe-m.json'), id:'m-probe'}, Z, kursdaten(lies('probe-m.json')));
   assert.ok(Mu.stichwoerter.includes('Schachmuster'));
   assert.match(Mu.beschreibung.split('\n')[0], /^Stufe 1600: verständlich ab 1600 Elo\.$/);
+});
+
+test('Vorschaubild: eigenständiges SVG, echte Stellung, Orientierung und sichere Kurstexte', () => {
+  const fen = '8/8/8/4k3/8/8/8/R3K3 w - - 0 1';
+  const svg = vorschaubild({...K, titel:'Turm & König <üben>', art:'endspiel', stufe:1400}, {fen});
+  assert.match(svg, /width="1280" height="720"/);
+  assert.match(svg, /Turm &amp; König &lt;üben&gt;/);
+  assert.match(svg, /Endspiel · ab Stufe 1400/);
+  assert.equal((svg.match(/data-square=/g) || []).length, 3);
+  assert.match(svg, /data-square="a1"><svg x="48" y="570"/);
+  assert.match(svg, /data-square="e5"><svg[^>]*fill="#000"/u, 'Figuren erben nicht die weiße Textfarbe');
+  const schwarz = vorschaubild({...K, seite:'b'}, {fen});
+  assert.match(schwarz, /data-square="a1"><svg x="538" y="80"/);
+  assert.ok(!/<image|<script|<foreignObject|href=/u.test(svg), 'Alle Figuren sind eingebettet, keine externen Abrufe');
+  assert.throws(() => vorschaubild(K, {fen:'keine Stellung'}), /fen/i);
+  assert.throws(() => vorschaubild({...K, titel:''}), /Titel/);
+});
+
+test('Vorschaubild: lokale PNG-Ausgabe mit Metadaten für die drei freigegebenen Kurse', async t => {
+  try { execFileSync('ffmpeg', ['-version'], {stdio:'ignore'}); }
+  catch (e) { if (e.code === 'ENOENT') { t.skip('ffmpeg fehlt: PNG-Abnahme übersprungen'); return; } throw e; }
+  const {kursbilder, drehplan, kursdaten} = await import('../tools/kurs-film.mjs');
+  const root = '/tmp/schachcoach-kurse/film';
+  fs.mkdirSync(root, {recursive:true});
+  const dir = fs.mkdtempSync(path.join(root, 'vorschau-test-'));
+  t.after(() => fs.rmSync(dir, {recursive:true, force:true}));
+  const lies = n => JSON.parse(fs.readFileSync(new URL('../kurse/' + n, import.meta.url)));
+  for (const id of ['n-lucena', 'n-turmmatt', 'm-griechisches-geschenk']) {
+    const K = lies(id + '.json'), daten = kursdaten(K);
+    const zeit = drehplan(kursbilder(K, lies(id + '.wert.json'), daten)).zeitleiste;
+    fs.writeFileSync(path.join(dir, id + '.quer.json'), JSON.stringify(zeit));
+    const [M] = await main([id, '--vorschaubild', '--film-dir', dir]);
+    assert.ok(M.titel.length <= 70);
+    assert.ok(M.kapitel.length >= 3);
+    assert.ok(M.beschreibung.includes(`Hier mitspielen: ${BASIS}#kurs=${id}`));
+    assert.equal(M.vorschaubild, `${id}.quer.png`);
+    const name = path.join(dir, 'meta', id + '.quer');
+    const png = fs.readFileSync(name + '.png');
+    assert.equal(png.subarray(1, 4).toString(), 'PNG');
+    assert.equal(png.readUInt32BE(16), 1280);
+    assert.equal(png.readUInt32BE(20), 720);
+    assert.ok(png.length > 10_000, 'Stellung und Text ergeben ein gefülltes Bild');
+    assert.ok(fs.readFileSync(name + '.txt', 'utf8').includes(`Vorschaubild: ${id}.quer.png`));
+    assert.equal(JSON.parse(fs.readFileSync(name + '.json')).vorschaubild, M.vorschaubild);
+    assert.match(fs.readFileSync(name + '.svg', 'utf8'), /data-square=/);
+  }
+  // Auch ein einzelnes überlanges Wort wird umgebrochen und bleibt als SVG lesbar.
+  const lang = await vorschaubildPNG(vorschaubild({...K, titel:'W'.repeat(100)}));
+  assert.equal(lang.readUInt32BE(16), 1280);
 });

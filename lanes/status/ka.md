@@ -6,6 +6,20 @@
 - n-opposition und n-quadrat: freigegeben in `kurse/merksprueche.json` (KAI), keine eigene Fassung mehr.
 - n-quadrat: Tritt der König ins Quadrat, kommt der Bauer nicht zur Tat. Sachkern: Kann der König am Zug ins Quadrat vom Bauern bis zur letzten Reihe treten, holt er ihn ein, sonst nicht. Der Kurstext sagt genau das („Was du mitnimmst“, Satz 1).
 
+## Stand 30.12. 06:30 (n-quadrat nach ka-gegenA2 und ka-quadrat3 (1), ready)
+
+- **ka-gegenA2 zu n-quadrat:** (1) Bauer auf a7: „… ist auf der letzten Reihe“. (2) „Am Rand neben deinem König“ stand schon nicht mehr im Kurs. (3) Bis zum Matt, erster Schritt: an die eine Damenbewegung angepasst, Felder b1, c2, d3, e8 markiert. (4) sonst der Umwandlungsfrage mit „braucht drei Züge, bis er neben dem Bauern steht“ (e3 → d4 → c5 → b6). (5) „Es bleibt remis.“ steht jetzt nur noch zweimal wörtlich (Kb1 und Läufer).
+- **ka-quadrat3 (1):** neuer Teil „Vom Ausgangsfeld“ (art abweichung, eigene fen 8/8/8/6k1/8/8/P7/K7 w): Quadrat a3 bis f8 markiert, König auf g5 steht in a2–g8, aber nicht in a3–f8. Tablebase (TB_ABLAGE/zusatz/n-quadrat.json, 3 Abfragen mit flock): nur a4 gewinnt, a3 ist remis (König nach f4). Drei neue Werte in n-quadrat.wert.json. Satz dazu in „Was du mitnimmst“. kurzfassung [1,2,3,5] (Szene nicht im Kurzfilm).
+- **Test:** tests/kurse-serie-a.test.mjs liest jetzt auch TB_ABLAGE/zusatz (wie Serie B), die Quadratregel zählt beim Bauern auf der Grundreihe ab dem Feld vor ihm, neuer Test für die Szene (nur a4 gewinnt, a3 remis, markierte Felder genau a3 bis f8, Doppelschritt am Brett).
+- **Für KAI zum Nachsprechen (n-quadrat, alt → neu):**
+  - „Noch ein Schritt, und der Bauer steht vor dem Ziel.“ → „Noch ein Schritt, und der Bauer ist auf der letzten Reihe.“
+  - sonst Frage 1: „Damit verlierst du das entscheidende Tempo. Schwarz tritt ins Quadrat, und es bleibt remis.“ → „… Schwarz tritt ins Quadrat und stellt sich dem Bauern in den Weg. Gewinnen kannst du dann nicht mehr.“
+  - w Springer: „Ein Springer allein kann nicht matt setzen. Es bleibt remis.“ → „Mit einem Springer allein gibt es kein Matt. Der ganze Lauf des Bauern war umsonst.“
+  - sonst Frage 2: „Das gewinnt noch, denn der Bauer läuft dir nicht weg. …“ → „Das gewinnt noch: Der schwarze König braucht drei Züge, bis er neben dem Bauern steht. Aber jetzt ist der Moment für die Dame.“
+  - Bis zum Matt: „Dein König kommt heran, und die Dame treibt …“ → „Dein König kommt über b1 und c2 nach d3 heran. Erst dann greift die Dame ein und gibt von e8 aus Schach.“
+  - neu: ganzer Teil „Vom Ausgangsfeld“ (sechs Sätze) und der letzte Satz von „Was du mitnimmst“.
+- **Gate:** `node --test tests/*.test.mjs` 1865 von 1865 grün, `node tools/check.mjs` grün; kurs-pruef n-quadrat „gut“ (25 Schritte, 2 Fragen).
+
 ## Stand 30.12. 06:00 (ka-gabel1, ka-gabel2: Berichtigung n-opposition und m-gabel, ready)
 
 - **n-opposition (ka-gabel2, ka-gegenA2):** Der falsche Satz ist weg. Frage 1, t: „König nach d4, zur Seite statt zurück. Schwarz kann sich dir wieder gegenüberstellen, aber du hast noch den Wartezug des Bauern, und der holt dir die Opposition.“ Den Vorschlag „steht dir weiter gegenüber“ habe ich nicht übernommen: Nach dem König auf d4 stehen die Könige auf d4 und e6, also nicht gegenüber. Kein Satz nennt mehr „Film“ (grep über alle Kurse). Dazu aus ka-gegenA2: (a) ok e3 ohne Film, (b) sonst in Teil 2 neutral, (c) w e6 gekürzt, (d) „Patt, oder dein Bauer fällt“.
@@ -193,8 +207,7 @@ Alle Punkte aus ka-gegen1 sind in einem Durchgang berichtigt (Commits 2ccce197 u
 
 - KA.4: KB.3 ist inzwischen abgehakt. Vor dem Abhaken prüfen, ob `e-london` auf main alles aus KA.4 enthält, was kb übernommen hat.
 - KA.5: Der Anteil von ka (n-opposition, n-quadrat) ist fertig; n-damenmatt, n-sechste, n-halten schreibt ke (ka-teilung1). KA.5 bleibt offen, bis der Integrator entscheidet.
-- ka-gegenA2 zu n-quadrat (1) bis (5) und ka-quadrat3 (1) (Quadrat beim Bauern auf dem Ausgangsfeld, eine Stellung aus der Tablebase) sind noch offen: kleine Berichtigung, wenn vor 07:30 Zeit bleibt.
 
 ## Nächster Schritt
 
-Zuerst n-quadrat nach ka-gegenA2 (1) bis (5) als kleine Berichtigung, dazu ka-quadrat3 (1): Bauer auf dem Ausgangsfeld, ein Satz mit markierten Feldern und eine Stellung aus der Tablebase. Dann KA.6 `m-grundreihe` (mu aa1650cc: neues Grundreihenpaar als reine Steinversetzung, prüfen, grundreihe-drache-zweite-rb3 nicht nehmen; Spruch „Ein Luftloch zur rechten Zeit, und das Matt ist weit.“), ready; dann `m-zugzwang` und `m-f7-f2`, sobald mu Stellungen hat, sonst `m-ueberlastung` (28…Txd4 ist ein weiterer Fehler von Schwarz). Ab 07:30 keinen neuen Kurs mehr anfangen.
+KA.6 `m-grundreihe` (mu aa1650cc: neues Grundreihenpaar als reine Steinversetzung, prüfen, grundreihe-drache-zweite-rb3 nicht nehmen; Spruch „Ein Luftloch zur rechten Zeit, und das Matt ist weit.“), ready; dann `m-zugzwang` und `m-f7-f2`, sobald mu Stellungen hat, sonst `m-ueberlastung` (28…Txd4 ist ein weiterer Fehler von Schwarz). Ab 07:30 keinen neuen Kurs mehr anfangen.

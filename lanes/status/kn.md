@@ -1,32 +1,52 @@
-# Spur kn – KN.6, zehntes Endspiel (Bauernrennen)
+# Spur kn – KN.6: zwei aktive Könige
 
 ## Ergebnis
 
-Bereit: b9249ff9. Neu: `n-bauernrennen` (Rang 8, Gewinn). Damit sind die zehn
-Endspiele aus der Vorgabe des Integrators vom 30.12. 04:10 fertig
-(`n-dame-gegen-bauer-siebte` fehlt in `endspiele.json`, dafür die nach Rang
-nächste Kennung `n-bauernrennen`); insgesamt 15 Serien-Endspiele.
+Zwei weitere Endspiele vollständig; jetzt 17 Serien-Endspiele. Der Runner
+bekommt einen Commit-Auftrag mit ready: true und setzt die Commit-SHA selbst.
 
-Stellung berichtigt: Mit dem Bauern auf h5 (`7k/8/8/P6p/8/8/8/K7 w`) gewann
-jeder weiße Zug, ein Fehlzug war nicht möglich. Jetzt `7k/8/8/P7/7p/8/8/K7 w`:
-nur a6 gewinnt. Kennung, Rang, Titel, Lerngewinn, Stufe und Muster bleiben;
-Zeile in der Berichtigungstabelle von `docs/meisterkurse/endspiele.md`.
-Ein Kurs `kurse/n-bauernrennen.json` existiert noch nicht (auch nicht auf main).
-- Folge: a6 Kg7 a7 Kf6 a8=D, danach 22 Halbzüge bis Matt (Dg6#).
-- Fehler: Kb2 (König zum Bauern), Widerlegung h3 a6 h2 a7 h1=D, die schwarze Dame deckt a8 (Verlust).
+| Kennung | Rang | Bis Umwandlung | Danach bis Matt | Fehler | Belegte Stellungen |
+| --- | ---: | ---: | ---: | --- | ---: |
+| n-koenigsdurchbruch | 11 | 39 Halbzüge | 10 Halbzüge | Kd2 hält nur remis | 215 |
+| n-turm-aktiver-koenig | 16 | 33 Halbzüge | 30 Halbzüge | Ta8+ hält nur remis | 376 |
+
+Lehrzüge: Kd4 beziehungsweise Kf6. Beide Linien halten nach jedem Halbzug den
+Gewinn und zeigen die zäheste Gegenwehr. Je ein Fehlzug in der Startstellung
+mit vier Halbzügen Widerlegung und Tablebase-Quelle. Auch die Alternativen
+nach der Umwandlung sind belegt. Vollständige Bäume und Belege:
+/home/benjamin_graf/.local/share/schachcoach/kurse/tb/serie/<id>.json.
+
+581 neue Tablebase-Abfragen unter flock/netz.lock, nacheinander und mit
+Zwischenspeicher. Insgesamt 3172 eindeutige belegte Serien-Stellungen.
+Die Liste bleibt bei 120 Einträgen (183528 Bytes); genau die beiden oben
+benannten Einträge sind geändert, die bisherigen Einträge unverändert.
+Keine Shared Files geändert. KN.6 bleibt offen, Paket 5 bleibt liegen.
 
 ## Prüfung
 
-- Eigene Tests (`kurs-plan-n-tb`, `kurs-plan-n`, `kurse-pilot`, `kurse`, dazu `kurse-serie-a`,
-  das den Eintrag liest): 103 bestanden, 0 Fehler, 0 übersprungen (mit externer Ablage).
-  Volle Suite nicht gefahren (Integrator 30.12. 00:12).
-- `node tools/check.mjs`: alles in Ordnung (3 vorhandene Hinweise), 144 Lektionen.
-- `--serie` unter der Netzsperre: 282 neue Abfragen (Erkundung vorher 5 außerhalb des Repos);
-  `--serie --offline` zweimal: 0 Abfragen, bytegleich; die übrigen Einträge unverändert.
-- 2590 eindeutige belegte Stellungen; `endspiele.json` 180654 Bytes.
+- Eigene Tests: 73 bestanden, keine Fehler, keine übersprungen; mit Zugriff
+  auf die externe Ablage einschließlich aller Tablebase-Belege, Alternativen
+  und Gegenantworten. Log: /tmp/kn-eigene-tests.log.
+- Offline-Wiederholung des gesamten Serienlaufs: null neue Abfragen,
+  endspiele.json bytegleich. Log: /tmp/kn-offline.log.
+- node tools/check.mjs: alles in Ordnung, drei vorhandene Hinweise,
+  144 Lektionen. Log: /tmp/kn-check.log.
+- Vorgeschriebenes node --test tests/*.test.mjs versucht: fremde Datei
+  tests/be-messung.test.mjs mit Exit 1 / ERR_TEST_FAILURE. Gegenüber main
+  unverändert (git diff geprüft); Ursache nicht untersucht. Danach über
+  drei Minuten kein neuer Output, Lauf mit SIGINT beendet (Exit 130).
+  Das volle Gate ist hier deshalb nicht grün; der Runner muss es vor dem
+  Merge ausführen. Log: /tmp/kn-gate-tests.log. Fremdbefund hindert gemäß
+  Spurenregel die Übergabe nicht; eigene Tests und Schachprüfung grün.
 
 ## Nächster Schritt
 
-Angehalten (Vorgabe 30.12. 04:10): wartet auf „Integrator: x1 sparen“. Danach
-KN.1 (Liste 121 bis 200) bzw. was der Integrator in `handoff/answers/kn.md` vorgibt.
-KN.6 ohne TASKS-Haken (die Serie geht weiter, sobald freigegeben).
+Freigabe vom 30.12. 06:13 gilt. Nach Runner-Commit/Merge und Lesen der
+aktuellen Antwortdatei die nächsten drei fehlenden Endspiele nach Rang:
+n-turm-abschneiden (17), n-turm-siebte-reihe (19), n-turm-spiess (20).
+Damit wären die nächsten fünf aus dieser Freigabe vollständig. Wieder
+Vorführung bis Matt oder gesichertes Remis, Fehlzüge und externe Bäume;
+Netz nur unter flock, nach zwei bis drei Endspielen ready. Ab 07:30 nichts
+Neues beginnen, offene Kennungen festhalten. KN.1/Paket 5 nicht anfangen.
+
+Stand: 30.12.2026, rund 06:31 Uhr; Konto x2 (codex).

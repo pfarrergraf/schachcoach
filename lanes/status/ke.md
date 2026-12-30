@@ -1,4 +1,4 @@
-# Spur KE – n-turm-grundreihenmatt übergeben; weiter mit n-fern
+# Spur KE – n-reserve-tempo übergeben; weiter mit n-springergabel-turm
 
 ## Gate-Fix (30.12., aed088d0)
 
@@ -122,7 +122,75 @@ nicht rebasen, jetzt auf 8e045d47).
   /tmp/ke-gate-check.log, /tmp/ke-direkt.log und /tmp/ke-kurse-*.log. Bereit nach Sandbox-Ausnahme; der Runner
   fährt das volle Gate außerhalb dieser Sperren. `node tools/check.mjs` Exit 0.
 
+## n-fern (30.12., Konto x2)
+
+- `kurse/n-fern.json` (+ `.wert.json`, 37 Werte): Hauptfolge genau KN.6 (a6 Ke6 a7 Kd5 a8=Q+),
+  danach `bisMatt` unverändert in einem letzten Vertiefungsteil mit zwei Zugfolgen und Schlusssatz.
+  Zwei Fragen, eigene Gründe für alle Alternativen; kein fehlender Musterkurs verlinkt.
+- Abweichung „Wann der Köder nicht reicht“ spielt den KN.6-Vorlauf bis zum Fehlzug Kh5 nach. Die Frage
+  bietet die sofortige Umwandlung; Kh5 Kxa7 verdirbt zu remis. Kg5 und f4 bleiben ausdrücklich als Gewinnzüge
+  erlaubt. Der Kurs erklärt den Köderplan mit seiner Bedingung: Der eigene König muss den anderen Flügel
+  rechtzeitig erreichen. Gegen die zäheste Verteidigung wird der Randbauer dagegen selbst zur Dame.
+- Herkunft T und alle Werte nur aus `tb/serie/n-fern.json`, keine Netzabfrage. Keine historische Szene,
+  weil für genau diese Stellung kein geprüfter Beleg vorliegt. Übungsbaum vollständig aus derselben Ablage.
+- `node tools/kurs-pruef.mjs n-fern`: gut, 17 Schritte, 2 Fragen, nur Hinweis auf fehlenden Merkspruch.
+  `node tests/kurse-serie-b.test.mjs`: 10/10 grün, keine Skips (mit lokalen Belegen im Sandbox-Fallback).
+  `node --test tests/kurse-serie-b.test.mjs`: grün (Testdatei). `git diff --check`: grün.
+- Browser auf Port 8995 zweimal versucht: Schon der lokale HTTP-Server darf keinen Socket anlegen
+  (`PermissionError: [Errno 1] Operation not permitted`). Keine Browserdurchsicht möglich.
+- Spur-Gate: `node --test tests/*.test.mjs` → `/tmp/ke-fern-gate.log`: 173/186 Testdateien grün,
+  Paket B darin grün. 13 rote Dateien außerhalb der Scheibe: be-messung, kurs-film-bild, kurs-film-kern,
+  kurs-film, kurs-seite-browser, kurse-london, kurse-nachtrag, kurse-pilot-muster, kurse-serie-e-italienisch,
+  kurse-serie-m, profil, syntax, varianten. Diese Testdateien sind gegenüber main unverändert
+  (`git diff --quiet main -- <Dateien>` grün). Sandboxfehler exemplarisch bestätigt: syntax meldet
+  `spawnSync /usr/bin/node EPERM` (`/tmp/ke-fern-sandbox.log`); keine fremden Dateien geändert.
+  Bereit nach Spurregel für Sandboxfehler/Befunde außerhalb der Grenzen; Runner fährt das volle Gate.
+  `node tools/check.mjs` → `/tmp/ke-fern-check.log`: alles in Ordnung, 144 Lektionen, drei bekannte Hinweise.
+- Integrator: Merkspruch nach dem Sachkern unten schreiben, `kurse/index.json` als Entwurf ergänzen.
+  KE.6 bleibt offen; diese Runde liefert genau n-fern. Keine Shared Files geändert.
+
+## KE.6 – n-reserve-tempo (30.12., Konto x2)
+
+- Genau eine Scheibe: `kurse/n-reserve-tempo.json` und `.wert.json`, Paket-B-Test erweitert.
+  16 Schritte, zwei Kartenfragen, 17 Halbzüge bis zur Umwandlung, danach die 16 Halbzüge
+  von KN.6 bis Matt als Vertiefung. Kurzfassung Teile 1–4, Schluss jeweils mit Lehrsatz.
+- Sachkern am Brett: Nur h3 gewinnt; h4 verliert nach h5. Die vollständige KN.6-Widerlegung
+  h5 Kb5 Kxd4 Ka4 zeigt den Bauernverlust. Nach richtigem h3 h5 gewinnt nur h4: Schwarz
+  muss mit dem König weichen und gibt d5 auf. Beide Fragen und alle sonstigen Antworten
+  sind gegen die vollständigen Zuglisten geprüft.
+- 34 Stellungswerte und Herkunft T ausschließlich aus `tb/serie/n-reserve-tempo.json` von KN.6;
+  Übungsbaum mit allen 249 Verteidigungsstellungen übernommen. Keine Netzabfrage, keine
+  historische Szene ohne Beleg, kein Verweis auf den fehlenden Musterkurs m-zugzwang.
+- Test prüft Widerlegungen jetzt als vollständigen angegebenen Anfang der KN.6-Folge statt
+  nur gegen deren ersten Zug. So ist sowohl die knappe Antwort als auch die ganze Folge prüfbar.
+- `node tools/kurs-pruef.mjs n-reserve-tempo`: gut, 16 Schritte, zwei Fragen, nur der erwartete
+  Hinweis auf den fehlenden Merkspruch. Keine Hinweise der Lesung.
+- `node tests/kurse-serie-b.test.mjs`: 10/10 grün, keine Skips. Lokale serie-/zusatz-Belege der
+  Paket-B-Kurse nach `/tmp/schachcoach-kurse/tb` kopiert, weil die Sandbox den normalen
+  TB_ABLAGE-Schreibtest verweigert. `node --test tests/kurse-serie-b.test.mjs` ebenfalls grün.
+- Browser auf Port 8995 zweimal versucht: Bereits der lokale HTTP-Server scheitert an
+  `PermissionError: [Errno 1] Operation not permitted`. Logs `/tmp/ke-reserve-server.log`
+  und `/tmp/ke-reserve-server-retry.log`. Keine Browserdurchsicht möglich.
+- `node tools/check.mjs`: alles in Ordnung, 144 Lektionen, drei bekannte Hinweise;
+  Log `/tmp/ke-reserve-gate-check.log`. `git diff --check` grün.
+- Spur-Gate `node --test tests/*.test.mjs`: 173/186 Testdateien grün, Paket B grün, keine
+  Skips. 13 rote Fremddateien entsprechen der vorigen Runde: be-messung, kurs-film-bild,
+  kurs-film-kern, kurs-film, kurs-seite-browser, kurse-london, kurse-nachtrag, kurse-pilot-muster,
+  kurse-serie-e-italienisch, kurse-serie-m, profil, syntax, varianten. Diese Dateien sind
+  gegenüber main unverändert. Log `/tmp/ke-reserve-gate-tests.log`. Sandboxfehler exemplarisch
+  mit `node tests/syntax.test.mjs` bestätigt: `spawnSync /usr/bin/node EPERM`, Log
+  `/tmp/ke-reserve-sandbox.log`. Fremde Dateien nicht geändert. Bereit nach Spurregel für
+  Sandboxfehler und fremde Befunde; der Runner fährt das volle Gate vor dem Merge.
+- Integrator: Merkspruch nach dem Sachkern unter Sprüche schreiben und `kurse/index.json`
+  als Entwurf ergänzen. KE.6 bleibt offen; keine Shared Files geändert.
+
 ## Sprüche
+
+- n-reserve-tempo, Sachkern für den Integrator: Den möglichen Doppelschritt in zwei Einzelzüge
+  teilen; der aufgesparte Bauernzug zwingt den gegnerischen König, die Deckung aufzugeben.
+
+- n-fern, Sachkern für den Integrator: Der entfernte Freibauer lenkt den König ab; als Köder gewinnt er
+  nur, wenn der eigene König den anderen Flügel rechtzeitig erreicht. Sonst selbst umwandeln.
 
 - n-turm-grundreihenmatt, Sachkern für den Integrator: Eigene Bauern nehmen dem König die Fluchtfelder;
   der Turm nutzt die offene Grundreihe sofort und schlägt einen ungedeckten Sperrturm mit Matt.
@@ -130,8 +198,8 @@ nicht rebasen, jetzt auf 8e045d47).
 
 ## Nächster Schritt
 
-n-fern schreiben (Plan in kurse/plan/endspiele.json, Baum in tb/serie/n-fern.json). Nur eine Scheibe pro Runde.
-Vorbild n-lucena, n-turmmatt, n-schluesselfelder; Regeln ke-gegenB1 und ke-szene1 gelten weiter.
-Je Gewinnkurs bisMatt genau übernehmen, wenn vorhanden; Schluss immer mit einem erklärenden Satz.
-Neue Kurse bis 07:30, nach jedem fertigen Kurs ready im Commit-Auftrag. Paket 5 weiterhin erst einsammeln,
-wenn e-caro-vorstoss.json fertig vorliegt; Serienprozess niemals stoppen oder neu starten.
+n-springergabel-turm als nächste einzelne Scheibe schreiben. KN.6-Plan mit 17 Halbzügen und
+einem Fehler sowie `tb/serie/n-springergabel-turm.json` mit Übungsbaum liegen vor.
+Regeln ke-gegenB1/ke-szene1 weiter anwenden; Spruch und Index nur als wiring an den Integrator.
+Neue Kurse bis 07:30, nach jedem fertigen Kurs ready im Commit-Auftrag. Paket 5 weiterhin erst
+einsammeln, wenn e-caro-vorstoss.json fertig vorliegt; Serienprozess niemals stoppen oder neu starten.

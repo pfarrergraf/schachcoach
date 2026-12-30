@@ -21,30 +21,39 @@
    "Kann der König am Zug in dieses Quadrat treten, holt er den Bauern ein. Kann er es nicht, ist der Bauer schneller.",
    "Hier bist du am Zug. Geht dein Bauer vor, wird sein Quadrat kleiner, bevor der schwarze König hineintreten kann.",
    "Worauf hofft Schwarz? Dass du zuerst deinen König holst. Dann ist er am Zug und tritt ins Quadrat.",
-   {"q":"Der schwarze König steht dicht neben dem Quadrat, dein König ganz in der Ecke. Was bringt den Sieg?","m":"a5","t":"Bauer nach a5, sofort los. Sein Quadrat reicht jetzt nur noch bis zur d-Linie, und mit einem Zug kommt der schwarze König nicht hinein.","h":"Lauf sofort los.","w":{"Kb1":["Ein verlorenes Tempo. Schwarz geht nach e4 und steht im Quadrat. Von dort holt er den Bauern ein, und es bleibt remis.","Ke4"]},"sonst":"Damit verlierst du das entscheidende Tempo. Schwarz tritt ins Quadrat, und es bleibt remis.","hk":"T","karte":true}
+   {"q":"Der schwarze König steht dicht neben dem Quadrat, dein König ganz in der Ecke. Was bringt den Sieg?","m":"a5","t":"Bauer nach a5, sofort los. Sein Quadrat reicht jetzt nur noch bis zur d-Linie, und mit einem Zug kommt der schwarze König nicht hinein.","h":"Lauf sofort los.","w":{"Kb1":["Ein verlorenes Tempo. Schwarz geht nach e4 und steht im Quadrat. Von dort holt er den Bauern ein, und es bleibt remis.","Ke4"]},"sonst":"Damit verlierst du das entscheidende Tempo. Schwarz tritt ins Quadrat und stellt sich dem Bauern in den Weg. Gewinnen kannst du dann nicht mehr.","hk":"T","karte":true}
   ]},
   {"k":"Das Quadrat wird kleiner", "z": [
    ["Ke3","Der schwarze König steht außerhalb des Quadrats und kommt nicht mehr an den Bauern heran. Er geht nach e3, auf deinen König zu.",{"h":"T","f":"a5 b5 c5 d5 a6 b6 c6 d6 a7 b7 c7 d7 a8 b8 c8 d8"}],
    ["a6","Dein Bauer zieht weiter. Mit jedem Schritt wird sein Quadrat kleiner.",{"h":"T","f":"a6 b6 c6 a7 b7 c7 a8 b8 c8"}],
    ["Kd2","Schwarz rückt näher an deinen König heran, nach d2. Deinen Bauern erreicht er nicht mehr.",{"h":"T"}],
-   ["a7","Noch ein Schritt, und der Bauer steht vor dem Ziel.",{"h":"T","f":"a7 b7 a8 b8"}],
+   ["a7","Noch ein Schritt, und der Bauer ist auf der letzten Reihe.",{"h":"T","f":"a7 b7 a8 b8"}],
    ["Ke3","Schwarz geht zurück nach e3. Den Bauern hält er nicht mehr auf.",{"h":"T"}]
   ]},
   {"k":"Die neue Dame", "z": [
-   {"q":"Noch ein Schritt bis zur Umwandlung, und niemand hält den Bauern mehr auf. Was wird aus ihm?","m":"a8=Q","t":"Eine Dame. Mit ihr setzt du am schnellsten matt.","h":"Welche Figur setzt am schnellsten matt?","ok":{"a8=R":"Auch ein Turm gewinnt. Bis zum Matt dauert es aber länger."},"w":{"a8=B":"Ein Läufer allein kann nicht matt setzen. Es bleibt remis.","a8=N":"Ein Springer allein kann nicht matt setzen. Es bleibt remis."},"sonst":"Das gewinnt noch, denn der Bauer läuft dir nicht weg. Aber jetzt ist der Moment für die Dame.","hk":"T","f":"a8"},
+   {"q":"Noch ein Schritt bis zur Umwandlung, und niemand hält den Bauern mehr auf. Was wird aus ihm?","m":"a8=Q","t":"Eine Dame. Mit ihr setzt du am schnellsten matt.","h":"Welche Figur setzt am schnellsten matt?","ok":{"a8=R":"Auch ein Turm gewinnt. Bis zum Matt dauert es aber länger."},"w":{"a8=B":"Ein Läufer allein kann nicht matt setzen. Es bleibt remis.","a8=N":"Mit einem Springer allein gibt es kein Matt. Der ganze Lauf des Bauern war umsonst."},"sonst":"Das gewinnt noch: Der schwarze König braucht drei Züge, bis er neben dem Bauern steht. Aber jetzt ist der Moment für die Dame.","hk":"T","f":"a8"},
    "Der Bauer war schneller als der König. Dein eigener König hat dabei keinen einzigen Zug gemacht."
+  ]},
+  {"k":"Vom Ausgangsfeld","art":"abweichung","fen":"8/8/8/6k1/8/8/P7/K7 w - - 0 1", "z": [
+   ["","Steht der Bauer noch auf seinem Ausgangsfeld, darf er zwei Felder ziehen. Dann zeichnest du das Quadrat von dem Feld vor ihm aus, hier von a3 bis f8.",{"f":"a3 b3 c3 d3 e3 f3 a4 b4 c4 d4 e4 f4 a5 b5 c5 d5 e5 f5 a6 b6 c6 d6 e6 f6 a7 b7 c7 d7 e7 f7 a8 b8 c8 d8 e8 f8"}],
+   "Der schwarze König auf g5 steht knapp daneben. Zählst du vom Bauern selbst aus, scheint er drin zu stehen. Darauf hofft Schwarz.",
+   ["a4","Du bist am Zug: Bauer zwei Felder vor. Sein Quadrat reicht jetzt bis zur e-Linie, und der König kommt nicht mehr hinein.",{"h":"T","f":"a4 b4 c4 d4 e4 a5 b5 c5 d5 e5 a6 b6 c6 d6 e6 a7 b7 c7 d7 e7 a8 b8 c8 d8 e8"}],
+   ["Kf5","Schwarz läuft hinterher und kommt einen Schritt zu spät.",{"h":"T"}],
+   "Nur der Doppelschritt gewinnt. Ziehst du bloß ein Feld vor, tritt der König nach f4 ins Quadrat, und es ist remis.",
+   "Der häufigste Rechenfehler beim Quadrat: Der Doppelschritt am Anfang wird vergessen."
   ]},
   {"k":"Was du mitnimmst", "z": [
    "Bau vom Bauern ein Quadrat bis zur letzten Reihe. Tritt der König am Zug hinein, holt er den Bauern ein, sonst nicht.",
-   "Bist du am Zug, geht dein Bauer zuerst, und das Quadrat wird kleiner. Verschenk dieses Tempo nicht mit einem Königszug."
+   "Bist du am Zug, geht dein Bauer zuerst, und das Quadrat wird kleiner. Verschenk dieses Tempo nicht mit einem Königszug.",
+   "Steht der Bauer noch auf seinem Ausgangsfeld, beginnt das Quadrat ein Feld vor ihm."
   ]},
   {"k":"Bis zum Matt","tiefer":true,"stufe":1600, "z": [
-   ["Kf4 Kb1 Kg4 Kc2 Kf4 Kd3 Ke5 Qe8+ Kf4","Dein König kommt heran, und die Dame treibt den schwarzen König Schritt für Schritt zurück.",{"h":"TTTTTTTTT"}],
+   ["Kf4 Kb1 Kg4 Kc2 Kf4 Kd3 Ke5 Qe8+ Kf4","Dein König kommt über b1 und c2 nach d3 heran. Erst dann greift die Dame ein und gibt von e8 aus Schach.",{"h":"TTTTTTTTT","f":"b1 c2 d3 e8"}],
    ["Qh5 Kg3 Ke3 Kg2 Qg4+ Kf1 Qg5 Ke1 Qg1#","Die Dame schließt ihn auf der ersten Reihe ein und setzt auf g1 matt. Dein König nimmt ihm die Felder davor.",{"h":"TTTTTTTTT","f":"d2 e2 f2"}],
    "Den Sieg hat der Bauer allein geholt. Dein König kam erst zum Matt dazu."
   ]}
  ],
- "kurzfassung": [1,2,3,4],
+ "kurzfassung": [1,2,3,5],
  "ueben": [
   {"fen":"8/8/8/8/P4k2/8/8/K7 w - - 0 1","seite":"w","ziel":"umwandlung","text":"Jetzt du: Bring den Bauern zur Dame, bevor der schwarze König ihn einholt.", "baum": {
    "8/8/8/P7/5k2/8/8/K7 b - -": ["Ke3","Kf3","Kg3","Ke4","Kg4","Ke5","Kf5","Kg5"],

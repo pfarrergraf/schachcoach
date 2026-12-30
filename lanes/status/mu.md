@@ -1,39 +1,27 @@
-# Spur mu – 30.12.2026
+# Spur MU – Musterkatalog
 
-## Stand
+## Ergebnis dieser Runde
 
-Diese Runde hatte eine Scheibe: `m-f7-f2` vollständig. Es ist vorgezogen laut Integratorantwort `mu-vorrang2` (05:07), die den älteren Plan „viertes Gabel-geht“ überholt. MU.3–MU.5 bleiben offen, TASKS.md ist unverändert.
+Eine Scheibe: mu-gabel1 vollständig geliefert.
 
-- geht (3):
-  - `f7-laeuferspiel`: Schäfermatt Qxf7#.
-  - `f7-philidor-legall`: Legalls Matt Bxf7+ Ke7 Nd5#.
-  - `f7-zweispringer-h6`: Italienisch/Zweispringer, 4…h6 Nxf7 Qe7 Nxh8, +7,16.
-- gehtNicht (2), je ein versetzter Stein mit gleichem Inventar:
-  - `f7-laeuferspiel-nh6`: fehlt `deckung`, der Springer auf h6 deckt f7. Qxf7+ Nxf7, −10,45, besser Nc3.
-  - `f7-zweispringer-bb5`: fehlt `angreifer`, der Läufer auf b5 stützt den Springer auf f7 nicht. Nxf7 Kxf7, −5,25, besser Nf3.
-- `MUSTER3['m-f7-f2']`:
-  - motiv: Schlag auf f7/f2; außer dem König deckt kein Stein das Feld; ein zweiter eigener Stein greift es an.
-  - `deckung`: ein anderer Verteidiger als der König.
-  - `angreifer`: keine Rückendeckung.
-  - Katalogbedingungen von `m-f7-f2` jetzt `deckung`/`angreifer` statt `angreifer`/`flucht`.
-- Test für den Rang: Vorgezogene Muster (`m-zugzwang`, `m-f7-f2`) sind von der Lückenprüfung ausgenommen.
-- Partiebezug: `m-f7-f2` gehört zur Familie Königsangriff. Deren Beleg ist schon Lasker–Bauer 1889 (Pilot), deshalb keine neue Partie.
-- Rechnung unter `/tmp/mu-f7/t26`. Neue Cachedateien liegen in `$HOME/.local/share/schachcoach/kurse/muster/mu3/t26`. Suchskripte: `/tmp/mu-f7/suche.mjs`, `/tmp/mu-f7/paar.mjs`.
+- Viertes positives Gabelbeispiel angehängt: `gabel-london-koenig-turm`, Eröffnung `e-london`, zehn Halbzüge bis zur Übungsstellung.
+- Echte König-Turm-Gabel: `Nc7+ Kd7 Nxa8`. Vor dem Schlüsselzug haben König und Turm legale Züge; keine bereits gefangene Figur als zweites Ziel.
+- Stockfish Tiefe 26, MultiPV 3, vier Fäden, nice 15: +6,19 aus Weißsicht, Abstand zum besten Zug 0. Folge endet nach drei Halbzügen beim Turmgewinn; vollständige Varianten bleiben im Rechnungsbeleg.
+- Neuer Sachtest prüft bewegliche Ziele, Schach, beste Königsantwort und den Schlag des Turms auf a8.
+- Alle bisherigen Kennungen, Stellungen, Folgen, Rechnungen und Katalogeinträge bleiben unverändert. Beim Übernehmen wurde die vollständige vorherige JSON gegen das Ergebnis ohne den einzigen neuen Eintrag verglichen.
+- Keine Shared Files geändert. Kein TASKS-Häkchen: MU.3–MU.5 bleiben insgesamt offen.
 
-## Prüfung
+## Gate
 
-- `node --test tests/*.test.mjs`: 1783 bestanden, 0 fehlgeschlagen.
-- `node tools/check.mjs`: Exit 0; 144 Lektionen, drei bekannte Hinweise.
+- `node --test tests/kurs-plan-m*.mjs`: 3/3 Dateien grün.
+- `node tools/kurs-muster.mjs --check`: grün, 32 Muster aktuell.
+- `node tools/check.mjs`: grün, 144 Lektionen, drei vorhandene Hinweise.
+- Vorgeschriebenes `node --test tests/*.test.mjs` vollständig ausgeführt: 174/187 Testdateien grün, 13 fremde Dateifehler. Alle drei MU-Dateien auch in diesem Lauf grün. Fremde Fehler gemäß Antwortdatei nicht untersucht. Der Runner fährt das volle Gate außerhalb dieser Sandbox vor dem Merge; bekannte fremde Befunde hindern die Übergabe nicht.
+- `git diff --check`: grün.
+- `ready:true` im Commitauftrag; die SHA trägt ausschließlich der Runner ins Beiblatt ein.
 
-## Übergabe
-
-- Commit `2cbafe0b`.
-- `ready` ist `null`: db00ee5e ist schon auf main, und laut `mu-vorrang2` kommt `ready` erst nach `m-zugzwang`.
+Logs, Kandidatenprüfung und fortsetzbare Rechenablage: `/tmp/mu-gabel/` (eigene.log, aktuell.log, gate-tests.log, gate-check.log, t26/).
 
 ## Nächster Schritt
 
-`m-zugzwang` vollständig machen (mu-vorrang2):
-- Stellungen mit höchstens sieben Steinen, das Urteil aus der Tablebase-Ablage von kn, nichts doppelt abfragen.
-- gehtNicht: Stellungen, in denen der Gegner ein Reservetempo hat.
-- Danach `ready` setzen.
-- Dann `mu-gabel1` (viertes Gabel-geht), dann MU.3 nach Rang (`m-bauernhebel`), dann `mu-patt1`.
+MU.3: m-bauernhebel als nächstes Muster nach Rang bearbeiten. Danach mu-patt1 (Patt und Unterverwandlung ergänzen; Häufigkeit des griechischen Geschenks prüfen). mu-gabel1 ist erledigt: viertes echtes Gabel-geht angehängt, vorhandene Kennungen und Stellungen unverändert. Eine Scheibe je Runde. MU.4 und MU.5 bleiben offen.

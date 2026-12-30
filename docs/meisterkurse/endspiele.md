@@ -19,7 +19,8 @@ Lehrfolge, Fehler und Baum fehlen dort überwiegend noch (KN.3).
 Für `n-opposition`, `n-quadrat`, `n-damenmatt`, `n-sechste`, `n-halten`,
 `n-turm-grundreihenmatt`, `n-fern`, `n-reserve-tempo`, `n-springergabel-turm`
 `n-turm-hinter-freibauer`, `n-philidor`, `n-vancura`, `n-kurze-seite`,
-`n-falscher-laeufer` und `n-bauernrennen` erzeugt das Werkzeug zusätzlich die Vorführung und ein bis drei Fehlzugfragen.
+`n-falscher-laeufer`, `n-bauernrennen`, `n-koenigsdurchbruch` und
+`n-turm-aktiver-koenig` erzeugt das Werkzeug zusätzlich die Vorführung und ein bis drei Fehlzugfragen.
 Bei Gewinn geht es bis zum Matt: `folge` endet gegebenenfalls schon bei der
 Umwandlung, `bisMatt` enthält dann den Rest. Im Remis endet die Vorführung
 mit Patt, Materialremis, Zugwiederholung oder der 50-Züge-Regel; das genaue
@@ -74,6 +75,11 @@ Bauernrennen: Weiß läuft sofort, a6, a7, a8=D; die Dame auf a8 deckt h1
 über die lange Diagonale, Schwarz kommt nicht mehr zur Umwandlung. Der
 Fehler Kb2 (der König will den h-Bauern aufhalten) kostet genau das Tempo:
 h3 a6 h2 a7 h1=D, die schwarze Dame deckt a8, Weiß verliert.
+Königsdurchbruch: Nur Kd4 hält den Gewinn; der Rückzug Kd2 gibt ihn zum
+Remis ab. Aktiver König im Turmendspiel: Kf6 führt den König vor den Bauern;
+das sofortige Schach Ta8+ hält nur remis. Beide Gewinnlinien führen gegen
+zäheste Verteidigung bis zum Matt. Die Fehlzugfragen
+stehen jeweils vor dem ersten Zug und sind mit Widerlegung belegt.
 
 Fortsetzbar wiederholen, stets unter der gemeinsamen Netzsperre:
 
@@ -88,7 +94,7 @@ Ablage zusätzlich mit jedem Tablebase-Beleg, den Alternativen und der
 zähesten Gegenwehr. Die bisherige Grenze von 40 Halbzügen nach der
 Umwandlung entfällt; der gesamte Lauf bleibt auf 240 Halbzüge begrenzt.
 
-Erstes bis drittes Serienpaket und Bauernrennen (30.12.):
+Serienpakete einschließlich der beiden aktiven Könige (30.12.):
 
 | Kennung | Folge | Nach Umwandlung bis Matt | Ende | Fehler | Tablebase-Belege |
 | --- | ---: | ---: | --- | ---: | ---: |
@@ -107,14 +113,16 @@ Erstes bis drittes Serienpaket und Bauernrennen (30.12.):
 | n-kurze-seite | 14 | 0 | Zugwiederholung | 2 | 22 |
 | n-falscher-laeufer | 12 | 0 | Patt nach Kh6 | 2 | 26 |
 | n-bauernrennen | 5 | 22 | Matt | 1 | 282 |
+| n-koenigsdurchbruch | 39 | 10 | Matt | 1 | 215 |
+| n-turm-aktiver-koenig | 33 | 30 | Matt | 1 | 376 |
 
-Längen sind Halbzüge. Die fünfzehn Endspiele belegen **2590 unterschiedliche Stellungen**;
+Längen sind Halbzüge. Die siebzehn Endspiele belegen **3172 unterschiedliche Stellungen**;
 die Zählung umfasst die Alternativen und Fehlerwege. Diese Belege stammen
 aus zwischengespeicherten Tablebase-Abfragen, nicht aus Engine-Schätzungen.
-Die vollständige Liste mit 120 Einträgen belegt jetzt 180653 Bytes.
+Die vollständige Liste mit 120 Einträgen belegt jetzt 183528 Bytes.
 Eine Offline-Wiederholung des Pakets erzeugt dieselbe Datei bytegleich und
 verursacht null neue Tablebase-Abfragen. Neue Belege wurden in mehreren
-fortsetzbaren Läufen ergänzt; die Zahl 2590 zählt daher die eindeutigen
+fortsetzbaren Läufen ergänzt; die Zahl 3172 zählt daher die eindeutigen
 belegten Stellungen, nicht nur die Abfragen des letzten Teilaufrufs.
 
 Die 30 Stellungen des vierten Pakets wurden vor der Aufnahme gegen die

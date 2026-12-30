@@ -1,10 +1,10 @@
-// KE.6: Serienkurse Endspiele, Paket B (n-damenmatt, n-sechste, n-halten, n-turm-grundreihenmatt; Integrator ke-baeume1) gegen die KN.6-Daten.
+// KE.6: Serienkurse Endspiele, Paket B (n-damenmatt, n-sechste, n-halten, n-turm-grundreihenmatt, n-fern, n-reserve-tempo; Integrator ke-baeume1) gegen die KN.6-Daten.
 // Folge, bisMatt und Fehler aus kurse/plan/endspiele.json, Baum und Tablebase-Belege aus der Ablage TB_ABLAGE/serie/<id>.json
 // (node tools/kurs-tb.mjs --serie); fehlt die Ablage, laufen die Tablebase-Tests nicht.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';import {ENDSPIELE} from '../endspiele.js';import {TB_ABLAGE} from '../tools/kurs-tb.mjs';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
+const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
 const P=id=>plan.find(e=>e.id==id),ohne=s=>s.replace(/[!?]+$/,'');
 const ablage=(id,dir='serie')=>{try{return JSON.parse(fs.readFileSync(path.join(TB_ABLAGE,dir,id+'.json'),'utf8'))}catch{return null}};
@@ -65,7 +65,7 @@ test('Paket B: Plan und endspiele.js: Stellung, Titel, Stufe, Muster, Folge, Feh
   if(p.bisMatt)assert.deepEqual(B.filter(b=>b.tiefer&&b.zug).map(b=>b.zug.san),p.bisMatt,id+': Bis zum Matt wie bisMatt der Liste');
   // jeder Fehler von KN.6 kommt als falsche Antwort einer Frage an genau dieser Stellung
   for(const f of p.fehler){const q=fr.find(b=>Ku.epd(b.frage.fen)==Ku.epd(f.fen));assert.ok(q&&q.frage.w?.[f.m],`${id}: Fehler ${f.m} fehlt als Frage`);
-   if(Array.isArray(q.frage.w[f.m])&&f.widerlegung.length)assert.equal(q.frage.w[f.m][1],f.widerlegung[0])}
+   if(Array.isArray(q.frage.w[f.m])&&f.widerlegung.length){const fo=q.frage.w[f.m][1].split(/\s+/);assert.deepEqual(fo,f.widerlegung.slice(0,fo.length),`${id}: Widerlegung folgt KN.6`) }}
   assert.equal(k.ueben.length,1);assert.equal(k.ueben[0].fen,k.fen);assert.deepEqual(k.ueben[0].baum,TB[id].baum);
   assert.ok(k.quellen.some(q=>q.art=='tablebase'&&q.url==p.urteil.quelle.url))}});
 
