@@ -53,3 +53,28 @@ test('Fragen, Merkspruch, belegte Partie, Vertiefung, gemischte Übung',()=>{
  let r=1;const X=Ku.mischung(K,undefined,()=>(r=(r*16807)%2147483647)/2147483647);
  assert.equal(X.length,K.geht.length+K.gehtNicht.length);for(let i=1;i<X.length;i++)assert.notEqual(X[i].aus,X[i-1].aus);
  assert.ok(X.filter(x=>!x.geht).every(x=>x.bedingung?.text))});
+
+test('Nacharbeit ka-muster2: Einstieg mit Vergil, Bauer nur als Name mit Vornamen, Verteidiger mit h6, Prüfliste am Schluss',()=>{
+ // (1) Einstieg: der Name, belegt in quellen
+ assert.match(K.teile[0].z[0],/Trojanische Pferd/);assert.match(K.teile[0].z[0],/Ich fürchte die Griechen/);
+ assert.ok(K.quellen.some(q=>q.art=='buch'&&/Vergil, Aeneis, Buch II, Vers 49/.test(q.text)));
+ assert.ok(!JSON.stringify(K.teile).includes('Greco'),'Greco nicht im Sprechtext (Zuschreibung unbelegt)');
+ // ka-quellen1: Troja als Bild, nicht als belegte Herkunft; Zugfolge Lasker–Bauer an zwei weiteren Quellen bestätigt
+ assert.match(K.teile[0].z[0],/weiß niemand genau/);assert.doesNotMatch(K.teile[0].z[0],/spielt auf/);
+ assert.ok(K.quellen.some(q=>q.k=='name-herkunft'&&/ungeklärt/.test(q.text)&&q.url));
+ for(const u of['chessfolio.io','playstockfish.com'])assert.ok(K.quellen.some(q=>q.url?.includes(u)&&/abgerufen 2026-12-30/.test(q.text)),u);
+ assert.ok(K.quellen.some(q=>/Zugumstellung 6\.Sf3 Lb7 7\.Sc3/.test(q.text)));
+ // (2) „Bauer“ als Name nie allein (gesprochen sonst die Figur)
+ const texte=B.map(b=>b.text||'').concat(K.quellen.map(q=>q.text));
+ assert.ok(!texte.some(t=>/gegen Bauer|(^|[.:] )Bauer (gab|nahm|spielte|zog)/.test(t)),'Johann Bauer oder Schwarz');
+ // (4) Verteidiger: h6 statt Lb7, Weiß behält nur einen kleinen Vorteil statt des Opfers
+ const V=K.teile.find(T=>T.art=='abweichung'&&T.z[0][0]=='h6');assert.ok(V);assert.equal(V.z[0][2].h,'E');assert.match(V.z[0][1],/Lb7/);
+ const nachH6=B.find(b=>b.teil==K.teile.indexOf(V)&&b.zug?.san=='h6').zug.after,ja=K.geht.find(S=>S.aus=='e-london').fen;
+ assert.ok(Ku.wertVon(W,nachH6)<150&&Ku.wertVon(W,ja)>=300,`${Ku.wertVon(W,nachH6)} ${Ku.wertVon(W,ja)}`);
+ assert.ok(new Chess(V.fen).move('Bb7'),'Lb7 ist der Zug der Stelle london-ja');
+ // (3) Prüfliste: letzter Teil (die App bietet danach „Geht das hier?“), Hauptteil, höchstens vier Punkte mit Feldern oder Pfeilen
+ const P=K.teile.at(-1);assert.equal(P.k,'Die Prüfliste');assert.ok(!P.tiefer&&!P.art);assert.equal(P.fen,ja);
+ const pk=P.z.filter(Array.isArray);assert.ok(pk.length<=4&&pk.length>=4);assert.ok(pk.every(x=>x[0]===''&&(x[2].a||x[2].f)));
+ for(const[i,s]of[[0,'d3h7'],[1,'f3g5'],[2,'d1h5']])assert.match(pk[i][2].a,new RegExp(s));assert.match(pk[3][2].f,/g5/);assert.match(pk[3][2].f,/f6/);assert.match(pk[3][2].f,/e5/);assert.match(pk[3][1],/e5 hält das Feld f6/);
+ // Merkspruch trägt genau diese Prüfung
+ const sp=sprueche[K.merksatz].text;for(const f of['h7','g5','h5','f6'])assert.ok(sp.includes(f),sp)});

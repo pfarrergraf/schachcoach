@@ -39,14 +39,14 @@
    ["Rxb4+ Kxb4 Ke6 b8=Q","Schwarz tauscht die Türme, aber das hilft nicht mehr. Der Bauer wird zur Dame.",{"h":"TTTT"}]
   ]},
   {"k":"Die zäheste Verteidigung","art":"abweichung","fen":"1K6/1P2k3/8/8/3R4/8/r7/8 b - - 3 2", "z": [
-   "Zurück zu dem Moment nach Rd4. Am längsten hält Schwarz durch, wenn er nicht sofort Schach gibt, sondern zuerst seinen König nach e6 zieht.",
+   "Zurück zu dem Moment nach Td4. Am längsten hält Schwarz durch, wenn er nicht sofort Schach gibt, sondern zuerst seinen König nach e6 zieht.",
    ["Ke6 Kc7 Rc2+ Kb6","Dein König läuft trotzdem heraus. Nach dem ersten Schach steht er auf b6.",{"h":"TTTT"}],
-   ["Rf2","Schwarz könnte weiter Schach geben, wählt aber Rf2. Der Turm geht zur Seite und will über f8 nach b8, vor deinen Bauern.",{"h":"T","a":"f2f8 f8b8"}],
+   ["Rf2","Schwarz könnte weiter Schach geben, wählt aber Tf2. Der Turm geht zur Seite und will über f8 nach b8, vor deinen Bauern.",{"h":"T","a":"f2f8 f8b8"}],
    ["Kc6","Dein König geht nach c6. Er deckt den Bauern weiter und macht die b-Linie frei: Dein Turm kann jetzt hinter den Bauern oder über die a-Linie nach a8.",{"h":"T","f":"b6 b5 b4"}],
    ["Rf8","Der schwarze Turm steht auf f8 und bewacht b8.",{"h":"T","a":"f8b8"}],
    {"q":"Der Bauer will nach b8, doch der schwarze Turm wartet auf f8. Wie bereitest du die Umwandlung vor?","m":"Ra4","t":"Turm nach a4. Erst kommt dein Turm dazu: Über a4 geht er später nach a8, und dort deckt ihn der Bauer.","h":"Hol zuerst deinen Turm dazu.","ok":{"Rb4":"Auch stark, nach der Tablebase gleich schnell: Der Turm stellt sich hinter den Bauern. Schlägt Schwarz später auf b8, schlägt dein Turm zurück.","Rd5":"Auch das gewinnt gleich schnell. Wichtig ist nur, dass du nicht sofort umwandelst."},"w":{"b8=Q":["Zu früh! Der schwarze Turm schlägt die neue Dame, und es ist remis.","Rxb8"],"b8=R":["Auch ein neuer Turm geht sofort verloren.","Rxb8"],"b8=B":["Der schwarze Turm schlägt die neue Figur.","Rxb8"],"b8=N":["Der schwarze Turm schlägt die neue Figur.","Rxb8"],"Rd8":["Dein Turm stellt sich ungedeckt in die Reihe des schwarzen Turms.","Rxd8"]},"sonst":"Das gewinnt noch, aber langsamer. Wichtig ist nur: Nicht umwandeln, solange der schwarze Turm b8 bewacht.","hk":"T","karte":true,"a":"a4a8"},
    ["Rb8","Schwarz stellt seinen Turm direkt vor den Bauern.",{"h":"T"}],
-   ["Ra5","Dein Turm geht auf die fünfte Reihe und droht weiter Ra8. Gibt Schwarz seinen Turm für den Bauern, steht deiner schon als Wand vor dem schwarzen König, wie im Turmmatt. Nach der Tablebase ist das der schnellste Weg.",{"h":"T","a":"a5h5"}],
+   ["Ra5","Dein Turm geht auf die fünfte Reihe und droht weiter Ta8. Gibt Schwarz seinen Turm für den Bauern, steht deiner schon als Wand vor dem schwarzen König, wie im Turmmatt. Nach der Tablebase ist das der schnellste Weg.",{"h":"T","a":"a5h5"}],
    ["Rd8","Schwarz räumt b8, bevor dein Turm ihn von a8 aus angreift. Von der d-Linie aus will er bald von hinten Schach geben.",{"h":"T"}],
    ["Ra8","Jetzt geht dein Turm nach a8. Der Bauer deckt ihn, und er bewacht b8, das Umwandlungsfeld.",{"h":"T","a":"a8b8"}],
    ["Rd1 Re8+ Kf7 b8=Q","Schwarz holt den Turm nach d1, für Schachs von hinten. Zu spät: Nach dem Schach auf e8 wird der Bauer zur Dame, und sie deckt deinen Turm.",{"h":"TTTT","a":"b8e8"}],
