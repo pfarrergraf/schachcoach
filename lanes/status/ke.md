@@ -1,4 +1,4 @@
-# Spur KE – Gate 92dd50a0 behoben, weiter mit n-halten
+# Spur KE – n-turm-grundreihenmatt übergeben; weiter mit n-fern
 
 ## Gate-Fix (30.12., aed088d0)
 
@@ -92,10 +92,46 @@ nicht rebasen, jetzt auf 8e045d47).
 - Prüfung: kurs-pruef gut (19 Schritte, 4 Fragen), Spur-Test 10/10 grün. Durchsicht auf 8995 bei 390×800,
   412×790 und 1280×800 hell: alles sichtbar, Merkspruch auf der Schlusskarte. Gate ganz: 1835/1835, check in Ordnung.
 
+## n-turm-grundreihenmatt (30.12., Konto x2)
+
+- Neue Kursdatei und sechs Tablebase-Werte aus der vorhandenen Ablage `tb/serie/n-turm-grundreihenmatt.json`;
+  keine Netzabfrage. Hauptfolge genau KN.6: Ra8+ Rb8 Rxb8#. Zwei Fragen, der KN.6-Fehlzug Ra7 mit h6 als
+  Widerlegung, beste Gegenwehr in der Übung. Alle übrigen Züge verlieren laut Zugliste; beide sonst-Texte sagen das.
+- Sieben Schritte, drei Teile, kurze Fassung vollständig. Kein künstlicher Matt-Anhang: Die Hauptfolge endet schon
+  matt, und KN.6 hat kein bisMatt. Der letzte Teil „Was du mitnimmst“ schließt mit erklärendem Text.
+- Kein muster-Verweis: m-grundreihe liegt noch nicht als Kurs vor. Keine historische Szene: Für genau diese
+  Stellung liegt in den zugelassenen lokalen Belegen keine Partie oder Studie mit Spielern, Ort und Jahr vor.
+  Deshalb keine ungesicherte Zuschreibung und kein zusätzlicher Netzabruf.
+- Tests Paket B kennen nun auch kurze Mattfolgen: Untergrenzen für Werte und Halbzüge richten sich bei kurzen
+  Folgen nach dem Plan. Vollständigkeit jeder verwendeten Stellung bleibt geprüft. Vergleich mit endspiele.js
+  nur bei vorhanden, sonst Titel gegen den Plan. Die zehn Paket-B-Tests sind ohne Auslassungen grün.
+- Sandbox: tools/kurs-tb.mjs fällt mangels Schreibrecht auf /tmp/schachcoach-kurse/tb zurück. Die benötigten vier
+  serie-Dateien und vorhandenen zusatz-Belege wurden nur dorthin kopiert, damit alle Tablebase-Tests laufen.
+- Kursprüfung: gut (7 Schritte, 2 Fragen); einziger Hinweis ist der fehlende Merkspruch. check: alles in Ordnung
+  (3 bestehende Hinweise), 144 Lektionen. git diff --check ohne Befund.
+- Browserdurchsicht auf 8995 blockiert: zweimal PermissionError beim Anlegen des lokalen Server-Sockets.
+  Kein Browser gestartet, kein alternativer Port verwendet. Durchsicht muss außerhalb der Sandbox erfolgen.
+- Volles Spur-Gate ausgeführt, beide vorgeschriebenen Befehle im Worktree:
+  `node --test tests/*.test.mjs` beendet mit Exit 1: 173/185 Testdateien grün, 12 rot (der Runner berichtet
+  hier Testdateien statt einzelner Untertests). Paket B ist grün; zusätzlich direkt 10/10 ohne Auslassungen.
+  Fremde rote Dateien: be-messung, kurs-film-bild, kurs-film-kern, kurs-film, kurs-seite-browser, kurse-london,
+  kurse-nachtrag, kurse-pilot-muster, kurse-serie-m, profil, syntax, varianten.
+  Ursache direkt nachgewiesen für be-messung: uv-Cache schreibgeschützt; für die vier inhaltlichen Kursdateien
+  kurse-london/nachtrag/pilot-muster/serie-m ausschließlich spawnSync /usr/bin/node EPERM. Keine Änderung an
+  diesen Dateien oder ihren Kursen. Die übrigen Fremdtests nicht weiter untersucht. Logs unter /tmp/ke-gate-tests.log,
+  /tmp/ke-gate-check.log, /tmp/ke-direkt.log und /tmp/ke-kurse-*.log. Bereit nach Sandbox-Ausnahme; der Runner
+  fährt das volle Gate außerhalb dieser Sperren. `node tools/check.mjs` Exit 0.
+
+## Sprüche
+
+- n-turm-grundreihenmatt, Sachkern für den Integrator: Eigene Bauern nehmen dem König die Fluchtfelder;
+  der Turm nutzt die offene Grundreihe sofort und schlägt einen ungedeckten Sperrturm mit Matt.
+  Der Kurs verwendet bereits die Kennung, erfindet aber keinen zweiten Spruchautor.
+
 ## Nächster Schritt
 
-n-turm-grundreihenmatt, dann n-fern (Bäume von kn in `tb/serie/`, plan in kurse/plan/endspiele.json). Gewinnkurse
-laufen wieder durch den Matt-Zweig des Tests, also mit „Bis zum Matt“ wie bisMatt. Je Kurs höchstens eine Szene,
-nur mit Spielern, Ort und Jahr, legal nachgespielt und mit Quelle, sonst weglassen und hier begründen.
-Annahmeschluss für neue Kurse ist 07:30. Paket 5 der Rechnung wartet weiter nur auf e-caro-vorstoss.json.
-Serienprozess niemals stoppen oder neu starten.
+n-fern schreiben (Plan in kurse/plan/endspiele.json, Baum in tb/serie/n-fern.json). Nur eine Scheibe pro Runde.
+Vorbild n-lucena, n-turmmatt, n-schluesselfelder; Regeln ke-gegenB1 und ke-szene1 gelten weiter.
+Je Gewinnkurs bisMatt genau übernehmen, wenn vorhanden; Schluss immer mit einem erklärenden Satz.
+Neue Kurse bis 07:30, nach jedem fertigen Kurs ready im Commit-Auftrag. Paket 5 weiterhin erst einsammeln,
+wenn e-caro-vorstoss.json fertig vorliegt; Serienprozess niemals stoppen oder neu starten.
