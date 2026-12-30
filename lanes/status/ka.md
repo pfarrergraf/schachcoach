@@ -25,12 +25,12 @@ Vier ältere Fragen ohne `w` haben jetzt den verlockenden Fehler samt Widerlegun
 
 | Frage | gesucht | Fehlzug | Widerlegung | Wert nach dem Fehlzug |
 |---|---|---|---|---|
-| f59 (e-Linie halb offen) | Re1 | Nxe5 | Nxe5 (d4-Gabel scheitert an Nxc4, −6,5) | −5,5 |
+| f59 (e-Linie halb offen) | Re1 | Nxe5 | Nxe5 Bxd5 Bg4 Qb3 Nxd3 (nach Lxd5 Zwischenzug Lg4 auf die Dame) | −5,5 |
 | f61 (Fesselung Lg4) | h3 | Nxe5 | Bxf2+ Kxf2 Bxd1 | −8,9 |
-| f64 (Läufer c4 angegriffen) | a4 | d4 | exd4 Bb5 dxc3 bxc3 (alle vier Antworten verlieren einen Bauern, −1,6 bis −2,5) | −1,6 |
+| f64 (Läufer c4 angegriffen) | a4 | d4 | exd4 Bb5 dxc3 bxc3 (Sf3 gefesselt: Sxd4 Lxd1 +9,1; cxd4 Sxd4 −2,6) | −1,6 |
 | f70 (Springer b8 deckt e5 nicht) | d4 | Ncxe5 | fxe5 (f6 deckt) | −5,4 |
 
-Test: `tests/kurse-serie-e-italienisch.test.mjs` prüft die vier Fehlzüge, Folgen und Werte. Durchsicht `ka-sicht` (390x800 und 1280x800, hell) für f59, f61, f64, f70: alles sichtbar, nachdem der f59-Text gekürzt war. Bei der vollen Durchsicht 390x800 fallen schon vorher bestehende Stellen auf (Blase zu lang): f22-fehler/-widerlegung und mehrere -richtig-Bilder (f51, f104, f116, f136, f163, f188).
+Test: `tests/kurse-serie-e-italienisch.test.mjs` prüft die vier Fehlzüge, Folgen und Werte. Durchsicht `ka-sicht` (390x800 und 1280x800, hell) für f59, f61, f64, f70: alles sichtbar, nachdem der f59-Text gekürzt war. Die volle Durchsicht 390x800 meldet außerdem Blasen, die nicht ganz sichtbar sind, an Stellen meines Kurses (meist aus den ka-ital7-Abzweigungen): f22-fehler/-widerlegung und -richtig bei f51, f104, f116, f136, f163, f188. Offener Punkt: einmal wiederholen, bestätigt sich der Befund, die Texte kürzen.
 
 Offen ohne Fehlzug: f6, f9, f46, f49, f73, f79, f82.
 
@@ -491,4 +491,4 @@ Kurs `kurse/m-ablenkung.json`: Der Wächter auf f8 (Frage, Fehlzüge Nf7+ Rxf7 Q
 
 ## Nächster Schritt
 
-e-italienisch: Fehlzüge samt Widerlegung für die übrigen sieben älteren Fragen (f6, f9, f46, f49, f73, f79, f82), je Runde etwa vier, Stockfish Tiefe 24, Texte höchstens etwa 45 Wörter (sonst passt die Blase bei 390x800 nicht). Liefert mu Stellungen für m-hinlenkung oder Rang 15, geht das vor.
+e-italienisch: Fehlzüge samt Widerlegung für die übrigen sieben älteren Fragen (f6, f9, f46, f49, f73, f79, f82), je Runde etwa vier, Stockfish Tiefe 24, Texte höchstens etwa 45 Wörter (sonst passt die Blase bei 390x800 nicht). Danach oder dazwischen: die Blasen-Befunde f22, f51, f104, f116, f136, f163, f188 nachprüfen und kürzen. Liefert mu Stellungen für m-hinlenkung oder Rang 15, geht das vor.
