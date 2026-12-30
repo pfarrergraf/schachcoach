@@ -5,13 +5,14 @@
   "waits_on": [],
   "wiring": [
     "KU/Integrator (kurse.js, Shared): Statistik-Schritt soll optional stufen:['1400','2000','GM'] tragen dürfen (Prüfung Zeile ~192 lässt nur stat,text,muster zu) und bilder() reicht es als statStufen durch. tools/kurs-film.mjs nimmt dann diese höchstens drei Stufen, sonst 1400/2000/GM. Etwa 2 Zeilen.",
-    "KU/Integrator: tools/kurs-pruef.mjs --index soll je Eintrag die optionalen Felder stufe (K.stufe) und merkspruch (Text aus kurse/merksprueche.json über K.merksatz) schreiben. kurse-seite.js liest sie und kommt ohne sie aus. Etwa 2 Zeilen."
+    "KU/Integrator: tools/kurs-pruef.mjs --index soll je Eintrag die optionalen Felder stufe (K.stufe) und merkspruch (Text aus kurse/merksprueche.json über K.merksatz) schreiben. kurse-seite.js liest sie und kommt ohne sie aus. Etwa 2 Zeilen.",
+    "KAI/Integrator, Stimme B: Für die geplante Bauernendspiel-Reihe sieben kurze Kapitelansagen gemäß Tabelle in docs/meisterkurse/film.md bereitstellen (oder vorhandene passende B-Clips wiederverwenden). Außerdem fehlt der externe Tonexport für n-fern. Kein Upload; Zusammenbau erst nach vollständigen Einzelfilmen."
   ],
   "questions": [],
-  "next": "Nächste Scheibe: n-halten mit Ton fertigstellen. Die bisherige Blockade ist entfallen: kurzfassung ist jetzt [1,3,4], Kursblob aaeae9cda0459f4b87198f777928bdab8e0004d5 im Worktree wie auf main (geprüft). Vor dem Start erneut git diff --quiet main -- kurse/n-halten.json prüfen, dann /home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-halten > /tmp/kf-serie15.log 2>&1. Der Serienlauf frischt bei geänderten Eingaben auch quer auf. Danach Dauer, Blob, Tonprüfung und je drei angesehene Standbilder dokumentieren. n-reserve-tempo ist in Serie 14 mit Ton vollständig fertig. Anschließend Bauernendspiel-Reihe aus fertigen Einzelfilmen planen gemäß Antwort kf-reihen8; nichts hochladen.",
+  "next": "Nächste Render-Scheibe: `n-halten` mit Ton fertigstellen. Kursblob `aaeae9cda0459f4b87198f777928bdab8e0004d5` entspricht main, Kurzfassung `[1,3,4]`. Der heutige KAI-Aufruf wartete nur auf `schach-ton` und wurde vor Start beendet; keine neuen Filme erzeugt. Vor erneutem Start Kurs gegen main prüfen, dann `/home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-halten > /tmp/kf-serie16.log 2>&1`. Danach Blob, Dauer, Tonprüfung und sechs angesehene Standbilder dokumentieren. Unabhängig davon ist der Reihenplan fertig in `docs/meisterkurse/film.md` (kf-reihen8); mögliche nächste technische Scheibe: Eingabeprüfung und Zeitleisten für den Zusammenbau, mit Probedaten ohne GPU. Für die fertige Reihe fehlen außerdem `n-fern` samt Stimme-B-Export und sieben kurze Kapitelansagen.",
   "round": {
     "turns": 1,
-    "minutes": 7,
+    "minutes": 12,
     "account": "x1"
   }
 }

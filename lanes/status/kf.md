@@ -391,7 +391,7 @@ Zwölf tatsächlich angesehene Standbilder unter `/tmp/schachcoach-kurse/film/kf
 
 ## Nächster Schritt
 
-Nächste Scheibe: `n-halten` mit Ton fertigstellen. Die bisherige Blockade ist entfallen: `kurzfassung` ist jetzt `[1,3,4]`, Kursblob `aaeae9cda0459f4b87198f777928bdab8e0004d5` im Worktree wie auf main (geprüft). Vor dem Start erneut `git diff --quiet main -- kurse/n-halten.json` prüfen, dann `/home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-halten > /tmp/kf-serie15.log 2>&1`. Der Serienlauf frischt bei geänderten Eingaben auch quer auf. Danach Dauer, Blob, Tonprüfung und je drei angesehene Standbilder dokumentieren. `n-reserve-tempo` ist in Serie 14 mit Ton vollständig fertig. Anschließend Bauernendspiel-Reihe aus fertigen Einzelfilmen planen gemäß Antwort kf-reihen8; nichts hochladen.
+Nächste Render-Scheibe: `n-halten` mit Ton fertigstellen. Kursblob `aaeae9cda0459f4b87198f777928bdab8e0004d5` entspricht main, Kurzfassung `[1,3,4]`. Der heutige KAI-Aufruf wartete nur auf `schach-ton` und wurde vor Start beendet; keine neuen Filme erzeugt. Vor erneutem Start Kurs gegen main prüfen, dann `/home/benjamin_graf/.local/bin/kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie n-halten > /tmp/kf-serie16.log 2>&1`. Danach Blob, Dauer, Tonprüfung und sechs angesehene Standbilder dokumentieren. Unabhängig davon ist der Reihenplan fertig in `docs/meisterkurse/film.md` (kf-reihen8); mögliche nächste technische Scheibe: Eingabeprüfung und Zeitleisten für den Zusammenbau, mit Probedaten ohne GPU. Für die fertige Reihe fehlen außerdem `n-fern` samt Stimme-B-Export und sieben kurze Kapitelansagen.
 
 ## Runde c3, 30.12.2026: kf-film8 Punkt 2 und 3
 
@@ -556,3 +556,33 @@ Prüfungen:
 Alle KF-Haken waren schon gesetzt; TASKS.md und Shared Files unverändert. Bereit-Auftrag für diese abgeschlossene Render-Scheibe nach grünem eigenem Gate gemäß Integratorantwort `kf-gate`. Keine neuen Abhängigkeiten.
 
 Die alte Blockade zu `n-halten` wurde live geprüft und ist entfallen: Kurzfassung `[1,3,4]`, Blob `aaeae9cda0459f4b87198f777928bdab8e0004d5`, kein Unterschied zu main. Entsprechenden alten Eintrag aus `waits_on` und `wiring` entfernt; nächste Scheibe siehe oben.
+
+
+## Runde x1, 30.12.2026: Bauernendspiel-Reihe geplant (kf-reihen8)
+
+Genau eine abgeschlossene Scheibe: Plan für den Zusammenbau der Bauernendspiel-Reihe in `docs/meisterkurse/film.md`. Auswahl aller sieben geprüften Bauernendspiele nach Indexrang, kurze Ansagen, Quellenprüfung, Zusammenfügen ohne erneutes Rendern der Kursbilder, Herkunftsmanifest, Zeitverschiebung und Kapitelmarken, Ton-/Bildabnahme. Keine Implementierung des Zusammenbaus und kein Reihenfilm behauptet. Keine Shared Files geändert; alle KF-Haken waren schon gesetzt.
+
+Vorher `n-halten` gegen main geprüft: kein Unterschied, Kursblob `aaeae9cda0459f4b87198f777928bdab8e0004d5`. Der zunächst vorgesehene Renderlauf scheiterte in der Sandbox an KAIs schreibgeschützter Sperrdatei. Derselbe autorisierte Aufruf außerhalb der Sandbox wartete auf die GPU-Belegung `schach-ton` (KAI-Status: noch neun Minuten). Prozessprüfung: KAI aktiv, noch kein zugehöriger Kursrenderer gestartet. Nur den eigenen wartenden Aufruf mit Strg-C beendet (Exit 130), keine fremde Reservierung verändert. **Keine neuen Filme, Standbilder oder Renderberichte erzeugt.** Das vorhandene `render-*`-Verzeichnis im Filmordner wurde nicht als eigener Fortschritt gewertet oder verändert. Log `/tmp/kf-serie15.log` blieb leer.
+
+Danach die unabhängig bearbeitbare Planung gewählt. Live-Bestand anhand von `kurse/index.json`, sechs vorhandenen Quer-MP4, Zeitleisten und Renderberichten geprüft; Kursblob jeweils mit `git rev-parse main:kurse/<id>.json` verglichen. ffprobe bestätigt bei allen sechs H.264, 1920×1080, 30 fps und AAC, mono, 48 kHz. Die gespeicherten Tonprüfungen sind grün; in dieser Runde kein neues Abhören und keine visuelle Filmabnahme.
+
+| Kurs | vorhandene Dauer | Kursblob / Befund |
+| --- | --- | --- |
+| n-opposition | 179,067 s | fd303620 = main |
+| n-schluesselfelder | 192,200 s | 980c15a9 = main |
+| n-quadrat | 198,067 s | d75a1084 = main |
+| n-sechste | 159,300 s | 8a1a3e65 = main |
+| n-halten | 196,200 s | alter Blob 8447b2fa; main aaeae9cd |
+| n-fern | fehlt | auch kein externer Stimme-B-Index vorhanden |
+| n-reserve-tempo | 147,000 s | 5addd4df = main |
+
+Die fünf aktuellen Kurse zusammen: 875,633 s. Alle sechs vorhandenen: 1071,833 s; `n-fern` und Ansagen fehlen zusätzlich. Keine fertigen Reihen-Kapitelzeiten aus unvollständigen Quellen errechnet. Neue Ansagen als Text im Plan, Vertonungsbedarf unter wiring. Ausgabe bleibt lokal, nichts hochgeladen.
+
+Prüfungen:
+
+- Eigene Tests `node --test tests/kurs-film*.mjs tests/kurs-seite*.mjs` außerhalb der Sandbox: **41/41 bestanden**, nichts übersprungen; `/tmp/kf-serie15-own.log`.
+- Vorgeschriebener Gesamtbefehl `node --test tests/*.test.mjs` exakt in der Sandbox gestartet: Fehler `tests/be-messung.test.mjs`, danach ohne weiteren Fortschritt gemäß Integratorantwort `kf-gate` beendet (Strg-C, Exit 130). Kein grünes Gesamtgate behauptet; fremden Test nicht untersucht. Log `/tmp/kf-serie15-tests.log`. Der Runner prüft das volle Gate vor Merge.
+- `node tools/check.mjs` mit `STOCKFISH=/home/benjamin_graf/.local/bin/stockfish`: **Exit 0**, 144 Lektionen, drei bestehende Gambit-Hinweise; `/tmp/kf-serie15-check.log`.
+- Nur Dokumentation und Übergabedateien geändert. `git diff --check` grün.
+
+Bereit-Auftrag ausschließlich für den abgeschlossenen Reihenplan gemäß `kf-reihen8`, nach grünem eigenem Gate gemäß `kf-gate`; die offene Renderabnahme ist nicht Teil dieser Bereitmeldung. Keine neuen Abhängigkeiten.
