@@ -1,11 +1,9 @@
 {
   "lane": "kb",
-  "ready": null,
-  "ready_base": "842aaa6a",
+  "ready": "0e1cfe2e",
+  "ready_base": "7d508a3a",
   "done": false,
-  "waits_on": [
-    "Integrator/kn: volles Gate 46dd04189b rot nur an tests/kurs-plan-n-tb.test.mjs 'KN.6 n-fern … externe Belege'. Ursache belegt: die gemeinsame externe Ablage ~/.local/share/schachcoach/kurse/tb/serie/n-fern.json (07:38) trägt den Eintrag aus dem noch NICHT gemergten kn-Commit 397dd1b1 ('n-fern auf neue Startstellung', bisMatt Kd3 Ke5 Kc3 …), main und alle Worktrees außer kn haben in kurse/plan/endspiele.json noch Kc4 Ke3 Kc5 …. kb berührt weder Ablage noch Plan. Rot wird es auf main für jede Spur, bis kn 397dd1b1 gemergt ist (oder die Ablage wieder zu main passt). Sonst Spur-Gate grün (1888 pass, check ok) auf a7a1616a mit Inhalt 93bbd888."
-  ],
+  "waits_on": [],
   "wiring": [
     "docs/meisterkurse/format.md / kurse.js (Integrator/ku): Formatlücke: Übung ab der Planstellung hat kein passendes ziel ('den Plan halten'); e-london nimmt vorläufig ziel:'remis' mit zuege:15 (laut KAI 02:27 vorerst so lassen)",
     "kurse.js:223 (ku): Eine Frage muss die Kursseite am Zug haben. KB.5 verlangt 'die beste Lehrstelle als Frage aus Sicht der Seite, die fehlgreift'; greift der Gegner fehl (wie 32...Dc1+ in e-london), geht das nur als Ratesatz. Vorschlag: q mit eigenem Feld seite erlauben (Frage aus Sicht des Gegners, keine Karte).",
