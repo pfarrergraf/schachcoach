@@ -10,7 +10,8 @@
 // ctx.tiefer(wahl) gemerkt (ctx.tiefer() liefert die gemerkte Wahl oder null). Nein springt dorthin, wo der Kern weitergeht (erstes Bild nach den tiefer-Teilen),
 // meldet den letzten übersprungenen Schritt als gesehen, und Zurück/Vor lassen die Vertiefung dann ebenfalls aus. Vor zählt als Fluss; Zurück oder ein Link in den Teil spielt ihn ohne Frage.
 // Ohne ctx.tiefer keine Frage, die Vertiefung läuft mit.
-// ctx = {B, say, acts, bar, line, tick, alive, talk, hush, quiet, input, wert?(fen|null), engine?(fen), stelle?(nr), frage?(ergebnis), stufen?, tafel?(zeilen), tiefer?(wahl?)}.
+// In der Pause zusätzlich „Link zu dieser Stelle“ (nur mit ctx.link): ctx.link(nr) mit der Nummer des Schritts, der gerade steht (KU.3).
+// ctx = {B, say, acts, bar, line, tick, alive, talk, hush, quiet, input, wert?(fen|null), engine?(fen), stelle?(nr), frage?(ergebnis), stufen?, tafel?(zeilen), tiefer?(wahl?), link?(nr)}.
 // Liefert {fertig:true, fragen:[{nr, versuche, fehl, tipp, erst, geloest}]} (erst = richtig beim ersten Versuch ohne Tipp; für KU.4).
 import {Chess} from './chess.js';import {de} from './explain.js';import * as Ku from './kurse.js';
 
@@ -37,7 +38,8 @@ export async function spiele(ctx,K,{ab=1,warte=ms=>new Promise(r=>setTimeout(r,m
  const weg=n=>wahl===false&&P[n]?.tiefer,hinter=n=>{while(n<P.length&&P[n].tiefer)n++;return n};
  const zurueck=()=>{let n=anf(Math.max(0,anf(i)-1));while(n>0&&weg(n))n=anf(n-1);geh(weg(n)?anf(i):n)},vor=()=>{if(!P[i])return;let n=i<ende(i)?ende(i):i+1;if(weg(n))n=hinter(n);if(aus&&n<P.length)n=ende(n);geh(n);gesprungen=false};
  const selbstKnopf=['Selbst spielen',()=>{if(!P[i])return;wunsch=true;geh(i)}];
- const klein=l=>Object.assign(l,{art:'klein'}),knoepfe=()=>acts(klein([['Zurück',zurueck],aus?['Weiter',()=>{aus=false;knoepfe();weck('sprung')},1]:['Pause',()=>{aus=true;hush();knoepfe();weck('halt')}],['Vor',vor],selbstKnopf]));
+ const klein=l=>Object.assign(l,{art:'klein'}),knoepfe=()=>acts(klein([['Zurück',zurueck],aus?['Weiter',()=>{aus=false;knoepfe();weck('sprung')},1]:['Pause',()=>{aus=true;hush();knoepfe();weck('halt')}],['Vor',vor],selbstKnopf,
+  ...aus&&ctx.link?[['Link zu dieser Stelle',()=>{if(P[i])ctx.link(P[i].nr)}]]:[]]));
  // Stumm oder ohne Clip: Zeit zum Lesen statt Zeit zum Hören
  const lese=(t,nach=1000)=>{const t0=Date.now();return Promise.race([new Promise(r=>weck=r),(async()=>{await quiet();const d=Date.now()-t0;if(d<t.length*25)await warte(Math.max(1800,t.length*62)-d);await warte(nach)})()])};
  const zeig=b=>{B.set(b.fen,{side:K.seite,last:b.last});if(b.a.length)B.arrows(b.a);if(b.m&&b.zug)B.badge(b.last.to,b.m,FARBE[b.m]);if(b.felder.length)B.hint(b.felder);ctx.wert?.(b.frage?null:b.fen)};

@@ -191,3 +191,12 @@ test('Geht das hier?: falscher Zug – sonst, nach zwei Fehlversuchen Tipp mit S
 
 test('Geht das hier?: geht mit falschem Nein zählt falsch; Beenden hört an der nächsten Stelle auf',async()=>{const{r,T}=await uebung(['geht|2','nicht|1'],['Nein','Beenden'],['Bxh7+']);
  assert.ok(T.includes(SAETZE.gehtDoch));assert.equal(r.fertig,false);assert.equal(r.stellen.length,1);assert.deepEqual([r.stellen[0].jaNein,r.stellen[0].zug,r.stellen[0].erst],[false,true,false])});
+
+// KU.3: „Link zu dieser Stelle“ nur in der Pause und nur mit ctx.link; nennt die Nummer des stehenden Schritts
+test('Kurslauf: Link zu dieser Stelle in der Pause',async()=>{const K=lade('probe-n'),L='Link zu dieser Stelle',links=[];
+ const o=ctxFuer(['Ra7','Rh8#'],{aktion:o=>{if(o.ges.length==1){assert.equal(o.kn.some(k=>k[0]==L),false,'im Lauf kein Link');o.druck('Pause')}}});o.ctx.link=nr=>links.push(nr);
+ const q=spiele(o.ctx,K,{warte:w});for(let k=0;k<20;k++)await w();
+ assert.equal(o.kn.at(-1)[0],L);o.druck(L);assert.deepEqual(links,[o.stellen.at(-1)]);assert.equal(links[0],1);
+ o.druck('Weiter');await q;
+ const o2=ctxFuer(['Ra7','Rh8#'],{aktion:o=>{if(o.ges.length==1)o.druck('Pause')}}),q2=spiele(o2.ctx,K,{warte:w});for(let k=0;k<20;k++)await w();
+ assert.equal(o2.kn.some(k=>k[0]==L),false,'ohne ctx.link kein Knopf');o2.druck('Weiter');await q2});
