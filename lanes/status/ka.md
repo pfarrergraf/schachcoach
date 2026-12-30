@@ -2,6 +2,7 @@
 
 ## Sprüche
 
+- m-bauernhebel (neu, fehlt noch in `kurse/merksprueche.json`): Sachkern: Ein Bauernhebel lohnt sich nur, wenn du beide Schläge gerechnet hast (der hebelnde Bauer ist gedeckt) und die Linie, die der Tausch öffnet, deinen Figuren nützt. Vorschlag: „Wer hebelt, fragt zuvor: Wem öffnet sich das Tor?“ (8 Wörter). Der Kurs trägt ihn: Einstieg („Wichtig ist, wem sie danach nützt“), Paare Läufer e3/h6 (keine Linie für dich) und Springer f6/h6 (Bauer ungedeckt), Prüfliste Punkt 2 und 3, Schlusssatz („Wem nützt die Linie, die er öffnet?“).
 - m-abzug (neu, fehlt noch in `kurse/merksprueche.json`): Sachkern: Ein Abzug trifft zweimal, wenn hinter dem wegziehenden Stein eine Linie auf ein Ziel frei wird und der Stein selbst etwas schlägt, droht oder Schach gibt, ohne einfach zu fallen. Vorschlag: „Zieht der Vordere mit Drohung fort, trifft der Hintere dort.“ (10 Wörter). Der Kurs trägt ihn: Einstieg („Dann drohen beide auf einmal“), die Paare Bauer e4/e3 (Stein fällt) und Läufer e3/g5 (keine Linie), Prüfliste Punkt 1 und 2.
 - m-ueberlastung (neu, fehlt noch in `kurse/merksprueche.json`): Sachkern: Ein Verteidiger mit zwei Aufgaben erfüllt nur eine; greif beide gedeckten Steine an, wenn der Gegner keinen Zwischenzug hat. Vorschlag: „Wer zwei Herren dienen soll, dient keinem voll.“ (8 Wörter). Der Kurs trägt ihn: Einstieg („kann nicht an zwei Orten zugleich sein“), Teil 1 („Der Bauer konnte nur eine seiner beiden Aufgaben erfüllen“), Prüfliste Punkt 1 und Schlusssatz.
 - m-f7-f2 (neu, fehlt noch in `kurse/merksprueche.json`): Sachkern: Auf f7 schlägst du nur zu, wenn allein der König den Punkt deckt und ein zweiter Stein den Schlag stützt. Vorschlag: „Deckt nur der König f7, tut ein gestützter Schlag dort weh.“ (11 Wörter). Der Kurs trägt ihn: Teil 1 („Wer deckt den Bauern dort? Nur der König“), die Paare Springer h6/f6 (Deckung) und Läufer b5/c4 (Stütze), Prüfliste Punkt 1 und 2.
@@ -10,6 +11,17 @@
 - m-grundreihe: Spruch aus `kurse/merksprueche.json` („Ein Luftloch zur rechten Zeit, und das Matt ist weit.“). Der Kurs trägt ihn: verlockender Fehler h3 in „Dazwischen hilft nicht“ (Luftloch, aber jetzt fehlt die Zeit), „Die zweite Reihe“ (Luftloch hilft nur, wenn der Gegner es nicht beherrscht), Schlusssatz der Prüfliste.
 - n-opposition und n-quadrat: freigegeben in `kurse/merksprueche.json` (KAI), keine eigene Fassung mehr.
 - n-quadrat: Tritt der König ins Quadrat, kommt der Bauer nicht zur Tat. Sachkern: Kann der König am Zug ins Quadrat vom Bauern bis zur letzten Reihe treten, holt er ihn ein, sonst nicht. Der Kurstext sagt genau das („Was du mitnimmst“, Satz 1).
+
+## Stand 30.12. 10:10 (KA.6 m-bauernhebel; m-ablenkung zurückgestellt)
+
+- **m-ablenkung nicht gebaut**, Wunsch an mu im Beiblatt: Keine der drei geht-Stellungen zeigt eine Ablenkung. Italienisch (Sg4): der Turm b6 hängt schon vorher (Dxb6 +7,2 laut Liste), und Sg4 ist ein Abzug auf der e-Linie; die Dame e4 muss weg, ob f6 sie deckt oder nicht. Caro-Kann Vorstoß (Sxb5): b5 ist zweimal angegriffen (Sc3, Lf1) und nur einmal gedeckt; nach Dxb5 nimmt Lxb5 die Dame (Zweig der Liste +13,2), es ist Zählen, nicht Ablenkung. London (Txe4): dieselbe Stellung wie m-ueberlastung „Der Bauer auf d5“ (nur Turm b8 statt d8) mit demselben Schlag; Sxc4 sofort ist sogar besser (+7,4 gegen +7,2).
+- Neu `kurse/m-bauernhebel.json` (Rang 6, Stufe 1600, „Der Bauernhebel“, Gruppe Bauernstruktur) mit `.wert.json`; alle Stellungen aus `kurse/plan/muster.json` (mu: 3 geht, 2 gehtNicht), folge = Liste ohne ersten Zug.
+- Teile: Der Hebel öffnet die Diagonale (Caro-Kann Vorstoß: dxc5 a6 c3, +4,7; Fehlzug c3 c4, +1,3) · Schwarz hebelt (Spanisch nach 9.g4, Schwarz am Zug: d5 exd5 Lxg4 mit Fesselung, −5,0) · Ein Springer Unterschied (Sh6 statt Sf6: d5?? Lxd5, roter Pfeil; vorher −3,0, danach 0,0; besser Sxg4) · Zu früh gehebelt (Slawisch nach 5…e5: dxe5 Se4 Dxd5, +3,9; Fehlzug Sxe5 Sc6, +1,3) · Was Schwarz vorher tut (abweichung, Slawisch vor e5: Sc6, +0,2) · Prüfliste (Kontakt, beide Schläge, offene Linie). Kurzfassung [1,3,6].
+- Das zweite Paar (Läufer e3/h6, fehlt oeffnung) steht nur in gehtNicht und damit in „Geht das hier?“, nicht als eigener Teil: auf h6 hängt der Läufer schon vor dem Hebel (gxh6), als Teil lehrte er eher „Figur hängt“ als „Linie fehlt“.
+- `in`: e-caro-vorstoss, e-spanisch, e-slawisch (wie die Liste; alle drei im Kurs gezeigt). Kein Partiebezug (keiner belegt), keine Statistik-Tafel.
+- Test: eigener Test in `tests/kurse-serie-m.test.mjs` (Paare e3/h6 und f6/h6, Le3 sieht c5 erst nach dxc5, Lf8 hinter Se7, Sf6 deckt d5, Sh6 nicht, Fesselung nach Lxg4, Slawisch: e5 greift f6 an, nach Dxd5 hängt e4, Fehlzüge c3 und Sxe5, Abweichung eine Stelle vor e5, Bilanzen).
+- Durchsicht 390x800 hell, VOLL=1: alles sichtbar, Geht das hier? 5 von 5. Gate grün (1918 pass, 0 fail, 4 übersprungen; check.mjs in Ordnung).
+- Für KAI zum Sprechen: m-bauernhebel ganz (neu).
 
 ## Stand 30.12. 09:50 (KA.6 m-abzug, ready d6f55aa2)
 
@@ -282,4 +294,4 @@ Alle Punkte aus ka-gegen1 sind in einem Durchgang berichtigt (Commits 2ccce197 u
 
 ## Nächster Schritt
 
-KA.6 weiter: m-ablenkung (Rang 5; Stellungen in kurse/plan/muster.json, 3 geht, 2 gehtNicht), danach m-bauernhebel (Rang 6, 3/2). m-zugzwang, m-f7-f2, m-ueberlastung und m-abzug warten nur auf den Merkspruch (Integrator).
+KA.6 weiter: m-zwischenzug und folgende haben in kurse/plan/muster.json noch keine Stellungen; m-ablenkung wartet auf neue Stellungen von mu (Wunsch im Beiblatt). Liegen neue Stellungen vor, den nächsten Musterkurs nach Rang bauen; sonst Berichtigungen aus handoff/answers/ka.md. m-zugzwang, m-f7-f2, m-ueberlastung, m-abzug und m-bauernhebel warten nur auf den Merkspruch (Integrator).
