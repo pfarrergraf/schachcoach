@@ -90,6 +90,11 @@ Stand 30.12.2026 (Konto c1).
   der Nein-Weg entfällt (vermerkt) bei Filmen über 100 Bilder (e-london 208 Bilder: nach 600 s erst bei zwei Dritteln). Sichttest probe-n, probe-e, probe-m, n-turmmatt hell:
   146 ok, 0 FEHL; e-london, m-griechisches-geschenk hell: 90 ok, 0 FEHL. Bekannte Grenze: in der Pause (eine Knopfzeile mehr) passt die Probetafel mit sieben Stufen bei
   412×790 nicht ganz ins Gesprächsfeld (GM-Zeile verdeckt); im Film passt sie. Spur-Gate 1890/1891, einziger Fehler extern (KN.6 n-fern, siehe waits_on); `check` in Ordnung.
+- **KU.5 Browserprüfung** (abgehakt): `tests/kurse-sicht.mjs` spielt den bekannten Fehler jetzt für jeden Kurs mit `w` an der ersten Frage (erster Eintrag; probe-n Turm a8 mit Schach,
+  probe-e Läufer schlägt h7), prüft, dass der Grund als Blase steht, und wartet nach der Widerlegung auf die Frage. Lauf `KURSE=probe-n,probe-e` bei 390×800, 412×790, 1280×800,
+  hell und dunkel: 170 ok, 0 FEHL, kein Seitenfehler. Bilder unter `/tmp/kurse-sicht/<id>-<B>x<H>-<light|dark>-<art>.png` mit art = film, pause, frage, fehler, widerlegung,
+  selbst, zurueck, loesung, ende (Link-Einstieg = film beim ersten Besuch und frage über einen neuen Link bei offener App), probe-e dazu tafel, tafel-pfeile, tiefer.
+  Angesehen: probe-e-390x800-light-widerlegung, probe-n-412x790-dark-widerlegung, probe-n-1280x800-dark-selbst: nichts überlappt, Text ohne Scrollen lesbar, Brett frei.
 
 ## Annahmen (selbst entschieden)
 
@@ -177,5 +182,5 @@ Stand 30.12.2026 (Konto c1).
 
 ## Nächster Schritt
 
-ku-sicht1 fertig bis auf die zwei Sätze in `uebe`, die auf den Stimm-Agenten warten (`grep "bedingungKurz\|besser" tools/stimme.mjs`): dann Überschrift
-`SAETZE.fehlt='Bedingung: {t}'` mit `Ku.bedingungKurz(b)` und nach dem besseren Zug `SAETZE.besser` mit `Ku.zugWorte(…)`. Sonst weiter mit KU.5, KU.6, Rest KU.7b.
+Wenn `grep "bedingungKurz\|besser" tools/stimme.mjs` trifft: in `uebe` Überschrift `SAETZE.fehlt='Bedingung: {t}'` mit `Ku.bedingungKurz(b)` und nach dem besseren Zug
+`SAETZE.besser` mit `Ku.zugWorte(…)`. Sonst KU.6 (Stimme vorbereiten: `texte(K)` zerlegbar, `--texte` gibt es schon; Zahl der Sätze je Kurs unter `wiring`), dann Rest KU.7b.
