@@ -120,16 +120,22 @@ export const LEHRE={
   {vor:'Rd1+ Ke7 Rd4 Ke6 Kc7 Rc2+ Kb6 Rf2 Kc6 Rf8',m:'b8=Q',widerlegung:['Rxb8']}]}
 };
 
-export const SERIE=['n-opposition','n-quadrat','n-damenmatt','n-sechste','n-halten'];
+export const SERIE=['n-opposition','n-quadrat','n-damenmatt','n-sechste','n-halten',
+ 'n-turm-grundreihenmatt','n-fern'];
 // Vorrang haben die übertragbaren Lehrzüge; die Tablebase darf sie ablehnen.
 export const SERIENPLAN={
  'n-opposition':['Kd4'],
  'n-quadrat':['a5','a6','a7','a8=Q'],
  'n-damenmatt':['Qd3'],
  'n-sechste':['Kd6'],
- 'n-halten':['Ke7']
+ 'n-halten':['Ke7'],
+ 'n-turm-grundreihenmatt':['Ra8+','Rxb8#'],
+ 'n-fern':['a6','a7','a8=Q']
 };
 const SERIENFEHLER={
+ // Nach Ra7 genügt h6: Luft, das Matt ist weg, Schwarz behält zwei Mehrbauern.
+ 'n-turm-grundreihenmatt':[{vor:[],m:'Ra7',n:1}],
+ 'n-fern':[{vor:'a6 Ke6 a7 Kd6 Kg4 Kc6 Kh4 Kb6'.split(' '),m:'Kh5'}],
  'n-damenmatt':[{vor:'Qd3 Ke6 Qe4+ Kf6 Qd5 Kg6 Qe5 Kf7 Qd6 Kg7 Qe6 Kh7 Qf6 Kg8 Qe7 Kh8'.split(' '),m:'Qf7'}]
 };
 
@@ -160,7 +166,7 @@ export async function serie(e,tb,{plan=SERIENPLAN[e.id]??[]}={}){
    // Keine beliebigen Figureneinsteller: Bauern-/Königstempi und Pattfallen.
    // Nach der Umwandlung keine allgemeinen Damen-Pattfragen in einen
    // Bauernkurs mischen: Die Frage gehört zum eigentlichen Lernmotiv.
-   for(const z of umw===undefined?d.moves.filter(z=>-wert(z.category)<wert(d.category)):[]){
+   for(const z of umw===undefined&&!SERIENFEHLER[e.id]?.length?d.moves.filter(z=>-wert(z.category)<wert(d.category)):[]){
     const a=new Chess(c.fen()),zug=a.move(z.san);
     if(zug.piece==='k'||zug.piece==='p'&&!zug.promotion||a.isStalemate())kandidaten.push({fen:c.fen(),m:z.san,
      prioritaet:a.isStalemate()?0:zug.piece==='p'?1:2});
@@ -196,7 +202,7 @@ export async function serie(e,tb,{plan=SERIENPLAN[e.id]??[]}={}){
   const tbWert=fuer(d,a),widerlegung=[];
   // Bis zu vier beste Halbzüge mit exaktem Schlussurteil; ein Matt wird
   // nur ausgewiesen, wenn es tatsächlich auf dem Brett steht.
-  for(let n=0;n<4&&!a.isGameOver();n++){
+  for(let n=0;n<(f.n??4)&&!a.isGameOver();n++){
    const z=a.turn()===e.seite?besterLernzug(d):gegenwehr(d)[0];
    a.move(z.san);widerlegung.push(z.san);d=await lade(a.fen());
    if(fuer(d,a)!==tbWert)throw Error(`${e.id}: Widerlegung ändert das Urteil`);

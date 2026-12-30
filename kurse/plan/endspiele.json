@@ -2361,7 +2361,68 @@
         "stand": "2026-12-30T01:42:03.518Z",
         "sha256": "89ba68b9a8fcbc208bacee346c7e94939aa706611d3e836ed639cbfe00da61b4"
       }
-    }
+    },
+    "plan": [
+      "a6",
+      "a7",
+      "a8=Q"
+    ],
+    "folge": [
+      "a6",
+      "Ke6",
+      "a7",
+      "Kd5",
+      "a8=Q+"
+    ],
+    "ende": "umwandlung",
+    "bisMatt": [
+      "Kc4",
+      "Ke3",
+      "Kc5",
+      "Qd8",
+      "Kc4",
+      "Qd6",
+      "Kc3",
+      "Qc5+",
+      "Kb2",
+      "Kd2",
+      "Kb1",
+      "Kc3",
+      "Ka1",
+      "Kb3",
+      "Kb1",
+      "Qg1#"
+    ],
+    "fehler": [
+      {
+        "fen": "8/P4p2/1k6/8/7K/5P2/8/8 w - - 5 5",
+        "vor": [
+          "a6",
+          "Ke6",
+          "a7",
+          "Kd6",
+          "Kg4",
+          "Kc6",
+          "Kh4",
+          "Kb6"
+        ],
+        "m": "Kh5",
+        "tb": "draw",
+        "widerlegung": [
+          "Kxa7",
+          "f4",
+          "Kb6",
+          "f5"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=8%2F5p2%2F1k6%2F5P1K%2F8%2F8%2F8%2F8%20b%20-%20-%200%201",
+          "stand": "2026-12-30T03:22:36.126Z",
+          "sha256": "ef1ba410306cacf8c2f1b71ba743ab3ef2c06e1a06cd515fe32fe9dbef75989a"
+        }
+      }
+    ]
   },
   {
     "id": "n-turm-grundreihenmatt",
@@ -2394,7 +2455,35 @@
         "stand": "2026-12-30T01:42:04.110Z",
         "sha256": "335847b7f99979214c292122e6010f0877663c271fbe9c92fa4d456f58ed6285"
       }
-    }
+    },
+    "plan": [
+      "Ra8+",
+      "Rxb8#"
+    ],
+    "folge": [
+      "Ra8+",
+      "Rb8",
+      "Rxb8#"
+    ],
+    "ende": "matt",
+    "fehler": [
+      {
+        "fen": "7k/6pp/1r6/8/8/8/8/R5K1 w - - 0 1",
+        "vor": [],
+        "m": "Ra7",
+        "tb": "loss",
+        "widerlegung": [
+          "h6"
+        ],
+        "ende": "tablebase",
+        "quelle": {
+          "art": "tablebase",
+          "url": "https://tablebase.lichess.ovh/standard?fen=7k%2FR5p1%2F1r5p%2F8%2F8%2F8%2F8%2F6K1%20w%20-%20-%200%201",
+          "stand": "2026-12-30T03:22:32.121Z",
+          "sha256": "f4e689ce6b08a56e8adbc8ca69c54c30d35c20e31f78af366a3c483137f2287b"
+        }
+      }
+    ]
   },
   {
     "id": "n-koenigsdurchbruch",

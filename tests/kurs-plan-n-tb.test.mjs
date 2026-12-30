@@ -123,13 +123,23 @@ for(const id of SERIE)test(`KN.6 ${id}: kompakte Folge bis Matt oder gesichertes
    assert.equal(v.fen(),f.fen,id+' belegter Nebenweg zur Fehlerstellung');
   }else assert.ok(fragen.has(epd(f.fen)),id+' Fehlzug gehört zum Kern vor der Umwandlung');
   assert.ok(!f.m.includes('='),id+' keine themenfremde Unterverwandlungsfrage');
-  assert.equal(f.tb,e.ziel==='remis'?'loss':'draw');
+  assert.ok((e.ziel==='remis'?['loss']:['draw','loss']).includes(f.tb));
   a.move(f.m);for(const san of f.widerlegung)a.move(san);
   assert.equal(new URL(f.quelle.url).searchParams.get('fen'),`${epd(a.fen())} 0 1`);
   assert.match(f.quelle.sha256,/^[a-f0-9]{64}$/);
  }
  assert.equal(new Set(e.fehler.map(f=>epd(f.fen))).size,e.fehler.length);
  assert.equal(new Set(e.fehler.map(f=>f.m)).size,e.fehler.length);
+});
+
+test('KN.6 Grundreihenmatt: Matt erzwingen statt auf die siebte Reihe wechseln',()=>{
+ const e=liste.find(e=>e.id==='n-turm-grundreihenmatt');
+ assert.deepEqual(e.folge,['Ra8+','Rb8','Rxb8#']);
+ assert.equal(e.fehler.length,1);
+ assert.deepEqual(e.fehler[0].vor,[]);
+ assert.equal(e.fehler[0].m,'Ra7');
+ assert.equal(e.fehler[0].tb,'loss');
+ assert.deepEqual(e.fehler[0].widerlegung,['h6']);
 });
 
 for(const id of SERIE)test(`KN.6 ${id}: alle Züge, Alternativen und Fehler gegen externe Belege`,async t=>{
