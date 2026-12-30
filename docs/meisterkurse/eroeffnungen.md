@@ -272,6 +272,39 @@ Beim Einsammeln wird jedes Ergebnis gegen `SERIE`, Kern, Seite und die SHA-256 v
 - `muster`: nur SAN-Treffer der Regeln aus `kurse/plan/muster.json` (`zaehlung` mit `san`), mit Halbzug; kein Urteil, ob das Motiv trägt.
 - `abschnitte`: Vorschlag – Kern und Buch 1400, bis Halbzug 30 1400, 30–60 1800, danach 2200.
 - `stat`: Status gegen `kurse/stufen.json` (gezaehlt, erfasst-ohne-besuche, stellung-nicht-erfasst, jenseits-ply); keine Zahl geschätzt.
-- `partie`: null, bis der Abgleich mit dem lokalen Elite-Auszug (ke-q1) als eigene Scheibe folgt.
+- `partie`: Meisterpartie als Bezug (ke-q1, Tabelle unten); die Hauptfolge bleibt B/S/E.
 
 Noch kein Serienkurs eingesammelt.
+
+
+
+### Meisterpartien je Eröffnung (ke-q1)
+
+Quelle: Masters-Explorer, Abfrage der Kernstellung mit `since=2023&topGames=15`, nur Siege der Lernseite; Abruf 2026-12-30,
+19 Stellungs- und 53 PGN-Abfragen (eine je Sekunde, ohne Anmeldung), keine Wikipedia-Abfrage nötig.
+Zweite Quelle: lokaler Broadcast-Auszug (~/.local/share/schachcoach/roh/elite/lichess_db_broadcast_*.pgn.zst (36 Monatsdateien gelesen)); eine Partie gilt nur als belegt, wenn ihre vollständige Zugfolge dort
+mit denselben Spielern exakt gleich steht. Wahl unter den belegten: am Brett vor online und Armageddon, dann klassisch vor schnell
+(Tempo aus der ersten Uhrzeit im Auszug: ab 60 min klassisch, ab 10 min schnell), dann Explorer-Rang. Kommentare des Auszugs werden nicht übernommen.
+Die Partie ist der Bezug zur Eröffnung, nicht die Hauptfolge; `hauptfolgeGemeinsamBis` nennt, wie lange beide gleich laufen.
+
+| Kurs | Partie | Turnier, Ort, Datum | Erg. | Tempo | Halbzüge | Kern bei | gleich mit Hauptfolge |
+| --- | --- | --- | --- | --- | ---: | ---: | ---: |
+| e-italienisch | [Caruana, F. – Carlsen, M.](https://explorer.lichess.ovh/masters/pgn/O9l9DaGM) | CCT Final KO 2023, Toronto CAN, 2023.12.14 | 1-0 | schnell | 71 | 5 | – |
+| e-caro-kann | [Carlsen, M. – Rapport, R.](https://explorer.lichess.ovh/masters/pgn/xaWW1Qbq) | FIDE World Rapid Team, Almaty KAZ, 2024.08.02 | 0-1 | schnell | 45 | 2 | – |
+| e-beschleunigter-drache | [Firouzja, Alireza – Abdusattorov, Nodirbek](https://explorer.lichess.ovh/masters/pgn/99jlOhc5) | FIDE World Rapid Team, London ENG, 2025.06.13 | 0-1 | schnell | 168 | 8 | – |
+| e-slawisch | [Carlsen, M. – Firouzja, Alireza](https://explorer.lichess.ovh/masters/pgn/760Lo8sq) | CCT Final Playoff 2023, Toronto CAN, 2023.12.12 | 0-1 | schnell | 72 | 4 | – |
+| e-laeuferspiel | [Aravindh, Chithambaram VR. – Artemiev, V.](https://explorer.lichess.ovh/masters/pgn/dK25MFyF) | 10th Gashimov Mem Rapid, Shusha AZE, 2024.09.27 | 0-1 | schnell | 154 | 3 | – |
+| e-philidor | [Karthikeyan, M2. – Panchanathan, M.](https://explorer.lichess.ovh/masters/pgn/jkjtZQxS) | 58th Biel Master Open, Biel SUI, 2025.07.18 | 1-0 | klassisch | 91 | 4 | – |
+| e-schottisch | [Christiansen, Johan-Sebastian – Tabatabaei, M.](https://explorer.lichess.ovh/masters/pgn/o2Y0j68p) | Bundesliga 2024-25, Deggendorf GER, 2025.04.26 | 0-1 | klassisch | 174 | 5 | – |
+| e-indisch-gegen-london | [Nakamura, Hi – Caruana, F.](https://explorer.lichess.ovh/masters/pgn/RX7gmxPB) | Clutch Chess: Champions, Saint Louis USA, 2025.10.27 | 1-0 | schnell | 97 | 2 | – |
+| e-spanisch | [Caruana, F. – Carlsen, M.](https://explorer.lichess.ovh/masters/pgn/Xt4rw0tc) | 85th Tata Steel Masters, Wijk aan Zee NED, 2023.01.22 | 0-1 | klassisch | 66 | 5 | – |
+| e-damenbauer-e6 | [Wojtaszek, R. – Fedoseev, Vl3](https://explorer.lichess.ovh/masters/pgn/CLt0AoUA) | FIDE World Cup 2025, Goa IND, 2025.11.08 | 1-0 | klassisch | 39 | 2 | – |
+| e-wien | [Dubov, Daniil – Keymer, Vincent](https://explorer.lichess.ovh/masters/pgn/Ng8yM8in) | Tata Steel India Rapid, Kolkata IND, 2024.11.15 | 0-1 | schnell | 150 | 3 | – |
+| e-mittelgambit | [Pechac, Jergus – Fedoseev, Vl3](https://explorer.lichess.ovh/masters/pgn/CyREtBm4) | FIDE World Cup 2023, Baku AZE, 2023.08.04 | 0-1 | schnell | 102 | 3 | – |
+| e-englund | [Grinev, V. – Vinogradnik, V.](https://explorer.lichess.ovh/masters/pgn/0ve7NWm3) | Ukrainian Chess Warriors, Lviv UKR, 2024.03.15 | 1-0 | unbekannt | 51 | 2 | – |
+| e-russisch | [Carlsen, M. – Rapport, R.](https://explorer.lichess.ovh/masters/pgn/FSzHFHOH) | 85th Tata Steel Masters, Wijk aan Zee NED, 2023.01.21 | 1-0 | klassisch | 71 | 4 | – |
+| e-caro-sf3 | [Piorun, K. – Donchenko, Alexa](https://explorer.lichess.ovh/masters/pgn/LgpE3FNm) | 25th Sants Open 2024, Barcelona ESP, 2024.08.28 | 0-1 | klassisch | 80 | 3 | – |
+| e-koenigsgambit | [Pechac, Jergus – Tabatabaei, M.](https://explorer.lichess.ovh/masters/pgn/UyvfCll9) | Tata Steel Challengers, Wijk aan Zee NED, 2023.01.15 | 0-1 | klassisch | 90 | 3 | – |
+| e-vierspringer | [Caruana, F. – Firouzja, Alireza](https://explorer.lichess.ovh/masters/pgn/3FpbQwaw) | Chessable Masters Winners, chess.com INT, 2025.02.18 | 0-1 | schnell, online | 152 | 6 | – |
+| e-veresov | [Bortnyk, Olexandr – Hovhannisyan, R.](https://explorer.lichess.ovh/masters/pgn/ZBsBFTwy) | World Rapid 2025, Doha QAT, 2025.12.26 | 0-1 | schnell | 97 | 3 | – |
+| e-caro-vorstoss | [Caruana, F. – Carlsen, M.](https://explorer.lichess.ovh/masters/pgn/sm9dMfv9) | SuperUnited CRO Rapid 2025, Zagreb CRO, 2025.07.04 | 0-1 | schnell | 114 | 5 | – |

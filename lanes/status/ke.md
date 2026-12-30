@@ -1,4 +1,19 @@
-# Spur KE – Sammelrechnung der übrigen 19 Eröffnungen läuft (ke-serie1)
+# Spur KE – Serie läuft, Einsammeln gebaut (ke-serie1)
+
+## Ergebnis (30.12. 01:40, Runde Einsammeln)
+
+Commit fc300e6 (ready): `node tools/kurs-linien.mjs --einsammeln <externer Ordner>` übernimmt
+fertige `<id>.json` einmalig in `kurse/plan/eroeffnungen.json` (ohne Engine). Prüfung je
+Ergebnis gegen SERIE, Kern, Seite, SHA-256 von human.json/linien.json, sonst Abbruch.
+Ergänzt `muster` (SAN-Regeln aus muster.json, Halbzug), `abschnitte` (Vorschlag
+1400/1800/2200), `stat[].status` gegen kurse/stufen.json, `partie=null` mit Grund ke-q1.
+London: nur `fallenSerie`, `fallenSuche`, `statSerie`, `musterSerie`; Hauptfilm, alte
+Fallen und stat byte-gleich. Prüfhelfer in tests/kurs-plan-e-pruef.mjs, neuer Test
+tests/kurs-plan-e-einsammeln.test.mjs. Gate: kurs-plan-e* 31/31, check.mjs, --check grün.
+Noch keine neuen Plandaten. Trockenlauf mit den echten Ergebnissen (London, Italienisch)
+besteht pruefeKurs: Italienisch 60 Halbzüge (40 B, 20 E), 3 Abweichungen, beide Fallen,
+2 Fragen; London 2 Baumfallen (Ne4 nach dxe5, e6 nach Ne4). Fallen-EPDs nicht in
+stufen.json (Halbzug 9/10) – nach dem Einsammeln an sf melden.
 
 ## Ergebnis (30.12., Runde nach ke-serie1)
 
@@ -57,5 +72,5 @@ E-Züge ohne dreifache Wiederholung (Stockfish sieht die Partiegeschichte nicht)
 
 ## Nächster Schritt
 
-Lauf prüfen (pid, Log); --einsammeln bauen; Paket 1 (Italienisch, Caro-Kann,
-Beschleunigter Drache, Slawisch) plus London-Fallen einsammeln, Gate, ready.
+Lauf prüfen (30.12. 01:51, Slawisch bei 75 Suchen; 01:48: London, Italienisch, Caro-Kann, Drache fertig und im Trockenlauf grün; Slawisch läuft seit 01:47, ~01:58 fertig);
+sobald e-beschleunigter-drache und e-slawisch fertig sind: --einsammeln, Gate, Commit, ready (Paket 1 plus London-Fallen); stat-EPDs an sf melden.
