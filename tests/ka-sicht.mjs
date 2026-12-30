@@ -24,17 +24,18 @@ const knopf=(p,name)=>p.getByRole('button',{name,exact:true});
 for(const[w,h]of GROESSEN)for(const cs of SCHEMA){const ctx=await br.newContext({viewport:{width:w,height:h},colorScheme:cs});await ctx.addInitScript(()=>{Math.random=()=>0});
  const p=await ctx.newPage(),tag=`${id}-${w}x${h}-${cs}`;
  p.on('pageerror',e=>{fehler++;console.log('PAGEERR',tag,e.message)});p.on('console',m=>{if(m.type()=='error'&&!/favicon|404/.test(m.text()))console.log('CONSOLE',tag,m.text().slice(0,160))});
- const bild=async n=>{await p.screenshot({path:`${OUT}/${tag}-${n}.png`});const m=await mess(p);const ok=m.brett&&m.blase&&m.quer&&!m.knoepfe.some(k=>k[0]=='!');if(!ok)fehler++;
+ const bild=async(n,muss)=>{await p.screenshot({path:`${OUT}/${tag}-${n}.png`});const m=await mess(p);const ok=m.brett&&m.blase&&m.quer&&!m.knoepfe.some(k=>k[0]=='!')&&(!muss||muss(m));if(!ok)fehler++;
   console.log(ok?'ok  ':'FEHL',`${tag}-${n}`,JSON.stringify(m))};
  const hin=async nr=>{await p.evaluate(x=>location.hash=x,Ku.link(K,nr))};
  await p.goto(URL0+Ku.link(K,1));await p.waitForTimeout(3200);await bild('film');
- // Fragen: richtig, dann über den Link erneut an dieselbe Frage und der Fehlzug (Grund, bei w die Widerlegung am Brett)
+ // Fragen: richtig, dann über den Link erneut an dieselbe Frage und der Fehlzug (Grund, bei w die Widerlegung am Brett);
+ // nach einer Widerlegung neu laden, sonst setzt die noch laufende Widerlegung Züge aufs Brett der nächsten Frage (kurse-lauf.js, Folge-Schleife ohne alive())
  for(const b of FR){const F=b.frage,fz=F.w?Object.keys(F.w)[0]:FEHL[F.m];
   await hin(b.nr);await knopf(p,'Lösung').waitFor({timeout:20000});await p.waitForTimeout(600);await bild(`f${b.nr}`);
-  await zieh(p,b.fen,F.m.replace(/[!?]+$/,''),K.seite);await p.waitForTimeout(1500);await bild(`f${b.nr}-richtig`);
+  await zieh(p,b.fen,F.m.replace(/[!?]+$/,''),K.seite);await p.waitForTimeout(1500);await bild(`f${b.nr}-richtig`,m=>!m.knoepfe.includes('Lösung'));
   if(!fz||!new Chess(b.fen).moves().includes(fz)){console.log('FEHL',tag,`f${b.nr} kein legaler Fehlzug`,fz);fehler++;continue}
   await hin(1);await p.waitForTimeout(800);await hin(b.nr);await knopf(p,'Lösung').waitFor({timeout:20000});await p.waitForTimeout(600);
-  await zieh(p,b.fen,fz,K.seite);await p.waitForTimeout(2200);await bild(`f${b.nr}-fehler`);if(F.w){await p.waitForTimeout(5600);await bild(`f${b.nr}-widerlegung`);await p.waitForTimeout(1700);await bild(`f${b.nr}-widerlegung2`)}}
+  await zieh(p,b.fen,fz,K.seite);await p.waitForTimeout(2200);await bild(`f${b.nr}-fehler`);if(F.w){await p.waitForTimeout(5600);await bild(`f${b.nr}-widerlegung`);await p.waitForTimeout(1700);await bild(`f${b.nr}-widerlegung2`);await p.goto('about:blank');await p.goto(URL0+Ku.link(K,1));await p.waitForTimeout(3200)}}
  // Prüfliste: jedes Bild des letzten Teils (Felder, Pfeile), dann läuft der Film an „Geht das hier?“
  for(const nr of PL){await hin(nr);await p.waitForTimeout(1800);await bild(`pruef${nr}`)}
  if(!L.length){await ctx.close();continue}

@@ -137,7 +137,9 @@ test('e-italienisch: Berichtigungen kb-ital1/kb-ital2 (Dame d7 vor Springer a5, 
 test('e-italienisch: Abzweigungen ab Zug 6 (ka-ital7), Fehler beider Seiten mit Zahl, Strafe und Bilanz',()=>{
  const H=lies('human.json'),Ab=K.teile.filter(T=>T.art=='falle'&&T.tiefer);
  const soll={'Der Bauer eilt nach d4':{fuer:'b',fehler:'d4',strafe:['exd4','cxd4','Bb4+','Nc3','Nxe4'],wv:20,cp:-100},
-  'Der Bauer auf a6':{fuer:'w',fehler:'a6',strafe:['d4','Ba7','Nxe5'],wv:20,cp:200}};
+  'Der Bauer auf a6':{fuer:'w',fehler:'a6',strafe:['d4','Ba7','Nxe5'],wv:20,cp:200},
+  'Der Springer am Rand':{fuer:'w',fehler:'Na5',strafe:['b4','Nxc4','bxc5','Na5','Nxe5'],wv:20,cp:120},
+  'Der Läufer weicht nach b3':{fuer:'b',fehler:'Bb3',strafe:['dxe4','dxe4','Qxd1','Bxd1','Nxe4'],wv:20,cp:-120}};
  assert.deepEqual(Ab.map(T=>T.k),Object.keys(soll));
  const i=K.teile.findIndex(T=>T.k=='Was du mitnimmst');assert.equal(i,K.teile.length-1);
  for(const T of Ab){const o=soll[T.k],wo=T.k;assert.equal(T.fuer,o.fuer,wo);assert.equal(T.gesund,true,wo);assert.ok(T.stufe>K.stufe,wo);
@@ -161,4 +163,15 @@ test('e-italienisch: Abzweigungen ab Zug 6 (ka-ital7), Fehler beider Seiten mit 
  // Fehler von Schwarz: die Frage nach d4 mit dem ruhigen Fehlzug Te1, am Ende ein Bauer mehr und der schwarze König auf f8 ohne Rochade
  const q=fragen.find(b=>b.frage.m=='d4'&&b.teil==K.teile.indexOf(Ab[1]));assert.ok(q&&q.tiefer&&q.frage.karte);assert.ok(q.frage.w.Re1);
  const a6=P.filter(x=>x.teil==K.teile.indexOf(Ab[1])).at(-1),h2=new Chess(a6.fen),m=(f)=>h2.board().flat().filter(x=>x&&x.color==f&&x.type=='p').length;
- assert.equal(m('w')-m('b'),1);assert.equal(h2.get('f8')?.type,'k');assert.doesNotMatch(a6.fen.split(' ')[2],/[kq]/)});
+ assert.equal(m('w')-m('b'),1);assert.equal(h2.get('f8')?.type,'k');assert.doesNotMatch(a6.fen.split(' ')[2],/[kq]/);
+ // Springer am Rand: b4 greift a5 und c5 zugleich an (Frage mit Fehlzug Lb3), am Ende Material gleich, aber drei schwarze Bauern auf der c-Linie
+ const ti=T=>K.teile.findIndex(x=>x.k==T),q3=fragen.find(b=>b.frage.m=='b4'&&b.teil==ti('Der Springer am Rand'));assert.ok(q3&&q3.tiefer&&q3.frage.karte&&q3.frage.w.Bb3);
+ const g3=new Chess(q3.fen);g3.move('b4');assert.deepEqual(['a5','c5'].map(f=>g3.get(f)?.type),['n','b']);assert.equal(g3.get('b4')?.type+g3.get('b4')?.color,'pw');
+ const e3=new Chess(P.filter(x=>x.teil==ti('Der Springer am Rand')).at(-1).fen),wert=(c,f)=>c.board().flat().filter(x=>x&&x.color==f).reduce((s,x)=>s+({p:1,n:3,b:3,r:5,q:9,k:0})[x.type],0);
+ assert.equal(wert(e3,'w'),wert(e3,'b'));assert.deepEqual(['c7','c6','c5'].map(f=>e3.get(f)?.type+e3.get(f)?.color),['pb','pb','pb']);
+ // Läufer nach b3: vor dem Fehler deckt nur d3 den Bauern e4, die Damen auf der d-Linie; am Ende ein Bauer weniger ohne Damen
+ const w3=P.find(x=>x.teil==ti('Der Läufer weicht nach b3')&&x.zug?.san=='Bb3'),v3=new Chess(w3.zug.before);
+ assert.equal(v3.get('d1')?.type,'q');assert.equal(v3.get('d8')?.type,'q');
+ const e4=new Chess(P.filter(x=>x.teil==ti('Der Läufer weicht nach b3')).at(-1).fen);assert.equal(wert(e4,'b')-wert(e4,'w'),1);assert.ok(!/q/i.test(e4.fen().split(' ')[0]));
+ // Der Hauptweg fragt an derselben Stelle schon nach exd5 mit dem Fehlzug Lb3
+ assert.ok(fragen.some(b=>b.frage.m=='exd5'&&b.frage.w?.Bb3&&Ku.epd(b.fen)==Ku.epd(w3.zug.before)))});
