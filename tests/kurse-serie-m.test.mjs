@@ -4,7 +4,7 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const LISTE=['m-gabel','m-grundreihe','m-zugzwang','m-f7-f2','m-ueberlastung','m-abzug','m-bauernhebel','m-zwischenzug','m-ablenkung','m-koenig-im-zentrum','m-freibauer','m-spiess','m-springervorposten','m-doppelschach','m-dauerschach'];
+const LISTE=['m-gabel','m-grundreihe','m-zugzwang','m-f7-f2','m-ueberlastung','m-abzug','m-bauernhebel','m-zwischenzug','m-ablenkung','m-koenig-im-zentrum','m-freibauer','m-spiess','m-springervorposten','m-doppelschach','m-dauerschach','m-fesselung-e-linie'];
 const IDS=LISTE.filter(id=>fs.existsSync(new URL(`../kurse/${id}.json`,import.meta.url)));
 const buch=lies('book.json'),sprueche=lies('kurse/merksprueche.json'),plan=lies('kurse/plan/muster.json').muster,linien=lies('linien.json'),eroeff=lies('kurse/plan/eroeffnungen.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
@@ -429,3 +429,24 @@ test('m-dauerschach: nur Königszüge gegen jedes Schach, Paare Dame c5/a4 (notl
  const V=k.teile.find(T=>T.art=='abweichung'),u=new Chess();for(const m of wi.s.split(' ').slice(0,-7))u.move(m);assert.equal(u.fen(),V.fen);
  assert.equal(V.z[0][0],'Bf8');assert.ok(nach(V.fen,['Bf8']).attackers('g7','b').includes('f8'));assert.ok(wv(V.fen,['Bf8'])<-500);
  const zug=T=>T.z.filter(Array.isArray)[0][0];assert.equal(zug(k.teile.find(T=>T.fen==no.fen)),'Qg5+??');assert.equal(zug(k.teile.find(T=>T.fen==sz.fen)),'Qe1+??')});
+
+test('m-fesselung-e-linie: gefesselter Stein ohne Zug, Paare Läufer g4/e6 (bindung) und Bauer f4/f3 (druck), Sxe5 und d3 verschenken den Gewinn, Verteidiger sperrt mit Le7',{skip:!K['m-fesselung-e-linie']},()=>{
+ const k=K['m-fesselung-e-linie'],w=W['m-fesselung-e-linie'],N=x=>k.gehtNicht.find(S=>S.fehlt==x),nach=(f,L)=>{const c=new Chess(f);for(const m of L)c.move(m);return c},wv=(f,L)=>Ku.wertVon(w,nach(f,L).fen());
+ const [ru,rd,vs,ph]=k.geht,bi=N('bindung'),dr=N('druck'),zuege=(c,q)=>c.moves({verbose:true,square:q}).length;
+ // gefesselt: nach dem Angriff hat der Stein vor dem König keinen legalen Zug
+ assert.equal(zuege(nach(ru.fen,['d4']),'e5'),0);assert.equal(zuege(nach(rd.fen,['d5']),'e4'),0);assert.equal(zuege(nach(vs.fen,['Re1']),'e4'),0);
+ for(const S of[ru,rd,vs])assert.ok(nach(S.fen,[S.m,...S.folge]).history({verbose:true}).at(-1).captured,S.aus+': die Folge schlägt den gefesselten Stein');
+ // bindung: nur der Läufer steht anders, auf e6 sperrt er die Linie, der Springer schlägt mit Schach
+ assert.deepEqual(unterschied(ru.fen,bi.fen),['e6','g4']);const b=nach(bi.fen,['d4','Nxf3+']);assert.ok(b.inCheck());
+ assert.ok(Ku.wertVon(w,bi.fen)>300&&Math.abs(wv(bi.fen,['d4']))<100);assert.equal(bi.besser,'Ng5');
+ // druck: nur der Bauer steht anders, auf f3 deckt er den Läufer e4, die Dame verlässt die Linie
+ assert.deepEqual(unterschied(ph.fen,dr.fen),['f3','f4']);assert.ok(new Chess(dr.fen).attackers('e4','w').includes('f3'));assert.ok(!new Chess(ph.fen).attackers('e4','w').includes('f4'));
+ assert.ok(Math.abs(Ku.wertVon(w,dr.fen))<100&&wv(dr.fen,['Bf5'])>400);assert.ok(wv(ph.fen,['Bf5','Nd2','d5'])<-200);
+ // Fragen: Russisch d4 (Sxe5 tauscht nur), Vierspringer Te1 (De2 ebenso, d3 vor der Fesselung lässt Sc5)
+ const F=Ku.bilder(k).filter(b=>b.frage).map(b=>b.frage);assert.equal(F.length,2);
+ assert.equal(F[0].m,'d4');assert.equal(F[0].w.Nxe5[1],'dxe5');assert.ok(wv(ru.fen,['Nxe5'])<150);
+ assert.equal(F[1].m,'Re1');assert.ok(F[1].ok.Qe2);assert.ok(wv(vs.fen,['Qe2'])>500);assert.equal(F[1].w.d3[1],'Nc5');assert.ok(zuege(new Chess(vs.fen.replace(' w ',' b ')),'e4')>0);assert.ok(wv(vs.fen,['d3'])<150);
+ // Verteidiger: eine Stelle vor Dd7 stellt Schwarz den Läufer nach e7, der Springer ist frei, ausgeglichen
+ const V=k.teile.find(T=>T.art=='abweichung'),u=new Chess();for(const m of ru.s.split(' ').slice(0,-1))u.move(m);assert.equal(u.fen(),V.fen);
+ assert.equal(V.z[0][0],'Be7');assert.ok(zuege(nach(V.fen,['Be7','d4']),'e5')>0);assert.ok(Math.abs(wv(V.fen,['Be7']))<100);
+ const zug=T=>T.z.filter(Array.isArray)[0][0];assert.equal(zug(k.teile.find(T=>T.fen==bi.fen)),'d4??');assert.equal(zug(k.teile.find(T=>T.fen==dr.fen)),'Bf5??')});

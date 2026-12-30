@@ -1,0 +1,366 @@
+{
+ "v": 1,
+ "id": "m-fesselung-e-linie",
+ "art": "muster",
+ "rang": 16,
+ "stufe": 1400,
+ "titel": "Die Fesselung auf der e-Linie",
+ "kurz": "Wann ein Springer oder Läufer vor dem König auf der e-Linie nicht wegziehen darf, wie ein Bauer ihn dann gewinnt und wann ein Stein dazwischen oder eine Deckung die Fesselung entwertet",
+ "seite": "w",
+ "gruppe": "Linienmotiv",
+ "merksatz": "m-fesselung-e-linie",
+ "quellen": [
+  {
+   "k": "sf",
+   "art": "engine",
+   "text": "Stockfish (Entwicklungsstand Dezember 2026): Rechnungen der Musterliste (Tiefe 26, drei Varianten) und Werte in m-fesselung-e-linie.wert.json; Nachprüfung mit Tiefe 22: Russisch mit dem Läufer auf g4, Springer schlägt auf e5 statt Bauer nach d4 (Weiß knapp einen Bauern besser statt gut sechs); Läufer nach e7 statt Dame nach d7 (ausgeglichen); mit dem Läufer auf e6 Springer nach g5 (Weiß knapp vier Bauern besser); Vierspringerspiel, Dame nach e2 gleich stark wie Turm nach e1, Bauer nach d3 (Weiß leicht besser); Russisch mit der Dame auf e7, Läufer fängt das Schach auf e2 ab (ausgeglichen) statt Springer nach e4; Philidor einen Zug vor dem Springeropfer auf e4 ausgeglichen"
+  }
+ ],
+ "zeichen": [
+  "Ein Turm oder die Dame steht auf der e-Linie, und die Linie ist bis auf wenige Steine frei.",
+  "Auf derselben Linie steht ein Springer oder Läufer des Gegners, dahinter sein König oder seine Dame.",
+  "Der König hat noch nicht rochiert."
+ ],
+ "bedingungen": [
+  {
+   "k": "bindung",
+   "text": "Hinter dem Springer oder Läufer steht auf der e-Linie der König oder ein wertvollerer Stein, und dazwischen steht nichts. Steht noch ein Stein dazwischen, darf der vordere wegziehen, im Beispiel sogar mit Schach.",
+   "f": "e1 e5 e6 e8"
+  },
+  {
+   "k": "druck",
+   "text": "Du greifst den gefesselten Stein noch einmal an und gewinnst ihn im Schlagabtausch. Ein Bauer als Angreifer gewinnt ihn auch, wenn er gedeckt ist. Greift nur eine Figur an und ein Bauer deckt, bringt der Tausch nichts, und der Gegner löst die Fesselung in Ruhe.",
+   "f": "e4 f3"
+  }
+ ],
+ "in": [
+  "e-russisch",
+  "e-philidor",
+  "e-vierspringer"
+ ],
+ "geht": [
+  {
+   "fen": "r3kb1r/1p1q1ppp/2pp1n2/p3n3/P5b1/2PP1NP1/1P3PBP/RNBQR1K1 w kq - 2 12",
+   "s": "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 c3 Nd7 g3 Nef6 Bg2 c6 d3 Ne5 O-O Bg4 a4 a5 Re1 Qd7",
+   "aus": "e-russisch",
+   "m": "d4",
+   "folge": [
+    "O-O-O",
+    "dxe5"
+   ],
+   "warum": "Dein Turm steht auf der e-Linie, davor der schwarze Springer, dahinter der König. Der Springer darf nicht wegziehen, und der Bauer greift ihn an und gewinnt ihn."
+  },
+  {
+   "fen": "rnb1kb1r/pp2qpp1/2pp1n1p/8/4N3/3P1NPP/PPP2P2/R1BQKB1R b KQkq - 3 9",
+   "s": "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 d3 Nf6 g3 h6 h3 c6 Nbd2 Qe7+ Ne4",
+   "aus": "e-russisch",
+   "m": "d5",
+   "folge": [
+    "Be3",
+    "dxe4"
+   ],
+   "warum": "Die schwarze Dame steht auf der e-Linie, davor dein Springer, dahinter dein König. Der Springer darf nicht wegziehen, und der schwarze Bauer greift ihn an und gewinnt ihn."
+  },
+  {
+   "fen": "r1bqk2r/1pp2ppp/p7/8/3pn3/5N2/PPPP1PPP/R1BQ1RK1 w kq - 0 11",
+   "s": "e4 e5 Nf3 Nf6 Nc3 Nc6 Bb5 Bc5 Nxe5 a6 Bxc6 dxc6 O-O Bd4 Nf3 c5 Ne2 Nxe4 Nexd4 cxd4",
+   "aus": "e-vierspringer",
+   "m": "Re1",
+   "folge": [
+    "O-O",
+    "Rxe4"
+   ],
+   "warum": "Der Turm zieht auf die e-Linie, davor steht der schwarze Springer, dahinter der König. Der Springer darf nicht wegziehen. Bis Schwarz rochiert hat, schlägt der Turm ihn."
+  },
+  {
+   "fen": "r1b1r1k1/1p3pb1/pqpp2pp/8/4BP1B/1NP5/PP4PP/R3QR1K b - - 0 17",
+   "s": "e4 e5 Nf3 Nf6 Nc3 d6 d4 Nbd7 Bd3 g6 Bg5 exd4 Nxd4 a6 f4 Bg7 O-O O-O Qe1 h6 Bh4 Re8 Nd5 c6 Nxf6+ Nxf6 c3 Qa5 Nb3 Qb6+ Kh1 Nxe4 Bxe4",
+   "aus": "Philidor-Verteidigung über Russisch",
+   "m": "Bf5",
+   "folge": [
+    "Nd2",
+    "d5"
+   ],
+   "warum": "Der schwarze Turm steht auf der e-Linie, davor dein Läufer, dahinter deine Dame. Der Läufer darf nicht wegziehen. Schwarz greift ihn mit Läufer und Bauer an und holt die geopferte Figur zurück."
+  }
+ ],
+ "gehtNicht": [
+  {
+   "fen": "r3kb1r/1p1q1ppp/2ppbn2/p3n3/P7/2PP1NP1/1P3PBP/RNBQR1K1 w kq - 2 12",
+   "s": "e4 e5 Nf3 Nf6 Nxe5 d6 Nf3 Nxe4 c3 Nd7 g3 Nef6 Bg2 c6 d3 Ne5 O-O Be6 a4 a5 Re1 Qd7",
+   "aus": "e-russisch",
+   "m": "d4",
+   "folge": [
+    "Nxf3+"
+   ],
+   "warum": "Der schwarze Läufer steht zwischen Springer und König. Der Springer ist nicht gefesselt und schlägt mit Schach auf f3.",
+   "fehlt": "bindung",
+   "besser": "Ng5"
+  },
+  {
+   "fen": "r1b1r1k1/1p3pb1/pqpp2pp/8/4B2B/1NP2P2/PP4PP/R3QR1K b - - 0 17",
+   "s": "e4 e5 Nf3 Nf6 Nc3 d6 d4 Nbd7 Bd3 g6 Bg5 exd4 Nxd4 a6 f3 Bg7 O-O O-O Qe1 h6 Bh4 Re8 Nd5 c6 Nxf6+ Nxf6 c3 Qa5 Nb3 Qb6+ Kh1 Nxe4 Bxe4",
+   "aus": "Philidor-Verteidigung über Russisch",
+   "m": "Bf5",
+   "folge": [
+    "Qb1"
+   ],
+   "warum": "Der Bauer f3 deckt den gefesselten Läufer. Deine Dame verlässt die Linie, und ein Tausch auf e4 bringt Schwarz die geopferte Figur nicht zurück.",
+   "fehlt": "druck",
+   "besser": "d5"
+  }
+ ],
+ "teile": [
+  {
+   "k": "Gefesselt an den König",
+   "fen": "r3kb1r/1p1q1ppp/2pp1n2/p3n3/P5b1/2PP1NP1/1P3PBP/RNBQR1K1 w kq - 2 12",
+   "z": [
+    "Ein gefesselter Stein darf nicht wegziehen, weil hinter ihm der König oder ein wertvollerer Stein steht. Auf der e-Linie geschieht das oft früh, denn dort steht der König, solange er nicht rochiert hat.",
+    "Russisch, zwölfter Zug. Dein Turm steht auf e1. Auf derselben Linie stehen der schwarze Springer e5 und dahinter der König e8, dazwischen ist alles frei.",
+    {
+     "q": "Der Springer e5 darf nicht wegziehen, sonst stünde der König im Schach. Wie gewinnst du ihn?",
+     "m": "d4",
+     "t": "Richtig, der Bauer nach d4. Er greift den Springer an, und der Springer darf nicht ausweichen. Ein Bauer ist der billigste Angreifer, ihn zu schlagen lohnt sich für Schwarz nicht.",
+     "h": "Greif den Springer mit dem billigsten Stein an, den du hast.",
+     "w": {
+      "Nxe5": [
+       "Du tauschst deinen Springer gegen den gefesselten. Der Bauer d6 schlägt zurück, dein Turm gewinnt danach nur einen Bauern, und laut Stockfish bist du knapp einen Bauern besser statt gut sechs.",
+       "dxe5"
+      ]
+     },
+     "sonst": "Stockfish findet Stärkeres. Such einen Angreifer, der billiger ist als der Springer.",
+     "hk": "E",
+     "karte": true,
+     "a": "d3d4",
+     "f": "e1 e5 e8"
+    },
+    [
+     "O-O-O",
+     "Schwarz bringt den König mit der langen Rochade aus der Linie.",
+     {
+      "h": "E",
+      "a": "e8c8"
+     }
+    ],
+    [
+     "dxe5",
+     "Doch damit ist der Zug vorbei, und dein Bauer schlägt den Springer.",
+     {
+      "h": "E",
+      "a": "d4e5"
+     }
+    ],
+    "Laut Stockfish stehst du jetzt gut sechs Bauern besser. Ein gefesselter Stein ist ein schlechter Verteidiger, denn er kann nicht ausweichen."
+   ]
+  },
+  {
+   "k": "Ein Läufer dazwischen",
+   "fen": "r3kb1r/1p1q1ppp/2ppbn2/p3n3/P7/2PP1NP1/1P3PBP/RNBQR1K1 w kq - 2 12",
+   "z": [
+    "Beinahe dieselbe Stellung, nur steht der schwarze Läufer auf e6 statt auf g4. Ist der Springer e5 auch hier gefesselt?",
+    [
+     "d4??",
+     "Wieder ziehst du den Bauern nach d4.",
+     {
+      "h": "E",
+      "a": "d3d4"
+     }
+    ],
+    [
+     "Nxf3+",
+     "Der Springer schlägt auf f3, sogar mit Schach.",
+     {
+      "h": "E",
+      "a": "e5f3r",
+      "f": "e6"
+     }
+    ],
+    "Laut Stockfish stand Weiß vor dem Bauernzug knapp vier Bauern besser, jetzt ist es ausgeglichen. Der Läufer e6 steht zwischen Springer und König, also war der Springer frei. Besser springt dein Springer nach g5 und greift den Läufer e6 an."
+   ]
+  },
+  {
+   "k": "Erst fesseln",
+   "fen": "r1bqk2r/1pp2ppp/p7/8/3pn3/5N2/PPPP1PPP/R1BQ1RK1 w kq - 0 11",
+   "z": [
+    "Vierspringerspiel, elfter Zug. Der schwarze Springer steht auf e4, der König dahinter auf e8, und die e-Linie ist frei. Noch steht kein Stein von dir auf dieser Linie.",
+    {
+     "q": "Mit welchem Zug fesselst du den Springer an den König?",
+     "m": "Re1",
+     "t": "Richtig, der Turm nach e1. Jetzt darf der Springer nicht mehr weg, denn dahinter steht der König.",
+     "h": "Welcher deiner Steine kommt mit einem Zug auf die e-Linie?",
+     "ok": {
+      "Qe2": "Auch gut: Die Dame auf e2 fesselt den Springer genauso, laut Stockfish gleich stark."
+     },
+     "w": {
+      "d3": [
+       "Der Bauer greift den Springer an, doch noch ist er nicht gefesselt. Er weicht nach c5 aus, und laut Stockfish bist du nur noch leicht besser.",
+       "Nc5"
+      ]
+     },
+     "sonst": "Stockfish findet Stärkeres. Stell zuerst einen Turm oder die Dame auf die e-Linie, so dass der Springer zwischen ihm und dem König steht.",
+     "hk": "E",
+     "karte": true,
+     "a": "f1e1",
+     "f": "e4 e8"
+    },
+    [
+     "O-O",
+     "Schwarz rochiert, damit der König die Linie verlässt.",
+     {
+      "h": "E",
+      "a": "e8g8"
+     }
+    ],
+    [
+     "Rxe4",
+     "Jetzt ist der Springer frei, doch dein Turm schlägt ihn sofort.",
+     {
+      "h": "E",
+      "a": "e1e4"
+     }
+    ],
+    "Laut Stockfish stehst du jetzt gut sechs Bauern besser. Den König retten und den Springer halten, beides schaffte Schwarz nicht in einem Zug."
+   ]
+  },
+  {
+   "k": "Dein Springer ist gefesselt",
+   "fen": "rnb1kb1r/pp2qpp1/2pp1n1p/8/4N3/3P1NPP/PPP2P2/R1BQKB1R b KQkq - 3 9",
+   "z": [
+    "Die Fesselung trifft auch dich. Russisch, neunter Zug: Die schwarze Dame hat auf e7 Schach gegeben, und dein Springer hat es auf e4 abgefangen. Jetzt steht er zwischen der Dame und deinem König.",
+    [
+     "d5",
+     "Schwarz greift den Springer mit dem Bauern an.",
+     {
+      "h": "E",
+      "a": "d6d5"
+     }
+    ],
+    [
+     "Be3",
+     "Wegziehen darf dein Springer nicht, also ziehst du den Läufer nach e3.",
+     {
+      "h": "E",
+      "a": "c1e3"
+     }
+    ],
+    [
+     "dxe4",
+     "Der Bauer schlägt den Springer.",
+     {
+      "h": "E",
+      "a": "d5e4"
+     }
+    ],
+    "Laut Stockfish steht Schwarz jetzt fast fünf Bauern besser. Hättest du das Schach mit dem Läufer auf e2 abgefangen, wäre es ausgeglichen geblieben."
+   ]
+  },
+  {
+   "k": "Schwarz fesselt deinen Läufer",
+   "fen": "r1b1r1k1/1p3pb1/pqpp2pp/8/4BP1B/1NP5/PP4PP/R3QR1K b - - 0 17",
+   "z": [
+    "Philidor-Verteidigung, siebzehnter Zug. Schwarz hat eben einen Springer auf e4 gegeben, und dein Läufer hat zurückgeschlagen. Vor ihm steht der schwarze Turm e8, hinter ihm deine Dame e1: Der Läufer ist gefesselt.",
+    [
+     "Bf5",
+     "Schwarz greift ihn mit dem Läufer ein zweites Mal an.",
+     {
+      "h": "E",
+      "a": "c8f5"
+     }
+    ],
+    [
+     "Nd2",
+     "Du deckst ihn mit dem Springer.",
+     {
+      "h": "E",
+      "a": "b3d2"
+     }
+    ],
+    [
+     "d5",
+     "Jetzt greift ihn auch der Bauer an, und gegen einen Bauern hilft keine Deckung.",
+     {
+      "h": "E",
+      "a": "d6d5"
+     }
+    ],
+    "Der Läufer ist nicht mehr zu halten, Schwarz holt die Figur zurück. Laut Stockfish steht Schwarz jetzt gut zweieinhalb Bauern besser. Darum durfte Schwarz den Springer auf e4 geben."
+   ]
+  },
+  {
+   "k": "Ein Bauer deckt",
+   "fen": "r1b1r1k1/1p3pb1/pqpp2pp/8/4B2B/1NP2P2/PP4PP/R3QR1K b - - 0 17",
+   "z": [
+    "Fast dieselbe Stellung, nur steht dein Bauer auf f3 statt auf f4. Wieder ist dein Läufer an die Dame gefesselt. Lohnt sich derselbe Angriff für Schwarz?",
+    [
+     "Bf5??",
+     "Schwarz stellt den Läufer wieder nach f5.",
+     {
+      "h": "E",
+      "a": "c8f5"
+     }
+    ],
+    [
+     "Qb1",
+     "Deine Dame verlässt die Linie. Der Läufer ist frei, und der Bauer f3 deckt ihn.",
+     {
+      "h": "E",
+      "a": "e1b1r",
+      "f": "f3"
+     }
+    ],
+    "Laut Stockfish stand es vor dem Läuferzug ausgeglichen, jetzt steht Weiß gut fünf Bauern besser. Ein Tausch auf e4 brächte Schwarz die Figur nicht zurück. Besser greift Schwarz den Läufer sofort mit dem Bauern d5 an."
+   ]
+  },
+  {
+   "k": "Was Schwarz vorher tut",
+   "art": "abweichung",
+   "fen": "r2qkb1r/1p3ppp/2pp1n2/p3n3/P5b1/2PP1NP1/1P3PBP/RNBQR1K1 b kq - 1 11",
+   "z": [
+    [
+     "Be7",
+     "Schwarz zieht nicht die Dame nach d7, sondern stellt den Läufer nach e7. Jetzt steht er zwischen Springer und König, der Springer ist nicht mehr gefesselt, und Schwarz kann rochieren. Laut Stockfish steht es ausgeglichen.",
+     {
+      "h": "E",
+      "a": "f8e7",
+      "f": "e7"
+     }
+    ]
+   ]
+  },
+  {
+   "k": "Die Prüfliste",
+   "fen": "r3kb1r/1p1q1ppp/2pp1n2/p3n3/P5b1/2PP1NP1/1P3PBP/RNBQR1K1 w kq - 2 12",
+   "z": [
+    "Bevor du einen gefesselten Stein angreifst, prüfst du drei Dinge.",
+    [
+     "",
+     "Erstens: Steht hinter dem Springer oder Läufer der König oder ein wertvollerer Stein, und ist die Linie bis zu deinem Turm frei?",
+     {
+      "f": "e1 e5 e8"
+     }
+    ],
+    [
+     "",
+     "Zweitens: Kannst du ihn noch einmal angreifen, am besten mit einem Bauern?",
+     {
+      "a": "d3d4"
+     }
+    ],
+    [
+     "",
+     "Drittens: Geht der Schlagabtausch für dich auf? Gegen deinen Bauern hilft keine Deckung, gegen eine Figur schon.",
+     {
+      "f": "e5 d6"
+     }
+    ],
+    "Fehlt einer der drei Punkte, zieht der Stein weg oder bleibt gedeckt. Umgekehrt gilt: Steht dein König noch auf der e-Linie, rochier rechtzeitig oder stell einen Stein dazwischen, der dort bleiben kann."
+   ]
+  }
+ ],
+ "ueben": [],
+ "kurzfassung": [
+  1,
+  2,
+  8
+ ]
+}
