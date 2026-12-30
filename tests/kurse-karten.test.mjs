@@ -35,10 +35,16 @@ test('Kurskarte: gleiche Stellung nicht doppelt – weder mit einer Zugkarte noc
  assert.equal(r.id,ke.id);assert.deepEqual(Object.keys(S.karten),[ke.id]);assert.equal(S.karten[ke.id].f,heute+1,'Fehler im zweiten Kurs holt die Karte vor');
  assert.deepEqual(S.ku[M.id].r,{[km.nr]:0});
  // vorhandene Zugkarte in derselben Stellung: keine Kurskarte, ein Fehler bringt die Zugkarte früher
- const K=kat(),zid=Ln.zugId(ke.fen,ke.san);K.nach.zug.push({id:zid,typ:'zug',fen:ke.fen,epd:Ku.epd(ke.fen),soll:ke.san});
+ const K=kat(),zid=Ln.zugId(ke.fen,ke.san),zk={id:zid,typ:'zug',fen:ke.fen,epd:Ku.epd(ke.fen),soll:ke.san,seite:'w'};K.nach.zug.push(zk);K.karten.set(zid,zk);
  const Z=Ln.neuerStand();Z.karten[zid]={typ:'zug',s:20,d:5,n:3,x:0,l:heute-5,f:heute+40};
  const q=Ln.kursFrage(Z,K,E.id,ergebnis(ke.nr,true),ke,{jetzt:T0});assert.deepEqual(q,{id:zid,zug:true});assert.equal(Z.karten[zid].f,heute+40,'richtig: Zugkarte unverändert');
- Ln.kursFrage(Z,K,E.id,ergebnis(ke.nr,false),ke,{jetzt:T0});assert.equal(Z.karten[zid].f,heute+1);assert.ok(!Object.keys(Z.karten).some(i=>i.startsWith('kurs|')))});
+ Ln.kursFrage(Z,K,E.id,ergebnis(ke.nr,false),ke,{jetzt:T0});assert.equal(Z.karten[zid].f,heute+1);assert.ok(!Object.keys(Z.karten).some(i=>i.startsWith('kurs|')));
+ // Zugkarte einer noch nicht geübten Lektion: die Antwort wird auf ihr gebucht, falsch = morgen wieder
+ const U=Ln.neuerStand(),u=Ln.kursFrage(U,K,E.id,ergebnis(ke.nr,false,false,3),ke,{jetzt:T0});assert.equal(u.id,zid);assert.equal(u.zug,true);
+ assert.equal(U.karten[zid].typ,'zug');assert.equal(U.karten[zid].f,heute+1);assert.deepEqual(Object.keys(U.karten),[zid]);
+ // Zugkarte mit anderem Sollzug in derselben Stellung: keine Karte, nur Fortschritt
+ const A=kat(),aid=Ln.zugId(ke.fen,'Qc2'),ak={id:aid,typ:'zug',fen:ke.fen,epd:Ku.epd(ke.fen),soll:'Qc2',seite:'w'};A.nach.zug.push(ak);A.karten.set(aid,ak);
+ const X=Ln.neuerStand();assert.deepEqual(Ln.kursFrage(X,A,E.id,ergebnis(ke.nr,false),ke,{jetzt:T0}),{id:null,zug:true,anders:true});assert.deepEqual(Object.keys(X.karten),[]);assert.deepEqual(X.ku[E.id].r,{[ke.nr]:0})});
 
 test('Kurskarte: Fragen ohne karte:true zählen nur für den Fortschritt',()=>{const N=lade('probe-n'),S=Ln.neuerStand(),KK=Ku.karten(N);
  const ohne=Ku.bilder(N).find(b=>b.frage&&!b.frage.karte);assert.ok(ohne,'probe-n hat eine Frage ohne Karte');

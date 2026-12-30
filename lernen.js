@@ -89,7 +89,8 @@ export const karteAus=(kat,stand,id)=>kat.karten.get(id)||(stand.karten[id]?.typ
 
 // ---------- Meisterkurse (KU.4). Karten kommen aus Ku.karten(K) (Fragen mit karte:true), der Kurs wird erst beim Abspielen geladen;
 // darum trägt der Stand die Karte selbst (fen, san, Frage, Erklärung, ok, w). Gleiche Stellung nie doppelt: steht dort schon eine
-// Zugkarte (Katalog) oder eine Kurskarte eines anderen Kurses, zählt die Antwort für diese bzw. bringt sie bei einem Fehler früher.
+// Zugkarte mit demselben Zug (Katalog, auch ungeübt) oder eine Kurskarte eines anderen Kurses, zählt die Antwort für diese. Verlangt die
+// Zugkarte dort einen anderen Zug, entsteht keine Karte (die Frage zählt nur für den Fortschritt), sonst fragten zwei Karten widersprüchlich.
 // Fortschritt je Kurs in stand.ku[id] = {bis: gesehen bis Schritt nr, r: {nr: 1|0 richtig beim ersten Versuch im letzten Durchgang}}.
 const KURS_FELD=['kurs','art','nr','fen','san','seite','q','t','h','merk','ok','w'];
 function kursAus(stand,id){const c=stand.karten[id];if(!c?.fen)return null;const k={id,typ:'kurs',seite:c.fen.split(' ')[1]};for(const f of KURS_FELD)if(c[f]!=null)k[f]=c[f];return k}
@@ -98,11 +99,12 @@ export function kursGesehen(stand,id,nr){const p=kursP(stand,id);if(!(nr>p.bis))
 // e = Ergebnis einer Frage aus kurse-lauf.js ({nr, fehl, tipp, erst, geloest}); k = Karte aus Ku.karten(K) zu dieser Frage oder null
 export function kursFrage(stand,kat,id,e,k=null,{jetzt=Date.now()}={}){kursP(stand,id).r[e.nr]=e.erst?1:0;if(!k?.fen)return null;
  const heute=tag(jetzt),g=e.erst?3:e.geloest?2:1,ep=epd(k.fen),frueh=c=>{if(c&&g==1)c.f=Math.min(c.f??heute,heute+1)};
- const z=kat?.nach?.zug?.find(x=>x.epd==ep);if(z){frueh(stand.karten[z.id]);return{id:z.id,zug:true}}
- const kid=Object.keys(stand.karten).find(i=>i.startsWith('kurs|')&&stand.karten[i].fen&&epd(stand.karten[i].fen)==ep)||k.id;let c=stand.karten[kid];
- if(c&&c.f>heute){frueh(c);return{id:kid}}   // schon geplant (etwa Film zweimal am Tag): nur ein Fehler holt sie vor
- if(!c){c=stand.karten[kid]={typ:'kurs'};for(const f of KURS_FELD)if(k[f]!=null)c[f]=k[f]}
- return{id:kid,...antwort(stand,kursAus(stand,kid),{ok:!!e.geloest,tipp:!!e.tipp,fehl:e.fehl||0,note:g,jetzt})}}
+ const zk=kat?.karten?.get?.(zugId(k.fen,k.san)),z=zk?.typ=='zug'?zk:null,zu=z?{zug:true}:{};
+ if(!z&&kat?.nach?.zug?.some(x=>x.epd==ep))return{id:null,zug:true,anders:true};
+ const kid=z?z.id:Object.keys(stand.karten).find(i=>i.startsWith('kurs|')&&stand.karten[i].fen&&epd(stand.karten[i].fen)==ep)||k.id;let c=stand.karten[kid];
+ if(c&&c.f>heute){frueh(c);return{id:kid,...zu}}   // schon geplant (etwa Film zweimal am Tag): nur ein Fehler holt sie vor
+ if(!c&&!z){c=stand.karten[kid]={typ:'kurs'};for(const f of KURS_FELD)if(k[f]!=null)c[f]=k[f]}
+ return{id:kid,...zu,...antwort(stand,z||kursAus(stand,kid),{ok:!!e.geloest,tipp:!!e.tipp,fehl:e.fehl||0,note:g,jetzt})}}
 // Stand eines Kurses für die Liste: gesehen bis, Anteil (mit anzahl = Ku.anzahl(K)), Fragen richtig beim ersten Versuch / beantwortet
 export function kursStand(stand,id,{anzahl=null}={}){const p=stand.ku?.[id];if(!p)return null;const r=Object.values(p.r);
  return{bis:p.bis,anteil:anzahl?Math.min(1,p.bis/anzahl):null,richtig:r.filter(Boolean).length,beantwortet:r.length}}

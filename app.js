@@ -1283,11 +1283,11 @@ if('serviceWorker'in navigator&&isSecureContext){const alt=navigator.serviceWork
 // KU.2: Meisterkurs über den festen Link #kurs=<id>&zug=<nr>, auch beim ersten Besuch und bei offener App. Abspieler und Kurs werden erst hier
 // nachgeladen (nicht in der Startliste); der Link verschwindet aus der Adresse, damit Zurück nicht wieder in den Kurs führt
 // a = alive dieses Laufs (nicht das jeweils aktuelle): ein neuer Link bei offener App beendet den alten Film
-// KU.4: lernen() lädt den Lernstand nebenher (kein Warten beim Link-Einstieg); stelle und frage schreiben Fortschritt und Karten hinein, sobald er da ist
+// KU.4: lernen() lädt den Lernstand nebenher (kein Warten beim Link-Einstieg); stelle und frage schreiben Fortschritt und Karten hinein, sobald er da ist (LP merkt sich das Laden)
 function kursStart(id,ab=1){start('Meisterkurs',async()=>{const a=alive,[Kl,Ku]=await Promise.all([import('./kurse-lauf.js'),import('./kurse.js')]),K=await load('kurse/'+id+'.json').catch(()=>null);a();
  if(!K?.teile)throw new Error('Diesen Kurs gibt es nicht.');$('#title').textContent=K.titel;const W=await load('kurse/'+id+'.wert.json').catch(()=>null);a();lernen().catch(()=>{});const KK=Ku.karten(K);
  for(;;){await Kl.spiele({B,say,acts,bar,line,tick,alive:a,talk:$('#talk'),hush:V.hush,quiet:V.quiet,input,wert:f=>wert(f?Ku.wertVon(W,f):null),
-   stelle:nr=>{if(LZ&&Ln.kursGesehen(LZ,id,nr))Ln.speichern(LZ)},frage:e=>{if(!LZ)return;Ln.kursFrage(LZ,kurKat(),id,e,KK.find(k=>k.nr==e.nr)||null);save()},
+   stelle:nr=>lernen().then(()=>{if(Ln.kursGesehen(LZ,id,nr))Ln.speichern(LZ)}).catch(()=>{}),frage:e=>lernen().then(()=>{Ln.kursFrage(LZ,kurKat(),id,e,KK.find(k=>k.nr==e.nr)||null);save()}).catch(()=>{}),
    engine:async f=>{const r=await rechne(f,{ms:400});a();return r?.best}},K,{ab});a();ab=1;
   const v=await choose([['Noch einmal','w',1],['Fertig','x']]);a();if(v=='x')return tab('lessons')}})}
 const kurKat=()=>K;   // der Katalog (in kursStart verdeckt K den Kurs)
