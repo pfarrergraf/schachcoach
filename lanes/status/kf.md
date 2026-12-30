@@ -1,8 +1,19 @@
 ## Nächster Schritt
 
-1. Scheibe kf-reihen8: `node tools/kurs-film.mjs --reihenplan` für die Bauernendspiel-Reihe aus den fertigen Einzelfilmen (Serie 17, siehe unten), Trenner aus Stimme-B-Export, Streamkopie; kein Upload. Fehlen die sieben Kapitelansagen noch, nur den Plan ohne Ansagen prüfen und das im Status sagen.
-2. Sobald KAI neuen Ton für `n-koenigsdurchbruch` (Kurs-Blob 5f024e52, ke-Fix 430d4442) meldet: `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs n-koenigsdurchbruch --format quer --clips-dir ~/.local/share/schachcoach/kurse/stimme/n-koenigsdurchbruch`. Nur quer (KAI kf-fern10).
+1. Die übrigen 13 Kurse (26 Filme) neu rendern. Ihre Kennung ist durch 346669d9 (Änderung an `tools/kurs-film.mjs`) veraltet, ihr Inhalt nicht: `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs --serie` (ohne IDs, alle aus dem Index; die sieben Bauernendspiele überspringt die Serie, weil ihre Kennung aktuell ist). `n-koenigsdurchbruch` bricht dabei erwartet mit „Stimme-B-Clip fehlt“ ab (siehe 2).
+2. Sobald KAI neuen Ton für `n-koenigsdurchbruch` (Kurs-Blob 5f024e52) meldet: `kai gpu run --klasse stapel --name kf -- node tools/kurs-film.mjs n-koenigsdurchbruch --format quer --clips-dir ~/.local/share/schachcoach/kurse/stimme/n-koenigsdurchbruch`. Nur quer.
+3. Sobald KAI die sieben Ansageclips (Stimme B, Texte in `docs/meisterkurse/film.md`) liefert: Trenner bauen (Einstiegsbild plus Ansage, Format wie die Filme), Ansagen-Index schreiben, `--reihenplan` laufen lassen, danach den Zusammenbau per Streamkopie. Kein Upload.
 
+
+## Runde c3, 30.12.2026 17:45: Reihe Bauernendspiele vorgeprüft (kf-reihen8), Kennungsfehler behoben
+
+Ich habe main per Fast-Forward hereingeholt (`git merge --ff-only main`, danach 9e0ef87e). Ein Prüfskript lief über die sieben geprüften Bauernendspiele, mit den Funktionen der Vorprüfung, aber ohne Ansagen (`/tmp/kf-reihe/filme.mjs`). Ergebnis: alle sieben Renderkennungen veraltet. Die Ursache ist mit einem Befehl belegt: Mit der `merksprueche.json` vom Renderzeitpunkt (Blob dcb705c6) stimmen alle sieben Kennungen. Die eigenen Sprüche der sieben Kurse sind in beiden Fassungen gleich. Der Grund war ein Fehler im Werkzeug: `serienkennung` hashte die ganze Merkspruchdatei, `mainstand` verglich ihren ganzen Blob. Jeder neue Spruch eines anderen Kurses machte deshalb alle Filme ungültig, und `--reihenplan` konnte nie grün werden.
+
+Behoben in 346669d9: Kennung und main-Prüfung nehmen aus `merksprueche.json` nur den eigenen Eintrag (das hatte der Integrator in kf-main7 verlangt). Dazu ein Test in `tests/kurs-film-kern.test.mjs`: Ein fremder Spruch ändert die Kennung nicht und bricht nicht ab, der eigene schon. Gate grün: 2089 Tests bestanden, keiner fehlgeschlagen; `check.mjs` meldet „alles in Ordnung“.
+
+Danach habe ich die sieben Kurse quer und hochkant neu gerendert (`kai gpu run … --serie n-opposition … n-reserve-tempo`, Log `/tmp/kf-serie19.log`, rc 0). Alle 14 Filme haben `pruefung.ok:true`. Die SHA256 der Quer-MP4 sind gleich wie vorher, der Render ist also deterministisch. Das Prüfskript meldet jetzt für alle sieben keinen Fehler. Das Segmentformat ist bei allen gleich, die Summe beträgt 1376,733 s (22:56,7) ohne Ansagen. Die Tabelle steht in `docs/meisterkurse/film.md`.
+
+Der echte Aufruf `node tools/kurs-film.mjs --reihenplan --film-dir … --stimme-dir … --ansagen <leerer Index>` bricht mit `n-opposition: Fertiges Ansagesegment fehlt im Index.` ab. Die Reihe ist damit nur noch durch die sieben Stimme-B-Ansagen blockiert. Ersatzclips habe ich keine gebaut.
 
 ## Runde c3, 30.12.2026: Serie 17 abgenommen (kf-einstieg), n-koenigsdurchbruch wartet auf Ton
 

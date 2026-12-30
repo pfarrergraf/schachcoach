@@ -337,29 +337,34 @@ plant den Zusammenbau; er erzeugt und veröffentlicht noch keinen Reihenfilm.
 Die Auswahl folgt `kurse/index.json`: `art:endspiel`, `gruppe:Bauernendspiele`,
 `stand:geprueft`, aufsteigend nach `rang`. Nur die Querfassungen verwenden. Das ergibt aktuell:
 
-| Reihenfolge | Kurs / kurze Kapitelansage für Stimme B | vorhandene Querfassung am 30.12.2026 |
+| Reihenfolge | Kurs / kurze Kapitelansage für Stimme B | Querfassung, nachgeprüft 30.12.2026 17:40 |
 | --- | --- | --- |
-| 1 | `n-opposition`: „Die Opposition gewinnen.“ | 179,067 s; Kursblob `fd303620`; Tonprüfung grün |
-| 2 | `n-schluesselfelder`: „Die Schlüsselfelder.“ | 192,200 s; Kursblob `980c15a9`; Tonprüfung grün |
-| 3 | `n-quadrat`: „Die Quadratregel.“ | 198,067 s; Kursblob `d75a1084`; Tonprüfung grün |
-| 4 | `n-sechste`: „König vor dem Bauern.“ | 159,300 s; Kursblob `8a1a3e65`; Tonprüfung grün |
-| 5 | `n-halten`: „Bauernendspiel halten.“ | 196,200 s; alter Kursblob `8447b2fa`; neu prüfen/rendern, main ist `aaeae9cd` |
-| 6 | `n-fern`: „Der entfernte Freibauer.“ | Einzelfilm und Stimme-B-Export fehlen |
-| 7 | `n-reserve-tempo`: „Das Reservetempo des Bauern.“ | 147,000 s; Kursblob `5addd4df`; Tonprüfung grün |
+| 1 | `n-opposition`: „Die Opposition gewinnen.“ | 179,067 s; Kursblob `fd303620`; Ton `cb0e1b29` |
+| 2 | `n-schluesselfelder`: „Die Schlüsselfelder.“ | 192,200 s; Kursblob `980c15a9`; Ton `86852631` |
+| 3 | `n-quadrat`: „Die Quadratregel.“ | 198,067 s; Kursblob `d75a1084`; Ton `02876387` |
+| 4 | `n-sechste`: „König vor dem Bauern.“ | 159,300 s; Kursblob `8a1a3e65`; Ton `a75c0bdb` |
+| 5 | `n-halten`: „Bauernendspiel halten.“ | 196,200 s; Kursblob `aaeae9cd`; Ton `26cb1f67` |
+| 6 | `n-fern`: „Der entfernte Freibauer.“ | 304,900 s; Kursblob `6a89f8c2`; Ton `ad08db97` |
+| 7 | `n-reserve-tempo`: „Das Reservetempo des Bauern.“ | 147,000 s; Kursblob `5addd4df`; Ton `7d91c8f5` |
 
 Ablage der Quellen: `$HOME/.local/share/schachcoach/kurse/film/<id>.quer.{mp4,json,render.json}`.
-Alle sechs vorhandenen MP4 wurden mit ffprobe geprüft: H.264, 1920×1080, 30 fps sowie
-AAC, mono, 48 kHz. Die fünf aktuellen Filme ergeben zusammen 875,633 s (14:35,633).
-Mit dem bisherigen, noch zu erneuernden `n-halten` sind es 1071,833 s (17:51,833),
-zusätzlich fehlen `n-fern` und die Ansagen. Das sind Bestandszeiten, keine fertigen Kapitelmarken.
-Vor dem Zusammenbau sind auch Rendererkennung, Bewertungen, Merkspruch und Tonindex jedes
-Films erneut zu prüfen; der passende Kursblob allein belegt noch keine aktuelle Fassung.
+Für alle sieben Filme gilt (Prüfskript mit den Funktionen der Vorprüfung, ohne Ansagen):
+aktuelle `serienkennung`, Kurs und eigener Merkspruch wie auf main, Film und Zeitleiste
+unverändert seit der Tonprüfung, `pruefung.ok`, Bild- und Tonlänge gleich, Zeitleiste lückenlos.
+Das Segmentformat ist bei allen sieben gleich, einschließlich Codec-Konfiguration: H.264 High
+Level 4.0, 1920×1080, yuv420p, 30 fps, Zeitbasis 1/15360, sowie AAC-LC, mono, 48 kHz.
+Die sieben Filme ergeben zusammen 1376,733 s (22:56,733), ohne Ansagen.
+Das sind Bestandszeiten, keine fertigen Kapitelmarken.
+`--reihenplan` bricht weiterhin mit „Fertiges Ansagesegment fehlt im Index“ ab, solange die
+Ansagen fehlen. So ist es gewollt.
+
+Die Renderkennung und die main-Prüfung berücksichtigen aus `kurse/merksprueche.json` nur den
+Eintrag des eigenen Kurses. Ein neuer Merkspruch eines anderen Kurses macht also keinen fertigen
+Film mehr ungültig. Vorher hat jeder fremde Spruch alle Renderberichte veralten lassen.
 
 ### Zusammenbau ohne erneutes Rendern der Kursbilder
 
-1. Zunächst die fehlenden/veralteten Einzelfilme fertigstellen und wie bisher abnehmen.
-   Für `n-halten` liegt Ton vor; der Renderauftrag wartete am 30.12. auf `schach-ton` und
-   wurde vor seinem Start beendet. `n-fern` braucht zuerst den vollständigen Stimme-B-Export.
+1. Die Einzelfilme sind fertig (Tabelle oben). Vor dem Zusammenbau trotzdem erneut prüfen.
    Keinen stummen Film und keinen veralteten Renderbericht als fertige Quelle übernehmen.
 2. Die sieben kurzen Ansagen oben als eigene Stimme-B-Clips beim Integrator vormerken.
    Vorhandene passende B-Clips dürfen wiederverwendet werden. Die App verwendet weiter
