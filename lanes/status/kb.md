@@ -542,6 +542,8 @@ Falle stellen ersetzt durch 6.Lxc4? bxc4, sechs Abzweigungen S1–S3/W1–W3, da
 - Falle meiden (`fuer:'w'`, im Film, haeufig n 5718 / 0,21 / 1400 aus human.json wie Italienisch): Tafel 2 (1400 Lf5 19 %, 2500+ Sf6 88 %), Ratesatz, 3…Lf5? 4.Db3 Db6 5.Dxb6 axb6 6.cxd5 Sf6 7.dxc6 bxc6
   (+1,42, Weiß einen Bauern mehr – R1-Notiz „kein Material“ war falsch), Satz Sf6? Dxb7 (+1,43, auch Mehrbauer), Satz 3.Sf3-Fall, „Nur wenige … Dame nach b3“ (human.json 5,8 % von n 1288), gesund. Verteidigung Sf6.
 - Film quer 759,9 s, Tafel 2 im Film bei 137,2 s (≥ 120). `kurs-pruef`: gut (96 Schritte, 15 Fragen), nur Merkspruch, Muster, Falle c4 ohne haeufig.
+- Nachtrag (Gegenlesung): Teil 5 beginnt mit „Zurück zur Stellung nach deinem Schlagen auf c4.“; D w b5 bis 9.Lxc4 verlängert (+1,47, Weiß einen Bauern mehr, „halboffene a-Linie“);
+  Falle: Sf6 im Schritt erzählt, „Schlägst du zurück, nimmt der Springer auf d5“, „Nur wenige … nach deinem Läufer nach f5 …“; A ok e6 ohne „Halbslawisch“ (nach 3.Sc3 e6 ist es ein anderes System).
 - Tests: 3 neue (Vertiefungen/Partie, Fragen der Vertiefungen, Falle Dame b7, Tafeln + Film); `nf6`/`dx` im alten Test auf `b.haupt` beschränkt. Spur-Gate grün (2163 pass, check ok).
 
 **Nächster Schritt**: e-slawisch R6 – Abzweigungen S1 (vorher mit Tiefe 24 verlängern, siehe „Offen für die Bauphase“) und S2 laut Tabelle in „KB.5 Schritt 5“ (`tiefer:true`, `art:'abweichung'`, stufe 1600,

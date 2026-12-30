@@ -369,7 +369,7 @@
      "h": "Diese Leichtfigur steht noch neben deinem König auf dem Königsflügel.",
      "ok": {
       "dxc4": "Das Schlagen auf c4 hält Stockfish hier für ebenso gut. Ohne Springer auf f6 kann Weiß dann aber sofort mit dem Bauern nach e4 die Mitte besetzen.",
-      "e6": "Der Bauer nach e6 ist ebenfalls gut und deckt d5. Dann steht dein Läufer auf c8 hinter der Bauernkette, das ist die Halbslawische Verteidigung."
+      "e6": "Der Bauer nach e6 ist ebenfalls gut und deckt d5. Dann steht dein Läufer auf c8 aber hinter der Bauernkette, und Weiß kann mit dem Bauern nach e4 sofort die Mitte angreifen."
      },
      "w": {
       "Bf5": [
@@ -420,8 +420,8 @@
      },
      "w": {
       "b5": [
-       "Der Bauer nach b5 geht jetzt nicht mehr. Weiß schlägt auf b5, und nach deinem Rückschlag nimmt der Springer den Bauern. Dein Bauer auf c4 steht dann allein, und der Turm auf a1 greift über die offene a-Linie deinen Bauern auf a7 an. Stockfish sieht Weiß klar besser.",
-       "axb5 cxb5 Nxb5"
+       "Der Bauer nach b5 geht jetzt nicht mehr. Weiß schlägt auf b5, und nach deinem Rückschlag nimmt der Springer den Bauern. Dein Bauer auf c4 steht dann allein, und der Läufer holt ihn sich. Die Bilanz: Weiß hat einen Bauern mehr, und sein Turm auf a1 greift über die halboffene a-Linie deinen Bauern auf a7 an. Stockfish sieht Weiß klar besser.",
+       "axb5 cxb5 Nxb5 e6 e3 Be7 Bxc4"
       ]
      },
      "sonst": "Bring den Läufer nach f5. Solange dein Bauer auf c4 steht, kann die weiße Dame nicht nach b3, und b7 ist sicher.",
@@ -514,7 +514,7 @@
     ],
     [
      "cxd5 Nf6 dxc6 bxc6",
-     "Weiß schlägt auf d5. Zurückschlagen kannst du nicht, sonst nimmt der Springer auf d5. Der weiße Bauer schlägt weiter auf c6, und du nimmst zurück.",
+     "Weiß schlägt auf d5. Schlägst du zurück, nimmt der Springer auf d5. Darum bringst du den Springer nach f6. Der weiße Bauer schlägt weiter auf c6, und du nimmst zurück.",
      {
       "h": "EEEE"
      }
@@ -522,7 +522,7 @@
     "Die Bilanz: Weiß hat einen Bauern mehr, und deine Bauern auf b6 und c6 sind getrennt von den anderen. Stockfish sieht Weiß klar besser.",
     "Lässt du b7 stehen und bringst den Springer nach f6, schlägt die Dame auf b7. Auch dann fehlt dir ein Bauer.",
     "Dasselbe droht nach dem Springer nach f3: Weiß tauscht auf d5, und die Dame kommt nach b3.",
-    "Nur wenige Gegner ziehen hier sofort die Dame nach b3. Verlass dich nicht darauf: Der Bauer auf b7 bleibt schwach, und die Dame kann auch später noch kommen.",
+    "Nur wenige Gegner ziehen nach deinem Läufer nach f5 sofort die Dame nach b3. Verlass dich nicht darauf: Der Bauer auf b7 bleibt schwach, und die Dame kann auch später noch kommen.",
     "Die Falle ist gesund: Der Springer nach c3 ist auch gegen die beste Antwort ein guter Zug. Du antwortest mit dem Springer nach f6."
    ]
   },
@@ -531,7 +531,7 @@
    "z": [
     [
      "e4",
-     "Weiß stellt den Bauern nach e4 und baut eine breite Mitte. Den Bauern auf c4 will er bald mit dem Läufer zurückholen.",
+     "Zurück zur Stellung nach deinem Schlagen auf c4. Weiß stellt den Bauern nach e4 und baut eine breite Mitte. Den Bauern auf c4 will er bald mit dem Läufer zurückholen.",
      {
       "h": "B",
       "f": "d4 e4",

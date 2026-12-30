@@ -181,7 +181,10 @@ test('e-slawisch: Fragen der Vertiefungen, Fehlzüge mit Widerlegung',()=>{
  const an=q('Der Springer nach c3 zuerst','Nf6');assert.ok(an.tiefer);assert.deepEqual(an.frage.w.Bf5[1],'Qb3');assert.ok(!nach(an.fen,'Bf5 Qb3').isAttacked('b7','b'));
  // D: der Bauer auf c4 überwacht b3, darum ist b7 nach dem Läufer nach f5 sicher; der Bauer nach b5 kostet den Bauern c4 und a7 kommt unter Druck
  const df=q('Weiß spielt a4','Bf5'),d=nach(df.fen,'Bf5');assert.ok(d.attackers('b3','b').includes('c4'));
- assert.deepEqual(Object.keys(df.frage.w),['b5']);const b5=nach(df.fen,'b5 '+df.frage.w.b5[1]);assert.ok(b5.attackers('a7','w').includes('a1'));assert.ok(v(df,'b5')>=100)});
+ assert.deepEqual(Object.keys(df.frage.w),['b5']);const b5=nach(df.fen,'b5 '+df.frage.w.b5[1]);assert.ok(b5.attackers('a7','w').includes('a1'));assert.equal(material(b5.fen()),1,'Weiß einen Bauern mehr');assert.ok(v(df,'b5')>=100);
+ assert.match(df.frage.w.b5[0],/halboffene a-Linie/);
+ // A: kein falscher Name für den Bauern nach e6 nach dem Springer nach c3
+ assert.doesNotMatch(an.frage.ok.e6,/Halbslawisch/)});
 
 // Falle meiden (fuer:'w', wie plan.fallen meiden): der Läufer nach f5 lässt b7 ohne Deckung, die Dame kommt nach b3; Häufigkeit aus human.json (wie e-italienisch)
 test('e-slawisch: Falle Dame gegen b7 aus dem Plan, im Film, gesund, Weiß gewinnt einen Bauern',()=>{
@@ -198,7 +201,7 @@ test('e-slawisch: Falle Dame gegen b7 aus dem Plan, im Film, gesund, Weiß gewin
  const n=new Chess(b.falle.fehlzug.fen);for(const m of'Bf5 Qb3 Nf6 Qxb7'.split(' '))n.move(m);assert.equal(material(n.fen()),1);
  // die Dame nach b3 sofort: wenige (human.json, n ≥ 100, unter zehn Prozent)
  const bf=new Chess(b.falle.fehlzug.fen);bf.move('Bf5');const hb=H[Ku.epd(bf.fen())];assert.ok(hb[0]>=100);assert.ok(hb[1].find(x=>x[0]=='Qb3')[1]<0.1);
- const s=satz(T);assert.match(s,/Nur wenige.*Dame nach b3/);assert.match(s,/Falle ist gesund/);assert.match(s,/Weiß hat einen Bauern mehr/);assert.doesNotMatch(s,/beste Verteidigung/)});
+ const s=satz(T);assert.match(s,/Nur wenige.*nach deinem Läufer nach f5.*Dame nach b3/);assert.match(s,/Springer nach f6/);assert.doesNotMatch(s,/Zurückschlagen kannst du nicht/);assert.match(s,/Falle ist gesund/);assert.match(s,/Weiß hat einen Bauern mehr/);assert.doesNotMatch(s,/beste Verteidigung/)});
 
 // Zwei Tafeln: am Kern (Vertiefung A, nicht im Film) und nach dem Springer nach c3 (Falle, im Film nicht vor Minute zwei)
 test('e-slawisch: zwei Tafeln aus kurse/stufen.json, im Film eine, nicht vor Minute zwei',async()=>{
