@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {pruefeMuster3, gegnerabweichung3, brett3, zugfolge3, ziele, grundreihe, ueberlastet, abzug, ablenkung, hebel, hebellinie, spiele, MUSTER3, STELLEN3, redaktion3, paarinventar3} from '../tools/kurs-muster.mjs';
+import {pruefeMuster3, gegnerabweichung3, brett3, zugfolge3, ziele, grundreihe, ueberlastet, abzug, ablenkung, hebel, hebellinie, zwischenzug, spiele, MUSTER3, STELLEN3, redaktion3, paarinventar3} from '../tools/kurs-muster.mjs';
 
 const plan = JSON.parse(readFileSync(new URL('../kurse/plan/muster.json', import.meta.url), 'utf8'));
 const geliefert = plan.muster.filter(x => MUSTER3[x.id] && x.geht);
@@ -496,5 +496,54 @@ test('MU.3 Bauernhebel: drei Eröffnungen, geöffnete Linie und Rücknahme beleg
   // Eine Widerlegung der anderen Bedingung darf den Beleg nicht ersetzen.
   const vertauscht = structuredClone(a);
   for (const s of vertauscht.gehtNicht) s.fehlt = s.fehlt === 'oeffnung' ? 'ruecknahme' : 'oeffnung';
+  assert.ok(pruefeMuster3(vertauscht).length > 0);
+});
+
+test('MU.3 Zwischenzug: eben geschlagen, Rücknahme legal, stattdessen Schach oder Angriff', () => {
+  const fen = '2r3k1/5ppp/1q6/8/8/1B6/P4PPP/2R3K1 b - - 0 1';
+  const nach = s => {const c = spiele(s.slice(0, -1).join(' '), fen), zug = c.move(s.at(-1)); return zwischenzug(c, zug);};
+  assert.equal(nach(['Qxb3', 'Rxc8+']), 'b3');
+  // Die Rücknahme selbst ist kein Zwischenzug.
+  assert.equal(nach(['Qxb3', 'axb3']), null);
+  // Vorher kein Schlag: nichts zurückzunehmen.
+  assert.equal(nach(['Qb5', 'Rxc8+']), null);
+  // Ein stiller Zug ohne Schach und ohne lohnendes Ziel zwingt nicht.
+  assert.equal(nach(['Qxb3', 'h3']), null);
+  // Ohne Zugfolge im Verlauf bleibt das Motiv unbelegt.
+  const c = spiele('', '2r3k1/5ppp/8/8/8/1q6/P4PPP/2R3K1 w - - 0 2');
+  assert.equal(zwischenzug(c, c.move('Rxc8+')), null);
+});
+
+test('MU.3 Zwischenzug: drei Eröffnungen, Rücknahme auf dem Schlagfeld, beide Bedingungen belegt', () => {
+  const a = plan.muster.find(x => x.id === 'm-zwischenzug');
+  const spec = MUSTER3[a.id];
+  assert.ok(a.geht.length >= 3 && a.gehtNicht.length >= 2);
+  assert.deepEqual(new Set(a.geht.map(s => s.aus)), new Set(['e-slawisch', 'e-caro-vorstoss', 'e-caro-kann']));
+  assert.deepEqual(new Set(a.gehtNicht.map(x => x.fehlt)), new Set(['tempo', 'rueckkehr']));
+  const nach = s => {const c = spiele(s.s); return {c, zug:c.move(s.m)};};
+  for (const s of a.geht) {
+    const {c, zug} = nach(s), X = zwischenzug(c, zug);
+    assert.ok(X && c.inCheck(), s.id);
+    // Die Folge endet mit dem Rückschlag auf dem ursprünglichen Schlagfeld.
+    assert.equal(spiele(s.folge, s.fen).history({verbose:true}).at(-1).to, X, s.id);
+  }
+  // Schwarzer Schlüsselzug: Werte aus Weißsicht.
+  assert.ok(a.geht.find(s => s.id === 'zwischen-caro-kann').rechnung.zugwert.cp <= -200);
+  const ke7 = a.gehtNicht.find(s => s.fehlt === 'tempo'), t = nach(ke7);
+  assert.ok(spec.fehlt.tempo.brett(t.c, t.zug) && !zwischenzug(t.c, t.zug));
+  assert.match(ke7.folge[1], /#$/);
+  const be3 = a.gehtNicht.find(s => s.fehlt === 'rueckkehr'), r = nach(be3);
+  assert.ok(spec.fehlt.rueckkehr.brett(r.c, r.zug) && spec.fehlt.rueckkehr.antwort(be3.folge[1], r.zug));
+  for (const s of a.gehtNicht) {
+    const p = spiele(a.geht.find(x => x.id === s.paar).s), q = spiele(s.s), diff = [];
+    for (const f of 'abcdefgh') for (const rank of '12345678') {
+      const sq = f + rank;
+      if (JSON.stringify(p.get(sq)) !== JSON.stringify(q.get(sq))) diff.push(sq);
+    }
+    assert.equal(diff.length, 2);
+    assert.deepEqual(p.get(diff[0]), q.get(diff[1]));
+  }
+  const vertauscht = structuredClone(a);
+  for (const s of vertauscht.gehtNicht) s.fehlt = s.fehlt === 'tempo' ? 'rueckkehr' : 'tempo';
   assert.ok(pruefeMuster3(vertauscht).length > 0);
 });
