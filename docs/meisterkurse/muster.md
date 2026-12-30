@@ -1,7 +1,7 @@
 # Musterkatalog – MU.1 und Pilot MU.2
 
 32 Muster; Stichpunkte, Bedingungen und Schätzrechnung. Keine Lehrtexte oder Merksprüche.
-Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug.
+Stand: Auswahl mit geprüftem Pilot m-griechisches-geschenk; Stellungsurteile außerdem für m-gabel, m-grundreihe, m-ueberlastung, m-abzug, m-ablenkung.
 
 ## Rechnung und Grenzen
 
@@ -124,7 +124,7 @@ Zeichen: Ein Verteidiger hält ein wichtiges Feld; Schlagangebot entfernt den Ve
 - zwang: Ablehnung des Angebots ebenfalls geprüft
 - ersatz: Kein anderer Verteidiger übernimmt die Aufgabe
 
-Eröffnungen: e-italienisch; e-london; e-schottisch.
+Eröffnungen: e-italienisch; e-london; e-schottisch; e-caro-vorstoss.
 
 ### 6. Bauernhebel (m-bauernhebel)
 
@@ -426,6 +426,11 @@ und nennt die verletzte Bedingung; höchstens zwei Gegenbeispiele je Bedingung.
 Ein Gegenbeispiel verliert mindestens 1,50 gegenüber dem besten Zug und gewinnt selbst nicht mehr klar (unter 2,00 für die ziehende Seite).
 Setzt der Schlüsselzug sofort matt, bleibt die Rechnung nach dem Zug leer; Wert und Folge stammen aus der Rechnung davor.
 Der Mechanismus der Bedingung ist geprüft: am Brett nach dem Schlüsselzug oder als bester Gegenzug der Rechnung.
+Bei Ablenkung werden sämtliche legalen Annahmen des Angebots sowie eine Ablehnung als eigene Zweige gerechnet
+(`rechnung.zweige`, jeweils Tiefe 26, MultiPV 3). Die Ablehnung ist die beste in den drei Hauptvarianten enthaltene;
+fehlt dort eine legale Ablehnung, muss die Suchvorlage sie ausdrücklich nennen. Die Hauptrechnung nach dem Angebot
+bleibt unbeschränkt und bestimmt die beste Verteidigung über alle Züge. Ersatzdeckung zählt nur mit legaler Rücknahme
+auf jeden billigeren Schlag des Ziels; die Zugfolge und der gerechnete Abstand entscheiden über das Urteil.
 In der JSON heißen die Felder `zug`, `zugwert` und `zugwertAus`; im Pilot `opfer`, `opferwert` und `opferwertAus`.
 Alle Beispiele sind konstruierte legale Übungsstellungen; keine Aussage über Häufigkeit.
 
@@ -470,6 +475,16 @@ Alle Beispiele sind konstruierte legale Übungsstellungen; keine Aussage über H
 | abzug-london | geht | e-london | Nxd2 | -6.41 | 0 | – | – | – |
 | abzug-caro-vorstoss-bg5 | geht nicht | e-caro-vorstoss | Nxf5 | -2.67 | 11.91 | linie | Bxd8 | Weißer Läufer g5 statt e3 |
 | abzug-italienisch-e3 | geht nicht | e-italienisch | Ng5 | -6.29 | 7.07 | tempo | e4 | Weißer Bauer e3 statt e4 |
+
+### 5. Ablenkung (m-ablenkung)
+
+| Stellung | Urteil | Eröffnung | Zug | Wert | Abstand | Fehlt | Besser | Unterschied |
+| --- | --- | --- | --- | ---: | ---: | --- | --- | --- |
+| ablenkung-london | geht | e-london | Rxe4 | 7.17 | 0.19 | – | – | – |
+| ablenkung-italienisch | geht | e-italienisch | Ng4 | 7.78 | 0 | – | – | – |
+| ablenkung-caro-vorstoss | geht | e-caro-vorstoss | Nxb5 | 8.45 | 0 | – | – | – |
+| ablenkung-italienisch-re2 | geht nicht | e-italienisch | Ng4 | 0.20 | 5.28 | zwang | Qxb6 | Weißer Turm e2 statt e1; die Dame erreicht c7 weiterhin über c2 und b3 |
+| ablenkung-london-qb5 | geht nicht | e-london | Rxe4 | 1.07 | 1.84 | ersatz | Nxc4 | Schwarze Dame b5 statt e8; der eingeschobene Turmzug Rd8 endet nach Rb8 auf demselben Feld |
 
 ## Noch offene Belege
 
