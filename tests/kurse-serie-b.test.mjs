@@ -5,7 +5,7 @@ import test from 'node:test';import assert from 'node:assert/strict';import fs f
 import * as Ku from '../kurse.js';import {Chess} from '../chess.js';import {ENDSPIELE} from '../endspiele.js';import {TB_ABLAGE,serieDatei} from '../tools/kurs-tb.mjs';
 import {uebungEnde} from '../kurse-lauf.js';
 const lies=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
-const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer','n-turm-spiess','n-gedeckter-freibauer','n-turm-bauer','n-ungleiche-laeufer','n-turm-abtausch-freibauer','n-springergabel-turm','n-turm-aktiver-koenig'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
+const IDS=['n-damenmatt','n-sechste','n-halten','n-turm-grundreihenmatt','n-fern','n-reserve-tempo','n-koenigsdurchbruch','n-philidor','n-turm-hinter-freibauer','n-turm-spiess','n-gedeckter-freibauer','n-turm-bauer','n-ungleiche-laeufer','n-turm-abtausch-freibauer','n-springergabel-turm','n-turm-aktiver-koenig','n-turm-abschneiden'],PILOTEN=['n-turmmatt','n-schluesselfelder','n-lucena'],buch=lies('book.json'),plan=lies('kurse/plan/endspiele.json');
 const K=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.json`)])),W=Object.fromEntries(IDS.map(id=>[id,lies(`kurse/${id}.wert.json`)]));
 const P=id=>plan.find(e=>e.id==id),ohne=s=>s.replace(/[!?]+$/,'');
 const ablage=(id,dir='serie')=>{try{
@@ -429,5 +429,33 @@ test('Aktiver König: Bauernzug als gleichwertige Alternative, Schachabwehr beim
  const u=B.find(b=>b.haupt&&b.zug?.san=='f8=Q+');assert.ok(u);assert.ok(new Chess(u.zug.after).isCheck());
  const r=new Chess(u.zug.after);assert.equal(r.move('Rxf8').captured,'q');assert.equal(r.move('Kxf8').captured,'r');
  assert.equal(r.board().flat().filter(p=>p?.type=='r'&&p.color=='w').length,1);
+ assert.equal(k.ueben[0].ziel,'umwandlung');
+});
+
+// Die Sperre und die später nötige Bauerndeckung sind verschiedene Aufgaben.
+// Die allgemeine Serienprüfung vergleicht zusätzlich alle Gewinnalternativen und Werte mit der Ablage.
+test('Abschneiden: d-Linie gesperrt, Schachs vertreiben den König, e6 braucht neue Deckung',()=>{
+ const k=K['n-turm-abschneiden'],B=Ku.bilder(k),Q=B.filter(b=>b.frage).map(b=>b.frage);
+ assert.equal(Q.length,2);
+ const c=new Chess(Q[0].fen);c.move(Q[0].m);
+ assert.equal(c.get('d1')?.type,'r');
+ for(let r=2;r<=8;r++)assert.ok(c.isAttacked('d'+r,'w'),'d'+r+' gehört zur Sperre');
+ assert.ok(c.moves({verbose:true}).filter(m=>m.piece=='k').every(m=>m.to[0]!='d'));
+ const f=new Chess(Q[0].fen);f.move('e6');
+ for(const [i,s] of Q[0].w.e6[1].split(' ').entries()){
+  f.move(s);if(i%2==0)assert.ok(f.isCheck(),'Schwarz gibt Schach');
+ }
+ assert.equal(f.get('d3')?.type,'k');assert.equal(f.isAttacked('e6','w'),false,'König vom Bauern vertrieben');
+ const q=Q[1],d=new Chess(q.fen);
+ assert.equal(d.get('e6')?.type,'p');assert.equal(d.isAttacked('e6','w'),false);
+ const drohung=new Chess(q.fen.replace(' w ',' b '));
+ assert.ok(drohung.moves({verbose:true}).some(m=>m.from=='e2'&&m.to=='e6'&&m.captured=='p'));
+ for(const s of [q.m,...Object.keys(q.ok)]){const e=new Chess(q.fen);e.move(s);
+  assert.ok(e.isAttacked('e6','w'),s+': deckt den Bauern');}
+ const e8=B.find(b=>b.haupt&&b.zug?.san=='e8=Q');assert.ok(e8);
+ const r=new Chess(e8.zug.after);
+ for(const s of ['Re2+','Kd7','Rxe8','Kxe8'])r.move(s);
+ assert.equal(r.board().flat().filter(p=>p?.color=='w'&&p.type=='r').length,1);
+ assert.equal(r.board().flat().filter(p=>p?.color=='b'&&p.type!='k').length,0);
  assert.equal(k.ueben[0].ziel,'umwandlung');
 });
