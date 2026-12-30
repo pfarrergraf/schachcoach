@@ -1,35 +1,34 @@
-# Spur kn – Rang 45 abgeschlossen
+# Spur kn – KN.6 Rang 60 (Randbauer abschneiden) belegt
 
-KN.6: `n-springer-bauer-gabel` mit Vorführfolge bis Materialremis,
-zwei motivbezogenen Fehlern samt Vorlauf und Widerlegung ergänzt.
-`Ka2 h4 Ka1 h3 Nf6+ Kg6 Ng4 h2 Nxh2`: Das Schach gewinnt ein Tempo;
-auf dieser Linie steht der Bauer bereits auf h3, also keine Gabel behaupten.
-Die Fehler lassen den Bauern auf h1 umwandeln; beide Endstellungen verloren.
+In dieser Runde war das Netz zur Lichess-Tablebase offen (Abfragen unter
+`flock …/netz.lock`, je eine halbe Sekunde Abstand über das Werkzeug).
+Damit ist Rang 60 `n-randbauer-abschneiden` abgeschlossen:
 
-38 Stellungsbelege samt Alternativen und Gegenwehr:
-`/tmp/schachcoach-kurse/tb/serie/n-springer-bauer-gabel.f50ec0d4.json`.
-Integrator muss diese Datei in die gemeinsame externe Ablage übernehmen.
-Zwei Offline-Läufe bytegleich, null neue Tablebase-Abfragen.
-Nur der Eintrag Rang 45 im Plan verändert, keine Shared Files.
+- Vorführfolge `a6 Ke7 a7 Kd6 a8=Q`, König bleibt auf b6, danach
+  14 Halbzüge bis `Qe7#` (`ende: umwandlung`).
+- Ein Fehler: nach `a6 Ke7 a7 Kd6 Ka6 Kc7` gewinnen nur `a8=Q`/`a8=R`;
+  `Kb5` gibt b7 frei, `Kb7` → remis laut Tablebase. Widerlegung bewusst
+  nur `Kb7` (`n:1`), sonst nennt die Sortierung `a8=B+` als Remiszug.
+- Ablage `serie/n-randbauer-abschneiden.08d6122e.json`, 217 Belege,
+  in der gemeinsamen Ablage `~/.local/share/schachcoach/kurse/tb/serie/`.
+- 5 neue Tablebase-Abfragen (3 Prüfung, 2 Serienlauf); zwei Offline-Läufe
+  bytegleich; Diff in `kurse/plan/endspiele.json` betrifft nur Rang 60.
+- Regressionstest `KN.6 Randbauer abschneiden` in
+  `tests/kurs-plan-n-tb.test.mjs`; Doku-Abschnitt in
+  `docs/meisterkurse/endspiele.md`.
 
-Prüfung: `node --test tests/kurs-plan-n*.mjs` grün.
-Direkter Tablebase-Test: 143 bestanden, 12 bestehende externe Altbeleg-Skips;
-die neue Ablage samt 38 Belegen ausdrücklich vorhanden und geprüft.
-Direkter Plan-Test grün. `node tools/check.mjs`: 144 Lektionen grün,
-drei bestehende Gambit-Hinweise. `git diff --check` grün.
-Vorgeschriebener Gesamtlauf `node --test tests/*.test.mjs` gestartet,
-nach Fehler in der gegenüber main unveränderten tests/be-messung.test.mjs
-und Stillstand gemäß Antwort kn-gate beendet (Exit 130, kein vollständiges
-Ergebnis). Vollständiges Gate beim Runner. Logs `/tmp/kn-45-*.log`.
-Commit-Auftrag ready:true gemäß Regel für fremde Befunde auf main;
-kein eigener Commit und keine selbst eingetragene ready-SHA.
+Spur-Gate im Worktree: `node --test tests/*.test.mjs` 2162 bestanden,
+0 Fehler, 1 Skip; `node tools/check.mjs` „alles in Ordnung (3 Hinweise)
+144 Lektionen“.
+
+Turmtausch-Eintrag unverändert (Patch nur gemeinsam mit KE).
+KN.1-Paket 5 bleibt zurückgestellt.
 
 ## Nächster Schritt
 
-Rang 60: Beide Fehlerstellungen nach `a6 Ke7 a7 Kd6 Ka6 Kc7 Ka5`
-bzw. `Kb5` fehlen weiterhin. Rang 31 mit `Ra6+` und Rang 49 mit
-`Rd6+` prüfen. Ihre Standardfolgen sind offline vollständig, tragen aber
-das Thema schwächer (Ra1 bzw. Kd8). FEN-Listen: `/tmp/kn-fehlt-2.txt`,
-`/tmp/kn-cache-fehlt.tsv`. Weitere Kandidaten: 25,33,34,37,39.
-Rang 37 ist mit sofort Rxa4 offline vollständig, aber ohne Bauern-Fehlerfrage.
-Rang 38,45,59 fertig. Turmtausch-Patch nur gemeinsam mit KE übernehmen.
+Rang 31 (Ra6+) oder Rang 49 (Rd6+) abschließen. Netz zuerst mit einer
+einzelnen Abfrage unter `flock` testen; ist es offen, die fehlenden
+Stellungen aus /tmp/kn-fehlt.txt selbst holen (über das Werkzeug, nicht
+parallel). Ist es gesperrt, unter `waits_on` an KAI melden. Weitere
+offene Kandidaten: 25/33/34/37/39. Rang 37 nicht mit Rb2 oder reinem
+Turmmatt abschließen. Turmtausch-Patch nur gemeinsam mit KE übernehmen.

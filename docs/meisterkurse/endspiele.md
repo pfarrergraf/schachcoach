@@ -858,3 +858,23 @@ Stellungsbelegen in `serie/n-springer-bauer-gabel.f50ec0d4.json`,
 in dieser Sandbox unter `/tmp/schachcoach-kurse/tb/serie/`.
 Der Integrator übernimmt die Datei in die gemeinsame externe Ablage.
 Zwei Offline-Läufe sind bytegleich, 0 neue Tablebase-Abfragen.
+
+## KN.6: Den König vom Randbauern abschneiden (Rang 60)
+
+`n-randbauer-abschneiden` gewinnt. Der König auf b6 hält c7 und b7,
+der Bauer läuft ohne Umweg: belegte Vorführfolge `a6 Ke7 a7 Kd6 a8=Q`,
+danach 14 Halbzüge bis `Qe7#`. In der Ausgangsstellung gewinnt laut
+Tablebase jeder weiße Zug; der Fehler liegt deshalb später.
+
+Ein motivbezogener Fehler ist vollständig aufgebaut: Nach
+`a6 Ke7 a7 Kd6 Ka6 Kc7` gewinnen nur `a8=Q` und `a8=R`.
+`Kb5` (ebenso `Ka5`) gibt b7 frei; nach `Kb7` ist die Stellung laut
+Tablebase remis, der König holt den Randbauern. Die Widerlegung endet
+bewusst nach `Kb7`, weil die Tablebase danach unter den gleichwertigen
+Remiszügen eine Unterverwandlung zuerst nennen würde.
+
+Alle gewinnenden Alternativen und besten Antworten liegen mit 217
+Stellungsbelegen in `serie/n-randbauer-abschneiden.08d6122e.json`
+in der gemeinsamen Ablage. Zwei Offline-Läufe sind bytegleich;
+für diesen Eintrag waren 5 neue Tablebase-Abfragen nötig
+(3 zur Prüfung des Fehlers, 2 im Serienlauf).
