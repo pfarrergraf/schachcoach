@@ -82,14 +82,14 @@
     ["c3", "Weiß stellt den Bauern nach c3 und deckt den Springer auf d4. Den Bauern auf c5 gibt er dafür her.", {"h": "B", "f": "c5"}],
     {"q": "Der weiße Bauer auf c5 hat keinen Schutz mehr. Mit welcher Figur holst du ihn zurück?", "m": "Nxc5", "t": "Der Springer schlägt auf c5. Du hast den Bauern zurück, und dein Springer greift dazu die weiße Dame auf d3 an.", "h": "Nimm mit der Figur, die danach gleich die weiße Dame angreift.", "ok": {"Qxc5": "Die Dame holt den Bauern ebenso zurück. Mit dem Springer gewinnst du aber Zeit, weil er dabei die weiße Dame angreift."}, "w": {"Bxc5": ["Der Läufer schlägt auch, aber dann rückt der weiße Bauer nach b4 vor und greift zugleich deine Dame und deinen Läufer an. Schlagen kannst du ihn nicht mit Gewinn, denn der Bauer auf c3 deckt ihn. Eine der beiden Figuren geht verloren.", "b4 Qa4 bxc5"]}, "sonst": "Der Bauer auf c5 ist frei. Hol ihn mit dem Springer zurück, dann greift er gleich die weiße Dame an.", "hk": "B", "a": "d7c5", "f": "c5 d3"},
     ["Qe2 Ne4", "Die weiße Dame weicht nach e2 aus. Dein Springer springt nach e4 und greift von dort den Bauern auf c3 an.", {"h": "BB", "a": "e4c3"}],
-    ["h4", "Weiß schiebt den Bauern nach h4. Er will weiter nach h5 und deinen Springer von g6 vertreiben.", {"h": "B", "a": "h4h5"}],
+    ["h4", "Weiß schiebt den Bauern nach h4.", {"h": "B", "a": "h4h5"}],
     {"q": "Der weiße Bauer auf h4 will weiter nach h5 und deinen Springer auf g6 vertreiben. Wie hältst du ihn auf?", "m": "h5", "t": "Dein Bauer geht nach h5 und stoppt den weißen Bauern. Dein Springer bleibt auf g6 stehen.", "h": "Ein Bauer von dir kann sich dem weißen Bauern direkt in den Weg stellen.", "sonst": "Ziehst du etwas anderes, rückt der weiße Bauer nach h5 vor, und dein Springer muss g6 räumen.", "hk": "B", "a": "h7h5", "f": "h4"}
    ]
   },
   {
    "k": "Das Feld e4",
    "z": [
-    ["Ng5", "Weiß stellt den Springer nach g5 und greift deinen Springer auf e4 an.", {"h": "B", "a": "g5e4"}],
+    ["Ng5", "Weiß stellt den Springer nach g5.", {"h": "B", "a": "g5e4"}],
     {"q": "Der weiße Springer auf g5 greift deinen Springer auf e4 an. Wohin ziehst du ihn, so dass er dabei etwas gewinnt?", "m": "Nxc3", "t": "Der Springer schlägt den Bauern auf c3. Deine Dame deckt ihn dort, und er greift die weiße Dame auf e2 an.", "h": "Dein Springer kann einen Bauern schlagen, den keine weiße Figur deckt.", "ok": {"Rd8": "Der Turm nach d8 ist ebenso gut. Schlägt Weiß auf e4, schlägt dein Bauer zurück, und der Turm steht schon auf der d-Linie.", "Nxg5": "Der Tausch auf g5 ist auch gut. Nur behält Weiß dann seinen Bauern auf c3, und dein Springer steht nicht mehr im weißen Lager."}, "sonst": "Dein Springer auf e4 ist angegriffen. Auf c3 steht ein Bauer ohne Schutz, und von dort greift der Springer sogar die Dame an.", "hk": "B", "karte": true, "a": "c3e2", "f": "c3"},
     ["Qc2 Ne4", "Die Dame geht nach c2 und greift deinen Springer an. Er springt zurück nach e4.", {"h": "BB", "a": "c2c3"}],
     ["Nxe4 dxe4", "Weiß tauscht auf e4, und dein Bauer schlägt zurück.", {"h": "BB"}],

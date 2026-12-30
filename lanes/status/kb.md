@@ -276,6 +276,10 @@ Stellungen müssen im Kurs vorkommen (Test: `P.some(b=>epd==…)`).
 und Schluss 11; R4 Vertiefungen A–C und Falle; R5 „So gewinnst du daraus“ (Stockfish), wert.json, Durchsicht 390×800,
 `ready`.
 
+**Arbeitsweise des halben Kurses (seit R1)**: Im Test `tests/kurse-serie-e-caro-kann.test.mjs` steht die Liste `UNFERTIG` mit
+genau den Meldungen des halben Kurses; jede Runde kürzt sie, in R5 ist sie leer. Kein Gate-Test läuft `pruefe` über alle
+Kursdateien, darum bleibt das Gate mit dem halben Kurs grün. Der Kurs steht nicht in `kurse/index.json` (App zeigt ihn nicht).
+
 ### Sprüche
 
 - **e-italienisch** – Sachkern: Erst die ruhigen Bauern c3 und d3 und die Rochade, der Bauer nach d4 kommt erst, wenn alles steht;
