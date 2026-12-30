@@ -42,7 +42,7 @@ Aus `kurse/plan/eroeffnungen.json`: jede Stellung auf dem Weg `z` zu den 20 Kern
 
 ## Grenzen
 
-- Monat und Zeitraum: siehe Tabelle. Die Stufen 1400 bis 2200 stammen aus dem Anfang der Lichess-Monatsdatei November 2026 und decken damit nur den in der Tabelle genannten Tag ab; 2500+ online und GM stammen aus anderen, längeren Zeiträumen.
+- Monat und Zeitraum: siehe Tabelle. Die Stufen 1400 bis 2200 stammen aus dem Anfang der Lichess-Monatsdatei November 2026 und decken damit nur den in der Tabelle genannten Tag ab; deshalb haben dort viele Stellungen weniger als 100 Partien. Die Rohdatei ist vollständig gezählt (sie endet am selben Tag); mehr Tage zu zählen ist die naheliegende Erweiterung, braucht aber ein längeres Stück der Monatsdatei. 2500+ online und GM stammen aus anderen, längeren Zeiträumen.
 - Online gegen Brett: andere Bedenkzeiten, andere Gegnerauswahl. Unterschiede zwischen 2500+ online und GM sind keine reine Stärkefrage.
 - Kleine Mengen: unter n = 100 keine Anteile, unter 100 Partien eines Zuges keine Punktquote. Auch darüber ist ein Punktwert nur ein Ergebnis, keine Bewertung des Zuges.
 - n zählt Stellungsbesuche, nicht Personen; Zugumstellungen landen in derselben Stellung, Wiederholungen zählen erneut.
