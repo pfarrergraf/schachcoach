@@ -883,7 +883,7 @@ export async function andere(fen,san,q={},{farbe=null,system=null,i=0}={}){
 // ---------- SG.3 Sprechfassung der Sätze mit Zügen und Zahlen: die Anzeige bleibt, gesprochen steht jeder Zug als eigener Satz (eine der 768 Zugansagen)
 // und die Zahl in einem ganzen Satz (je Wert aufgenommen, tools/stimme.mjs); kein Zug wird mitten in einen Satz geklebt. Die übrigen Sätze sind fest.
 // Nicht hier: lageZug und droht (gegnerSatz), die tools/stimme.mjs im Baum schon ganz sammelt („Der Gegner spielt g6.“; außerhalb grundSprich); Gründe aus widerlegung.js;
-// Sätze mit Zuglisten (systemWo, autopilotWo: die Länge ist offen; kFolge und kDanach je Zug ein Satz in grundSprich). Ab kBest: „Warum?“ (kette), „Andere Variante“ (andere), Kopf des Plans.
+// Sätze mit Zuglisten (systemWo, autopilotWo, kFolge und kDanach: je Zug ein Satz in grundSprich). Ab kBest: „Warum?“ (kette), „Andere Variante“ (andere), Kopf des Plans.
 export const SPRICH={
  gleich:'{zug}. Das ist so gut wie der beste Zug. {best}.',
  gleichBaum:'{zug}. Das ist so gut wie der Zug deines Repertoires. {best}.',
@@ -979,13 +979,24 @@ const UNTERSCHIED='Der Unterschied beträgt {cp} Bauern.',ZUG_ALLEIN=new RegExp(
  danachSprich=(a,l,ganz,M)=>{const L=l.split(/, | und /).map(x=>x.match(DANACH_TEIL)),f=L.length>1?FOLGE_SPRICH.danach:FOLGE_SPRICH.danach1;
   if(ganz(a)||!L.every(Boolean)||!ganz(f))return a;const T=L.map(([,z,cp])=>[z+'.',cp&&fuell(UNTERSCHIED,{cp})]);
   return T.every(([,u])=>!u||ganz(u))?M+f+' '+T.flat().filter(Boolean).join(' ')+M:a};
+// SG.3 (c): Züge des Gegners aus den verwandten Stellungen (systemWo, autopilotWo; gegenVon, höchstens AUTOPILOT_NENNEN) je Zug ein Satz: „Gegen …e6
+// und …c5 ist Ld3 dein Zug; hier spielt dein Repertoire c4.“ spricht „Ld3. Das ist dein Zug gegen diese Züge. …e6. …c5. Dein Repertoire spielt hier
+// einen anderen Zug. c4.“ (nennt der nächste Satz den Zug des Repertoires gleich zuerst, systemMehr, fällt „c4.“ hier weg), „Gegen …e6 ist Ld3 dein
+// Zug, hier nicht.“ spricht „Ld3. Das ist dein Zug gegen diesen Zug. …e6. Hier aber nicht.“; tools/stimme.mjs sammelt WO_SPRICH
+export const WO_SPRICH={gegen1:'Das ist dein Zug gegen diesen Zug.',gegen:'Das ist dein Zug gegen diese Züge.',nicht:'Hier aber nicht.'};
+const WO_REP=SPRICH.repertoire.split(' {')[0],woRe=k=>new RegExp('(?<=^|\\s)'+FEST[k].replace(/[.;]/g,'\\$&').replace('{gegen}','([^.!?;,]+(?:, [^.!?;,]+)*)')
+  .replace('{zug}','('+ZUG_RE+')').replace('{haupt}','('+ZUG_RE+')')+'(?=\\s|$)','g'),SYSTEM_WO_RE=woRe('systemWo'),AUTOPILOT_WO_RE=woRe('autopilotWo'),
+ woSprich=(a,l,z,schluss,ende,ganz,M)=>{const L=l.split(/, | und /),f=L.length>1?WO_SPRICH.gegen:WO_SPRICH.gegen1;
+  return ganz(a)||!L.every(x=>ZUG_ALLEIN.test(x))||!ganz(f)||!ganz(schluss)?a:M+z+'. '+f+' '+L.map(x=>x+'.').join(' ')+' '+schluss+ende+M},
+ systemWoSprich=(a,l,z,h,n,ganz,M)=>woSprich(a,l,z,WO_REP,n.startsWith(' '+h+' ')||n.startsWith(' '+h+'.')?'':' '+h+'.',ganz,M);
 // Sprechfassung der Gründe (die Läufe, als letzter Schritt vor ctx.say); Text, der ganz aufgenommen ist, bleibt. M markiert Anfang und Ende jedes Grundes (grundBlasen).
 // vor = was die Blase davor gesprochen hat: endet sie mit dem Zug („Der Gegner spielt diesen Zug. Dg3.“), fällt er am Anfang dieser Blase weg („Das droht diesen Zug. Dxg7.“)
 const gs=(t,ganz,M='',vor='')=>t==null||ganz(t)?t:String(t).replace(GRUND_RE,(a,z,r,i,s)=>{const T=r.split(/, | und /).map(grundTeil);
  if(!T.every(Boolean)||ganz(a)||!T.every(([d])=>ganz(d)))return a;
  const p=s.slice(0,i);return(p.endsWith(' '+z+'. ')||p==z+'. '||!p.trim()&&(' '+(vor??'').trim()).endsWith(' '+z+'.')?'':z+'. ')+T.map(([d,y])=>M+(y?d+' '+y+'.':d)).join(' ')+M})
  .replace(LAGE_RE,(a,z)=>ganz(a)||!ganz(LAGE_SPRICH)?a:M+LAGE_SPRICH+' '+z+'.'+M)
- .replace(FOLGE_RE,(a,z,f)=>folgeSprich(a,z,f,ganz,M)).replace(DANACH_RE,(a,l)=>danachSprich(a,l,ganz,M));
+ .replace(FOLGE_RE,(a,z,f)=>folgeSprich(a,z,f,ganz,M)).replace(DANACH_RE,(a,l)=>danachSprich(a,l,ganz,M))
+ .replace(SYSTEM_WO_RE,(a,l,z,h,i,s)=>systemWoSprich(a,l,z,h,s.slice(i+a.length),ganz,M)).replace(AUTOPILOT_WO_RE,(a,l,z)=>woSprich(a,l,z,WO_SPRICH.nicht,'',ganz,M));
 export const grundSprich=(t,ganz,vor)=>gs(t,ganz,'',vor);
 // SG.3 (d) Grund als eigener Satz in eigener Blase: angezeigt t, gesprochen w -> [[angezeigt, gesprochen], …]. Wird w umgeformt, steht jeder Grund
 // in einer eigenen Blase („exf6.“ | „Das schlägt den Springer auf f6.“), angezeigt wie gesprochen; was davor und danach steht, bleibt je eine Blase.

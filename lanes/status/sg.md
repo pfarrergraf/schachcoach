@@ -151,10 +151,15 @@
   Zug. Sc6.“), eine Blase, angezeigt wie gesprochen. Neu gesammelt `FOLGE_SPRICH` (3 Sätze, Paket co); der Satz mit der Zahl ist schon je Wert gesammelt (kRep).
   Gegenprobe: 2 149 → 2 149 Blasen, 0 schlechter, 0 geändert (die durchgespielten Läufe drücken „Warum?“ nicht); dafür spielt ein Test `kette` aus dem
   Vorrat (1.d4 e5 dxe5) durch den Sprecher des Laufs (`sprecher` → `ctx.grund`) mit gedachtem Index: Folge und Rangliste umgeformt, angezeigt wie gesprochen.
-- **SG.3 noch nicht abgehakt:** offen (c) systemWo/autopilotWo (Gegnerliste).
+- **SG.3 (c) Gegnerzüge aus den verwandten Stellungen (systemWo, autopilotWo):** `coachpartie.js grundSprich/grundBlasen` formen auch diese um (nur mit
+  Index: feste Sätze ganz da, Satz nicht schon ganz, jeder Gegnerzug ein Zug): „Gegen …d5, …Sf6 und …e6 ist Lf4 dein Zug; hier spielt dein Repertoire dxe5.“ →
+  „Lf4. Das ist dein Zug gegen diese Züge. …d5. …Sf6. …e6. Dein Repertoire spielt hier einen anderen Zug.“ (nennt systemMehr danach dxe5 zuerst, sonst
+  zusätzlich „dxe5.“), „Gegen …c5 ist Lf4 dein Zug, hier nicht.“ → „Lf4. Das ist dein Zug gegen diesen Zug. …c5. Hier aber nicht.“; eine Blase, angezeigt wie
+  gesprochen. Neu gesammelt `WO_SPRICH` (3 Sätze, Paket co, ≈ 80 Zeichen); „Dein Repertoire spielt hier einen anderen Zug.“ war schon gesammelt (SPRICH).
+  Test `tests/sg3.test.mjs` „SG.3 (c)“ mit echtem Zug des Systems aus `repertoire.json` (1.d4 e5: Lf4). Gegenprobe: 2 149 → 2 149 Blasen, 0 schlechter, 0
+  geändert (die Läufe erreichen diese Sätze nicht, „nur auf Knopfdruck“). Vorlagenliste neu: systemWo/autopilotWo „umgeformt (sprich)“, Summe unverändert.
+- **SG.3 abgehakt** (a–d fertig).
 
 ## Nächster Schritt
-1. SG.3 Rest: (a) und (b) erledigt. Offen: (c) systemWo/autopilotWo (coachpartie.js Z. 228/235/838: „Gegen {gegen} ist {zug} dein Zug; hier spielt dein
-   Repertoire {haupt}.“): Gegnerliste aus dem Repertoire (gegenListe/gegenVon) ganz sammeln oder je Gegnerzug ein Satz wie (b); Tests `tests/sg3*`, Gegenprobe
-   (`--blasen` vorher/nachher, `--vergleich`, Ziel 0 schlechter). Danach SG.3 in TASKS.md abhaken.
-2. SG.4 (Größe): Rechnung und Vorschlag in `docs/ton-ganz.md`.
+1. SG.4 (Größe): Rechnung und Vorschlag in `docs/ton-ganz.md` (GitHub Pages 1 GB je Seite, Cloudflare 25 MiB je Datei und 20 000 Dateien; Laden erst bei
+   Bedarf, was am Handy im Speicher bleibt); kein Umzug. Liste der neuen Texte und Aufruf unter `wiring`, dann `done`.

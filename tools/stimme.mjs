@@ -3,7 +3,7 @@ import fs from 'fs';import {PATH as LESSONS} from '../lessons.js';import {THEME,
 import * as KI from '../kinder/lauf.js';import * as KA from '../kinder/ansicht.js';import * as KP from '../kinder/pruefung.js';import * as KS from '../kinder/stufen.js';
 import * as F from '../saetze.js';import {vVon} from '../varianten.js';import {FOLGEN,texte as folgenTexte,bilder} from '../folgen.js';
 import {Chess} from '../chess.js';import {texte as kursTexte,bedingungKurz,zugWorte} from '../kurse.js';import {SAETZE as KURS} from '../kurse-lauf.js';import {saetze as zSaetze} from '../zeigen.js';
-import {texte as vtTexte,namenTexte,namenDe,lektionFens,anteilText,FEST as VT,was as vtWas} from '../vertiefung.js';import {sprechfassung} from '../voice.js';import {deText} from '../coachpartie-lauf.js';import {FEST as CO,SPRICH as CO_SPRICH,SPRICH_WERTE as CO_WERTE,grundSaetze,LAGE_SPRICH,FOLGE_SPRICH} from '../coachpartie.js';import * as Ur from '../unterschied.js';import {baum,hinweise} from '../baum.js';import {RU9_SAETZE,RU11_NAMEN} from '../kette.js';
+import {texte as vtTexte,namenTexte,namenDe,lektionFens,anteilText,FEST as VT,was as vtWas} from '../vertiefung.js';import {sprechfassung} from '../voice.js';import {deText} from '../coachpartie-lauf.js';import {FEST as CO,SPRICH as CO_SPRICH,SPRICH_WERTE as CO_WERTE,grundSaetze,LAGE_SPRICH,FOLGE_SPRICH,WO_SPRICH} from '../coachpartie.js';import * as Ur from '../unterschied.js';import {baum,hinweise} from '../baum.js';import {RU9_SAETZE,RU11_NAMEN} from '../kette.js';
 import {positionen,zuege as baumZuege} from '../baum.js';import {gegnerSatz} from '../coachpartie.js';import {karten as kursKarten} from '../kurse.js';
 import {FOLGEN as BS_FOLGEN,folge as bsFolge} from '../blickschule.js';import {FEST as WL,bauern as wlBauern} from '../widerlegung.js';import {FEST as WA} from '../warum.js';import {KATALOG,kontrolle,FEST as FA} from '../faustregeln.js';import {texte as kapitelTexte,lade as kapitelLade} from '../kapitel.js';
 const json=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url)));
@@ -191,7 +191,7 @@ for(const f of fs.readdirSync(new URL('../kurse/',import.meta.url)).filter(f=>/^
  for(const k of Object.keys(CO_WERTE))if(k!='nr'){const [x,p]=zahl(k);for(const w of CO_WERTE[k])sg3(x.replace(p,w))}
  const [xf,pf]=zahl('kFalle');for(const n of [...FALLEN].sort())sg3(deText(xf.replace(pf,n),de))}
 // SG.3: Gründe der Engine als eigener Satz (coachpartie.js grundSprich): „Das greift den Bauern auf h2 an.“ je Einheit und Feld, die festen Teile je einmal
-{const sg3=t=>ganz('Engine-Sätze (SG.3)','co',t);for(const t of [...grundSaetze(),LAGE_SPRICH,...Object.values(FOLGE_SPRICH)])sg3(t)}
+{const sg3=t=>ganz('Engine-Sätze (SG.3)','co',t);for(const t of [...grundSaetze(),LAGE_SPRICH,...Object.values(FOLGE_SPRICH),...Object.values(WO_SPRICH)])sg3(t)}
 // ST.4: offene Teile mit „…“ am Ende (Satzmelodie für die Aufnahme)
 for(const k of OFFEN)if(seen[k]){const p=seen[k];P[p][k]=P[p][k].replace(/[\s.…]*$/,'')+' …';R[k]=R[k].replace(/[\s.…]*$/,'')+' …'}
 export const TEXTE=P;

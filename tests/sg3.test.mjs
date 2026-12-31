@@ -191,3 +191,29 @@ test('SG.3 (b): „Warum?“ aus dem Vorrat durch den Sprecher des Laufs – Fol
  assert.ok(log[0][0].startsWith('dxe5. So geht es weiter. ')&&log[0][0]===log[0][1],JSON.stringify(log[0]));
  assert.ok(log[0][0].split(' ').slice(5).every(x=>x.endsWith('.')),'jeder Zug der Folge ein Satz');
  const d=log.find(([t])=>t.startsWith('Danach'));assert.ok(d,'Rangliste');assert.ok(/^Danach (kommt dieser Zug|kommen diese Züge)\. /.test(d[0])&&d[0]===d[1],JSON.stringify(d))});
+
+test('SG.3 (c): Züge des Gegners aus den verwandten Stellungen (systemWo, autopilotWo) – je Zug ein Satz, angezeigt wie gesprochen, nur mit den festen Sätzen',async()=>{
+ const fs=await import('node:fs'),Bm=await import('../baum.js'),Co=await import('../coachpartie.js'),{Chess}=await import('../chess.js'),{de:de0}=await import('../explain.js'),{deText}=await import('../coachpartie-lauf.js'),de=x=>deText(x,de0),F=Co.WO_SPRICH,R='Dein Repertoire spielt hier einen anderen Zug.';
+ const S=new Set([...Object.values(F),R]),ganz=t=>S.has(String(t)),b=t=>Co.grundBlasen(t,Co.sprich(t),ganz);
+ // echter Zug des Systems aus dem Repertoire (wie tests/coachpartie.test.mjs): nach 1.d4 e5 ist Lf4 dein Zug gegen andere Antworten (Satz englisch, angezeigt deutsch wie im Lauf)
+ const D=JSON.parse(fs.readFileSync(new URL('../repertoire.json',import.meta.url))),B=Bm.baum(D,'weiss'),s=Co.systemZug(B,Bm.finde(B,['d4','e5']));
+ const c=new Chess;c.move('d4');c.move('e5');const fen=c.fen(),o={fen,zug:'Bf4',haupt:'dxe5',bester:'dxe5',abstand:40,plan:s,stufe:'spielbar',rang:2,gruende:[],fertig:true};
+ const t=de(Co.satz(o)),G=s.gegen.slice(0,Co.K.AUTOPILOT_NENNEN).map(x=>de(x)+'.');assert.ok(t.startsWith('Gegen …'),t);
+ const x=b(t);assert.equal(x[0][0],x[0][1]);
+ assert.equal(x[0][0],'Lf4. '+(G.length>1?F.gegen:F.gegen1)+' '+G.map(g=>'…'+g).join(' ')+' '+R,'nennt der nächste Satz dxe5 zuerst, steht er hier nicht');
+ assert.equal(x[1][1],'dxe5. Dieser Zug ist hier stärker. Der Unterschied beträgt 0,4 Bauern.');
+ // anderer bester Zug: der Zug des Repertoires steht als eigener Satz
+ const t2=de(Co.satz({...o,bester:'Nf3'}));assert.equal(b(t2)[0][0],'Lf4. '+(G.length>1?F.gegen:F.gegen1)+' '+G.map(g=>'…'+g).join(' ')+' '+R+' dxe5.');
+ // Autopilot: ein Gegnerzug, Satz „Hier aber nicht.“
+ const a=de(Co.satz({...o,plan:null,autopilot:{gegen:['c5']},stufe:'fehler'}));assert.ok(a.includes('Gegen …c5 ist Lf4 dein Zug, hier nicht.'),a);
+ assert.deepEqual(b(a).map(([d,w])=>[d==w,w]).slice(0,2),[[true,Co.FEST.autopilot],[true,'Lf4. '+F.gegen1+' …c5. '+F.nicht]]);
+ assert.equal(Co.grundSprich('Gegen e4 und d4 ist …Sf6 dein Zug, hier nicht.',ganz),'…Sf6. '+F.gegen+' e4. d4. '+F.nicht);
+ // bleibt: ganz aufgenommen, fester Satz fehlt, ohne Index
+ const w='Gegen …c5 ist Lf4 dein Zug, hier nicht.';
+ assert.deepEqual(Co.grundBlasen(w,w,x=>ganz(x)||x==w),[[w,w]]);
+ assert.deepEqual(Co.grundBlasen(w,w,x=>x!=F.nicht&&ganz(x)),[[w,w]]);
+ assert.deepEqual(Co.grundBlasen(t,t,x=>x!=R&&ganz(x)),[[t,t]]);
+ assert.deepEqual(Co.grundBlasen(w,w,()=>false),[[w,w]]);
+ // die Sammlung führt die festen Sätze
+ const {TEXTE}=await import('../tools/stimme.mjs'),{norm,hash}=await import('../voice.js'),H=new Set(Object.values(TEXTE).flatMap(Object.keys));
+ for(const y of [...Object.values(F),R])assert.ok(H.has(hash(norm(y))),y)});
