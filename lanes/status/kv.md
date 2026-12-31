@@ -9,14 +9,17 @@ und `gruende[g]`, dann dieselbe Stelle noch einmal. Danach `folge` (zwei bis vie
 `wer=='w'` heißt strafen (`strafe.folge`). Reihenfolge gemischt, Schwaches öfter. „Sitzt“ heißt dreimal richtig an mindestens zwei Tagen.
 Teil 3: Einträge „Varianten abfragen“/„Fallen vermeiden“ in `kvInhalt` (`app.js`). Neue feste Sätze (Fragen, `gruende`) für `tools/stimme.mjs` sammeln.
 
-## Stand 31.12. (KV.2 Teil 1 fertig, ff69c8d4)
+## Stand 31.12. (KV.2 Teil 1 fertig)
 
 - `kurse/varianten/e-london.json` (130,8 kB), gebaut mit `tools/kv-varianten.mjs` (`rechnen` mit `STOCKFISH=~/.local/bin/stockfish`, `bericht`, `bauen`;
   Engine-Zwischenstand `~/.local/share/schachcoach/kv/wert.jsonl`, Schlüssel ohne Zugzähler). `knoten[i] = [Eltern, Zug, Baumzüge, gesunde Züge, pv, Anteile?]`,
   1190 Stellungen, Tiefe 24, gesund unter 5 Punkten Gewinnaussicht. Weiß außerhalb des Kurses ohne Materialopfer (gegen …Db6 jetzt Sc3, kein Gambit mehr).
-- Sechs Antworten: Ld6 (elite n=279), Db6 (elite n=387, Gefahr), c5 (elite n=2030), g6, Lf5, Sc6 (human n=10977/51717). Elf Fallen, darunter beide
+- Sechs Antworten: Ld6 (elite n=279), Db6 (elite n=387, Gefahr), c5 (elite n=2030), g6, Lf5, Sc6 (human n=10977/51717). 13 Fallen (133,3 kB), darunter beide
   Kursfallen; zwei Köder aus dem Bericht (…Dd7 und …c6 im f6-Komplex) lagen mit voller MultiPV unter 9,5 Punkten und fehlen deshalb.
-  32 Fehler von Weiß mit Grund (`gruende`). Test `tests/kv-varianten.test.mjs`.
+  32 Fehler von Weiß mit Grund (`gruende`, Materialverlust aus Sicht dessen, der den Fehler macht). Test `tests/kv-varianten.test.mjs`
+  (u. a.: jeder belegte Fehler ab 9,5 Punkten steht als Falle im Export).
+- Achtung für Teil 2: `orte[].text` ist bei `wer=='b'` „Richtig ist …“ (Zug des Lernenden), bei `wer=='w'` erklärt er, warum der Köder von Schwarz schlecht ist
+  (Göring schreibt dort den richtigen Zug des Opfers). Beim Anzeigen unterscheiden oder die Texte angleichen.
 
 ## Stand 31.12. (KV.1 fertig)
 
