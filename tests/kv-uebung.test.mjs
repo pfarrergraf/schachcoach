@@ -68,10 +68,13 @@ test('Falle ausweichen: Köder → Falle, Grund ohne Lösung, nochmal; zweimal f
  assert.ok(t.some(s=>s.startsWith(Kv.SATZ.falle)&&s.endsWith(Kv.SATZ.zeige)),'beim zweiten Mal gezeigt');assert.ok(t.includes(f.o.text),'dann die Erklärung');
  assert.equal(r.ergebnis.ziel.ok,false);assert.ok(!U.zuege.some(z=>z.san==f.o.zug&&z.am=='w'),'Köder nie gespielt')});
 
-test('Falle bestrafen: verpasste Strafe → „Hier war die Strafe drin“ mit der Strafe; gelungen → Erklärung',async()=>{const f=V.fallen.find(f=>f.id=='e5-zu-frueh'&&f.ort==0);let einmal=true;
+test('Falle bestrafen: verpasste Strafe → „Hier war die Strafe drin“ und das Muster, nochmal; gelungen → Erklärung',async()=>{const f=V.fallen.find(f=>f.id=='e5-zu-frueh'&&f.ort==0);let einmal=true;
  const{r,o}=await lauf(f.id,{s:1,spieler:U=>{if(U.ab!=null&&U.eigene==U.ab&&einmal){einmal=false;return falsch(U)}return richtig(U)}});
- const t=T(o);assert.ok(t.some(s=>s.startsWith(Kv.SATZ.strafe)&&s.endsWith(Kv.SATZ.nochmal)));assert.ok(t.some(s=>V.fallen.some(x=>x.id==f.id&&s==x.falle.strafe)));
- assert.equal(r.ergebnis.ziel.ok,false)});
+ const t=T(o),i=t.findIndex(s=>s.startsWith(Kv.SATZ.strafe));assert.ok(t[i].endsWith(Kv.SATZ.nochmal));assert.equal(t[i+1],f.falle.muster,'erst nur das Muster');
+ assert.ok(!t.slice(0,i+2).includes(f.falle.strafe)&&!o.pfeile.some(p=>p[0][2]=='#d62b1f'),'keine Lösung vor dem zweiten Versuch');assert.ok(t.includes(f.o.text),'nach der Strafe die Erklärung');
+ assert.equal(r.ergebnis.ziel.ok,false);
+ const z=await lauf(f.id,{s:1,spieler:U=>U.ab!=null&&U.eigene==U.ab?falsch(U):richtig(U)}),t2=T(z.o);
+ assert.ok(t2.some(s=>s.startsWith(Kv.SATZ.strafe)&&s.endsWith(Kv.SATZ.zeige)));assert.ok(t2.includes(f.falle.strafe),'beim zweiten Mal die Strafe in Worten')});
 
 test('Zug außerhalb des Baums: Engine urteilt; ohne Urteil dieselbe Stelle',async()=>{const f=V.fallen.find(f=>f.id=='griechisches-geschenk');
  const U=Kv.uebung(V,{},f.id,{rng:()=>0});assert.ok(U.vor>0,'beginnt mitten in der Partie');assert.ok(!V.N[epd(U.fen)]);

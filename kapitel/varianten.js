@@ -82,12 +82,13 @@ export function zug(V,U,san,{verlust=null}={}){if(U.ende||amZug(U)!=V.ich)return
  else if(x.san==soll)r={ok:true,art:'gut',satz:SATZ.gut};
  else if(ok.has(x.san)||!k&&verlust!=null&&verlust<V.gesund)r={ok:true,art:'auch',satz:SATZ.auch,zurueck:soll};
  else if(!k&&verlust==null)return{ok:null,art:'engine'};
- else{const kind=V.N[epd(x.fen)];r={ok:false,art:'fehler',satz:strafe?SATZ.strafe:SATZ.fehler,grund:strafe?z.falle.strafe:grund||null,
-  widerlegung:strafe?zuege(z.o.strafe.folge):fe?[x.san,...zuege(fe.pv)]:kind?.pv?[x.san,...zuege(kind.pv)]:null,text:strafe?z.o.text:null}}
+ // Verpasste Strafe: erst nur das Muster (die Strafe selbst wäre die Lösung), beim zweiten Mal die Strafe in Worten und die Erklärung
+ else{const kind=V.N[epd(x.fen)];r={ok:false,art:'fehler',satz:strafe?SATZ.strafe:SATZ.fehler,grund:strafe?z.falle.muster:grund||null,
+  widerlegung:strafe?[]:fe?[x.san,...zuege(fe.pv)]:kind?.pv?[x.san,...zuege(kind.pv)]:null,text:strafe?z.o.text:null}}
  if(r.ok&&amZiel)r.text=z.o.text;
  if(!r.ok){U.versuch++;if(U.versuch==1){U.fehler.add(e);U.fehlerAb.push(U.eigene)}
   // Erster Fehler: Grund und Widerlegung, nicht die Lösung (text sagt bei Fallen „Richtig ist …“); zweiter: der Zug wird gezeigt und gespielt
-  if(U.versuch<2){const{text,...o}=r;return{...o,nochmal:true,satz:r.satz+' '+SATZ.nochmal}}r.zeige=soll;r.satz+=' '+SATZ.zeige}
+  if(U.versuch<2){const{text,...o}=r;return{...o,nochmal:true,satz:r.satz+' '+SATZ.nochmal}}r.zeige=soll;r.satz+=' '+SATZ.zeige;if(strafe&&r.art=='fehler')r.grund=z.falle.strafe}
  const gespielt=r.ok&&r.art=='gut'?x.san:soll;U.fen=nach(U.fen,gespielt).fen;U.zuege.push({san:gespielt,am:V.ich});U.eigene++;U.versuch=0;
  if(U.eigene>=U.max||!weiterDu(V,U)){U.ende='fertig';r.ende=true;r.satz+=' '+(U.fehler.size?SATZ.ende_fehler:SATZ.ende)}return r}
 const weiterDu=(V,U)=>{const e=epd(U.fen);return U.leit.has(e)||!!V.N[e]?.z?.length};
