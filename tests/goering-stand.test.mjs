@@ -7,6 +7,7 @@ const P=lies('kurse/plan/goering.json'),K=lies('kurse/e-goering.json'),G=S.baue(
 const zufall=(s=7)=>()=>(s=(s*16807)%2147483647)/2147483647;
 const knoten=s=>{const c=new Chess;for(const m of(P.z+' '+s).split(' ').filter(Boolean))c.move(m);return{fen:c.fen(),e:epd(c.fen())}};
 const ast=(s,san)=>G.aeste.find(a=>a.id==knoten(s).e+'|'+san);
+const nachAst=a=>{const c=new Chess;for(const m of a.s.split(' ').filter(Boolean))c.move(m);c.move(a.san);return epd(c.fen())};
 const richtig=U=>{const e=epd(U.fen);return U.leit.get(e)||G.N[e].z[0].san};
 // Ein falscher, regelgerechter Zug: nicht gesund, nicht im Leitweg
 const falsch=U=>{const e=epd(U.fen),k=G.N[e],gut=new Set([...(k?.gesund||[]).map(g=>g.san),k?.z?.[0]?.san,U.leit.get(e)]);return new Chess(U.fen).moves().find(m=>!gut.has(m)&&m!='O-O')};
@@ -44,7 +45,7 @@ test('Übungspunkte: nach jedem Kapitel, drei bis sechs eigene Züge, nie mehr a
   const ohne = K.teile.map((_, i) => i).filter(i => !G.punkte.some(p => p.teil == i));
   assert.deepEqual(ohne, [], 'Kapitel ohne Übung');
   for (const p of G.punkte) {
-    assert.ok(G.N[p.e], p.k); assert.ok(p.sek <= S.ZUSCHAUEN, p.k + ': ' + p.sek + ' s');
+    assert.ok(G.N[p.e], p.k); assert.ok(p.sek <= S.ZUSCHAUEN, p.k + ': ' + p.sek + ' s'); assert.ok(p.nach >= 1, p.k);
     for (let s = 1; s <= 3; s++) { const U = S.uebung(G, {}, p, { rng: zufall(s) }); assert.ok(U.max >= S.MIN && U.max <= S.MAX, p.k + ' max ' + U.max);
       const V = spiele({}, p, richtig, { rng: zufall(s) }); assert.ok(V.eigene >= S.MIN || new Chess(V.fen).isCheckmate(), p.k + ': nur ' + V.eigene + ' eigene Züge ' + V.zuege.map(z => z.san)); }
   }
@@ -98,14 +99,14 @@ test('Buchen: nur zu Ende gespielt, ohne Tipp, ohne Zuschauen; Fehler setzt nur 
   for (let i = 0; i < 3; i++) { const b = S.bewerte(G, st, eins(), 0); assert.ok(b.aeste.some(x => x.id == a.id && x.ok)); }
   const g = S.gstand(st); assert.equal(g.a[a.id].r, 3); assert.equal(S.sitzt(g.a[a.id]), false, 'drei an einem Tag reichen nicht');
   S.bewerte(G, st, eins(), 1); assert.equal(S.sitzt(g.a[a.id]), true);
-  const andere = Object.keys(g.a).filter(id => id != a.id && S.sitzt(g.a[id])), vorher = JSON.stringify(g.a[andere[0]]);
+  const andere = Object.keys(g.a).filter(id => id != a.id && S.sitzt(g.a[id])), lern = x => JSON.stringify([x.n, x.ok, x.r, x.tage]), vorher = lern(g.a[andere[0]]);
   // Fehler direkt nach dem Ast: nur dieser Ast fällt zurück
   U = S.uebung(G, st, p, { ziel: a.id, rng: zufall(3) });
   for (let i = 0; i < 40 && !U.ende; i++) { if (new Chess(U.fen).turn() == 'b') { S.schwarz(G, U, st); continue }
     ziehe(U, U.aeste.some(x => x.id == a.id) && U.eigene == U.aeste.find(x => x.id == a.id).ab && U.versuch == 0 ? falsch(U) : richtig(U)); }
   const b = S.bewerte(G, st, U, 2); assert.ok(b.aeste.some(x => x.id == a.id && !x.ok));
   assert.equal(g.a[a.id].r, 0); assert.equal(S.wert(g, a), 1);
-  if (andere.length && !b.aeste.some(x => x.id == andere[0])) assert.equal(JSON.stringify(g.a[andere[0]]), vorher);
+  if (andere.length && !b.aeste.some(x => x.id == andere[0])) assert.equal(lern(g.a[andere[0]]), vorher);
 });
 
 test('Drei Lernende: übersieht eine Falle, kennt einen Ast nicht, kann alles', () => {
@@ -115,7 +116,8 @@ test('Drei Lernende: übersieht eine Falle, kennt einen Ast nicht, kann alles', 
   assert.equal(blind.tag, null); assert.equal(S.gemeistert(G, blind.st), false);
   const sb = S.stand(G, blind.st, 40); assert.notEqual(sb.fallen.find(f => f.id == 'gabel-c3').stand, 2); assert.equal(sb.gemeistert, false);
   assert.ok(S.gstand(blind.st).f['gabel-c3'].m.n >= 3, 'die Falle kam aufs Brett'); assert.equal(S.gstand(blind.st).f['gabel-c3'].m.ok, 0);
-  assert.ok(sb.aeste.every(a => a.stand == 2), 'die Äste kann er trotzdem');
+  // Die Äste kann er trotzdem, außer dem, nach dem die Falle steht: dort ist der Köder der falsche Folgezug
+  for (const a of G.aeste) assert.equal(sb.aeste.find(x => x.id == a.id).stand == 2, !gabel.includes(nachAst(a)), a.id);
   // Weiß nach 4…d5 nicht weiter: nach dem Ast immer ein falscher Zug
   const d5 = ast('', 'd5'), nachD5 = new Chess(knoten('').fen); nachD5.move('d5'); const e = epd(nachD5.fen());
   const luecke = lerne(U => epd(U.fen) == e && U.versuch == 0 ? falsch(U) : richtig(U));
@@ -128,4 +130,22 @@ test('Drei Lernende: übersieht eine Falle, kennt einen Ast nicht, kann alles', 
   for (const f of P.fallen) assert.ok(beherrscht(f, S.gstand(alles.st).f[f.id][S.stand(G, alles.st, 0).fallen.find(x => x.id == f.id).art]), f.id);
   // Wer alles kann, kommt in jedem Ast von Schwarz zum Zug: Zuschauen allein bucht nichts
   assert.equal(Object.keys(S.gstand(alles.st).a).length, G.aeste.length);
+});
+
+test('Fehler nach dem zweiten Ast: der frühere Ast bekommt nichts gutgeschrieben; wer Se4 nicht bestraft, meistert weder Falle noch Ast', () => {
+  const ziel = ast('dxc3 Nxc3 Bb4 Bc4', 'Nf6'), p = G.punkte.find(p => p.k == 'Was der Bauer bringt'), hier = nachAst(ziel);
+  assert.ok(S.weit(ziel, p.e) != null);
+  const st = {}, U = spiele(st, p, U => epd(U.fen) == hier && U.versuch == 0 ? falsch(U) : richtig(U), { ziel: ziel.id, rng: zufall(5) });
+  const i = U.aeste.findIndex(a => a.id == ziel.id); assert.ok(i >= 2 && U.aeste[i].fehler, U.zuege.map(z => z.san).join(' '));
+  const b = S.bewerte(G, st, U, 0); assert.deepEqual(b.aeste.filter(x => !x.ok).map(x => x.id), [ziel.id]);
+  // Äste nach dem Fehler zählen (der Fehler lag davor), Äste davor bleiben, wie sie waren
+  assert.deepEqual(b.aeste.filter(x => x.ok).map(x => x.id), U.aeste.slice(i + 1).map(a => a.id));
+  for (const a of U.aeste.slice(0, i)) assert.deepEqual(S.gstand(st).a[a.id] && [S.gstand(st).a[a.id].n, S.gstand(st).a[a.id].ok], [0, 0], a.id);
+  // Weiß bestraft den Springer auf e4 nie
+  const e4 = G.fallen.filter(z => z.falle.id == 'e5-dd5' && z.o.zug == 'Ne4').map(z => z.folge[0].e), se4 = ast('dxc3 Nxc3 Bb4 Bc4 Nf6 e5', 'Ne4');
+  assert.equal(e4.length, 2); assert.equal(nachAst(se4), e4.find(e => e == nachAst(se4)));
+  const r = lerne(U => e4.includes(epd(U.fen)) && U.versuch == 0 ? falsch(U) : richtig(U), { tage: 12 });
+  assert.equal(r.tag, null); const sr = S.stand(G, r.st, 12), g = S.gstand(r.st);
+  assert.notEqual(sr.fallen.find(f => f.id == 'e5-dd5').stand, 2); assert.ok(g.f['e5-dd5'].s.n > g.f['e5-dd5'].s.ok, 'Fehler gebucht');
+  assert.equal(g.a[se4.id]?.ok ?? 0, 0, 'Se4 nie gutgeschrieben');
 });
