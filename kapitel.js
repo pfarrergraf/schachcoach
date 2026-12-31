@@ -58,6 +58,27 @@ export function naechstes(K,st,tag){const F=faelligeFallen(K,st,tag),neu=alleSch
  if(F.length>=3&&st.w!=tag||F.length&&!neu){const zahl=i=>F.filter(x=>(x.a=='m')==(x.f.wer!=i)).length,ich=zahl('b')>=zahl('w')?'b':'w';return{art:'wieder',ich,fallen:F.filter(x=>art(x.f,ich)==x.a).map(x=>x.f)}}
  return neu||{art:'wieder',ich:(st.n||0)%2?'w':'b',fallen:K.fallen}}
 export const fortschritt=(K,st)=>{const a=alleSchritte(K);return{da:a.filter(s=>st.s[s.id]).length,von:a.length,fest:fallenStand(K,st).reduce((n,x)=>n+(x.m==2)+(x.s==2),0),fallen:K.fallen.length*2}};
+// GE.1: Lernweg eines Kapitels in vier Abschnitten: Einführung (Film), Abfragen, selbst üben und spielen, Vertiefen.
+// Einführung: K.einfuehrung = ID des Meisterkurses, K.einfuehrungBis = Titel seines letzten Kurskapitels in der Einführung. Sie zeigt die Kurskapitel bis
+// dahin ohne tiefer:true (film = Kurs bis zur Grenze, Vertiefungen überspringt der Abspieler); alle übrigen Kurskapitel stehen unter „Vertiefen“.
+// Gesehen ist sie, wenn der Kursstand (stand.ku[kurs].bis, nur im Fluss gezählt) ihren letzten Schritt erreicht. Ku = kurse.js (erst beim Öffnen geladen).
+// min: geschätzte Dauer im Lesetempo des Films (kurse-lauf.js: je Text max(1,8 s; 62 ms je Zeichen) + 1 s, nach einer Antwort 2,5 s; Zug ohne Text 1,3 s), je Frage 8 s.
+export const EINF_FRAGE_MS=8000;
+export function einfuehrung(K,kurs,Ku){if(!K.einfuehrung||!kurs?.teile)return null;const kap=Ku.kapitel(kurs),N=Ku.anzahl(kurs),g=kap.findIndex(t=>t.k==K.einfuehrungBis);
+ if(g<0||kap[g].tiefer)throw new Error(`Kapitel ${K.id}: Grenze der Einführung „${K.einfuehrungBis}“ fehlt im Kurs ${K.einfuehrung} oder ist eine Vertiefung`);
+ const alle=kap.map((t,i)=>({k:t.k,nr:t.nr,bis:(kap[i+1]?.nr??N+1)-1,tiefer:!!t.tiefer,ein:i<=g&&!t.tiefer})),film={...kurs,teile:kurs.teile.slice(0,g+1)};let ms=0;
+ for(const b of Ku.bilder(film))if(!b.tiefer)ms+=b.frage?EINF_FRAGE_MS:b.text?Math.max(1800,b.text.length*62)+(b.antwort?2500:1000):1300;
+ return{kurs:K.einfuehrung,titel:kurs.titel,film,teile:alle.filter(t=>t.ein),vertiefen:alle.filter(t=>!t.ein),bis:alle[g].bis,min:Math.round(ms/6e4)}}
+export const einfBis=(stand,E)=>stand?.ku?.[E.kurs]?.bis||0;
+export const einfGesehen=(stand,E)=>!!E&&einfBis(stand,E)>=E.bis;
+// Abfragen = zuschauen und antworten, Selbst üben = selbst ziehen; beide in der Reihenfolge der Stationen. Der große Knopf: erst die Einführung (weiter am
+// Anfang des ersten Kurskapitels, das noch nicht ganz gesehen ist), dann wie bisher naechstes(). Ein Kurskapitel unter „Vertiefen“ ist gesehen, wenn der
+// Kursstand sein Ende erreicht hat; eine Vertiefung innerhalb der Einführung nur, wenn dafür auch „Ja“ gemerkt ist (sonst wurde sie übersprungen).
+export const ABFRAGE=new Set(['zeig','blick','voraus','partie']);
+export function lernweg(K,st,tag,stand,E){const S=alleSchritte(K),b=E?einfBis(stand,E):0,offen=E&&b<E.bis?E.teile.find(t=>t.bis>b):null,tv=E&&stand?.ku?.[E.kurs]?.tiefer;
+ const ja=nr=>(typeof tv=='boolean'?tv:tv?.[nr])===true;
+ return{einf:E?{...E,gesehen:!offen,begonnen:!!offen&&b>0,vertiefen:E.vertiefen.map(t=>({...t,gesehen:b>=t.bis&&(t.nr>E.bis||ja(t.nr))}))}:null,
+  abfragen:S.filter(s=>ABFRAGE.has(s.art)),ueben:S.filter(s=>!ABFRAGE.has(s.art)),naechstes:offen?{art:'einf',ab:b>0?offen.nr:1}:naechstes(K,st,tag)}}
 // Vorausschauen: Zugfolge der Länge tiefe aus der Theorie, dann drei Möglichkeiten für den nächsten Zug, davon genau eine gut
 export function vorausFrage(T,linien,tiefe,rng=Math.random){for(let v=0;v<80;v++){const L=linien[rng()*linien.length|0],z=L.z.map(sanVon),ab=rng()*Math.max(1,z.length-tiefe)|0,vor=z.slice(0,ab),zug=z.slice(ab,ab+tiefe),soll=z[ab+tiefe];if(!soll)continue;
   const n=geh(T,[...vor,...zug].join(' '));if(n<0||!(verlust(T,n,soll)<GUT))continue;const f=T.k[n].filter(e=>verlust(T,n,e[0])>=8&&ohne(e[0])!=ohne(soll)).sort(()=>rng()-.5).slice(0,2);if(f.length<2)continue;
