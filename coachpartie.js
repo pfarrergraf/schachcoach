@@ -883,7 +883,7 @@ export async function andere(fen,san,q={},{farbe=null,system=null,i=0}={}){
 // ---------- SG.3 Sprechfassung der Sätze mit Zügen und Zahlen: die Anzeige bleibt, gesprochen steht jeder Zug als eigener Satz (eine der 768 Zugansagen)
 // und die Zahl in einem ganzen Satz (je Wert aufgenommen, tools/stimme.mjs); kein Zug wird mitten in einen Satz geklebt. Die übrigen Sätze sind fest.
 // Nicht hier: lageZug und droht (gegnerSatz), die tools/stimme.mjs im Baum schon ganz sammelt („Der Gegner spielt g6.“; außerhalb grundSprich); Gründe aus widerlegung.js;
-// Sätze mit Zuglisten (kFolge, kDanach, systemWo, autopilotWo: die Länge ist offen). Ab kBest: „Warum?“ (kette), „Andere Variante“ (andere), Kopf des Plans.
+// Sätze mit Zuglisten (systemWo, autopilotWo: die Länge ist offen; kFolge und kDanach je Zug ein Satz in grundSprich). Ab kBest: „Warum?“ (kette), „Andere Variante“ (andere), Kopf des Plans.
 export const SPRICH={
  gleich:'{zug}. Das ist so gut wie der beste Zug. {best}.',
  gleichBaum:'{zug}. Das ist so gut wie der Zug deines Repertoires. {best}.',
@@ -968,12 +968,24 @@ let GS=null;const GRUND_ZUG=Object.values(GRUND).filter(g=>g.s).map(g=>[new RegE
 // (im Baum ganz gesammelt, dort bleibt er; tools/stimme.mjs sammelt LAGE_SPRICH)
 export const LAGE_SPRICH='Der Gegner spielt diesen Zug.';
 const LAGE_RE=new RegExp('(?<=^|\\s)'+FEST.lageZug.replace('.','\\.').replace('{zug}','('+ZUG_RE+')')+'(?=\\s|$)','g');
+// SG.3 (b): Zugfolge und Rangliste aus „Warum?“ (kFolge, kDanach) je Zug ein Satz: „So geht es nach Sf3 weiter: Sc6 Lb5 a6.“ spricht „Sf3. So geht es
+// weiter. Sc6. Lb5. a6.“, „Danach kommen Sc6, Lb5 (0,3 Bauern dahinter) und a6.“ spricht „Danach kommen diese Züge. Sc6. Lb5. Der Unterschied beträgt
+// 0,3 Bauern. a6.“ (der Satz mit der Zahl ist je Wert gesammelt, SPRICH kRep); tools/stimme.mjs sammelt FOLGE_SPRICH
+export const FOLGE_SPRICH={folge:'So geht es weiter.',danach1:'Danach kommt dieser Zug.',danach:'Danach kommen diese Züge.'};
+const UNTERSCHIED='Der Unterschied beträgt {cp} Bauern.',ZUG_ALLEIN=new RegExp('^'+ZUG_RE+'$'),DANACH_TEIL=new RegExp('^('+ZUG_RE+')(?: \\((\\d+,\\d) Bauern dahinter\\))?$'),
+ FOLGE_RE=new RegExp('(?<=^|\\s)'+FEST.kFolge.replace('.','\\.').replace('{zug}','('+ZUG_RE+')').replace('{folge}','([^.!?]+)')+'(?=\\s|$)','g'),
+ DANACH_RE=new RegExp('(?<=^|\\s)'+FEST.kDanach.replace('.','\\.').replace('{liste}','([^.!?]+)')+'(?=\\s|$)','g'),
+ folgeSprich=(a,z,f,ganz,M)=>{const F=f.split(' ');return ganz(a)||!F.every(x=>ZUG_ALLEIN.test(x))||!ganz(FOLGE_SPRICH.folge)?a:M+z+'. '+FOLGE_SPRICH.folge+' '+F.map(x=>x+'.').join(' ')+M},
+ danachSprich=(a,l,ganz,M)=>{const L=l.split(/, | und /).map(x=>x.match(DANACH_TEIL)),f=L.length>1?FOLGE_SPRICH.danach:FOLGE_SPRICH.danach1;
+  if(ganz(a)||!L.every(Boolean)||!ganz(f))return a;const T=L.map(([,z,cp])=>[z+'.',cp&&fuell(UNTERSCHIED,{cp})]);
+  return T.every(([,u])=>!u||ganz(u))?M+f+' '+T.flat().filter(Boolean).join(' ')+M:a};
 // Sprechfassung der Gründe (die Läufe, als letzter Schritt vor ctx.say); Text, der ganz aufgenommen ist, bleibt. M markiert Anfang und Ende jedes Grundes (grundBlasen).
 // vor = was die Blase davor gesprochen hat: endet sie mit dem Zug („Der Gegner spielt diesen Zug. Dg3.“), fällt er am Anfang dieser Blase weg („Das droht diesen Zug. Dxg7.“)
 const gs=(t,ganz,M='',vor='')=>t==null||ganz(t)?t:String(t).replace(GRUND_RE,(a,z,r,i,s)=>{const T=r.split(/, | und /).map(grundTeil);
  if(!T.every(Boolean)||ganz(a)||!T.every(([d])=>ganz(d)))return a;
  const p=s.slice(0,i);return(p.endsWith(' '+z+'. ')||p==z+'. '||!p.trim()&&(' '+(vor??'').trim()).endsWith(' '+z+'.')?'':z+'. ')+T.map(([d,y])=>M+(y?d+' '+y+'.':d)).join(' ')+M})
- .replace(LAGE_RE,(a,z)=>ganz(a)||!ganz(LAGE_SPRICH)?a:M+LAGE_SPRICH+' '+z+'.'+M);
+ .replace(LAGE_RE,(a,z)=>ganz(a)||!ganz(LAGE_SPRICH)?a:M+LAGE_SPRICH+' '+z+'.'+M)
+ .replace(FOLGE_RE,(a,z,f)=>folgeSprich(a,z,f,ganz,M)).replace(DANACH_RE,(a,l)=>danachSprich(a,l,ganz,M));
 export const grundSprich=(t,ganz,vor)=>gs(t,ganz,'',vor);
 // SG.3 (d) Grund als eigener Satz in eigener Blase: angezeigt t, gesprochen w -> [[angezeigt, gesprochen], …]. Wird w umgeformt, steht jeder Grund
 // in einer eigenen Blase („exf6.“ | „Das schlägt den Springer auf f6.“), angezeigt wie gesprochen; was davor und danach steht, bleibt je eine Blase.

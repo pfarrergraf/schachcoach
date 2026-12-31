@@ -144,7 +144,7 @@ Stand 2026-12-31, `node tools/ton-ganz.mjs --vorlagen --schreiben`: Coach-Partie
 
 | Vorlage | Quelle | gemessen | davon schon ganz | verschieden | Plätze | ganze Aufnahmen | Größe ganz | heute gesprochen | Vorschlag |
 |---|---|--:|--:|--:|---|--:|--:|---|---|
-| „Der Gegner spielt {zug}.“ | `coachpartie.js.lageZug` | 302 | 299 | 69 | zug: zug 69 gemessen, bis 768 | ≤ 768 | ≤ 7,6 MB | im Satz | ganz aufnehmen |
+| „Der Gegner spielt {zug}.“ | `coachpartie.js.lageZug` | 300 | 299 | 67 | zug: zug 67 gemessen, bis 768 | ≤ 768 | ≤ 7,5 MB | im Satz | ganz aufnehmen |
 | „greift {art} auf {z} an“ | `vertiefung.js.zielt, widerlegung.js.greift, warum.js.greift` | 274 | 180 | 87 | art: wort 5 gemessen, bis 5; z: feld 54 gemessen, bis 64 | 320 | 3,8 MB | eigener Satz „Das …“ (Coach-Partie, Vertiefung) | gesammelt (grundSaetze) |
 | „schlägt {art} auf {z}“ | `widerlegung.js.schlaegt, warum.js.schlaegt` | 186 | 93 | 76 | art: wort 5 gemessen, bis 5; z: feld 46 gemessen, bis 64 | 320 | 3,6 MB | eigener Satz „Das …“ (Coach-Partie, Vertiefung) | gesammelt (grundSaetze) |
 | „{anteil} spielt {gegner}: {zug}.“ | `vertiefung.js.anteil` | 147 | 123 | 39 | anteil: wort 13 gemessen, Menge offen; gegner: wort 2 gemessen, bis 2; zug: zug 27 gemessen, 586 aus Daten | 578 | 10,3 MB | am Doppelpunkt | ganz aufnehmen |
@@ -161,9 +161,9 @@ Stand 2026-12-31, `node tools/ton-ganz.mjs --vorlagen --schreiben`: Coach-Partie
 | „bereitet {z} vor“ | `widerlegung.js.vor, warum.js.vor` | 39 | 23 | 26 | z: zug 25 gemessen, bis 768 | ≤ 768 | ≤ 7,7 MB | eigener Satz „Das …“ (Coach-Partie, Vertiefung) | gesammelt (grundSaetze) |
 | „{zug} ist so gut wie {best}.“ | `coachpartie.js.gleich` | 37 | 0 | 19 | zug: zug 14 gemessen, bis 768; best: zug 13 gemessen, bis 768 | ≤ 589 824 | ≤ 7035,2 MB | umgeformt (sprich) | so lassen |
 | „Gesucht war: {zug}.“ | `vertiefung.js.gesucht` | 36 | 11 | 9 | zug: zug 9 gemessen, bis 768 | ≤ 768 | ≤ 6,6 MB | am Doppelpunkt | ganz aufnehmen |
-| „{zug} droht {z}.“ | `coachpartie.js.droht` | 33 | 28 | 24 | zug: zug 21 gemessen, bis 768; z: zug 19 gemessen, bis 768 | ≤ 589 824 | ≤ 7870,7 MB | im Satz | so lassen |
 | „ist ein stiller Zug“ | `widerlegung.js.still` | 29 | 0 | 1 |  | 1 | < 0,1 MB | eigener Satz „Das …“ (Coach-Partie, Vertiefung) | gesammelt (grundSaetze) |
 | „Ebenso gut: {z}.“ | `widerlegung.js.ebenso` | 29 | 0 | 27 | z: zug 26 gemessen, bis 768 | ≤ 768 | ≤ 6,4 MB | am Doppelpunkt | ganz aufnehmen |
+| „{zug} droht {z}.“ | `coachpartie.js.droht` | 28 | 28 | 19 | zug: zug 17 gemessen, bis 768; z: zug 15 gemessen, bis 768 | ≤ 589 824 | ≤ 7800,1 MB | im Satz | so lassen |
 | „Zug {nr}: {zug} ist so gut wie {best}.“ | `coachpartie.js.abwGleich` | 26 | 0 | 10 | nr: zahl 5 gemessen, bis 40; zug: zug 10 gemessen, bis 768; best: zug 9 gemessen, bis 768 | ≤ 23 592 960 | ≤ 300421,3 MB | umgeformt (sprich) | so lassen |
 | „ist erzwungen: Jeder andere Zug kostet mindestens {cp} Bauern mehr“ | `widerlegung.js.verlust` | 25 | 0 | 21 | cp: zahl 21 gemessen, bis 201 | 201 | 4,4 MB | im Satz (Grund) | ganz aufnehmen |
 | „{zug} ist so gut wie der Zug deines Repertoires, {best}.“ | `coachpartie.js.gleichBaum` | 25 | 0 | 9 | zug: zug 9 gemessen, bis 768; best: zug 8 gemessen, 247 aus Daten | ≤ 189 696 | ≤ 3682,8 MB | umgeformt (sprich) | so lassen |
@@ -255,7 +255,7 @@ Stand 2026-12-31, `node tools/ton-ganz.mjs --vorlagen --schreiben`: Coach-Partie
 | „Hier ist {zug} richtig, nicht {nicht}.“ | `widerlegung.js.pointe` | 0 | 0 | 0 | zug: zug 0 gemessen, bis 768; nicht: zug 0 gemessen, bis 768 | ≤ 589 824 | ≤ 11375,2 MB | im Satz | so lassen |
 | „Stockfish zieht {best} um {cp} Bauern vor; die Übung bleibt bei {zug}.“ | `coachpartie.js.kLinie` | nur auf Knopfdruck | 0 | 0 | best: zug 0 gemessen, bis 768; cp: zahl 0 gemessen, bis 201; zug: zug 0 gemessen, bis 768 | ≤ 118 554 624 | ≤ 3429615,9 MB | umgeformt (sprich) | so lassen |
 | „Gegen {gegen} ist {zug} dein Zug, hier nicht.“ | `coachpartie.js.autopilotWo` | nur auf Knopfdruck | 0 | 0 | gegen: wort 0 gemessen, Menge offen; zug: zug 0 gemessen, bis 768 | offen | offen | im Satz | Größe offen |
-| „So geht es nach {zug} weiter: {folge}.“ | `coachpartie.js.kFolge` | nur auf Knopfdruck | 0 | 0 | zug: zug 0 gemessen, bis 768; folge: zug 0 gemessen, Zugfolge | ≤ unbegrenzt | – | am Doppelpunkt | so lassen |
+| „So geht es nach {zug} weiter: {folge}.“ | `coachpartie.js.kFolge` | nur auf Knopfdruck | 0 | 0 | zug: zug 0 gemessen, bis 768; folge: zug 0 gemessen, Zugfolge | ≤ unbegrenzt | – | umgeformt (sprich) | so lassen |
 | „Gegen {gegen} ist {zug} dein Zug; hier spielt dein Repertoire {haupt}.“ | `coachpartie.js.systemWo` | nur auf Knopfdruck | 0 | 0 | gegen: wort 0 gemessen, Menge offen; zug: zug 0 gemessen, bis 768; haupt: zug 0 gemessen, bis 768 | > 589 824 | offen | im Satz | so lassen |
 | „Noch etwas stärker: {zug}, um {z} Zehntel Bauern.“ | `vertiefung.js.staerker` | 0 | 0 | 0 | zug: zug 0 gemessen, bis 768; z: zahl 0 gemessen, Menge offen | offen | offen | am Doppelpunkt | Größe offen |
 | „Nach dem besten Zug {z} stehst du {wort} ({zahl}).“ | `widerlegung.js.gesamt` | 0 | 0 | 0 | z: zug 0 gemessen, bis 768; wort: wort 0 gemessen, Menge offen; zahl: zahl 0 gemessen, bis 201 | > 154 368 | offen | im Satz | so lassen |
@@ -266,5 +266,5 @@ Stand 2026-12-31, `node tools/ton-ganz.mjs --vorlagen --schreiben`: Coach-Partie
 | „Dein Zug {z} steht auf Platz {platz} von {n} ({wort}).“ | `widerlegung.js.rangIchWort` | 0 | 0 | 0 | z: zug 0 gemessen, bis 768; platz: zahl 0 gemessen, bis 3; n: zahl 0 gemessen, bis 3; wort: wort 0 gemessen, Menge offen | > 6 912 | offen | im Satz | so lassen |
 | „{z} ({wort})“ | `widerlegung.js.rangWort` | 0 | 0 | 0 | z: zug 0 gemessen, bis 768; wort: wort 0 gemessen, Menge offen | offen | offen | im Satz | Größe offen |
 
-Summe „ganz aufnehmen“: 56 Vorlagen, 44 135 Clips, 597,7 MB (Obergrenze). Davon gemessen und heute nicht ganz: 16 Vorlagen, 9 351 Clips, 98,6 MB.
+Summe „ganz aufnehmen“: 56 Vorlagen, 44 135 Clips, 597,7 MB (Obergrenze). Davon gemessen und heute nicht ganz: 16 Vorlagen, 9 351 Clips, 98,5 MB.
 <!-- vorlagen:ende -->

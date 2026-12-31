@@ -158,3 +158,36 @@ test('SG.3 (a): Gegnerzug und Drohung außerhalb des Baums – fester Satz und Z
  // die Läufe merken sich, was zuletzt gesprochen wurde (vor), und vergessen es mit der Runde
  const {laufe}=await import('./st4-lauf.mjs');let mitVor=0;
  await laufe({saat:7,grund:(t,w,vor)=>{if(vor)mitVor++;return[[t,w]]}});assert.ok(mitVor>0,'vor kommt an')});
+
+test('SG.3 (b): Zugfolge und Rangliste aus „Warum?“ – je Zug ein Satz, angezeigt wie gesprochen, nur mit den festen Sätzen und nicht ganz Aufgenommenes',async()=>{
+ const Co=await import('../coachpartie.js'),F=Co.FOLGE_SPRICH,S=new Set([...Object.values(F),'Der Unterschied beträgt 0,3 Bauern.']),ganz=t=>S.has(String(t)),b=t=>Co.grundBlasen(t,t,ganz);
+ const de=await import('../coachpartie-lauf.js'),satz=(k,o)=>Co.FEST[k].replace(/\{(\w+)\}/g,(_,n)=>o[n]);
+ const f=satz('kFolge',{zug:'Sf3',folge:'Sc6 Lb5 a6'}),d=satz('kDanach',{liste:'Sc6, Lb5 (0,3 Bauern dahinter) und a6'}),d1=satz('kDanach',{liste:'Sc6'});
+ assert.equal(f,'So geht es nach Sf3 weiter: Sc6 Lb5 a6.');
+ assert.deepEqual(b(f),[['Sf3. So geht es weiter. Sc6. Lb5. a6.','Sf3. So geht es weiter. Sc6. Lb5. a6.']]);
+ assert.deepEqual(b('So geht es nach 0-0 weiter: …Sxe4 Te1+ d5 Lxc6 bxc6 Lxe4#.')[0][1],'0-0. So geht es weiter. …Sxe4. Te1+. d5. Lxc6. bxc6. Lxe4#.');
+ assert.deepEqual(b(d),[['Danach kommen diese Züge. Sc6. Lb5. Der Unterschied beträgt 0,3 Bauern. a6.','Danach kommen diese Züge. Sc6. Lb5. Der Unterschied beträgt 0,3 Bauern. a6.']]);
+ assert.deepEqual(b(d1),[['Danach kommt dieser Zug. Sc6.','Danach kommt dieser Zug. Sc6.']]);
+ assert.equal(Co.grundSprich(f,ganz),'Sf3. So geht es weiter. Sc6. Lb5. a6.');
+ // bleibt: ganz aufgenommen, fester Satz oder Satz mit der Zahl fehlt, Liste ohne Züge (Fließtext der Fallen)
+ assert.deepEqual(Co.grundBlasen(f,f,x=>ganz(x)||x==f),[[f,f]]);
+ assert.deepEqual(Co.grundBlasen(f,f,x=>x!=F.folge&&ganz(x)),[[f,f]]);
+ assert.deepEqual(Co.grundBlasen(d,d,x=>x!='Der Unterschied beträgt 0,3 Bauern.'&&ganz(x)),[[d,d]]);
+ assert.deepEqual(Co.grundBlasen(d1,d1,x=>x!=F.danach1&&ganz(x)),[[d1,d1]]);
+ for(const t of ['Danach kommen Le3, die Türme nach c1 und e1 und der Springer nach d5.','So geht es nach Sf3 weiter: mit Druck auf e5.'])assert.deepEqual(b(t),[[t,t]],t);
+ // der Lauf sagt die Sätze von kette so (ohne Index wie bisher), die Sammlung führt die festen Sätze, der Satz mit der Zahl ist je Wert gesammelt
+ const {TEXTE}=await import('../tools/stimme.mjs'),{norm,hash}=await import('../voice.js'),H=new Set(Object.values(TEXTE).flatMap(Object.keys));
+ for(const t of Object.values(F))assert.ok(H.has(hash(norm(t))),t);
+ const W=await import('../widerlegung.js');for(const cp of [5,30,400,2*Co.K.KAPPE_CP])assert.ok(H.has(hash(norm(`Der Unterschied beträgt ${W.bauern(cp)} Bauern.`))),String(cp));
+ assert.deepEqual(de.grund(f,f),[[f,f]],'ohne Index bleibt alles')});
+
+test('SG.3 (b): „Warum?“ aus dem Vorrat durch den Sprecher des Laufs – Folge und Rangliste je Zug ein Satz, angezeigt wie gesprochen',async()=>{
+ const fs=await import('node:fs'),{Chess}=await import('../chess.js'),Bm=await import('../baum.js'),Co=await import('../coachpartie.js'),W=await import('../widerlegung.js');
+ const {sprecher}=await import('../coachpartie-lauf.js'),{de}=await import('../explain.js'),lade=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url)));
+ const D=lade('repertoire.json'),q={baum:{weiss:Bm.baum(D,'weiss'),schwarz:Bm.baum(D,'schwarz')},mensch:lade('human.json'),...Co.vorratQuellen([lade('vorrat/london.json')]),rechne:()=>{throw new Error('nicht rechnen')}};
+ const c=new Chess;c.move('d4');c.move('e5');const k=await Co.kette(c.fen(),'dxe5',q);assert.ok(k.saetze[0].startsWith('So geht es nach dxe5'),k.saetze.join('\n'));
+ const S=new Set([...Object.values(Co.FOLGE_SPRICH),...Array.from({length:2*Co.K.KAPPE_CP/10+1},(_,i)=>`Der Unterschied beträgt ${W.bauern(i*10)} Bauern.`)]),log=[];
+ const sag=sprecher({de,say:(t,c,v)=>log.push([t,v]),grund:(d,w,vor)=>Co.grundBlasen(d,w,t=>S.has(String(t)),vor)});for(const t of k.saetze)sag(t);
+ assert.ok(log[0][0].startsWith('dxe5. So geht es weiter. ')&&log[0][0]===log[0][1],JSON.stringify(log[0]));
+ assert.ok(log[0][0].split(' ').slice(5).every(x=>x.endsWith('.')),'jeder Zug der Folge ein Satz');
+ const d=log.find(([t])=>t.startsWith('Danach'));assert.ok(d,'Rangliste');assert.ok(/^Danach (kommt dieser Zug|kommen diese Züge)\. /.test(d[0])&&d[0]===d[1],JSON.stringify(d))});

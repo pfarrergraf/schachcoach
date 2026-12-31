@@ -145,11 +145,16 @@
   gedachtem Index durch: `tests/st4-lauf.mjs laufe({grund})`). Vorlagenliste neu gerechnet: Summe für KAI unverändert (16 Vorlagen, 9 351 Clips, ≈ 98,6 MB).
 - **Gate 746287eb rot nur durch BE.35** (`tests/be.test.mjs`, nicht sg): misst mit `Date.now()`, die Wanduhr springt im Gate (884 ms für einen Schritt bei
   637 ms für den ganzen Test); ebenso in 5 Gate-Läufen anderer Spuren. Fix (BE/Integrator): `performance.now()`; steht unter `wiring`.
-- **SG.3 noch nicht abgehakt:** offen kFolge/kDanach (Zugfolgen), systemWo/autopilotWo (Gegnerliste), „Der Gegner spielt …“/„… droht …“ außerhalb des Baums.
+- **SG.3 (b) Zugfolge und Rangliste aus „Warum?“:** `coachpartie.js grundSprich/grundBlasen` formen auch kFolge und kDanach um (nur mit Index: fester Satz
+  ganz da, Satz nicht schon ganz, jeder Listeneintrag ein Zug): „So geht es nach Sf3 weiter: Sc6 Lb5 a6.“ → „Sf3. So geht es weiter. Sc6. Lb5. a6.“, „Danach
+  kommen Sc6, Lb5 (0,3 Bauern dahinter) und a6.“ → „Danach kommen diese Züge. Sc6. Lb5. Der Unterschied beträgt 0,3 Bauern. a6.“ (ein Zug: „Danach kommt dieser
+  Zug. Sc6.“), eine Blase, angezeigt wie gesprochen. Neu gesammelt `FOLGE_SPRICH` (3 Sätze, Paket co); der Satz mit der Zahl ist schon je Wert gesammelt (kRep).
+  Gegenprobe: 2 149 → 2 149 Blasen, 0 schlechter, 0 geändert (die durchgespielten Läufe drücken „Warum?“ nicht); dafür spielt ein Test `kette` aus dem
+  Vorrat (1.d4 e5 dxe5) durch den Sprecher des Laufs (`sprecher` → `ctx.grund`) mit gedachtem Index: Folge und Rangliste umgeformt, angezeigt wie gesprochen.
+- **SG.3 noch nicht abgehakt:** offen (c) systemWo/autopilotWo (Gegnerliste).
 
 ## Nächster Schritt
-1. SG.3 Rest: (a) erledigt (Gegnerzug und Drohung außerhalb des Baums: „Der Gegner spielt diesen Zug. exf6.“, „Dg3.“ | „Das droht diesen Zug. Dxg7.“; steht der
-   Zug am Ende der Blase davor, fällt er weg; Gegenprobe 5 × Stücke → Sätze, 0 schlechter). Offen: (b) kFolge/kDanach: Zugfolge je Zug ein Satz („So geht es weiter.
-   Sc6. Lb5. a6.“); (c) systemWo/autopilotWo: Gegnerliste aus dem Repertoire ganz sammeln (endlich). Tests `tests/st2*`, `tests/sg3*`, Gegenprobe
-   (`--blasen` vorher/nachher, `--vergleich`, Ziel 0 schlechter). Danach SG.3 abhaken.
+1. SG.3 Rest: (a) und (b) erledigt. Offen: (c) systemWo/autopilotWo (coachpartie.js Z. 228/235/838: „Gegen {gegen} ist {zug} dein Zug; hier spielt dein
+   Repertoire {haupt}.“): Gegnerliste aus dem Repertoire (gegenListe/gegenVon) ganz sammeln oder je Gegnerzug ein Satz wie (b); Tests `tests/sg3*`, Gegenprobe
+   (`--blasen` vorher/nachher, `--vergleich`, Ziel 0 schlechter). Danach SG.3 in TASKS.md abhaken.
 2. SG.4 (Größe): Rechnung und Vorschlag in `docs/ton-ganz.md`.
