@@ -112,10 +112,29 @@
   578 + 20 + 678 Sätze zu Anteil, „Fast immer“, „beste Verteidigung“; 4 500 Antwort-Blasen mit Grund als ein Clip (≈ 99 MB). Test: `tests/sg3.test.mjs` (Plätze, Zählen, Zusammenlegen, Produkt, Zeile; Wortplätze nur aus ihrer Liste, Abzug zählt nicht als „greift“; gemessen ≤ Grenze; Zugfolge unbegrenzt; unbekannte Menge offen).
   Die zweite Hälfte von SG.3 („`segments()` bevorzugt den ganzen Clip … Test mit gedachtem Index“) steht in `tests/sg3.test.mjs` (erste Tests) und `tests/sg2.test.mjs`.
 
+- SG.3 Schritt 3f, Gründe als eigener Satz (dieser Commit): `coachpartie.js GRUND` (Teilsätze im Wortlaut von `widerlegung.js`, `warum.js`, `vertiefung.js`
+  FEST, je mit seinen Werten), `grundSaetze()`, `grundSprich(t, ganz)`: „Ld6 greift den Bauern auf h2 an und ist die beste Verteidigung.“ spricht
+  „Ld6. Das greift den Bauern auf h2 an. Das ist die beste Verteidigung.“; Teile mit Zug „Das bereitet diesen Zug vor. 0-0.“; steht der Zug schon als Satz
+  davor, fällt er weg („Deine Antwort: hxg3. Das schlägt den Läufer auf g3.“). Umgeformt nur, wenn **jeder** Teil bekannt ist (Abzug, „nimmt … das Feld“,
+  „die 4. Reihe“, „fesselt ihn“ bleiben), der Satz bzw. die Blase **nicht schon ganz aufgenommen** ist und jeder neue Satz ganz da ist. Wichtig: Gründe im
+  Baum sind seit SG.2 ganz gesammelt (`gegnerSatz`, „Lg7 greift den Bauern auf d4 an.“) – eine erste Fassung ohne diese Prüfung machte 63 ganze Blasen
+  schlechter. Die Prüfung macht `voice.js ganz(t)` (neu: Clip für den ganzen Text im geladenen Hauptindex; ohne Index false, so spricht vor der Aufnahme
+  alles wie bisher). Angewandt als letzter Schritt vor `ctx.say` in `coachpartie-lauf.js aufbau sag` und `vertiefung-lauf.js sag` über
+  `coachpartie-lauf.js grund` (ersetzbar durch `ctx.grund`). Messlauf: `tests/st4-lauf.mjs` setzt `ctx.grund` (spricht nichts um, merkt `g: true`),
+  `tools/ton-ganz.mjs mitGrund` formt diese Blasen gegen die Sammlung um (die Worker haben sie nicht; sie zu laden dauert 60 s).
+  Werte: art ohne König, Bauer nie auf Reihe 1/8, frei nur Läufer/Turm/Dame, fesselt nur vor König oder Wertvollerem (wie `widerlegung.js fesselbar`).
+  `tools/stimme.mjs` sammelt `grundSaetze()` ganz (Quelle „Engine-Sätze (SG.3)“, Paket `co`): **2 182 neue Clips, 77 262 Zeichen, ≈ 24,8 MB**.
+- Messung (Saaten 7, 11): Coach-Partie im Satz **6 % → 1 %** (ganz 80 % unverändert; an Satzgrenzen 4 → 7 %, umgeformt 10 → 12 %), Vertiefung im Satz
+  **3 % → 1 %** (umgeformt 4 → 6 %), Sparring unverändert. Gegenprobe Blase für Blase (Saaten 7, 11, 13, 17; 2 095 Blasen): 47 besser, **0 schlechter**,
+  keine Blase mit mehr Clips. Rest im Satz: „Der Gegner spielt exf6.“ und „Dg3 droht Dxg7.“ außerhalb des Baums, „Lxf2+.“ (Zug + „Schach!“ zwei Clips).
+  Tests: `tests/sg3.test.mjs` (Wortlaut gegen die drei FEST, Werte, Umformung, was bleibt, ganz Aufgenommenes bleibt, ohne Index nichts), `tests/sg2.test.mjs`
+  (jeder Satz gesammelt, umgeformt nur Satzgrenzen, alle Gründe des Baums bleiben).
+- **SG.3 noch nicht abgehakt:** Der Plan verlangt „Grund als eigener Satz in eigener Blase“ – bisher nur in der Sprechfassung, die Anzeige bleibt ein Satz.
+  Offen außerdem kFolge/kDanach (Zugfolgen), systemWo/autopilotWo (Gegnerliste), „Der Gegner spielt …“/„… droht …“ außerhalb des Baums.
+
 ## Nächster Schritt
-1. SG.3 Rest (in den Grenzen der Spur): Gründe in Coach-Partie und Vertiefung als eigener Satz sprechen. `coachpartie.js sprich` um die Sätze aus
-   `widerlegung.js satz` erweitern: „Ld6 greift den Bauern auf h2 an und ist die beste Verteidigung.“ → „Ld6. Das greift den Bauern auf h2 an. Das ist die
-   beste Verteidigung.“ (Teile aus `widerlegung.js FEST`, mit `liste()` verbunden: an „, “ und „ und “ trennen, nur wenn jeder Teil eine bekannte Vorlage ist).
-   `tools/stimme.mjs` sammelt „Das {teil}.“ je Figur × Feld (greift, schlaegt, deckt, frei, rettet, fesselt: 320 bzw. 1 920; feste Teile je 1); Abzug und
-   „nimmt … das Feld“ bleiben. Messung vorher/nachher (Coach-Partie im Satz 6 %). Die Widerlegung selbst (Bildschirm in `app.js`) ist wiring. Danach SG.3 abhaken.
+1. SG.3 Rest: (a) „Der Gegner spielt {zug}.“ und „{zug} droht {z}.“ außerhalb des Baums sprechen wie `grundSprich` (nur wenn nicht ganz aufgenommen:
+   „Der Gegner spielt diesen Zug. exf6.“ bzw. „Dg3. Das droht diesen Zug. Dxg7.“ – im Baum bleiben sie ganz); (b) kFolge/kDanach: Zugfolge je Zug ein Satz
+   („So geht es weiter. Sc6. Lb5. a6.“); (c) systemWo/autopilotWo: Gegnerliste aus dem Repertoire ganz sammeln (endlich). (d) Entscheidung, ob „eigene
+   Blase“ auch die Anzeige meint (dann Gründe in `coachpartie-lauf.js` als eigene Blase sagen; Tests `tests/st2*`, `tests/vertiefung-lauf*`). Danach SG.3 abhaken.
 2. SG.4 (Größe): Rechnung und Vorschlag in `docs/ton-ganz.md`.

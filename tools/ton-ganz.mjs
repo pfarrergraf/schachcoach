@@ -51,7 +51,9 @@ export function zaehle(B,has,rec=null){const je={};
 const json=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'));
 const FORM_ST4={coach:'Coach-Partie',sparring:'Sparring',vertiefung:'Vertiefung'};
 async function st4(saat){const {laufe}=await import('../tests/st4-lauf.mjs');
- return(await laufe({saat})).map(x=>({form:FORM_ST4[x.wo.split(':')[0]]||x.wo,quelle:'durchgespielt',t:x.t,v:x.v}))}
+ return(await laufe({saat})).map(x=>({form:FORM_ST4[x.wo.split(':')[0]]||x.wo,quelle:'durchgespielt',t:x.t,v:x.v,...(x.g?{g:true}:{})}))}
+// SG.3: Gründe wie coachpartie-lauf.js grund, aber gegen die Sammlung (die Worker haben sie nicht: sie zu laden dauert so lange wie alle Läufe)
+export const mitGrund=(B,has,grundSprich)=>B.map(b=>b.g?{...b,v:grundSprich(b.v,t=>has(norm(String(t))))}:b);
 // Meisterkurse: der Film läuft durch, an jeder Frage zieht ein gedachter Lernender mit festem Zufall (meist richtig, sonst ein bekannter
 // Fehler oder irgendein Zug); nach zwei Fehlern kommt der Tipp, nach drei die Lösung – wie in der App
 export async function kurse(dateien,saat){const {Chess}=await import('../chess.js'),Ku=await import('../kurse.js'),{spiele}=await import('../kurse-lauf.js'),{zufall}=await import('../tests/st4-lauf.mjs');
@@ -194,13 +196,13 @@ export const aufgenommen=pfade=>{const H=new Set(pfade.flatMap(p=>Object.keys(JS
 const VORLAGEN_SAATEN=[7,11,13,17,19,23];
 if(isMainThread&&import.meta.url==`file://${process.argv[1]}`&&process.argv.includes('--vorlagen')){const a=process.argv.slice(2),lauf=blasen({saaten:VORLAGEN_SAATEN,teile:0});
  const Q={'coachpartie.js':(await import('../coachpartie.js')).FEST,'vertiefung.js':(await import('../vertiefung.js')).FEST,'widerlegung.js':(await import('../widerlegung.js')).FEST,'warum.js':(await import('../warum.js')).FEST};
- const {SPRICH}=await import('../coachpartie.js'),{TEXTE}=await import('./stimme.mjs'),H=new Set(Object.values(TEXTE).flatMap(Object.keys)),has=k=>H.has(hash(k)),daten=await vorlagenDaten(),B=(await lauf).filter(b=>b.quelle=='durchgespielt'||b.form=='Widerlegung'||b.form=='Warum');
+ const {SPRICH}=await import('../coachpartie.js'),{TEXTE}=await import('./stimme.mjs'),H=new Set(Object.values(TEXTE).flatMap(Object.keys)),has=k=>H.has(hash(k)),daten=await vorlagenDaten(),{grundSprich}=await import('../coachpartie.js'),B=mitGrund(await lauf,has,grundSprich).filter(b=>b.quelle=='durchgespielt'||b.form=='Widerlegung'||b.form=='Warum');
  const KNOPF=['kBest','kPlatz','kNicht','kVerlockend','kKostet','kFalle','kRep','kLinie','planMehr','systemMehr','planStark','falleWar','aStatt','aAnteil','aAntwort','kFolge','kDanach','systemWo','autopilotWo'];
  const {text}=vorlagenBericht(vorlagen(B,vorlagenVon(Q),has),{daten,sprich:new Set(Object.keys(SPRICH)),knopf:new Set(KNOPF),saaten:VORLAGEN_SAATEN});
  if(a.includes('--schreiben'))fs.writeFileSync(DOC,ersetze(fs.readFileSync(DOC,'utf8'),'vorlagen',text));console.log(text.split('\n').slice(-1)[0])}
 else if(isMainThread&&import.meta.url==`file://${process.argv[1]}`){const t0=Date.now(),a=process.argv.slice(2),ix=a.flatMap((x,i)=>x=='--index'?[a[i+1]]:[]);
  const lauf=blasen(),{TEXTE}=await import('./stimme.mjs'),H=new Set(Object.values(TEXTE).flatMap(Object.keys)),has=k=>H.has(hash(k));
  const {luecken}=await import('./ton-luecken.mjs'),stellen=luecken(has);
- const je=zaehle(await lauf,has,ix.length?aufgenommen(ix):null),B=bericht(je,{rec:ix.length>0,sek:Math.round((Date.now()-t0)/1000),stellen});
+ const {grundSprich}=await import('../coachpartie.js'),je=zaehle(mitGrund(await lauf,has,grundSprich),has,ix.length?aufgenommen(ix):null),B=bericht(je,{rec:ix.length>0,sek:Math.round((Date.now()-t0)/1000),stellen});
  if(a.includes('--schreiben'))fs.writeFileSync(DOC,ersetze(fs.existsSync(DOC)?fs.readFileSync(DOC,'utf8'):'# Ganze Sätze statt Tonstücke (SG)\n','stand',B));
  console.log(B.split('\n').slice(0,2).join('\n'))}

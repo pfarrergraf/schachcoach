@@ -933,3 +933,37 @@ const ZUG_RE='…?(?:[KDTLS][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8]
   return[new RegExp('(?<=^|\\s)'+q+'(?=\\s|$)','g'),N,s,FEST[k].length]}).sort((a,b)=>b[3]-a[3]); // längere zuerst: „Zug 3: … ist so gut wie …“ vor „… ist so gut wie …“
 // angezeigter Text (deutsche Notation) -> Sprechfassung; Text ohne solche Sätze bleibt, wie er ist
 export const sprich=t=>SPRICH_RE.reduce((a,[re,N,s])=>a.replace(re,(...m)=>fuell(s,Object.fromEntries(N.map((n,i)=>[n,m[i+1]])))),String(t));
+
+// SG.3 Gründe als eigener Satz: „Ld6 greift den Bauern auf h2 an und ist die beste Verteidigung.“ spricht „Ld6. Das greift den Bauern auf h2 an.
+// Das ist die beste Verteidigung.“ Teilsätze im Wortlaut von widerlegung.js, warum.js und vertiefung.js FEST (tests/sg3.test.mjs), verbunden wie dort
+// liste() („, “ und „ und “). Umgeformt wird ein Satz nur, wenn jeder Teil hier steht (sonst bleibt er: Abzug „greift mit … an“, „nimmt … das Feld“,
+// Abstände in Bauern, „die 7. Reihe“), der Satz nicht schon ganz aufgenommen ist (im Baum, aus den Daten) und jeder neue Satz ganz da ist: ganz(t) ->
+// gibt es einen Clip für den ganzen Satz (voice.js ganz; so spricht vor der Aufnahme alles wie bisher). Werte je Platz: art = geschlagene, angegriffene, gedeckte, gerettete Einheit (nie der König; ein Bauer nie auf
+// der 1. oder 8. Reihe), frei = Läufer, Turm, Dame, entwickelt = Figur; fesselt nur vor dem König oder einer wertvolleren Einheit, ein Bauer nur vor
+// König oder Dame (widerlegung.js fesselbar). Teile mit einem Zug sprechen ihn als eigenen Satz (z). Steht der Zug schon als Satz davor („Deine Antwort:
+// hxg3. hxg3 schlägt …“), fällt er weg: „Deine Antwort: hxg3. Das schlägt den Läufer auf g3.“
+const EINH={p:'den Bauern',n:'den Springer',b:'den Läufer',r:'den Turm',q:'die Dame',k:'den König'},FELDER=[...'abcdefgh'].flatMap(a=>[...'12345678'].map(n=>a+n)),
+ auf=t=>FELDER.filter(f=>t!='p'||!/[18]/.test(f[1])),artAuf=(T,p='z')=>[...T].flatMap(t=>auf(t).map(f=>({art:EINH[t],[p]:f}))),
+ FESSEL={p:'kq',n:'rqk',b:'rqk',r:'qk',q:'k'},LINIEN=[...'abcdefgh'].map(l=>({l}));
+export const GRUND={
+ matt:{t:'setzt matt'},schach:{t:'gibt Schach'},still:{t:'ist ein stiller Zug'},einziger:{t:'ist der einzige legale Zug'},beste:{t:'ist die beste Verteidigung'},
+ verlustEntscheidend:{t:'ist erzwungen: Jeder andere Zug verliert entscheidend'},verlustMatt:{t:'ist erzwungen: Jeder andere Zug führt zum Matt'},
+ rochiert:{t:'bringt den König aus der Mitte'},zentrum:{t:'besetzt das Zentrum'},entwickeltFigur:{t:'entwickelt eine Figur'},
+ schlaegt:{t:'schlägt {art} auf {z}',w:artAuf('pnbrq')},greift:{t:'greift {art} auf {z} an',w:artAuf('pnbrq')},deckt:{t:'deckt {art} auf {z}',w:artAuf('pnbrq')},
+ rettet:{t:'bringt {art} von {z} in Sicherheit',w:artAuf('pnbrq')},frei:{t:'gibt {art} auf {f} frei',w:artAuf('brq','f')},
+ fesselt:{t:'fesselt {art} auf {z} an {hinter}',w:Object.entries(FESSEL).flatMap(([t,H])=>artAuf(t).flatMap(o=>[...H].map(h=>({...o,hinter:EINH[h]}))))},
+ kontrolliert:{t:'kontrolliert das Feld {z}',w:FELDER.map(z=>({z}))},entwickelt:{t:'entwickelt {art}',w:[...'nbrq'].map(t=>({art:EINH[t]}))},
+ sperrt:{t:'sperrt die {l}-Linie',w:LINIEN},oeffnet:{t:'öffnet die {l}-Linie',w:LINIEN},
+ umwandlung:{t:'wandelt den Bauern in {art} um',w:['einen Springer','einen Läufer','einen Turm','eine Dame'].map(art=>({art}))},
+ vor:{t:'bereitet {z} vor',s:'Das bereitet diesen Zug vor.'},verhindert:{t:'verhindert {z}',s:'Das verhindert diesen Zug.'},
+ drohtMatt:{t:'droht Matt mit {z}',s:'Das droht Matt mit diesem Zug.'},drohtUmwandlung:{t:'droht die Umwandlung mit {z}',s:'Das droht die Umwandlung mit diesem Zug.'},
+};
+// alle ganzen Sätze der Gründe (für tools/stimme.mjs): „Das {Teil}.“ je Wert, bei Teilen mit Zug der feste Satz s (der Zug folgt als eigener Satz)
+export const grundSaetze=()=>[...new Set(Object.values(GRUND).flatMap(g=>g.s?[g.s]:(g.w||[{}]).map(v=>'Das '+fuell(g.t,v)+'.')))];
+let GS=null;const GRUND_ZUG=Object.values(GRUND).filter(g=>g.s).map(g=>[new RegExp('^'+g.t.replace('{z}','('+ZUG_RE+')')+'$'),g.s]),
+ GRUND_RE=new RegExp('(?<=^|\\s)('+ZUG_RE+') ([a-zäöü][^.!?]*)\\.(?=\\s|$)','g'),
+ grundTeil=x=>{const d='Das '+x+'.';if((GS??=new Set(grundSaetze())).has(d))return[d];for(const [re,s] of GRUND_ZUG){const m=x.match(re);if(m)return[s,m[1]]}return null};
+// Sprechfassung der Gründe (die Läufe, als letzter Schritt vor ctx.say); Text, der ganz aufgenommen ist, bleibt
+export const grundSprich=(t,ganz)=>t==null||ganz(t)?t:String(t).replace(GRUND_RE,(a,z,r,i,s)=>{const T=r.split(/, | und /).map(grundTeil);
+ if(!T.every(Boolean)||ganz(a)||!T.every(([d])=>ganz(d)))return a;
+ const vor=s.slice(0,i);return(vor.endsWith(' '+z+'. ')||vor==z+'. '?'':z+'. ')+T.map(([d,y])=>y?d+' '+y+'.':d).join(' ')});

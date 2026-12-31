@@ -64,3 +64,25 @@ test('SG.3: Vorlagen – Wortplätze nur aus ihrer Liste, Zugfolge unbegrenzt, u
  const {L,text}=vorlagenBericht(o,{}),r=k=>L.find(x=>x.v.k==k);
  for(const x of L)for(const p of x.Pz)if(p.max!=null)assert.ok(p.gem<=p.max,x.v.k+'.'+p.n+': gemessen höchstens Grenze');
  assert.equal(r('kFolge').ganz,Infinity);assert.ok(r('wo').offen);assert.match(text,/„Gegen \{gegen\}.*\| offen \| offen \|.*\| Größe offen \|/)});
+
+test('SG.3: Gründe als eigener Satz – Wortlaut wie in den Quellen, nur bekannte Teile, ganz Aufgenommenes bleibt, doppelter Zug fällt weg',async()=>{
+ const Co=await import('../coachpartie.js'),Wl=await import('../widerlegung.js'),Wa=await import('../warum.js');
+ const F=[Wl.FEST,Wa.FEST,Vt.FEST].flatMap(Object.values);for(const [k,g] of Object.entries(Co.GRUND))assert.ok(F.includes(g.t),k+': '+g.t);
+ const S=Co.grundSaetze(),ganz=t=>S.includes(String(t));
+ assert.ok(S.includes('Das greift den Bauern auf h2 an.')&&S.includes('Das fesselt den Springer auf f6 an die Dame.')&&S.includes('Das bereitet diesen Zug vor.'));
+ assert.ok(!S.includes('Das greift den König auf e8 an.')&&!S.includes('Das schlägt den Bauern auf e8.')&&!S.includes('Das fesselt die Dame auf d8 an den Turm.'),'nie König als Ziel, Bauer nie auf Reihe 8, Fesselung nur vor Wertvollerem');
+ const g=t=>Co.grundSprich(t,ganz);
+ assert.equal(g('Ld6 greift den Bauern auf h2 an und ist die beste Verteidigung.'),'Ld6. Das greift den Bauern auf h2 an. Das ist die beste Verteidigung.');
+ assert.equal(g('Sf3 deckt den Bauern auf e5, entwickelt eine Figur und bereitet 0-0 vor.'),'Sf3. Das deckt den Bauern auf e5. Das entwickelt eine Figur. Das bereitet diesen Zug vor. 0-0.');
+ assert.equal(g('Deine Antwort: hxg3. hxg3 schlägt den Läufer auf g3.'),'Deine Antwort: hxg3. Das schlägt den Läufer auf g3.','Zug schon als Satz davor');
+ assert.equal(g('Das erlaubt Schwarz: gxf4 schlägt den Läufer auf f4.'),'Das erlaubt Schwarz: gxf4. Das schlägt den Läufer auf f4.');
+ for(const t of ['Lc4 greift mit dem Läufer auf c4 den Bauern auf f7 an.','c3 gibt die Dame auf d1 frei und nimmt dem Läufer auf e7 das Feld b4.',
+  'Tg4 sperrt die 4. Reihe.','Der Gegner spielt exf6.','e5 droht exf6.','Sf3 ist ein guter Zug.','Lb5 greift den Springer auf c6 an und fesselt ihn.'])
+  assert.equal(g(t),t,'bleibt: '+t);
+ const t='Ld6 greift den Bauern auf h2 an.';
+ assert.equal(Co.grundSprich(t,x=>ganz(x)||x==t),t,'ganz aufgenommen: bleibt');
+ assert.equal(Co.grundSprich('Gut. '+t,x=>ganz(x)||x=='Gut. '+t),'Gut. '+t,'ganze Blase aufgenommen: bleibt');
+ assert.equal(Co.grundSprich(t,x=>x!='Das greift den Bauern auf h2 an.'&&ganz(x)),t,'neuer Satz noch nicht aufgenommen: bleibt (vor der Aufnahme wie bisher)');
+ assert.equal(Co.grundSprich(null,ganz),null);
+ const V=await import('../voice.js');assert.equal(V.ganz(t),false,'ohne Index nie ganz: die Läufe sprechen wie bisher');
+ assert.equal(Co.sprich(t),t,'die Anzeige und sprich bleiben')});

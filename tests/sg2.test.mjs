@@ -62,3 +62,13 @@ test('SG.3: Coach-Partie – Sätze mit zwei Zügen oder einer Zahl gesprochen a
   'Zug 6: …Da5 war ungenau, richtig war …exf6.','g6 ist ungenau. Besser ist e5. Dein Repertoire spielt hier c6. Weiß gewinnt einen Bauern.'])
   assert.equal(blase(sprechfassung(Co.sprich(t)),has).art,'saetze',Co.sprich(t));
  assert.equal(Co.sprich('Der Gegner spielt g6. Das ist der beste Zug.'),'Der Gegner spielt g6. Das ist der beste Zug.','im Baum ganz gesammelt: bleibt')});
+
+test('SG.3: Gründe der Engine – jeder Satz von coachpartie.js grundSaetze ist gesammelt; umgeformt spricht nur ganze Sätze, im Baum Gesammeltes bleibt',async()=>{
+ const Co=await import('../coachpartie.js'),{blase}=await import('../tools/ton-ganz.mjs'),ganz=t=>has(norm(String(t)));
+ for(const t of Co.grundSaetze())assert.ok(hash(norm(t)) in TEXTE.co,t);
+ for(const t of ['Ld6 greift den Bauern auf h2 an und ist die beste Verteidigung.','dxe4 schlägt den Bauern auf e4 und greift den Springer auf f3 an.',
+  'Das erlaubt Schwarz: Txb8 schlägt den Läufer auf b8.','Deine Antwort: c5. c5 greift den Bauern auf d4 an und bereitet Sc6 vor.','Sxh7 schlägt den Bauern auf h7, fesselt den Springer auf f6 an die Dame und gibt Schach.']){
+  const w=Co.grundSprich(t,ganz);assert.notEqual(w,t,t);assert.ok(['saetze','doppelpunkt','umgeformt'].includes(blase(w,has,t).art),w)}
+ // im Baum ganz gesammelt (tools/stimme.mjs gegnerSatz „Lg7 greift den Bauern auf d4 an.“): bleibt
+ const G=Object.values(TEXTE.co).filter(t=>/^\S+ (greift|schlägt|deckt) [^.]+\.$/.test(t));assert.ok(G.length>5,'Gründe im Baum');
+ for(const t of G)assert.equal(Co.grundSprich(t,ganz),t,t)});

@@ -22,9 +22,10 @@ function zugWahl(P,rng,p){const B=[baum.weiss,baum.schwarz],pos=B.map(b=>Bm.posi
   return soll&&legal(f,soll)?soll:new Chess(f).moves()[0]}}
 
 // Kontext wie app.js: say/ask mit Stimme (v = t ohne drittes Argument) ins Protokoll; Angebote zufällig, sonst die Vorgabe
-function kontext(log,wo,zug,rng,{runden=0,angebot=.3}={}){let n=runden,jetzt=[];
+// SG.3: grund (coachpartie-lauf.js) spricht hier nichts um, merkt sich aber die Sprechfassung (g: true), damit tools/ton-ganz.mjs die Gründe gegen die Sammlung umformt
+function kontext(log,wo,zug,rng,{runden=0,angebot=.3}={}){let n=runden,jetzt=[];const G=new Set;
  const B={fen:new Chess().fen(),can:null,set(f){this.fen=f},hint(){},arrows(){},badge(){}};
- const ctx={B,de,say:(t,c='',v=t)=>log.push({wo,art:'say',t,c,v}),ask:(t,c='',v=t)=>{if(t)log.push({wo,art:'ask',t,c,v})},
+ const ctx={B,de,say:(t,c='',v=t)=>log.push({wo,art:'say',t,c,v,...(G.has(v)?{g:true}:{})}),grund:w=>(w&&G.add(w),w),ask:(t,c='',v=t)=>{if(t)log.push({wo,art:'ask',t,c,v})},
   acts:l=>{jetzt=l},bar(){},line(){},tick(){},pause:async()=>{},alive(){},hush(){},quiet:()=>Promise.resolve(),
   talk:{innerHTML:'',lastElementChild:null,querySelectorAll:()=>[],querySelector:()=>null,replaceChildren(){}},
   input:async()=>{const san=zug(B.fen),m=new Chess(B.fen).move(san);return{m}},

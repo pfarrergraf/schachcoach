@@ -64,7 +64,7 @@ function zerlege(text,has,at,satzweise){const s=satzweise(text),st=[];for(let i=
 // und ohne Schnitt nach nackter Zugnummer („Nach 12. Sd6#“); schneidet wie zeigen.js saetze auch an „…“ und Zeilenumbruch, lieber einmal zu oft
 export function satzZeiten(text,von,bis){const o=[],L=n=>speak(text.slice(von,n)).length,g=L(bis);
  for(const m of text.matchAll(/[.!?:…]+\s+|\n\s*/g)){const p=m.index+m[0].length;if(p>von&&p<bis&&!/(^|[\s(])\d+\.\s*$/.test(text.slice(0,p)))o.push({pos:p,anteil:g?L(p)/g:(p-von)/(bis-von)})}return o}
-let idx=null,packs={},q=[],busy=false,idle=[],gen=0;export const miss=new Set;export const opt={on:false,rate:1,onseg:null,spricht:null,halt:null};
+let idx=null,ix=null,packs={},q=[],busy=false,idle=[],gen=0;export const miss=new Set;export const opt={on:false,rate:1,onseg:null,spricht:null,halt:null};
 const el=typeof Audio=='undefined'?null:new Audio();const kann=!!el?.canPlayType('audio/mp4; codecs="mp4a.40.2"');
 // Kurston (KU): je Kurs ein eigener Index <KURSTON><id>/index.json, dazu fest/ für die festen Sätze; Paketnamen relativ zum Index. Der Ordner
 // darf später woandershin zeigen: nur hier ändern. <KURSTON>index.json nennt die vorhandenen Ordner, so wird nie ein fehlender abgerufen.
@@ -74,8 +74,10 @@ const holen=b=>fetch(b+'index.json').then(r=>r.ok?r.json():null).catch(()=>null)
 // Beim Kursstart: Clips von Kurs id (und fest) dazunehmen; der vorige Kurs fällt weg. Ohne Kursordner bleibt alles wie ohne Aufruf.
 export function kursTon(id){kurs=!kann?null:holen(KURSTON).then(v=>Promise.all(['fest',id].filter(n=>v?.kurse?.includes(n)).map(n=>holen(KURSTON+n+'/').then(x=>x?.type=='audio/mp4'?{b:KURSTON+n+'/',x}:null)))).then(l=>l.filter(Boolean));
  return Promise.resolve(kurs).then(()=>{})}
-const load=()=>idx??=kann?fetch('audio/index.json').then(r=>r.ok?r.json():null).then(x=>x?.type=='audio/mp4'?x:null).catch(()=>null):Promise.resolve(null);
+const load=()=>idx??=kann?fetch('audio/index.json').then(r=>r.ok?r.json():null).then(x=>ix=x?.type=='audio/mp4'?x:null).catch(()=>null):Promise.resolve(null);
 const pack=n=>packs[n]??=fetch(n).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).catch(()=>{delete packs[n];return null});
+// SG.3: gibt es einen Clip für den ganzen Text t (Hauptindex, sobald geladen)? Für coachpartie.js grundSprich: vor dem Laden und ohne Ton false
+export const ganz=t=>{if(opt.on)load();const k=norm(String(t??''));return!!ix&&!!k&&hash(k) in ix.clips};
 export async function preload(name){if(!opt.on)return;const x=await load();for(const n of x?.packs||[])if([name,'zuege'].includes(n.split(/[~.]/)[0]))pack('audio/'+n)}
 // Läuft ein Clip, ist el.onended sein end: eine späte Absage (AbortError) des alten play() trifft so nicht den neuen Clip, hush beendet ihn sofort
 // opt.halt(): der Clip wurde von außen angehalten (Benachrichtigung des Handys, Kopfhörer, Anruf); die App hält dann den ganzen Ablauf an
