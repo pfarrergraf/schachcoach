@@ -88,5 +88,9 @@ test('Fehler von Weiß: Grund in einem Satz, Widerlegung legal', () => {
   for (const [i, san, verlust, folge, g] of X.fehler) {
     const k = F[i]; assert.ok(k, String(i)); assert.ok(verlust >= GESUND, k.s + ' ' + san);
     assert.ok(GRUENDE[g] && X.gruende[g] == GRUENDE[g], g); spiel((k.s + ' ' + san + ' ' + folge).trim());
+    // jeder belegte Fehler, der so viel kostet wie ein Köder, steht als Falle von Schwarz im Export
+    if (verlust >= KOEDER) assert.ok(X.fallen.some(f => f.wer == 'b' && f.orte.some(o => epd(spiel(o.weg).fen()) == epd(k.fen) && o.zug == san)), 'Falle fehlt: ' + k.s + ' ' + san);
   }
+  // Grund aus der Widerlegung: die Gabel auf c2 kostet einen Turm
+  const e2 = epd(spiel('d4 d5 Bf4 Bf5 e3 Nc6 Nf3 Nb4').fen()), c2 = X.fehler.find(([i, san]) => epd(F[i].fen) == e2 && san == 'c3'); assert.equal(c2?.[4], 'turm');
 });

@@ -154,15 +154,24 @@ export const FALLEN = [
  orte: [['d4 d5 Bf4 c5 e3 Nc6 Nf3', 'Qb6', 'Die Dame nach b6 ist hier ein Fehler: Der Bauer auf d5 hat keinen Schutz mehr, wenn dein Springer nach c3 kommt.']]},
 {id: 'lxb8-da4', wer: 'w', titel: 'Läufer tauscht auf b8, Dame gibt Schach',
  muster: 'Ist der schwarze Läufer schon nach f5 gezogen und stößt Schwarz den Bauern nach c5, kann dein Läufer den Springer auf b8 tauschen. Danach gibt deine Dame von a4 Schach.',
- strafe: 'Dein Läufer schlägt auf b8, deine Dame gibt von a4 Schach. Nichts kann dazwischen, der König muss ziehen und darf nicht mehr rochieren.',
- orte: [['d4 d5 Bf4 c6 e3 Bf5 Nf3 e6 c3', 'c5', 'Der Bauer nach c5 öffnet die Linie von a4 zum König. Weil der Läufer auf f5 steht, kann nichts mehr dazwischen.']]},
+ strafe: 'Dein Läufer schlägt auf b8, deine Dame gibt von a4 Schach. Nur ein Bauernopfer auf b5 hält das Schach auf, sonst muss der König ziehen und darf nicht mehr rochieren.',
+ orte: [['d4 d5 Bf4 c6 e3 Bf5 Nf3 e6 c3', 'c5', 'Der Bauer nach c5 öffnet die Linie von a4 zum König. Weil der Läufer auf f5 steht und der Springer auf b8 getauscht ist, kann nur noch ein Bauer dazwischen.']]},
 {id: 'koenig-offen-f6', wer: 'w', titel: 'Der Bauer auf f6 öffnet den König',
  muster: 'Hat Schwarz den Bauern nach f6 gezogen und die Mitte geöffnet, steht vieles ohne Schutz. Schau nach jedem schwarzen Zug auf die Bauern g7, d5 und c7.',
  strafe: 'Dein Läufer schlägt auf g7 oder c7, oder deine Dame schlägt auf d5. Schwarz verliert Material.',
  orte: [[F6, 'Bd6', 'Der Läufer nach d6 lässt g7 ohne Schutz. Dein Läufer schlägt auf g7 und danach den Turm auf h8.'],
   [F6, 'Qe7', 'Die Dame nach e7 lässt den Bauern auf d5 ohne Schutz. Deine Dame schlägt auf d5.'],
-  [F6, 'Qg5', 'Die Dame nach g5 lässt c7 ohne Schutz. Dein Läufer schlägt auf c7.'],
-  ['d4 d5 Bf4 Bf5 e3 a6 Nf3', 'f6', 'Der Bauer nach f6 schwächt das Feld e6 und die Diagonale zum König. Weiß greift mit dem Bauern nach c4 sofort die Mitte an.']]},
+  [F6, 'Qg5', 'Die Dame nach g5 lässt c7 ohne Schutz. Dein Läufer schlägt auf c7.']]},
+{id: 'f6-schwaeche', wer: 'w', titel: 'Der Bauer auf f6 schwächt e6',
+ muster: 'Zieht Schwarz früh den f-Bauern, wird das Feld e6 schwach und die Diagonale zum König offen. Greif dann sofort mit dem Bauern nach c4 die Mitte an.',
+ strafe: 'Dein Bauer greift von c4 die Mitte an, und später jagt dein Springer von h4 den Läufer. Schwarz steht dauerhaft schlechter.',
+ orte: [['d4 d5 Bf4 Bf5 e3 a6 Nf3', 'f6', 'Der Bauer nach f6 schwächt das Feld e6 und die Diagonale zum König. Weiß greift mit dem Bauern nach c4 sofort die Mitte an.']]},
+{id: 'springer-e5', wer: 'b', titel: 'Nach dem Tausch schlägt der Springer',
+ muster: 'Hat Schwarz mit dem Bauern auf f6 und dem Bauern auf e5 die Mitte geöffnet und du hast auf e5 getauscht, schlag mit dem Springer zurück. Der schwarze König steht nach dem Bauernzug nach f6 offen.',
+ strafe: 'Zieht dein Läufer weg oder schlägt er selbst auf e5, behält Schwarz eine gute Stellung, und dein Vorteil ist weg.',
+ orte: [[F6.replace(/ Nxe5 Nxe5 Bxe5$/, ''), 'Bxe5', 'Richtig ist der Springer nach e5. Schlägt dein Läufer, tauscht Schwarz ihn ab, und dein Vorteil ist weg.', 'Nxe5'],
+  [F6.replace(/ Nxe5 Nxe5 Bxe5$/, ''), 'Bg5', 'Richtig ist der Springer nach e5. Nach dem Läufer nach g5 stellt Schwarz seinen Läufer nach e7 dazwischen und behält die Mitte.', 'Nxe5'],
+  [F6.replace(/ Nxe5 Nxe5 Bxe5$/, ''), 'Bg3', 'Richtig ist der Springer nach e5. Nach dem Läufer nach g3 stößt Schwarz den Bauern nach e4 und vertreibt deinen Springer.', 'Nxe5']]},
 {id: 'lf5-ld3', wer: 'w', titel: 'Läufer gegen Läufer auf d3',
  muster: 'Stellt sich dein Läufer auf d3 dem schwarzen Läufer auf f5 entgegen, schau, was nach dem Tausch auf f5 ohne Schutz steht.',
  strafe: 'Dein Läufer schlägt auf f5. Nimmt der Bauer danach deinen anderen Läufer, schlägst du zurück und hast einen Bauern mehr.',
@@ -170,9 +179,9 @@ export const FALLEN = [
 {id: 'db6-b2', wer: 'b', titel: 'Die Dame auf b6 gegen b2',
  muster: 'Steht die schwarze Dame auf b6, schau vor jedem Zug, ob dein Bauer auf b2 danach einfach verloren geht oder ob du dafür etwas bekommst.',
  strafe: 'Die Dame schlägt auf b2 und greift danach deinen Damenflügel an. Du bist einen Bauern weniger und bekommst nichts dafür.',
- orte: [['d4 d5 Bf4 e6 e3 c5 Nf3 Qb6', 'c3', 'Richtig ist der Bauer nach c4. Er greift sofort die Mitte an. Nach dem Bauern nach c3 schlägt die Dame auf b2 einfach einen Bauern.', 'c4']]},
+ orte: [['d4 d5 Bf4 e6 e3 c5 Nf3 Qb6', 'c3', 'Richtig ist zum Beispiel der Bauer nach c4. Er greift sofort die Mitte an. Nach dem Bauern nach c3 schlägt die Dame auf b2 einfach einen Bauern.', 'c4']]},
 {id: 'lg4-d4', wer: 'b', titel: 'Der Läufer auf g4 und der Bauer auf d4',
- muster: 'Deckt nur dein Springer auf f3 den Bauern auf d4 und steht ein schwarzer Läufer auf g4, kann Schwarz den Springer abtauschen und den Bauern nehmen.',
+ muster: 'Steht ein schwarzer Läufer auf g4 und hilft dein Springer auf f3, den Bauern auf d4 zu decken, kann Schwarz den Springer abtauschen. Schlägt deine Dame zurück, deckt sie d4 nicht mehr.',
  strafe: 'Der Läufer tauscht auf f3, und der Springer auf c6 schlägt den Bauern auf d4.',
  orte: [['d4 d5 Bf4 c5 e3 Nc6 Nf3 cxd4 exd4 Bg4', 'h3', 'Richtig ist der Bauer nach c3. Er deckt d4. Nach dem Bauern nach h3 tauscht Schwarz auf f3, und der Bauer auf d4 fällt.', 'c3']]}];
 
@@ -180,12 +189,13 @@ const material = c => c.board().flat().filter(Boolean).reduce((s, p) => s + (p.c
 // Grund in einem Satz aus der Widerlegung (aus Sicht dessen, der den Fehler macht); feste Sätze für die Stimme
 export const GRUENDE = {matt: 'Danach wirst du matt gesetzt.', dame: 'Danach verlierst du deine Dame.', turm: 'Danach verlierst du einen Turm.',
   figur: 'Danach verlierst du eine Figur.', bauern: 'Danach verlierst du zwei Bauern.', bauer: 'Danach verlierst du einen Bauern.', stellung: 'Danach steht der Gegner klar besser.'};
+// fen = Stellung nach dem Fehler (der Gegner ist am Zug), nach = Bewertung aus Sicht von Weiß; Verlust = Material nach dem letzten eigenen Zug der Folge
 export function grund(fen, folge, nach) {
-  const am = fen.split(' ')[1], s = am == 'w' ? 1 : -1;
+  const s = fen.split(' ')[1] == 'b' ? 1 : -1;
   if (nach?.matt != null && Math.sign(nach.matt) == -s) return 'matt';
-  const c = new Chess(fen), m0 = material(c); let min = 0; const z = zuege(folge);
-  for (let i = 0; i < z.length; i++) { try { c.move(z[i]); } catch { break; } if (i % 2 == 0) min = Math.min(min, s * (material(c) - m0)); else min = s * (material(c) - m0); }
-  const v = -min; return v >= 8 ? 'dame' : v >= 5 ? 'turm' : v >= 3 ? 'figur' : v >= 2 ? 'bauern' : v >= 1 ? 'bauer' : 'stellung';
+  const c = new Chess(fen), m0 = material(c), z = zuege(folge); let w = 0;
+  for (let i = 0; i < z.length; i++) { try { c.move(z[i]); } catch { break; } if (i % 2 == 1) w = s * (material(c) - m0); }
+  const v = -w; return v >= 8 ? 'dame' : v >= 5 ? 'turm' : v >= 3 ? 'figur' : v >= 2 ? 'bauern' : v >= 1 ? 'bauer' : 'stellung';
 }
 export const SAN = /\b(?:[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|O-O)\b/;
 const ohneSan = t => !SAN.test(t);
