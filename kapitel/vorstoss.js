@@ -49,7 +49,7 @@ const fallen=[
    f:[['g4 Bg6','Weiß greift den Läufer mit dem Bauern an. Er geht nach g6, und der Bauer h2 ist zu weit weg, um ihn zu jagen.'],['Nge2 c5','Der Springer entwickelt sich. '+HEBEL,{a:'c5d4'}],
     ['h4 h5','Jetzt kommt der h-Bauer. Schwarz antwortet mit h5, und der Läufer behält sein Feld.']]}],
   ['h4','h6','Auch h6 gibt dem Läufer ein Feld, nämlich h7. Etwas genauer ist h5.',{
-   f:[H5,['Qxd3 e6','Die Dame schlägt zurück. Schwarz schließt die Kette.'],['h5 c5','Der Bauer nimmt Schwarz das Feld g6. '+HEBEL,{a:'h5g6 c5d4'}]]}]]},
+   f:[H5,['Qxd3 e6','Die Dame schlägt zurück. Schwarz schließt die Kette.'],['h5 c5','Weiß gewinnt Raum am Königsflügel. '+HEBEL,{a:'c5d4'}]]}]]},
 {id:'stoss',wer:'w',titel:'Der Stoß nach e6',nach:1,
  muster:'Steht dein Bauer noch auf e7, kann Weiß e6 opfern. Prüf vor jedem ruhigen Zug: Was passiert, wenn der Bauer nach e6 geht?',
  strafe:'Weiß gibt einen Bauern und reißt die Felder um den König auf. Der Bauer landet auf e6, und die Entwicklung klemmt.',
@@ -57,7 +57,7 @@ const fallen=[
    f:STOSS,
    b:[['e6','Besser als 5… Lh7 ist für Schwarz 5… e6. Der Bauer schließt die Kette, und der Stoß ist weg.'],['O-O a6','Weiß rochiert. Schwarz nimmt dem Läufer e2 das Feld b5.',{a:'a6b5'}],['a4 c5',HEBEL,{a:'c5d4'}]]}],
   ['Nf3 h6 Bd3 Bxd3 Qxd3','Nd7','Zieh e6, bevor Weiß es tut. Sonst kommt der Stoß, und der Springer d7 geht verloren.',{
-   f:[['e6','Der Bauer greift den Springer d7 an. Schlägt Schwarz auf e6, ist es auf g6 sofort matt.',{a:'e6d7r d3g6r'}],['Qc8','Die Dame deckt den Springer.'],
+   f:[['e6','Der Bauer greift den Springer d7 an. Schlägt Schwarz auf e6, ist es auf g6 sofort matt.',{a:'e6d7r d3g6r'}],['Qc8','Den Springer kann Schwarz nicht mehr retten. Die Dame will wenigstens auf d7 zurückschlagen.'],
     ['exd7+ Qxd7','Der Bauer schlägt den Springer mit Schach. Die Dame nimmt zurück, und Weiß hat eine Figur gegen einen Bauern.']],
    b:[['e6','Besser als 6… Sd7 ist für Schwarz 6… e6. Jetzt gibt es den Stoß nicht mehr.'],['c4 dxc4','Weiß greift das Zentrum an. Schwarz nimmt auf c4.'],
     ['Qxc4 Ne7','Die Dame schlägt zurück. Der Springer will nach d5.',{a:'e7d5'}]]}],
