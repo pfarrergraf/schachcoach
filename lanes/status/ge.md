@@ -17,7 +17,12 @@ wirklich zeigen (Antwort ge-bestens1). Danach GE.3, GE.4.
 - `kapitel/goering.js`: `erklaert:{kurs,folge}` je Falle; lxf7-sg5, sg5-dh5, lxf7-zu-frueh nur in Vertiefungen (Teil 9–11).
 - `app.js`: `data-kf` mit `frei:1`; in `kapSchritt` die Wahl „Erst die Einführung“/„Erst die Abfragen“ (vorgeschlagen) oder „Trotzdem spielen“;
   Hinweistexte an den Knöpfen; `ctxKap.sprungEnde`.
-- Tests: `tests/ge-lernweg.test.mjs` (+4). Gate 2294 pass, check ok.
+- `lernweg`: mit Einführung führt der große Knopf nach ihr erst durch alle offenen `zeig`/`blick` (sechs Schritte beim Göring), dann Station für
+  Station wie bisher; sonst stünde frei spielen erst nach rund 15 Schritten. `spiel` setzt `B.can=null` vor den Anfangszügen (nach „Aufhören“ blieb es stehen
+  und verdeckte „Weiterspielen“).
+- Offen für später: neue SATZ-Sätze (`erste`, `vorab*`, `frei_*`, `erst_zeigen`) noch ohne Aufnahme; `lage()` steht ohne Stimme (wie „… will X spielen“), in
+  GE.3 klären. Die Vorstoß-Seite zeigt die Wahl auch, ihr Wortlaut „Abfragen“ passt erst mit GE.4.
+- Tests: `tests/ge-lernweg.test.mjs` (+5). Gate 2295 pass, check ok.
 
 ## Stand 31.12. (GE.1 fertig)
 

@@ -72,13 +72,15 @@ export function einfuehrung(K,kurs,Ku){if(!K.einfuehrung||!kurs?.teile)return nu
 export const einfBis=(stand,E)=>stand?.ku?.[E.kurs]?.bis||0;
 export const einfGesehen=(stand,E)=>!!E&&einfBis(stand,E)>=E.bis;
 // Abfragen = zuschauen und antworten, Selbst üben = selbst ziehen; beide in der Reihenfolge der Stationen. Der große Knopf: erst die Einführung (weiter am
-// Anfang des ersten Kurskapitels, das noch nicht ganz gesehen ist), dann wie bisher naechstes(). Ein Kurskapitel unter „Vertiefen“ ist gesehen, wenn der
+// Anfang des ersten Kurskapitels, das noch nicht ganz gesehen ist), dann die offenen Abfragen zeig und blick (GE.2, FREI_NACH: erst alle Fallen gezeigt und
+// erkannt, dann selbst spielen), dann wie bisher naechstes(). Ein Kurskapitel unter „Vertiefen“ ist gesehen, wenn der
 // Kursstand sein Ende erreicht hat; eine Vertiefung innerhalb der Einführung nur, wenn dafür auch „Ja“ gemerkt ist (sonst wurde sie übersprungen).
 export const ABFRAGE=new Set(['zeig','blick','voraus','partie']);
 export function lernweg(K,st,tag,stand,E){const S=alleSchritte(K),b=E?einfBis(stand,E):0,offen=E&&b<E.bis?E.teile.find(t=>t.bis>b):null,tv=E&&stand?.ku?.[E.kurs]?.tiefer;
  const ja=nr=>(typeof tv=='boolean'?tv:tv?.[nr])===true;
  return{einf:E?{...E,gesehen:!offen,begonnen:!!offen&&b>0,teile:E.teile.map(t=>({...t,gesehen:b>=t.bis})),vertiefen:E.vertiefen.map(t=>({...t,gesehen:b>=t.bis&&(t.nr>E.bis||ja(t.nr))}))}:null,
-  abfragen:S.filter(s=>ABFRAGE.has(s.art)),ueben:S.filter(s=>!ABFRAGE.has(s.art)),naechstes:offen?{art:'einf',ab:b>0?offen.nr:1}:naechstes(K,st,tag)}}
+  abfragen:S.filter(s=>ABFRAGE.has(s.art)),ueben:S.filter(s=>!ABFRAGE.has(s.art)),
+  naechstes:offen?{art:'einf',ab:b>0?offen.nr:1}:E&&S.find(s=>FREI_NACH.has(s.art)&&!st.s[s.id])||naechstes(K,st,tag)}}
 // GE.2: Frei spielen („Gegen mich spielen“, „Mit Uhr“, alle Fallen gemischt) erst nach Einführung und Abfragen. Die Abfragen gelten als erledigt, wenn jede
 // Falle gezeigt und im Fallen-Blick erkannt ist: alle Schritte zeig und blick. voraus und Musterpartien zählen nicht (voraus kommt in naechstes erst nach der
 // Theorie seiner Station, sonst stünde das freie Spiel erst am Ende des Kapitels). Rückgabe: der vorgeschlagene Schritt davor, sonst null.
@@ -137,7 +139,7 @@ async function strafe(ctx,T,c,n,falle){let sauber=true;const fen=c.fen(),s=c.tur
 // GE.2: Die erste Partie im Kapitel ist immer Stufe 1 mit Ankündigung; in den ersten drei sagt der Coach vorher, was passiert. Die Anfangszüge laufen in Ruhe
 // (ctx.pause: „Weiterspielen“ oder Tippen aufs Brett spult vor, ctx.sprungEnde beendet das Vorspulen vor dem ersten eigenen Zug).
 export const VOR_MS=900;
-export async function spiel(ctx,T,{ich,fallen,stufe:st0}){const st=ctx.kap,gp=partien(st),S0=st0||stufe(st,fallen,ich),S=gp?S0:1,wo=`${T.K.name}, Stufe ${S}`;let offen=T.orte.filter(o=>fallen.includes(o.falle));
+export async function spiel(ctx,T,{ich,fallen,stufe:st0}){ctx.B.can=null;const st=ctx.kap,gp=partien(st),S0=st0||stufe(st,fallen,ich),S=gp?S0:1,wo=`${T.K.name}, Stufe ${S}`;let offen=T.orte.filter(o=>fallen.includes(o.falle));
  // Stufe 1: nur eine Falle, die am wenigsten geübte; sonst alle
  if(S==1){const l=[...new Set(offen.map(o=>o.falle))].map(f=>[f,st.f[f.id]?.[art(f,ich)]?.r||0]).sort((a,b)=>a[1]-b[1]||Math.random()-.5);offen=offen.filter(o=>o.falle==l[0][0])}
  // Wege, die noch nicht geübt sind, bekommen mehr Gewicht

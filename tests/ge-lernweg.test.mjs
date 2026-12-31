@@ -58,6 +58,12 @@ test('Frei spielen erst nach Einführung und Abfragen (alle zeig und blick); vor
  assert.ok(S.some(s=>s.art=='voraus'&&!fertig.s[s.id]));assert.deepEqual(Kp.vorFrei(G,fertig,tag,{},E),{art:'einf',ab:1},'ohne Einführung nie frei');
  assert.equal(Kp.vorFrei(G,fertig,tag,{},null),null,'ohne Kurs (offline) zählen die Abfragen')});
 
+test('Großer Knopf nach der Einführung: erst alle Abfragen zeig und blick, dann selbst üben; danach ist frei spielen offen',()=>{const st={f:{},s:{}},R=mit(E.bis),weg=[];
+ for(let i=0;i<40&&Kp.vorFrei(G,st,tag,R,E);i++){const n=Kp.lernweg(G,st,tag,R,E).naechstes;weg.push(n.id);st.s[n.id]=[1,tag]}
+ assert.deepEqual(weg,['z:kap-goering-f7','b:s1','z:kap-goering-e5','b:s2','z:kap-goering-gabel','b:s3'],'sechs Schritte, nur Abschnitt 2');
+ assert.equal(Kp.lernweg(G,st,tag,R,E).naechstes.id,'pb:s1','danach Station für Station wie bisher');
+ assert.deepEqual(Kp.lernweg(V,{f:{},s:{}},tag,{},null).naechstes,Kp.naechstes(V,{f:{},s:{}},tag),'ohne Einführung unverändert')});
+
 test('Fallen-Blick: nur Fallen mit gesehener Erklärung, sonst zuerst die Folge; Daten zeigen auf echte Kurskapitel und Folgen',()=>{
  const titel=new Set(Ku.kapitel(kurs).map(t=>t.k)),fid=new Set(G.folgen.map(f=>f.id));
  for(const f of G.fallen){assert.ok(f.erklaert,f.id);for(const k of f.erklaert.kurs||[])assert.ok(titel.has(k),k);for(const i of f.erklaert.folge||[])assert.ok(fid.has(i),i)}
