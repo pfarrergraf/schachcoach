@@ -125,3 +125,11 @@ test('SG.3 (d): Messung teilt wie die App (mitGrund), Gegenprobe zählt geteilte
  const r=vergleich([x(t,'umgeformt',3),x(t,'umgeformt',3),x('Gut.','ganz',1)],[x('exf6.','ganz',1,t,0),x('Das …','ganz',1,t,1),x('exf6.','saetze',1,t,0),x('Das …','ganz',1,t,1),x('Gut.','ganz',1)]);
  assert.deepEqual(r.wechsel,{'Coach-Partie: umgeformt → ganz':1,'Coach-Partie: umgeformt → saetze':1});assert.equal(r.schlechter.length,0);
  assert.throws(()=>vergleich([x(t,'ganz',1)],[x('exf6.','ganz',1,t,0),x('Gut.','ganz',1,'Gut.',0)]))});
+
+test('SG.3 (d): durchgespielt mit gedachtem Index – Coach-Partie und Vertiefung laufen durch, Gründe stehen in eigenen Blasen, keine leere',async()=>{
+ const Co=await import('../coachpartie.js'),{laufe}=await import('./st4-lauf.mjs'),S=new Set(Co.grundSaetze());let geteilt=0;
+ const log=await laufe({saat:7,grund:(t,w)=>{const L=Co.grundBlasen(t,w,x=>S.has(String(x)));if(L.length>1)geteilt++;return L}});
+ const B=log.filter(x=>x.art=='say'&&/^(coach|vertiefung)/.test(x.wo));assert.ok(geteilt>=5,'geteilt: '+geteilt);
+ assert.ok(B.every(x=>x.t==null||String(x.t).trim()),'keine leere Blase');
+ const G=B.filter(x=>S.has(x.t));assert.ok(G.length>=geteilt&&G.every(x=>x.v===x.t),'Grund-Blasen angezeigt wie gesprochen');
+ assert.ok(B.some(x=>x.wo.startsWith('vertiefung')&&S.has(x.t)),'auch in der Vertiefung')});

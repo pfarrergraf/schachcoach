@@ -145,20 +145,20 @@ Stand 2026-12-31, `node tools/ton-ganz.mjs --vorlagen --schreiben`: Coach-Partie
 | Vorlage | Quelle | gemessen | davon schon ganz | verschieden | Plätze | ganze Aufnahmen | Größe ganz | heute gesprochen | Vorschlag |
 |---|---|--:|--:|--:|---|--:|--:|---|---|
 | „Der Gegner spielt {zug}.“ | `coachpartie.js.lageZug` | 302 | 299 | 69 | zug: zug 69 gemessen, bis 768 | ≤ 768 | ≤ 7,6 MB | im Satz | ganz aufnehmen |
-| „greift {art} auf {z} an“ | `vertiefung.js.zielt, widerlegung.js.greift, warum.js.greift` | 274 | 138 | 87 | art: wort 5 gemessen, bis 5; z: feld 54 gemessen, bis 64 | 320 | 3,8 MB | eigener Satz „Das …“ (Coach-Partie, Vertiefung) | gesammelt (grundSaetze) |
-| „schlägt {art} auf {z}“ | `widerlegung.js.schlaegt, warum.js.schlaegt` | 186 | 63 | 76 | art: wort 5 gemessen, bis 5; z: feld 46 gemessen, bis 64 | 320 | 3,6 MB | eigener Satz „Das …“ (Coach-Partie, Vertiefung) | gesammelt (grundSaetze) |
+| „greift {art} auf {z} an“ | `vertiefung.js.zielt, widerlegung.js.greift, warum.js.greift` | 274 | 180 | 87 | art: wort 5 gemessen, bis 5; z: feld 54 gemessen, bis 64 | 320 | 3,8 MB | eigener Satz „Das …“ (Coach-Partie, Vertiefung) | gesammelt (grundSaetze) |
+| „schlägt {art} auf {z}“ | `widerlegung.js.schlaegt, warum.js.schlaegt` | 186 | 93 | 76 | art: wort 5 gemessen, bis 5; z: feld 46 gemessen, bis 64 | 320 | 3,6 MB | eigener Satz „Das …“ (Coach-Partie, Vertiefung) | gesammelt (grundSaetze) |
 | „{anteil} spielt {gegner}: {zug}.“ | `vertiefung.js.anteil` | 147 | 123 | 39 | anteil: wort 13 gemessen, Menge offen; gegner: wort 2 gemessen, bis 2; zug: zug 27 gemessen, 586 aus Daten | 578 | 10,3 MB | am Doppelpunkt | ganz aufnehmen |
 | „Deine Antwort: {zug}.“ | `vertiefung.js.antwort` | 147 | 120 | 15 | zug: zug 15 gemessen, 578 aus Daten | 578 | 5,1 MB | am Doppelpunkt | ganz aufnehmen |
-| „deckt {art} auf {z}“ | `vertiefung.js.deckt, widerlegung.js.deckt, warum.js.deckt` | 141 | 90 | 13 | art: wort 3 gemessen, bis 5; z: feld 12 gemessen, bis 64 | 320 | 3,4 MB | eigener Satz „Das …“ (Coach-Partie, Vertiefung) | gesammelt (grundSaetze) |
-| „entwickelt eine Figur“ | `vertiefung.js.entwickelt` | 122 | 84 | 1 |  | 1 | < 0,1 MB | eigener Satz „Das …“ (Coach-Partie, Vertiefung) | gesammelt (grundSaetze) |
+| „deckt {art} auf {z}“ | `vertiefung.js.deckt, widerlegung.js.deckt, warum.js.deckt` | 141 | 99 | 13 | art: wort 3 gemessen, bis 5; z: feld 12 gemessen, bis 64 | 320 | 3,4 MB | eigener Satz „Das …“ (Coach-Partie, Vertiefung) | gesammelt (grundSaetze) |
+| „entwickelt eine Figur“ | `vertiefung.js.entwickelt` | 122 | 89 | 1 |  | 1 | < 0,1 MB | eigener Satz „Das …“ (Coach-Partie, Vertiefung) | gesammelt (grundSaetze) |
 | „gibt {art} auf {f} frei“ | `vertiefung.js.frei, warum.js.frei` | 68 | 55 | 5 | art: wort 2 gemessen, bis 5; f: feld 5 gemessen, bis 64 | 320 | 3,8 MB | eigener Satz „Das …“ (Coach-Partie, Vertiefung) | gesammelt (grundSaetze) |
 | „{gegner} spielt: {zug}.“ | `vertiefung.js.frage` | 66 | 64 | 17 | gegner: wort 2 gemessen, bis 2; zug: zug 17 gemessen, 586 aus Daten | 799 | 7,6 MB | am Doppelpunkt | ganz aufnehmen |
 | „ist die beste Verteidigung“ | `widerlegung.js.beste` | 65 | 0 | 1 |  | 1 | < 0,1 MB | eigener Satz „Das …“ (Coach-Partie, Vertiefung) | gesammelt (grundSaetze) |
 | „{zug} ist spielbar.“ | `warum.js.spielbar` | 57 | 57 | 35 | zug: zug 35 gemessen, bis 768 | ≤ 768 | ≤ 6,5 MB | im Satz | ganz aufnehmen |
-| „gibt Schach“ | `widerlegung.js.schach, warum.js.schach` | 40 | 4 | 1 |  | 1 | < 0,1 MB | eigener Satz „Das …“ (Coach-Partie, Vertiefung) | gesammelt (grundSaetze) |
+| „gibt Schach“ | `widerlegung.js.schach, warum.js.schach` | 40 | 5 | 1 |  | 1 | < 0,1 MB | eigener Satz „Das …“ (Coach-Partie, Vertiefung) | gesammelt (grundSaetze) |
 | „Deshalb war {zug} ein Fehler.“ | `widerlegung.js.fehler` | 40 | 0 | 40 | zug: zug 40 gemessen, bis 768 | ≤ 768 | ≤ 9,5 MB | im Satz | ganz aufnehmen |
 | „In der Partie kam {zug}.“ | `widerlegung.js.partie` | 40 | 4 | 40 | zug: zug 40 gemessen, bis 768 | ≤ 768 | ≤ 8,3 MB | im Satz | ganz aufnehmen |
-| „bereitet {z} vor“ | `widerlegung.js.vor, warum.js.vor` | 40 | 23 | 27 | z: zug 26 gemessen, bis 768 | ≤ 768 | ≤ 7,8 MB | eigener Satz „Das …“ (Coach-Partie, Vertiefung) | gesammelt (grundSaetze) |
+| „bereitet {z} vor“ | `widerlegung.js.vor, warum.js.vor` | 39 | 23 | 26 | z: zug 25 gemessen, bis 768 | ≤ 768 | ≤ 7,7 MB | eigener Satz „Das …“ (Coach-Partie, Vertiefung) | gesammelt (grundSaetze) |
 | „{zug} ist so gut wie {best}.“ | `coachpartie.js.gleich` | 37 | 0 | 19 | zug: zug 14 gemessen, bis 768; best: zug 13 gemessen, bis 768 | ≤ 589 824 | ≤ 7035,2 MB | umgeformt (sprich) | so lassen |
 | „Gesucht war: {zug}.“ | `vertiefung.js.gesucht` | 36 | 11 | 9 | zug: zug 9 gemessen, bis 768 | ≤ 768 | ≤ 6,6 MB | am Doppelpunkt | ganz aufnehmen |
 | „{zug} droht {z}.“ | `coachpartie.js.droht` | 33 | 28 | 24 | zug: zug 21 gemessen, bis 768; z: zug 19 gemessen, bis 768 | ≤ 589 824 | ≤ 7870,7 MB | im Satz | so lassen |
@@ -181,7 +181,7 @@ Stand 2026-12-31, `node tools/ton-ganz.mjs --vorlagen --schreiben`: Coach-Partie
 | „greift mit {mit} auf {f} {art} auf {z} an“ | `widerlegung.js.abzug, warum.js.abzug` | 10 | 1 | 10 | mit: wort 3 gemessen, bis 6; f: feld 10 gemessen, bis 64; art: wort 5 gemessen, bis 5; z: feld 10 gemessen, bis 64 | 122 880 | 2480,4 MB | im Satz (Grund) | so lassen |
 | „Zug {nr}: {zug} geht auch, besser ist {best}.“ | `coachpartie.js.abwSpielbar` | 10 | 0 | 10 | nr: zahl 5 gemessen, bis 40; zug: zug 9 gemessen, bis 768; best: zug 10 gemessen, bis 768 | ≤ 23 592 960 | ≤ 414056,4 MB | umgeformt (sprich) | so lassen |
 | „besetzt das Zentrum“ | `warum.js.zentrum` | 9 | 9 | 1 |  | 1 | < 0,1 MB | eigener Satz „Das …“ (Coach-Partie, Vertiefung) | gesammelt (grundSaetze) |
-| „bringt {art} von {z} in Sicherheit“ | `widerlegung.js.rettet` | 8 | 6 | 3 | art: wort 2 gemessen, bis 5; z: feld 3 gemessen, bis 64 | 320 | 5,0 MB | eigener Satz „Das …“ (Coach-Partie, Vertiefung) | gesammelt (grundSaetze) |
+| „bringt {art} von {z} in Sicherheit“ | `widerlegung.js.rettet` | 8 | 8 | 3 | art: wort 2 gemessen, bis 5; z: feld 3 gemessen, bis 64 | 320 | 5,0 MB | eigener Satz „Das …“ (Coach-Partie, Vertiefung) | gesammelt (grundSaetze) |
 | „{zug} ist ein Fehler.“ | `vertiefung.js.fehlerF, widerlegung.js.urtFehler` | 8 | 0 | 5 | zug: zug 5 gemessen, bis 768 | ≤ 768 | ≤ 8,6 MB | im Satz | ganz aufnehmen |
 | „Dein Repertoire spielt hier {haupt}.“ | `coachpartie.js.repertoire` | 5 | 0 | 4 | haupt: zug 4 gemessen, 247 aus Daten | 247 | 3,3 MB | umgeformt (sprich) | ganz aufnehmen |
 | „Stockfish zieht {best} vor, um {cp} Bauern; einen einfachen Grund dafür gibt es hier nicht.“ | `coachpartie.js.ohneGrund` | 5 | 0 | 5 | best: zug 5 gemessen, bis 768; cp: zahl 5 gemessen, bis 201 | ≤ 154 368 | ≤ 4981,7 MB | umgeformt (sprich) | so lassen |
@@ -197,10 +197,10 @@ Stand 2026-12-31, `node tools/ton-ganz.mjs --vorlagen --schreiben`: Coach-Partie
 | „Hier spielst du {best}.“ | `coachpartie.js.zeigen` | 2 | 0 | 2 | best: zug 2 gemessen, bis 768 | ≤ 768 | ≤ 7,3 MB | umgeformt (sprich) | ganz aufnehmen |
 | „{zug} lässt das Matt aus.“ | `warum.js.mattAus` | 2 | 2 | 2 | zug: zug 2 gemessen, bis 768 | ≤ 768 | ≤ 11,5 MB | im Satz | ganz aufnehmen |
 | „droht die Umwandlung mit {z}“ | `widerlegung.js.drohtUmwandlung` | 2 | 0 | 2 | z: zug 2 gemessen, bis 768 | ≤ 768 | ≤ 12,5 MB | eigener Satz „Das …“ (Coach-Partie, Vertiefung) | gesammelt (grundSaetze) |
-| „verhindert {z}“ | `widerlegung.js.verhindert, warum.js.verhindert` | 2 | 1 | 2 | z: zug 2 gemessen, bis 768 | ≤ 768 | ≤ 9,0 MB | eigener Satz „Das …“ (Coach-Partie, Vertiefung) | gesammelt (grundSaetze) |
 | „{zug} ist objektiv stärker, etwa {cp} Bauern.“ | `warum.js.staerker` | 2 | 2 | 2 | zug: zug 2 gemessen, bis 768; cp: zahl 1 gemessen, bis 201 | ≤ 154 368 | ≤ 2654,6 MB | im Satz | so lassen |
 | „setzt matt“ | `widerlegung.js.matt, warum.js.matt` | 1 | 1 | 1 |  | 1 | < 0,1 MB | eigener Satz „Das …“ (Coach-Partie, Vertiefung) | gesammelt (grundSaetze) |
 | „Fast immer spielt {gegner}: {zug}.“ | `vertiefung.js.fastImmer` | 1 | 0 | 1 | gegner: wort 1 gemessen, bis 2; zug: zug 1 gemessen, 586 aus Daten | 20 | 0,3 MB | am Doppelpunkt | ganz aufnehmen |
+| „verhindert {z}“ | `widerlegung.js.verhindert, warum.js.verhindert` | 1 | 1 | 1 | z: zug 1 gemessen, bis 768 | ≤ 768 | ≤ 6,9 MB | eigener Satz „Das …“ (Coach-Partie, Vertiefung) | gesammelt (grundSaetze) |
 | „Zug {nr}: {zug} war ein Fehler, richtig war {best}.“ | `coachpartie.js.abwFehler` | 1 | 0 | 1 | nr: zahl 1 gemessen, bis 40; zug: zug 1 gemessen, bis 768; best: zug 1 gemessen, bis 768 | ≤ 23 592 960 | ≤ 500507,8 MB | umgeformt (sprich) | so lassen |
 | „Selten gespielt, aber die beste Verteidigung: {zug}.“ | `vertiefung.js.selten` | 0 | 0 | 0 | zug: zug 0 gemessen, 586 aus Daten | 0 | < 0,1 MB | am Doppelpunkt | ganz aufnehmen |
 | „der beste Weg gewinnt Material im Wert von {n} mehr“ | `widerlegung.js.uMaterial` | 0 | 0 | 0 | n: zahl 0 gemessen, bis 3 | 3 | < 0,1 MB | im Satz (Grund) | ganz aufnehmen |

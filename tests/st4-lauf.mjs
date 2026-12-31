@@ -23,9 +23,9 @@ function zugWahl(P,rng,p){const B=[baum.weiss,baum.schwarz],pos=B.map(b=>Bm.posi
 
 // Kontext wie app.js: say/ask mit Stimme (v = t ohne drittes Argument) ins Protokoll; Angebote zufällig, sonst die Vorgabe
 // SG.3: grund (coachpartie-lauf.js) spricht und teilt hier nichts, merkt sich aber die Sprechfassung (g: true), damit tools/ton-ganz.mjs die Gründe gegen die Sammlung umformt und teilt
-function kontext(log,wo,zug,rng,{runden=0,angebot=.3}={}){let n=runden,jetzt=[];const G=new Set;
+function kontext(log,wo,zug,rng,{runden=0,angebot=.3,grund=null}={}){let n=runden,jetzt=[];const G=new Set;
  const B={fen:new Chess().fen(),can:null,set(f){this.fen=f},hint(){},arrows(){},badge(){}};
- const ctx={B,de,say:(t,c='',v=t)=>log.push({wo,art:'say',t,c,v,...(G.has(v)?{g:true}:{})}),grund:(t,w)=>(w&&G.add(w),[[t,w]]),ask:(t,c='',v=t)=>{if(t)log.push({wo,art:'ask',t,c,v})},
+ const ctx={B,de,say:(t,c='',v=t)=>log.push({wo,art:'say',t,c,v,...(G.has(v)?{g:true}:{})}),grund:grund??((t,w)=>(w&&G.add(w),[[t,w]])),ask:(t,c='',v=t)=>{if(t)log.push({wo,art:'ask',t,c,v})},
   acts:l=>{jetzt=l},bar(){},line(){},tick(){},pause:async()=>{},alive(){},hush(){},quiet:()=>Promise.resolve(),
   talk:{innerHTML:'',lastElementChild:null,querySelectorAll:()=>[],querySelector:()=>null,replaceChildren(){}},
   input:async()=>{const san=zug(B.fen),m=new Chess(B.fen).move(san);return{m}},
@@ -39,21 +39,22 @@ function kontext(log,wo,zug,rng,{runden=0,angebot=.3}={}){let n=runden,jetzt=[];
  return ctx}
 
 export const RUNDEN=[['london','weiss'],['ital','weiss'],['caro','schwarz'],['slav','schwarz'],['ander','schwarz']];
-export async function laufe({saat=7}={}){const log=[],rng=zufall(saat);
+// grund (SG.3 d, Test): statt der Merkfunktion ctx.grund, z. B. coachpartie.js grundBlasen mit gedachtem Index
+export async function laufe({saat=7,grund=null}={}){const log=[],rng=zufall(saat);
  // zehn Coach-Runden: je System zwei (eine zweite über „Noch eine Runde“)
  for(const [sys] of RUNDEN){const q=await mitVorrat({baum,mensch,rechne:nie},{system:sys},lade),P=await Promise.all(Co.vorratIds({system:sys}).map(id=>lade(id).catch(()=>null)));
-  const ctx=kontext(log,'coach:'+sys,zugWahl(P.filter(Boolean),rng,.25),rng,{runden:1});
+  const ctx=kontext(log,'coach:'+sys,zugWahl(P.filter(Boolean),rng,.25),rng,{runden:1,grund});
   await coachLauf(ctx,{system:sys},q,{rng,ende:12})}
  // fünf Sparrings: drei mit Weiß, zwei mit Schwarz; einzelne Züge falsch
  for(const [i,f] of ['weiss','schwarz','weiss','schwarz','weiss'].entries()){const Bt=baum[f],P=Bm.positionen(Bt);let n=0;
   const zug=fen=>{n++;const c=new Chess(fen);let soll=null;for(const [id,p] of P)if(epd(p.fen)==epd(fen)){soll=Bt.K[id].e?.m;break}
    if(!soll||rng()<.15){const m=c.moves().filter(x=>x!=soll);return m[Math.floor(rng()*m.length)]}return soll};
-  const ctx={...kontext(log,'sparring:'+f+i,zug,rng),stand:Ln.neuerStand(),kat:{nach:{zug:[]},karten:new Map},save(){}};
+  const ctx={...kontext(log,'sparring:'+f+i,zug,rng,{grund}),stand:Ln.neuerStand(),kat:{nach:{zug:[]},karten:new Map},save(){}};
   await Bm.baumSparring(ctx,Bt,{rng})}
  // fünf Vertiefungen: die vier Einträge mit „Was der Gegner versuchen kann“, dazu „Vorteil auskosten“ bzw. „Fallen und Matts“ des ersten
  const E=Object.values(VT.e),wege=[[E[0],'versuch'],[E[1],'versuch'],[E[2],'versuch'],[E[3],'versuch'],[E[0],'auskosten'],[E[0],'fallen']];
  for(const [x,w] of wege.slice(0,5)){const W=Vt.daten(x),P=[await lade(Vt.vorratVon(x)).catch(()=>null)].filter(Boolean);
-  const zug=zugWahl(P,rng,.3),ctx=kontext(log,'vertiefung:'+w+':'+x.zuege,f=>{const z=zug(f);return z},rng);
+  const zug=zugWahl(P,rng,.3),ctx=kontext(log,'vertiefung:'+w+':'+x.zuege,f=>{const z=zug(f);return z},rng,{grund});
   await Vl.LAUF[w](ctx,x,{warte:()=>new Promise(r=>setImmediate(r)),vorrat:P[0]??null,rng})}
  return log}
 

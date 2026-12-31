@@ -141,7 +141,8 @@
   einzeln (`ctx.grund(d, w)` liefert jetzt Paare). Messung: `mitGrund` teilt wie die App (Teile tragen `von`, `teil`); `vergleich` zählt geteilte Blasen als
   eine (schlechteste Art, Clips zusammen). Gegenprobe gegen 746287eb (2 095 → 2 153 Blasen): umgeformt → ganz 6, umgeformt → Satzgrenzen 5, Satzgrenzen → ganz 24,
   umgeformt → Doppelpunkt 9 (Vertiefung, „Deine Antwort: …“), **0 schlechter**, keine mit mehr Clips. Messung (Saaten 7, 11): Coach-Partie ganz **80 % → 85 %**,
-  umgeformt 12 → 9 %; Vertiefung ganz 80 → 81 %, umgeformt 6 → 4 %. Tests `tests/sg3.test.mjs` (2 neue).
+  umgeformt 12 → 9 %; Vertiefung ganz 80 → 81 %, umgeformt 6 → 4 %. Tests `tests/sg3.test.mjs` (3 neue; einer spielt Coach-Partie und Vertiefung mit
+  gedachtem Index durch: `tests/st4-lauf.mjs laufe({grund})`). Vorlagenliste neu gerechnet: Summe für KAI unverändert (16 Vorlagen, 9 351 Clips, ≈ 98,6 MB).
 - **Gate 746287eb rot nur durch BE.35** (`tests/be.test.mjs`, nicht sg): misst mit `Date.now()`, die Wanduhr springt im Gate (884 ms für einen Schritt bei
   637 ms für den ganzen Test); ebenso in 5 Gate-Läufen anderer Spuren. Fix (BE/Integrator): `performance.now()`; steht unter `wiring`.
 - **SG.3 noch nicht abgehakt:** offen kFolge/kDanach (Zugfolgen), systemWo/autopilotWo (Gegnerliste), „Der Gegner spielt …“/„… droht …“ außerhalb des Baums.
