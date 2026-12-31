@@ -35,3 +35,25 @@ test('SG.3: mitten im Satz nur gegen Stille, dann mit den wenigsten Schnitten',(
  // Satz ganz, der nächste nur in Stücken: der Schnitt im Satz bleibt im zweiten Satz
  const u='Das war knapp. Besser ist Sf3.',has=idx(['Das war knapp.','Besser ist','Springer nach f3']),bu=blase(u,has);
  assert.deepEqual(bu.k,['Das war knapp.','Besser ist','Springer nach f3'].map(norm));assert.equal(bu.art,'stuecke')});
+
+// KAI 31.12. zu sg-q1: Satzvorlagen mit Zug nach Häufigkeit, je mit Zahl der Züge und Größe ganzer Aufnahmen (tools/ton-ganz.mjs --vorlagen)
+import {vorlage,vorlagenVon,vorlagen,vorlagenBericht} from '../tools/ton-ganz.mjs';
+test('SG.3: Vorlagen – Plätze, Zählen im angezeigten Text, gleiche Gründe einmal, ganze Aufnahmen als Produkt',()=>{
+ const v=vorlage('x.js','abw','Zug {nr}: {zug} war ungenau, richtig war {best}.');
+ assert.deepEqual(v.P.map(p=>[p.n,p.art,p.max]),[['nr','zahl',40],['zug','zug',768],['best','zug',768]]);
+ assert.deepEqual(vorlage('w.js','g','greift {art} auf {z} an').P.map(p=>p.art),['wort','feld'],'{z} nach „auf“ ist ein Feld');
+ assert.equal(vorlage('w.js','v','bereitet {z} vor').P[0].art,'zug');
+ const Q={'coachpartie.js':{abw:v.t,fest:'Gut gemacht.'},'widerlegung.js':{greift:'greift {art} auf {z} an',still:'ist ein stiller Zug'},'warum.js':{greift:'greift {art} auf {z} an'}};
+ const V=vorlagenVon(Q);assert.equal(V.length,3,'ohne Zug kein Eintrag, außer Gründen; gleicher Wortlaut einmal');
+ assert.deepEqual(V.find(x=>x.k=='greift').quellen,['widerlegung.js.greift','warum.js.greift']);
+ const B=[{form:'Coach-Partie',t:'Zug 6: Da5 war ungenau, richtig war exf6.',v:'x'},{form:'Coach-Partie',t:'Zug 7: Sf3 war ungenau, richtig war exf6.',v:'x'},
+  {form:'Widerlegung',t:'Ld6 greift den Bauern auf h2 an und ist ein stiller Zug.',v:'ganz'},{form:'Lektion',t:'Sf3 greift den Bauern auf e5 an.',v:'y'}];
+ const o=vorlagen(B,V,k=>k==norm('ganz')),x=o.get(V[0]);
+ assert.equal(x.n,2);assert.deepEqual(x.Z.map(s=>s.size),[2,2,1],'Zugnummer, Zug, bester Zug je verschieden');
+ const g=o.get(V.find(x=>x.k=='greift'));assert.equal(g.n,1,'Lektion gehört zu keiner der Dateien');assert.equal(g.ganz,1,'Blase heute schon ein Clip');
+ const {L,text}=vorlagenBericht(o,{daten:{zug:{'coachpartie.js.abw.best':10},ganz:{}},sprich:new Set(['abw'])});
+ const r=k=>L.find(x=>x.v.k==k);
+ assert.equal(r('abw').ganz,40*768*10);assert.ok(r('abw').obergrenze,'Zug des Lernenden: Obergrenze');assert.equal(r('abw').heute,'umgeformt (sprich)');
+ assert.equal(r('greift').ganz,5*64);assert.ok(!r('greift').obergrenze);assert.equal(r('still').ganz,1);
+ assert.match(text,/\| „greift \{art\} auf \{z\} an“ \| `widerlegung\.js\.greift, warum\.js\.greift` \| 1 \| 1 \|/);
+ assert.match(text,/≤ 307 200 \|.*\| so lassen \|/)});

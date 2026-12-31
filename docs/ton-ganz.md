@@ -123,3 +123,152 @@ Nur im Browser spielbar (`app.js` und Nachbarn): 43 offene Stellen im Quelltext,
 | Taktik | – | – | – | – | 2 | „${side=='w'?'Weiß':'Schwarz'} am Zug. ${themes.includes('hangingPiece')?'Welche gegnerisch“ |
 | Vertiefung | – | 1 | – | – | – | „w“ |
 <!-- stand:ende -->
+
+## Satzvorlagen mit Zug nach Häufigkeit (SG.3, für KAI zu sg-q1)
+
+KAI 31.12.: „Am Ende von SG.3 die Satzvorlagen nach Häufigkeit auflisten, je mit Zahl der wirklich vorkommenden Züge und geschätzter Größe.
+KAI entscheidet dann, welche ganz aufgenommen werden.“ `node tools/ton-ganz.mjs --vorlagen --schreiben` erneuert den Abschnitt (gut eine Minute).
+
+**Lesart.** Ganz aufnehmbar sind nur Vorlagen mit einem Zug oder mit Plätzen aus kleinen Mengen (Figur × Feld): je höchstens 768 oder 320 Clips.
+Vorlagen mit zwei Zügen (gleich, ungenau, fehler, abw*, droht, übersieht) oder Zug × Zahl (klein, ohneGrund, kostet) brauchen Hunderttausende
+Clips; sie bleiben umgeformt (jeder Zug ein eigener ganzer Satz, `coachpartie.js` sprich). Endlich aus den Daten: die Sätze der Vertiefung zu
+Anteil, Frage und Antwort (Vorrat und `vertiefung.json`), die Züge des Repertoires. Die zweite Ebene der Vertiefung (`Vt.ebene`, 13 925 Stellungen
+im Vorrat) hätte ganz 1 204 Anteilsätze (≈ 14 MB) und 4 500 Antwort-Blasen mit Grund („Deine Antwort: d5. d5 gibt den Läufer auf c8 frei.“,
+≈ 99 MB); die Tabelle rechnet die Antwort ohne Grund (579 Züge), den Grund als eigenen Satz.
+
+**Gründe** (`widerlegung.js` satz, `warum.js`, `vertiefung.js`): heute „Ld6 greift den Bauern auf h2 an und ist die beste Verteidigung.“ in einem Satz,
+`liste()` verbindet die Teile. Vorschlag: ein Grund je Satz, „Ld6. Das greift den Bauern auf h2 an. Das ist die beste Verteidigung.“ Dann
+reichen je Grund Figur × Feld (320) bzw. ein Clip; „greift mit … auf … an“ (Abzug, 122 880) und „nimmt … das Feld …“ (24 576) bleiben in Stücken
+oder brauchen einen anderen Wortlaut.
+
+<!-- vorlagen:anfang -->
+Stand 2026-12-31, `node tools/ton-ganz.mjs --vorlagen --schreiben`: Coach-Partie, Sparring, Vertiefung durchgespielt (Saaten 7, 11, 13, 17, 19, 23), Widerlegung und Warum aus Daten.
+**Ganze Aufnahmen** = so viele Clips bräuchte die Vorlage, damit jeder angezeigte Satz eine Aufnahme ist: Produkt der Plätze. Ein Zug zählt mit den Zügen, die die Daten kennen („aus Daten“: Vorrat, Baum), sonst mit 768 (Engine oder Lernender: **Obergrenze**, mit ≤ markiert). Gründe als eigener Satz „Das schlägt den Läufer auf g3.“ (Zug davor als eigener Satz). Größe: mittlere Länge des gesprochenen Satzes × Zahl × 321 Byte je Zeichen (14 Zeichen/s, 36 kbit/s).
+**davon schon ganz** = Treffer in Blasen, die heute schon ein ganzer Clip sind (aus Daten gesammelt, etwa im Baum). **Vorschlag** (KAI entscheidet): ganz aufnehmen, wenn höchstens 5 000 Clips; sonst so lassen (umgeformt: jeder Zug ein eigener ganzer Satz). „Nur auf Knopfdruck“ = Blatt „Coach fragen“, nie durchgespielt (Werte aus den Daten, wo endlich).
+
+| Vorlage | Quelle | gemessen | davon schon ganz | verschieden | Plätze | ganze Aufnahmen | Größe ganz | heute gesprochen | Vorschlag |
+|---|---|--:|--:|--:|---|--:|--:|---|---|
+| „Der Gegner spielt {zug}.“ | `coachpartie.js.lageZug` | 302 | 299 | 69 | zug: zug 69 gemessen, bis 768 | ≤ 768 | ≤ 7,6 MB | im Satz | ganz aufnehmen |
+| „greift {art} auf {z} an“ | `vertiefung.js.zielt, widerlegung.js.greift, warum.js.greift` | 284 | 139 | 97 | art: wort 15 gemessen, bis 5; z: feld 55 gemessen, bis 64 | 320 | 3,9 MB | im Satz (Grund) | ganz aufnehmen |
+| „schlägt {art} auf {z}“ | `widerlegung.js.schlaegt, warum.js.schlaegt` | 187 | 64 | 77 | art: wort 6 gemessen, bis 5; z: feld 46 gemessen, bis 64 | 320 | 3,6 MB | im Satz (Grund) | ganz aufnehmen |
+| „Deine Antwort: {zug}.“ | `vertiefung.js.antwort` | 147 | 120 | 15 | zug: zug 15 gemessen, 579 aus Daten | 579 | 5,1 MB | am Doppelpunkt | ganz aufnehmen |
+| „{anteil} spielt {gegner}: {zug}.“ | `vertiefung.js.anteil` | 147 | 123 | 39 | anteil: wort 13 gemessen, bis 13; gegner: wort 2 gemessen, bis 2; zug: zug 27 gemessen, 586 aus Daten | 943 | 16,8 MB | am Doppelpunkt | ganz aufnehmen |
+| „deckt {art} auf {z}“ | `vertiefung.js.deckt, widerlegung.js.deckt, warum.js.deckt` | 141 | 90 | 13 | art: wort 3 gemessen, bis 5; z: feld 12 gemessen, bis 64 | 320 | 3,4 MB | im Satz (Grund) | ganz aufnehmen |
+| „entwickelt eine Figur“ | `vertiefung.js.entwickelt` | 122 | 84 | 1 |  | 1 | < 0,1 MB | im Satz (Grund) | ganz aufnehmen |
+| „gibt {art} auf {f} frei“ | `vertiefung.js.frei, warum.js.frei` | 68 | 55 | 5 | art: wort 2 gemessen, bis 5; f: feld 5 gemessen, bis 64 | 320 | 3,8 MB | im Satz (Grund) | ganz aufnehmen |
+| „{gegner} spielt: {zug}.“ | `vertiefung.js.frage` | 66 | 64 | 17 | gegner: wort 2 gemessen, bis 2; zug: zug 17 gemessen, 586 aus Daten | 799 | 7,6 MB | am Doppelpunkt | ganz aufnehmen |
+| „ist die beste Verteidigung“ | `widerlegung.js.beste` | 65 | 0 | 1 |  | 1 | < 0,1 MB | im Satz (Grund) | ganz aufnehmen |
+| „{zug} ist spielbar.“ | `warum.js.spielbar` | 57 | 57 | 35 | zug: zug 35 gemessen, bis 768 | ≤ 768 | ≤ 6,5 MB | im Satz | ganz aufnehmen |
+| „gibt Schach“ | `widerlegung.js.schach, warum.js.schach` | 40 | 4 | 1 |  | 1 | < 0,1 MB | im Satz (Grund) | ganz aufnehmen |
+| „Deshalb war {zug} ein Fehler.“ | `widerlegung.js.fehler` | 40 | 0 | 40 | zug: zug 40 gemessen, bis 768 | ≤ 768 | ≤ 9,5 MB | im Satz | ganz aufnehmen |
+| „In der Partie kam {zug}.“ | `widerlegung.js.partie` | 40 | 4 | 40 | zug: zug 40 gemessen, bis 768 | ≤ 768 | ≤ 8,3 MB | im Satz | ganz aufnehmen |
+| „bereitet {z} vor“ | `widerlegung.js.vor, warum.js.vor` | 40 | 23 | 27 | z: zug 26 gemessen, bis 768 | ≤ 768 | ≤ 7,8 MB | im Satz (Grund) | ganz aufnehmen |
+| „{zug} ist so gut wie {best}.“ | `coachpartie.js.gleich` | 37 | 0 | 19 | zug: zug 14 gemessen, bis 768; best: zug 13 gemessen, bis 768 | ≤ 589 824 | ≤ 7035,2 MB | umgeformt (sprich) | so lassen |
+| „Gesucht war: {zug}.“ | `vertiefung.js.gesucht` | 36 | 11 | 9 | zug: zug 9 gemessen, bis 768 | ≤ 768 | ≤ 6,6 MB | am Doppelpunkt | ganz aufnehmen |
+| „{zug} droht {z}.“ | `coachpartie.js.droht` | 33 | 28 | 24 | zug: zug 21 gemessen, bis 768; z: zug 19 gemessen, bis 768 | ≤ 589 824 | ≤ 7870,7 MB | im Satz | so lassen |
+| „ist ein stiller Zug“ | `widerlegung.js.still` | 29 | 0 | 1 |  | 1 | < 0,1 MB | im Satz (Grund) | ganz aufnehmen |
+| „Ebenso gut: {z}.“ | `widerlegung.js.ebenso` | 29 | 0 | 27 | z: zug 26 gemessen, bis 768 | ≤ 768 | ≤ 6,4 MB | am Doppelpunkt | ganz aufnehmen |
+| „Zug {nr}: {zug} ist so gut wie {best}.“ | `coachpartie.js.abwGleich` | 26 | 0 | 10 | nr: zahl 5 gemessen, bis 40; zug: zug 10 gemessen, bis 768; best: zug 9 gemessen, bis 768 | ≤ 23 592 960 | ≤ 300421,3 MB | umgeformt (sprich) | so lassen |
+| „ist erzwungen: Jeder andere Zug kostet mindestens {cp} Bauern mehr“ | `widerlegung.js.verlust` | 25 | 0 | 21 | cp: zahl 21 gemessen, bis 201 | 201 | 4,4 MB | im Satz (Grund) | ganz aufnehmen |
+| „{zug} ist so gut wie der Zug deines Repertoires, {best}.“ | `coachpartie.js.gleichBaum` | 25 | 0 | 9 | zug: zug 9 gemessen, bis 768; best: zug 8 gemessen, 247 aus Daten | ≤ 189 696 | ≤ 3682,8 MB | umgeformt (sprich) | so lassen |
+| „fesselt {art} auf {z} an {hinter}“ | `widerlegung.js.fesselt` | 23 | 12 | 9 | art: wort 4 gemessen, bis 5; z: feld 8 gemessen, bis 64; hinter: wort 2 gemessen, bis 6 | 1 920 | 27,0 MB | im Satz (Grund) | ganz aufnehmen |
+| „entwickelt {art}“ | `warum.js.entwickelt` | 21 | 21 | 2 | art: wort 2 gemessen, bis 5 | 5 | < 0,1 MB | im Satz (Grund) | ganz aufnehmen |
+| „Besser ist {z}.“ | `widerlegung.js.besser` | 20 | 0 | 13 | z: zug 13 gemessen, bis 768 | ≤ 768 | ≤ 6,8 MB | im Satz | ganz aufnehmen |
+| „Stockfish zieht {best} vor, um {cp} Bauern; der Unterschied ist klein.“ | `coachpartie.js.klein` | 20 | 0 | 17 | best: zug 12 gemessen, bis 768; cp: zahl 4 gemessen, bis 201 | ≤ 154 368 | ≤ 3607,2 MB | umgeformt (sprich) | so lassen |
+| „{zug} ist ungenau. Besser ist {best}.“ | `coachpartie.js.ungenau` | 20 | 0 | 17 | zug: zug 15 gemessen, bis 768; best: zug 13 gemessen, bis 768 | ≤ 589 824 | ≤ 10285,1 MB | umgeformt (sprich) | so lassen |
+| „{zug} kostet etwa {cp} Bauern.“ | `warum.js.kostet` | 16 | 16 | 15 | zug: zug 12 gemessen, bis 768; cp: zahl 11 gemessen, bis 201 | ≤ 154 368 | ≤ 1885,5 MB | im Satz | so lassen |
+| „{zug} ist ungenau.“ | `vertiefung.js.fehlerU` | 13 | 0 | 8 | zug: zug 8 gemessen, bis 768 | ≤ 768 | ≤ 6,5 MB | im Satz | ganz aufnehmen |
+| „nimmt {dem} auf {f} das Feld {z}“ | `vertiefung.js.nimmt` | 12 | 6 | 4 | dem: wort 3 gemessen, bis 6; f: feld 4 gemessen, bis 64; z: feld 4 gemessen, bis 64 | 24 576 | 411,4 MB | im Satz (Grund) | so lassen |
+| „kontrolliert das Feld {z}“ | `warum.js.kontrolliert` | 11 | 11 | 3 | z: feld 3 gemessen, bis 64 | 64 | 0,7 MB | im Satz (Grund) | ganz aufnehmen |
+| „droht Matt mit {z}“ | `widerlegung.js.drohtMatt` | 11 | 0 | 7 | z: zug 7 gemessen, bis 768 | ≤ 768 | ≤ 10,2 MB | im Satz (Grund) | ganz aufnehmen |
+| „Plan: {z}.“ | `warum.js.plan` | 10 | 10 | 9 | z: zug 9 gemessen, bis 768 | ≤ 768 | ≤ 5,6 MB | am Doppelpunkt | ganz aufnehmen |
+| „greift mit {mit} auf {f} {art} auf {z} an“ | `widerlegung.js.abzug, warum.js.abzug` | 10 | 1 | 10 | mit: wort 3 gemessen, bis 6; f: feld 10 gemessen, bis 64; art: wort 5 gemessen, bis 5; z: feld 10 gemessen, bis 64 | 122 880 | 2480,4 MB | im Satz (Grund) | so lassen |
+| „Zug {nr}: {zug} geht auch, besser ist {best}.“ | `coachpartie.js.abwSpielbar` | 10 | 0 | 10 | nr: zahl 5 gemessen, bis 40; zug: zug 9 gemessen, bis 768; best: zug 10 gemessen, bis 768 | ≤ 23 592 960 | ≤ 414056,4 MB | umgeformt (sprich) | so lassen |
+| „besetzt das Zentrum“ | `warum.js.zentrum` | 9 | 9 | 1 |  | 1 | < 0,1 MB | im Satz (Grund) | ganz aufnehmen |
+| „bringt {art} von {z} in Sicherheit“ | `widerlegung.js.rettet` | 8 | 6 | 3 | art: wort 2 gemessen, bis 5; z: feld 3 gemessen, bis 64 | 320 | 5,0 MB | im Satz (Grund) | ganz aufnehmen |
+| „{zug} ist ein Fehler.“ | `vertiefung.js.fehlerF, widerlegung.js.urtFehler` | 8 | 0 | 5 | zug: zug 5 gemessen, bis 768 | ≤ 768 | ≤ 8,6 MB | im Satz | ganz aufnehmen |
+| „Dein Repertoire spielt hier {haupt}.“ | `coachpartie.js.repertoire` | 5 | 0 | 4 | haupt: zug 4 gemessen, 247 aus Daten | 247 | 3,3 MB | umgeformt (sprich) | ganz aufnehmen |
+| „Stockfish zieht {best} vor, um {cp} Bauern; einen einfachen Grund dafür gibt es hier nicht.“ | `coachpartie.js.ohneGrund` | 5 | 0 | 5 | best: zug 5 gemessen, bis 768; cp: zahl 5 gemessen, bis 201 | ≤ 154 368 | ≤ 4981,7 MB | umgeformt (sprich) | so lassen |
+| „ist erzwungen: Jeder andere Zug führt zum Matt“ | `widerlegung.js.verlustMatt` | 4 | 0 | 1 |  | 1 | < 0,1 MB | im Satz (Grund) | ganz aufnehmen |
+| „sperrt die {l}. Reihe“ | `widerlegung.js.sperrtReihe` | 4 | 0 | 3 | l: wort 3 gemessen, bis 16 | 16 | 0,1 MB | im Satz (Grund) | ganz aufnehmen |
+| „{zug} ist ein Fehler. Richtig ist {best}.“ | `coachpartie.js.fehler` | 4 | 0 | 3 | zug: zug 3 gemessen, bis 768; best: zug 3 gemessen, bis 768 | ≤ 589 824 | ≤ 11043,4 MB | umgeformt (sprich) | so lassen |
+| „Zug {nr}: {zug} war ungenau, richtig war {best}.“ | `coachpartie.js.abwUngenau` | 4 | 0 | 4 | nr: zahl 3 gemessen, bis 40; zug: zug 4 gemessen, bis 768; best: zug 4 gemessen, bis 768 | ≤ 23 592 960 | ≤ 502403,7 MB | umgeformt (sprich) | so lassen |
+| „bringt den König aus der Mitte“ | `warum.js.rochiert` | 3 | 3 | 1 |  | 1 | < 0,1 MB | im Satz (Grund) | ganz aufnehmen |
+| „Zug {nr}, {zug}: {was}; richtig war {best}.“ | `coachpartie.js.abwGrund` | 3 | 0 | 3 | nr: zahl 3 gemessen, bis 40; zug: zug 3 gemessen, bis 768; was: wort 2 gemessen, bis 2; best: zug 3 gemessen, bis 768 | ≤ 47 185 920 | ≤ 1051571,9 MB | umgeformt (sprich) | so lassen |
+| „ist der einzige legale Zug“ | `widerlegung.js.einziger` | 2 | 0 | 1 |  | 1 | < 0,1 MB | im Satz (Grund) | ganz aufnehmen |
+| „öffnet die {l}-Linie“ | `vertiefung.js.oeffnet, warum.js.oeffnet` | 2 | 2 | 2 | l: wort 2 gemessen, bis 16 | 16 | 0,1 MB | im Satz (Grund) | ganz aufnehmen |
+| „sperrt die {l}-Linie“ | `widerlegung.js.sperrt` | 2 | 0 | 2 | l: wort 2 gemessen, bis 16 | 16 | 0,1 MB | im Satz (Grund) | ganz aufnehmen |
+| „Hier spielst du {best}.“ | `coachpartie.js.zeigen` | 2 | 0 | 2 | best: zug 2 gemessen, bis 768 | ≤ 768 | ≤ 7,3 MB | umgeformt (sprich) | ganz aufnehmen |
+| „{zug} lässt das Matt aus.“ | `warum.js.mattAus` | 2 | 2 | 2 | zug: zug 2 gemessen, bis 768 | ≤ 768 | ≤ 11,5 MB | im Satz | ganz aufnehmen |
+| „droht die Umwandlung mit {z}“ | `widerlegung.js.drohtUmwandlung` | 2 | 0 | 2 | z: zug 2 gemessen, bis 768 | ≤ 768 | ≤ 12,5 MB | im Satz (Grund) | ganz aufnehmen |
+| „verhindert {z}“ | `widerlegung.js.verhindert, warum.js.verhindert` | 2 | 1 | 2 | z: zug 2 gemessen, bis 768 | ≤ 768 | ≤ 9,0 MB | im Satz (Grund) | ganz aufnehmen |
+| „{zug} ist objektiv stärker, etwa {cp} Bauern.“ | `warum.js.staerker` | 2 | 2 | 2 | zug: zug 2 gemessen, bis 768; cp: zahl 1 gemessen, bis 201 | ≤ 154 368 | ≤ 2654,6 MB | im Satz | so lassen |
+| „setzt matt“ | `widerlegung.js.matt, warum.js.matt` | 1 | 1 | 1 |  | 1 | < 0,1 MB | im Satz (Grund) | ganz aufnehmen |
+| „Fast immer spielt {gegner}: {zug}.“ | `vertiefung.js.fastImmer` | 1 | 0 | 1 | gegner: wort 1 gemessen, bis 2; zug: zug 1 gemessen, 586 aus Daten | 20 | 0,3 MB | am Doppelpunkt | ganz aufnehmen |
+| „Zug {nr}: {zug} war ein Fehler, richtig war {best}.“ | `coachpartie.js.abwFehler` | 1 | 0 | 1 | nr: zahl 1 gemessen, bis 40; zug: zug 1 gemessen, bis 768; best: zug 1 gemessen, bis 768 | ≤ 23 592 960 | ≤ 500507,8 MB | umgeformt (sprich) | so lassen |
+| „Selten gespielt, aber die beste Verteidigung: {zug}.“ | `vertiefung.js.selten` | 0 | 0 | 0 | zug: zug 0 gemessen, 586 aus Daten | 0 | < 0,1 MB | am Doppelpunkt | ganz aufnehmen |
+| „der beste Weg gewinnt Material im Wert von {n} mehr“ | `widerlegung.js.uMaterial` | 0 | 0 | 0 | n: zahl 0 gemessen, bis 3 | 3 | < 0,1 MB | im Satz (Grund) | ganz aufnehmen |
+| „wandelt den Bauern in {art} um“ | `widerlegung.js.umwandlung` | 0 | 0 | 0 | art: wort 0 gemessen, bis 5 | 5 | < 0,1 MB | im Satz (Grund) | ganz aufnehmen |
+| „in deinem Weg greift der gegnerische Turm den Bauern auf {z} an“ | `widerlegung.js.uTurm` | 0 | 0 | 0 | z: feld 0 gemessen, bis 64 | 64 | 1,3 MB | im Satz (Grund) | ganz aufnehmen |
+| „Darauf spielst du {antwort}.“ | `coachpartie.js.aAntwort` | nur auf Knopfdruck | 0 | 0 | antwort: zug 0 gemessen, 247 aus Daten | 247 | 3,1 MB | umgeformt (sprich) | ganz aufnehmen |
+| „Die beste Verteidigung: {zug}.“ | `vertiefung.js.beste` | 0 | 0 | 0 | zug: zug 0 gemessen, 586 aus Daten | 678 | 8,7 MB | am Doppelpunkt | ganz aufnehmen |
+| „Gegen {gegen} ist {zug} dein Zug, hier nicht.“ | `coachpartie.js.autopilotWo` | nur auf Knopfdruck | 0 | 0 | gegen: wort 0 gemessen, bis 0; zug: zug 0 gemessen, bis 768 | ≤ 768 | ≤ 13,1 MB | im Satz | ganz aufnehmen |
+| „Stockfish zieht {best} vor; der Unterschied ist entscheidend.“ | `coachpartie.js.entschieden` | 0 | 0 | 0 | best: zug 0 gemessen, bis 768 | ≤ 768 | ≤ 17,5 MB | umgeformt (sprich) | ganz aufnehmen |
+| „Die Falle war {zug}.“ | `coachpartie.js.falleWar` | nur auf Knopfdruck | 0 | 0 | zug: zug 0 gemessen, bis 768 | ≤ 768 | ≤ 7,7 MB | umgeformt (sprich) | ganz aufnehmen |
+| „Am stärksten ist hier {best}.“ | `coachpartie.js.kBest` | nur auf Knopfdruck | 0 | 0 | best: zug 0 gemessen, bis 768 | ≤ 768 | ≤ 9,9 MB | umgeformt (sprich) | ganz aufnehmen |
+| „{zug} läuft in die Falle {name}.“ | `coachpartie.js.kFalle` | nur auf Knopfdruck | 0 | 0 | zug: zug 0 gemessen, bis 768; name: wort 0 gemessen, bis 0 | ≤ 768 | ≤ 10,1 MB | umgeformt (sprich) | ganz aufnehmen |
+| „So geht es nach {zug} weiter: {folge}.“ | `coachpartie.js.kFolge` | nur auf Knopfdruck | 0 | 0 | zug: zug 0 gemessen, bis 768; folge: wort 0 gemessen, bis 0 | ≤ 768 | ≤ 11,4 MB | am Doppelpunkt | ganz aufnehmen |
+| „Verlockend ist {zug}, viele spielen ihn hier.“ | `coachpartie.js.kVerlockend` | nur auf Knopfdruck | 0 | 0 | zug: zug 0 gemessen, bis 768 | ≤ 768 | ≤ 13,6 MB | umgeformt (sprich) | ganz aufnehmen |
+| „Diese Übung spielt hier {haupt}.“ | `coachpartie.js.linieHier` | 0 | 0 | 0 | haupt: zug 0 gemessen, bis 768 | ≤ 768 | ≤ 10,6 MB | umgeformt (sprich) | ganz aufnehmen |
+| „Noch besser ist {best}.“ | `coachpartie.js.nochBesser` | 0 | 0 | 0 | best: zug 0 gemessen, bis 768 | ≤ 768 | ≤ 8,4 MB | umgeformt (sprich) | ganz aufnehmen |
+| „Dein Plan ist {plan}. Beide Züge sind richtig.“ | `coachpartie.js.planStark` | nur auf Knopfdruck | 0 | 0 | plan: zug 0 gemessen, bis 768 | ≤ 768 | ≤ 13,8 MB | umgeformt (sprich) | ganz aufnehmen |
+| „Noch etwas stärker: {zug}, um {z} Zehntel Bauern.“ | `vertiefung.js.staerker` | 0 | 0 | 0 | zug: zug 0 gemessen, bis 768; z: zahl 0 gemessen, bis 0 | ≤ 768 | ≤ 13,8 MB | am Doppelpunkt | ganz aufnehmen |
+| „{zug} ist stärker und wehrt das Matt ab.“ | `warum.js.mattAbwehr` | 0 | 0 | 0 | zug: zug 0 gemessen, bis 768 | ≤ 768 | ≤ 12,6 MB | im Satz | ganz aufnehmen |
+| „{zug} setzt ebenso schnell matt.“ | `warum.js.mattEbenso` | 0 | 0 | 0 | zug: zug 0 gemessen, bis 768 | ≤ 768 | ≤ 10,6 MB | im Satz | ganz aufnehmen |
+| „{zug} lässt ein Matt zu.“ | `warum.js.mattZu` | 0 | 0 | 0 | zug: zug 0 gemessen, bis 768 | ≤ 768 | ≤ 8,6 MB | im Satz | ganz aufnehmen |
+| „Du parierst die Drohung {z}.“ | `widerlegung.js.absPariert` | 0 | 0 | 0 | z: zug 0 gemessen, bis 768 | ≤ 768 | ≤ 9,6 MB | im Satz | ganz aufnehmen |
+| „ist erzwungen: Gegen {z} hilft kein Zug“ | `widerlegung.js.drohung` | 0 | 0 | 0 | z: zug 0 gemessen, bis 768 | ≤ 768 | ≤ 13,3 MB | im Satz (Grund) | ganz aufnehmen |
+| „Nach {zug} bist du wieder am Zug.“ | `widerlegung.js.entFrage` | 0 | 0 | 0 | zug: zug 0 gemessen, bis 768 | ≤ 768 | ≤ 10,9 MB | im Satz | ganz aufnehmen |
+| „Nach dem besten Zug {z} stehst du {wort} ({zahl}).“ | `widerlegung.js.gesamt` | 0 | 0 | 0 | z: zug 0 gemessen, bis 768; wort: wort 0 gemessen, bis 0; zahl: wort 0 gemessen, bis 0 | ≤ 768 | ≤ 13,6 MB | im Satz | ganz aufnehmen |
+| „Nach dem besten Zug {z} ist die Partie für dich {wort} ({zahl}).“ | `widerlegung.js.gesamtEnde` | 0 | 0 | 0 | z: zug 0 gemessen, bis 768; wort: wort 0 gemessen, bis 0; zahl: wort 0 gemessen, bis 0 | ≤ 768 | ≤ 17,0 MB | im Satz | ganz aufnehmen |
+| „Nach dem besten Zug {z} ist die Partie für dich {wort}.“ | `widerlegung.js.gesamtEndeWort` | 0 | 0 | 0 | z: zug 0 gemessen, bis 768; wort: wort 0 gemessen, bis 0 | ≤ 768 | ≤ 15,8 MB | im Satz | ganz aufnehmen |
+| „Nach dem besten Zug {z} ist die Stellung ausgeglichen ({zahl}).“ | `widerlegung.js.gesamtGleich` | 0 | 0 | 0 | z: zug 0 gemessen, bis 768; zahl: wort 0 gemessen, bis 0 | ≤ 768 | ≤ 17,3 MB | im Satz | ganz aufnehmen |
+| „{z} ist gleich gut.“ | `widerlegung.js.gleichEins` | 0 | 0 | 0 | z: zug 0 gemessen, bis 768 | ≤ 768 | ≤ 7,4 MB | im Satz | ganz aufnehmen |
+| „{z} sind gleich gut.“ | `widerlegung.js.gleichMehr` | 0 | 0 | 0 | z: zug 0 gemessen, bis 768 | ≤ 768 | ≤ 7,7 MB | im Satz | ganz aufnehmen |
+| „Gleich gut sind unter anderem {z}.“ | `widerlegung.js.gleichViele` | 0 | 0 | 0 | z: zug 0 gemessen, bis 768 | ≤ 768 | ≤ 11,1 MB | im Satz | ganz aufnehmen |
+| „Es drohte {z}.“ | `widerlegung.js.lageDrohung` | 0 | 0 | 0 | z: zug 0 gemessen, bis 768 | ≤ 768 | ≤ 6,2 MB | im Satz | ganz aufnehmen |
+| „Es drohte Matt mit {z}.“ | `widerlegung.js.lageMatt` | 0 | 0 | 0 | z: zug 0 gemessen, bis 768 | ≤ 768 | ≤ 8,4 MB | im Satz | ganz aufnehmen |
+| „Es drohte die Umwandlung mit {z}.“ | `widerlegung.js.lageUmwandlung` | 0 | 0 | 0 | z: zug 0 gemessen, bis 768 | ≤ 768 | ≤ 10,9 MB | im Satz | ganz aufnehmen |
+| „Hier ist {zug} richtig, nicht {nicht}.“ | `widerlegung.js.pointe` | 0 | 0 | 0 | zug: zug 0 gemessen, bis 768; nicht: wort 0 gemessen, bis 0 | ≤ 768 | ≤ 11,4 MB | im Satz | ganz aufnehmen |
+| „{z} ({zahl}, {wort})“ | `widerlegung.js.rang` | 0 | 0 | 0 | z: zug 0 gemessen, bis 768; zahl: wort 0 gemessen, bis 0; wort: wort 0 gemessen, bis 0 | ≤ 768 | ≤ 6,2 MB | im Satz | ganz aufnehmen |
+| „Die besten Züge: {z}.“ | `widerlegung.js.rangliste` | 0 | 0 | 0 | z: zug 0 gemessen, bis 768 | ≤ 768 | ≤ 7,7 MB | am Doppelpunkt | ganz aufnehmen |
+| „{z} ({wort})“ | `widerlegung.js.rangWort` | 0 | 0 | 0 | z: zug 0 gemessen, bis 768; wort: wort 0 gemessen, bis 0 | ≤ 768 | ≤ 4,9 MB | im Satz | ganz aufnehmen |
+| „{zug} geht, aber es gab mehr.“ | `widerlegung.js.urtGeht` | 0 | 0 | 0 | zug: zug 0 gemessen, bis 768 | ≤ 768 | ≤ 9,6 MB | im Satz | ganz aufnehmen |
+| „{zug} ist genau.“ | `widerlegung.js.urtGenau` | 0 | 0 | 0 | zug: zug 0 gemessen, bis 768 | ≤ 768 | ≤ 6,7 MB | im Satz | ganz aufnehmen |
+| „mit den Damen auf dem Brett bleiben die einzelnen Bauern {z} schwach“ | `widerlegung.js.uSchwach` | 0 | 0 | 0 | z: zug 0 gemessen, bis 768 | ≤ 768 | ≤ 20,7 MB | im Satz (Grund) | ganz aufnehmen |
+| „{zug} liegt nahe, verliert aber entscheidend.“ | `widerlegung.js.verlockendEntscheidend` | 0 | 0 | 0 | zug: zug 0 gemessen, bis 768 | ≤ 768 | ≤ 13,6 MB | im Satz | ganz aufnehmen |
+| „{zug} liegt nahe, lässt aber das Matt aus.“ | `widerlegung.js.verlockendMatt` | 0 | 0 | 0 | zug: zug 0 gemessen, bis 768 | ≤ 768 | ≤ 12,8 MB | im Satz | ganz aufnehmen |
+| „{zug} liegt nahe, führt aber ins Matt.“ | `widerlegung.js.verlockendMattGegen` | 0 | 0 | 0 | zug: zug 0 gemessen, bis 768 | ≤ 768 | ≤ 11,8 MB | im Satz | ganz aufnehmen |
+| „Deshalb wäre {zug} ein Fehler.“ | `widerlegung.js.waere` | 0 | 0 | 0 | zug: zug 0 gemessen, bis 768 | ≤ 768 | ≤ 10,1 MB | im Satz | ganz aufnehmen |
+| „Es entsteht durch den Zug von {seite}: {zug}.“ | `vertiefung.js.karteZug` | 0 | 0 | 0 | seite: wort 0 gemessen, bis 2; zug: zug 0 gemessen, bis 768 | ≤ 1 536 | ≤ 26,2 MB | am Doppelpunkt | ganz aufnehmen |
+| „Dein Zug {zug} ist nicht unter den {n} besten.“ | `coachpartie.js.kNicht` | nur auf Knopfdruck | 0 | 0 | zug: zug 0 gemessen, bis 768; n: zahl 0 gemessen, bis 3 | ≤ 2 304 | ≤ 40,7 MB | umgeformt (sprich) | ganz aufnehmen |
+| „Dein Zug {zug} steht auf Platz {platz}.“ | `coachpartie.js.kPlatz` | nur auf Knopfdruck | 0 | 0 | zug: zug 0 gemessen, bis 768; platz: zahl 0 gemessen, bis 3 | ≤ 2 304 | ≤ 35,5 MB | umgeformt (sprich) | ganz aufnehmen |
+| „{zug} setzt erst in {n} matt.“ | `warum.js.mattSpaeter` | 0 | 0 | 0 | zug: zug 0 gemessen, bis 768; n: zahl 0 gemessen, bis 3 | ≤ 2 304 | ≤ 28,1 MB | im Satz | ganz aufnehmen |
+| „{zug} ist stärker: Damit setzt du in {n} matt.“ | `warum.js.mattStaerker` | 0 | 0 | 0 | zug: zug 0 gemessen, bis 768; n: zahl 0 gemessen, bis 3 | ≤ 2 304 | ≤ 40,0 MB | im Satz | ganz aufnehmen |
+| „Dein Zug {z} steht auf Platz {platz} von {n} ({zahl}, {wort}).“ | `widerlegung.js.rangIch` | 0 | 0 | 0 | z: zug 0 gemessen, bis 768; platz: zahl 0 gemessen, bis 3; n: zahl 0 gemessen, bis 3; zahl: wort 0 gemessen, bis 0; wort: wort 0 gemessen, bis 0 | ≤ 6 912 | ≤ 137,7 MB | im Satz | so lassen |
+| „Dein Zug {z} steht auf Platz {platz} von {n} ({wort}).“ | `widerlegung.js.rangIchWort` | 0 | 0 | 0 | z: zug 0 gemessen, bis 768; platz: zahl 0 gemessen, bis 3; n: zahl 0 gemessen, bis 3; wort: wort 0 gemessen, bis 0 | ≤ 6 912 | ≤ 126,6 MB | im Satz | so lassen |
+| „{anders} kommt in {p} von hundert Partien.“ | `coachpartie.js.aAnteil` | nur auf Knopfdruck | 0 | 0 | anders: zug 0 gemessen, 247 aus Daten; p: zahl 0 gemessen, bis 99 | 24 453 | 400,9 MB | umgeformt (sprich) | so lassen |
+| „{zug} kostet {cp} Bauern.“ | `coachpartie.js.kKostet` | nur auf Knopfdruck | 0 | 0 | zug: zug 0 gemessen, bis 768; cp: zahl 0 gemessen, bis 201 | ≤ 154 368 | ≤ 1687,0 MB | umgeformt (sprich) | so lassen |
+| „Stockfish zieht {best} um {cp} Bauern vor; für dein Repertoire zählt das nicht.“ | `coachpartie.js.kRep` | nur auf Knopfdruck | 0 | 0 | best: zug 0 gemessen, bis 768; cp: zahl 0 gemessen, bis 201 | ≤ 154 368 | ≤ 4316,8 MB | umgeformt (sprich) | so lassen |
+| „Stockfish sieht noch mehr in {zug}, etwa {cp} Bauern.“ | `coachpartie.js.planMehr` | nur auf Knopfdruck | 0 | 0 | zug: zug 0 gemessen, bis 768; cp: zahl 0 gemessen, bis 201 | ≤ 154 368 | ≤ 3026,7 MB | umgeformt (sprich) | so lassen |
+| „{haupt} ist hier etwa {cp} Bauern stärker.“ | `coachpartie.js.systemMehr` | nur auf Knopfdruck | 0 | 0 | haupt: zug 0 gemessen, bis 768; cp: zahl 0 gemessen, bis 201 | ≤ 154 368 | ≤ 2530,5 MB | umgeformt (sprich) | so lassen |
+| „{zug} liegt nahe, kostet aber {cp} Bauern.“ | `widerlegung.js.verlockend` | 0 | 0 | 0 | zug: zug 0 gemessen, bis 768; cp: zahl 0 gemessen, bis 201 | ≤ 154 368 | ≤ 2480,9 MB | im Satz | so lassen |
+| „Statt {zug} spielt der Gegner auch {anders}.“ | `coachpartie.js.aStatt` | nur auf Knopfdruck | 0 | 0 | zug: zug 0 gemessen, bis 768; anders: zug 0 gemessen, 247 aus Daten | ≤ 189 696 | ≤ 4085,2 MB | umgeformt (sprich) | so lassen |
+| „{zug} ist so gut wie der Zug dieser Übung, {best}.“ | `coachpartie.js.gleichLinie` | 0 | 0 | 0 | zug: zug 0 gemessen, bis 768; best: zug 0 gemessen, bis 768 | ≤ 589 824 | ≤ 13650,2 MB | umgeformt (sprich) | so lassen |
+| „Gegen {gegen} ist {zug} dein Zug; hier spielt dein Repertoire {haupt}.“ | `coachpartie.js.systemWo` | nur auf Knopfdruck | 0 | 0 | gegen: wort 0 gemessen, bis 0; zug: zug 0 gemessen, bis 768; haupt: zug 0 gemessen, bis 768 | ≤ 589 824 | ≤ 17062,8 MB | im Satz | so lassen |
+| „{zug} übersieht {z}.“ | `coachpartie.js.uebersieht` | 0 | 0 | 0 | zug: zug 0 gemessen, bis 768; z: zug 0 gemessen, bis 768 | ≤ 589 824 | ≤ 8152,2 MB | umgeformt (sprich) | so lassen |
+| „{zug} übersieht die Drohung {z}.“ | `coachpartie.js.uebersiehtDrohung` | 0 | 0 | 0 | zug: zug 0 gemessen, bis 768; z: zug 0 gemessen, bis 768 | ≤ 589 824 | ≤ 10427,2 MB | umgeformt (sprich) | so lassen |
+| „Stockfish zieht {best} um {cp} Bauern vor; die Übung bleibt bei {zug}.“ | `coachpartie.js.kLinie` | nur auf Knopfdruck | 0 | 0 | best: zug 0 gemessen, bis 768; cp: zahl 0 gemessen, bis 201; zug: zug 0 gemessen, bis 768 | ≤ 118 554 624 | ≤ 3429615,9 MB | umgeformt (sprich) | so lassen |
+
+Summe „ganz aufnehmen“: 91 Vorlagen, 59 656 Clips, 825,9 MB (Obergrenze). Davon gemessen und heute nicht ganz: 33 Vorlagen, 16 331 Clips, 191,3 MB.
+<!-- vorlagen:ende -->
