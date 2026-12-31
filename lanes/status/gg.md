@@ -2,14 +2,15 @@
 
 ## Nächster Schritt
 
-GG.7 Teil 2 (Nachricht gg-einbau1; Grenzen: zusätzlich `kurse-lauf.js`, `kurse-seite.js`, `kurse.html`, `app.js`, `style.css` nur eigene Klassen,
-`tools/stimme.mjs`; nicht `kapitel.js`, `sw.js`, `kurse/index.json`, `kurse/merksprueche.json`, `kurse/stufen.json`). Teil 1 (Export, Worker) ist fertig,
-siehe „Stand 31.12. (GG.7 Teil 1)“. Jetzt: (2) Abspieler nach „Verdrahtung, übernimmt GG.7“ unten: beim Öffnen von `e-goering` `G = await lade(K)`
-aus `kapitel/goering-stand.js` (nicht vorher, andere Kurse unberührt); Übung nach Schritt `p.nach` jedes `G.punkte`; Stand in `stand.kap.goering`
-(nur ergänzen, alter Lernstand lesbar). (3) sichtbar: Stand je Ast und Falle (neu, in Arbeit, sitzt), was als Nächstes dran ist, was zum Meistern fehlt
-(`stand(G,LZ,tag)`). (4) Statistik-Tafel bei 390×800. (5) `KAPN` um `goering` (Weiß-Seite), `tools/stimme.mjs`-Listen. (6) Browserprobe 390×800 und
-412×790, hell und dunkel, Port 9003: Kurs starten, eine Übung richtig, eine mit Fehler und zweitem Versuch, Abbruch, Neuladen mit erhaltenem Stand;
-Bilder ansehen. Danach ready und `done: true`, kein Push. Gern in mehreren Runden, je Runde ein Commit mit grünem Gate.
+GG.7 Teil 3 (Nachricht gg-einbau1; Grenzen: zusätzlich `kurse-lauf.js`, `kurse-seite.js`, `kurse.html`, `app.js`, `style.css` nur eigene Klassen,
+`tools/stimme.mjs`; nicht `kapitel.js`, `sw.js`, `kurse/index.json`, `kurse/merksprueche.json`, `kurse/stufen.json`). Teil 1 (Export, Worker) und
+Teil 2 (Üben im Film, „Weiter üben“) sind fertig, siehe „Stand 31.12. (GG.7 Teil 2)“. Jetzt: (3) sichtbar `stand(G,LZ,tag)`: je Ast und Falle neu / in Arbeit /
+sitzt, was als Nächstes dran ist, ehrlich was zum Meistern fehlt (z. B. nach dem Film über den Knöpfen und als Kursseite). (4) Statistik-Tafel bei 390×800
+(eigene Klasse am Tafel-Container, `stufen` beachten oder scrollen). (5) `KAPN` um `goering` (Weiß-Seite, statische Zuordnung Kapitel→Seite statt Modul laden;
+`kapKnopf`/`kapSeite` nennen fest „Der Vorstoß“ und „Du Caro-Kann, ich Weiß“ → je Kapitel aus `K.titel`/`K.side`), `tools/stimme.mjs`-Listen (Kapitel `goering`,
+Sätze aus `texte(P)`, darin die neuen SATZ `muster_nein`, `ohne_engine`, `ueberspringen`). (6) Browserprobe 390×800 und 412×790, hell und dunkel, Port 9003
+(`index.html#kurs=e-goering`): Kurs starten, eine Übung richtig, eine mit Fehler und zweitem Versuch, Abbruch (Überspringen), Neuladen mit erhaltenem Stand;
+Bilder ansehen. Danach ready und `done: true`, kein Push. Je Runde ein Commit mit grünem Gate.
 
 ## Verdrahtung (vollständig, Stand nach GG.5)
 
@@ -38,6 +39,24 @@ Bilder ansehen. Danach ready und `done: true`, kein Push. Gern in mehreren Runde
 - Statistik-Tafel (`kurse-lauf.js`/`app.js`): zeigt am Handy alle Stufen samt Großmeister, `stufen` wirkt nur im Film; bei 390×800 ragt der
   Großmeister-Block hinaus → `stufen` auch in der App beachten oder Tafel scrollen.
 - `tools/stimme.mjs`: Kapitel `goering` in die Kapitel-Liste, Sätze aus `texte(P)`; `tests/goering-kapitel.test.mjs` prüft das danach mit.
+
+## Stand 31.12. (GG.7 Teil 2: Üben im Kursfilm)
+
+- `kurse-lauf.js` `spiele()`: optional `ctx.ueben(nr)`, sobald das letzte Bild des Schritts `nr` im Fluss fertig ist (auch nach Frage und Antwort, auch der
+  letzte Schritt); nicht nach Zurück, Vor oder Einstieg per Link. Der Film wartet, die Pause von außen schweigt nur (`fest`). Ohne `ctx.ueben` unverändert.
+- `kurse-lauf.js` `goeringUebung(ctx, Gs, G, U)`: Brett ohne Pfeile, Leiste und Notation; Schwarz aus `schwarz()`; einmal je Übung „Welches Muster passt hier?“
+  vor dem ersten eigenen Zug mit Muster (eigene Rechnung des Sollzugs, nicht `tipp()`, sonst bucht `bewerte` nichts; falsch geraten → nach dem Zug das Muster);
+  `zug()` mit `sek` ab Anzeige; `engine` → `ctx.urteil` (in `app.js` `kursVerlust`: wie `urteile()` in `kapitel.js`, `Kp.g`), ohne Urteil dieselbe Stelle;
+  Fehler: Satz, Grund, Widerlegung rot, dieselbe Stelle; zweiter Fehler: Zug grün gezeigt; Knöpfe Tipp und Überspringen (`abbrechen`); Schluss `bewerte` + `ctx.buche`.
+- `app.js` `kursStart`: nur für `e-goering` `import('./kapitel/goering-stand.js')` + `lade(K)` beim Öffnen, erst am ersten Übungspunkt abgewartet; Übung je
+  `G.punkte` mit `p.nach==nr` (`kapitel:true`); Stand in `LZ.kap.goering` (ohne Lernstand nur für die Sitzung), `save()`. Nach dem Film „Weiter üben“, solange
+  `naechstes()` etwas liefert (`uebung(…,{ziel})`, ohne Ankündigung).
+- Neue Sätze in `SATZ`: `muster_nein`, `ohne_engine`, `ueberspringen` (stehen über `texte(P)` in der Liste für den Ton).
+- `tests/goering-lauf.test.mjs` (8 Tests): alles richtig bucht Äste; Musterfrage ohne Tipp, höchstens einmal; Köder → Grund, rote Widerlegung, gleiche Stelle,
+  Falle falsch, frühere Äste richtig; zweimal falsch → grüner Zug, ein Ast falsch; Überspringen bucht nichts; ohne Engine-Urteil Satz und gleiche Stelle;
+  Haken im Film nach jedem Schritt, nicht nach Link-Einstieg oder Vor.
+- Noch nicht im Browser geprüft (Teil 3).
+- Gate 31.12.: `node --test tests/*.test.mjs` 2265 pass, 0 fail; `node tools/check.mjs` alles in Ordnung (3 Hinweise).
 
 ## Stand 31.12. (GG.7 Teil 1: schlanker Export, Laden im Worker)
 
