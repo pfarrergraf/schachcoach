@@ -1,0 +1,11 @@
+{
+  "lane": "ge",
+  "ready": "50297140",
+  "ready_base": "bd1e0c6e",
+  "done": false,
+  "waits_on": [],
+  "wiring": [],
+  "questions": [],
+  "next": "GE.2: in app.js kapLernweg die data-kf-Knöpfe (Gegen mich spielen, Mit Uhr) erst nach Einführung und Abfragen anbieten; vorher kurze Wahl 'Erst die Einführung' (vorgeschlagen) / 'Trotzdem spielen'; erste Partie immer Stufe 1 mit Ankündigung (kapSchritt art spiel/wieder); Anfangszüge in Ruhe, antippen überspringt; in den ersten drei Partien Vorab-Satz des Coachs; Fallen-Blick nur Fallen mit erklärtem Muster (Einführung/Folge) und ein Lagesatz vor der ersten Frage. Danach GE.5+GE.6 zusammen, dann GE.3, GE.4.",
+  "round": {"turns": 45, "minutes": 40, "account": "c1"}
+}
