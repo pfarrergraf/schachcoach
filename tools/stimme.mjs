@@ -139,6 +139,8 @@ for(const f of fs.readdirSync(new URL('../kurse/',import.meta.url)).filter(f=>/^
 for(const e of Object.values(sprueche))kurs('kurs-'+e.fuer,e.text);
 // GG.7: Üben im Göring-Kurs (kapitel/goering-stand.js), Sätze aus dem schlanken Export
 {const G=await import('../kapitel/goering-stand.js');for(const t of G.texte(G.auspacken(json('kapitel/goering-plan.json'))))kurs('kurs-e-goering',t)}
+// KV.2: Varianten und Fallen im London-Kurs (kapitel/varianten.js)
+{const Kv=await import('../kapitel/varianten.js');for(const t of Kv.texte(json('kurse/varianten/e-london.json')))kurs('kurs-e-london',t)}
 // Wiederholungskarten (app.js kursKarte): „Tipp: …“, „Richtig.“, „Sf3 ist es nicht.“
 for(const t of ['Tipp','Richtig.','Dein Zug.','ist es nicht.'])neu('kurs-fest',t);
 // SG.2: jede Blase aus festen Daten zusätzlich ganz, wie sie auf dem Schirm steht und gesprochen wird (ein Clip statt aneinandergereihter Sätze und
