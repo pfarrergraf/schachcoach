@@ -1213,4 +1213,4 @@ offene Fragen mit der sinnvollsten Annahme lösen und im Status nennen, dann den
   Ein Fehler setzt nur diesen Ast oder diese Falle zurück. Zuschauen allein zählt nie.
   (c) **Anzeige als Daten:** Stand je Ast und Falle (neu, in Arbeit, sitzt) und was als Nächstes dran ist; Schwaches kommt zuerst, Gemeistertes nach den Abständen aus `PAUSEN` wieder. Reine Logik mit Tests in `kapitel/goering.js`
   (erlaubt auch `kapitel/goering-stand.js`): Test mit einem Lernenden, der eine Falle übersieht (nicht gemeistert), einem, der einen Ast nicht kennt (nicht gemeistert), und einem, der alles kann (gemeistert).
-- [ ] GG.5 `docs/meisterkurse/goering.md`: ein Blatt „wenn er a, dann du b“, Quellen, Rechentiefe, was ungeprüft ist; im Status Sachkern für den Merkspruch und vollständige Verdrahtungsliste. Dann `done`.
+- [x] GG.5 `docs/meisterkurse/goering.md`: ein Blatt „wenn er a, dann du b“, Quellen, Rechentiefe, was ungeprüft ist; im Status Sachkern für den Merkspruch und vollständige Verdrahtungsliste. Dann `done`.

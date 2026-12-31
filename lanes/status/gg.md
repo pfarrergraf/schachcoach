@@ -2,10 +2,54 @@
 
 ## Nächster Schritt
 
-GG.5 `docs/meisterkurse/goering.md`: ein Blatt „wenn er a, dann du b“ (aus `kurse/plan/goering.json`: Kern, Antworten mit Anteil, Fallen, Pläne),
-Quellen (human.json, elite.json, Lichess-Rohpartien n=1133, Stockfish Tiefe 24/30), Rechentiefe, was ungeprüft ist; Vorbild der Erklärweise
-(youtu.be/wOqswMlR6X8, nur Aufbau übernommen) als Quelle nennen. Im Status: Sachkern für den Merkspruch (steht unter „Sprüche“) und die vollständige
-Verdrahtungsliste (aus dem Beiblatt). Dann `done: true`.
+GG.7 (Nachricht gg-einbau1 des Integrators, 31.12. 04:20; steht noch nicht in TASKS.md): Üben (GG.6) und Kapitel (GG.4) selbst in die App einbauen.
+Erlaubt zusätzlich: `kurse-lauf.js`, `kurse-seite.js`, `kurse.html`, `app.js`, `style.css` (nur eigene Klassen), `tools/stimme.mjs`. Nicht ändern:
+`kapitel.js`, `sw.js`, `kurse/index.json`, `kurse/merksprueche.json`, `kurse/stufen.json` (unter wiring). Reihenfolge: (1) schlanker Export für `baue()`
+über `tools/goering-*.mjs`, höchstens 150 KB, erst beim Öffnen des Kurses laden, `baue()` im Worker oder in Häppchen; (2) Abspieler nach dem Ablauf
+unter „Verdrahtung, übernimmt GG.7“ unten; andere Kurse und `vorstoss` unverändert, alter Lernstand lesbar, neue Felder nur ergänzen; (3) sichtbar:
+Stand je Ast und Falle (neu, in Arbeit, sitzt), was als Nächstes dran ist, was zum Meistern fehlt; (4) Statistik-Tafel bei 390×800 nicht hinausragen;
+(5) Browserprobe 390×800 und 412×790, hell und dunkel, Port 9003: Kurs starten, eine Übung richtig, eine mit Fehler und zweitem Versuch, Abbruch,
+Neuladen mit erhaltenem Stand; Bilder ansehen. Danach ready und `done: true`, kein Push.
+
+## Verdrahtung (vollständig, Stand nach GG.5)
+
+**Bleibt beim Integrator (KAI):**
+- `kurse/index.json`: Eintrag `e-goering` über `node tools/kurs-pruef.mjs alle --index` (Stand `entwurf`, Rang 5), ~1 Zeile.
+- `kurse/merksprueche.json`: Spruch `e-goering`, Sachkern unter „Sprüche“ (ein Bauer für Zeit; Läufer c4, Dame b3, Ziel f7), ~1 Zeile.
+- `sw.js`: `kapitel/goering.js`, `kapitel/goering.json` (236 kB), `kapitel/goering-folgen.json`, `kapitel/goering-stand.js` und der Export aus GG.7
+  (statt `kurse/plan/goering.json`, 893 KB) in `F`, `C` erhöhen, ~3 Zeilen.
+- `kapitel.js`: `SATZ.du_b`/`du_w` nennen fest „Caro-Kann“; je Kapitel ein Satz, z. B. aus `K.name`: „Ich spiele Schwarz. Spiel du das Göring-Gambit.“ /
+  „Jetzt bist du Schwarz, und ich spiele das Göring-Gambit.“, ~2 Zeilen.
+- `tests/kurse-serie-e-sicht.mjs`: springt per Link direkt in Fragen, Fallen-Sätze und „Das kennst du aus …“ melden dann „blase“; für `e-goering`
+  Fehlzug-Liste (FEHLZUG) ergänzen; erste Vertiefung dort Stufe 1800 (Regex erwartet 1600), ~6 Zeilen.
+- Ton: Stimmpaket `kurs-e-goering` aufnehmen (Sätze: `node tools/kurs-pruef.mjs e-goering --texte`), Kapitel `goering` und Folgen `kap-goering-*`
+  nachvertonen, Sätze aus `texte(P)` in `kapitel/goering-stand.js` (SATZ, MUSTER, Muster und Strafe der Fallen); Stimmtest grün. Die Listen in
+  `tools/stimme.mjs` ergänzt GG.7, aufnehmen muss KAI.
+
+**Übernimmt GG.7 (früher wiring):**
+- `app.js`: `KAPN` um `goering`; die Kapitel-Liste steht nur auf der Seite für Schwarz, `goering` hat `side:'w'` → nach `K.side` filtern oder auch auf
+  der Weiß-Seite zeigen.
+- `kurse-lauf.js` / `app.js`: GG.6 einbauen. G = `baue(P,K)` aus `kapitel/goering-stand.js` (einmal); Übungspunkte `G.punkte` {teil, nach, mitte, fen};
+  nach Schritt `p.nach`: `U = uebung(G, LZ, p, {tag, kapitel:true})`; Brett auf `U.fen` ohne Pfeile, `SATZ.los`; Schwarz: `schwarz(G,U,LZ)`; eigener
+  Zug `r = zug(G,U,san,{sek})`; `r.art=='engine'` → Stockfish (wie `urteile()` in `kapitel.js`) und `zug(...,{sek,verlust})` erneut; `r.nochmal` →
+  Stellung bleibt, `r.grund` sagen, `r.widerlegung` zeigen; `r.zeige` → Zug wird gespielt; `r.ende` → `bewerte(G,LZ,U,tag)` und speichern.
+  Abbruch `abbrechen(U)`, Tipp `tipp(G,U)`, vorher Frage `SATZ.welches` mit `MUSTER` (`r.muster` ist die Lösung). Wiederholen: `naechstes(G,LZ,tag)` →
+  `uebung(G,LZ,n.punkt,{tag,ziel:n.z.id})`; Anzeige `stand(G,LZ,tag)`.
+- Statistik-Tafel (`kurse-lauf.js`/`app.js`): zeigt am Handy alle Stufen samt Großmeister, `stufen` wirkt nur im Film; bei 390×800 ragt der
+  Großmeister-Block hinaus → `stufen` auch in der App beachten oder Tafel scrollen.
+- `tools/stimme.mjs`: Kapitel `goering` in die Kapitel-Liste, Sätze aus `texte(P)`; `tests/goering-kapitel.test.mjs` prüft das danach mit.
+
+## Stand 31.12. (GG.5 abgehakt: Blatt, Quellen, Rechentiefe)
+
+- `docs/meisterkurse/goering.md`: Ehrlich vorweg (nicht belegt besser, +1,39 je 100 Partien, Bereich −1,32 bis +4,69; bei bestem Spiel kein Vorteil),
+  Idee, sieben Muster mit Zahl der Weißknoten im Baum, was die Rechnung zum Vorbild ergänzt (8…d5!, 9…Sd8, 7…Dd7, 4…d5, 5…Lc5), das Blatt,
+  Quellen, Rechentiefe, was ungeprüft ist.
+- Das Blatt (27 Weggabelungen von Schwarz, jede Antwort des Baums mit Anteil und n, Zug und Weg für Weiß bis zur nächsten Gabel, Wert nach dem
+  eigenen Zug, Fallenhinweis, weitere gesunde Züge, Muster; dazu sechs Fallen, drei Pläne, Abwägung 5.Sxc3/5.Lc4) schreibt
+  `node tools/goering-blatt.mjs` zwischen Markern; `tests/goering-blatt.test.mjs` (7 Tests) prüft, dass es zum Plan passt, jede Gabel und jede
+  Antwort ab 5 % drinsteht, jeder Verweis einen Abschnitt hat (auch über Zugumstellung, nach EPD) und Quellen, Tiefen und Vorbild genannt sind.
+- Rohpartien: 1.460.220 Partien gelesen, 1133 Treffer mit der Zugfolge, 883 ohne Bullet; nur die 883 zählen (der frühere Satz „n=1133“ war die
+  Trefferzahl vor dem Bullet-Filter).
 
 ## Stand 31.12. (GG.4 abgehakt: Übungskapitel goering)
 
