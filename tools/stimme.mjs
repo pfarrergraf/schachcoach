@@ -19,7 +19,7 @@ for(const L of LESSONS)for(const Q of [L,...[].concat(L.alt||[])])for(const x of
 for(const[k,e]of Object.entries(json('varianten.json').k))for(const v of e.v)add(k.split(/[~:]/)[0],v.t);
 for(const F of FOLGEN)for(const t of folgenTexte(F))add(F.id,t);
 // Kapitel (kapitel/*.js): Texte und Folgen, auch die aus den Drehbüchern übernommenen
-for(const id of ['vorstoss']){const{KAPITEL}=await import('../kapitel/'+id+'.js');for(const t of kapitelTexte(KAPITEL))add('kap-'+id,t);for(const F of [...KAPITEL.folgen,...json('kapitel/'+id+'-folgen.json').folgen])for(const t of [F.titel+'.',...folgenTexte(F)])add('kap-'+id,t)}
+for(const id of ['vorstoss','goering']){const{KAPITEL}=await import('../kapitel/'+id+'.js');for(const t of kapitelTexte(KAPITEL))add('kap-'+id,t);for(const F of [...KAPITEL.folgen,...json('kapitel/'+id+'-folgen.json').folgen])for(const t of [F.titel+'.',...folgenTexte(F)])add('kap-'+id,t)}
 // Feste Sätze aus Daten und Modulen, die die App zum Teil erst später spricht. Schon Gesammeltes bleibt in seinem Paket.
 const neu=(p,t)=>{if(t&&!seen[hash(norm(t))])add(p,t)};
 for(const e of Object.values(json('warum.json').e))for(const t of [e.warum,...(e.nicht||[]).map(n=>n.s),e.plan?.s])neu('warum',t&&de(t));
@@ -135,6 +135,8 @@ for(const f of fs.readdirSync(new URL('../kurse/',import.meta.url)).filter(f=>/^
  if(C.art=='muster'){kurs(p,KURS.geht.replace('{name}',String(C.titel||'').replace(/^Probe:\s*/,'')));
   for(const S of[...C.geht||[],...C.gehtNicht||[]]){const z=S.geht===false||S.fehlt?S.besser:S.m;if(!z)continue;const m=new Chess(S.fen).move(z.replace(/[!?]+$/,''));kurs(p,KURS.zugTipp.replace('{f}',m.from))}}}
 for(const e of Object.values(sprueche))kurs('kurs-'+e.fuer,e.text);
+// GG.7: Üben im Göring-Kurs (kapitel/goering-stand.js), Sätze aus dem schlanken Export
+{const G=await import('../kapitel/goering-stand.js');for(const t of G.texte(G.auspacken(json('kapitel/goering-plan.json'))))kurs('kurs-e-goering',t)}
 // Wiederholungskarten (app.js kursKarte): „Tipp: …“, „Richtig.“, „Sf3 ist es nicht.“
 for(const t of ['Tipp','Richtig.','Dein Zug.','ist es nicht.'])neu('kurs-fest',t);
 // ST.4: offene Teile mit „…“ am Ende (Satzmelodie für die Aufnahme)
