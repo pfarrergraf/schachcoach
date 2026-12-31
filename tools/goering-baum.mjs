@@ -9,6 +9,7 @@
 // - Weiß: Pflichtzüge (Buch), sonst der häufigste Zug einer Quelle mit n >= 100, wenn er höchstens 30 cp unter dem
 //   besten liegt (Tiefe 24), sonst der beste Zug von Stockfish.
 // - Jede Stellung Tiefe 24, MultiPV 2. Schlüsselstellungen Tiefe 30, MultiPV 3.
+// - Weißknoten ab Halbzug 8 mit Fortsetzung: `gesund` = alle Züge unter 5 Punkten Verlust (Tiefe 24, MultiPV 8, voll -> 16, voll -> alle).
 // - Alle Wege bis nach dem 15. Zug von Schwarz (Halbzug 30), die Hauptfolge bis Halbzug 60 oder Partieende.
 import fs from 'node:fs';import os from 'node:os';import path from 'node:path';import {spawnSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';import {createHash} from 'node:crypto';import {Chess} from '../chess.js';
@@ -18,6 +19,8 @@ const ARBEIT = path.join(os.homedir(), '.local/share/schachcoach/goering/arbeit'
 const ZIEL = path.join(ROOT, 'kurse/plan/goering.json');
 export const KERN = 'e4 e5 Nf3 Nc6 d4 exd4 c3';
 export const TIEFE = 24, SCHLUESSELTIEFE = 30, WEGE = 30, HAUPT = 60, MIN_N = 100, MIN_ANTEIL = .05, TOLERANZ = 30;
+// GG.6: an jedem Weißknoten ab dem 5. Zug alle gesunden Züge (Verlust unter GESUND Punkten Gewinnaussicht), MultiPV 8, sonst 16, sonst alle
+export const GESUND = 5, GESUND_MULTI = [8, 16, 99];
 export const epd = c => c.fen().split(' ').slice(0, 4).join(' ');
 export const aussicht = cp => 100 / (1 + Math.exp(-.00368208 * cp));
 
@@ -110,6 +113,16 @@ const sanPv = (fen, pv, n = 10) => { const c = new Chess(fen), o = [];
 export const weiss = (cp, am) => { const v = am === 'w' ? cp : -cp;
   return Math.abs(v) >= 9000 ? {matt: Math.sign(v) * Math.round((10000 - Math.abs(v)) / 10)} : {cp: v}; };
 const zahl = w => w.matt != null ? Math.sign(w.matt) * (10000 - 10 * Math.abs(w.matt)) : w.cp;
+
+// Alle Züge mit weniger als GESUND Punkten Verlust an Gewinnaussicht für die Seite am Zug, bester zuerst.
+// Ist auch die letzte MultiPV-Zeile noch gesund, wird mit mehr Zeilen nachgerechnet.
+export const gesundAus = (fen, r) => r.filter(x => aussicht(r[0].cp) - aussicht(x.cp) < GESUND)
+  .map(x => ({san: sanPv(fen, x.pv, 1)[0], ...weiss(x.cp, fen.split(' ')[1]), verlust: Math.round(10 * (aussicht(r[0].cp) - aussicht(x.cp))) / 10}));
+async function gesundRechnen(fen) {
+  let r;
+  for (const m of GESUND_MULTI) { r = await rechne(fen, TIEFE, m); if (r.length < m || aussicht(r[0].cp) - aussicht(r[r.length - 1].cp) >= GESUND) break; }
+  return gesundAus(fen, r);
+}
 
 // ---- Baum ----------------------------------------------------------------------------------------------------
 export async function baue({nurZaehlen = false} = {}) {
@@ -218,6 +231,11 @@ export async function schreibe({K, Q, root}) {
   process.stderr.write(`Schlüsselstellungen: ${liste.length}, davon offen ${liste.filter(n => !cache.has(schluessel(n.fen, SCHLUESSELTIEFE, 3))).length}\n`);
   let fertig = 0;
   await Promise.all(liste.map(n => rechne(n.fen, SCHLUESSELTIEFE, 3).then(() => { if (++fertig % 10 === 0) process.stderr.write(`  Tiefe 30: ${fertig}/${liste.length}\n`); })));
+  const wl = [...K.values()].filter(n => n.am === 'w' && n.ply >= 8 && n.kinder.length && !new Chess(n.fen).isGameOver());
+  process.stderr.write(`Weißknoten für gesund: ${wl.length}, davon offen ${wl.filter(n => !cache.has(schluessel(n.fen, TIEFE, GESUND_MULTI[0]))).length}\n`);
+  fertig = 0;
+  const gesund = new Map();
+  await Promise.all(wl.map(async n => { gesund.set(n.k, await gesundRechnen(n.fen)); if (++fertig % 50 === 0) process.stderr.write(`  gesund: ${fertig}/${wl.length}\n`); }));
   E3.close(); E?.close();
   const knoten = {};
   const reihen = [...K.values()].sort((a, b) => a.ply - b.ply || a.s.join(' ').localeCompare(b.s.join(' ')));
@@ -231,6 +249,7 @@ export async function schreibe({K, Q, root}) {
       o.pv = sanPv(n.fen, r[0].pv, 8).join(' ');
       o.linien = r.map(x => ({...weiss(x.cp, n.am), t: x.d, pv: sanPv(n.fen, x.pv, 8).join(' ')}));
     }
+    if (gesund.has(n.k)) o.gesund = gesund.get(n.k);
     if (sch.has(n.k)) o.schluessel = [...sch.get(n.k)].sort();
     if (n.haupt) o.haupt = true;
     const d = daten(Q, n.k); if (Object.keys(d).length) o.daten = d;
@@ -255,7 +274,7 @@ export async function schreibe({K, Q, root}) {
       elite: {datei: 'elite.json', sha256: sha(path.join(ROOT, 'elite.json')), band: 'Lichess-Elite'},
       roh: {datei: 'roh/lichess_head.pgn.zst (Auszug tools/goering-roh.mjs)', band: 'Lichess 11/2026, gewertet, ohne Bullet, alle Wertungszahlen', partien: Q.roh.partien,
         hinweis: 'nur Partien mit der Zugfolge 1.e4 e5 2.Sf3 Sc6 3.d4 exd4 4.c3; Zugumstellungen aus anderen Folgen fehlen'},
-      engine: {name: motor(), tiefe: TIEFE, multipv: 2, schluesseltiefe: SCHLUESSELTIEFE, schluesselMultipv: 3},
+      engine: {name: motor(), tiefe: TIEFE, multipv: 2, schluesseltiefe: SCHLUESSELTIEFE, schluesselMultipv: 3, gesundMultipv: GESUND_MULTI},
     },
     regeln: {
       schwarz: 'jede Antwort mit mindestens 5 % in einer Quelle mit n >= 100, die Pflichtäste aus GG.1 und immer der beste Zug von Stockfish; ohne Daten nur Stockfish',
@@ -265,6 +284,7 @@ export async function schreibe({K, Q, root}) {
       schluessel: 'weggabelung: mindestens zwei Fortsetzungen; opfer: 4.c3 und 5.Lc4, sonst hat der Ziehende entlang der Hauptfortsetzung nach zwei und nach vier Halbzügen mindestens einen Bauern weniger (Abtausch zählt nicht); einzig: zweitbester Zug mindestens 15 Punkte Gewinnaussicht schlechter (einfaches Zurückschlagen ausgenommen); gefaehrlich: an jeder schwarzen Weggabelung die Antwort mit dem niedrigsten Wert für Weiß, dazu die ruhigen Verteidigungen aus dem Bericht',
       laenge: `alle Wege bis Halbzug ${WEGE} (nach dem 15. Zug von Schwarz), die Hauptfolge bis Halbzug ${HAUPT} oder Partieende`,
       werte: 'cp und matt aus Sicht von Weiß wie in folgen-wert.json',
+      gesund: `an jedem Weißknoten ab Halbzug 8 mit Fortsetzung alle Züge mit weniger als ${GESUND} Punkten Verlust an Gewinnaussicht (100/(1+exp(−0,00368208·cp))), Tiefe ${TIEFE}, MultiPV ${GESUND_MULTI[0]}, wenn alle gesund sind ${GESUND_MULTI[1]}, dann alle legalen Züge; sie zählen beim Üben als richtig, der Baum folgt nur dem Zug unter z`,
     },
     abwaegung: abw,
     hauptfolge: hf.join(' '), hauptfolgeEnde: hfEnde,

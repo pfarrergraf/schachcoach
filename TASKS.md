@@ -1194,7 +1194,7 @@ Es gelten die Schnittstelle Meisterkurse samt Nachtrag, KB.1, KB.2, die Regeln a
 Stockfish: `STOCKFISH=$HOME/.local/bin/stockfish`, `nice -n 15`, höchstens 12 Fäden, Zwischenstand fortsetzbar in `$HOME/.local/share/schachcoach/goering/arbeit/`. Nichts aus dem Netz, kein Push, kein Ton. Auf niemanden warten:
 offene Fragen mit der sinnvollsten Annahme lösen und im Status nennen, dann den nächsten Punkt nehmen. `ready` nach jedem Punkt.
 
-- [ ] GG.1 **Tiefer Baum** `kurse/plan/goering.json`. Weiß: 4…dxc3 5.Sxc3 mit 5…Lb4, 5…Lc5, 5…d6, 5…Sf6 und seltenen Zügen; abgelehnt mit 4…d5 (wichtigste Antwort), 4…Sf6, 4…d3, 4…Lc5, 4…d6, 4…Sge7, 4…De7.
+- [x] GG.1 **Tiefer Baum** `kurse/plan/goering.json`. Weiß: 4…dxc3 5.Sxc3 mit 5…Lb4, 5…Lc5, 5…d6, 5…Sf6 und seltenen Zügen; abgelehnt mit 4…d5 (wichtigste Antwort), 4…Sf6, 4…d3, 4…Lc5, 4…d6, 4…Sge7, 4…De7.
   Auch 5.Lc4 mit zweitem Bauernopfer (5…cxb2 6.Lxb2) rechnen und abwägen, Empfehlung bleibt 5.Sxc3, wenn die Rechnung nichts anderes zeigt. Hauptwege bis mindestens Zug 15, je Antwort mit mindestens 5 % Anteil ein Ast; Hauptfolge bis Matt oder Zug 30+.
   Jede Stellung Tiefe 24, Schlüsselstellungen (Weggabelung, Opfer, einziger Zug, gefährlichste Antwort) Tiefe 30 mit drei Varianten. Häufigkeit nur aus Daten mit n; unter n = 100 kein Anteil. Test: alles legal, jede Stellung mit Wert und Tiefe.
 - [ ] GG.2 **Gefährlichste Antworten und Fallen:** Was tun gegen die ruhige Verteidigung (4…dxc3 5.Sxc3 Lc5 oder …d6, 6.Lc4 d6 7.0-0 Sf6) und gegen 4…d5 5.exd5 Dxd5 6.cxd4? Je ein Plan, der auch ohne Fehler des Gegners trägt.

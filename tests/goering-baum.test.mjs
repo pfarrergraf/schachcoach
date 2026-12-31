@@ -102,3 +102,36 @@ test('Abwägung 5.Sxc3 gegen 5.Lc4 mit Zahlen', () => {
   assert.equal(A.empfehlung === 'Nxc3', A.nxc3.cp >= A.bc4.cp - 15);
   assert.match(A.grund, /5\.Sxc3/);
 });
+
+// GG.6: jeder gesunde Zug zählt beim Üben als richtig, also muss der Baum sie je Weißknoten kennen
+const aussicht = cp => 100 / (1 + Math.exp(-.00368208 * cp));
+const zahl = g => g.matt != null ? Math.sign(g.matt) * (10000 - 10 * Math.abs(g.matt)) : g.cp;
+test('gesund: an jedem Weißknoten ab dem 5. Zug alle Züge unter 5 Punkten Verlust, legal und gerechnet', () => {
+  assert.ok(P.regeln.gesund);
+  let n8 = 0, fremd = 0;
+  for (const [, n] of K) {
+    if (n.am !== 'w' || n.ply < 8 || !n.z) { assert.equal(n.gesund, undefined, n.s); continue; }
+    n8++;
+    const c = stellung(n.s), g = n.gesund;
+    assert.ok(Array.isArray(g) && g.length >= 1, `gesund fehlt: ${n.s}`);
+    assert.equal(g[0].verlust, 0, n.s);
+    assert.equal(new Set(g.map(x => x.san)).size, g.length, n.s);
+    for (let i = 0; i < g.length; i++) {
+      const x = g[i]; assert.equal(new Chess(c.fen()).move(x.san).san, x.san, `${n.s}: ${x.san}`);
+      const v = aussicht(zahl(g[0])) - aussicht(zahl(x)); // genau, `verlust` ist auf 0,1 gerundet
+      assert.ok(v >= 0 && v < 5, `${n.s}: ${x.san} ${v}`);
+      assert.ok(Math.abs(x.verlust - v) < .06, `${n.s}: ${x.san}`);
+      if (i) assert.ok(g[i - 1].verlust <= x.verlust, n.s);
+    }
+    // weniger Züge als legal: der nächste wäre nicht mehr gesund (MultiPV war groß genug); sonst sind alle legalen Züge gesund
+    assert.ok(g.length <= c.moves().length, n.s);
+    // der Baumzug ist gesund; Ausnahme nur, wenn ihn allein Stockfish gewählt hat und die breitere Suche einen anderen vorzieht
+    if (!g.some(x => x.san === n.z[0].san)) { fremd++; assert.equal(n.z[0].grund, 'engine', n.s); }
+  }
+  assert.ok(n8 >= 500, `nur ${n8} Weißknoten`);
+  assert.ok(fremd <= 3, `${fremd} Baumzüge nicht gesund`);
+  const kennt = (s, m) => assert.ok(knoten(s).gesund.some(x => x.san === m), `${s}: ${m}`);
+  kennt(G + ' dxc3', 'Nxc3'); kennt(G + ' dxc3', 'Bc4');
+  kennt(G + ' dxc3 Nxc3 d6 Bc4 Bg4', 'Qb3');
+  kennt(G + ' dxc3 Nxc3 Bb4 Bc4 Bxc3+ bxc3 Nf6', 'Ba3'); kennt(G + ' dxc3 Nxc3 Bb4 Bc4 Bxc3+ bxc3 Nf6', 'e5');
+});
