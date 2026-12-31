@@ -1,7 +1,7 @@
 {
   "lane": "gg",
-  "ready": "0023f949",
-  "ready_base": "7e41c81c",
+  "ready": "b635f23e",
+  "ready_base": "0023f949",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -10,13 +10,13 @@
     "sw.js: kapitel/goering.js, kapitel/goering.json (236 kB), kapitel/goering-folgen.json, kapitel/goering-stand.js, kapitel/goering-plan.json (125 kB, Export aus GG.7) und kapitel/goering-werk.js (Worker) in F, nicht kurse/plan/goering.json; C erhöhen (~3 Zeilen)",
     "kapitel.js: SATZ.du_b/du_w nennen fest „Caro-Kann“; je Kapitel ein Satz, z. B. aus K.name: „Ich spiele Schwarz. Spiel du das Göring-Gambit.“ / „Jetzt bist du Schwarz, und ich spiele das Göring-Gambit.“ (~2 Zeilen)",
     "tests/kurse-serie-e-sicht.mjs: für e-goering Fehlzug-Liste (FEHLZUG) ergänzen; erste Vertiefung dort Stufe 1800 (Regex erwartet 1600); Direktsprung in Fragen meldet Fallen-Sätze als „blase“ (~6 Zeilen)",
-    "Ton: Stimmpaket kurs-e-goering aufnehmen (node tools/kurs-pruef.mjs e-goering --texte), Kapitel goering und Folgen kap-goering-* nachvertonen, Sätze aus texte(P) in kapitel/goering-stand.js; die Listen in tools/stimme.mjs ergänzt GG.7 (~0 Zeilen)"
+    "Ton: Stimmpaket kurs-e-goering aufnehmen (node tools/kurs-pruef.mjs e-goering --texte), Kapitel goering und Folgen kap-goering-* nachvertonen, Sätze aus texte(P) in kapitel/goering-stand.js (neu: SATZ muster_nein, ohne_engine, ueberspringen); die Listen in tools/stimme.mjs ergänzt GG.7 (~0 Zeilen)"
   ],
   "questions": [],
-  "next": "GG.7 Teil 2 (Teil 1 Export+Worker fertig, siehe Status „Stand 31.12. (GG.7 Teil 1)“): Einbau in kurse-lauf.js/app.js nach „Übernimmt GG.7“ im Status: beim Öffnen von e-goering G = await lade(K) aus kapitel/goering-stand.js; Übung nach G.punkte[].nach (uebung/schwarz/zug/bewerte, engine-Fall mit Stockfish wie urteile() in kapitel.js), Stand in stand.kap.goering nur ergänzen; sichtbar stand(G,LZ,tag): je Ast/Falle neu/in Arbeit/sitzt, Nächstes, was zum Meistern fehlt; Statistik-Tafel bei 390×800; KAPN goering auf Weiß-Seite; tools/stimme.mjs-Listen. Browserprobe 390×800 und 412×790 hell/dunkel auf Port 9003 (Server: python3 -m http.server 9003 --bind 127.0.0.1; Playwright wie tests/kurse-serie-e-sicht.mjs). Danach ready und done:true.",
+  "next": "GG.7 Teil 3 (Teil 1 Export+Worker und Teil 2 Üben im Film + „Weiter üben“ fertig, siehe Status „Stand 31.12. (GG.7 Teil 2)“): (3) sichtbar stand(G,LZ,tag) je Ast/Falle neu/in Arbeit/sitzt, Nächstes, was zum Meistern fehlt (nach dem Film und/oder Kursseite in app.js); (4) Statistik-Tafel bei 390×800 (eigene Klasse am Tafel-Container); (5) KAPN goering auf Weiß-Seite (statische Zuordnung, kapKnopf/kapSeite-Texte je Kapitel), tools/stimme.mjs-Listen inkl. neuer SATZ; (6) Browserprobe 390×800 und 412×790 hell/dunkel auf Port 9003 über index.html#kurs=e-goering (Server: python3 -m http.server 9003 --bind 127.0.0.1; Playwright wie tests/kurse-serie-e-sicht.mjs): Übung richtig, mit Fehler+zweitem Versuch, Überspringen, Neuladen mit Stand. Danach ready und done:true.",
   "round": {
-    "turns": 30,
-    "minutes": 35,
+    "turns": 40,
+    "minutes": 45,
     "account": "c1"
   }
 }
