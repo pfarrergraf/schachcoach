@@ -1280,7 +1280,7 @@ Das mag etwas mehr Platz kosten, aber das ist dann halt so für bessere Qualitä
 
 **Sprechweise steht fest (Eigentümer, Hörprobe 30.12., 23 von 26 passten):** Figur, Buchstabe und Zahl in einem Atemzug, voller Schlusslaut. Gilt in der ganzen App; die 768 Zugansagen baut der Integrator ein, nicht die Spur.
 
-- [ ] SG.1 **Messen:** `tools/ton-ganz.mjs` spielt mit festem Zufall je Übungsform genug Runden durch (ohne Browser, wie `tools/ton-luecken.mjs`) und zählt jede angezeigte Blase: ganzer Clip, Stücke, stumm. Ausgabe `docs/ton-ganz.md`: je Übungsform Anteil und die häufigsten Fälle.
+- [x] SG.1 **Messen:** `tools/ton-ganz.mjs` spielt mit festem Zufall je Übungsform genug Runden durch (ohne Browser, wie `tools/ton-luecken.mjs`) und zählt jede angezeigte Blase: ganzer Clip, Stücke, stumm. Ausgabe `docs/ton-ganz.md`: je Übungsform Anteil und die häufigsten Fälle.
   Texte, die nur noch nicht aufgenommen sind (in `stimme.mjs` gesammelt), getrennt ausweisen: Das ist Arbeit des Integrators, kein Fehler im Code. Laufzeit höchstens etwa eine Minute, sonst in Teile zerlegen, die gleichzeitig laufen.
 - [ ] SG.2 **Endliches ganz aufzählen:** Alles, was aus festen Daten entsteht (Lektionen, Folgen, Warum, Unterschied, Begleiter, Repertoire, Vorrat, Coach-Partie im Baum, Meisterkurse), sammelt `tools/stimme.mjs` als vollständige Blase, wie sie auf dem Schirm steht, nicht als Satzteile. Der Schlüssel bleibt
   `hash(norm(text))`; `speak`, `norm`, `hash` nicht ändern, alte Clips bleiben gültig. Doppelte vermeiden. Vorher schätzen und im Status nennen: neue Clips, Zeichen, MB (36 kbit/s), Gesamtgröße von `audio/`.
