@@ -23,6 +23,20 @@ const nach=(fen,san)=>{try{const c=new Chess(fen),m=c.move(san);return{fen:c.fen
 const pfad=s=>{const c=new Chess,o=[];for(const m of zuege(s)){const fen=c.fen(),am=c.turn(),x=c.move(m);o.push({e:epd(fen),fen,san:x.san,am})}return o};
 const anteil=k=>(san,q=null)=>{let b=null;for(const w of['human','elite','roh']){const d=k.daten?.[w];if(!d||d.n<100)continue;const z=d.z.find(x=>x[0]==san),a=z?w=='roh'?z[2]:z[1]:0;if(!b||a>b.anteil)b={quelle:w,n:d.n,anteil:a}}return b||q};
 
+// ---------- 0. Schlanker Export kapitel/goering-plan.json (tools/goering-export.mjs) zurück in die Form von kurse/plan/goering.json, soweit baue() sie braucht.
+// Knoten [Elternindex, letzter Zug, Baumzüge, gesunde Züge, pv, Anteile]; EPD aus der Stellung des Elternknotens und einem Zug
+export function auspacken(X){const N={},F=[];
+ for(const[p,san,z,g,pv,d]of X.knoten){const c=new Chess(p<0?undefined:F[p].fen);if(san)c.move(san);const fen=c.fen(),s=p<0?'':(F[p].s?F[p].s+' ':'')+san;F.push({fen,s});
+  N[epd(fen)]={s,ply:zuege(s).length,am:c.turn(),z:zuege(z).map(san=>({san})),gesund:zuege(g).map(san=>({san})),pv,
+   ...d&&{daten:Object.fromEntries(Object.entries(d).map(([w,[n,t]])=>[w,{n,z:t.split(',').map(x=>{const[san,a]=x.split(' ');return w=='roh'?[san,0,+a]:[san,+a]})}]))}}}
+ return{...X,knoten:N}}
+
+// In der App: erst beim Öffnen des Kurses laden (K = kurse/e-goering.json); baue() im Worker, ohne Worker auf dem Hauptfaden
+export const PLAN=new URL('./goering-plan.json',import.meta.url).href;
+export async function lade(K){try{return mitZiel(await new Promise((ok,nein)=>{const w=new Worker(new URL('./goering-werk.js',import.meta.url),{type:'module'});
+  w.onmessage=({data})=>{w.terminate();data.G?ok(data.G):nein(new Error(data.fehler))};w.onerror=e=>{w.terminate();nein(e)};w.postMessage({plan:PLAN,K})}))}
+ catch{return baue(auspacken(await(await fetch(PLAN)).json()),K)}}
+
 // ---------- 1. Baum, Äste, Fallen, Übungspunkte
 export function baue(P,K){const N=P.knoten,G={P,K,N,aeste:[],fallen:[],punkte:[]},kern=zuege(P.z).length,vor=epd(spiel(P.abwaegung.vor.s).fen());
  const pf=new Set(PFLICHT.concat(P.plaene.map(p=>p.gegen)).flatMap(s=>{const L=pfad(P.z+' '+s);return L.slice(kern).filter(x=>x.am=='b').map(x=>x.e+'|'+x.san)}));
@@ -48,7 +62,9 @@ export function baue(P,K){const N=P.knoten,G={P,K,N,aeste:[],fallen:[],punkte:[]
   const fa=T.art=='falle'?G.fallen.filter(z=>z.pfad.at(-1).e==epd(L[0].vor)&&z.pfad.at(-1).san==L[0].zug?.san).map(z=>z.falle.id):[];let h=S[0].h;
   for(const[j,x]of S.entries()){if(j&&sek+x.sek>ZUSCHAUEN&&punkt(ti,T,h,S[j-1].nr,fa,true))h=x.h;sek+=x.sek}
   punkt(ti,T,h,S.at(-1).nr,fa,false)}
- G.ziel=id=>G.aeste.find(a=>a.id==id)||G.fallen.find(f=>f.id==id);return G}
+ return mitZiel(G)}
+// Nach dem Worker (postMessage kann keine Funktionen übertragen) auf dem Hauptfaden erneut anhängen
+export const mitZiel=G=>(G.ziel=id=>G.aeste.find(a=>a.id==id)||G.fallen.find(f=>f.id==id),G);
 // Wie viele eigene Züge trägt der Baum ab fen höchstens (entlang z[0])?
 const tiefe=(N,fen)=>{let n=0;for(let i=0;i<2*MAX;i++){const k=N[epd(fen)],x=k?.z?.[0]&&nach(fen,k.z[0].san);if(!x)break;if(k.am==ICH)n++;fen=x.fen}return n};
 // Eigene Züge ab Stellung e bis zum Ziel (Ast: bis vor den schwarzen Zug; Falle: bis zum Köder bzw. zur Fallenstellung), null = nicht erreichbar
