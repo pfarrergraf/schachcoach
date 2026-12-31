@@ -1,18 +1,19 @@
 {
   "lane": "ge",
-  "ready": "eaba35b2",
-  "ready_base": "b488262d",
+  "ready": "a7d2a390",
+  "ready_base": "c2b5c03c",
   "done": false,
   "waits_on": [],
   "wiring": [
     "sw.js: kurse.js, kurse-lauf.js, kurse/e-goering.json, kurse/e-goering.wert.json in die Liste F (vorab cachen), damit die Göring-Kapitelseite offline den Lernweg mit Einführung zeigt (sonst Rückfall auf die alte Seite); 4 Einträge, C-Version hochzählen",
-    "sw.js: C-Version hochzählen (GE.5/GE.6: kapitel.js, kapitel/vorstoss.js, kapitel/vorstoss-folgen.json geändert, alle schon in F); keine neuen Dateien"
+    "sw.js: C-Version hochzählen (seit sc-58 geändert, alle schon in F: app.js, kapitel.js, kapitel/goering.js, kapitel/goering-folgen.json, kapitel/vorstoss.js, kapitel/vorstoss-folgen.json); keine neuen Dateien",
+    "Stimme (Integrator): tools/stimme.mjs sammelt für kap-goering/kap-vorstoss jetzt rund 1500 Sätze mehr (GE.3: Darauf/Besser als/Lage/Es folgen/In der Partie kam); neu aufnehmen, dann node tools/ton-ganz.mjs --index <audio-index> --schreiben"
   ],
   "questions": [],
-  "next": "GE.3 (ganze Sätze im Kapitel): jede Blase in kapitel.js ein ganzer Satz als ein Clip; alle Fassungen aus Baum und Fallen in texte(K). Offen: lage() ohne Stimme, besserSatz in Partie/Vorausschauen dynamisch (aufzählen oder als Rückfall markieren). Test: zehn geloste Runden je Übungsform (wie tests/ge-folgen.test.mjs mit gestelltem ctx), keine Blase außer Zahlen und Uhr fehlt in texte(K). Danach GE.4 (Vorstoß-Einführung, Browserprobe wie ein neuer Nutzer bei 390x800 und 412x790 hell/dunkel, dann done).",
+  "next": "GE.4: Vorstoß-Kapitel bekommt eine Einführung wie Göring (Feld einfuehrung/einfuehrungBis in kapitel/vorstoss.js, passenden Meisterkurs unter kurse/ suchen, Zuordnung der Kurskapitel begründen; tests/ge-lernweg.test.mjs als Muster). Danach Browserprobe wie ein neuer Nutzer auf Port 9005 (leerer Lernstand, Göring antippen, großem Knopf folgen bis zur ersten eigenen Partie; 390x800 und 412x790, hell/dunkel, Bilder ansehen). Dann done.",
   "round": {
-    "turns": 45,
-    "minutes": 70,
+    "turns": 40,
+    "minutes": 60,
     "account": "c1"
   }
 }

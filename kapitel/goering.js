@@ -73,7 +73,7 @@ const fallen=[
  frei:[['Nf6 e5','Ne4','Hier steht der Springer auf e4 gut. Der weiße Läufer steht noch auf f1, darum droht auf f7 nichts.',{
    f:[['cxd4 Bb4+','Weiß schlägt auf d4. Der Läufer gibt auf b4 Schach.',{a:'b4e1r'}],
     ['Nbd2 O-O','Der Springer stellt sich dazwischen, und Schwarz rochiert. Das Spiel ist ausgeglichen.']]}]]},
-{id:'lxf7-sg5',wer:'w',titel:'Lxf7+ und der Springer auf g5',nach:2,erklaert:{kurs:['Der Springer springt nach g4']},
+{id:'lxf7-sg5',wer:'w',titel:'Weiß schlägt auf f7, dann kommt der Springer nach g5',nach:2,erklaert:{kurs:['Der Springer springt nach g4']},
  muster:'Steht ein schwarzer Springer auf g4 und der König noch auf e8, prüft Weiß das Opfer auf f7. Nach Kxf7 kommt der Springer mit Schach nach g5, und die Dame schlägt auf g4. Oder die Dame gibt auf d5 Schach und nimmt einen losen Läufer.',
  strafe:'Weiß gibt den Läufer auf f7 und holt mit Schach eine Figur zurück. Schwarz hat den Bauern f7 verloren und kann nicht mehr rochieren.',
  orte:[['dxc3 Nxc3 Bb4 Bc4 Nf6 e5','Ng4','Der Gegenstoß d5 greift den Läufer c4 an, bevor er auf f7 schlagen kann.',{
@@ -114,7 +114,7 @@ const fallen=[
     ['Nbd2 Nf6','Weiß entwickelt den Springer. Erst jetzt kommt der Springer nach f6.'],['Bxe6 fxe6','Die Läufer werden getauscht. Der Bauer e6 deckt die Felder d5 und f5.',{a:'e6d5 e6f5'}]]}]],
  frei:[['dxc3 Nxc3 Bb4 Bc4 Bxc3+ bxc3 Nge7 O-O','O-O','Hier ist die Rochade richtig. Weiß hat keine zwei Figuren, die zusammen auf h7 oder f7 schlagen können.',{
    f:[['Bb3 d6','Weiß stellt den Läufer zurück, und Schwarz öffnet den Läufer c8.'],['Nd4 a6','Der Springer kommt nach d4. Schwarz nimmt ihm mit a6 das Feld b5.',{a:'a6b5'}]]}]]},
-{id:'lxf7-zu-frueh',wer:'b',titel:'Lxf7+ zur falschen Zeit',nach:1,erklaert:{kurs:['Das Opfer zur falschen Zeit']},
+{id:'lxf7-zu-frueh',wer:'b',titel:'Das Opfer auf f7 kommt zur falschen Zeit',nach:1,erklaert:{kurs:['Das Opfer zur falschen Zeit']},
  muster:'Das Opfer auf f7 lohnt nur, wenn danach etwas kommt: ein Schach mit Gewinn, ein loser Springer, ein loser Läufer. Prüf vor dem Opfer, was Weiß nach Kxf7 hat.',
  strafe:'Nach Kxf7 hat Weiß nur einen Bauern für den Läufer. Der schwarze König findet ein sicheres Feld, und Weiß fehlt eine Figur.',
  orte:[['dxc3 Nxc3 Bb4 Bc4 Nf6','Bxf7+','Erst muss der Springer f6 weg. Der Bauer e5 greift ihn an, und erst danach lohnt sich das Opfer.',{
