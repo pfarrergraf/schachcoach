@@ -1227,7 +1227,7 @@ Wunsch: „Ich will an eine bestimmte Stelle im Kurs springen und sie immer wied
   aus `ueben` als eigene Einträge („15 Züge durchhalten“, „Matt setzen“), Tippen startet sie sofort. (c) Ist ein Kurs schon bis zum Ende gesehen, öffnet die Karte
   zuerst diesen Inhalt statt den Film von vorn. (d) Kapitel merken („Immer wieder üben“), Gemerktes steht oben. Springen verfälscht den Lernstand nicht: übersprungene Fragen gelten
   nicht als beantwortet. Trefferfläche mindestens 44 px, bedienbar mit Tastatur und Vorlesehilfe.
-- [ ] KV.2 **„Was machst du, wenn …?“ – Pilot London** (`e-london`, der Lernende hat Weiß): Er spielt die ersten Züge selbst, dann nennt der Coach je Runde eine Antwort
+- [x] KV.2 **„Was machst du, wenn …?“ – Pilot London** (`e-london`, der Lernende hat Weiß): Er spielt die ersten Züge selbst, dann nennt der Coach je Runde eine Antwort
   von Schwarz in Worten („Was machst du, wenn Schwarz deinen Läufer mit dem Läufer angreift?“, „… wenn die Dame nach b6 kommt?“), führt sie aus, und der Lernende zieht.
   Vier bis sechs Hauptantworten von Schwarz und alle belegten Fallen beider Seiten; Auswahl nach Häufigkeit (mit n) und nach Gefahr. Danach je Antwort zwei bis vier Folgezüge weiter. Bei einem schlechten Zug:
   Widerlegung zeigen, Grund in einem Satz, dieselbe Stelle noch einmal; gleich gute Züge gelten. Reihenfolge gemischt, Schwaches kommt öfter. Karte am Ende:

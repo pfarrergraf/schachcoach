@@ -2,14 +2,24 @@
 
 ## Nächster Schritt
 
-KV.2 Teil 3: Einstieg in der App. In `kvInhalt` (`app.js`) zwei Einträge „Varianten abfragen“ (`art:'antwort'`) und „Fallen vermeiden“ (`art:'falle'`),
-nur für Kurse mit `kurse/varianten/<id>.json` (vorerst `e-london`). Ablauf je Runde: `V = await Kv.lade(id)` (`kapitel/varianten.js`, Worker; schlägt es fehl,
-z. B. offline ohne Cache: Satz zeigen, nicht hängen), `z = Kv.naechstes(V, st, Ln.tag(), {art, ohne: letztes})`, `U = Kv.uebung(V, st, z)`,
-`await Kl.baumUebung(ctx, Kv, V, U)` mit `ctx` wie `gUeb` im Göring-Teil (`B, say, acts, line, tick, alive, talk, hush, input, wert, stand, tag`), dazu
-`urteil: kursVerlust` und neu `widerlege(fen, san)` → Widerlegung als SAN-Liste aus `analyse` (PV in UCI, nach SAN wandeln), `buche: () => save()`.
-Stand `LZ` (ohne Lernstand ein Sitzungsobjekt wie `GT`). Danach Karte `Kl.baumStand(Kv.bericht(V, st, tag), Kv.STAND)` und Knöpfe „Nächste“/„Fertig“.
-Prüfen: `Kv.buche` legt `stand.ku[id] = {bis:0, r:{}}` an – die Kurskarte darf dadurch nicht „begonnen“ zeigen (`Ln.kursStand`, `app.js` ~1479, `bis:0`).
-Browserprobe 390×800 und 412×790, hell und dunkel (Port 9004, Muster `tests/kv-sicht.mjs`). Erst dann KV.2 in TASKS.md abhaken.
+KV.3: Göring in denselben Einstieg. Im Inhalt von `e-goering` dieselben Einträge „Varianten abfragen“ (Äste) und „Fallen vermeiden“ (Fallen) wie bei London
+(`Kl.inhalt` liefert `abfragen` nur für `VARIANTEN` in `kurse-lauf.js`). Göring hat ein anderes Modul (`kapitel/goering-stand.js`, `G = m.lade(K)`, `m.naechstes(G, st, tag)`
+→ `{punkt, z}`, `m.uebung(G, st, punkt, {tag, ziel})`); `kvAb` in `kursStart` (`app.js`) lädt bisher nur `kapitel/varianten.js`. Weg: `kvAb` für `e-goering` über `GU`
+(schon geladen) und `gUeb`, `art` als Filter auf Äste bzw. Fallen in `naechstes` von `goering-stand.js` (Göring-Verhalten sonst gleich, `tests/goering-lauf.test.mjs`).
+Browserprobe wie `tests/kv2-sicht.mjs`, dann KV.3 abhaken und `done: true`.
+
+## Stand 31.12. (KV.2 Teil 3 fertig, KV.2 abgehakt)
+
+- Inhalt (`kvInhalt`, `app.js`): Abschnitt „Abfragen“ vor den Kapiteln mit „Varianten abfragen“ (`art:'antwort'`) und „Fallen vermeiden“ (`art:'falle'`), aus `Kl.inhalt(K).abfragen`
+  (nur Kurse in `VARIANTEN`, `kurse-lauf.js`; vorerst `e-london`). Liefert `{kv:art}`; vor dem Start und aus dem Film (beendet den Film wie eine Übung).
+- `kvAb` in `kursStart`: Daten einmal je Kurs (`Kv.lade`, Worker), ohne Daten ein stummer Hinweis und „Zum Inhalt“/„Fertig“. Runden `naechstes({art, ohne})` → `baumUebung`
+  mit `urteil: kursVerlust`, `widerlege` (Engine-PV nach dem Zug, `Kv.widerlegung` wandelt UCI in SAN, höchstens vier Züge), Karte `baumStand` (Kopf ins Bild gescrollt),
+  Knöpfe „Nächste“, „Zum Inhalt“, „Fertig“. Stand in `LZ` (sonst Sitzungsobjekt `GT`).
+- Kurskarte: `stand.ku[id]` mit `bis:0` und ohne Frage (Abfrage, Stern aus KV.1) gilt nicht als begonnen (vorher „Bis Schritt 0 von N“).
+- „Als Nächstes“ auf der Karte stimmt mit „Nächste“ überein: `kvAb` wählt das nächste Ziel (`naechstes({art, ohne})`) vor der Karte, `Kv.bericht(…, {naechst})` nennt
+  genau dieses (Antwort: Frage; Falle: Titel und ausweichen/bestrafen); ohne `naechst` wie bisher (Göring unberührt).
+- Tests in `tests/kv-uebung.test.mjs` (+4). Browserprobe `tests/kv2-sicht.mjs` (nicht im Gate) 390×800 und 412×790, hell und dunkel: alles in Ordnung (auch Karte ↔ nächste
+  Runde), Bilder angesehen. Gate: 2344 pass, 0 fail; check ok.
 
 ## Stand 31.12. (KV.2 Teil 2 fertig)
 

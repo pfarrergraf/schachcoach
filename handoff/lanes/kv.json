@@ -1,14 +1,19 @@
 {
   "lane": "kv",
-  "ready": "6b8a0300",
-  "ready_base": "dbeb80c5",
+  "ready": "98d0a6b4",
+  "ready_base": "60ef3a3e",
   "done": false,
   "waits_on": [],
   "wiring": [
-    "sw.js: C erhöhen (geänderte app.js, style.css, kurse-lauf.js) und FASSUNG in app.js gleich setzen (~2 Zeilen); keine neuen Dateien in F (kurse-lauf.js wird nachgeladen) – aus KV.1, falls noch offen",
-    "sw.js: kurse/varianten/e-london.json nicht in F (wird im Übungsteil nachgeladen); erst mit KV.2 Teil 2 nötig"
+    "sw.js: C erhöhen und FASSUNG in app.js gleich setzen (geänderte app.js, kurse-lauf.js, kapitel/varianten.js; ~2 Zeilen)",
+    "sw.js: in F 'kapitel/varianten.js' und 'kapitel/varianten-werk.js' aufnehmen, neben 'kapitel/goering-stand.js'/'kapitel/goering-werk.js' (1 Zeile); kurse/varianten/e-london.json nicht in F (wird bei der ersten Abfrage nachgeladen)",
+    "tools/stimme.mjs: nach dem Göring-Block (Zeile ~141) analog: {const Kv=await import('../kapitel/varianten.js');for(const t of Kv.texte(json('kurse/varianten/e-london.json')))kurs('kurs-e-london',t)} (1–2 Zeilen; Fragen, gruende, Fallen-Sätze, SATZ)"
   ],
   "questions": [],
-  "next": "KV.2 Teil 2: allgemeiner Übungsteil nach Vorbild goeringUebung/goeringStand (kurse-lauf.js, kapitel/goering-stand.js), Göring gleich; liest kurse/varianten/e-london.json nachgeladen. Format und Ablauf stehen in lanes/status/kv.md unter ‚Nächster Schritt‘. Danach Teil 3: Einträge ‚Varianten abfragen‘/‚Fallen vermeiden‘ in kvInhalt (app.js). KV.2 erst nach Teil 3 abhaken. Daten neu bauen: node tools/kv-varianten.mjs bauen (alles im Cache ~/.local/share/schachcoach/kv/wert.jsonl).",
-  "round": {"turns": 70, "minutes": 75, "account": "c1"}
+  "next": "KV.3: Göring in denselben Einstieg – VARIANTEN (kurse-lauf.js) um e-goering erweitern und kvAb in kursStart (app.js) für e-goering über GU/gUeb (goering-stand.js) laufen lassen, art als Filter Äste/Fallen in naechstes von goering-stand.js; Göring-Verhalten sonst gleich. Browserprobe wie tests/kv2-sicht.mjs, KV.3 abhaken, done:true. Details: lanes/status/kv.md ‚Nächster Schritt‘.",
+  "round": {
+    "turns": 40,
+    "minutes": 55,
+    "account": "c1"
+  }
 }

@@ -92,6 +92,8 @@ export function zug(V,U,san,{verlust=null}={}){if(U.ende||amZug(U)!=V.ich)return
  const gespielt=r.ok&&r.art=='gut'?x.san:soll;U.fen=nach(U.fen,gespielt).fen;U.zuege.push({san:gespielt,am:V.ich});U.eigene++;U.versuch=0;
  if(U.eigene>=U.max||!weiterDu(V,U)){U.ende='fertig';r.ende=true;r.satz+=' '+(U.fehler.size?SATZ.ende_fehler:SATZ.ende)}return r}
 const weiterDu=(V,U)=>{const e=epd(U.fen);return U.leit.has(e)||!!V.N[e]?.z?.length};
+// Widerlegung außerhalb der Daten (ctx.widerlege der App): pv = Hauptvariante der Engine nach san (UCI) → [san, bis zu n Züge] in SAN, ab fen; null ohne Folge
+export function widerlegung(fen,san,pv,n=4){const c=new Chess(fen),o=[];try{o.push(c.move(san).san);for(const u of(pv||[]).slice(0,n))o.push(c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san)}catch{}return o.length>1?o:null}
 export const tipp=(V,U)=>{U.tipp=true;const e=epd(U.fen);return U.leit.get(e)||V.N[e]?.z?.[0]?.san||null};
 export const abbrechen=U=>{U.ende??='abbruch';U.abbruch=true};
 // Für den gemeinsamen Ablauf in kurse-lauf.js (baumUebung): kein Muster-Raten
@@ -103,10 +105,11 @@ export function bewerte(V,stand,U,tag){if(!['fertig','baum'].includes(U.ende)||U
  const ok=!U.fehlerAb.some(i=>i>=U.ab);return{ziel:{id:U.ziel,art:U.art,ok,x:buche(stand,V.id,U.ziel,ok,tag)}}}
 
 // ---------- 5. Karte am Ende: welche Antwort und welche Falle sitzt, was noch fehlt (Form wie goering-stand.js bericht, für baumStand in kurse-lauf.js)
-export function bericht(V,stand,tag){const st=lies(stand,V.id),A=V.antworten.map(z=>({text:notation(z.a.s),frage:z.a.frage,stand:wert(st[z.id])})),
+// naechst = Ziel, das „Nächste“ wirklich bringt (aus naechstes, von der Oberfläche vorab gewählt): „Als Nächstes“ nennt genau dieses
+export function bericht(V,stand,tag,{naechst=null}={}){const st=lies(stand,V.id),A=V.antworten.map(z=>({text:notation(z.a.s),frage:z.a.frage,stand:wert(st[z.id])})),
  F=ziele(V,'falle').map(z=>({titel:z.falle.titel,art:ART[z.a],stand:wert(st[z.id])})),n=k=>A.filter(a=>a.stand==k).length,fa=F.filter(f=>f.stand<2).length,
  gemeistert=A.every(a=>a.stand==2)&&!fa,fehlt=gemeistert?'Alles sitzt: jede Antwort und jede Falle. Wiederholen hält es frisch.'
   :`Es fehlen noch ${A.length-n(2)} von ${A.length} Antworten und ${fa} von ${F.length} Fallen.`,
  offen=[...V.antworten.filter(z=>wert(st[z.id])==1),...V.antworten.filter(z=>!st[z.id])][0],
- naechstes=offen?`Als Nächstes: ${offen.a.frage}`:gemeistert?'Heute ist nichts fällig.':'Als Nächstes: die Fallen.';
+ naechstes=naechst?`Als Nächstes: ${naechst.art=='antwort'?naechst.a.frage:`die Falle „${naechst.falle.titel}“ (${ART[naechst.a]}).`}`:offen?`Als Nächstes: ${offen.a.frage}`:gemeistert?'Heute ist nichts fällig.':'Als Nächstes: die Fallen.';
  return{name:'Antworten',aeste:{sitzt:n(2),arbeit:n(1),neu:n(0),von:A.length},liste:A.sort((a,b)=>[1,0,2][a.stand]-[1,0,2][b.stand]),fallen:F,naechstes,fehlt,regel:REGEL,gemeistert}}
