@@ -2,10 +2,22 @@
 
 ## Nächster Schritt
 
-GE.2 (Reihenfolge laut Antwort 31.12.: GE.1, GE.2, GE.5+GE.6 in einem Zug, GE.3, GE.4): „Gegen mich spielen“ und „Mit Uhr“ erst nach Einführung und
-Abfragen, sonst kurze Wahl „Erst die Einführung“ / „Trotzdem spielen“ (Knöpfe `data-kf` in `kapLernweg`, `app.js`); erste Partie immer Stufe 1 mit
-Ankündigung; Anfangszüge in Ruhe (antippen überspringt), in den ersten drei Partien sagt der Coach vorher, was passiert; Fallen-Blick nur mit erklärten
-Mustern und einem Satz zur Lage vor der ersten Frage.
+GE.5 + GE.6 in einem Zug (Reihenfolge laut Antwort 31.12.): nach jeder Antwort im Kapitel die Folge am Brett zeigen (Abspieler wie Zeig mir), Bewertungsbalken
+im ganzen Kapitel; „Am besten ist:“ immer mit wem und anstelle welches Zuges, Brett auf diese Stellung zurückstellen; in der Falle Dame b3 8…Ke7 9.De6 matt
+wirklich zeigen (Antwort ge-bestens1). Danach GE.3, GE.4.
+
+## Stand 31.12. (GE.2 fertig)
+
+- `kapitel.js`: `vorFrei` – frei spielen erst nach Einführung und Abfragen; Abfragen erledigt = alle Schritte `zeig` und `blick` (jede Falle gezeigt und
+  erkannt), `voraus`/Musterpartien zählen nicht (voraus kommt erst nach der Theorie). `partien(st)` = `st.p` (zu Ende gespielte Partien; wer vorher pb:/pw:
+  oder Wiederholungen hatte, gilt als erfahren). `spiel`: erste Partie immer Stufe 1 mit Satz `erste`, in den ersten drei `vorab`/`vorab_schnell`,
+  Anfangszüge über `ctx.pause(VOR_MS=900)` (Weiterspielen/Tippen spult vor), danach `ctx.sprungEnde()`. `erklaert`/`blickWahl`: Fallen-Blick nur mit Fallen,
+  deren Folge oder Kurskapitel gesehen ist, sonst zuerst die Folge. `lage`: Satz vor der ersten Blick-Frage („Wir stehen im Göring-Gambit nach 7. Db3, und
+  Schwarz ist am Zug.“).
+- `kapitel/goering.js`: `erklaert:{kurs,folge}` je Falle; lxf7-sg5, sg5-dh5, lxf7-zu-frueh nur in Vertiefungen (Teil 9–11).
+- `app.js`: `data-kf` mit `frei:1`; in `kapSchritt` die Wahl „Erst die Einführung“/„Erst die Abfragen“ (vorgeschlagen) oder „Trotzdem spielen“;
+  Hinweistexte an den Knöpfen; `ctxKap.sprungEnde`.
+- Tests: `tests/ge-lernweg.test.mjs` (+4). Gate 2294 pass, check ok.
 
 ## Stand 31.12. (GE.1 fertig)
 

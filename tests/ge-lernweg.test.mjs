@@ -45,3 +45,46 @@ test('Film der Einführung: endet an der Grenze, überspringt die Vertiefung ohn
 
 test('Film weiter ab dem nächsten Kapitel: zählt ab dort im Fluss bis zur Grenze',async()=>{const R=Ln.neuerStand();R.ku={[E.kurs]:{bis:E.teile[1].bis,r:{}}};
  const L=Kp.lernweg(G,{f:{},s:{}},tag,R,E);await film(R,L.naechstes.ab);assert.equal(R.ku[E.kurs].bis,E.bis);assert.equal(Kp.lernweg(G,{f:{},s:{}},tag,R,E).einf.gesehen,true)});
+
+// GE.2: Nichts Unerklärtes
+const T=Kp.lade(G,JSON.parse(fs.readFileSync(new URL('../kapitel/goering.json',import.meta.url)))),S=Kp.alleSchritte(G),sta=id=>G.stationen.find(q=>q.id==id),
+ fa=q=>G.fallen.filter(f=>q.fallen.includes(f.id)),erledigt=(f)=>Object.fromEntries(S.filter(f).map(s=>[s.id,[1,tag]]));
+
+test('Frei spielen erst nach Einführung und Abfragen (alle zeig und blick); voraus und Theorie zählen nicht',()=>{
+ assert.deepEqual(Kp.vorFrei(G,{f:{},s:{}},tag,{},E),{art:'einf',ab:1},'vorher die Einführung');
+ assert.equal(Kp.vorFrei(G,{f:{},s:{}},tag,mit(E.bis),E).id,'z:kap-goering-f7','danach die erste Abfrage');
+ const st={f:{},s:erledigt(s=>s.art=='zeig'||s.station=='s1')};assert.equal(Kp.vorFrei(G,st,tag,mit(E.bis),E).id,'b:s2','Station für Station');
+ const fertig={f:{},s:erledigt(s=>Kp.FREI_NACH.has(s.art))};assert.equal(Kp.vorFrei(G,fertig,tag,mit(E.bis),E),null,'frei, obwohl voraus und Theorie offen sind');
+ assert.ok(S.some(s=>s.art=='voraus'&&!fertig.s[s.id]));assert.deepEqual(Kp.vorFrei(G,fertig,tag,{},E),{art:'einf',ab:1},'ohne Einführung nie frei');
+ assert.equal(Kp.vorFrei(G,fertig,tag,{},null),null,'ohne Kurs (offline) zählen die Abfragen')});
+
+test('Fallen-Blick: nur Fallen mit gesehener Erklärung, sonst zuerst die Folge; Daten zeigen auf echte Kurskapitel und Folgen',()=>{
+ const titel=new Set(Ku.kapitel(kurs).map(t=>t.k)),fid=new Set(G.folgen.map(f=>f.id));
+ for(const f of G.fallen){assert.ok(f.erklaert,f.id);for(const k of f.erklaert.kurs||[])assert.ok(titel.has(k),k);for(const i of f.erklaert.folge||[])assert.ok(fid.has(i),i)}
+ const LE=st=>Kp.lernweg(G,st,tag,mit(E.bis),E).einf,leer={f:{},s:{}};
+ assert.deepEqual(Kp.blickWahl(sta('s1'),fa(sta('s1')),leer,LE(leer)).fallen.map(f=>f.id),['db3-f7'],'Einführung erklärt die Dame auf b3, nicht g5/h5');
+ assert.deepEqual(Kp.blickWahl(sta('s3'),fa(sta('s3')),leer,null).zeig?.id,'z:kap-goering-gabel','nichts gesehen: zuerst die Folge');
+ for(const q of G.stationen.filter(q=>q.fallen.length)){const st={f:{},s:erledigt(s=>s.art=='zeig'&&s.station==q.id)},b=Kp.blickWahl(q,fa(q),st,null);
+  assert.ok(b.fallen?.length&&b.fallen.every(f=>f.erklaert.folge?.some(i=>q.folgen.includes(i))),`${q.id}: die eigene Folge erklärt mindestens eine Falle`)}
+ const tief=E.vertiefen.find(t=>t.k=='Der Springer springt nach g4'),R={ku:{'e-goering':{bis:tief.bis,r:{},tiefer:{[tief.nr]:true}}}};
+ assert.ok(Kp.blickWahl(sta('s2'),fa(sta('s2')),leer,Kp.lernweg(G,leer,tag,R,E).einf).fallen.some(f=>f.id=='lxf7-sg5'),'Vertiefung gesehen: auch diese Falle')});
+
+test('Satz zur Lage vor der ersten Frage des Fallen-Blicks',()=>{
+ assert.equal(Kp.lage(G,Kp.stellung(T,'dxc3 Nxc3 d6 Bc4 Bg4 Qb3')),'Wir stehen im Göring-Gambit nach 7. Db3, und Schwarz ist am Zug.');
+ assert.equal(Kp.lage(G,Kp.stellung(T,'dxc3 Nxc3 d6 Bc4')),'Wir stehen im Göring-Gambit nach 6. Lc4, und Schwarz ist am Zug.');
+ assert.equal(Kp.lage(G,Kp.stellung(T,'dxc3 Nxc3 d6')),'Wir stehen im Göring-Gambit nach 5… d6, und Weiß ist am Zug.')});
+
+// Partie bis zum ersten eigenen Zug, dann „Aufhören“
+async function anfang(st,o){const log=[],P=[];let sprung=0;const B={game:new Chess(),set(f){this.game=new Chess(f)},arrows(){},hint(){}};
+ const ctx={B,kap:st,tag,say:t=>log.push(t),ask(){},acts(){},line(){},tick(){},alive(){},save(){},talk:{replaceChildren(){}},still:async()=>{},pause:async ms=>{P.push(ms)},sprungEnde:()=>sprung++,
+  analyse:async()=>{throw new Error('kein Stockfish nötig')},brich(){},input:()=>Promise.resolve({aus:true})};
+ const r=await Kp.spiel(ctx,T,{ich:'w',fallen:G.fallen,...o});return{r,log,P,sprung}}
+
+test('Erste Partie immer Stufe 1 mit Ankündigung, Anfangszüge in Ruhe, in den ersten drei Partien sagt der Coach vorher, was kommt',async()=>{
+ let a=await anfang({f:{},s:{}},{stufe:3});assert.equal(a.r.S,1,'Mit Uhr: die erste Partie trotzdem Stufe 1');assert.equal(a.r.aus,true);
+ assert.ok(a.log.includes(Kp.SATZ.erste)&&a.log.includes(Kp.SATZ.vorab)&&a.log.includes(Kp.SATZ.vorab_schnell));assert.ok(a.log.includes(Kp.SATZ.du_stellst)||a.log.includes(Kp.SATZ.ich_stelle),'Ankündigung der Falle');
+ assert.ok(a.log.indexOf(Kp.SATZ.erste)<a.log.indexOf(Kp.SATZ.vorab),'erst die Ankündigung, dann der Vorab-Satz');assert.ok(a.P.filter(ms=>ms==Kp.VOR_MS).length>=G.start.split(' ').length,'jeder Anfangszug in Ruhe über pause');assert.equal(a.sprung,1,'Vorspulen endet vor dem ersten eigenen Zug');
+ const st={f:{},s:{},p:1};a=await anfang(st,{stufe:2});assert.equal(a.r.S,2,'ab der zweiten Partie wie gewählt');assert.ok(!a.log.includes(Kp.SATZ.erste));assert.ok(a.log.includes(Kp.SATZ.vorab),'zweite Partie: noch mit Vorab-Satz');assert.equal(st.p,1,'abgebrochen zählt nicht');
+ a=await anfang({f:{},s:{},p:3},{stufe:2});assert.ok(!a.log.includes(Kp.SATZ.vorab),'ab der vierten Partie ohne');
+ assert.equal(Kp.partien({f:{},s:{}}),0);assert.equal(Kp.partien({f:{},s:{'pb:s1':[1,tag]}}),3,'wer vorher gespielt hat, gilt als erfahren');assert.equal(Kp.partien({f:{},s:{},n:2}),3);
+ assert.ok(Kp.texte(G).includes(Kp.SATZ.vorab)&&Kp.texte(G).includes(Kp.SATZ.frei_einf),'neue Sätze stehen in texte() (Aufnahme als ganze Sätze)')});

@@ -77,8 +77,22 @@ export const einfGesehen=(stand,E)=>!!E&&einfBis(stand,E)>=E.bis;
 export const ABFRAGE=new Set(['zeig','blick','voraus','partie']);
 export function lernweg(K,st,tag,stand,E){const S=alleSchritte(K),b=E?einfBis(stand,E):0,offen=E&&b<E.bis?E.teile.find(t=>t.bis>b):null,tv=E&&stand?.ku?.[E.kurs]?.tiefer;
  const ja=nr=>(typeof tv=='boolean'?tv:tv?.[nr])===true;
- return{einf:E?{...E,gesehen:!offen,begonnen:!!offen&&b>0,vertiefen:E.vertiefen.map(t=>({...t,gesehen:b>=t.bis&&(t.nr>E.bis||ja(t.nr))}))}:null,
+ return{einf:E?{...E,gesehen:!offen,begonnen:!!offen&&b>0,teile:E.teile.map(t=>({...t,gesehen:b>=t.bis})),vertiefen:E.vertiefen.map(t=>({...t,gesehen:b>=t.bis&&(t.nr>E.bis||ja(t.nr))}))}:null,
   abfragen:S.filter(s=>ABFRAGE.has(s.art)),ueben:S.filter(s=>!ABFRAGE.has(s.art)),naechstes:offen?{art:'einf',ab:b>0?offen.nr:1}:naechstes(K,st,tag)}}
+// GE.2: Frei spielen („Gegen mich spielen“, „Mit Uhr“, alle Fallen gemischt) erst nach Einführung und Abfragen. Die Abfragen gelten als erledigt, wenn jede
+// Falle gezeigt und im Fallen-Blick erkannt ist: alle Schritte zeig und blick. voraus und Musterpartien zählen nicht (voraus kommt in naechstes erst nach der
+// Theorie seiner Station, sonst stünde das freie Spiel erst am Ende des Kapitels). Rückgabe: der vorgeschlagene Schritt davor, sonst null.
+export const FREI_NACH=new Set(['zeig','blick']);
+export function vorFrei(K,st,tag,stand,E){const L=lernweg(K,st,tag,stand,E);return L.naechstes.art=='einf'?L.naechstes:L.abfragen.find(s=>FREI_NACH.has(s.art)&&!st.s[s.id])||null}
+// Gespielte Partien im Kapitel (st.p, nur zu Ende gespielte). Wer vor GE.2 schon Partien hatte (Schritte pb:/pw: oder Wiederholungen), gilt als erfahren.
+export const partien=st=>st.p??(st.n||Object.keys(st.s).some(k=>/^p[bw]:/.test(k))?3:0);
+// GE.2: Eine Falle ist erklärt, wenn ihre Folge im Kapitel gesehen ist (f.erklaert.folge) oder ihr Kurskapitel in Einführung oder Vertiefen (f.erklaert.kurs,
+// Titel; LE = lernweg().einf). Ohne Angabe gilt sie als erklärt. Der Fallen-Blick einer Station nimmt nur erklärte Fallen; ist keine erklärt, zuerst die Folge.
+export function erklaert(f,st,LE){const e=f.erklaert;if(!e)return true;if((e.folge||[]).some(i=>st.s['z:'+i]))return true;return!!LE&&[...LE.teile,...LE.vertiefen].some(t=>t.gesehen&&(e.kurs||[]).includes(t.k))}
+export function blickWahl(station,fa,st,LE){const e=fa.filter(f=>erklaert(f,st,LE));if(e.length)return{fallen:e};
+ const z=schritte(station).find(q=>q.art=='zeig'&&fa.some(f=>f.erklaert?.folge?.includes(q.folge)));return z?{zeig:z}:{fallen:fa}}
+// Satz vor der ersten Frage: wo in der Eröffnung wir stehen und wer dran ist (c = Stellung ab der Grundstellung)
+export function lage(K,c){const h=c.history(),n=h.length;return`Wir stehen im ${K.name} nach ${Math.ceil(n/2)}${n%2?'.':'…'} ${de(h.at(-1))}, und ${c.turn()=='w'?'Weiß':'Schwarz'} ist am Zug.`}
 // Vorausschauen: Zugfolge der Länge tiefe aus der Theorie, dann drei Möglichkeiten für den nächsten Zug, davon genau eine gut
 export function vorausFrage(T,linien,tiefe,rng=Math.random){for(let v=0;v<80;v++){const L=linien[rng()*linien.length|0],z=L.z.map(sanVon),ab=rng()*Math.max(1,z.length-tiefe)|0,vor=z.slice(0,ab),zug=z.slice(ab,ab+tiefe),soll=z[ab+tiefe];if(!soll)continue;
   const n=geh(T,[...vor,...zug].join(' '));if(n<0||!(verlust(T,n,soll)<GUT))continue;const f=T.k[n].filter(e=>verlust(T,n,e[0])>=8&&ohne(e[0])!=ohne(soll)).sort(()=>rng()-.5).slice(0,2);if(f.length<2)continue;
@@ -91,7 +105,8 @@ export const SATZ={richtig:'Richtig erkannt.',falle:'Das war eine Falle.',sicher
  blick:'Ist dieser Zug gut, oder tappt man in eine Falle?',du_b:'Ich spiele Weiß. Spiel du Caro-Kann.',du_w:'Jetzt bist du Weiß, und ich spiele Caro-Kann.',ich_stelle:'Ich stelle dir eine Falle. Tapp nicht hinein.',du_stellst:'Stell mir eine Falle. Der Tipp zeigt dir den Weg.',beide:'Heute sage ich nicht, wann eine Falle kommt.',uhr:'An der kritischen Stelle läuft die Uhr. Zehn Sekunden.',
  spaeter:'Wir steigen ein paar Züge später ein.',halt:'Halt kurz an. Hier liegt eine Falle.',mein_fehler:'Halt kurz an. Mein letzter Zug war ein Fehler.',getappt:'Du bist in die Falle getappt.',vermieden:'Falle erkannt und vermieden.',genau:'Genau, das ist die Strafe.',bestraft:'Genau, das bestraft meinen Fehler.',mehr:'Da war mehr drin. Was hat mein letzter Zug hergegeben?',teuer:'Dieser Zug kostet zu viel.',ungenau:'Spielbar, aber ungenau.',
  keine:'Diesmal kam keine Falle aufs Brett. Dein Weg war trotzdem gesund.',wegvon:'Der Zug ist gut, führt aber von der Falle weg. Probier einen anderen.',fertig:'Runde geschafft.',theorie:'Spiel den Hauptweg selbst. Andere gute Züge erkenne ich an.',auch:'Auch gut. Wir bleiben beim Hauptweg.',ende_linie:'Bis hierher reicht der Hauptweg. Gut gespielt.',
- voraus:'Stell dir die Züge nur im Kopf vor. Welcher Zug ist danach richtig?',voraus_ja:'Richtig vorausgesehen.',voraus_nein:'Schau, was auf dem Brett steht.',halten:'Halte, was du hast.',weg:'Damit gibst du zu viel her.',gehalten:'Gehalten. Genau so geht das.',raten:'Rate den nächsten Zug.',meister:'Genau wie in der Partie.',gut_auch:'Auch ein guter Zug. In der Partie kam:',nicht:'Hier gab es Besseres. In der Partie kam:'};
+ voraus:'Stell dir die Züge nur im Kopf vor. Welcher Zug ist danach richtig?',voraus_ja:'Richtig vorausgesehen.',voraus_nein:'Schau, was auf dem Brett steht.',halten:'Halte, was du hast.',weg:'Damit gibst du zu viel her.',gehalten:'Gehalten. Genau so geht das.',raten:'Rate den nächsten Zug.',erste:'Die erste Partie spielen wir mit Ankündigung.',vorab:'Zuerst ziehe ich die Anfangszüge vor, danach bist du am Zug.',vorab_schnell:'Kennst du sie schon, tipp auf Weiterspielen.',
+ frei_einf:'Die Einführung zeigt dir zuerst die Idee, die Zugfolge und die Muster.',frei_abfr:'Ein paar Fallen zeige ich dir zuerst in den Abfragen.',frei_frage_e:'Willst du erst die Einführung sehen?',frei_frage_a:'Willst du erst die Abfragen machen?',erst_zeigen:'Diese Fallen zeige ich dir zuerst.',meister:'Genau wie in der Partie.',gut_auch:'Auch ein guter Zug. In der Partie kam:',nicht:'Hier gab es Besseres. In der Partie kam:'};
 // Ansage zu Beginn einer Partie: nennt das Kapitel eigene Sätze (du_b, du_w), gelten die
 export const satz=K=>({...SATZ,...K.saetze});
 export const texte=K=>[...new Set([...Object.values(satz(K)),K.titel+'.',...K.fallen.flatMap(f=>[f.titel+'.',f.muster,f.strafe,...f.orte.map(o=>o[2]),...f.frei.map(o=>o[2])]),...K.theorie.flatMap(t=>[t.titel+'.',...t.z.filter(Array.isArray).map(x=>x[1])]),...K.pruef.flatMap(p=>[p.titel+'.',p.text,...p.tipps]),...K.partien.flatMap(p=>[p.titel+'.',p.intro,p.ende])])];
@@ -105,7 +120,7 @@ async function urteile(ctx,T,n,fen,san){const e=kante(T,n,san);if(e)return{v:ver
 async function gegner(ctx,T,n,c,P){const e=n>=0&&T.k[n].length?coachZug(T,n,P):null;if(e)return e[0];const r=await ctx.analyse(c.fen(),{ms:300,elo:ctx.elo});return c.moves({verbose:true}).find(m=>m.lan==(r.best||r[0].pv[0])).san}
 
 export async function blick(ctx,T,fallen,{n=6,uhr=false}={}){const R=blickRunde(T,fallen,n);let ok=0;klar(ctx);
- for(const[i,o]of R.entries()){const c=stellung(T,o.weg),fen=c.fen(),letzt=c.history({verbose:true}).at(-1);ctx.talk.replaceChildren();ctx.bar(i/R.length);ctx.B.set(fen,{side:o.opfer,last:letzt});ctx.line('Fallen-Blick',c);await ctx.still(700);
+ for(const[i,o]of R.entries()){const c=stellung(T,o.weg),fen=c.fen(),letzt=c.history({verbose:true}).at(-1);ctx.talk.replaceChildren();ctx.bar(i/R.length);ctx.B.set(fen,{side:o.opfer,last:letzt});ctx.line('Fallen-Blick',c);if(!i)ctx.say(lage(T.K,c),'',null);await ctx.still(700);
   const[a,b]=lan(fen,o.zug);ctx.B.arrows([[a,b,'#1f6fb2']]);ctx.say(`${o.opfer=='w'?'Weiß':'Schwarz'} will ${de(o.zug)} spielen.`,'',null);ctx.ask(SATZ.blick);const t0=Date.now(),v=await ctx.choose([['Guter Zug','g'],['Falle!','f']]);ctx.alive();ctx.ask('');
   const sek=(Date.now()-t0)/1e3,ja=(v=='f')==o.falsch;if(ja)ok++;ctx.say(ja?SATZ.richtig:o.falsch?SATZ.fehl_falle:SATZ.fehl_sicher,ja?'good':'trap');
   if(o.falsch){await setze(ctx,c,o.zug,'Fallen-Blick');await ctx.pause(500);if(ja)await strafe(ctx,T,c,kante(T,o.n,o.zug)[4],o.falle);else{ctx.say(o.falle.muster);await zeigeFolge(ctx,c.fen(),folge(T,kante(T,o.n,o.zug)[4],3))}ctx.say(o.falle.strafe);ctx.say(SATZ.besser);ctx.say(`${de(T.k[o.n][0][0])}. ${o.text}`)}
@@ -119,15 +134,18 @@ async function strafe(ctx,T,c,n,falle){let sauber=true;const fen=c.fen(),s=c.tur
   sauber=false;ctx.say(SATZ.mehr,'trap');await ctx.pause(700);ctx.B.set(fen)}}
 
 // Eine Partie gegen den Coach. ich: Farbe des Spielers, fallen: Auswahl, stufe 1 bis 3
-export async function spiel(ctx,T,{ich,fallen,stufe:st0}){const st=ctx.kap,S=st0||stufe(st,fallen,ich),wo=`${T.K.name}, Stufe ${S}`;let offen=T.orte.filter(o=>fallen.includes(o.falle));
+// GE.2: Die erste Partie im Kapitel ist immer Stufe 1 mit Ankündigung; in den ersten drei sagt der Coach vorher, was passiert. Die Anfangszüge laufen in Ruhe
+// (ctx.pause: „Weiterspielen“ oder Tippen aufs Brett spult vor, ctx.sprungEnde beendet das Vorspulen vor dem ersten eigenen Zug).
+export const VOR_MS=900;
+export async function spiel(ctx,T,{ich,fallen,stufe:st0}){const st=ctx.kap,gp=partien(st),S0=st0||stufe(st,fallen,ich),S=gp?S0:1,wo=`${T.K.name}, Stufe ${S}`;let offen=T.orte.filter(o=>fallen.includes(o.falle));
  // Stufe 1: nur eine Falle, die am wenigsten geübte; sonst alle
  if(S==1){const l=[...new Set(offen.map(o=>o.falle))].map(f=>[f,st.f[f.id]?.[art(f,ich)]?.r||0]).sort((a,b)=>a[1]-b[1]||Math.random()-.5);offen=offen.filter(o=>o.falle==l[0][0])}
  // Wege, die noch nicht geübt sind, bekommen mehr Gewicht
  const gew=o=>{const x=st.f[o.falle.id]?.[art(o.falle,ich)];return!x?1:(x.w.includes(o.weg)?.45:1)*(faellig(x,ctx.tag)?1:.6)},plane=()=>naehe(T,new Map(offen.map(o=>[o.n,gew(o)])),ich,hilft);
  const hilft=S==1&&offen[0]?.falle.wer==ich,vor=einstieg(T,offen,gew,ich,Math.random,hilft);let P=plane(),n=geh(T,vor),c=stellung(T,vor),treffer=0,fehler=0,nach=0,ruhe=0,strafK=null;const erg=[];klar(ctx);
- ctx.B.set(new Chess().fen(),{side:ich});ctx.say(satz(T.K)['du_'+ich]);
- if(S==1){const f=offen[0].falle;ctx.say(f.wer==ich?SATZ.du_stellst:SATZ.ich_stelle);ctx.say(f.titel+'.');ctx.say(f.muster)}else ctx.say(S==2?SATZ.beide:SATZ.uhr);if(vor)ctx.say(SATZ.spaeter);
- {const d=new Chess();for(const s of (T.start+' '+vor).trim().split(' ')){const m=d.move(s);await ctx.still(330);ctx.B.set(d.fen(),{last:m});ctx.tick()}}
+ ctx.B.set(new Chess().fen(),{side:ich});ctx.say(satz(T.K)['du_'+ich]);if(S<S0)ctx.say(SATZ.erste);
+ if(S==1){const f=offen[0].falle;ctx.say(f.wer==ich?SATZ.du_stellst:SATZ.ich_stelle);ctx.say(f.titel+'.');ctx.say(f.muster)}else ctx.say(S==2?SATZ.beide:SATZ.uhr);if(gp<3){ctx.say(SATZ.vorab);ctx.say(SATZ.vorab_schnell)}if(vor)ctx.say(SATZ.spaeter);
+ {const d=new Chess();for(const s of (T.start+' '+vor).trim().split(' ')){const m=d.move(s);await ctx.pause(VOR_MS);ctx.B.set(d.fen(),{last:m});ctx.tick()}ctx.sprungEnde()}
  const knoepfe=(fen,tipp)=>ctx.acts([['Tipp',tipp],['Aufhören',()=>ctx.brich({aus:1})]]);
  for(;;){if(c.isGameOver())break;const dran=c.turn(),fen=c.fen();ctx.line(wo,c);
   if(dran!=ich){// Zug des Coachs
@@ -156,7 +174,7 @@ export async function spiel(ctx,T,{ich,fallen,stufe:st0}){const st=ctx.kap,S=st0
   if(strafK){if(strafK.nach--<=0)strafK=null;else strafK.erst=false}
   // Ende: keine Falle mehr erreichbar (nach einer Falle noch ein ruhiger Zug), oder der Baum ist zu Ende
   const p=n>=0?(T.k[n].length?P[n]:0):0;if(!strafK&&(p<(erg.length?.12:.02))&&(ruhe++>=(erg.length?1:3)))break}
- ctx.ask('');ctx.acts([]);if(!erg.length)ctx.say(SATZ.keine);else ctx.say(SATZ.fertig,'good');return{erg,treffer,fehler,fen:c.fen(),S}}
+ ctx.ask('');ctx.acts([]);st.p=gp+1;ctx.save();if(!erg.length)ctx.say(SATZ.keine);else ctx.say(SATZ.fertig,'good');return{erg,treffer,fehler,fen:c.fen(),S}}
 
 // Mehrere kurze Partien hintereinander. Rückgabe wie spiel (letzte Partie), treffer und von über alle
 export async function runde(ctx,T,o,partien=2){let r,treffer=0,von=0;for(let i=0;i<partien;i++){r=await spiel(ctx,T,o);treffer+=r.treffer;von+=r.erg.length;if(r.aus||i==partien-1)break;const v=await ctx.choose([[`Nächste Partie (${i+2} von ${partien})`,'n',1],['Aufhören','x']]);ctx.alive();if(v=='x')break}
