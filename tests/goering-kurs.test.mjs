@@ -11,6 +11,8 @@ test('GG.3 Kurs: Prüfung ohne Fehler, Form wie die Serie', () => {
   assert.equal(K.seite, 'w'); assert.equal(K.stand, 'entwurf'); assert.equal(K.stufe, 1400);
   assert.ok(K.muster.includes('m-f7-f2') && K.muster.includes('m-koenig-im-zentrum'));
   assert.equal(K.ueben.length, 2); assert.ok(K.kurzfassung.length >= 1);
+  const gezeigt = new Set([...K.teile.flatMap(t => t.muster || []), ...P.flatMap(b => [...(b.muster || []), ...(b.frage?.muster || [])])]);
+  for (const m of K.muster) assert.ok(gezeigt.has(m), `${m} wird nie gezeigt`);
 });
 
 test('GG.3 Kurs: Kern mit 8 bis 12 Haltepunkten, mindestens sechs Fragen, vier davon mit Karte', () => {

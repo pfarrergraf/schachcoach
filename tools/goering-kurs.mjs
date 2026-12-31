@@ -83,7 +83,7 @@ const teile = [
   ['Nh6', 'Schwarz deckt f7 noch einmal, diesmal mit dem Springer.', {a: 'h6f7'}],
   'Schwarz hat sich gehalten, aber er musste genau ziehen. Du stehst etwa einen halben Bauern besser.']},
 
- {k: 'Der Läufer schlägt auf f3', art: 'falle', fuer: 'w', gesund: true, s: s('dxc3 Nxc3 d6 Bc4 Bg4 Qb3'),
+ {k: 'Der Läufer schlägt auf f3', art: 'falle', fuer: 'w', gesund: true, muster: ['m-koenig-im-zentrum'], s: s('dxc3 Nxc3 d6 Bc4 Bg4 Qb3'),
   verteidigung: {s: 'Qd7', t: 'Richtig ist die Dame nach d7. Sie deckt f7, und schlägt dein Läufer dort, nimmt die Dame zurück.'}, z: [
   ['Bxf3', 'Schwarz schlägt deinen Springer. Eine Figur mehr, denkt er. Das ist ein schwerer Fehler.', {m: '??'}],
   {q: 'Schwarz hat deinen Springer geschlagen. Du darfst zurückschlagen, aber es gibt etwas viel Stärkeres. Was spielst du?', m: 'Bxf7+',
@@ -110,10 +110,8 @@ const teile = [
    sonst: 'Gesucht ist der Bauer nach e5. Er greift den Springer an, und der muss das Feld räumen.', karte: true, a: 'e5f6', f: 'e4 g4'},
   ['', 'Wohin mit dem Springer? Die Felder e4 und g4 sehen natürlich aus. Beide sind Fallen, die du gleich kennenlernst.', {f: 'e4 g4'}],
   ['d5', 'Die beste Antwort ist der Gegenstoß nach d5. Der Bauer greift deinen Läufer an.', {m: '!', a: 'd5c4r'}],
-  ['exf6 dxc4', 'Du schlägst den Springer, Schwarz schlägt den Läufer. Beide haben eine Figur genommen.'],
-  ['Qxd8+ Nxd8', 'Du tauschst die Damen mit Schach.'],
-  ['fxg7 Rg8', 'Dein Bauer schlägt auf g7 und greift den Turm an. Der Turm geht nach g8.', {f: 'g7'}],
-  ['Bh6', 'Der Läufer auf h6 deckt g7.', {a: 'h6g7'}],
+  ['exf6 dxc4 Qxd8+ Nxd8', 'Beide schlagen eine Figur, dann tauschst du die Damen mit Schach.'],
+  ['fxg7 Rg8 Bh6', 'Dein Bauer schlägt auf g7, der Turm weicht aus, und der Läufer auf h6 deckt g7.', {a: 'h6g7'}],
   'Das Material ist gleich, die Stellung auch. Gegen den besten Zug bringt der Stoß hier keinen Vorteil. Aber Schwarz musste diesen einen Zug finden.']},
 
  {k: 'Der Springer springt nach e4', art: 'falle', fuer: 'w', gesund: true, haeufig: {n: 113, anteil: 0.32, stufe: '1400'}, s: s('dxc3 Nxc3 Bb4 Bc4 Nf6 e5'),
@@ -174,10 +172,8 @@ const teile = [
    sonst: 'Gesucht ist der Läufer nach g5. Er greift den Springer an, der d5 deckt.', karte: true, a: 'g5f6 f6d5', f: 'd5'},
   ['h6 Bxf6 Qxf6', 'Schwarz fragt den Läufer, du tauschst auf f6.'],
   ['Nd5 Qd8', 'Dein Springer besetzt d5 und greift Dame und c7 an. Die Dame geht zurück.', {a: 'd5c7', f: 'd5'}],
-  ['b4 Bb6', 'Dein Bauer jagt den Läufer.'],
-  ['a4 a6', 'Der nächste Bauer droht, den Läufer noch weiter zu jagen.', {a: 'a4a5'}],
-  ['Nxb6 cxb6', 'Du tauschst den Läufer. Schwarz hat jetzt zwei Bauern auf der b-Linie.', {f: 'b7 b6'}],
-  ['b5 Ne7', 'Dein Bauer vertreibt den Springer.'],
+  ['b4 Bb6 a4 a6', 'Deine Bauern jagen den Läufer.', {a: 'a4a5'}],
+  ['Nxb6 cxb6 b5 Ne7', 'Du tauschst den Läufer, Schwarz hat zwei Bauern auf der b-Linie, und dein Bauer vertreibt den Springer.', {f: 'b7 b6'}],
   'Für den Bauern hast du Raum und aktive Figuren, mehr nicht. Die Rechnung sagt: ausgeglichen. Das ist der Preis des Gambits gegen genaues Spiel.']},
 
  {k: 'Schwarz lehnt ab', s: KERN, z: [
@@ -189,8 +185,7 @@ const teile = [
    t: 'Der Springer geht nach c3. Er deckt das Schach und greift die Dame auf d5 an. Du gewinnst Zeit.',
    h: 'Ein Springer kann das Schach decken.',
    sonst: 'Gesucht ist der Springer nach c3. Er deckt das Schach und trifft die Dame.', karte: true, a: 'c3d5', f: 'd5'},
-  ['Bg4 Be2', 'Schwarz fesselt deinen Springer auf f3. Dein Läufer auf e2 hebt die Fesselung auf.', {a: 'g4d1r'}],
-  ['Bxf3 Bxf3 Qc4', 'Schwarz tauscht auf f3, die Dame weicht nach c4 aus.'],
+  ['Bg4 Be2 Bxf3 Bxf3 Qc4', 'Schwarz fesselt deinen Springer und tauscht ihn ab. Die Dame weicht nach c4 aus.'],
   ['Qb3 Qxb3 axb3', 'Du bietest den Damentausch an. Nach dem Schlag mit dem a-Bauern ist die a-Linie für deinen Turm offen.', {a: 'a1a7'}],
   ['Nxd4 Bxb7 Rb8 Rxa7', 'Schwarz holt sich den Bauern d4, du nimmst dafür zwei Bauern am Damenflügel.'],
   'Das Endspiel ist ausgeglichen. Gegen die Ablehnung hast du keinen Vorteil, aber auch keinen Bauern weniger.']},
@@ -223,16 +218,14 @@ const teile = [
    ok: {Bf4: 'Auch gut: Der Läufer kommt aktiv ins Spiel.', Bb3: 'Auch gut: Der Läufer geht schon vorsorglich aus dem Weg.',
         Re1: 'Gut: Der Turm stellt sich hinter den Bauern e4.', Be3: 'Auch gut: Der Läufer kommt ins Spiel.'},
    sonst: 'Gesucht ist der Bauer nach h3. Er nimmt dem Läufer c8 das Feld g4.', a: 'h3g4', f: 'g4'},
-  ['O-O Be3', 'Schwarz rochiert, dein Läufer geht nach e3.'],
-  ['h6 Rc1', 'Dein Turm kommt auf die offene c-Linie.', {a: 'c1c7'}],
-  ['a6 Re1', 'Der andere Turm geht nach e1, hinter den Bauern e4.', {f: 'e4'}],
-  ['Be6 Nd5', 'Dein Springer besetzt d5. Alle deine Figuren stehen aktiv.', {f: 'd5'}],
+  ['O-O Be3 h6 Rc1', 'Dein Läufer geht nach e3, der Turm auf die offene c-Linie.', {a: 'c1c7'}],
+  ['a6 Re1 Be6 Nd5', 'Der andere Turm stellt sich hinter den Bauern e4, und dein Springer besetzt d5. Alle deine Figuren stehen aktiv.', {f: 'd5'}],
   'Die Rechnung sieht Schwarz minimal vorn, etwa zwei Zehntel eines Bauern. Praktisch ist das ausgeglichen: Du hast Raum und Spiel, Schwarz einen Bauern mehr, der wenig tut.',
   'Mit diesem Plan stehst du nicht schlechter, auch wenn dir ein Bauer fehlt.']},
 
  {k: 'Was der Bauer bringt', s: 'e4 e5 Nf3 Nc6 d4 exd4', z: [
   ['', 'Noch einmal zur Stellung vor dem Gambit. Wie spielen andere hier?', {f: 'd4'}],
-  {stat: true, stufen: ['1400', '1600', '2000'], text: 'Das Gambit ist selten, holt aber auf 1600 63 von 100 Punkten.'},
+  {stat: true, stufen: ['1400', '1600', '2000'], text: 'Das seltene Gambit holt online 58 bis 63 von 100 Punkten.'},
   'Belegt überlegen ist das Gambit trotzdem nicht. Über viele Partien ist der Vorsprung klein und kann Zufall sein. Aber dein Gegner muss Fragen beantworten, die er selten übt.']},
 
  {k: 'Der Hauptweg', s: s('dxc3 Nxc3 Bb4 Bc4 Bxc3+ bxc3 Nf6'), z: [
@@ -242,26 +235,18 @@ const teile = [
    h: 'Der König müsste bei der kurzen Rochade über f8 ziehen.',
    ok: {e5: 'Auch gut: der bekannte Stoß nach e5. Die beste Antwort ist wieder der Gegenstoß nach d5.'},
    sonst: 'Gesucht ist der Läufer nach a3. Von dort kontrolliert er f8.', karte: true, a: 'a3f8', f: 'f8'},
-  ['Na5 Bd3', 'Der Springer greift deinen Läufer an, der Läufer geht nach d3.'],
-  ['d6 e5', 'Schwarz stellt den Bauern nach d6 dazwischen, du stößt nach e5.'],
-  ['Nd7 O-O O-O', 'Der Springer weicht aus, und beide rochieren.'],
-  ['exd6 cxd6 Bxd6', 'Du holst den Bauern zurück. Jetzt ist das Material gleich.'],
-  ['Re8 Re1 Nf8', 'Beide Türme kommen auf die e-Linie.'],
-  ['Rxe8 Qxe8 Qd2 Be6', 'Die Türme werden getauscht.'],
-  ['Bxf8 Qxf8 Ng5 g6', 'Du tauschst den Springer auf f8, dein Springer springt nach g5.'],
-  ['Nxe6 fxe6', 'Der Springer nimmt den Läufer. Schwarz hat jetzt einen schwachen Bauern auf e6.', {f: 'e6'}],
-  ['Re1 Qd6 Qe2 Rf8', 'Turm und Dame zielen auf e6.'],
-  ['Rd1 Qe7 g3 Kg7', 'Du stellst den Turm auf die offene d-Linie.'],
-  ['Bc2 b6 Qe5+ Qf6', 'Die Dame dringt mit Schach nach e5 ein.'],
-  ['Rd7+ Rf7 Rxf7+ Kxf7', 'Dein Turm gibt auf d7 Schach, und die Türme werden getauscht.'],
+  ['Na5 Bd3 d6 e5', 'Der Springer jagt deinen Läufer, Schwarz stellt den Bauern nach d6 dazwischen, und du stößt nach e5.'],
+  ['Nd7 O-O O-O exd6 cxd6 Bxd6', 'Beide rochieren, dann holst du den Bauern zurück. Jetzt ist das Material gleich.'],
+  ['Re8 Re1 Nf8 Rxe8 Qxe8 Qd2 Be6 Bxf8 Qxf8', 'Die Türme werden getauscht, dann dein Läufer gegen den Springer auf f8.'],
+  ['Ng5 g6 Nxe6 fxe6', 'Dein Springer nimmt den Läufer. Schwarz hat jetzt einen schwachen Bauern auf e6.', {f: 'e6'}],
+  ['Re1 Qd6 Qe2 Rf8 Rd1 Qe7 g3 Kg7 Bc2 b6', 'Turm und Dame zielen auf e6, dann wechselt der Turm auf die offene d-Linie.'],
+  ['Qe5+ Qf6 Rd7+ Rf7 Rxf7+ Kxf7', 'Die Dame dringt mit Schach ein, und die Türme werden getauscht.'],
   ['Qc7+ Qe7 Qf4+ Qf6 Qc7+', 'Jetzt gibt die Dame Schach um Schach.'],
   'Hier kann Weiß die Züge wiederholen, dann ist es remis. Wer mehr will, behält die Damen: Du stehst etwa einen halben Bauern besser, mehr nicht.']},
 
  {k: 'Was du mitnimmst', z: [
-  'Das Göring-Gambit gibt einen Bauern für Zeit und offene Linien. Dein Ziel heißt f7.',
-  'Vier Muster tragen fast jede Partie: der Läufer nach c4, die Dame nach b3, der Bauernstoß nach e5 gegen den Springer f6 und das Opfer auf f7, wenn danach ein Schach mit Gewinn folgt.',
-  'Gegen die ruhige Verteidigung und gegen den Gegenstoß nach d5 hast du keinen Vorteil, aber gutes Spiel. Ein Bauer weniger ist hier kein Grund zur Sorge.',
-  'Und prüf vor jedem Schach auf b4, ob ein schwarzer Springer auf c3 schlagen kann. So stellst du die Fallen und tappst selbst in keine.']}];
+  'Das Göring-Gambit gibt einen Bauern für Zeit und offene Linien. Dein Ziel heißt f7, und vier Muster bringen dich hin: der Läufer nach c4, die Dame nach b3, der Bauer nach e5 und das Opfer auf f7, wenn danach ein Schach mit Gewinn folgt.',
+  'Gegen genaue Verteidigung hast du keinen Vorteil, aber gutes Spiel. Prüf vor jedem Schach auf b4, ob ein schwarzer Springer auf c3 schlagen kann, dann tappst du selbst in keine Falle.']}];
 
 // Herkunft eintragen (Startstellung je Teil wie kurse.js: fen, sonst s, sonst Ende des letzten Hauptteils)
 const neben = T => T.art == 'abweichung' || T.art == 'falle' || T.tiefer;

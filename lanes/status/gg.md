@@ -14,22 +14,26 @@ Nach einem Fehler: Grund und Widerlegung (`strafe` der Falle bzw. Baum-pv), dann
 
 - `tools/goering-kurs.mjs` erzeugt `kurse/e-goering.json` (Herkunft je Halbzug automatisch: B aus `book.json`, S wenn der Zug in den
   human.json-Daten des Baumknotens steht, sonst E) und legt Werte des Baums (Stockfish Tiefe 24/30) in `kurse/e-goering.wert.json`; den Rest
-  rechnete `kurs-pruef --wert` (63 Stellungen, 3 s). `node tools/kurs-pruef.mjs e-goering`: gut, 126 Schritte, 17 Fragen, 4 Hinweise
+  rechnete `kurs-pruef --wert` (63 Stellungen, 3 s). `node tools/kurs-pruef.mjs e-goering`: gut, 111 Schritte, 17 Fragen, 4 Hinweise
   (Merkspruch fehlt – Integrator; keine belegte Partie; zwei Fallen ohne `haeufig`, weil human.json dort nichts zählt: roh n = 13 bzw. 4).
 - Aufbau nach gg-vorbild1: Schock (Matt in neun Zügen), Idee (ein Bauer für Zeit, Ziel f7), dann nach Mustern: Läufer nach c4, Dame nach b3
   (mit 7…Dd7! 8.Sg5), Bauer nach e5 (mit 7…d5! bis zum gleichen Endspiel), ruhige Verteidigung (Plan Lg5/Lxf6/Sd5/b4/a4, 0,00), Ablehnung 4…d5
   (Plan Sc3/Le2/Db3, 0,00), „Wenn der Angriff versandet“ (h3/Le3/Tc1/Te1/Sd5, −0,24 ehrlich genannt), Tafel, Hauptweg bis 30.Dc7+ (Wiederholung,
-  Weiß etwa +0,5), „Was du mitnimmst“. Kern 10 Haltepunkte, 17 Fragen (9 mit Karte), jede `ok`-Antwort im Baum gesund (Test).
+  Weiß etwa +0,5), „Was du mitnimmst“. Kern 10 Haltepunkte, 17 Fragen (9 mit Karte), jede `ok`-Antwort im Baum gesund (Test). Verweise: `m-f7-f2` (Idee, Dame nach b3),
+  `m-koenig-im-zentrum` (Matt-Falle); der Test verlangt, dass jede Kennung aus `K.muster` an einem Teil oder Schritt steht.
+- GG.6(a) steht nicht im Film, weil der Kern an der Zeitgrenze liegt; die Übungen nach jedem Kapitel kommen als Daten und Logik in GG.6
+  (`kapitel/goering.js`), wie GG.6(a) es erlaubt.
 - Fallen: Kern Lxf3?? (Matt), Se4?? (Dd5, 32 %, n = 113) für Weiß, Gabel auf c3 (9,4 %, n = 138) gegen Weiß; Vertiefung ab 1600: Sg4? (17 %),
   Lxf7+?? zu früh (4,3 %, n = 234), Sg5/Dh5 (offene Linien). Vertiefungen: 5.Lc4 cxb2 (1800), 4…Sf6 mit Ld2 statt Sc3 (1600).
 - Nachtrag erledigt: `lxf7-sg5` Muster nennt jetzt auch „die Dame gibt auf d5 Schach und nimmt einen losen Läufer“; im Kurs steht das als Satz.
 - Annahmen: keine Partie (kein Netz, roh/elite nur Lichess-Namen); nur eine Tafel, weil `kurse/stufen.json` nur die Stellung nach 3…exd4 führt
   (c3: 5 bis 13 %, 0,58 bis 0,63 Punkte; Sxd4 0,53 bis 0,56); Übung 1 mit `ziel:'remis'` statt `halten` (Stimmpaket kennt die halten-Sätze nicht).
-  Laufzeit grob geschätzt (140 Wörter je Minute, 1,2 s je Zug, 8 s je Frage): Kern 15,7 min, Kern samt Fallen 18,7 min.
+  Laufzeit grob geschätzt (140 Wörter je Minute, 1,2 s je Zug, 8 s je Frage), nach dem Straffen: Kern 15,0 min, Kern samt Fallen 18,0 min;
+  dieselbe Formel gibt e-london 14,8/17,8 und e-italienisch 13,2/16,0, die Formel schätzt also hoch, e-goering liegt auf Höhe des Piloten.
 - Durchsicht 390×800 hell und dunkel (Kopie von `tests/kurse-serie-e-sicht.mjs` außerhalb des Repos, Port 9003, Fehlzüge für alle 17 Fragen):
-  jede Frage mit Fehlzug (Grund erscheint) und richtig („Richtig.“), Vertiefungsfrage Ja/Nein richtig. Messfehler „blase“ nur bei Fragen in
-  Fallen und im Teil mit Musterverweis: Das Skript springt per Link in die Frage, deshalb kommen die Fallen-Sätze und „Das kennst du aus …“ erst
-  bei der Antwort (sonst beim Fehlzug bzw. ersten Bild). Tafel: die App zeigt am Handy alle sechs Online-Stufen plus Großmeister, `stufen` wirkt
+  jede Frage mit Fehlzug (Grund erscheint) und richtig („Richtig.“), Vertiefungsfrage Ja/Nein richtig. Meldung „blase“ nur bei Fragen in
+  Fallen und im Teil mit Musterverweis, wenn das Skript per Link direkt in die Frage springt: Dann kommen die Fallen-Sätze und „Das kennst du
+  aus …“ erst bei der Antwort. Gegenprobe (Sprung auf den Schritt davor, Film läuft in die Frage, Fragen Db3 und Dd5): alle Blasen sichtbar. Tafel: die App zeigt am Handy alle sechs Online-Stufen plus Großmeister, `stufen` wirkt
   nur im Film; der Großmeister-Block ragt bei 390×800 hinaus (unter `wiring`). Bilder: /tmp/kurse-serie-e-sicht/e-goering/.
 
 ## Sprüche

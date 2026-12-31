@@ -292,6 +292,9 @@
    "art": "falle",
    "fuer": "w",
    "gesund": true,
+   "muster": [
+    "m-koenig-im-zentrum"
+   ],
    "s": "e4 e5 Nf3 Nc6 d4 exd4 c3 dxc3 Nxc3 d6 Bc4 Bg4 Qb3",
    "verteidigung": {
     "s": "Qd7",
@@ -404,33 +407,18 @@
      }
     ],
     [
-     "exf6 dxc4",
-     "Du schlägst den Springer, Schwarz schlägt den Läufer. Beide haben eine Figur genommen.",
+     "exf6 dxc4 Qxd8+ Nxd8",
+     "Beide schlagen eine Figur, dann tauschst du die Damen mit Schach.",
      {
-      "h": "EE"
+      "h": "EEEE"
      }
     ],
     [
-     "Qxd8+ Nxd8",
-     "Du tauschst die Damen mit Schach.",
-     {
-      "h": "EE"
-     }
-    ],
-    [
-     "fxg7 Rg8",
-     "Dein Bauer schlägt auf g7 und greift den Turm an. Der Turm geht nach g8.",
-     {
-      "f": "g7",
-      "h": "EE"
-     }
-    ],
-    [
-     "Bh6",
-     "Der Läufer auf h6 deckt g7.",
+     "fxg7 Rg8 Bh6",
+     "Dein Bauer schlägt auf g7, der Turm weicht aus, und der Läufer auf h6 deckt g7.",
      {
       "a": "h6g7",
-      "h": "E"
+      "h": "EEE"
      }
     ],
     "Das Material ist gleich, die Stellung auch. Gegen den besten Zug bringt der Stoß hier keinen Vorteil. Aber Schwarz musste diesen einen Zug finden."
@@ -726,33 +714,19 @@
      }
     ],
     [
-     "b4 Bb6",
-     "Dein Bauer jagt den Läufer.",
-     {
-      "h": "EE"
-     }
-    ],
-    [
-     "a4 a6",
-     "Der nächste Bauer droht, den Läufer noch weiter zu jagen.",
+     "b4 Bb6 a4 a6",
+     "Deine Bauern jagen den Läufer.",
      {
       "a": "a4a5",
-      "h": "EE"
+      "h": "EEEE"
      }
     ],
     [
-     "Nxb6 cxb6",
-     "Du tauschst den Läufer. Schwarz hat jetzt zwei Bauern auf der b-Linie.",
+     "Nxb6 cxb6 b5 Ne7",
+     "Du tauschst den Läufer, Schwarz hat zwei Bauern auf der b-Linie, und dein Bauer vertreibt den Springer.",
      {
       "f": "b7 b6",
-      "h": "EE"
-     }
-    ],
-    [
-     "b5 Ne7",
-     "Dein Bauer vertreibt den Springer.",
-     {
-      "h": "EE"
+      "h": "EEEE"
      }
     ],
     "Für den Bauern hast du Raum und aktive Figuren, mehr nicht. Die Rechnung sagt: ausgeglichen. Das ist der Preis des Gambits gegen genaues Spiel."
@@ -805,18 +779,10 @@
      "hk": "E"
     },
     [
-     "Bg4 Be2",
-     "Schwarz fesselt deinen Springer auf f3. Dein Läufer auf e2 hebt die Fesselung auf.",
+     "Bg4 Be2 Bxf3 Bxf3 Qc4",
+     "Schwarz fesselt deinen Springer und tauscht ihn ab. Die Dame weicht nach c4 aus.",
      {
-      "a": "g4d1r",
-      "h": "EE"
-     }
-    ],
-    [
-     "Bxf3 Bxf3 Qc4",
-     "Schwarz tauscht auf f3, die Dame weicht nach c4 aus.",
-     {
-      "h": "EEE"
+      "h": "EEEEE"
      }
     ],
     [
@@ -964,34 +930,19 @@
      "hk": "E"
     },
     [
-     "O-O Be3",
-     "Schwarz rochiert, dein Läufer geht nach e3.",
-     {
-      "h": "EE"
-     }
-    ],
-    [
-     "h6 Rc1",
-     "Dein Turm kommt auf die offene c-Linie.",
+     "O-O Be3 h6 Rc1",
+     "Dein Läufer geht nach e3, der Turm auf die offene c-Linie.",
      {
       "a": "c1c7",
-      "h": "EE"
+      "h": "EEEE"
      }
     ],
     [
-     "a6 Re1",
-     "Der andere Turm geht nach e1, hinter den Bauern e4.",
-     {
-      "f": "e4",
-      "h": "EE"
-     }
-    ],
-    [
-     "Be6 Nd5",
-     "Dein Springer besetzt d5. Alle deine Figuren stehen aktiv.",
+     "a6 Re1 Be6 Nd5",
+     "Der andere Turm stellt sich hinter den Bauern e4, und dein Springer besetzt d5. Alle deine Figuren stehen aktiv.",
      {
       "f": "d5",
-      "h": "EE"
+      "h": "EEEE"
      }
     ],
     "Die Rechnung sieht Schwarz minimal vorn, etwa zwei Zehntel eines Bauern. Praktisch ist das ausgeglichen: Du hast Raum und Spiel, Schwarz einen Bauern mehr, der wenig tut.",
@@ -1016,7 +967,7 @@
       "1600",
       "2000"
      ],
-     "text": "Das Gambit ist selten, holt aber auf 1600 63 von 100 Punkten."
+     "text": "Das seltene Gambit holt online 58 bis 63 von 100 Punkten."
     },
     "Belegt überlegen ist das Gambit trotzdem nicht. Über viele Partien ist der Vorsprung klein und kann Zufall sein. Aber dein Gegner muss Fragen beantworten, die er selten übt."
    ]
@@ -1047,88 +998,46 @@
      "hk": "E"
     },
     [
-     "Na5 Bd3",
-     "Der Springer greift deinen Läufer an, der Läufer geht nach d3.",
-     {
-      "h": "EE"
-     }
-    ],
-    [
-     "d6 e5",
-     "Schwarz stellt den Bauern nach d6 dazwischen, du stößt nach e5.",
-     {
-      "h": "EE"
-     }
-    ],
-    [
-     "Nd7 O-O O-O",
-     "Der Springer weicht aus, und beide rochieren.",
-     {
-      "h": "EEE"
-     }
-    ],
-    [
-     "exd6 cxd6 Bxd6",
-     "Du holst den Bauern zurück. Jetzt ist das Material gleich.",
-     {
-      "h": "EEE"
-     }
-    ],
-    [
-     "Re8 Re1 Nf8",
-     "Beide Türme kommen auf die e-Linie.",
-     {
-      "h": "EEE"
-     }
-    ],
-    [
-     "Rxe8 Qxe8 Qd2 Be6",
-     "Die Türme werden getauscht.",
+     "Na5 Bd3 d6 e5",
+     "Der Springer jagt deinen Läufer, Schwarz stellt den Bauern nach d6 dazwischen, und du stößt nach e5.",
      {
       "h": "EEEE"
      }
     ],
     [
-     "Bxf8 Qxf8 Ng5 g6",
-     "Du tauschst den Springer auf f8, dein Springer springt nach g5.",
+     "Nd7 O-O O-O exd6 cxd6 Bxd6",
+     "Beide rochieren, dann holst du den Bauern zurück. Jetzt ist das Material gleich.",
      {
-      "h": "EEEE"
+      "h": "EEEEEE"
      }
     ],
     [
-     "Nxe6 fxe6",
-     "Der Springer nimmt den Läufer. Schwarz hat jetzt einen schwachen Bauern auf e6.",
+     "Re8 Re1 Nf8 Rxe8 Qxe8 Qd2 Be6 Bxf8 Qxf8",
+     "Die Türme werden getauscht, dann dein Läufer gegen den Springer auf f8.",
+     {
+      "h": "EEEEEEEEE"
+     }
+    ],
+    [
+     "Ng5 g6 Nxe6 fxe6",
+     "Dein Springer nimmt den Läufer. Schwarz hat jetzt einen schwachen Bauern auf e6.",
      {
       "f": "e6",
-      "h": "EE"
-     }
-    ],
-    [
-     "Re1 Qd6 Qe2 Rf8",
-     "Turm und Dame zielen auf e6.",
-     {
       "h": "EEEE"
      }
     ],
     [
-     "Rd1 Qe7 g3 Kg7",
-     "Du stellst den Turm auf die offene d-Linie.",
+     "Re1 Qd6 Qe2 Rf8 Rd1 Qe7 g3 Kg7 Bc2 b6",
+     "Turm und Dame zielen auf e6, dann wechselt der Turm auf die offene d-Linie.",
      {
-      "h": "EEEE"
+      "h": "EEEEEEEEEE"
      }
     ],
     [
-     "Bc2 b6 Qe5+ Qf6",
-     "Die Dame dringt mit Schach nach e5 ein.",
+     "Qe5+ Qf6 Rd7+ Rf7 Rxf7+ Kxf7",
+     "Die Dame dringt mit Schach ein, und die Türme werden getauscht.",
      {
-      "h": "EEEE"
-     }
-    ],
-    [
-     "Rd7+ Rf7 Rxf7+ Kxf7",
-     "Dein Turm gibt auf d7 Schach, und die Türme werden getauscht.",
-     {
-      "h": "EEEE"
+      "h": "EEEEEE"
      }
     ],
     [
@@ -1144,10 +1053,8 @@
   {
    "k": "Was du mitnimmst",
    "z": [
-    "Das Göring-Gambit gibt einen Bauern für Zeit und offene Linien. Dein Ziel heißt f7.",
-    "Vier Muster tragen fast jede Partie: der Läufer nach c4, die Dame nach b3, der Bauernstoß nach e5 gegen den Springer f6 und das Opfer auf f7, wenn danach ein Schach mit Gewinn folgt.",
-    "Gegen die ruhige Verteidigung und gegen den Gegenstoß nach d5 hast du keinen Vorteil, aber gutes Spiel. Ein Bauer weniger ist hier kein Grund zur Sorge.",
-    "Und prüf vor jedem Schach auf b4, ob ein schwarzer Springer auf c3 schlagen kann. So stellst du die Fallen und tappst selbst in keine."
+    "Das Göring-Gambit gibt einen Bauern für Zeit und offene Linien. Dein Ziel heißt f7, und vier Muster bringen dich hin: der Läufer nach c4, die Dame nach b3, der Bauer nach e5 und das Opfer auf f7, wenn danach ein Schach mit Gewinn folgt.",
+    "Gegen genaue Verteidigung hast du keinen Vorteil, aber gutes Spiel. Prüf vor jedem Schach auf b4, ob ein schwarzer Springer auf c3 schlagen kann, dann tappst du selbst in keine Falle."
    ]
   }
  ],
