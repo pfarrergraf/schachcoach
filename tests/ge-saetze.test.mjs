@@ -11,7 +11,8 @@ const KAP=[G,V].map(K=>{const T=Kp.lade(K,json(K.id+'.json')),X=new Set(Kp.texte
  return{K,T,X,N,W:json(K.id+'-folgen.json').wert}});
 // Nur Zahlen und Uhr dürfen fehlen
 const ZAHLEN=[/^\d+ von \d+ (richtig erkannt|Fallen sauber gelöst|richtig vorausgesehen|Zügen gut)\.$/,/^\d+ Sekunden\. Das geht noch schneller\.$/,/^Deine Zeit: \d+ Sekunden\.$/,new RegExp(`^${Kp.SATZ.halten} Zug \\d+ von \\d+\\.$`)];
-const ZUG=/^(?:\d+\.(?:\.\.|…)?\s?)?(?:[KDTLS][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8]|0-0(?:-0)?)[+#]?[!?]*\.?$/;
+// Zug allein oder Zug vorn mit angehängtem Rest („Se5. Erst …“, „f4: Hol dir …“)
+const ZUG_=String.raw`^(?:\d+\.(?:\.\.|…)?\s?)?(?:[KDTLS][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8]|0-0(?:-0)?)[+#]?[!?]*`,ZUG=new RegExp(ZUG_+String.raw`\.?$`),ZUG_VORN=new RegExp(ZUG_+String.raw`[.:]?\s+\S`);
 
 // Gestellter ctx: B zieht wie das echte Brett selbst (input setzt den Zug), analyse spielt immer den ersten legalen Zug und gibt dem Lernenden recht,
 // damit abseits des Baums keine Stockfish-Sätze entstehen (die sind Rückfall, siehe texte)
@@ -31,13 +32,13 @@ async function runden(E,form,lauf){const log=[];const zu=Math.random;
  for(let s=1;s<=10;s++){const rng=zufall(s*7919+form.length);Math.random=zufall(s*104729+form.length*31);try{const ctx=stelle(E,rng,log);await lauf(ctx,rng,s)}finally{Math.random=zu}}
  const fehlt=[...new Set(log.map(x=>x.t).filter(t=>!E.X.has(t)&&!ZAHLEN.some(r=>r.test(t))))];
  assert.deepEqual(fehlt,[],`${E.K.id} ${form}: Blasen, die nicht in texte(K,T) stehen`);
- for(const{t}of log){assert.ok(!/:\s*$/.test(t),`${form}: Blase endet mit Doppelpunkt: ${t}`);assert.ok(!ZUG.test(t),`${form}: Zug als eigene Blase: ${t}`)}
+ for(const{t}of log){assert.ok(!/:\s*$/.test(t),`${form}: Blase endet mit Doppelpunkt: ${t}`);assert.ok(!ZUG.test(t),`${form}: Zug als eigene Blase: ${t}`);assert.ok(!ZUG_VORN.test(t),`${form}: Zug vorn mit Rest: ${t}`)}
  return log}
 
 for(const E of KAP){const{K,T}=E;
  test(`GE.3 ${K.id}: texte(K,T) zählt jede Fassung auf – keine Blase endet mit Doppelpunkt, keine ist nur ein Zug, alle enden mit Satzzeichen`,()=>{
   assert.equal(Kp.SATZ.darauf,undefined,'„Darauf kommt:“ steht nicht mehr allein');
-  for(const t of E.X){assert.ok(t&&/[.!?…]["“”»)]*$/.test(t),`ohne Satzende: ${t}`);assert.ok(!/:\s*$/.test(t),`endet mit Doppelpunkt: ${t}`);assert.ok(!ZUG.test(t),`nur ein Zug: ${t}`)}
+  for(const t of E.X){assert.ok(t&&/[.!?…]["“”»)]*$/.test(t),`ohne Satzende: ${t}`);assert.ok(!/:\s*$/.test(t),`endet mit Doppelpunkt: ${t}`);assert.ok(!ZUG.test(t),`nur ein Zug: ${t}`);assert.ok(!ZUG_VORN.test(t),`Zug vorn mit Rest: ${t}`)}
   for(const o of[...T.orte,...T.frei]){assert.ok(E.X.has(Kp.lage(K,Kp.stellung(T,o.weg))));assert.ok(E.X.has(Kp.willSatz(o.opfer,o.zug)));
    for(const a of o.frei?['f']:['f','b'])for(const t of folgenTexte(Kp.ortFolge(T,o,a)))assert.ok(E.X.has(t),`${o.falle.id} ${a}: ${t}`)}
   assert.ok(Kp.texte(K).every(t=>E.X.has(t)),'ohne Baum eine Teilmenge');assert.equal(Kp.willSatz('b','O-O'),'Schwarz will kurz rochieren.')});
