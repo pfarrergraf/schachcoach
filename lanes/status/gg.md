@@ -10,23 +10,30 @@ Kopie als `tools/goering-*.mjs`. Test mit den Forderungen aus `docs/kapitel.md`,
 ## Stand 31.12. (GG.6 abgehakt: Üben im Kurs, Meistern mit Nachweis)
 
 - `kapitel/goering-stand.js` (rein, ohne DOM): `baue(P,K)` aus `kurse/plan/goering.json` und `kurse/e-goering.json` → 82 Äste, 14 Fallenorte
-  (6 Fallen), 19 Übungspunkte (einer nach jedem Teil). Übung: `uebung` → abwechselnd `schwarz` / `zug(san,{sek,verlust})` → `bewerte`;
+  (6 Fallen), 20 Übungspunkte (einer nach jedem Teil, dazu einer mitten im Hauptweg). Übung: `uebung` → abwechselnd `schwarz` / `zug(san,{sek,verlust})` → `bewerte`;
   `naechstes`, `stand`, `gemeistert`, `tipp`, `abbrechen`, `texte`, `MUSTER`/`muster(san)` für „Welches Muster passt hier?“.
 - Urteil: richtig = gesund ∪ {z[0]} (dazu `gesund` des Fallenorts); landet der Zug auf einem Knoten (EPD, auch über Zugumstellung), geht es dort weiter;
   sonst `SATZ.auch` und weiter mit dem Baumzug. Fehler: Grund (Muster bzw. Strafe der Falle) und Widerlegung (Strafe oder `pv` des Kindknotens),
   dieselbe Stelle noch einmal; beim zweiten Fehler zeigt und spielt die App den Zug. Außerhalb des Baums liefert `zug` `art:'engine'`; die
   Oberfläche prüft mit Stockfish und ruft `zug` mit `verlust` erneut auf.
 - Meistern: Ast sitzt nach drei richtigen Fortsetzungen in Folge an zwei Tagen; Falle nach `beherrscht` aus `kapitel.js`. Gebucht wird nur
-  eine zu Ende gespielte Übung, nie mit Tipp, Abbruch oder Zuschauen; ein Fehler zählt beim letzten Ast davor bzw. bei der Falle.
+  eine zu Ende gespielte Übung, nie mit Tipp, Abbruch oder Zuschauen. Ein Ast zählt nur, wenn ab ihm bis zum Ende jeder eigene Zug richtig war
+  (gg-gesund1); ein Fehler setzt nur den letzten Ast davor zurück (bzw. die Falle, wenn es ihr Köder oder ihre Strafe war), frühere Äste derselben
+  Übung bleiben unverändert. Ein Fehler an einer Fallenstellung, der nicht der Köder ist, zählt beim Ast, nicht bei der Falle.
   Simulation (`tests/goering-stand.test.mjs`): wer alles kann, meistert in 3 bis 4 Tagen mit etwa 260 Übungen (sieben Zufallswerte geprüft);
-  wer die Gabel auf c3 übersieht oder nach 4…d5 nicht weiterweiß, meistert nie, alles andere sitzt trotzdem.
+  wer die Gabel auf c3 übersieht oder nach 4…d5 nicht weiterweiß, meistert nie, alles andere sitzt trotzdem (bei der Gabel auch der Ast 6…Lb4+ nicht,
+  denn dort ist der Köder der falsche Folgezug); wer Se4 nie bestraft, meistert weder `e5-dd5` noch den Ast 7…Se4.
 - Annahmen: (1) Äste nur auf dem empfohlenen Weg: nach 4…dxc3 zählt nur 5.Sxc3 (abwaegung.empfehlung); Antworten nach 5.Lc4 sind kein Pflichtast,
   die Falle `sg5-dh5` und `lxf7-zu-frueh` haben dort aber je einen Ort (Teil „Zwei Bauern statt einem“). (2) Pflicht unter 5 %: 4…d5, 5…Lc5,
   die Züge aus `plaene[].gegen`, 7…Dd7 und 8…d5 nach e5; 9…Sd8 und 7…De7 nach 7.Db3 stehen nicht im Baum, 11…Ke7 kommt als Abwehr der Falle
   `db3-f7` (Schwarz wehrt in einem von fünf Fällen ab). (3) Weiß stellt die Fallen mit `wer:'w'` (Fähigkeit s) und meidet `lxf7-zu-frueh` und
   `gabel-c3` (m); ein gemiedener Köder zählt auch, wenn die Falle nicht Ziel der Übung war (gemischt, ohne Ankündigung). (4) Gleich nach einem
   Fallen-Kapitel (`kapitel:true`) zählt die Übung für diese Falle nicht (angekündigt). (5) Nach zwei Fehlern am Tag kommt ein Ziel erst morgen.
-  (6) „Zwei Minuten Zuschauen“: jeder Teil ist kürzer (geschätzt 14 Zeichen je Sekunde, längster 118 s), deshalb kein Zwischenpunkt.
+  (6) „Zwei Minuten Zuschauen“: Schätzung wie in GG.3 (140 Wörter je Minute, 1,2 s je Zug, 8 s je Frage); eine Frage unterbricht das Zuschauen
+  nicht. Nur „Der Hauptweg“ ist länger und bekommt nach Schritt 107 einen Zwischenpunkt (118 s), danach 20 s bis zum Teilende.
+  (7) Nach zwei nicht geschafften Übungen am Tag (Fehler oder übersprungen) kommt ein Ziel erst morgen wieder; der Lernstand ändert sich dadurch nicht.
+- Gate 31.12.: `node --test tests/*.test.mjs` 2234 pass, 0 fail (BE.35 Tempo-Test einmal rot unter Last, beim Wiederholen grün);
+  `node tools/check.mjs` alles in Ordnung (3 Hinweise).
 
 ## Stand 31.12. (GG.3 abgehakt: Meisterkurs e-goering)
 

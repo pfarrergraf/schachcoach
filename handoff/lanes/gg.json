@@ -1,6 +1,6 @@
 {
   "lane": "gg",
-  "ready": "6c4e8cbe",
+  "ready": "c1866cb7",
   "ready_base": "e826a917",
   "done": false,
   "waits_on": [],
@@ -10,15 +10,15 @@
     "tools/stimme.mjs / Ton: Stimmpaket kurs-e-goering aufnehmen (Sätze: node tools/kurs-pruef.mjs e-goering --texte); Stimmtest grün (~0 Zeilen)",
     "kurse-lauf.js / app.js (Spur KU): Werkzeug-Schwäche: Statistik-Tafel zeigt am Handy alle Stufen samt Großmeister, `stufen` wirkt nur im Film; bei 390×800 ragt der Großmeister-Block hinaus. Vorschlag: `stufen` auch in der App beachten oder Tafel im Gesprächsfeld scrollen (~5 Zeilen)",
     "tests/kurse-serie-e-sicht.mjs: springt per Link direkt in Fragen; Fallen-Sätze und „Das kennst du aus …“ erscheinen dann erst bei der Antwort und melden „blase“. Für e-goering Fehlzug-Liste (FEHLZUG) ergänzen, falls die Serie-Durchsicht ihn prüfen soll; erste Vertiefung dort Stufe 1800 (Regex erwartet 1600) (~6 Zeilen)",
-    "kurse-lauf.js / app.js (Abspieler, Spur KU): GG.6 einbauen. Laden: kurse/plan/goering.json (893 KB) und kurse/e-goering.json, G = baue(P,K) aus kapitel/goering-stand.js (einmal, ~1,6 s; bei Bedarf schlanker Export über tools/goering-*.mjs, ich liefere ihn auf Zuruf). Nach jedem Teil mit Übungspunkt (G.punkte, Feld teil): U = uebung(G, LZ, teil, {tag, kapitel:true}); Brett auf U.fen ohne Pfeile, SATZ.los; Schwarz: schwarz(G,U,LZ); eigener Zug: r = zug(G,U,san,{sek}); r.art=='engine' -> Stockfish (ctx.analyse wie urteile() in kapitel.js) und zug(...,{sek,verlust}) erneut; r.nochmal -> Stellung bleibt, r.widerlegung am Brett zeigen; r.zeige -> Zug wird gespielt; r.ende -> bewerte(G,LZ,U,tag) und speichern. Abbruch: abbrechen(U). Tipp-Knopf: tipp(G,U). Vor dem eigenen Zug darf die App mit SATZ.welches und MUSTER fragen (r.muster ist die Lösung). Wiederholen: naechstes(G,LZ,tag) -> uebung(G,LZ,n.punkt,{tag,ziel:n.z.id}); Anzeige: stand(G,LZ,tag) (je Ast und Falle 0 neu, 1 in Arbeit, 2 sitzt; gemeistert) (~60 Zeilen)",
+    "kurse-lauf.js / app.js (Abspieler, Spur KU): GG.6 einbauen. Laden: kurse/plan/goering.json (893 KB) und kurse/e-goering.json, G = baue(P,K) aus kapitel/goering-stand.js (einmal; am PC 0,5 s, am Handy mehrfach – bei Bedarf liefere ich einen schlanken Export über tools/goering-*.mjs). Übungspunkte G.punkte: {teil, nach (Schrittnummer), mitte, fen}; nach Schritt p.nach: U = uebung(G, LZ, p, {tag, kapitel:true}); Brett auf U.fen ohne Pfeile, SATZ.los; Schwarz: schwarz(G,U,LZ); eigener Zug: r = zug(G,U,san,{sek}); r.art=='engine' -> Stockfish (ctx.analyse wie urteile() in kapitel.js) und zug(...,{sek,verlust}) erneut; r.nochmal -> Stellung bleibt, r.grund sagen, r.widerlegung am Brett zeigen; r.zeige -> Zug wird gespielt; r.ende -> bewerte(G,LZ,U,tag) und speichern. Abbruch: abbrechen(U). Tipp-Knopf: tipp(G,U). Vor dem eigenen Zug darf die App mit SATZ.welches und MUSTER fragen (r.muster ist die Lösung). Wiederholen: naechstes(G,LZ,tag) -> uebung(G,LZ,n.punkt,{tag,ziel:n.z.id}); Anzeige: stand(G,LZ,tag) (je Ast und Falle 0 neu, 1 in Arbeit, 2 sitzt; gemeistert) (~60 Zeilen)",
     "sw.js: kurse/plan/goering.json und kapitel/goering-stand.js in F, C erhöhen (~2 Zeilen)",
     "tools/stimme.mjs / Ton: Sätze aus texte(P) in kapitel/goering-stand.js aufnehmen (SATZ, MUSTER, Muster und Strafe der Fallen) (~1 Zeile)"
   ],
   "questions": [],
   "next": "GG.4 Übungskapitel kapitel/goering.js (KAPITEL wie kapitel/vorstoss.js) mit kapitel/goering.json aus tools/kapitel-baum.mjs (Knotenzahl wie vorstoss oder mehr) und kapitel/goering-folgen.json; Fallen-IDs wie in kurse/plan/goering.json (db3-f7, e5-dd5, lxf7-sg5, sg5-dh5, lxf7-zu-frueh, gabel-c3), weil stand.kap.goering.f mit GG.6 (kapitel/goering-stand.js) geteilt wird. Lässt sich kapitel-baum.mjs nur für vorstoss nutzen: Kopie als tools/goering-*.mjs. Eigener Test mit den Forderungen aus docs/kapitel.md Punkt 5. Danach GG.5.",
   "round": {
-    "turns": 45,
-    "minutes": 70,
+    "turns": 75,
+    "minutes": 110,
     "account": "c1"
   }
 }
