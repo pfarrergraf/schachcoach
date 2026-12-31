@@ -1,0 +1,38 @@
+// SG.2: tools/stimme.mjs sammelt jede Blase aus festen Daten zusätzlich ganz (ein Clip), ohne einen schon gesammelten Clip zu verschieben oder zu ändern
+import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+import {TEXTE,GANZ,VOR,OFFEN} from '../tools/stimme.mjs';import {hash,norm,segments,sprechfassung} from '../voice.js';import {de} from '../explain.js';
+import {PATH as LESSONS} from '../lessons.js';import {Chess} from '../chess.js';import {texte as kursTexte} from '../kurse.js';import {baum,zuege} from '../baum.js';
+import {deText} from '../coachpartie-lauf.js';import {FEST as CO} from '../coachpartie.js';
+const H=new Set(Object.values(TEXTE).flatMap(Object.keys)),has=k=>H.has(hash(k)),json=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url)));
+const ein=t=>{const k=segments(t,has);assert.ok(k,'stumm: '+t);assert.equal(k.length,1,'nicht ganz: '+t)};
+const paket=t=>Object.keys(TEXTE).find(p=>hash(norm(t)) in TEXTE[p]);
+
+test('SG.2: segments() nimmt die wenigsten Clips, ein langer Clip vorn lässt keinen Satz ohne Clip zurück (gedachter Index)',()=>{
+ const idx=L=>{const H=new Set(L.map(norm));return k=>H.has(k)},has=idx(['Springer nach d6','Matt!','Sd6#. Ersticktes Matt.','Ersticktes Matt. Dein Springer sperrt den König ein.','Spielst du:','Bauer schlägt b5']);
+ const at=[];assert.deepEqual(segments('Spielst du: cxb5. Sd6#. Ersticktes Matt. Dein Springer sperrt den König ein.',has,at),['Spielst du:','Bauer schlägt b5','Springer nach d6','Matt!','Ersticktes Matt. Dein Springer sperrt den König ein.'].map(norm),'gierig fehlte „Dein Springer …“ allein');
+ assert.deepEqual(at,[0,12,18,18,24]);
+ assert.deepEqual(segments('Sd6#. Ersticktes Matt.',idx(['Sd6#. Ersticktes Matt.','Springer nach d6','Matt!','Ersticktes Matt.'])).length,1,'die ganze Blase vor Zug, „Matt!“ und Satz')});
+
+test('SG.2: Lektion – Titel und Idee (auch als Wiederholung), Zug mit Erklärung als ein Clip im Paket der Lektion',()=>{
+ const L=LESSONS.find(L=>L.line.some(x=>x&&typeof x=='object'&&!Array.isArray(x)&&x.t)),ti=L.title.replace(/\.$/,'')+'. '+L.idea;
+ for(const t of [ti,'Wiederholung. '+ti])ein(t);
+ const c=new Chess;let n=0;for(const x of L.line){const m=c.move(typeof x=='string'?x:Array.isArray(x)?x[0]:x.m);
+  if(x&&typeof x=='object'&&!Array.isArray(x)&&x.t){const t=`${de(m.san)}. ${x.t}`;ein(t);assert.equal(paket(t),L.id);n++}}
+ assert.ok(n>0)});
+
+test('SG.2: Meisterkurs – ein Schritt aus mehreren Sätzen ist ein Clip im Paket seines Kurses',()=>{
+ const sprueche=json('kurse/merksprueche.json'),F=fs.readdirSync(new URL('../kurse/',import.meta.url)).filter(f=>/^[enm]-[a-z0-9-]+\.json$/.test(f)&&!f.endsWith('.wert.json')).sort();
+ let n=0;for(const f of F.slice(0,3)){const C=json('kurse/'+f);for(const t of kursTexte(C,{sprueche}).filter(t=>/[.!?]\s+\S/.test(t)).slice(0,5)){ein(t);assert.ok(hash(norm(t)) in (TEXTE['kurs-'+C.id]||{}),C.id+': '+t);n++}}
+ assert.ok(n>5)});
+
+test('SG.2: Coach-Partie im Baum – „Der Gegner spielt …“ und der Name der Eröffnung ganz',()=>{
+ const R=json('repertoire.json'),B=baum(R,'schwarz'),[san]=zuege(B.K[B.wurzel])[0];
+ ein(sprechfassung(deText(CO.lageZug.replace('{zug}',san),de)));
+ assert.ok(GANZ['Coach-Partie im Baum'].clips>0)});
+
+test('SG.2: jede Quelle bringt Clips; vorher Gesammeltes bleibt in Paket und Wortlaut',()=>{
+ for(const q of ['Lektion','Meisterkurse','Coach-Partie im Baum','Unterschied','Repertoire'])assert.ok(GANZ[q]?.clips>0,q);
+ let n=0;for(const[p,o]of Object.entries(VOR))for(const[k,t]of Object.entries(o)){n++;if(OFFEN.has(k))assert.ok(k in TEXTE[p],p+' '+k);else assert.equal(TEXTE[p]?.[k],t,p+' '+k)}
+ assert.ok(n>20000);
+ const neu=Object.values(TEXTE).flatMap(Object.keys).filter(k=>!Object.values(VOR).some(o=>k in o));
+ assert.equal(new Set(neu).size,Object.values(GANZ).reduce((a,g)=>a+g.clips,0),'GANZ zählt jeden neuen Schlüssel einmal')});

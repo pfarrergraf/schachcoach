@@ -4,6 +4,7 @@ import * as KI from '../kinder/lauf.js';import * as KA from '../kinder/ansicht.j
 import * as F from '../saetze.js';import {vVon} from '../varianten.js';import {FOLGEN,texte as folgenTexte,bilder} from '../folgen.js';
 import {Chess} from '../chess.js';import {texte as kursTexte,bedingungKurz,zugWorte} from '../kurse.js';import {SAETZE as KURS} from '../kurse-lauf.js';import {saetze as zSaetze} from '../zeigen.js';
 import {texte as vtTexte,namenTexte,namenDe,lektionFens,anteilText,FEST as VT} from '../vertiefung.js';import {sprechfassung} from '../voice.js';import {deText} from '../coachpartie-lauf.js';import {FEST as CO} from '../coachpartie.js';import * as Ur from '../unterschied.js';import {baum,hinweise} from '../baum.js';import {RU9_SAETZE,RU11_NAMEN} from '../kette.js';
+import {positionen,zuege as baumZuege} from '../baum.js';import {gegnerSatz} from '../coachpartie.js';import {karten as kursKarten} from '../kurse.js';
 import {FOLGEN as BS_FOLGEN,folge as bsFolge} from '../blickschule.js';import {FEST as WL} from '../widerlegung.js';import {FEST as WA} from '../warum.js';import {KATALOG,kontrolle,FEST as FA} from '../faustregeln.js';import {texte as kapitelTexte} from '../kapitel.js';
 const json=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url)));
 const P={coach:{},zuege:{}},R={},seen={};const add=(p,t)=>{if(!t)return;const s=speak(t),k=hash(norm(t));if(!norm(t))return;if(seen[k]&&seen[k]!=p){if(seen[k]!='zuege'){delete P[seen[k]][k];p='coach'}else p='zuege'}seen[k]=p;(P[p]??={})[k]=s;R[k]=t.replace(/(^|[^\p{L}\d])\d*…(?=[SLTDKa-h0][a-h1-8x-])/gu,'$1')};
@@ -92,12 +93,13 @@ const K=new Set;for(const f of ['weiss','schwarz']){const B=baum(json('repertoir
 for(const t of ['Hier kannst du ihn bestrafen.','Mögliche Fortsetzung:','Das ist ein Fehler:','Bauerneinheiten.'])neu('co',t);neu('co','er verliert etwa');OFFEN.add(hash(norm('er verliert etwa')));
 for(const t of K){const w=sprechfassung(deText(t,de));if(!segments(w,k=>!!seen[hash(k)]))neu('co',w)}
 // Unterschiede (RU.6): je Eröffnungssystem ein Paket, darin nach Stellung – was nacheinander kommt, liegt im selben Teil
+const UG=[]; // SG.2: dieselben Texte ganz, unten
 const UD=json('unterschied.json'),UR=json('repertoire.json'),ru6=new Set(Ur.RU6_SAETZE(UD,UR)),slug=t=>String(t||'rest').toLowerCase().replace(/[^a-z0-9äöüß]+/g,'-').replace(/^-|-$/g,'');
 for(const farbe of ['weiss','schwarz']){const B=baum(UR,farbe),S=Ur.stellungen(B),weg=x=>x.pfad.join(' ');
  for(const x of [...S.liste].sort((a,b)=>a.sys-b.sys||weg(a).localeCompare(weg(b)))){const g=Ur.gruende(UD,B,x.id);if(!g)continue;
   const L=[g.merkmal,...(g.jetzt||[])];
   for(const v of g.verwandte){const d=S.ix.get(v.id);for(const [a,b] of [[x,d],[d,x]])for(const max of [1,3])L.push(...Ur.unterschied(a,b,{seite:B.seite,max}).map(u=>u.text));L.push(...(v.dortHier?.saetze||[]).slice(0,1),v.dortHier?.ergebnis)}
-  for(const t of L)if(t)for(const c of Ur.bausteineVon(de(t)))if(ru6.has(c))neu('ur-'+slug(B.systeme[x.sys]?.id),c)}}
+  for(const t of L)if(t){for(const c of Ur.bausteineVon(de(t)))if(ru6.has(c))neu('ur-'+slug(B.systeme[x.sys]?.id),c);UG.push(['ur-'+slug(B.systeme[x.sys]?.id),de(t)])}}}
 for(const t of ru6)neu('ur',t);
 for(const t of RU9_SAETZE)neu('ru',t);
 // Kofferpacken (RU.11): Namen der Linien
@@ -139,6 +141,33 @@ for(const e of Object.values(sprueche))kurs('kurs-'+e.fuer,e.text);
 {const G=await import('../kapitel/goering-stand.js');for(const t of G.texte(G.auspacken(json('kapitel/goering-plan.json'))))kurs('kurs-e-goering',t)}
 // Wiederholungskarten (app.js kursKarte): „Tipp: …“, „Richtig.“, „Sf3 ist es nicht.“
 for(const t of ['Tipp','Richtig.','Dein Zug.','ist es nicht.'])neu('kurs-fest',t);
+// SG.2: jede Blase aus festen Daten zusätzlich ganz, wie sie auf dem Schirm steht und gesprochen wird (ein Clip statt aneinandergereihter Sätze und
+// Satzteile). Nur dazu: was schon gesammelt ist, bleibt in seinem Paket (alte Clips gelten weiter). Paket: das angegebene, sonst das des ersten Satzes.
+// GANZ zählt je Quelle neue Clips und Zeichen (Sprechtext), für die Schätzung in lanes/status/sg.md.
+// VOR: Stand vor SG.2 (tests/sg2.test.mjs prüft, dass nur dazukommt).
+export const GANZ={},VOR=Object.fromEntries(Object.entries(P).map(([p,o])=>[p,{...o}]));
+const zugVon=x=>typeof x=='string'?x:Array.isArray(x)?x[0]:x.m,ganz=(q,p,t)=>{t=String(t??'').trim();if(!norm(t))return;const k=hash(norm(t));if(seen[k])return;
+ p??=seen[hash(norm(sentences(t)[0]))];if(!p||p=='zuege')p='coach';neu(p,t);const g=GANZ[q]??={clips:0,zeichen:0};g.clips++;g.zeichen+=P[p][k].length};
+// Lektion wie lesson()/userMove() in app.js (und tools/zeigen-abdeckung.mjs): Titel und Idee (auch als Wiederholung), Zug und Erklärung, Zug und Gegnerkommentar.
+// Frage, Tipp, Antworten, Einleitung und Schluss stehen schon ganz oben; Warum, Begleiter, Blickschule, Kofferpacken, Folgen ebenso (SG.1: alles ganz).
+for(const L of LESSONS){const ti=L.title.replace(/\.$/,'')+'. '+L.idea;ganz('Lektion',L.id,ti);ganz('Lektion',L.id,'Wiederholung. '+ti);
+ for(const Q of [{line:L.line,at:0},...[].concat(L.alt||[])]){const c=new Chess;for(const x of L.line.slice(0,Q.at))c.move(zugVon(x));
+  for(const x of Q.line){const m=c.move(zugVon(x));if(Array.isArray(x)){if(x[1])ganz('Lektion',L.id,`${de(m.san)}. ${x[1]}`)}else if(typeof x=='object')ganz('Lektion',L.id,`${de(m.san)}. ${x.t||'Richtig.'}`)}}}
+// Repertoire: Fehler an der Kante (auch abseits des Plans) ganz, auch wo sie sich aus Bausteinen zusammensetzen ließen; Musterkarten
+for(const f of ['weiss','schwarz']){const B=baum(UR,f);for(const n of Object.values(B.K))for(const k of [...(n.g||[]),...(n.a||[])])if(k.h&&k.k=='f')ganz('Repertoire','co',sprechfassung(deText(k.h,de)));
+ for(const m of B.muster)ganz('Musterkarten',null,m.x)}
+// Coach-Partie im Baum (coachpartie.js lage): Name der Eröffnung, Zug des Gegners und was er will, an jeder Stelle des Repertoires
+for(const n of namenDe(UR))ganz('Coach-Partie im Baum','co',CO.lageName.replace('{name}',n));
+for(const f of ['weiss','schwarz']){const B=baum(UR,f),Pz=positionen(B);
+ for(const p of Pz.values()){if(p.fen.split(' ')[1]==B.seite)continue;for(const [san] of baumZuege(B.K[p.id]))
+  for(const t of [CO.lageZug.replace('{zug}',san),gegnerSatz(p.fen,san)])if(t)ganz('Coach-Partie im Baum','co',sprechfassung(deText(t,de)))}}
+// Unterschiede (RU.6): jeder Satz sagt ruHilfe (baum.js) als eigene Blase; die Texte, aus denen oben die Bausteine kommen, ganz
+for(const [p,t] of UG)ganz('Unterschied',p,t);
+// Meisterkurse: jeder Schritt und jede Antwort ganz (kurse-lauf.js say(b.text)), Wiederholungskarten wie app.js kursKarte; je Kurs im eigenen Paket
+const kursGanz=(p,t)=>{t=String(t??'').trim();if(!norm(t))return;const k=hash(norm(t)),q=seen[k];if(!q)return ganz('Meisterkurse',p,t);if(q!=p&&q.startsWith('kurs-')&&!P[p]?.[k])(P[p]??={})[k]=P[q][k]};
+for(const f of fs.readdirSync(new URL('../kurse/',import.meta.url)).filter(f=>/^[enm]-[a-z0-9-]+\.json$/.test(f)&&!f.endsWith('.wert.json')).sort()){const C=json('kurse/'+f),p='kurs-'+C.id;
+ for(const t of kursTexte(C,{sprueche}))kursGanz(p,t); // dieselben Texte wie bilder() b.text, ohne die Stellungen zu rechnen
+ for(const k of kursKarten(C))kursGanz(p,`${de(k.san)}. ${k.t||''}`)}
 // ST.4: offene Teile mit „…“ am Ende (Satzmelodie für die Aufnahme)
 for(const k of OFFEN)if(seen[k]){const p=seen[k];P[p][k]=P[p][k].replace(/[\s.…]*$/,'')+' …';R[k]=R[k].replace(/[\s.…]*$/,'')+' …'}
 export const TEXTE=P;
