@@ -1204,7 +1204,7 @@ offene Fragen mit der sinnvollsten Annahme lösen und im Status nennen, dann den
   `node tools/kurs-pruef.mjs e-goering` ohne Fehler; Durchsicht am Brett bei 390×800, jede Frage richtig und mit Fehlzug.
 - [ ] GG.4 **Übungskapitel** `kapitel/goering.js` mit Baum und Folgen nach `docs/kapitel.md`: zuschauen, Fallen erkennen, mit beiden Farben gegen den Coach, Hauptwege, Vorausschauen, Prüfstellungen. Baum mit `tools/kapitel-baum.mjs`
   (Knotenzahl wie `vorstoss` oder mehr). Lässt sich ein Werkzeug nur für `vorstoss` nutzen: Kopie als `tools/goering-*.mjs`, nicht das Original ändern. Eigener Test mit den Forderungen aus `docs/kapitel.md`, Punkt 5.
-- [ ] GG.6 **Zwischendurch selbst üben, Meistern mit Nachweis (Eigentümer 30.12., geht vor GG.4 und gilt für GG.3 und GG.4).** Wortlaut: „zwischendurch will ich selbst üben. und ich meistere die eröffnung erst,
+- [x] GG.6 **Zwischendurch selbst üben, Meistern mit Nachweis (Eigentümer 30.12., geht vor GG.4 und gilt für GG.3 und GG.4).** Wortlaut: „zwischendurch will ich selbst üben. und ich meistere die eröffnung erst,
   wenn ich keine fallen mehr übersehe und je nach zug die richtigen folgezüge spiele“.
   (a) **Üben im Kurs:** Nach jedem Kapitel, spätestens nach zwei Minuten Zuschauen, spielt der Lernende das eben Gezeigte selbst: ab der Stellung vor dem Kapitel drei bis sechs eigene Züge, ohne Pfeile, Schwarz weicht dabei auch ab.
   Nach einem Fehler: Grund und Widerlegung am Brett, dann dieselbe Stelle noch einmal. Lässt sich das mit Fragen und `ueben` im Format nicht ausdrücken, Daten in `kapitel/goering.js` ablegen und den nötigen Einbau unter `wiring` beschreiben.

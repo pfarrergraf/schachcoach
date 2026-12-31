@@ -1,0 +1,128 @@
+// GG.6: Zwischendurch selbst üben und Meistern mit Nachweis, Göring-Gambit. Reine Logik ohne DOM, Speicher und Engine.
+// Daten: Baum G = baue(P, K) aus kurse/plan/goering.json (P, Knoten über EPD) und kurse/e-goering.json (K).
+// Üben: nach jedem Kapitel (Teil des Kurses) ab der Stellung davor drei bis sechs eigene Züge mit Weiß, ohne Pfeile; Schwarz weicht über die Äste ab.
+// Richtig = gesund ∪ {z[0]} des Knotens (Verlust unter 5 Punkten). Führt der Zug in den Baum (auch über Zugumstellung), geht es dort weiter;
+// sonst ein Satz, und es geht mit dem Baumzug weiter. Fehler: Grund und Widerlegung, dann dieselbe Stelle noch einmal.
+// Meistern: jede Falle nach kapitel.js (drei Erfolge, zwei Wege, einmal schnell) und jeder Ast dreimal richtig weitergespielt an zwei Tagen.
+// Stand: stand.kap.goering = {f:{falle:{s|m}}, s:{}, a:{ast:{n, ok, r, tage, t}}}; f teilt sich das Kapitel goering (GG.4).
+import {Chess} from '../chess.js';import {bilder,epd} from '../kurse.js';import {kstand,buche,beherrscht,art,PAUSEN} from '../kapitel.js';
+export const ID='goering',ANTEIL=.05,MIN=3,MAX=6,ICH='w',ZUSCHAUEN=120;
+// Antworten, die fürs Meistern zählen, auch unter 5 %: 4…d5, ruhige Verteidigung (plaene[].gegen) und die Ergänzungen aus gg-vorbild1
+export const PFLICHT=['d5','dxc3 Nxc3 Bc5','dxc3 Nxc3 d6 Bc4 Bg4 Qb3 Qd7','dxc3 Nxc3 Bb4 Bc4 Bxc3+ bxc3 Nf6 e5 d5'];
+// Angriffsmuster des Kurses (gg-vorbild1): Kennung des eigenen Zugs, damit die Oberfläche fragen kann „Welches Muster passt hier?“
+export const MUSTER={lc4:'Der Läufer nach c4',db3:'Die Dame nach b3',sg5:'Der Springer nach g5',da4:'Das Damenschach gegen den losen Springer',e5:'Der Bauer nach e5',lxf7:'Das Opfer auf f7',te1:'Der Turm auf die e-Linie'};
+export const muster=san=>{const s=san.replace(/[+#]/g,'');return s=='Bc4'?'lc4':s=='Qb3'?'db3':s=='Ng5'?'sg5':s=='Qa4'?'da4':s=='e5'?'e5':s=='Bxf7'?'lxf7':/^R[a-h]?e1$/.test(s)?'te1':null};
+export const SATZ={los:'Jetzt du. Spiel mit Weiß weiter, ohne Pfeile.',gut:'Gut.',auch:'Auch ein guter Zug. Wir üben mit dem Zug des Kurses weiter, denn auf ihn kommen die Antworten, die du kennen musst.',
+ fehler:'Dieser Zug gibt zu viel her.',falle:'Vorsicht, das ist eine Falle.',strafe:'Hier war die Strafe drin.',widerlegung:'So wird der Zug widerlegt.',nochmal:'Versuch es an derselben Stelle noch einmal.',zeige:'So geht es richtig.',
+ ende:'Übung geschafft.',ende_fehler:'Übung beendet. Die Stelle mit dem Fehler kommt bald wieder.',welches:'Welches Muster passt hier?'};
+export const texte=P=>[...new Set([...Object.values(SATZ),...Object.values(MUSTER).map(t=>t+'.'),...P.fallen.flatMap(f=>[f.muster,f.strafe])])];
+
+const zuege=s=>s.split(' ').filter(Boolean),spiel=s=>{const c=new Chess;for(const m of zuege(s))c.move(m);return c};
+const nach=(fen,san)=>{try{const c=new Chess(fen),m=c.move(san);return{fen:c.fen(),san:m.san}}catch{return null}};
+// Stellungen entlang einer Zugfolge ab der Grundstellung: [{e: EPD davor, fen, san, am}]
+const pfad=s=>{const c=new Chess,o=[];for(const m of zuege(s)){const fen=c.fen(),am=c.turn(),x=c.move(m);o.push({e:epd(fen),fen,san:x.san,am})}return o};
+const anteil=k=>(san,q=null)=>{let b=null;for(const w of['human','elite','roh']){const d=k.daten?.[w];if(!d||d.n<100)continue;const z=d.z.find(x=>x[0]==san),a=z?w=='roh'?z[2]:z[1]:0;if(!b||a>b.anteil)b={quelle:w,n:d.n,anteil:a}}return b||q};
+
+// ---------- 1. Baum, Äste, Fallen, Übungspunkte
+export function baue(P,K){const N=P.knoten,G={P,K,N,aeste:[],fallen:[],punkte:[]},kern=zuege(P.z).length,vor=epd(spiel(P.abwaegung.vor.s).fen());
+ const pf=new Set(PFLICHT.concat(P.plaene.map(p=>p.gegen)).flatMap(s=>{const L=pfad(P.z+' '+s);return L.slice(kern).filter(x=>x.am=='b').map(x=>x.e+'|'+x.san)}));
+ // Breitensuche ab der Grundstellung: bei Weiß jeder Baumzug außer den nicht empfohlenen (5.Lc4 statt 5.Sxc3), bei Schwarz jeder Ast
+ const seen=new Set,q=[epd(new Chess().fen())];
+ for(let i=0;i<q.length;i++){const e=q[i],k=N[e];if(!k||seen.has(e))continue;seen.add(e);
+  for(const z of k.z||[]){if(k.am=='w'&&e==vor&&z.san!=P.abwaegung.empfehlung)continue;const x=nach(k.fen||spiel(k.s).fen(),z.san);if(!x)continue;const ke=epd(x.fen);q.push(ke);
+   if(k.am!='b'||k.ply<kern)continue;const id=e+'|'+z.san,a=anteil(k)(z.san),p=pf.has(id);
+   if((p||a?.anteil>=ANTEIL)&&N[ke]?.z?.length)G.aeste.push({id,art:'ast',e,s:k.s,san:z.san,pfad:pfad(k.s+' '+z.san),pflicht:p,...a?{quelle:a.quelle,n:a.n,anteil:a.anteil}:{anteil:0}})}}
+ G.pflichtFehlt=[...pf].filter(id=>!G.aeste.some(a=>a.id==id));
+ for(const f of P.fallen){const a=art(f,ICH);for(const o of f.orte){const L=pfad(P.z+' '+o.weg+' '+o.zug),ende=L.at(-1);
+  // Nach dem Köder (stellen) bzw. nach dem richtigen Zug (meiden) läuft die Übung entlang strafe bzw. abwehr weiter
+  const folge=a=='s'?pfad(P.z+' '+o.weg+' '+o.zug+' '+o.strafe.folge):pfad(P.z+' '+o.weg+' '+o.abwehr.folge);
+  G.fallen.push({id:f.id+'|'+o.weg,art:'falle',falle:f,a,o,e:ende.e,pfad:L,folge:folge.slice(L.length-(a=='m'?1:0))})}}
+ // Übungspunkte: nach jedem Teil ab der Stellung davor; nicht im Baum: zurück bis zum letzten Baumknoten
+ const B=bilder(K);let sek=0;
+ for(const[ti,T]of K.teile.entries()){const b=B.find(b=>b.teil==ti&&b.anfang),h=(b.zug?b.h.slice(0,-1):b.h).map(m=>m.san);for(const x of B)if(x.teil==ti)sek+=(x.text||'').length/14+(x.zug?1:0);
+  let n=h.length;const c=new Chess;while(n>=0){c.reset();for(const m of h.slice(0,n))c.move(m);if(N[epd(c.fen())])break;n--}
+  const fen=c.fen(),e=epd(fen),ziele=[...G.aeste,...G.fallen].filter(z=>weit(z,e)!=null);
+  const fa=T.art=='falle'?G.fallen.filter(z=>z.pfad.at(-1).e==epd(b.vor)&&z.pfad.at(-1).san==b.zug?.san).map(z=>z.falle.id):[];
+  if(ziele.length||tiefe(N,fen)>=MIN)G.punkte.push({teil:ti,k:T.k,fen,e,zurueck:h.length-n,sek:Math.round(sek),ziele:ziele.map(z=>z.id),angekuendigt:fa}),sek=0}
+ G.ziel=id=>G.aeste.find(a=>a.id==id)||G.fallen.find(f=>f.id==id);return G}
+// Wie viele eigene Züge trägt der Baum ab fen höchstens (entlang z[0])?
+const tiefe=(N,fen)=>{let n=0;for(let i=0;i<2*MAX;i++){const k=N[epd(fen)],x=k?.z?.[0]&&nach(fen,k.z[0].san);if(!x)break;if(k.am==ICH)n++;fen=x.fen}return n};
+// Eigene Züge ab Stellung e bis zum Ziel (Ast: bis vor den schwarzen Zug; Falle: bis zum Köder bzw. zur Fallenstellung), null = nicht erreichbar
+export function weit(z,e){const i=z.pfad.findIndex(x=>x.e==e);if(i<0)return null;const L=z.pfad.slice(i,-1).filter(x=>x.am==ICH).length,w=L+(z.art=='falle'&&z.a=='m'?1:0)+1;return w<=MAX?L:null}
+
+// ---------- 2. Stand je Ast und Falle. 0 neu, 1 in Arbeit, 2 sitzt
+export const gstand=stand=>{const st=kstand(stand,ID);st.a??={};return st};
+export const sitzt=x=>!!x&&x.r>=3&&new Set(x.tage).size>=2;
+export function bucheAst(st,ast,ok,tag){const x=st.a[ast.id]??={n:0,ok:0,r:0,tage:[],t:tag};x.n++;if(ok){x.ok++;x.r++;x.tage.push(tag)}else{x.r=0;x.tage=[]}x.t=tag+PAUSEN[Math.min(x.r,PAUSEN.length-1)];return x}
+export const wert=(st,z)=>z.art=='ast'?(x=>sitzt(x)?2:x?1:0)(st.a[z.id]):(x=>beherrscht(z.falle,x)?2:x?1:0)(st.f[z.falle.id]?.[z.a]);
+const rec=(st,z)=>z.art=='ast'?st.a[z.id]:st.f[z.falle.id]?.[z.a];
+// Schwaches zuerst: zuletzt falsch, dann in Arbeit, dann neu, dann Gemeistertes nach PAUSEN; Fallen mit mehreren Orten zählen je Falle.
+// Noch nicht Gemeistertes ist immer dran, außer nach zwei Fehlern heute oder wenn einem Ast nur noch ein zweiter Tag fehlt
+export function liste(G,st,tag){const F=[...new Map(G.fallen.map(z=>[z.falle.id,z])).values()],o=[];
+ for(const z of[...G.aeste,...F]){const x=rec(st,z),w=wert(st,z);if(x&&(w==2?x.t>tag:x.ftag==tag&&x.ft>=2||z.art=='ast'&&x.l==tag&&x.r>=3))continue;o.push({z,w,rang:w==1&&!x.r?0:w==1?1:w==0?2:3})}
+ return o.sort((a,b)=>a.rang-b.rang||(b.z.anteil??1)-(a.z.anteil??1))}
+// Für eine Falle die Orte (Wege), am liebsten einen noch nicht geschafften
+const orte=(G,st,f,rng)=>{const L=G.fallen.filter(z=>z.falle.id==f.id).sort(()=>rng()-.5),w=st.f[f.id]?.[L[0].a]?.w||[];return[...L.filter(z=>!w.includes(z.o.weg)),...L.filter(z=>w.includes(z.o.weg))]};
+export function stand(G,stand_,tag){const st=gstand(stand_),A=G.aeste.map(z=>({id:z.id,s:z.s,san:z.san,anteil:z.anteil,stand:wert(st,z)})),
+ F=G.P.fallen.map(f=>{const z=G.fallen.find(z=>z.falle.id==f.id);return{id:f.id,titel:f.titel,art:z.a,stand:wert(st,z)}}),n=naechstes(G,stand_,tag);
+ return{aeste:A,fallen:F,gemeistert:A.every(a=>a.stand==2)&&F.every(f=>f.stand==2),naechstes:n&&{teil:n.punkt.teil,ziel:n.z.id}}}
+export const gemeistert=(G,stand_)=>{const st=gstand(stand_);return G.aeste.every(z=>wert(st,z)==2)&&G.P.fallen.every(f=>wert(st,G.fallen.find(z=>z.falle.id==f.id))==2)};
+// Nächstes Ziel und der Übungspunkt dazu (kürzester Weg). null: heute ist nichts fällig
+export function naechstes(G,stand_,tag,rng=Math.random){const st=gstand(stand_);
+ for(const{z:z0}of liste(G,st,tag))for(const z of z0.art=='falle'?orte(G,st,z0.falle,rng):[z0]){const p=G.punkte.map(p=>({p,w:weit(z,p.e)})).filter(x=>x.w!=null).sort((a,b)=>a.w-b.w)[0];if(p)return{z,punkt:p.p}}return null}
+
+// ---------- 3. Übung. U = uebung(G, stand, punkt, {tag, rng, ziel, kapitel}); kapitel:true = gleich nach dem Kapitel (eine dort gezeigte Falle gilt als angekündigt); dann abwechselnd schwarz(G,U) und zug(G,U,san); zum Schluss bewerte(G,stand,U,tag)
+export function uebung(G,stand_,punkt,{tag=0,rng=Math.random,ziel=null,kapitel=false}={}){const st=gstand(stand_),P=typeof punkt=='number'?G.punkte.find(p=>p.teil==punkt):punkt;
+ let z=ziel&&G.ziel(ziel);if(!z){const L=liste(G,st,tag).filter(x=>(x.z.art=='ast'?[x.z]:G.fallen.filter(f=>f.falle.id==x.z.falle.id)).some(y=>weit(y,P.e)!=null));
+  const w=L[0]?.z||G.ziel(P.ziele[rng()*P.ziele.length|0]);z=w?.art=='falle'?orte(G,st,w.falle,rng).find(f=>weit(f,P.e)!=null):w}
+ // Ohne Ziel (kein Ast und keine Falle in Reichweite) folgt die Übung dem Baum
+ const i=z?z.pfad.findIndex(x=>x.e==P.e):0,leit=new Map(z?[...z.pfad.slice(i),...(z.art=='falle'?z.folge:[])].map(x=>[x.e,x.san]):[]);
+ return{punkt:P.teil,fen:P.fen,ziel:z?.id??null,max:z?Math.min(MAX,Math.max(MIN,weit(z,P.e)+2)):Math.min(MAX,tiefe(G.N,P.fen)),eigene:0,leit,rng,versuch:0,
+  aeste:[],falle:null,fehler:new Set,zuege:[],ende:null,angekuendigt:kapitel?P.angekuendigt:[],tipp:false,zuschauen:false}}
+const amZug=U=>new Chess(U.fen).turn();
+// Zug von Schwarz: auf dem Leitweg der Leitzug, an der Falle meist der Köder, sonst ein Ast nach Anteil, Ungeübtes bevorzugt. null = Übung endet
+export function schwarz(G,U,stand_={}){if(U.ende||amZug(U)!='b')return null;const st=gstand(stand_),e=epd(U.fen),k=G.N[e];let san=U.leit.get(e);
+ const fz=G.ziel(U.ziel)||{};if(fz.art=='falle'&&fz.a=='s'&&e==fz.e&&U.rng()<.2){san=fz.o.abwehr.san;U.leit=new Map(pfad(fz.pfad.slice(0,-1).map(x=>x.san).join(' ')+' '+fz.o.abwehr.folge).map(x=>[x.e,x.san]))}
+ if(!san&&k?.z?.length){const L=k.z.filter(z=>{const x=nach(U.fen,z.san);return x&&G.N[epd(x.fen)]}),w=L.map(z=>{const a=G.aeste.find(a=>a.id==e+'|'+z.san);return((anteil(k)(z.san)?.anteil||0)+.02)*(a&&wert(st,a)<2?3:1)});
+  let r=U.rng()*w.reduce((s,x)=>s+x,0);san=L.at(-1)?.san;for(const[j,z]of L.entries())if((r-=w[j])<0){san=z.san;break}}
+ if(!san)return U.ende='baum',null;const x=nach(U.fen,san);U.zuege.push({san:x.san,am:'b'});
+ const ast=G.aeste.find(a=>a.id==e+'|'+x.san);if(ast)U.aeste.push({id:ast.id,ab:U.eigene,fehler:false});
+ if(fz.art=='falle'&&fz.a=='s'&&e==fz.e&&x.san==fz.o.zug)U.falle={id:fz.id,ab:U.eigene,fehler:false};
+ U.fen=x.fen;U.versuch=0;if(!weiter(G,U))U.ende='baum';return x.san}
+// Gibt es für Weiß einen Zug im Baum oder auf dem Leitweg?
+const weiter=(G,U)=>{const e=epd(U.fen);return U.leit.has(e)||!!G.N[e]?.z?.length};
+// Urteil über einen eigenen Zug. verlust (Prozentpunkte) nur, wenn die Oberfläche einen Zug außerhalb des Baums mit Stockfish geprüft hat.
+// -> {ok, art:'baum'|'auch'|'fehler'|'engine'|'regelwidrig', satz, zurueck (Baumzug, mit dem es weitergeht), besser, widerlegung:[san…], grund, muster, ende}
+export function zug(G,U,san,{sek=99,verlust=null}={}){if(U.ende||amZug(U)!=ICH)return null;const x=nach(U.fen,san);if(!x)return{ok:false,art:'regelwidrig'};
+ const e=epd(U.fen),k=G.N[e],soll=U.leit.get(e)||k?.z?.[0]?.san,fz=G.ziel(U.ziel)||{},
+  // Stellung einer Falle, in die Weiß tappen kann (Ziel oder nicht): der Köder ist ein Fehler dieser Falle, ein gesunder Zug zählt für sie
+  ort=fz.art=='falle'&&fz.a=='m'&&e==fz.e?fz:G.fallen.find(z=>z.a=='m'&&z.e==e),koeder=ort&&x.san==ort.o.zug,
+  ok=new Set([...(k?.gesund||[]).map(g=>g.san),...ort?ort.o.gesund.map(g=>g.san):[],k?.z?.[0]?.san,U.leit.get(e)].filter(Boolean)),ziel=G.N[epd(x.fen)]||U.leit.has(epd(x.fen));let r;
+ if(koeder)r={ok:false,art:'fehler',grund:ort.falle.muster,satz:SATZ.falle,widerlegung:[x.san,...zuege(ort.o.strafe.folge)],besser:soll};
+ else if(x.san==soll||ok.has(x.san)&&ziel)r={ok:true,art:'baum',satz:SATZ.gut};
+ else if(ok.has(x.san))r={ok:true,art:'auch',satz:SATZ.auch,zurueck:soll};
+ else if(!k&&verlust==null)return{ok:null,art:'engine'};
+ else if(!k&&verlust<5)r={ok:true,art:'auch',satz:SATZ.auch,zurueck:soll};
+ else{const kind=G.N[epd(x.fen)],uf=U.falle&&G.ziel(U.falle.id),strafe=uf?.a=='s'&&!U.falle.fehler&&U.eigene==U.falle.ab;
+  r={ok:false,art:'fehler',satz:strafe?SATZ.strafe:SATZ.fehler,grund:strafe?uf.falle.strafe:null,besser:soll,widerlegung:strafe?zuege(uf.o.strafe.folge):kind?[x.san,...zuege(kind.pv)]:null,engine:!kind&&!strafe}}
+ r.muster=soll?muster(soll):null;
+ if(!r.ok){U.versuch++;if(U.versuch==1){const a=U.aeste.at(-1);if(ort&&!U.falle)U.falle={id:ort.id,ab:U.eigene,fehler:true};else if(U.falle&&U.falle.ab>=(a?.ab??-1))U.falle.fehler=true;else if(a)a.fehler=true;U.fehler.add(e)}
+  // Zweiter Fehler an derselben Stelle: der richtige Zug wird gezeigt und gespielt
+  if(U.versuch<2)return{...r,nochmal:true,satz:r.satz+' '+SATZ.nochmal};r.zeige=soll;r.satz+=' '+SATZ.zeige}
+ if(ort&&!U.falle)U.falle={id:ort.id,ab:U.eigene,fehler:false,sek};
+ if(U.falle&&U.eigene==U.falle.ab&&U.falle.sek==null)U.falle.sek=sek;
+ const gespielt=r.ok&&r.art=='baum'?x.san:soll;U.fen=nach(U.fen,gespielt).fen;U.zuege.push({san:gespielt,am:ICH});U.eigene++;U.versuch=0;
+ if(U.eigene>=U.max||!weiterSchwarz(G,U)){U.ende='fertig';r.ende=true;r.satz+=' '+(U.fehler.size?SATZ.ende_fehler:SATZ.ende)}return r}
+const weiterSchwarz=(G,U)=>{const e=epd(U.fen),k=G.N[e];return U.leit.has(e)||!!k?.z?.some(z=>{const x=nach(U.fen,z.san);return x&&G.N[epd(x.fen)]})};
+// Tipp: zeigt den Zug, die Übung zählt dann nicht
+export const tipp=(G,U)=>{U.tipp=true;const e=epd(U.fen);return U.leit.get(e)||G.N[e]?.z?.[0]?.san||null};
+export const abbrechen=U=>{U.ende??='abbruch';U.abbruch=true};
+
+// ---------- 4. Buchen. Nur eine zu Ende gespielte Übung zählt, ohne Tipp und ohne Zuschauen; Ankündigung (Falle gerade gezeigt) zählt nicht für die Falle.
+// Ast: richtig, wenn ab ihm mindestens ein eigener Zug kam und keiner davon falsch war (ein Fehler zählt beim letzten Ast davor).
+// l = letzter Übungstag, ft = Fehler am Tag ftag (zwei Fehler: das Ziel kommt erst morgen wieder, damit eine Schwäche den Tag nicht allein füllt)
+const heute=(x,ok,tag)=>{x.l=tag;if(!ok){x.ft=x.ftag==tag?(x.ft||0)+1:1;x.ftag=tag}return x};
+export function bewerte(G,stand_,U,tag){const st=gstand(stand_),o={aeste:[],falle:null};if(!['fertig','baum'].includes(U.ende)||U.abbruch||U.tipp||U.zuschauen)return o;
+ for(const a of U.aeste)if(a.fehler||U.eigene>a.ab)o.aeste.push({id:a.id,ok:!a.fehler,x:heute(bucheAst(st,G.ziel(a.id),!a.fehler,tag),!a.fehler,tag)});
+ const z=U.falle&&G.ziel(U.falle.id);if(z&&!U.angekuendigt.includes(z.falle.id)&&(U.falle.fehler||U.eigene>U.falle.ab)){const f=z.falle;o.falle={id:f.id,a:z.a,ok:!U.falle.fehler,x:heute(buche(st,f,z.a,{ok:!U.falle.fehler,weg:z.o.weg,sek:U.falle.sek??99,tag}),!U.falle.fehler,tag)}}
+ return o}

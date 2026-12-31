@@ -2,13 +2,31 @@
 
 ## Nächster Schritt
 
-GG.6 (geht vor GG.4): reine Logik in `kapitel/goering.js` (erlaubt auch `kapitel/goering-stand.js`) mit Test `tests/goering-stand.test.mjs`.
-(a) Üben nach jedem Kapitel des Kurses: je Kapitel von `kurse/e-goering.json` (Nummer aus `Ku.kapitel(K)`) eine Übung ab der Stellung vor dem
-Kapitel, drei bis sechs eigene Züge ohne Pfeile, Schwarz weicht über die Äste des Baums ab (`kurse/plan/goering.json`, Knoten über EPD).
-Richtig = gesund ∪ {z[0]} (gg-gesund1); gesunder Zug ohne Teilbaum: ein Satz, zurück auf den Baumzug, zählt richtig; Zugumstellung über EPD.
-Nach einem Fehler: Grund und Widerlegung (`strafe` der Falle bzw. Baum-pv), dann dieselbe Stelle noch einmal. (b) Meistern: jede Falle nach
-`docs/kapitel.md` (drei Erfolge, zwei Wege, einmal schnell) und jeder Ast ≥ 5 % (dazu 4…d5, ruhige Verteidigung) dreimal richtig an zwei Tagen.
-(c) Stand je Ast/Falle (neu, in Arbeit, sitzt) und was als Nächstes dran ist, `PAUSEN`. Einbau in den Abspieler unter `wiring`.
+GG.4 Übungskapitel `kapitel/goering.js` (KAPITEL nach dem Muster `kapitel/vorstoss.js`) mit `kapitel/goering.json` aus `tools/kapitel-baum.mjs`
+(Knotenzahl wie `vorstoss` oder mehr) und `kapitel/goering-folgen.json`; Fallen-IDs wie in `kurse/plan/goering.json` (`db3-f7`, `e5-dd5`, `lxf7-sg5`,
+`sg5-dh5`, `lxf7-zu-frueh`, `gabel-c3`), denn `stand.kap.goering.f` teilt GG.6 mit dem Kapitel. Lässt sich `kapitel-baum.mjs` nur für vorstoss nutzen:
+Kopie als `tools/goering-*.mjs`. Test mit den Forderungen aus `docs/kapitel.md`, Punkt 5. Danach GG.5.
+
+## Stand 31.12. (GG.6 abgehakt: Üben im Kurs, Meistern mit Nachweis)
+
+- `kapitel/goering-stand.js` (rein, ohne DOM): `baue(P,K)` aus `kurse/plan/goering.json` und `kurse/e-goering.json` → 82 Äste, 14 Fallenorte
+  (6 Fallen), 19 Übungspunkte (einer nach jedem Teil). Übung: `uebung` → abwechselnd `schwarz` / `zug(san,{sek,verlust})` → `bewerte`;
+  `naechstes`, `stand`, `gemeistert`, `tipp`, `abbrechen`, `texte`, `MUSTER`/`muster(san)` für „Welches Muster passt hier?“.
+- Urteil: richtig = gesund ∪ {z[0]} (dazu `gesund` des Fallenorts); landet der Zug auf einem Knoten (EPD, auch über Zugumstellung), geht es dort weiter;
+  sonst `SATZ.auch` und weiter mit dem Baumzug. Fehler: Grund (Muster bzw. Strafe der Falle) und Widerlegung (Strafe oder `pv` des Kindknotens),
+  dieselbe Stelle noch einmal; beim zweiten Fehler zeigt und spielt die App den Zug. Außerhalb des Baums liefert `zug` `art:'engine'`; die
+  Oberfläche prüft mit Stockfish und ruft `zug` mit `verlust` erneut auf.
+- Meistern: Ast sitzt nach drei richtigen Fortsetzungen in Folge an zwei Tagen; Falle nach `beherrscht` aus `kapitel.js`. Gebucht wird nur
+  eine zu Ende gespielte Übung, nie mit Tipp, Abbruch oder Zuschauen; ein Fehler zählt beim letzten Ast davor bzw. bei der Falle.
+  Simulation (`tests/goering-stand.test.mjs`): wer alles kann, meistert in 3 bis 4 Tagen mit etwa 260 Übungen (sieben Zufallswerte geprüft);
+  wer die Gabel auf c3 übersieht oder nach 4…d5 nicht weiterweiß, meistert nie, alles andere sitzt trotzdem.
+- Annahmen: (1) Äste nur auf dem empfohlenen Weg: nach 4…dxc3 zählt nur 5.Sxc3 (abwaegung.empfehlung); Antworten nach 5.Lc4 sind kein Pflichtast,
+  die Falle `sg5-dh5` und `lxf7-zu-frueh` haben dort aber je einen Ort (Teil „Zwei Bauern statt einem“). (2) Pflicht unter 5 %: 4…d5, 5…Lc5,
+  die Züge aus `plaene[].gegen`, 7…Dd7 und 8…d5 nach e5; 9…Sd8 und 7…De7 nach 7.Db3 stehen nicht im Baum, 11…Ke7 kommt als Abwehr der Falle
+  `db3-f7` (Schwarz wehrt in einem von fünf Fällen ab). (3) Weiß stellt die Fallen mit `wer:'w'` (Fähigkeit s) und meidet `lxf7-zu-frueh` und
+  `gabel-c3` (m); ein gemiedener Köder zählt auch, wenn die Falle nicht Ziel der Übung war (gemischt, ohne Ankündigung). (4) Gleich nach einem
+  Fallen-Kapitel (`kapitel:true`) zählt die Übung für diese Falle nicht (angekündigt). (5) Nach zwei Fehlern am Tag kommt ein Ziel erst morgen.
+  (6) „Zwei Minuten Zuschauen“: jeder Teil ist kürzer (geschätzt 14 Zeichen je Sekunde, längster 118 s), deshalb kein Zwischenpunkt.
 
 ## Stand 31.12. (GG.3 abgehakt: Meisterkurs e-goering)
 
