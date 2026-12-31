@@ -16,7 +16,7 @@ import {fileURLToPath} from 'node:url';import {createHash} from 'node:crypto';im
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ARBEIT = path.join(os.homedir(), '.local/share/schachcoach/goering/arbeit');
-const ZIEL = path.join(ROOT, 'kurse/plan/goering.json');
+export const ZIEL = path.join(ROOT, 'kurse/plan/goering.json');
 export const KERN = 'e4 e5 Nf3 Nc6 d4 exd4 c3';
 export const TIEFE = 24, SCHLUESSELTIEFE = 30, WEGE = 30, HAUPT = 60, MIN_N = 100, MIN_ANTEIL = .05, TOLERANZ = 30;
 // GG.6: an jedem Weißknoten ab dem 5. Zug alle gesunden Züge (Verlust unter GESUND Punkten Gewinnaussicht), MultiPV 8, sonst 16, sonst alle
@@ -95,19 +95,20 @@ function haeufig(d) {
 const CACHE = path.join(ARBEIT, 'wert.jsonl');
 const cache = new Map();
 const schluessel = (fen, d, m) => `${fen}|${d}|${m}`;
-function cacheLaden() {
+export function cacheLaden() {
   if (!fs.existsSync(CACHE)) return;
   for (const l of fs.readFileSync(CACHE, 'utf8').split('\n')) if (l) { try { const x = JSON.parse(l); cache.set(x.k, x.r); } catch {} }
 }
 let E = null, E3 = null;
-async function rechne(fen, d, m) {
+export const setzeEngine = (e, e3 = e) => { E = e; E3 = e3; };
+export async function rechne(fen, d, m) {
   const k = schluessel(fen, d, m); if (cache.has(k)) return cache.get(k);
   const pool = d >= SCHLUESSELTIEFE ? E3 : E;
   const r = (await pool.analyse(fen, {depth: d, multi: m})).map(x => ({cp: x.cp, d: x.depth, pv: x.pv.slice(0, 12)}));
   cache.set(k, r); fs.appendFileSync(CACHE, JSON.stringify({k, r}) + '\n');
   return r;
 }
-const sanPv = (fen, pv, n = 10) => { const c = new Chess(fen), o = [];
+export const sanPv = (fen, pv, n = 10) => { const c = new Chess(fen), o = [];
   for (const u of pv.slice(0, n)) { try { o.push(c.move({from: u.slice(0, 2), to: u.slice(2, 4), promotion: u[4]}).san); } catch { break; } } return o; };
 // cp aus Sicht der Seite am Zug -> Sicht Weiß, Matt als {matt}
 export const weiss = (cp, am) => { const v = am === 'w' ? cp : -cp;
@@ -118,7 +119,7 @@ const zahl = w => w.matt != null ? Math.sign(w.matt) * (10000 - 10 * Math.abs(w.
 // Ist auch die letzte MultiPV-Zeile noch gesund, wird mit mehr Zeilen nachgerechnet.
 export const gesundAus = (fen, r) => r.filter(x => aussicht(r[0].cp) - aussicht(x.cp) < GESUND)
   .map(x => ({san: sanPv(fen, x.pv, 1)[0], ...weiss(x.cp, fen.split(' ')[1]), verlust: Math.round(10 * (aussicht(r[0].cp) - aussicht(x.cp))) / 10}));
-async function gesundRechnen(fen) {
+export async function gesundRechnen(fen) {
   let r;
   for (const m of GESUND_MULTI) { r = await rechne(fen, TIEFE, m); if (r.length < m || aussicht(r[0].cp) - aussicht(r[r.length - 1].cp) >= GESUND) break; }
   return gesundAus(fen, r);
@@ -290,10 +291,18 @@ export async function schreibe({K, Q, root}) {
     hauptfolge: hf.join(' '), hauptfolgeEnde: hfEnde,
     knoten,
   };
-  const kopf = JSON.stringify({...out, knoten: undefined}, null, 1).replace(/\n}$/, '');
-  const text = kopf + ',\n "knoten": {\n' + Object.entries(knoten).map(([k, v]) => '  ' + JSON.stringify(k) + ': ' + JSON.stringify(v)).join(',\n') + '\n }\n}\n';
-  fs.writeFileSync(ZIEL, text);
+  // GG.2: Pläne und Fallen (tools/goering-fallen.mjs) bleiben beim Neubau des Baums stehen
+  const alt = fs.existsSync(ZIEL) ? JSON.parse(fs.readFileSync(ZIEL, 'utf8')) : {};
+  for (const k of ['plaene', 'fallen']) if (alt[k]) { out.regeln[k] = alt.regeln[k]; out[k] = alt[k]; }
+  const {knoten: kn, ...kopf} = out;
+  fs.writeFileSync(ZIEL, dateiText({...kopf, knoten: kn}));
   process.stderr.write(`geschrieben: ${ZIEL} (${Object.keys(knoten).length} Stellungen, ${sch.size} Schlüssel, Hauptfolge ${hf.length} Halbzüge)\n`);
+}
+
+// Kopf eingerückt, je Stellung eine Zeile (knoten muss der letzte Schlüssel sein)
+export function dateiText(out) {
+  const kopf = JSON.stringify({...out, knoten: undefined}, null, 1).replace(/\n}$/, '');
+  return kopf + ',\n "knoten": {\n' + Object.entries(out.knoten).map(([k, v]) => '  ' + JSON.stringify(k) + ': ' + JSON.stringify(v)).join(',\n') + '\n }\n}\n';
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

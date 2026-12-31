@@ -45,7 +45,9 @@
   "schluessel": "weggabelung: mindestens zwei Fortsetzungen; opfer: 4.c3 und 5.Lc4, sonst hat der Ziehende entlang der Hauptfortsetzung nach zwei und nach vier Halbzügen mindestens einen Bauern weniger (Abtausch zählt nicht); einzig: zweitbester Zug mindestens 15 Punkte Gewinnaussicht schlechter (einfaches Zurückschlagen ausgenommen); gefaehrlich: an jeder schwarzen Weggabelung die Antwort mit dem niedrigsten Wert für Weiß, dazu die ruhigen Verteidigungen aus dem Bericht",
   "laenge": "alle Wege bis Halbzug 30 (nach dem 15. Zug von Schwarz), die Hauptfolge bis Halbzug 60 oder Partieende",
   "werte": "cp und matt aus Sicht von Weiß wie in folgen-wert.json",
-  "gesund": "an jedem Weißknoten ab Halbzug 8 mit Fortsetzung alle Züge mit weniger als 5 Punkten Verlust an Gewinnaussicht (100/(1+exp(−0,00368208·cp))), Tiefe 24, MultiPV 8, wenn alle gesund sind 16, dann alle legalen Züge; sie zählen beim Üben als richtig, der Baum folgt nur dem Zug unter z"
+  "gesund": "an jedem Weißknoten ab Halbzug 8 mit Fortsetzung alle Züge mit weniger als 5 Punkten Verlust an Gewinnaussicht (100/(1+exp(−0,00368208·cp))), Tiefe 24, MultiPV 8, wenn alle gesund sind 16, dann alle legalen Züge; sie zählen beim Üben als richtig, der Baum folgt nur dem Zug unter z",
+  "plaene": "je Verteidigung eine Folge ab der Stellung unter gegen: jeder Zug beider Seiten gesund (unter 5 Punkten Verlust, Tiefe 24), Weiß nie unter 45 % Gewinnaussicht; zuege: Verlust des Ziehenden und Wert danach (Sicht Weiß)",
+  "fallen": "wer stellt die Falle; Wege ab z; Köder kostet das Opfer mindestens 9.5 Punkte, Zwillinge (frei) unter 5, jeder Zug des Stellers auf dem Weg unter 5 (setzer); gesund = richtige Antworten am Köderort (MultiPV wie beim Baum), abwehr = beste Folge, strafe = beste Folge nach dem Köder; Tiefe 24; anteil des Köders aus den Daten des Baums (n >= 100)"
  },
  "abwaegung": {
   "vor": {
@@ -73,6 +75,1159 @@
  },
  "hauptfolge": "e4 e5 Nf3 Nc6 d4 exd4 c3 dxc3 Nxc3 Bb4 Bc4 Bxc3+ bxc3 Nf6 Ba3 Na5 Bd3 d6 e5 Nd7 O-O O-O exd6 cxd6 Bxd6 Re8 Re1 Nf8 Rxe8 Qxe8 Qd2 Be6 Bxf8 Qxf8 Ng5 g6 Nxe6 fxe6 Re1 Qd6 Qe2 Rf8 Rd1 Qe7 g3 Kg7 Bc2 b6 Qe5+ Qf6 Rd7+ Rf7 Rxf7+ Kxf7 Qc7+ Qe7 Qf4+ Qf6 Qc7+",
  "hauptfolgeEnde": "Zugwiederholung: die Stellung nach Halbzug 55 kehrt wieder (Dauerschach)",
+ "plaene": [
+  {
+   "id": "ruhig-lc5",
+   "gegen": "dxc3 Nxc3 Bc5 Bc4 d6 O-O Nf6",
+   "idee": "Schwarz entwickelt sich ruhig und stellt nichts ein. Weiß tauscht mit Lg5 und Lxf6 den Springer, der d5 deckt, und stellt den eigenen Springer auf d5. Dann drängen b4 und a4 den Läufer c5 zurück. Nach dem Tausch auf b6 hat Schwarz einen Doppelbauern, und b5 vertreibt den Springer c6. Für den Bauern hat Weiß Raum und aktive Figuren, mehr nicht: Die Rechnung steht bei etwa 0,00. Das ist Ausgleich, kein Vorteil.",
+   "wert": {
+    "cp": 0,
+    "t": 30
+   },
+   "folge": "Bg5 h6 Bxf6 Qxf6 Nd5 Qd8 b4 Bb6 a4 a6 Nxb6 cxb6 b5 Ne7",
+   "zuege": [
+    {
+     "san": "Bg5",
+     "am": "w",
+     "verlust": 0,
+     "cp": -5
+    },
+    {
+     "san": "h6",
+     "am": "b",
+     "verlust": 0,
+     "cp": -8
+    },
+    {
+     "san": "Bxf6",
+     "am": "w",
+     "verlust": 0,
+     "cp": -3
+    },
+    {
+     "san": "Qxf6",
+     "am": "b",
+     "verlust": 0,
+     "cp": -9
+    },
+    {
+     "san": "Nd5",
+     "am": "w",
+     "verlust": 0.1,
+     "cp": -10
+    },
+    {
+     "san": "Qd8",
+     "am": "b",
+     "verlust": 0.5,
+     "cp": -5
+    },
+    {
+     "san": "b4",
+     "am": "w",
+     "verlust": 0.4,
+     "cp": -9
+    },
+    {
+     "san": "Bb6",
+     "am": "b",
+     "verlust": 0.5,
+     "cp": -4
+    },
+    {
+     "san": "a4",
+     "am": "w",
+     "verlust": 0,
+     "cp": 0
+    },
+    {
+     "san": "a6",
+     "am": "b",
+     "verlust": 0.9,
+     "cp": 10
+    },
+    {
+     "san": "Nxb6",
+     "am": "w",
+     "verlust": 0.6,
+     "cp": 4
+    },
+    {
+     "san": "cxb6",
+     "am": "b",
+     "verlust": 0.3,
+     "cp": 7
+    },
+    {
+     "san": "b5",
+     "am": "w",
+     "verlust": 0,
+     "cp": 7
+    },
+    {
+     "san": "Ne7",
+     "am": "b",
+     "verlust": 0.3,
+     "cp": 10
+    }
+   ],
+   "minAussicht": 49.1
+  },
+  {
+   "id": "ruhig-d6",
+   "gegen": "dxc3 Nxc3 d6 Bc4 Nf6 O-O",
+   "idee": "Mit h3 nimmt Weiß dem Läufer c8 das Feld g4. Danach kommen Le3, die Türme nach c1 und e1 und der Springer nach d5. Weiß spielt um Raum im Zentrum. Der Bauer bleibt weg. Stockfish sieht Schwarz hier minimal vorn, etwa 0,2 Bauern; praktisch ist das ausgeglichen. Weiß hat Raum und Spiel, aber keinen Vorteil.",
+   "wert": {
+    "cp": -24,
+    "t": 30
+   },
+   "folge": "Be7 h3 O-O Be3 h6 Rc1 a6 Re1 Be6 Nd5",
+   "zuege": [
+    {
+     "san": "Be7",
+     "am": "b",
+     "verlust": 0.4,
+     "cp": -23
+    },
+    {
+     "san": "h3",
+     "am": "w",
+     "verlust": 0.2,
+     "cp": -25
+    },
+    {
+     "san": "O-O",
+     "am": "b",
+     "verlust": 0,
+     "cp": -26
+    },
+    {
+     "san": "Be3",
+     "am": "w",
+     "verlust": 0,
+     "cp": -25
+    },
+    {
+     "san": "h6",
+     "am": "b",
+     "verlust": 0.7,
+     "cp": -17
+    },
+    {
+     "san": "Rc1",
+     "am": "w",
+     "verlust": 0.5,
+     "cp": -22
+    },
+    {
+     "san": "a6",
+     "am": "b",
+     "verlust": 1.4,
+     "cp": -7
+    },
+    {
+     "san": "Re1",
+     "am": "w",
+     "verlust": 0.3,
+     "cp": -10
+    },
+    {
+     "san": "Be6",
+     "am": "b",
+     "verlust": 0,
+     "cp": -11
+    },
+    {
+     "san": "Nd5",
+     "am": "w",
+     "verlust": 0,
+     "cp": -10
+    }
+   ],
+   "minAussicht": 47.6
+  },
+  {
+   "id": "abgelehnt-d5",
+   "gegen": "d5 exd5 Qxd5 cxd4",
+   "idee": "Weiß hat den Bauern d4 im Zentrum. Der Springer c3 deckt das Schach und greift die Dame mit Zeitgewinn an. Le2 löst die Fesselung des Springers f3. Geht die schwarze Dame nach c4, bietet Weiß mit Db3 den Damentausch an. Im Endspiel öffnet axb3 die a-Linie, und Weiß hat das Läuferpaar. Schwarz holt den Bauern d4, Weiß dafür die Bauern b7 und a7. Das Spiel ist gleich: kein Vorteil, aber auch kein Bauer weniger.",
+   "wert": {
+    "cp": 0,
+    "t": 30
+   },
+   "folge": "Bb4+ Nc3 Bg4 Be2 Bxf3 Bxf3 Qc4 Qb3 Qxb3 axb3 Nxd4 Bxb7 Rb8 Rxa7",
+   "zuege": [
+    {
+     "san": "Bb4+",
+     "am": "b",
+     "verlust": 0,
+     "cp": 0
+    },
+    {
+     "san": "Nc3",
+     "am": "w",
+     "verlust": 0,
+     "cp": 1
+    },
+    {
+     "san": "Bg4",
+     "am": "b",
+     "verlust": 0,
+     "cp": -3
+    },
+    {
+     "san": "Be2",
+     "am": "w",
+     "verlust": 0,
+     "cp": -1
+    },
+    {
+     "san": "Bxf3",
+     "am": "b",
+     "verlust": 0.1,
+     "cp": 0
+    },
+    {
+     "san": "Bxf3",
+     "am": "w",
+     "verlust": 0,
+     "cp": 0
+    },
+    {
+     "san": "Qc4",
+     "am": "b",
+     "verlust": 0,
+     "cp": 0
+    },
+    {
+     "san": "Qb3",
+     "am": "w",
+     "verlust": 0,
+     "cp": 1
+    },
+    {
+     "san": "Qxb3",
+     "am": "b",
+     "verlust": 0,
+     "cp": 0
+    },
+    {
+     "san": "axb3",
+     "am": "w",
+     "verlust": 0.1,
+     "cp": -1
+    },
+    {
+     "san": "Nxd4",
+     "am": "b",
+     "verlust": 0.1,
+     "cp": 0
+    },
+    {
+     "san": "Bxb7",
+     "am": "w",
+     "verlust": 0,
+     "cp": 0
+    },
+    {
+     "san": "Rb8",
+     "am": "b",
+     "verlust": 0,
+     "cp": 0
+    },
+    {
+     "san": "Rxa7",
+     "am": "w",
+     "verlust": 0,
+     "cp": 2
+    }
+   ],
+   "minAussicht": 49.7
+  }
+ ],
+ "fallen": [
+  {
+   "id": "db3-f7",
+   "wer": "w",
+   "thema": "db3-f7",
+   "titel": "Die Dame auf b3 gegen f7",
+   "muster": "Steht der weiße Läufer auf c4, schau, ob die Dame nach b3 kann. Dann greifen zwei Figuren f7 an. Schwarz muss f7 decken, bevor er etwas anderes tut.",
+   "strafe": "Dame und Läufer schlagen auf f7. Der schwarze König steht dann offen, oft geht eine Figur verloren oder es ist sofort matt.",
+   "orte": [
+    {
+     "weg": "dxc3 Nxc3 d6 Bc4 Bg4 Qb3",
+     "zug": "Bxf3",
+     "text": "Richtig ist Dd7. Nach Lxf7+ schlägt die Dame zurück. Schlägt Schwarz dagegen auf f3, kommt Lxf7+, Ke7 und De6 ist matt.",
+     "verlust": 44.6,
+     "vor": {
+      "cp": 59
+     },
+     "nach": {
+      "matt": 2
+     },
+     "t": 24,
+     "abwehr": {
+      "san": "Qd7",
+      "folge": "Qd7 Ng5 Nh6 h3 Na5 Bxf7+ Nxf7 Qxf7+ Qxf7 Nxf7"
+     },
+     "gesund": [
+      {
+       "san": "Qd7",
+       "verlust": 0
+      }
+     ],
+     "strafe": {
+      "folge": "Bxf7+ Ke7 Qe6#",
+      "matt": 2
+     },
+     "setzer": [
+      {
+       "san": "Nxc3",
+       "verlust": 0.4
+      },
+      {
+       "san": "Bc4",
+       "verlust": 0.7
+      },
+      {
+       "san": "Qb3",
+       "verlust": 0.5
+      }
+     ],
+     "anteil": null
+    },
+    {
+     "weg": "dxc3 Nxc3 d6 Bc4",
+     "zug": "Be7",
+     "text": "Richtig ist Sf6. Nach Le7 kommt Db3, und f7 ist zweimal angegriffen. Der Läufer auf e7 hilft dort nicht.",
+     "verlust": 12.3,
+     "vor": {
+      "cp": -10
+     },
+     "nach": {
+      "cp": 126
+     },
+     "t": 24,
+     "abwehr": {
+      "san": "Nf6",
+      "folge": "Nf6 Qb3 Qd7 Qc2 Be7 O-O O-O Rd1 Bd8 h3"
+     },
+     "gesund": [
+      {
+       "san": "Nf6",
+       "verlust": 0
+      },
+      {
+       "san": "Qd7",
+       "verlust": 2.4
+      },
+      {
+       "san": "Be6",
+       "verlust": 2.8
+      },
+      {
+       "san": "a6",
+       "verlust": 3.7
+      },
+      {
+       "san": "g6",
+       "verlust": 4.4
+      }
+     ],
+     "strafe": {
+      "folge": "Qb3 Na5 Bxf7+ Kf8 Qa4 Kxf7 Qxa5 Nf6 e5 Ng4",
+      "cp": 126
+     },
+     "setzer": [
+      {
+       "san": "Nxc3",
+       "verlust": 0.4
+      },
+      {
+       "san": "Bc4",
+       "verlust": 0.7
+      }
+     ],
+     "anteil": {
+      "quelle": "human",
+      "n": 305,
+      "anteil": 0.082
+     }
+    },
+    {
+     "weg": "dxc3 Nxc3 d6 Bc4 Be6 Bxe6 fxe6 Qb3 Qc8 Ng5 Nd4 Qa4+ Nc6 Nb5",
+     "zug": "a6",
+     "text": "Richtig ist Ke7. Der König deckt e6 selbst. Nach a6 schlägt der Springer auf e6. Nimmt Schwarz dann den Springer b5, schlägt die Dame über die offene a-Linie den Turm a8, und der Springer gabelt auf c7 König und Dame. Am einfachsten war vorher Sd8, das e6 und f7 deckt.",
+     "verlust": 31.6,
+     "vor": {
+      "cp": 83
+     },
+     "nach": {
+      "cp": 573
+     },
+     "t": 24,
+     "abwehr": {
+      "san": "Ke7",
+      "folge": "Ke7 f4 h6 Nf3 Nf6 O-O Kf7 Nc3 Kg8 Be3"
+     },
+     "gesund": [
+      {
+       "san": "Ke7",
+       "verlust": 0
+      }
+     ],
+     "strafe": {
+      "folge": "Nxe6 axb5 Qxa8 Qxa8 Nxc7+ Kd7 Nxa8 Nf6 Nb6+ Kc7",
+      "cp": 573
+     },
+     "setzer": [
+      {
+       "san": "Nxc3",
+       "verlust": 0.4
+      },
+      {
+       "san": "Bc4",
+       "verlust": 0.7
+      },
+      {
+       "san": "Bxe6",
+       "verlust": 0
+      },
+      {
+       "san": "Qb3",
+       "verlust": 0.6
+      },
+      {
+       "san": "Ng5",
+       "verlust": 0.1
+      },
+      {
+       "san": "Qa4+",
+       "verlust": 0
+      },
+      {
+       "san": "Nb5",
+       "verlust": 0
+      }
+     ],
+     "anteil": null,
+     "frueher": {
+      "weg": "dxc3 Nxc3 d6 Bc4 Be6 Bxe6 fxe6 Qb3 Qc8 Ng5",
+      "abwehr": {
+       "san": "Nd8",
+       "folge": "Nd8 f4 Be7 f5 c6 O-O e5 Be3 Qc7 Rfd1",
+       "cp": 23
+      },
+      "gesund": [
+       {
+        "san": "Nd8",
+        "verlust": 0
+       }
+      ]
+     }
+    }
+   ],
+   "frei": [
+    {
+     "weg": "dxc3 Nxc3 d6 Bc4 Bg4 h3",
+     "zug": "Bxf3",
+     "text": "Ohne Dame auf b3 darf der Läufer tauschen. f7 ist nur einmal angegriffen.",
+     "verlust": 3.4,
+     "nach": {
+      "cp": 63
+     }
+    },
+    {
+     "weg": "dxc3 Nxc3 d6 Bc4 Nf6 O-O",
+     "zug": "Be7",
+     "text": "Hier ist Le7 gut. Der Springer f6 steht schon, und nach der Rochade deckt der Turm f7.",
+     "verlust": 0.4,
+     "nach": {
+      "cp": -23
+     }
+    }
+   ]
+  },
+  {
+   "id": "e5-dd5",
+   "wer": "w",
+   "thema": "e5",
+   "titel": "Der Stoß e5 und die Dame auf d5",
+   "muster": "Steht ein schwarzer Springer auf f6 und der d-Bauer noch auf d7, prüft Weiß den Stoß e5. Der Springer muss weg. Auf e4 steht er lose, und die Dame kommt nach d5.",
+   "strafe": "Die Dame auf d5 greift den Springer auf e4 an und zusammen mit dem Läufer c4 auch f7. Beides kann Schwarz nicht decken.",
+   "orte": [
+    {
+     "weg": "dxc3 Nxc3 Bb4 Bc4 Nf6 e5",
+     "zug": "Ne4",
+     "text": "Richtig ist d5! Der Bauer greift den Läufer c4 an. Weiß hat keine Zeit für Dd5, das Spiel bleibt gleich.",
+     "verlust": 41.2,
+     "vor": {
+      "cp": 5
+     },
+     "nach": {
+      "cp": 652
+     },
+     "t": 24,
+     "abwehr": {
+      "san": "d5",
+      "folge": "d5 exf6 dxc4 Qxd8+ Nxd8 fxg7 Bxc3+ bxc3 Rg8 Bh6"
+     },
+     "gesund": [
+      {
+       "san": "d5",
+       "verlust": 0
+      },
+      {
+       "san": "Bxc3+",
+       "verlust": 1.4
+      }
+     ],
+     "strafe": {
+      "folge": "Qd5 Bxc3+ bxc3 Qe7 Qxe4 d6 Bd5 Nxe5 O-O O-O",
+      "cp": 652
+     },
+     "setzer": [
+      {
+       "san": "Nxc3",
+       "verlust": 0.4
+      },
+      {
+       "san": "Bc4",
+       "verlust": 0
+      },
+      {
+       "san": "e5",
+       "verlust": 0.4
+      }
+     ],
+     "anteil": {
+      "quelle": "human",
+      "n": 113,
+      "anteil": 0.3186
+     }
+    },
+    {
+     "weg": "dxc3 Nxc3 Bb4 Bc4 Bxc3+ bxc3 Nf6 e5",
+     "zug": "Ne4",
+     "text": "Auch hier ist d5 richtig. Der Läufer c4 hängt, und Weiß muss sich zuerst um ihn kümmern.",
+     "verlust": 39.8,
+     "vor": {
+      "cp": 19
+     },
+     "nach": {
+      "cp": 647
+     },
+     "t": 24,
+     "abwehr": {
+      "san": "d5",
+      "folge": "d5 exf6 dxc4 Qe2+ Be6 fxg7 Rg8 Bg5 Qd3 Qxd3"
+     },
+     "gesund": [
+      {
+       "san": "d5",
+       "verlust": 0
+      }
+     ],
+     "strafe": {
+      "folge": "Qd5 Qe7 Qxe4 d6 O-O dxe5 Bb5 Bd7 Bxc6 Bxc6",
+      "cp": 647
+     },
+     "setzer": [
+      {
+       "san": "Nxc3",
+       "verlust": 0.4
+      },
+      {
+       "san": "Bc4",
+       "verlust": 0
+      },
+      {
+       "san": "bxc3",
+       "verlust": 0.1
+      },
+      {
+       "san": "e5",
+       "verlust": 3.7
+      }
+     ],
+     "anteil": null
+    },
+    {
+     "weg": "dxc3 Nxc3 Nf6 Bc4",
+     "zug": "Be7",
+     "text": "Richtig ist d6. Dann hat der Stoß e5 keine Kraft. Nach Le7 kommt e5, der Springer muss weg, und die Dame zielt von d5 auf f7.",
+     "verlust": 16.1,
+     "vor": {
+      "cp": -6
+     },
+     "nach": {
+      "cp": 175
+     },
+     "t": 24,
+     "abwehr": {
+      "san": "d6",
+      "folge": "d6 Qb3 Qd7 O-O Na5 Qb5 Nxc4 Qxc4 Be7 e5"
+     },
+     "gesund": [
+      {
+       "san": "d6",
+       "verlust": 0
+      },
+      {
+       "san": "Bd6",
+       "verlust": 0.6
+      },
+      {
+       "san": "Bb4",
+       "verlust": 2.1
+      }
+     ],
+     "strafe": {
+      "folge": "e5 Ng4 Qd5 O-O h3 Nh6 Bxh6 gxh6 O-O-O Kh8",
+      "cp": 175
+     },
+     "setzer": [
+      {
+       "san": "Nxc3",
+       "verlust": 0.4
+      },
+      {
+       "san": "Bc4",
+       "verlust": 2.8
+      }
+     ],
+     "anteil": {
+      "quelle": "human",
+      "n": 239,
+      "anteil": 0.0502
+     }
+    }
+   ],
+   "frei": [
+    {
+     "weg": "Nf6 e5",
+     "zug": "Ne4",
+     "text": "Hier steht der Springer auf e4 gut. Weiß hat keinen Läufer auf c4 und damit keinen zweiten Angriff auf f7.",
+     "verlust": 0.5,
+     "nach": {
+      "cp": 9
+     }
+    }
+   ]
+  },
+  {
+   "id": "lxf7-sg5",
+   "wer": "w",
+   "thema": "lxf7",
+   "titel": "Lxf7+ und der Springer auf g5",
+   "muster": "Steht ein schwarzer Springer auf g4 und der König noch auf e8, prüft Weiß das Opfer auf f7. Nach Kxf7 kommt der Springer mit Schach nach g5, und die Dame schlägt auf g4.",
+   "strafe": "Weiß gibt den Läufer auf f7 und holt mit Schach eine Figur zurück. Schwarz hat den Bauern f7 verloren und kann nicht mehr rochieren.",
+   "orte": [
+    {
+     "weg": "dxc3 Nxc3 Bb4 Bc4 Nf6 e5",
+     "zug": "Ng4",
+     "text": "Richtig ist d5! Der Bauer greift den Läufer c4 an, bevor er auf f7 schlagen kann.",
+     "verlust": 14.5,
+     "vor": {
+      "cp": 5
+     },
+     "nach": {
+      "cp": 168
+     },
+     "t": 24,
+     "abwehr": {
+      "san": "d5",
+      "folge": "d5 exf6 dxc4 Qxd8+ Nxd8 fxg7 Bxc3+ bxc3 Rg8 Bh6"
+     },
+     "gesund": [
+      {
+       "san": "d5",
+       "verlust": 0
+      },
+      {
+       "san": "Bxc3+",
+       "verlust": 1.4
+      }
+     ],
+     "strafe": {
+      "folge": "Bxf7+ Kxf7 Ng5+ Ke8 Qxg4 Bxc3+ bxc3 Nxe5 Qh5+ g6",
+      "cp": 168
+     },
+     "setzer": [
+      {
+       "san": "Nxc3",
+       "verlust": 0.4
+      },
+      {
+       "san": "Bc4",
+       "verlust": 0
+      },
+      {
+       "san": "e5",
+       "verlust": 0.4
+      }
+     ],
+     "anteil": {
+      "quelle": "human",
+      "n": 113,
+      "anteil": 0.1681
+     }
+    },
+    {
+     "weg": "dxc3 Nxc3 Bb4 Bc4 Bxc3+ bxc3 Nf6 e5",
+     "zug": "Ng4",
+     "text": "Auch hier ist d5 richtig. Auf g4 steht der Springer lose, und nach Lxf7+ fällt er.",
+     "verlust": 14.4,
+     "vor": {
+      "cp": 19
+     },
+     "nach": {
+      "cp": 182
+     },
+     "t": 24,
+     "abwehr": {
+      "san": "d5",
+      "folge": "d5 exf6 dxc4 Qe2+ Be6 fxg7 Rg8 Bg5 Qd3 Qxd3"
+     },
+     "gesund": [
+      {
+       "san": "d5",
+       "verlust": 0
+      }
+     ],
+     "strafe": {
+      "folge": "Bxf7+ Kxf7 Ng5+ Ke8 Qxg4 Nxe5 Qh5+ g6 Qe2 Qe7",
+      "cp": 182
+     },
+     "setzer": [
+      {
+       "san": "Nxc3",
+       "verlust": 0.4
+      },
+      {
+       "san": "Bc4",
+       "verlust": 0
+      },
+      {
+       "san": "bxc3",
+       "verlust": 0.1
+      },
+      {
+       "san": "e5",
+       "verlust": 3.7
+      }
+     ],
+     "anteil": null
+    },
+    {
+     "weg": "dxc3 Nxc3 Bc5 Bc4",
+     "zug": "Nf6",
+     "text": "Richtig ist d6. Nach Sf6 kommt e5, der Springer muss weg, dann Lxf7+ und die Dame gibt auf d5 Schach und schlägt den Läufer c5.",
+     "verlust": 11.3,
+     "vor": {
+      "cp": -7
+     },
+     "nach": {
+      "cp": 117
+     },
+     "t": 24,
+     "abwehr": {
+      "san": "d6",
+      "folge": "d6 O-O Nge7 Na4 O-O Nxc5 dxc5 Qxd8 Nxd8 Bf4"
+     },
+     "gesund": [
+      {
+       "san": "d6",
+       "verlust": 0
+      },
+      {
+       "san": "Bb6",
+       "verlust": 2.9
+      },
+      {
+       "san": "Nge7",
+       "verlust": 3.9
+      }
+     ],
+     "strafe": {
+      "folge": "e5 Ng4 Bxf7+ Kxf7 Qd5+ Kf8 Qxc5+ d6 exd6 cxd6",
+      "cp": 117
+     },
+     "setzer": [
+      {
+       "san": "Nxc3",
+       "verlust": 0.4
+      },
+      {
+       "san": "Bc4",
+       "verlust": 0
+      }
+     ],
+     "anteil": {
+      "quelle": "human",
+      "n": 249,
+      "anteil": 0.3012
+     }
+    }
+   ],
+   "frei": [
+    {
+     "weg": "dxc3 Nxc3 d6 Bc4",
+     "zug": "Nf6",
+     "text": "Hier ist Sf6 gut. Der Bauer d6 steht schon, und auf e5 schlägt er einfach.",
+     "verlust": 0,
+     "nach": {
+      "cp": -13
+     }
+    }
+   ]
+  },
+  {
+   "id": "sg5-dh5",
+   "wer": "w",
+   "thema": "offene-linien",
+   "titel": "Offene Linien: Springer g5 und Dame h5",
+   "muster": "Nach dem Gambit sind die Wege zum schwarzen König offen. Steht ein weißer Springer auf g5 und der Läufer auf c4 oder b2, prüft Schwarz vor jedem Zug: Was schlägt Weiß auf f7 oder h7?",
+   "strafe": "Springer, Läufer und Dame greifen f7 und h7 zugleich an. Schwarz verliert Material, und sein König steht ohne Schutz.",
+   "orte": [
+    {
+     "weg": "dxc3 Nxc3 Bb4 Bc4 Bxc3+ bxc3 Nge7 Ng5",
+     "zug": "O-O",
+     "text": "Erst Se5 oder d5, dann rochieren. Beide Züge nehmen dem Läufer c4 den Blick auf f7. Nach der Rochade kommt Dh5.",
+     "verlust": 31.5,
+     "vor": {
+      "cp": 94
+     },
+     "nach": {
+      "cp": 599
+     },
+     "t": 24,
+     "abwehr": {
+      "san": "d5",
+      "folge": "d5 exd5 Ne5 Bb3 h6 Ne4 O-O O-O Nf5 c4"
+     },
+     "gesund": [
+      {
+       "san": "Ne5",
+       "verlust": 0
+      },
+      {
+       "san": "d5",
+       "verlust": 0.7
+      }
+     ],
+     "strafe": {
+      "folge": "Qh5 h6 Nxf7 Rxf7 Bxf7+ Kh7 O-O Ng8 Bb3 Nf6",
+      "cp": 599
+     },
+     "setzer": [
+      {
+       "san": "Nxc3",
+       "verlust": 0.4
+      },
+      {
+       "san": "Bc4",
+       "verlust": 0
+      },
+      {
+       "san": "bxc3",
+       "verlust": 0.1
+      },
+      {
+       "san": "Ng5",
+       "verlust": 0
+      }
+     ],
+     "anteil": null
+    },
+    {
+     "weg": "dxc3 Bc4 cxb2 Bxb2 d6 O-O",
+     "zug": "Nf6",
+     "text": "Richtig ist Le6. Der Läufer stellt sich vor f7. Nach Sf6 kommt Sg5, und zwei Figuren greifen f7 an.",
+     "verlust": 24.7,
+     "vor": {
+      "cp": 0
+     },
+     "nach": {
+      "cp": 294
+     },
+     "t": 24,
+     "abwehr": {
+      "san": "Be6",
+      "folge": "Be6 Nbd2 Nf6 Bxe6 fxe6 Ng5 e5 Qb3 Qd7 f4"
+     },
+     "gesund": [
+      {
+       "san": "Be6",
+       "verlust": 0
+      }
+     ],
+     "strafe": {
+      "folge": "Ng5 Be6 Nxe6 fxe6 Bxe6 Qe7 Bd5 h5 Qb3 Nd8",
+      "cp": 294
+     },
+     "setzer": [
+      {
+       "san": "Bc4",
+       "verlust": 0.2
+      },
+      {
+       "san": "Bxb2",
+       "verlust": 0.4
+      },
+      {
+       "san": "O-O",
+       "verlust": 0
+      }
+     ],
+     "anteil": {
+      "quelle": "human",
+      "n": 101,
+      "anteil": 0.3267
+     }
+    }
+   ],
+   "frei": [
+    {
+     "weg": "dxc3 Nxc3 Bb4 Bc4 Bxc3+ bxc3 Nge7 O-O",
+     "zug": "O-O",
+     "text": "Ohne Springer auf g5 hat die Dame keinen Partner. Hier ist die Rochade richtig.",
+     "verlust": 0.5,
+     "nach": {
+      "cp": 10
+     }
+    }
+   ]
+  },
+  {
+   "id": "lxf7-zu-frueh",
+   "wer": "b",
+   "thema": "lxf7",
+   "titel": "Lxf7+ zur falschen Zeit",
+   "muster": "Das Opfer auf f7 lohnt nur, wenn danach etwas kommt: ein Schach mit Gewinn, ein loser Springer, ein loser Läufer. Prüf vor dem Opfer, was Weiß nach Kxf7 hat.",
+   "strafe": "Nach Kxf7 hat Weiß nur einen Bauern für den Läufer. Der schwarze König findet ein sicheres Feld, und Weiß fehlt eine Figur.",
+   "orte": [
+    {
+     "weg": "dxc3 Nxc3 Bb4 Bc4 Nf6",
+     "zug": "Bxf7+",
+     "text": "Richtig ist e5. Erst muss der Springer f6 weg, dann wird das Opfer mit Sg5 eine echte Drohung.",
+     "verlust": 37.1,
+     "vor": {
+      "cp": 9
+     },
+     "nach": {
+      "cp": -499
+     },
+     "t": 24,
+     "abwehr": {
+      "san": "e5",
+      "folge": "e5 d5 exf6 dxc4 Qxd8+ Nxd8 fxg7 Rg8 Bh6 Bxc3+"
+     },
+     "gesund": [
+      {
+       "san": "e5",
+       "verlust": 0
+      },
+      {
+       "san": "O-O",
+       "verlust": 2.6
+      },
+      {
+       "san": "Bg5",
+       "verlust": 3.9
+      }
+     ],
+     "strafe": {
+      "folge": "Kxf7 e5 Bxc3+ bxc3 Re8 Bf4 d6 Qb3+ Kf8 O-O-O",
+      "cp": -499
+     },
+     "setzer": [
+      {
+       "san": "dxc3",
+       "verlust": 0
+      },
+      {
+       "san": "Bb4",
+       "verlust": 0.5
+      },
+      {
+       "san": "Nf6",
+       "verlust": 1.3
+      }
+     ],
+     "anteil": {
+      "quelle": "human",
+      "n": 234,
+      "anteil": 0.0427
+     }
+    },
+    {
+     "weg": "dxc3 Bc4 cxb2 Bxb2 d6",
+     "zug": "Bxf7+",
+     "text": "Richtig ist ruhige Entwicklung, etwa Sa3, Sbd2 oder die Rochade. Ohne Springer auf g5 bringt das Opfer nichts: Nach Db3+ stellt sich der Läufer auf e6 dazwischen.",
+     "verlust": 29.1,
+     "vor": {
+      "cp": 0
+     },
+     "nach": {
+      "cp": -361
+     },
+     "t": 24,
+     "abwehr": {
+      "san": "Nbd2",
+      "folge": "Nbd2 Be6 O-O Nf6 Bxe6 fxe6 Ng5 e5 Qb3 Qd7"
+     },
+     "gesund": [
+      {
+       "san": "Na3",
+       "verlust": 0
+      },
+      {
+       "san": "Nbd2",
+       "verlust": 0
+      },
+      {
+       "san": "O-O",
+       "verlust": 0
+      },
+      {
+       "san": "Qb3",
+       "verlust": 0.1
+      },
+      {
+       "san": "h3",
+       "verlust": 3.4
+      },
+      {
+       "san": "h4",
+       "verlust": 3.4
+      },
+      {
+       "san": "Nc3",
+       "verlust": 3.7
+      },
+      {
+       "san": "a3",
+       "verlust": 4.1
+      }
+     ],
+     "strafe": {
+      "folge": "Kxf7 Qb3+ Be6 Qxb7 Rb8 Qxc6 Rxb2 Nbd2 Rb6 Qc2",
+      "cp": -361
+     },
+     "setzer": [
+      {
+       "san": "dxc3",
+       "verlust": 0
+      },
+      {
+       "san": "cxb2",
+       "verlust": 0.5
+      },
+      {
+       "san": "d6",
+       "verlust": 0.8
+      }
+     ],
+     "anteil": {
+      "quelle": "human",
+      "n": 134,
+      "anteil": 0.0373
+     }
+    }
+   ],
+   "frei": [
+    {
+     "weg": "dxc3 Nxc3 Bb4 Bc4 Nf6 e5 Ng4",
+     "zug": "Bxf7+",
+     "text": "Jetzt passt es: Nach Kxf7 kommt Sg5 mit Schach, und die Dame schlägt den Springer g4.",
+     "verlust": 2.3,
+     "nach": {
+      "cp": 141
+     }
+    },
+    {
+     "weg": "dxc3 Bc4 Bc5",
+     "zug": "Bxf7+",
+     "text": "Hier steht der Läufer c5 lose. Nach Kxf7 holt die Dame ihn mit zwei Schachs zurück.",
+     "verlust": 0.2,
+     "nach": {
+      "cp": 85
+     }
+    }
+   ]
+  },
+  {
+   "id": "gabel-c3",
+   "wer": "b",
+   "thema": "gabel",
+   "titel": "Das Schach auf b4 und die Gabel auf c3",
+   "muster": "Gibt Schwarz auf b4 Schach, prüf vor Sc3: Kann ein schwarzer Springer auf c3 schlagen? Dann schlägt der Läufer mit Schach weiter und trifft den Turm a1.",
+   "strafe": "Der Springer tauscht auf c3, der Läufer schlägt mit Schach nach und greift den Turm a1 an. Weiß verliert den Turm für den Läufer und dazu einen Bauern.",
+   "orte": [
+    {
+     "weg": "Nf6 e5 Nd5 cxd4 Bb4+",
+     "zug": "Nc3",
+     "text": "Richtig ist Ld2 oder Sbd2. Die Figur stellt sich dazwischen, und auf c3 steht nichts, was der Springer schlagen kann.",
+     "verlust": 32.9,
+     "vor": {
+      "cp": 2
+     },
+     "nach": {
+      "cp": -425
+     },
+     "t": 24,
+     "abwehr": {
+      "san": "Bd2",
+      "folge": "Bd2 d6 Bxb4 Ncxb4 Bc4 O-O O-O Be6 Qd2 Nc6"
+     },
+     "gesund": [
+      {
+       "san": "Nbd2",
+       "verlust": 0
+      },
+      {
+       "san": "Bd2",
+       "verlust": 0
+      }
+     ],
+     "strafe": {
+      "folge": "Nxc3 bxc3 Bxc3+ Bd2 Bxa1 Qxa1 d6 d5 Nxe5 Nxe5",
+      "cp": -425
+     },
+     "setzer": [
+      {
+       "san": "Nf6",
+       "verlust": 0.3
+      },
+      {
+       "san": "Nd5",
+       "verlust": 0
+      },
+      {
+       "san": "Bb4+",
+       "verlust": 0.3
+      }
+     ],
+     "anteil": {
+      "quelle": "human",
+      "n": 138,
+      "anteil": 0.0942
+     }
+    }
+   ],
+   "frei": [
+    {
+     "weg": "d5 exd5 Qxd5 cxd4 Bb4+",
+     "zug": "Nc3",
+     "text": "Hier steht kein Springer auf d5, sondern die Dame. Sc3 greift sie an und gewinnt Zeit.",
+     "verlust": 0,
+     "nach": {
+      "cp": 1
+     }
+    }
+   ]
+  }
+ ],
  "knoten": {
   "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -": {"s":"","ply":0,"am":"w","cp":19,"t":24,"pv":"e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4","linien":[{"cp":19,"t":24,"pv":"e4 e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4"},{"cp":13,"t":24,"pv":"d4 Nf6 c4 e6 Nf3 d5 g3 dxc4"}],"haupt":true,"daten":{"human":{"n":1644008,"z":[["e4",0.6442],["d4",0.2386],["Nf3",0.0251],["c4",0.0202]]},"elite":{"n":44754,"z":[["e4",0.429],["d4",0.335],["Nf3",0.134],["c4",0.075]]},"roh":{"n":883,"z":[["e4",883,1]]}},"z":[{"san":"e4","grund":"kern"}]},
   "rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq -": {"s":"e4","ply":1,"am":"b","cp":22,"t":24,"pv":"c5 Nf3 Nc6 Bb5 e6 O-O Nge7 c3","linien":[{"cp":22,"t":24,"pv":"c5 Nf3 Nc6 Bb5 e6 O-O Nge7 c3"},{"cp":26,"t":24,"pv":"e5 Nf3 Nc6 Bb5 Nf6 O-O Nxe4 Re1"}],"haupt":true,"daten":{"human":{"n":1059011,"z":[["e5",0.5037],["c5",0.1092],["d5",0.1051],["e6",0.0869],["c6",0.0798],["d6",0.0362],["g6",0.0253]]},"elite":{"n":36438,"z":[["c5",0.413],["e5",0.267],["c6",0.109],["e6",0.097],["d6",0.032],["g6",0.03],["d5",0.022]]},"roh":{"n":883,"z":[["e5",883,1]]}},"z":[{"san":"e5","grund":"kern"}]},
