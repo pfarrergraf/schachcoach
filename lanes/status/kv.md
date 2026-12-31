@@ -2,12 +2,31 @@
 
 ## Nächster Schritt
 
-KV.2 Teil 2: allgemeiner Übungsteil „Was machst du, wenn …?“ nach dem Vorbild `goeringUebung`/`goeringStand` (`kurse-lauf.js`, `kapitel/goering-stand.js`),
-Göring im Verhalten gleich. Er liest `kurse/varianten/e-london.json` nachgeladen (blockiert nicht). Der Lernende spielt die eigenen Züge bis zur Antwort, der Coach
-stellt die `frage`, führt `san` aus, akzeptiert jeden Zug aus den gesunden Zügen des Knotens (`knoten[i][3]`). Bei einem Fehler aus `fehler` zeigt er die Widerlegung
-und `gruende[g]`, dann dieselbe Stelle noch einmal. Danach `folge` (zwei bis vier eigene Züge). Fallen: `wer=='b'` heißt ausweichen (`abwehr`/`gesund`),
-`wer=='w'` heißt strafen (`strafe.folge`). Reihenfolge gemischt, Schwaches öfter. „Sitzt“ heißt dreimal richtig an mindestens zwei Tagen.
-Teil 3: Einträge „Varianten abfragen“/„Fallen vermeiden“ in `kvInhalt` (`app.js`). Neue feste Sätze (Fragen, `gruende`) für `tools/stimme.mjs` sammeln.
+KV.2 Teil 3: Einstieg in der App. In `kvInhalt` (`app.js`) zwei Einträge „Varianten abfragen“ (`art:'antwort'`) und „Fallen vermeiden“ (`art:'falle'`),
+nur für Kurse mit `kurse/varianten/<id>.json` (vorerst `e-london`). Ablauf je Runde: `V = await Kv.lade(id)` (`kapitel/varianten.js`, Worker; schlägt es fehl,
+z. B. offline ohne Cache: Satz zeigen, nicht hängen), `z = Kv.naechstes(V, st, Ln.tag(), {art, ohne: letztes})`, `U = Kv.uebung(V, st, z)`,
+`await Kl.baumUebung(ctx, Kv, V, U)` mit `ctx` wie `gUeb` im Göring-Teil (`B, say, acts, line, tick, alive, talk, hush, input, wert, stand, tag`), dazu
+`urteil: kursVerlust` und neu `widerlege(fen, san)` → Widerlegung als SAN-Liste aus `analyse` (PV in UCI, nach SAN wandeln), `buche: () => save()`.
+Stand `LZ` (ohne Lernstand ein Sitzungsobjekt wie `GT`). Danach Karte `Kl.baumStand(Kv.bericht(V, st, tag), Kv.STAND)` und Knöpfe „Nächste“/„Fertig“.
+Prüfen: `Kv.buche` legt `stand.ku[id] = {bis:0, r:{}}` an – die Kurskarte darf dadurch nicht „begonnen“ zeigen (`Ln.kursStand`, `app.js` ~1479, `bis:0`).
+Browserprobe 390×800 und 412×790, hell und dunkel (Port 9004, Muster `tests/kv-sicht.mjs`). Erst dann KV.2 in TASKS.md abhaken.
+
+## Stand 31.12. (KV.2 Teil 2 fertig)
+
+- `kapitel/varianten.js` (reine Logik, neu) und `kapitel/varianten-werk.js` (Worker fürs Auspacken, ~120 ms am Rechner). Ziele: 6 Antworten, 13 Fallen (Orte
+  einzeln, Stand je Falle). Antworten ab der Grundstellung (höchstens 3 eigene Züge bis zur Antwort), Fallen starten höchstens `VOR=3` eigene Züge davor
+  (`U.vor` Halbzüge stehen schon, Satz `SATZ.vor`). Gegenseite folgt dem Leitweg; vor der Antwort `U.sag = frage`. Folge: Antwort bis 4, Falle `NACH=3`
+  eigene Züge. Urteil: Leitzug „Gut“, gesunder Zug „Auch gut“ und weiter mit dem Leitzug, außerhalb des Baums Engine (`verlust`). Fehler: Grund aus
+  `X.fehler`/`gruende`, Widerlegung aus den Daten, sonst `ctx.widerlege`, nochmal; beim zweiten Mal gezeigt. Falle ausweichen: Köder → „Vorsicht, Falle“
+  + `muster`, „Richtig ist …“ (`orte.text`) erst beim Zeigen bzw. nach dem richtigen Zug. Falle bestrafen: verpasst → „Hier war die Strafe drin“ + `muster`,
+  ohne Lösung; beim zweiten Mal `strafe` in Worten; gelungen → `orte.text`. Damit ist die Notiz zu `orte[].text` erledigt.
+- Sitzt = dreimal hintereinander richtig an zwei Tagen (Antwort und Falle gleich, nicht `kapitel.js`-Regel). Stand `stand.ku[id].v[ziel]`; Lesen legt nichts an.
+  Auswahl `naechstes` gewichtet (zuletzt falsch 6, in Arbeit 4, neu 3, sitzt fällig 1, sonst 0,25), nicht zweimal dasselbe, `art` filtert. `bericht` in der
+  Form des Göring-Berichts (`name:'Antworten'`).
+- `kurse-lauf.js`: `goeringUebung`/`goeringStand` heißen jetzt `baumUebung`/`baumStand` (allgemein: Farbe `G.ich`, ohne `MUSTER` kein Raten, `U.sag`,
+  `U.vor`, `x.text`, `ctx.widerlege`); Göring unverändert. `app.js` ruft die neuen Namen; `tests/goering-lauf.test.mjs` importiert sie unter den alten Namen.
+- Test `tests/kv-uebung.test.mjs` (13): jede Antwort und jede Falle an jedem Ort spielbar und gebucht, Frage einmal vor dem Zug, gleich gute Züge, Fehler mit
+  Grund/Widerlegung, beide Fallenarten, Engine außerhalb des Baums, Sitzt-Regel, Auswahl, Abbruch/Tipp, Karte. Gate: 2339 pass, 0 fail; check ok.
 
 ## Stand 31.12. (KV.2 Teil 1 fertig)
 

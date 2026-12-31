@@ -1,6 +1,6 @@
 // GG.7: Üben im Kursfilm (kurse-lauf.js: ctx.ueben in spiele, goeringUebung) mit dem Baum aus kapitel/goering-stand.js, ohne Engine und ohne DOM.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {Chess} from '../chess.js';import {epd} from '../kurse.js';
-import * as Gs from '../kapitel/goering-stand.js';import {spiele,goeringUebung,goeringStand,SAETZE} from '../kurse-lauf.js';
+import * as Gs from '../kapitel/goering-stand.js';import {spiele,baumUebung as goeringUebung,baumStand as goeringStand,SAETZE} from '../kurse-lauf.js';
 
 const lies=n=>JSON.parse(fs.readFileSync(new URL('../'+n,import.meta.url),'utf8'));
 const K=lies('kurse/e-goering.json'),G=Gs.baue(Gs.auspacken(lies('kapitel/goering-plan.json')),K);

@@ -1378,7 +1378,7 @@ function kursStart(id,ab=1,zu=null,o={}){start('Meisterkurs',async()=>{wert(null
  // GG.7: Göring-Gambit – Übungsbaum erst beim Öffnen dieses Kurses (Worker in kapitel/goering-stand.js); nach Schritt p.nach jedes Übungspunkts übt der Lernende (GG.6),
  // gebucht in stand.kap.goering (ohne Lernstand nur für diese Sitzung); nach dem Film „Weiter üben“ mit dem nächsten fälligen Ziel
  const GU=id=='e-goering'?import('./kapitel/goering-stand.js').then(async m=>({m,G:await m.lade(K)})).catch(()=>null):null,GT={},gst=()=>LZ||GT;
- const gUeb=async(g,p,o)=>{await lernen().catch(()=>{});a();await Kl.goeringUebung({B,say,acts,line,tick,alive:a,talk:$('#talk'),hush,input,wert:kw,stand:gst,tag:Ln.tag(),urteil:kursVerlust,buche:()=>save()},g.m,g.G,g.m.uebung(g.G,gst(),p,{tag:Ln.tag(),...o}),{weiter:!!o.kapitel});a()};
+ const gUeb=async(g,p,o)=>{await lernen().catch(()=>{});a();await Kl.baumUebung({B,say,acts,line,tick,alive:a,talk:$('#talk'),hush,input,wert:kw,stand:gst,tag:Ln.tag(),urteil:kursVerlust,buche:()=>save()},g.m,g.G,g.m.uebung(g.G,gst(),p,{tag:Ln.tag(),...o}),{weiter:!!o.kapitel});a()};
  const ueben=GU&&(async nr=>{const g=await GU;a();for(const p of g?g.G.punkte.filter(p=>p.nach==nr):[])await gUeb(g,p,{kapitel:true})});
  // KV.1: h = Griffe des Films (zu, stopp), jn = Schritt, der steht; wahl = Auswahl im Inhalt ({nr} | {ueben:x}), ux = Übung, die sofort beginnt
  let h=null,jn=null,lst=null,wahl=null;
@@ -1398,7 +1398,7 @@ function kursStart(id,ab=1,zu=null,o={}){start('Meisterkurs',async()=>{wert(null
   if(MS&&ux==null){$('#talk').replaceChildren();say(MS,'merk')}
   // Vertiefung ausgelassen: „Vertiefung ansehen“ merkt Ja für den ersten ausgelassenen tiefer-Teil und startet dort (KU.9c: Wahl je Teil)
   const tn=LZ&&Ku.kapitel(K).find(t=>t.tiefer&&Ln.kursTiefer(LZ,id,t.nr)===false)?.nr;
-  const mu=K.art=='muster'&&(K.geht?.length||K.gehtNicht?.length),ue=K.ueben?.length?K.ueben:null,g=GU&&await GU,gn=()=>g&&g.m.naechstes(g.G,gst(),Ln.tag()),gz=()=>g&&$('#talk').insertAdjacentHTML('beforeend',Kl.goeringStand(g.m.bericht(g.G,gst(),Ln.tag()),g.m.STAND));a();if(ux==null)gz();   // GG.7: Stand über den Knöpfen
+  const mu=K.art=='muster'&&(K.geht?.length||K.gehtNicht?.length),ue=K.ueben?.length?K.ueben:null,g=GU&&await GU,gn=()=>g&&g.m.naechstes(g.G,gst(),Ln.tag()),gz=()=>g&&$('#talk').insertAdjacentHTML('beforeend',Kl.baumStand(g.m.bericht(g.G,gst(),Ln.tag()),g.m.STAND));a();if(ux==null)gz();   // GG.7: Stand über den Knöpfen
   const v=ux!=null&&ue?.[ux]?'u':await choose([zu&&[`Zurück zu „${zu.titel}“`,'z',1],mu&&['Geht das hier?','g',!zu],ue&&[Kl.SAETZE.ueben,'u',!zu&&!mu],gn()&&['Weiter üben','gu',!zu&&!mu&&!ue],['Noch einmal','w',!zu&&!mu&&!ue&&!gn()],tn&&['Vertiefung ansehen','t'],['Fertig','x']].filter(Boolean));a();if(v=='x')return tab('lessons');
   if(v=='z')return kursStart(zu.id,zu.nr);
   if(v=='t'){Ln.kursTiefer(LZ,id,tn,true);Ln.speichern(LZ);ab=tn}

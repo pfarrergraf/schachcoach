@@ -17,7 +17,7 @@
 // Musterkurs: am ersten Bild ohne Frage einmal „Dieses Muster kommt in diesen Eröffnungen vor: …“ (KOMMT_IN, Ku.inVerweise(K, ctx.index, ctx.namen) aus K.in),
 // solange es steht, je Eröffnung mit Kurs derselbe Knopf → ctx.verweis(id, nr); geplante Eröffnungen ohne Kurs nur im Satz.
 // Falle (KU.7b): am ersten Bild des Falle-Teils, das keine Frage ist, einmal je Teil falleSaetze(b.falle, K.seite) vor dem Satz des Bilds (wer stellt sie, gesund oder nicht).
-// Übung zwischendurch (GG.7): ist das letzte Bild eines Schritts im Fluss fertig, wartet der Film auf ctx.ueben(nr) (etwa goeringUebung unten).
+// Übung zwischendurch (GG.7): ist das letzte Bild eines Schritts im Fluss fertig, wartet der Film auf ctx.ueben(nr) (etwa baumUebung unten).
 // KV.1 Springen: ctx.springe?({zu, stopp}) meldet die Griffe an (am Ende ctx.springe(null)). zu(nr) springt an den Anfang des Schritts nr (wie ein Link: Frage offen,
 // Vertiefung ohne Frage, Pause bleibt), stopp(ziel) beendet den Film mit {fertig:false, ziel}; beides gilt nicht, solange eine Übung (ctx.ueben) läuft (Rückgabe false).
 // ctx.ort?(nr) meldet jeden Schritt, der steht, für die Leiste; ort(null), solange eine Übung läuft. Springen verfälscht den Lernstand nicht: Fragen zählen nur beantwortet,
@@ -211,26 +211,31 @@ export async function uebung(ctx,u,{nr=1,von=1}={}){const{B,say,acts,line,tick,a
 // dann Gs.zug(…, {verlust}); ohne Urteil dieselbe Stelle noch einmal. sek ab dem Moment, in dem die Stellung steht. Knöpfe Tipp (Gs.tipp: die Übung zählt dann nicht)
 // und Überspringen (Gs.abbrechen). Zum Schluss Gs.bewerte(G, ctx.stand(), U, ctx.tag) und ctx.buche?(ergebnis); mit weiter:true (im Film) danach „Weiter“.
 // ctx = {B, say, acts, line, tick, alive, talk, hush, input, wert?, stand() → Lernstand, tag, urteil?(fen, san), buche?(ergebnis)}. Liefert {ende, abbruch, ergebnis}.
-export async function goeringUebung(ctx,Gs,G,U,{warte=ms=>new Promise(r=>setTimeout(r,ms)),weiter=false}={}){const{B,say,acts,line,tick,alive,talk,hush}=ctx,S=Gs.SATZ,klein=l=>Object.assign(l,{art:'klein'});
+// KV.2: derselbe Ablauf für alle Kurse (Gs = kapitel/varianten.js mit V = Gs.lade(id)): eigene Farbe G.ich (Göring: Gs.ICH), ohne Gs.MUSTER kein Raten;
+// ctx.widerlege?(fen, san) liefert eine Widerlegung, wo die Daten keine haben; setzt Gs.schwarz U.sag (die Frage „Was machst du, wenn …?“), sagt der Coach sie vor dem Zug; U.vor > 0: SATZ.vor statt SATZ.los; x.text nach dem Urteil (Erklärung).
+export async function baumUebung(ctx,Gs,G,U,{warte=ms=>new Promise(r=>setTimeout(r,ms)),weiter=false}={}){const{B,say,acts,line,tick,alive,talk,hush}=ctx,S=Gs.SATZ,klein=l=>Object.assign(l,{art:'klein'}),ich=G.ich||Gs.ICH||'w';
  let weck=()=>{};const warten=()=>new Promise(r=>weck=r),pause=ms=>Promise.race([warten(),warte(ms)]),halt=[S.ueberspringen,()=>{Gs.abbrechen(U);hush();B.can=null;weck('aus')}];
- const folge=async(fen,L,farbe)=>{const c=new Chess(fen);for(const z of L||[]){const m=mache(c,z);if(!m)break;B.set(c.fen(),{side:'w',last:m});B.arrows([[m.from,m.to,farbe]]);tick();if(await pause(1100)=='aus')return false}return true};
- hush();talk.replaceChildren();ctx.wert?.(null);B.can=null;B.set(U.fen,{side:'w'});line(SAETZE.ueben,null);say(S.los,'stat');let gefragt=false,geraten=null,schluss=false;
+ const folge=async(fen,L,farbe)=>{const c=new Chess(fen);for(const z of L||[]){const m=mache(c,z);if(!m)break;B.set(c.fen(),{side:ich,last:m});B.arrows([[m.from,m.to,farbe]]);tick();if(await pause(1100)=='aus')return false}return true};
+ hush();talk.replaceChildren();ctx.wert?.(null);B.can=null;B.set(U.fen,{side:ich});line(SAETZE.ueben,null);say(U.vor?S.vor:S.los,'stat');let gefragt=false,geraten=null,schluss=false;
  while(!U.ende){alive();const fen=U.fen;
-  if(new Chess(fen).turn()=='b'){acts(klein([halt]));if(await pause(700)=='aus')break;const s=Gs.schwarz(G,U,ctx.stand());if(!s)break;B.set(U.fen,{side:'w',last:mache(new Chess(fen),s)});tick();continue}
-  const e=Ku.epd(fen),soll=U.leit.get(e)||G.N[e]?.z?.[0]?.san,mu=soll&&Gs.muster(soll);
+  if(new Chess(fen).turn()!=ich){acts(klein([halt]));if(await pause(700)=='aus')break;const s=Gs.schwarz(G,U,ctx.stand());if(!s)break;
+   if(U.sag){say(U.sag,'stat');U.sag=null;if(await pause(1800)=='aus')break}B.set(U.fen,{side:ich,last:mache(new Chess(fen),s)});tick();continue}
+  const e=Ku.epd(fen),soll=U.leit.get(e)||G.N[e]?.z?.[0]?.san,mu=Gs.MUSTER&&soll&&Gs.muster(soll);
   if(!gefragt&&mu){gefragt=true;line(S.welches,null);say(S.welches,'stat');acts(Object.assign([...Object.entries(Gs.MUSTER).map(([k,t])=>[t,()=>weck(k)]),halt],{art:'klein gmu'}));const a=await warten();alive();line(SAETZE.ueben,null);if(U.ende)break;
    geraten=a==mu;say(geraten?SAETZE.richtig:S.muster_nein,geraten?'good':'stat')}
   acts(klein([[SAETZE.tipp,()=>{const m=mache(new Chess(fen),Gs.tipp(G,U));if(m){B.hint([m.from]);say(`${SAETZE.tipp}: ${SAETZE.zugTipp.replace('{f}',m.from)}`,'stat')}}],halt]));
-  const t0=Date.now(),r=await Promise.race([warten(),Promise.resolve(ctx.input('w')).then(x=>({m:x?.m??null}))]);alive();B.can=null;if(U.ende)break;if(!r?.m){Gs.abbrechen(U);break}
+  const t0=Date.now(),r=await Promise.race([warten(),Promise.resolve(ctx.input(ich)).then(x=>({m:x?.m??null}))]);alive();B.can=null;if(U.ende)break;if(!r?.m){Gs.abbrechen(U);break}
   const san=r.m.san,sek=(Date.now()-t0)/1e3;let x=Gs.zug(G,U,san,{sek});
   if(x?.art=='engine'){say(SAETZE.bewerten,'stat');let v=null;try{v=ctx.urteil?await Promise.race([warten(),ctx.urteil(fen,san)]):null}catch{}alive();if(U.ende)break;
-   x=typeof v=='number'?Gs.zug(G,U,san,{sek,verlust:v}):null;if(!x){say(S.ohne_engine,'stat');B.set(fen,{side:'w'});continue}}
-  if(!x||x.art=='regelwidrig'){B.set(fen,{side:'w'});continue}
+   x=typeof v=='number'?Gs.zug(G,U,san,{sek,verlust:v}):null;if(!x){say(S.ohne_engine,'stat');B.set(fen,{side:ich});continue}}
+  if(!x||x.art=='regelwidrig'){B.set(fen,{side:ich});continue}
+  // ohne Widerlegung aus den Daten: ctx.widerlege?(fen, san) → [san, …] (Engine der Oberfläche; Göring gibt es nicht mit)
+  if(x.ok===false&&x.nochmal&&!x.widerlegung&&ctx.widerlege){try{x.widerlegung=await Promise.race([warten(),ctx.widerlege(fen,san)])}catch{}alive();if(U.ende)break}
   if(x.ok===false&&x.nochmal){say(x.satz,'trap');if(x.grund)say(x.grund,'trap');if(await pause(1200)=='aus')break;
-   if(x.widerlegung?.length){if(!await folge(fen,x.widerlegung,'#d62b1f'))break;if(await pause(1400)=='aus')break}B.set(fen,{side:'w'});continue}
-  say(x.satz,x.ok?'good':'trap');if(!x.ok&&x.grund)say(x.grund,'trap');if(geraten===false&&x.muster){say(Gs.MUSTER[x.muster]+'.','stat');geraten=null}schluss=!!x.ende;
+   if(x.widerlegung?.length){if(!await folge(fen,x.widerlegung,'#d62b1f'))break;if(await pause(1400)=='aus')break}B.set(fen,{side:ich});continue}
+  say(x.satz,x.ok?'good':'trap');if(!x.ok&&x.grund)say(x.grund,'trap');if(x.text)say(x.text,'stat');if(geraten===false&&x.muster){say(Gs.MUSTER[x.muster]+'.','stat');geraten=null}schluss=!!x.ende;
   const z=x.ok&&x.art=='baum'?san:x.zeige||x.zurueck||san;if(z!=san&&await pause(900)=='aus')break;
-  const m=mache(new Chess(fen),z);B.set(U.fen,{side:'w',last:m});if(z!=san)B.arrows([[m.from,m.to,'#15781b']]);tick()}
+  const m=mache(new Chess(fen),z);B.set(U.fen,{side:ich,last:m});if(z!=san)B.arrows([[m.from,m.to,'#15781b']]);tick()}
  acts([]);let o=null;
  if(!U.abbruch&&['fertig','baum'].includes(U.ende)){if(!schluss)say(U.fehler.size?S.ende_fehler:S.ende,U.fehler.size?'stat':'good');o=Gs.bewerte(G,ctx.stand(),U,ctx.tag);ctx.buche?.(o)}
  // im Film (weiter): Ergebnis und Schlussstellung bleiben stehen, bis „Weiter“ (WEITER_MS nur als Rückfall)
@@ -240,10 +245,10 @@ export async function goeringUebung(ctx,Gs,G,U,{warte=ms=>new Promise(r=>setTime
 // GG.7: Stand des Göring-Kurses als Karte unter dem Gespräch (nach dem Film und nach jeder Wiederholung). R = Gs.bericht(G, stand, tag).
 // Oben ehrlich, was zum Meistern fehlt, und was als Nächstes dran ist; aufklappbar die Fallen und die Äste (in Arbeit zuerst) je neu / in Arbeit / sitzt
 const hx=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
-export function goeringStand(R,ST=['neu','in Arbeit','sitzt']){const A=R.aeste,f=R.fallen.filter(x=>x.stand==2).length,mk=(t,s)=>`<li><span>${hx(t)}</span><em class="g${s}">${ST[s]}</em></li>`;
- return`<div class="gst" role="status"><b>${hx(R.fehlt)}</b><p>${hx(R.naechstes)}</p><p class="gz">Äste: ${A.sitzt} sitzen · ${A.arbeit} in Arbeit · ${A.neu} neu. Fallen: ${f} von ${R.fallen.length} sitzen.</p>`
+export function baumStand(R,ST=['neu','in Arbeit','sitzt']){const nm=R.name||'Äste';const A=R.aeste,f=R.fallen.filter(x=>x.stand==2).length,mk=(t,s)=>`<li><span>${hx(t)}</span><em class="g${s}">${ST[s]}</em></li>`;
+ return`<div class="gst" role="status"><b>${hx(R.fehlt)}</b><p>${hx(R.naechstes)}</p><p class="gz">${nm}: ${A.sitzt} sitzen · ${A.arbeit} in Arbeit · ${A.neu} neu. Fallen: ${f} von ${R.fallen.length} sitzen.</p>`
   +`<details><summary>Fallen</summary><ul>${R.fallen.map(x=>mk(`${x.titel} (${x.art})`,x.stand)).join('')}</ul></details>`
-  +`<details><summary>Äste</summary><ul>${R.liste.map(x=>mk(x.text,x.stand)).join('')}</ul></details><p class="gz">${hx(R.regel)}</p></div>`}
+  +`<details><summary>${nm}</summary><ul>${R.liste.map(x=>mk(x.text,x.stand)).join('')}</ul></details><p class="gz">${hx(R.regel)}</p></div>`}
 
 // KV.1: Inhalt eines Kurses K für die Kapitelliste: kapitel aus Ku.kapitel (nr = erster Schritt, bis = letzter, falle, tiefer, stufe, gemerkt), gemerkt = dieselben, nur
 // die gemerkten (sie stehen oben), uebungen aus K.ueben ({x, titel, ziel}). merk = Schrittnummern gemerkter Kapitel (gemerkt(stand, id)).
