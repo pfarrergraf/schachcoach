@@ -1379,21 +1379,31 @@ function kursStart(id,ab=1,zu=null,o={}){start('Meisterkurs',async()=>{wert(null
  // gebucht in stand.kap.goering (ohne Lernstand nur für diese Sitzung); nach dem Film „Weiter üben“ mit dem nächsten fälligen Ziel
  const GU=id=='e-goering'?import('./kapitel/goering-stand.js').then(async m=>({m,G:await m.lade(K)})).catch(()=>null):null,GT={},gst=()=>LZ||GT;
  const gUeb=async(g,p,o)=>{await lernen().catch(()=>{});a();await Kl.baumUebung({B,say,acts,line,tick,alive:a,talk:$('#talk'),hush,input,wert:kw,stand:gst,tag:Ln.tag(),urteil:kursVerlust,buche:()=>save()},g.m,g.G,g.m.uebung(g.G,gst(),p,{tag:Ln.tag(),...o}),{weiter:!!o.kapitel});a()};
+ // KV.2: Varianten und Fallen (kapitel/varianten.js), Daten erst bei der ersten Abfrage (Worker); Runden bis „Zum Inhalt“ ('i') oder „Fertig“ ('x'), dazwischen die Karte
+ let KVP=null;const kvV=()=>KVP??=import('./kapitel/varianten.js').then(async Kv=>({Kv,V:await Kv.lade(id)})).catch(()=>(KVP=null,null));
+ const kvAb=async art=>{await lernen().catch(()=>{});a();const g=await kvV();a();let ohne=null;
+  if(!g){hush();$('#talk').replaceChildren();say('Die Varianten sind noch nicht geladen. Öffne den Kurs einmal mit Internet.','stat',null);return choose([['Zum Inhalt','i',1],['Fertig','x']])}
+  for(;;){const z=g.Kv.naechstes(g.V,gst(),Ln.tag(),{art,ohne});if(!z)return'i';ohne=z.id;
+   await Kl.baumUebung({B,say,acts,line,tick,alive:a,talk:$('#talk'),hush,input,wert:kw,stand:gst,tag:Ln.tag(),urteil:kursVerlust,widerlege:async(f,s)=>{const c=new Chess(f);c.move(s);if(c.isGameOver())return null;const[x]=await analyse(c.fen(),{ms:400});return g.Kv.widerlegung(f,s,x?.pv)},buche:()=>save()},g.Kv,g.V,g.Kv.uebung(g.V,gst(),z));a();
+   const k=$('#talk');k.insertAdjacentHTML('beforeend',Kl.baumStand(g.Kv.bericht(g.V,gst(),Ln.tag()),g.Kv.STAND));k.scrollTop+=k.lastElementChild.getBoundingClientRect().top-k.getBoundingClientRect().top-8;   // Kopf der Karte im Bild
+   const u=await choose([['Nächste','n',1],['Zum Inhalt','i'],['Fertig','x']]);a();if(u!='n')return u}};
  const ueben=GU&&(async nr=>{const g=await GU;a();for(const p of g?g.G.punkte.filter(p=>p.nach==nr):[])await gUeb(g,p,{kapitel:true})});
  // KV.1: h = Griffe des Films (zu, stopp), jn = Schritt, der steht; wahl = Auswahl im Inhalt ({nr} | {ueben:x}), ux = Übung, die sofort beginnt
  let h=null,jn=null,lst=null,wahl=null;
  const vorn=()=>{const s=LZ&&Ln.kursStand(LZ,id);return[['Film von vorn',1],...s&&s.bis>1&&s.bis<Ku.anzahl(K)?[[`Weiter ab Schritt ${s.bis}`,s.bis]]:[]]};
  const imFilm=async()=>{if(!h)return;const p=zgPl?.a===a,war=zgP;if(p&&!war)zgPl.f(true);await lernen().catch(()=>{});const w=await kvInhalt(K,Kl,id,{jetzt:jn});a();
-  if(w?.ueben!=null&&h?.stopp(w))return;if(w?.nr)h?.zu(w.nr);if(p&&!war&&zgPl?.a===a)zgPl.f(false)};
+  if((w?.ueben!=null||w?.kv)&&h?.stopp(w))return;if(w?.nr)h?.zu(w.nr);if(p&&!war&&zgPl?.a===a)zgPl.f(false)};
  if(o.inhalt){await lernen().catch(()=>{});a();wahl=await kvInhalt(K,Kl,id,{vorn:vorn()});a();if(!wahl)return tab('lessons')}
- for(;;){let ux=null;if(wahl?.ueben!=null)ux=wahl.ueben;else{if(wahl?.nr)ab=wahl.nr;lst=kvLeiste(K,Ku,Kl,{zu:nr=>h?.zu(nr),inhalt:imFilm});
+ for(;;){let ux=null,kx=wahl?.kv||null;if(kx);else if(wahl?.ueben!=null)ux=wahl.ueben;else{if(wahl?.nr)ab=wahl.nr;lst=kvLeiste(K,Ku,Kl,{zu:nr=>h?.zu(nr),inhalt:imFilm});
   const r=await Kl.spiele({B,say,acts,bar,line,tick,alive:a,talk:$('#talk'),hush,quiet:V.quiet,...zgPlayer(a),input,wert:f=>kw(f?Ku.wertVon(W,f):null),
    springe:g=>{h=g},ort:nr=>{jn=nr;lst?.(nr)},stelle:nr=>lernen().then(()=>{if(Ln.kursGesehen(LZ,id,nr))Ln.speichern(LZ)}).catch(()=>{}),frage:e=>lernen().then(()=>{Ln.kursFrage(LZ,kurKat(),id,e,KK.find(k=>k.nr==e.nr)||null);save()}).catch(()=>{}),
    engine:async f=>{const r=await rechne(f,{ms:400});a();return r?.best},stufen:ST,tafel:kursTafel,link:nr=>kursKopie(location.origin+location.pathname+Ku.link(K,nr)),
    index:IX,namen:NM,verweis:(m,nr)=>kursStart(m,1,{id,nr,titel:K.titel}),ueben,
    tiefer:(nr,v)=>v===undefined?Promise.race([lernen().then(()=>Ln.kursTiefer(LZ,id,nr)),new Promise(r=>setTimeout(r,1500,null))]).catch(()=>null):lernen().then(()=>{Ln.kursTiefer(LZ,id,nr,v);Ln.speichern(LZ)}).catch(()=>{})},K,{ab,bis:wahl?.nr?(LZ&&Ln.kursStand(LZ,id)?.bis)||0:null});a();ab=1;
-  $('#kvl')?.remove();lst=null;if(r.ziel?.ueben!=null)ux=r.ziel.ueben}
+  $('#kvl')?.remove();lst=null;if(r.ziel?.ueben!=null)ux=r.ziel.ueben;kx=r.ziel?.kv||null}
   wahl=null;
+  // KV.2: Abfrage aus dem Inhalt; „Zum Inhalt“ öffnet ihn wieder
+  if(kx){if(await kvAb(kx)=='x')return tab('lessons');wahl=await kvInhalt(K,Kl,id,{vorn:vorn()});a();if(!wahl)return tab('lessons');continue}
   // KU.9b: Schlusskarte mit dem Merkspruch über den Knöpfen, gesprochen; das Brett der letzten Stellung bleibt stehen
   if(MS&&ux==null){$('#talk').replaceChildren();say(MS,'merk')}
   // Vertiefung ausgelassen: „Vertiefung ansehen“ merkt Ja für den ersten ausgelassenen tiefer-Teil und startet dort (KU.9c: Wahl je Teil)
@@ -1424,16 +1434,18 @@ function kvLeiste(K,Ku,Kl,{zu,inhalt}){$('#kvl')?.remove();const N=Ku.anzahl(K),
  return nr=>{d.hidden=nr==null;if(nr!=null&&!zieh){r.value=nr;zeig()}}}
 // KV.1: Inhalt eines Kurses als Blatt (sheet, nicht in #talk, das vorgelesen wird): vorn (vor dem Start: Film von vorn, Weiter ab …), „Immer wieder üben“ (gemerkte Kapitel),
 // Kapitel mit Falle und Vertiefung, Übungen aus K.ueben. Der Stern merkt ein Kapitel (Kl.merke in LZ.ku[id].merk). jetzt = Schritt, der steht (aria-current).
-// Liefert {nr} (Film ab dem Schritt), {ueben:x} (Übung x sofort) oder null (geschlossen, auch über Zurück des Geräts).
+// KV.2: Abfragen (Kl.inhalt abfragen) vor den Kapiteln: „Varianten abfragen“, „Fallen vermeiden“.
+// Liefert {nr} (Film ab dem Schritt), {ueben:x} (Übung x sofort), {kv:'antwort'|'falle'} (Abfrage sofort) oder null (geschlossen, auch über Zurück des Geräts).
 function kvInhalt(K,Kl,id,{jetzt=null,vorn=[]}={}){return new Promise(fertig=>{let w=null,dl=null;const pop=()=>dl?.querySelector('.x')?.click(),cur=jetzt&&Kl.kapitelAn(K,jetzt).nr;
  const kz=t=>[`ab Schritt ${t.nr}`,t.falle&&'Falle',t.tiefer&&(t.stufe?`Vertiefung ab ${t.stufe}`:'Vertiefung')].filter(Boolean).join(' · ');
  const zk=t=>`<div class="kvz"><button class="les${t.falle?' kvf':''}" data-kvnr="${t.nr}"${t.nr==cur?' aria-current="step"':''}><span class="tx"><b>${esc(t.k)}</b><small>${esc(kz(t))}</small></span></button><button class="kvst" data-kvm="${t.nr}" aria-pressed="${!!t.gemerkt}" aria-label="„${esc(t.k)}“ immer wieder üben"><i aria-hidden="true"></i></button></div>`;
  const html=()=>{const I=Kl.inhalt(K,LZ?Kl.gemerkt(LZ,id):[]);return(vorn.length?`<div class="list kvli">${vorn.map(([t,nr])=>`<div class="kvz"><button class="les" data-kvnr="${nr}"><span class="tx"><b>${esc(t)}</b></span></button></div>`).join('')}</div>`:'')
   +(I.gemerkt.length?`<h3 class="sec"><span>Immer wieder üben</span></h3><div class="list kvli">${I.gemerkt.map(zk).join('')}</div>`:'')
+  +(I.abfragen.length?`<h3 class="sec"><span>Abfragen</span></h3><div class="list kvli">${I.abfragen.map(v=>`<div class="kvz"><button class="les" data-kvv="${v.art}"><span class="tx"><b>${esc(v.titel)}</b><small>${esc(v.kurz)}</small></span></button></div>`).join('')}</div>`:'')
   +`<h3 class="sec"><span>Kapitel</span></h3><div class="list kvli">${I.kapitel.map(zk).join('')}</div>`
   +(I.uebungen.length?`<h3 class="sec"><span>Übungen</span></h3><div class="list kvli">${I.uebungen.map(u=>`<div class="kvz"><button class="les" data-kvu="${u.x}"><span class="tx"><b>${esc(u.titel)}</b><small>Sofort selbst spielen</small></span></button></div>`).join('')}</div>`:'')};
  const bind=(b,paint)=>{dl=b.closest('dialog');const zu=x=>{w=x;pop()};
-  b.querySelectorAll('[data-kvnr]').forEach(x=>x.onclick=()=>zu({nr:+x.dataset.kvnr}));b.querySelectorAll('[data-kvu]').forEach(x=>x.onclick=()=>zu({ueben:+x.dataset.kvu}));
+  b.querySelectorAll('[data-kvnr]').forEach(x=>x.onclick=()=>zu({nr:+x.dataset.kvnr}));b.querySelectorAll('[data-kvu]').forEach(x=>x.onclick=()=>zu({ueben:+x.dataset.kvu}));b.querySelectorAll('[data-kvv]').forEach(x=>x.onclick=()=>zu({kv:x.dataset.kvv}));
   b.querySelectorAll('[data-kvm]').forEach(x=>x.onclick=()=>{if(!LZ)return;Kl.merke(LZ,id,+x.dataset.kvm,x.ariaPressed!='true');Ln.speichern(LZ);paint();b.querySelector(`[data-kvm="${x.dataset.kvm}"]`)?.focus()})};
  addEventListener('popstate',pop);sheet('Inhalt',html,bind,()=>{removeEventListener('popstate',pop);fertig(w)});dl?.querySelector('[aria-current]')?.scrollIntoView({block:'center'})})}
 // KU.7b: Tafel des Statistik-Schritts (Ku.tafel) unter dem Satz; online und am Brett getrennt, je Zug Anteil und Punkte (ohne Punkte die Zahl der Partien)
@@ -1476,7 +1488,7 @@ function kursSeite(){const kopf='<div class="pg"><button class="bk" data-bk><i><
  if(!KIX||!KuM){Promise.all([load('kurse/index.json').catch(()=>[]),import('./kurse.js')]).then(([x,m])=>{KIX=Array.isArray(x)?x:[];KuM=m;kursNeu()}).catch(()=>{const e=$('#kl');if(e)e.textContent='Die Kurse konnten nicht geladen werden. Prüf die Verbindung und öffne die Seite noch einmal.'});return kopf+'<p class="soft" id="kl">Die Kurse werden geladen.</p></div>'}
  if(!LZ)lernen().then(kursNeu).catch(()=>{});
  const zeile=e=>{if(e.alt!=null)return`<button class="les" data-ken="${e.alt}"><span class="tx"><b>${esc(e.titel)}</b><small>${esc(e.kurz||'')}</small></span><em>Übung</em></button>`;
-  const s=LZ&&Ln.kursStand(LZ,e.id,{anzahl:e.schritte||null}),t=s?`Bis Schritt ${s.bis}${e.schritte?` von ${e.schritte}`:''}${s.beantwortet?` · ${s.richtig} von ${s.beantwortet} Fragen auf Anhieb`:''}`:e.kurz||'';
+  const s0=LZ&&Ln.kursStand(LZ,e.id,{anzahl:e.schritte||null}),s=s0&&(s0.bis>0||s0.beantwortet)?s0:null,t=s?`Bis Schritt ${s.bis}${e.schritte?` von ${e.schritte}`:''}${s.beantwortet?` · ${s.richtig} von ${s.beantwortet} Fragen auf Anhieb`:''}`:e.kurz||'';
   // KV.1: bis zum Ende gesehen (bis wächst nur im Fluss, nicht durch Springen) → die Karte öffnet zuerst den Inhalt; daneben immer „Inhalt“ vor dem Start
   const durch=s&&e.schritte&&s.bis>=e.schritte;
   return`<div class="kvr"><button class="les kk" data-kurs="${esc(e.id)}"${s&&s.bis>1&&e.schritte&&s.bis<e.schritte?` data-ab="${s.bis}"`:''}${durch?' data-inh="1"':''}><span class="tx"><b>${esc(e.titel)}</b><small>${esc(t)}</small>${s?.anteil!=null?`<span class="pb" aria-hidden="true"><i style="--v:${s.anteil*100}%"></i></span>`:''}</span>${e.stand=='geprueft'?'':'<em>Entwurf</em>'}</button><button class="kvb" data-kinh="${esc(e.id)}" aria-label="Inhalt: ${esc(e.titel)}">Inhalt</button></div>`};

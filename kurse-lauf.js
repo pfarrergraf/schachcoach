@@ -252,12 +252,14 @@ export function baumStand(R,ST=['neu','in Arbeit','sitzt']){const nm=R.name||'Ä
 
 // KV.1: Inhalt eines Kurses K für die Kapitelliste: kapitel aus Ku.kapitel (nr = erster Schritt, bis = letzter, falle, tiefer, stufe, gemerkt), gemerkt = dieselben, nur
 // die gemerkten (sie stehen oben), uebungen aus K.ueben ({x, titel, ziel}). merk = Schrittnummern gemerkter Kapitel (gemerkt(stand, id)).
+// KV.2: abfragen = Einstiege „Varianten abfragen“ (art 'antwort') und „Fallen vermeiden“ (art 'falle') für Kurse mit kurse/varianten/<id>.json (VARIANTEN), sonst leer.
 // Titel der Übungen nur zum Lesen (nicht gesprochen, darum nicht in SAETZE): u.titel, sonst nach ziel.
 export const UEB_TITEL={remis:'{n} Züge durchhalten',matt:'Matt setzen',gewinn:'Den Vorteil verwerten',umwandlung:'Den Bauern durchbringen',halten:'Die Stellung halten'};
 export const uebTitel=u=>typeof u?.titel=='string'&&u.titel.trim()?u.titel.trim():(UEB_TITEL[u?.ziel]||'Selbst spielen').replace('{n}',grenze(u||{})??'');
 export function inhalt(K,merk=[]){const M=new Set(merk),N=Ku.anzahl(K),k=Ku.kapitel(K);
  const kapitel=k.map((t,x)=>({...t,bis:(k[x+1]?.nr??N+1)-1,stufe:K.teile[x].stufe??null,gemerkt:M.has(t.nr)}));
- return{anzahl:N,kapitel,gemerkt:kapitel.filter(t=>t.gemerkt),uebungen:(K.ueben||[]).map((u,x)=>({x,titel:uebTitel(u),ziel:u.ziel}))}}
+ return{anzahl:N,kapitel,gemerkt:kapitel.filter(t=>t.gemerkt),uebungen:(K.ueben||[]).map((u,x)=>({x,titel:uebTitel(u),ziel:u.ziel})),abfragen:VARIANTEN.has(K.id)?ABFRAGEN:[]}}
+export const VARIANTEN=new Set(['e-london']),ABFRAGEN=[{art:'antwort',titel:'Varianten abfragen',kurz:'Was machst du, wenn …?'},{art:'falle',titel:'Fallen vermeiden',kurz:'Nicht hineintappen, selbst bestrafen'}];
 // Kapitel, in dem der Schritt nr liegt (vor dem ersten: das erste)
 export const kapitelAn=(K,nr)=>{const k=Ku.kapitel(K);let t=k[0];for(const x of k)if(x.nr<=nr)t=x;return t};
 // Gemerkte Kapitel („Immer wieder üben“) im Lernstand: stand.ku[id].merk = [nr, …] (erste Schrittnummer des Kapitels, aufsteigend; leer: kein Feld)

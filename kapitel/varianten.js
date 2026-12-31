@@ -92,6 +92,8 @@ export function zug(V,U,san,{verlust=null}={}){if(U.ende||amZug(U)!=V.ich)return
  const gespielt=r.ok&&r.art=='gut'?x.san:soll;U.fen=nach(U.fen,gespielt).fen;U.zuege.push({san:gespielt,am:V.ich});U.eigene++;U.versuch=0;
  if(U.eigene>=U.max||!weiterDu(V,U)){U.ende='fertig';r.ende=true;r.satz+=' '+(U.fehler.size?SATZ.ende_fehler:SATZ.ende)}return r}
 const weiterDu=(V,U)=>{const e=epd(U.fen);return U.leit.has(e)||!!V.N[e]?.z?.length};
+// Widerlegung außerhalb der Daten (ctx.widerlege der App): pv = Hauptvariante der Engine nach san (UCI) → [san, bis zu n Züge] in SAN, ab fen; null ohne Folge
+export function widerlegung(fen,san,pv,n=4){const c=new Chess(fen),o=[];try{o.push(c.move(san).san);for(const u of(pv||[]).slice(0,n))o.push(c.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san)}catch{}return o.length>1?o:null}
 export const tipp=(V,U)=>{U.tipp=true;const e=epd(U.fen);return U.leit.get(e)||V.N[e]?.z?.[0]?.san||null};
 export const abbrechen=U=>{U.ende??='abbruch';U.abbruch=true};
 // Für den gemeinsamen Ablauf in kurse-lauf.js (baumUebung): kein Muster-Raten
