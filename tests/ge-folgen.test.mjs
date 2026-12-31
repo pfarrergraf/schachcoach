@@ -7,15 +7,16 @@ const ORTE=[...T.orte,...T.frei],arten=o=>o.frei?['f']:['f','b'];
 function lauf(F){const t=F.teile[0],c=new Chess;for(const m of t.s.split(' ').filter(Boolean))c.move(m);const P=[c.fen()],Z=[];for(const{san}of Kp.halbzuege(t.z)){Z.push(c.move(san));P.push(c.fen())}return{P,Z,c}}
 const FIG={Bauer:'p',Bauern:'p',Springer:'n',Läufer:'b',Turm:'r',Dame:'q',König:'k'},NOT={S:'n',L:'b',T:'r',D:'q',K:'k'};
 // Jede Nennung „Figur (auf|nach|von) Feld“ oder „Sd8“ stimmt in einer Stellung; jedes nackte Feld ist besetzt, Start oder Ziel eines Zuges oder Ziel eines Pfeils
-function pruefe(text,P,Z,pfeile,wo){const auf=(t,f)=>P.some(p=>{const c=new Chess(p),x=c.get(f);return x&&x.type==t});
- for(const[,n,f]of text.matchAll(/\b(Bauer|Bauern|Springer|Läufer|Turm|Dame|König)\s+(?:auf |nach |von )?([a-h][1-8])\b/g))assert.ok(auf(FIG[n],f),`${wo}: „${n} ${f}“ stimmt in keiner Stellung der Folge: ${text}`);
+// ziele: Felder, auf die in diesem oder einem späteren Schritt eine Figur zieht („Der Springer geht nach g4“), sonst muss die Figur schon dort stehen
+function pruefe(text,P,Z,pfeile,wo,ziele=null){const auf=(t,f)=>P.some(p=>{const c=new Chess(p),x=c.get(f);return x&&x.type==t});
+ for(const[,n,pr,f]of text.matchAll(/\b(Bauer|Bauern|Springer|Läufer|Turm|Dame|König)\s+(auf |nach |von )?([a-h][1-8])\b/g))assert.ok(auf(FIG[n],f)||pr=='nach '&&ziele?.has(FIG[n]+f),`${wo}: „${n} ${f}“ stimmt in keiner Stellung bis hierher: ${text}`);
  for(const[,n,f]of text.matchAll(/\b([SLTDK])x?([a-h][1-8])/g))assert.ok(auf(NOT[n],f),`${wo}: „${n}${f}“ stimmt in keiner Stellung der Folge: ${text}`);
  const felder=new Set([...Z.flatMap(m=>[m.from,m.to]),...pfeile]);
  for(const[,f]of text.matchAll(/(?:^|[\s(])([a-h][1-8])(?=[\s.,)]|$)/g))assert.ok(felder.has(f)||P.some(p=>new Chess(p).get(f)),`${wo}: Feld ${f} kommt in der Folge nicht vor: ${text}`)}
 
-test('Jeder Ort und jeder freie Zug im Göring-Kapitel hat eine eigene Folge: legal, zwei bis vier Züge je Seite höchstens, Sätze mit Grund',()=>{
+test('Jeder Ort und jeder freie Zug im Göring-Kapitel hat eine eigene Folge: legal, zwei bis vier Züge je Seite (außer Matt), Sätze mit Grund',()=>{
  for(const o of ORTE){assert.ok(o.zeig?.f?.length,`${o.falle.id} ${o.weg}: Folge f fehlt`);if(!o.frei)assert.ok(o.zeig.b?.length,`${o.falle.id} ${o.weg}: besserer Zug b fehlt`);
-  for(const a of arten(o)){const F=Kp.ortFolge(T,o,a),{Z}=lauf(F);assert.ok(Z.length>=1&&Z.length<=9,`${o.falle.id} ${a}: ${Z.length} Halbzüge`);
+  for(const a of arten(o)){const F=Kp.ortFolge(T,o,a),{Z,c}=lauf(F);assert.ok(Z.length>=4&&Z.length<=9||c.isCheckmate(),`${o.falle.id} ${o.weg}|${o.zug} ${a}: ${Z.length} Halbzüge, nötig zwei bis vier Züge je Seite (außer Matt)`);
    for(const x of o.zeig[a])if(typeof x!='string')assert.ok(x[1]&&/^[A-ZÄÖÜ].*[.!?]$/.test(x[1]),`${o.falle.id} ${a}: jeder Schritt hat einen ganzen Satz: ${x[1]}`)}}});
 
 test('„Am besten ist:“ steht nie allein: der bessere Zug nennt Seite, ersetzten Zug und Zugnummer, das Brett steht dafür auf der Stellung davor',()=>{
@@ -30,8 +31,10 @@ test('Texte zu einer Falle nennen nur Figuren und Felder, die in dieser Stellung
   const pf=x=>(x[2]?.a||'').split(' ').filter(Boolean).flatMap(p=>[p.slice(0,2),p.slice(2,4)]);
   pruefe(o.text,[Kp.stellung(T,o.weg).fen(),...alle.P],alle.Z,[],`${o.falle.id} ${o.weg}|${o.zug} Text`);
   for(const l of L)for(const x of o.zeig[l.a]){if(typeof x=='string')continue;
-   // ein Schritt: Stellungen und Züge dieses Ortes (vor dem Köder, Strafe, besserer Zug), dazu die Pfeile des Schritts
-   pruefe(x[1],[Kp.stellung(T,o.weg).fen(),...alle.P],alle.Z,pf(x),`${o.falle.id} ${l.a} „${x[0]}“`)}}});
+   // GE.5 (a), Zeitform: ein Satz spricht über die Stellung nach seinem Schritt und davor; was erst später geschieht, nur als Ziel („nach g4“).
+   // Stellungen vor und nach dem Köder (der ersetzte Zug) und dieser Folge bis zum Ende des Schritts, Felder aus Zügen und Pfeilen
+   {const bis=Kp.halbzuege(o.zeig[l.a].slice(0,o.zeig[l.a].indexOf(x)+1)).length,ziele=new Set(l.Z.slice(bis-x[0].split(' ').filter(Boolean).length).map(m=>m.piece+m.to));
+    pruefe(x[1],[Kp.stellung(T,o.weg).fen(),Kp.stellung(T,o.weg+' '+o.zug).fen(),...l.P.slice(0,bis+1)],l.Z,pf(x),`${o.falle.id} ${l.a} „${x[0]}“`,ziele)}}}});
 
 test('Beispiele des Eigentümers stimmen: Dame b3 bis zum Matt, 7.e5 mit Sg4 und Dd5+, Sg5 gegen f7 mit +3,5',()=>{
  const ort=(weg,zug)=>ORTE.find(o=>o.weg==weg&&o.zug==zug),z=(o,a)=>Kp.halbzuege(o.zeig[a]).map(h=>h.san).join(' ');
@@ -76,7 +79,7 @@ test('Ohne Abspieler (ctx.zeig fehlt) und ohne Daten (anderes Kapitel): die Folg
 test('Partie: nach dem Köder sagt der Coach je Zug den Satz des Ortes, seine eigenen vor dem nächsten Zug des Lernenden; kein allgemeiner Strafe-Text',async()=>{
  const zufall=Math.random;Math.random=()=>0;try{const E=[];let fen=new Chess().fen();const B={game:new Chess(),set(f){fen=f;this.game=new Chess(f)},arrows(){},hint(){}};
   const o=T.orte.find(x=>x.falle.id=='lxf7-sg5'&&x.weg=='dxc3 Nxc3 Bb4 Bc4 Nf6 e5'),S=Kp.halbzuege(o.zeig.f);
-  const ctx={B,kap:{f:{},s:{}},tag:100,say:t=>E.push(['say',t]),ask(){},acts(){},line(){},tick(){},alive(){},save(){},talk:{replaceChildren(){}},still:async()=>{},pause:async()=>{},sprungEnde(){},wert(){},W,
+  const ctx={B,kap:{f:{},s:{}},tag:100,say:t=>E.push(['say',t]),zeig:async F=>{E.push(['zeig',F.id,F.side])},ask(){},acts(){},line(){},tick(){},alive(){},save(){},talk:{replaceChildren(){}},still:async()=>{},pause:async()=>{},sprungEnde(){},wert(){},W,
    choose:async()=>1,analyse:async()=>{throw new Error('kein Stockfish nötig')},brich(){},
    input:async()=>{E.push(['zug',fen]);
     const alle=(G.start+' '+o.weg+' '+o.zug+' '+S.map(x=>x.san).join(' ')).split(' '),z=new Chess();let i=0;for(const m of alle){if(z.fen()==fen)break;z.move(m);i++}
@@ -84,5 +87,7 @@ test('Partie: nach dem Köder sagt der Coach je Zug den Satz des Ortes, seine ei
   await Kp.spiel(ctx,T,{ich:'w',fallen:[o.falle]});
   const sagt=E.filter(e=>e[0]=='say').map(e=>e[1]);assert.ok(sagt.includes(Kp.SATZ.bestraft),'Strafe gefunden');assert.ok(!sagt.includes(o.falle.strafe),'kein allgemeiner Strafe-Text');
   for(const x of S.filter(x=>x.t))assert.ok(sagt.includes(x.t),'Satz fehlt: '+x.t);
-  const coach=S.find(x=>x.san=='Kxf7'),i=E.findIndex(e=>e[1]==coach.t);assert.ok(i>0&&E[i+1]?.[0]=='zug','Satz des Coachs vor dem nächsten Zug des Lernenden');
+  const b=E.findIndex(e=>e[1]==Kp.SATZ.bestraft),z=E.findIndex(e=>e[0]=='zeig');assert.ok(b>0&&z>b&&E[z][1].endsWith(':f')&&E[z][2]=='w','erst die Strafe ansehen, aus der eigenen Sicht');
+  assert.ok(E.findIndex(e=>e[1]==Kp.SATZ.selbst)>z,'danach selbst weiterspielen');
+  const coach=S.find(x=>x.san=='Kxf7'),i=E.findIndex(e=>e[1]==coach.t);assert.ok(i>z&&E[i+1]?.[0]=='zug','Satz des Coachs vor dem nächsten Zug des Lernenden');
  }finally{Math.random=zufall}});

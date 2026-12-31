@@ -107,10 +107,10 @@ export function blickRunde(T,fallen,n,rng=Math.random){const M=l=>l.filter(o=>fa
 export const zugNr=(c,san)=>`${c.moveNumber()}${c.turn()=='w'?'.':'…'} ${de(san)}`;
 // „Am besten ist:“ nie allein: wer, statt welches Zuges, welcher Zug (c = Stellung vor dem Zug)
 export const besserSatz=(c,statt,best)=>`Besser als ${zugNr(c,statt)} ist für ${c.turn()=='w'?'Weiß':'Schwarz'} ${zugNr(c,best)}.`;
-export function ortFolge(T,o,art){const vor=stellung(T,o.weg),z=o.zeig?.[art];let s=o.weg,schritte=z;
+export function ortFolge(T,o,art,side=o.opfer){const vor=stellung(T,o.weg),z=o.zeig?.[art];let s=o.weg,schritte=z;
  if(art=='f'){s=(o.weg+' '+o.zug).trim();if(!z){const e=kante(T,o.n,o.zug);schritte=(e&&e[4]>=0?folge(T,e[4],4):[]).map(m=>[m,''])}if(o.frei)schritte=[o.text,...schritte]}
  else if(!z){const b=T.k[o.n]?.[0]?.[0];schritte=b?[[b,besserSatz(vor,o.zug,b)],o.text]:[o.text]}
- return{id:`ort:${o.falle.id}:${o.weg}:${art}`,side:o.opfer,titel:o.falle.titel,teile:[{k:art=='b'?'Besser':o.frei?'So geht es weiter':'Die Strafe',s:(T.start+' '+s).trim(),z:schritte}]}}
+ return{id:`ort:${o.falle.id}:${o.weg}:${art}`,side,titel:o.falle.titel,teile:[{k:art=='b'?'Besser':o.frei?'So geht es weiter':'Die Strafe',s:(T.start+' '+s).trim(),z:schritte}]}}
 // Halbzüge einer Folge: [{san, t}], t = Satz beim letzten Zug seines Schritts (wie folgen.js bilder)
 export const halbzuege=z=>z.flatMap(x=>{if(typeof x=='string')return[];const m=x[0].split(' ').filter(Boolean);return m.map((san,i)=>({san,t:i==m.length-1?x[1]:''}))});
 // Werte für die Leiste (cp aus Sicht von Weiß) je Stellung der Folge, nie live: W (kapitel/<id>-folgen.json, tools/kapitel-orte.mjs, Stockfish Tiefe 24), sonst aus dem
@@ -143,7 +143,7 @@ export const SATZ={richtig:'Richtig erkannt.',falle:'Das war eine Falle.',sicher
  spaeter:'Wir steigen ein paar Züge später ein.',halt:'Halt kurz an. Hier liegt eine Falle.',mein_fehler:'Halt kurz an. Mein letzter Zug war ein Fehler.',getappt:'Du bist in die Falle getappt.',vermieden:'Falle erkannt und vermieden.',genau:'Genau, das ist die Strafe.',bestraft:'Genau, das bestraft meinen Fehler.',mehr:'Da war mehr drin. Was hat mein letzter Zug hergegeben?',teuer:'Dieser Zug kostet zu viel.',ungenau:'Spielbar, aber ungenau.',
  keine:'Diesmal kam keine Falle aufs Brett. Dein Weg war trotzdem gesund.',wegvon:'Der Zug ist gut, führt aber von der Falle weg. Probier einen anderen.',fertig:'Runde geschafft.',theorie:'Spiel den Hauptweg selbst. Andere gute Züge erkenne ich an.',auch:'Auch gut. Wir bleiben beim Hauptweg.',ende_linie:'Bis hierher reicht der Hauptweg. Gut gespielt.',
  voraus:'Stell dir die Züge nur im Kopf vor. Welcher Zug ist danach richtig?',voraus_ja:'Richtig vorausgesehen.',voraus_nein:'Schau, was auf dem Brett steht.',halten:'Halte, was du hast.',weg:'Damit gibst du zu viel her.',gehalten:'Gehalten. Genau so geht das.',raten:'Rate den nächsten Zug.',erste:'Die erste Partie spielen wir mit Ankündigung.',vorab:'Zuerst ziehe ich die Anfangszüge vor, danach bist du am Zug.',vorab_schnell:'Kennst du sie schon, tipp auf Weiterspielen.',
- frei_einf:'Die Einführung zeigt dir zuerst die Idee, die Zugfolge und die Muster.',frei_abfr:'Ein paar Fallen zeige ich dir zuerst in den Abfragen.',frei_frage_e:'Willst du erst die Einführung sehen?',frei_frage_a:'Willst du erst die Abfragen machen?',erst_zeigen:'Diese Fallen zeige ich dir zuerst.',meister:'Genau wie in der Partie.',gut_auch:'Auch ein guter Zug. In der Partie kam:',nicht:'Hier gab es Besseres. In der Partie kam:'};
+ frei_einf:'Die Einführung zeigt dir zuerst die Idee, die Zugfolge und die Muster.',frei_abfr:'Ein paar Fallen zeige ich dir zuerst in den Abfragen.',frei_frage_e:'Willst du erst die Einführung sehen?',frei_frage_a:'Willst du erst die Abfragen machen?',erst_zeigen:'Diese Fallen zeige ich dir zuerst.',meister:'Genau wie in der Partie.',selbst:'Jetzt spielst du die Folge selbst weiter.',gut_auch:'Auch ein guter Zug. In der Partie kam:',nicht:'Hier gab es Besseres. In der Partie kam:'};
 // Ansage zu Beginn einer Partie: nennt das Kapitel eigene Sätze (du_b, du_w), gelten die
 export const satz=K=>({...SATZ,...K.saetze});
 export const texte=K=>[...new Set([...Object.values(satz(K)),K.titel+'.',...K.fallen.flatMap(f=>[f.titel+'.',f.muster,...[...f.orte,...f.frei].flatMap(o=>[o[2],...['f','b'].flatMap(a=>(o[3]?.[a]||[]).map(x=>typeof x=='string'?x:x[1]))])]),...wertSaetze(),...materialSaetze(K),...K.theorie.flatMap(t=>[t.titel+'.',...t.z.filter(Array.isArray).map(x=>x[1])]),...K.pruef.flatMap(p=>[p.titel+'.',p.text,...p.tipps]),...K.partien.flatMap(p=>[p.titel+'.',p.intro,p.ende])])];
@@ -157,7 +157,7 @@ async function zeigeFolge(ctx,fen,sans,T,n=-1){const c=new Chess(fen);for(const 
 // GE.6: Folge zum Ort am Brett (Abspieler wie „Zeig mir“: Pause, Zurück, Vor), danach die Bilanz in Worten; „Noch einmal zeigen“ oder „Weiter“.
 // vor: Bilanz mit „Vorher …“ (Wert der Stellung vor dem Köder bzw. vor dem guten Zug)
 export const NOCHMAL='Noch einmal zeigen';
-async function vorfuehren(ctx,T,o,art,vor=art=='f'){const F=ortFolge(T,o,art),w=folgeWerte(T,F,ctx.W),t=F.teile[0],H=halbzuege(t.z),c=new Chess,v0=vor?folgeWerte(T,ortFolge(T,{...o,zeig:{b:[]}},'b'),ctx.W):{};
+async function vorfuehren(ctx,T,o,art,vor=art=='f',side){const F=ortFolge(T,o,art,side),w=folgeWerte(T,F,ctx.W),t=F.teile[0],H=halbzuege(t.z),c=new Chess,v0=vor?folgeWerte(T,ortFolge(T,{...o,zeig:{b:[]}},'b'),ctx.W):{};
  for(const m of t.s.split(' ').filter(Boolean))c.move(m);const s0=c.fen();for(const{san}of H)c.move(san);const B=bilanz(vor?v0[stellung(T,o.weg).fen()]??null:null,w[c.fen()]??null,c.fen());
  for(;;){if(ctx.zeig)await ctx.zeig(F,w);else{ctx.B.set(s0);for(const x of t.z)if(typeof x=='string')ctx.say(x);await zeigeFolge(ctx,s0,H.map(h=>h.san));for(const h of H)if(h.t)ctx.say(h.t)}ctx.alive();
   for(const x of B)ctx.say(x,'stat');const v=await ctx.choose([['Weiter',1,1],[NOCHMAL,'w']]);ctx.alive();ctx.wert?.(null);if(v!='w')return}}
@@ -217,7 +217,9 @@ export async function spiel(ctx,T,{ich,fallen,stufe:st0}){ctx.B.can=null;const s
    zug={san:a.m.san,u,sek};break}}finally{clearInterval(uhr)}
   ctx.ask('');const sauber=!versuch&&!hilfe;
   if(krit){buche(st,krit.falle,'m',{ok:sauber,weg:krit.weg,sek:zug.sek,tag:ctx.tag});ctx.save();erg.push([krit.falle,'m',sauber]);if(sauber)treffer++;ctx.say(SATZ.vermieden,'good');if(S>1)ctx.say(krit.falle.titel+'.');if(!sauber||S==1)ctx.say(krit.text);offen=offen.filter(o=>o.falle!=krit.falle);P=plane();await ctx.pause(500)}
-  else if(strafK?.erst){const o=strafK.o;buche(st,o.falle,'s',{ok:sauber,weg:o.weg,sek:zug.sek,tag:ctx.tag});ctx.save();erg.push([o.falle,'s',sauber]);if(sauber)treffer++;ctx.say(SATZ.bestraft,'good');if(S>1)ctx.say(o.falle.titel+'.');offen=offen.filter(x=>x.falle!=o.falle);P=plane()}
+  else if(strafK?.erst){const o=strafK.o;buche(st,o.falle,'s',{ok:sauber,weg:o.weg,sek:zug.sek,tag:ctx.tag});ctx.save();erg.push([o.falle,'s',sauber]);if(sauber)treffer++;ctx.say(SATZ.bestraft,'good');if(S>1)ctx.say(o.falle.titel+'.');offen=offen.filter(x=>x.falle!=o.falle);P=plane();
+   // GE.5: erst die Folge zum Ansehen (Brett aus der eigenen Sicht), dann spielt der Lernende sie selbst weiter; mit Uhr (Stufe 3) ohne Unterbrechung
+   if(S<3){await vorfuehren(ctx,T,o,'f',false,ich);klar(ctx);const d=new Chess(fen),m=d.move(zug.san);ctx.B.set(d.fen(),{side:ich,last:m});ctx.say(SATZ.selbst)}}
   else if(zug.u.v>=GUT){ctx.say(SATZ.ungenau,'stat');if(zug.u.best&&ohne(zug.u.best)!=ohne(zug.san)){ctx.say(besserSatz(c,zug.san,zug.u.best),'stat',null);ctx.B.set(fen);ctx.B.arrows([lan(fen,zug.u.best)]);await ctx.pause(1600);const d=new Chess(fen),m=d.move(zug.san);ctx.B.set(d.fen(),{last:m})}}
   {const sk=skr?.[0];if(sk&&ohne(sk.san)==ohne(zug.san)){skr.shift();if(sk.t)ctx.say(sk.t)}else skr=null}
   c.move(zug.san);n=kante(T,n,zug.san)?.[4]??-1;ctx.line(wo,c);
