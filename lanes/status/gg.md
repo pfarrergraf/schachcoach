@@ -2,10 +2,28 @@
 
 ## Nächster Schritt
 
-GG.4 Übungskapitel `kapitel/goering.js` (KAPITEL nach dem Muster `kapitel/vorstoss.js`) mit `kapitel/goering.json` aus `tools/kapitel-baum.mjs`
-(Knotenzahl wie `vorstoss` oder mehr) und `kapitel/goering-folgen.json`; Fallen-IDs wie in `kurse/plan/goering.json` (`db3-f7`, `e5-dd5`, `lxf7-sg5`,
-`sg5-dh5`, `lxf7-zu-frueh`, `gabel-c3`), denn `stand.kap.goering.f` teilt GG.6 mit dem Kapitel. Lässt sich `kapitel-baum.mjs` nur für vorstoss nutzen:
-Kopie als `tools/goering-*.mjs`. Test mit den Forderungen aus `docs/kapitel.md`, Punkt 5. Danach GG.5.
+GG.5 `docs/meisterkurse/goering.md`: ein Blatt „wenn er a, dann du b“ (aus `kurse/plan/goering.json`: Kern, Antworten mit Anteil, Fallen, Pläne),
+Quellen (human.json, elite.json, Lichess-Rohpartien n=1133, Stockfish Tiefe 24/30), Rechentiefe, was ungeprüft ist; Vorbild der Erklärweise
+(youtu.be/wOqswMlR6X8, nur Aufbau übernommen) als Quelle nennen. Im Status: Sachkern für den Merkspruch (steht unter „Sprüche“) und die vollständige
+Verdrahtungsliste (aus dem Beiblatt). Dann `done: true`.
+
+## Stand 31.12. (GG.4 abgehakt: Übungskapitel goering)
+
+- `kapitel/goering.js` (KAPITEL wie `vorstoss`, `side:'w'`, Start nach 4.c3): sechs Fallen mit denselben IDs, Wegen, Ködern, Mustern und Strafen wie
+  `kurse/plan/goering.json` (Test prüft das), damit `stand.kap.goering.f` mit GG.6 geteilt wird; Texte zum richtigen Zug ohne „Richtig ist …“,
+  weil das Kapitel den besten Zug selbst vorspricht. Sieben Hauptwege (Lb4 und Lxc3+ mit 7…d6 8.La3, zwei Bauern mit 5.Lc4, e5 und d5,
+  4…d5, 4…Sf6 mit Ld2 gegen die Gabel, ruhige Verteidigung mit Lc5 und mit d6), fünf Prüfstellungen (Weiß), drei eigene Folgen
+  (`kap-goering-f7`, `kap-goering-e5`, `kap-goering-gabel`), fünf Stationen. Keine Musterpartien (`partien:[]`): keine belegte Meisterpartie.
+- `kapitel/goering.json`: 3400 Stellungen, 11618 Züge (vorstoss: 3400), aus `tools/goering-kapitel-baum.mjs`, einer Kopie von `kapitel-baum.mjs`:
+  Meisterzüge aus `elite.json` (die pgnmentor-Zählung liegt im Tabu-Cache), Zwischenstand `arbeit/kap-sf.json`, 12 Fäden, feste Wege doppelt so lange
+  (2 s), und Werte aus dem Plan (Tiefe 24/30, auch MultiPV-Varianten, Matt umgerechnet wie `engine.mjs`) haben Vorrang. Grund: bei 2 s kostete
+  der Köder 9…Sg4 (nach Lxc3+ bxc3 Sf6 e5) nur 5,9 Punkte, mit Tiefe 24 aber 15,9.
+- Annahme: 7…Sf6 nach 6…Lxc3+ 7.bxc3 verliert 5,7 Punkte (Tiefe 24) und ist damit kein Hauptweg nach `docs/kapitel.md` (jeder Zug unter 5);
+  der Hauptweg geht deshalb mit 7…d6 8.La3 (Tiefe 30, −0,03). 7…Sf6 bleibt als Fallenort (e5-dd5, lxf7-sg5) und Prüfstellung im Kapitel.
+- `kapitel/goering-folgen.json` aus `tools/goering-folgen.mjs` (statt `kapitel-folgen.mjs`: keine Drehbücher, 12 Fäden), 29 Stellungen.
+- `tests/goering-kapitel.test.mjs` (11 Tests): Forderungen aus `docs/kapitel.md` Punkt 5 (Köder ab 9,5, hier mindestens 12,0; Zwillinge unter 5,
+  hier höchstens 2,6; Hauptwege verlieren höchstens 1,5; Steuerung bringt jede Falle mit beiden Farben), dazu Fallen wie im Plan, Pflichtwege,
+  Folgen-Zeichen, Texte. Die Prüfung „alle Texte in `tools/stimme.mjs`“ fehlt hier, das ist Verdrahtung.
 
 ## Stand 31.12. (GG.6 abgehakt: Üben im Kurs, Meistern mit Nachweis)
 

@@ -1202,7 +1202,7 @@ offene Fragen mit der sinnvollsten Annahme lösen und im Status nennen, dann den
 - [x] GG.3 **Meisterkurs** `kurse/e-goering.json` (`seite:'w'`, `stand:'entwurf'`) nach KB.1 und KB.2: Einstieg, wofür der Bauer gegeben wird, Kern für 1400 mit 8 bis 12 Haltepunkten, angenommen und abgelehnt, Mittelspielpläne,
   was tun, wenn der Angriff versandet (Bauer weniger, trotzdem spielbar), Vertiefungen `tiefer:true`, Musterverweise (`m-f7-f2`, `m-koenig-im-zentrum`), zwei Übungen, Partiebezug nur wenn belegt. Ehrlicher Satz zu Chancen und Preis.
   `node tools/kurs-pruef.mjs e-goering` ohne Fehler; Durchsicht am Brett bei 390×800, jede Frage richtig und mit Fehlzug.
-- [ ] GG.4 **Übungskapitel** `kapitel/goering.js` mit Baum und Folgen nach `docs/kapitel.md`: zuschauen, Fallen erkennen, mit beiden Farben gegen den Coach, Hauptwege, Vorausschauen, Prüfstellungen. Baum mit `tools/kapitel-baum.mjs`
+- [x] GG.4 **Übungskapitel** `kapitel/goering.js` mit Baum und Folgen nach `docs/kapitel.md`: zuschauen, Fallen erkennen, mit beiden Farben gegen den Coach, Hauptwege, Vorausschauen, Prüfstellungen. Baum mit `tools/kapitel-baum.mjs`
   (Knotenzahl wie `vorstoss` oder mehr). Lässt sich ein Werkzeug nur für `vorstoss` nutzen: Kopie als `tools/goering-*.mjs`, nicht das Original ändern. Eigener Test mit den Forderungen aus `docs/kapitel.md`, Punkt 5.
 - [x] GG.6 **Zwischendurch selbst üben, Meistern mit Nachweis (Eigentümer 30.12., geht vor GG.4 und gilt für GG.3 und GG.4).** Wortlaut: „zwischendurch will ich selbst üben. und ich meistere die eröffnung erst,
   wenn ich keine fallen mehr übersehe und je nach zug die richtigen folgezüge spiele“.
