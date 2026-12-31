@@ -1381,12 +1381,17 @@ function kursStart(id,ab=1,zu=null,o={}){start('Meisterkurs',async()=>{wert(null
  const gUeb=async(g,p,o)=>{await lernen().catch(()=>{});a();await Kl.baumUebung({B,say,acts,line,tick,alive:a,talk:$('#talk'),hush,input,wert:kw,stand:gst,tag:Ln.tag(),urteil:kursVerlust,buche:()=>save()},g.m,g.G,g.m.uebung(g.G,gst(),p,{tag:Ln.tag(),...o}),{weiter:!!o.kapitel});a()};
  // KV.2: Varianten und Fallen (kapitel/varianten.js), Daten erst bei der ersten Abfrage (Worker); Runden bis „Zum Inhalt“ ('i') oder „Fertig“ ('x'), dazwischen die Karte
  let KVP=null;const kvV=()=>KVP??=import('./kapitel/varianten.js').then(async Kv=>({Kv,V:await Kv.lade(id)})).catch(()=>(KVP=null,null));
- const kvAb=async art=>{await lernen().catch(()=>{});a();const g=await kvV();a();
+ const kvAb=async art=>{await lernen().catch(()=>{});a();const g=await(GU||kvV());a();
   if(!g){hush();$('#talk').replaceChildren();say('Die Varianten sind noch nicht geladen. Öffne den Kurs einmal mit Internet.','stat',null);return choose([['Zum Inhalt','i',1],['Fertig','x']])}
+  const karte=R=>{const k=$('#talk');k.insertAdjacentHTML('beforeend',Kl.baumStand(R,(g.Kv||g.m).STAND));k.scrollTop+=k.lastElementChild.getBoundingClientRect().top-k.getBoundingClientRect().top-8};   // Kopf der Karte im Bild
+  // KV.3: Göring über den Übungsbaum (GU, gUeb wie „Weiter üben“), nur Äste bzw. Fallen (art); ist heute nichts fällig, gleich die Karte
+  if(GU){for(;;){const n=g.m.naechstes(g.G,gst(),Ln.tag(),Math.random,{art});if(n)await gUeb(g,n.punkt,{ziel:n.z.id});else{hush();$('#talk').replaceChildren()}
+   const zn=g.m.naechstes(g.G,gst(),Ln.tag(),Math.random,{art});karte(g.m.bericht(g.G,gst(),Ln.tag(),{art}));
+   const u=await choose([zn&&['Nächste','n',1],['Zum Inhalt','i',!zn],['Fertig','x']].filter(Boolean));a();if(u!='n')return u}}
   // das nächste Ziel steht schon vor der Karte fest, damit „Als Nächstes“ genau das nennt, was „Nächste“ bringt
   for(let z=g.Kv.naechstes(g.V,gst(),Ln.tag(),{art}),zn;z;z=zn){
    await Kl.baumUebung({B,say,acts,line,tick,alive:a,talk:$('#talk'),hush,input,wert:kw,stand:gst,tag:Ln.tag(),urteil:kursVerlust,widerlege:async(f,s)=>{const c=new Chess(f);c.move(s);if(c.isGameOver())return null;const[x]=await analyse(c.fen(),{ms:400});return g.Kv.widerlegung(f,s,x?.pv)},buche:()=>save()},g.Kv,g.V,g.Kv.uebung(g.V,gst(),z));a();
-   zn=g.Kv.naechstes(g.V,gst(),Ln.tag(),{art,ohne:z.id});const k=$('#talk');k.insertAdjacentHTML('beforeend',Kl.baumStand(g.Kv.bericht(g.V,gst(),Ln.tag(),{naechst:zn}),g.Kv.STAND));k.scrollTop+=k.lastElementChild.getBoundingClientRect().top-k.getBoundingClientRect().top-8;   // Kopf der Karte im Bild
+   zn=g.Kv.naechstes(g.V,gst(),Ln.tag(),{art,ohne:z.id});karte(g.Kv.bericht(g.V,gst(),Ln.tag(),{naechst:zn}));
    const u=await choose([['Nächste','n',1],['Zum Inhalt','i'],['Fertig','x']]);a();if(u!='n')return u}return'i'};
  const ueben=GU&&(async nr=>{const g=await GU;a();for(const p of g?g.G.punkte.filter(p=>p.nach==nr):[])await gUeb(g,p,{kapitel:true})});
  // KV.1: h = Griffe des Films (zu, stopp), jn = Schritt, der steht; wahl = Auswahl im Inhalt ({nr} | {ueben:x}), ux = Übung, die sofort beginnt

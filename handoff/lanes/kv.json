@@ -1,19 +1,19 @@
 {
   "lane": "kv",
-  "ready": "98d0a6b4",
-  "ready_base": "60ef3a3e",
-  "done": false,
+  "ready": "58863e7d",
+  "ready_base": "61925600",
+  "done": true,
   "waits_on": [],
   "wiring": [
-    "sw.js: C erhöhen und FASSUNG in app.js gleich setzen (geänderte app.js, kurse-lauf.js, kapitel/varianten.js; ~2 Zeilen)",
+    "sw.js: C erhöhen und FASSUNG in app.js gleich setzen (geänderte app.js, kurse-lauf.js, kapitel/goering-stand.js, kapitel/varianten.js; ~2 Zeilen)",
     "sw.js: in F 'kapitel/varianten.js' und 'kapitel/varianten-werk.js' aufnehmen, neben 'kapitel/goering-stand.js'/'kapitel/goering-werk.js' (1 Zeile); kurse/varianten/e-london.json nicht in F (wird bei der ersten Abfrage nachgeladen)",
-    "tools/stimme.mjs: nach dem Göring-Block (Zeile ~141) analog: {const Kv=await import('../kapitel/varianten.js');for(const t of Kv.texte(json('kurse/varianten/e-london.json')))kurs('kurs-e-london',t)} (1–2 Zeilen; Fragen, gruende, Fallen-Sätze, SATZ)"
+    "tools/stimme.mjs: nach dem Göring-Block (Zeile ~141) analog: {const Kv=await import('../kapitel/varianten.js');for(const t of Kv.texte(json('kurse/varianten/e-london.json')))kurs('kurs-e-london',t)} (1–2 Zeilen; Fragen, gruende, Fallen-Sätze, SATZ). Für KV.3 keine neuen gesprochenen Sätze (Göring nutzt seine vorhandenen SATZ)."
   ],
   "questions": [],
-  "next": "KV.3: Göring in denselben Einstieg – VARIANTEN (kurse-lauf.js) um e-goering erweitern und kvAb in kursStart (app.js) für e-goering über GU/gUeb (goering-stand.js) laufen lassen, art als Filter Äste/Fallen in naechstes von goering-stand.js; Göring-Verhalten sonst gleich. Browserprobe wie tests/kv2-sicht.mjs, KV.3 abhaken, done:true. Details: lanes/status/kv.md ‚Nächster Schritt‘.",
+  "next": "Spur fertig: KV.1–KV.3 abgehakt. Nur noch die Verdrahtung oben (Integrator). Weitere Kurse (Italienisch, Caro-Kann, Drache, Slawisch) erst nach Abnahme von London als eigener Abschnitt.",
   "round": {
-    "turns": 40,
-    "minutes": 55,
+    "turns": 30,
+    "minutes": 35,
     "account": "c1"
   }
 }

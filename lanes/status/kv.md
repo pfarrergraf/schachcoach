@@ -2,11 +2,23 @@
 
 ## Nächster Schritt
 
-KV.3: Göring in denselben Einstieg. Im Inhalt von `e-goering` dieselben Einträge „Varianten abfragen“ (Äste) und „Fallen vermeiden“ (Fallen) wie bei London
-(`Kl.inhalt` liefert `abfragen` nur für `VARIANTEN` in `kurse-lauf.js`). Göring hat ein anderes Modul (`kapitel/goering-stand.js`, `G = m.lade(K)`, `m.naechstes(G, st, tag)`
-→ `{punkt, z}`, `m.uebung(G, st, punkt, {tag, ziel})`); `kvAb` in `kursStart` (`app.js`) lädt bisher nur `kapitel/varianten.js`. Weg: `kvAb` für `e-goering` über `GU`
-(schon geladen) und `gUeb`, `art` als Filter auf Äste bzw. Fallen in `naechstes` von `goering-stand.js` (Göring-Verhalten sonst gleich, `tests/goering-lauf.test.mjs`).
-Browserprobe wie `tests/kv2-sicht.mjs`, dann KV.3 abhaken und `done: true`.
+Spur fertig (KV.1–KV.3 abgehakt, `done: true`). Offen ist nur die Verdrahtung durch den Integrator (Beiblatt `wiring`: `sw.js` C/FASSUNG, `kapitel/varianten*.js` in F,
+`tools/stimme.mjs` für London). Italienisch, Caro-Kann, Drache und Slawisch folgen erst nach der Abnahme von London durch den Eigentümer (eigener Abschnitt).
+
+## Stand 31.12. (KV.3 fertig, KV.3 abgehakt)
+
+- `kurse-lauf.js`: `VARIANTEN` enthält jetzt `e-goering`; der Inhalt zeigt bei Göring dieselben Einträge „Varianten abfragen“ und „Fallen vermeiden“ wie bei London.
+- `kapitel/goering-stand.js`: `naechstes(G, st, tag, rng, {art})` filtert auf Äste (`art 'antwort'`) bzw. Fallen (`'falle'`), `stand`/`bericht(…, {art})` reichen
+  es durch, damit „Als Nächstes“ auf der Karte genau das nennt, was „Nächste“ bringt. Ohne `art` unverändert (alle Göring-Tests grün).
+- `app.js` `kvAb`: für `e-goering` über `GU` und `gUeb` (wie „Weiter üben“, Muster-Frage, Buchung in `stand.kap.goering`); Karte über `bericht(…, {art})`;
+  ohne fälliges Ziel kein „Nächste“, gleich die Karte. London unverändert; gemeinsame `karte()`.
+- Tests: `tests/kv3-goering.test.mjs` (5), `tests/kv-uebung.test.mjs` angepasst. Browserprobe `tests/kv3-sicht.mjs` (390×800, 412×790, hell/dunkel) grün:
+  Fehler → dieselbe Stelle, Muster-Frage, Karte mit Ast bzw. Falle als Nächstes, Überspringen, Zum Inhalt → Fallen, Kurs bleibt „nicht begonnen“.
+- Spur-Gate: 2361 pass, 0 fail; `tools/check.mjs` ok.
+- London-Probe `tests/kv2-sicht.mjs` nach der Änderung erneut grün (gemeinsame `karte()`, `await(GU||kvV())`).
+- Bewusst Göring-Verhalten (KV.3: „Göring bleibt im Verhalten gleich“), damit es bei der Abnahme nicht überrascht: Göring spricht keine Frage „Was machst du, wenn …?“
+  (die Unterzeile im Inhalt steht trotzdem da); 82 Äste statt 6 Antworten; „Nächste“ bringt einen Ast in Arbeit bis zu dreimal hintereinander (wie „Weiter üben“, Schwaches zuerst
+  bis drei richtig am Tag; London mischt mit `ohne`); ist unter „Fallen vermeiden“ nichts fällig, nennt die Karte den Satz über Äste und zwei Tage. Soll das wie London werden, wäre das ein eigener Punkt.
 
 ## Stand 31.12. (KV.2 Teil 3 fertig, KV.2 abgehakt)
 
