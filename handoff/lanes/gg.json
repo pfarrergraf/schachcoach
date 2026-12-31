@@ -1,7 +1,7 @@
 {
   "lane": "gg",
-  "ready": "e826a917",
-  "ready_base": "9053c014",
+  "ready": "6c4e8cbe",
+  "ready_base": "e826a917",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -9,13 +9,16 @@
     "kurse/merksprueche.json: Spruch e-goering (Sachkern im Status unter „Sprüche“: ein Bauer für Zeit; Läufer c4, Dame b3, Ziel f7) (~1 Zeilen)",
     "tools/stimme.mjs / Ton: Stimmpaket kurs-e-goering aufnehmen (Sätze: node tools/kurs-pruef.mjs e-goering --texte); Stimmtest grün (~0 Zeilen)",
     "kurse-lauf.js / app.js (Spur KU): Werkzeug-Schwäche: Statistik-Tafel zeigt am Handy alle Stufen samt Großmeister, `stufen` wirkt nur im Film; bei 390×800 ragt der Großmeister-Block hinaus. Vorschlag: `stufen` auch in der App beachten oder Tafel im Gesprächsfeld scrollen (~5 Zeilen)",
-    "tests/kurse-serie-e-sicht.mjs: springt per Link direkt in Fragen; Fallen-Sätze und „Das kennst du aus …“ erscheinen dann erst bei der Antwort und melden „blase“. Für e-goering Fehlzug-Liste (FEHLZUG) ergänzen, falls die Serie-Durchsicht ihn prüfen soll; erste Vertiefung dort Stufe 1800 (Regex erwartet 1600) (~6 Zeilen)"
+    "tests/kurse-serie-e-sicht.mjs: springt per Link direkt in Fragen; Fallen-Sätze und „Das kennst du aus …“ erscheinen dann erst bei der Antwort und melden „blase“. Für e-goering Fehlzug-Liste (FEHLZUG) ergänzen, falls die Serie-Durchsicht ihn prüfen soll; erste Vertiefung dort Stufe 1800 (Regex erwartet 1600) (~6 Zeilen)",
+    "kurse-lauf.js / app.js (Abspieler, Spur KU): GG.6 einbauen. Laden: kurse/plan/goering.json (893 KB) und kurse/e-goering.json, G = baue(P,K) aus kapitel/goering-stand.js (einmal, ~1,6 s; bei Bedarf schlanker Export über tools/goering-*.mjs, ich liefere ihn auf Zuruf). Nach jedem Teil mit Übungspunkt (G.punkte, Feld teil): U = uebung(G, LZ, teil, {tag, kapitel:true}); Brett auf U.fen ohne Pfeile, SATZ.los; Schwarz: schwarz(G,U,LZ); eigener Zug: r = zug(G,U,san,{sek}); r.art=='engine' -> Stockfish (ctx.analyse wie urteile() in kapitel.js) und zug(...,{sek,verlust}) erneut; r.nochmal -> Stellung bleibt, r.widerlegung am Brett zeigen; r.zeige -> Zug wird gespielt; r.ende -> bewerte(G,LZ,U,tag) und speichern. Abbruch: abbrechen(U). Tipp-Knopf: tipp(G,U). Vor dem eigenen Zug darf die App mit SATZ.welches und MUSTER fragen (r.muster ist die Lösung). Wiederholen: naechstes(G,LZ,tag) -> uebung(G,LZ,n.punkt,{tag,ziel:n.z.id}); Anzeige: stand(G,LZ,tag) (je Ast und Falle 0 neu, 1 in Arbeit, 2 sitzt; gemeistert) (~60 Zeilen)",
+    "sw.js: kurse/plan/goering.json und kapitel/goering-stand.js in F, C erhöhen (~2 Zeilen)",
+    "tools/stimme.mjs / Ton: Sätze aus texte(P) in kapitel/goering-stand.js aufnehmen (SATZ, MUSTER, Muster und Strafe der Fallen) (~1 Zeile)"
   ],
   "questions": [],
-  "next": "GG.6 (geht vor GG.4): reine Logik in kapitel/goering.js (oder kapitel/goering-stand.js) mit Test tests/goering-stand.test.mjs. (a) je Kapitel von kurse/e-goering.json (Ku.kapitel) eine Übung ab der Stellung vor dem Kapitel: 3–6 eigene Züge ohne Pfeile, Schwarz weicht über die Äste von kurse/plan/goering.json ab (Knoten per EPD). Richtig = gesund ∪ {z[0]} (answers gg-gesund1): gesunder Zug ohne Teilbaum -> ein Satz, zurück auf Baumzug, zählt richtig; Zugumstellung per EPD ohne Zurücksetzen. Fehler -> Grund + Widerlegung (strafe/pv), dieselbe Stelle noch einmal. (b) gemeistert = jede Falle nach docs/kapitel.md (3 Erfolge, 2 Wege, 1x schnell) UND jeder Ast >=5 % (plus 4…d5, ruhige Verteidigung) 3x richtig an 2 Tagen; Fehler setzt nur Ast/Falle zurück; Zuschauen zählt nie. (c) Stand je Ast/Falle (neu/in Arbeit/sitzt), nächstes Ziel, PAUSEN; Tests: übersieht Falle / kennt Ast nicht / kann alles. Einbau in den Abspieler unter wiring. Danach GG.4, dann GG.5.",
+  "next": "GG.4 Übungskapitel kapitel/goering.js (KAPITEL wie kapitel/vorstoss.js) mit kapitel/goering.json aus tools/kapitel-baum.mjs (Knotenzahl wie vorstoss oder mehr) und kapitel/goering-folgen.json; Fallen-IDs wie in kurse/plan/goering.json (db3-f7, e5-dd5, lxf7-sg5, sg5-dh5, lxf7-zu-frueh, gabel-c3), weil stand.kap.goering.f mit GG.6 (kapitel/goering-stand.js) geteilt wird. Lässt sich kapitel-baum.mjs nur für vorstoss nutzen: Kopie als tools/goering-*.mjs. Eigener Test mit den Forderungen aus docs/kapitel.md Punkt 5. Danach GG.5.",
   "round": {
-    "turns": 60,
-    "minutes": 95,
+    "turns": 45,
+    "minutes": 70,
     "account": "c1"
   }
 }
