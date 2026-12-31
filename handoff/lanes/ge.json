@@ -1,11 +1,18 @@
 {
   "lane": "ge",
-  "ready": "f916c5ae",
-  "ready_base": "6b58846b",
+  "ready": "85ce1021",
+  "ready_base": "d7f1768d",
   "done": false,
   "waits_on": [],
-  "wiring": ["sw.js: kurse.js, kurse-lauf.js, kurse/e-goering.json, kurse/e-goering.wert.json in die Liste F (vorab cachen), damit die Göring-Kapitelseite offline den Lernweg mit Einführung zeigt (sonst Rückfall auf die alte Seite); 4 Einträge, C-Version hochzählen"],
+  "wiring": [
+    "sw.js: kurse.js, kurse-lauf.js, kurse/e-goering.json, kurse/e-goering.wert.json in die Liste F (vorab cachen), damit die Göring-Kapitelseite offline den Lernweg mit Einführung zeigt (sonst Rückfall auf die alte Seite); 4 Einträge, C-Version hochzählen",
+    "sw.js: C-Version hochzählen (GE.5/GE.6: app.js, kapitel.js, kapitel/goering.js, kapitel/goering-folgen.json geändert, alle schon in F); keine neuen Dateien"
+  ],
   "questions": [],
-  "next": "GE.5 + GE.6 in einem Zug: nach jeder Antwort im Kapitel (Partie, Fallen-Blick, Strafe) die Folge am Brett zeigen, Abspieler wie Zeig mir (folgen.js zeige / zeigeFolge in kapitel.js), Bewertungsbalken (ctx.wert) im ganzen Kapitel. Antwort ge-bestens1: 'Am besten ist:' immer mit wem und anstelle welches Zuges sagen und das Brett auf diese Stellung zurückstellen; in der Falle db3-f7 nach 7…Lxf3 8.Lxf7+ wirklich 8…Ke7 9.De6 matt zeigen statt 'oft geht eine Figur verloren'. Danach GE.3 (dabei: neue GE.2-Sätze erste/vorab*/frei_*/erst_zeigen brauchen Aufnahmen; lage() steht ohne Stimme), dann GE.4 (Vorstoß: Wahl vor freiem Spiel zeigt dort schon 'Abfragen', Seite hat den Abschnitt erst mit GE.4).",
-  "round": {"turns": 45, "minutes": 50, "account": "c1"}
+  "next": "GE.5/GE.6 für den Vorstoß: in kapitel/vorstoss.js je Ort zeig:{f,b} und je freiem Zug zeig:{f} (39 Orte, 22 frei; Format und Regeln wie kapitel/goering.js, erster Satz von b = Kp.besserSatz). Vorlage: node tools/kapitel-orte.mjs vorstoss --linien (Tiefe 24), Werte: node tools/kapitel-orte.mjs vorstoss --tiefe=28, Prüfung: --pruef. tests/ge-folgen.test.mjs auf beide Kapitel ausweiten (Daten Pflicht, Texttest auch für Vorstoß). Dann GE.5 und GE.6 abhaken. Danach GE.3 (neue Sätze GE.2 und die Bilanzsätze brauchen Aufnahmen; lage() ohne Stimme; besserSatz in Partie/Vorausschauen ist dynamisch), dann GE.4.",
+  "round": {
+    "turns": 95,
+    "minutes": 110,
+    "account": "c1"
+  }
 }

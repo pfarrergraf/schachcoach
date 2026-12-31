@@ -2,9 +2,29 @@
 
 ## Nächster Schritt
 
-GE.5 + GE.6 in einem Zug (Reihenfolge laut Antwort 31.12.): nach jeder Antwort im Kapitel die Folge am Brett zeigen (Abspieler wie Zeig mir), Bewertungsbalken
-im ganzen Kapitel; „Am besten ist:“ immer mit wem und anstelle welches Zuges, Brett auf diese Stellung zurückstellen; in der Falle Dame b3 8…Ke7 9.De6 matt
-wirklich zeigen (Antwort ge-bestens1). Danach GE.3, GE.4.
+GE.5/GE.6 für den Vorstoß: dieselben Daten je Ort (`zeig:{f,b}`, frei `{f}`) für alle 39 Orte und 22 freien Züge in `kapitel/vorstoss.js`. Vorlage:
+`node tools/kapitel-orte.mjs vorstoss --linien` (Tiefe 24, einige Minuten CPU), dann Werte `node tools/kapitel-orte.mjs vorstoss --tiefe=28`, Prüfung
+`--pruef`; `tests/ge-folgen.test.mjs` auf beide Kapitel ausweiten (Daten Pflicht). Erst dann GE.5 und GE.6 abhaken. Danach GE.3, GE.4.
+
+## Stand 31.12. (GE.5/GE.6 Göring fertig, Vorstoß offen)
+
+- `kapitel/goering.js`: je Ort ein viertes Feld `{f, b}` (Format wie folgen.js): f = nach dem Köder die Strafe Zug für Zug, b = statt des Köders der
+  bessere Zug; frei `{f}` = wie es nach dem guten Zug weitergeht. Sätze in Gegenwart zum Zug auf dem Brett, Drohungen des Gegners im Satz seines Zuges
+  (7…Sg4: „Zusammen mit dem Läufer c5 greift er f2 an.“). Erster Satz von b: „Besser als 7… Lxf3 ist für Schwarz 7… Dd7. …“ (Antwort ge-bestens1),
+  Dame b3 bis 8…Ke7 9.De6 matt. `falle.strafe` bleibt nur für den Kurs (gleich wie im Plan, `tests/goering-kapitel.test.mjs`), das Kapitel sagt ihn nicht.
+  Texte korrigiert, die nicht zur Stellung passten (e5-dd5 #2: Springer geht nach g4, nicht e4; sg5-dh5 #0: d5 vor Se5 laut Tiefe 24; Gabel frei: Sc3 ist gefesselt).
+- `kapitel.js`: `ortFolge` (ohne Daten: beste Folge aus dem Baum ohne Sätze, besserer Zug mit `besserSatz`), `folgeWerte` (W aus
+  `kapitel/<id>-folgen.json`, sonst Baum; der Baum sagt bei 10.Lxe6 +2,3, Tiefe 28 +3,5), `bilanz`/`wertSatz`/`materialSatz` (Bewertung in halben Bauern und
+  Material getrennt, endlich viele Sätze, alle in `texte()`), `vorfuehren`: Abspieler, dann Bilanz, „Weiter“ oder „Noch einmal zeigen“.
+  Fallen-Blick: nach jeder Antwort Folge; bei Falle erst die Strafe (wer „Falle!“ sagt, zieht sie zuerst selbst), dann der bessere Zug auf der Stellung davor.
+  Partie: in die Falle getappt → Strafe am Brett; nach dem Köder des Coachs spielt der Coach die Folge (`skr`), sein Satz kommt vor dem Zug des Lernenden.
+  „Am besten ist:“ entfällt überall (Partie: `besserSatz` mit Pfeil auf der Stellung davor; Vorausschauen: `besserSatz` bei falscher Wahl).
+  `zeigeFolge` lässt die Leiste mitlaufen; Leiste vor jeder Frage leer.
+- `app.js` `ctxKap`: `zeig(F,w)` = `Fo.zeige` mit `zgPlayer`, eigene Leistenwerte, kein `bar`; `wert(w)` = Leiste mit Platz; `kapSchritt` reserviert die Leiste.
+- `tools/kapitel-orte.mjs` (neu): Werte, `--pruef` (jeder Zug jeder Folge gegen den besten, Tiefe 24: Göring ohne Meldung), `--linien`.
+  `tools/goering-folgen.mjs`, `tools/kapitel-folgen.mjs`: behalten die Werte der Orte (eine Zeile je Datei).
+- Browser (Port 9005, 390×800 hell, 412×790 dunkel): Leiste leer vor der Antwort, dann läuft sie mit; Folge mit Zurück/Pause/Vor, Bilanz, keine Seitenfehler.
+- Tests: `tests/ge-folgen.test.mjs` (9). Gate 2304 pass, check ok.
 
 ## Stand 31.12. (GE.2 fertig)
 
