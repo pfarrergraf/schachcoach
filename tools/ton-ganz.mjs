@@ -1,6 +1,6 @@
 // SG.1 Ganze Sätze statt Tonstücke: je Übungsform jede angezeigte Blase, wie die Stimme sie spricht (voice.js segments).
 // Arten: ganz = ein Clip für die ganze Blase; Sätze (Stücke an Satzgrenzen) = mehrere Clips, geschnitten nur an Satzenden (. ! ?); Stücke (im Satz) = mindestens ein
-// Schnitt mitten im Satz (auch am Doppelpunkt, Semikolon, vor einem Zug); stumm = soll sprechen, aber kein Clip passt;
+// Schnitt mitten im Satz (auch am Semikolon, vor einem Zug; der Doppelpunkt ist seit SG.3 eine Satzgrenze); stumm = soll sprechen, aber kein Clip passt;
 // bewusst stumm = die Übung gibt keine Stimme mit (say(t, c, null)).
 // Quellen: durchgespielt mit festem Zufall (Coach-Partie, Sparring, Vertiefung aus tests/st4-lauf.mjs; Meisterkurse über kurse-lauf.js
 // spiele() mit gedachtem Lernenden) oder aus den Daten (Texte wie tools/zeigen-abdeckung.mjs texte(), Folgen, Kapitel, Vorrat-Folgen).
@@ -11,8 +11,10 @@
 import fs from 'node:fs';import {Worker,isMainThread,workerData,parentPort} from 'node:worker_threads';
 import {segments,sentences,norm,hash} from '../voice.js';
 
-// Satzanfänge: Textanfang und jede Stelle nach . ! ? (auch hinter schließenden Anführungszeichen oder Klammern) und Leerraum
-export function grenzen(v){const g=new Set([0]);for(const m of v.matchAll(/[.!?…][”“"»)]*\s+/g))g.add(m.index+m[0].length);return g}
+// Satzanfänge: Textanfang und jede Stelle nach . ! ? … oder Doppelpunkt (auch hinter schließenden Anführungszeichen oder Klammern) und Leerraum.
+// SG.3: Der Doppelpunkt zählt als Grenze, weil norm() ihn wie einen Punkt behandelt: „Gesucht war: exf4.“ und „Gesucht war. exf4.“ sind dieselben
+// zwei Clips („Gesucht war“, „Bauer schlägt f4“), also derselbe Klang. Ein Zug als eigener ganzer Satz ist die Form, die SG.3 vorsieht.
+export function grenzen(v){const g=new Set([0]);for(const m of v.matchAll(/[.!?…:][”“"»)]*\s+/g))g.add(m.index+m[0].length);return g}
 // Art einer Blase mit Sprechtext v: {art, k (Schlüssel), at (Anfang je Clip)}. Teile einer Zugansage („Läufer nach b5“ + „Schach!“)
 // beginnen an derselben Stelle: das ist ein Schnitt im Satz
 export function blase(v,has){if(v==null||!String(v).trim())return{art:'bewusst'};const at=[],k=segments(v,has,at);
@@ -81,8 +83,8 @@ export function bericht(je,{rec=false,sek=0,saaten=[7,11],stellen=[]}={}){const 
  z.push(`Stand ${new Date().toISOString().slice(0,10)}, \`node tools/ton-ganz.mjs\` (${sek} s): ${sum.n} Blasen in ${F.length} Übungsformen, davon ${sum.bewusst} bewusst stumm.`,
   `Von den ${red(sum)} gesprochenen: ganz ${pz(sum.ganz,red(sum))}, in Stücken ${pz(sum.saetze+sum.stuecke,red(sum))} (davon an Satzgrenzen ${pz(sum.saetze,red(sum))}, im Satz ${pz(sum.stuecke,red(sum))}), stumm ${pz(sum.stumm,red(sum))}.`,'',
   `Gemessen gegen alles, was \`tools/stimme.mjs\` sammelt, als wäre es aufgenommen. ${rec?'Spalte **nur nicht aufgenommen**: Blasen, die gegen die aufgenommenen Clips (`--index`) schlechter abschneiden als gegen die Sammlung – Arbeit des Integrators, kein Fehler im Code.':'Ohne `--index` (die aufgenommenen Clips liegen unter `audio/`, für die Spur gesperrt); der Integrator ruft `node tools/ton-ganz.mjs --index <audio-index> --schreiben` und bekommt die Spalte **nur nicht aufgenommen** dazu.'}`,'',
-  '**ganz** = ein Clip für die ganze Blase; **Stücke an Satzgrenzen** = mehrere Clips, nur an Satzenden (. ! ?) geschnitten; **Stücke im Satz** = mindestens ein Schnitt mitten im Satz',
-  '(Doppelpunkt, Semikolon, vor oder nach einem Zug, einer Zahl, einem Namen); **stumm** = soll sprechen, kein Clip passt; **bewusst stumm** = die Übung gibt keine Stimme mit.',
+  '**ganz** = ein Clip für die ganze Blase; **Stücke an Satzgrenzen** = mehrere Clips, nur an Satzenden (. ! ?) und nach Doppelpunkt geschnitten (SG.3: „Gesucht war: exf4.“ sind dieselben zwei Clips wie „Gesucht war. exf4.“); **Stücke im Satz** = mindestens ein Schnitt mitten im Satz',
+  '(Semikolon, vor oder nach einem Zug, einer Zahl, einem Namen, zwischen Zug und „Schach!“); **stumm** = soll sprechen, kein Clip passt; **bewusst stumm** = die Übung gibt keine Stimme mit.',
   `Anteile ohne „bewusst stumm“. Durchgespielt mit festem Zufall (Saaten ${saaten.join(', ')}): Coach-Partie, Sparring, Vertiefung (\`tests/st4-lauf.mjs\`), Meisterkurse (\`kurse-lauf.js\` spiele, gedachter Lernender).`,
   'Aus den Daten: Lektion, Warum, Kofferpacken, Repertoire (in der Sprechfassung wie im Sparring), Musterkarten, Begleiter, Blickschule, Widerlegung (wie `tools/zeigen-abdeckung.mjs`), Folgen, Vorrat-Folgen, Kapitel. Die Kürzung in `app.js` (zgKurz) ist nicht nachgebildet.',
   'Nicht gemessen: Unterschiede üben (RU.4 bis RU.6), die Übungen der Meisterkurse („Geht das hier?“, Selbst spielen), die Göring-Übung, der Kinderzugang.','',

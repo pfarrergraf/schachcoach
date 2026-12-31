@@ -36,3 +36,13 @@ test('SG.2: jede Quelle bringt Clips; vorher Gesammeltes bleibt in Paket und Wor
  assert.ok(n>20000);
  const neu=Object.values(TEXTE).flatMap(Object.keys).filter(k=>!Object.values(VOR).some(o=>k in o));
  assert.equal(new Set(neu).size,Object.values(GANZ).reduce((a,g)=>a+g.clips,0),'GANZ zählt jeden neuen Schlüssel einmal')});
+
+test('SG.3: Vertiefung – Abstand, Material am Ende und Fehler des Gegners ohne Schnitt im Satz (gegen die Sammlung)',async()=>{
+ const Vt=await import('../vertiefung.js'),{bauern}=await import('../widerlegung.js'),{blase}=await import('../tools/ton-ganz.mjs');
+ for(const cp of [10,50,340,999])ein(Vt.FEST.abstand.replace('{cp}',bauern(cp)));
+ for(const[fen,s]of [['4k3/pppp4/8/8/8/8/PP2N3/4K3 b - - 0 1','w'],['4k3/pppp4/8/8/8/8/PP6/4K3 b - - 0 1','w'],['4k3/8/8/8/8/8/PPP5/R3K3 b - - 0 1','w'],['4k3/8/8/8/8/8/1B6/4K3 b - - 0 1','w'],['3qk3/8/8/8/8/8/8/1R2K3 b - - 0 1','b']])
+  ein(Vt.ergebnis(fen,s).satz);
+ for(const f of [{zug:'Qxb2',anteil:0.99,k:'u'},{zug:'Bxf2+',anteil:0.06,k:'f'},{zug:'Nxe5',anteil:0.3,k:'f'}]){const v=sprechfassung(de(Vt.satzFehler(f,'w'))),r=blase(v,has);
+  assert.match(v,/ Das ist (ein Fehler|ungenau)\.$/);
+  // mit Schach: Zugansage und „Schach!“ an derselben Stelle, der einzige Schnitt im Satz (Rest, den SG.3 hinnimmt)
+  assert.equal(r.art,/[+#]/.test(f.zug)?'stuecke':'saetze',v);if(r.art=='stuecke')assert.equal(new Set(r.at).size,r.at.length-1,v)}});

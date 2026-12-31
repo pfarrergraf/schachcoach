@@ -7,13 +7,14 @@ const has=idx(['Der Gegner spielt g6.','Der Gegner spielt','Bauer nach g6','Dame
 test('SG.1: ganze Blase ein Clip, mehrere ganze Sätze, Stücke im Satz, stumm, bewusst stumm',()=>{
  assert.equal(blase('Der Gegner spielt g6.',has).art,'ganz');
  assert.equal(blase('Gut gemacht. Jetzt bist du dran.',has).art,'saetze');
- assert.equal(blase('Der Gegner spielt: g6.',idx(['Der Gegner spielt','Bauer nach g6'])).art,'stuecke','Schnitt am Doppelpunkt ist im Satz');
+ assert.equal(blase('Der Gegner spielt: g6.',idx(['Der Gegner spielt','Bauer nach g6'])).art,'saetze','SG.3: Schnitt am Doppelpunkt ist eine Satzgrenze');
+ assert.equal(blase('Der Gegner spielt g6.',idx(['Der Gegner spielt','Bauer nach g6'])).art,'stuecke','Zug mitten im Satz');
  assert.equal(blase('Dh5+.',has).art,'stuecke','Zug und „Schach!“ an derselben Stelle');
  assert.equal(blase('Das kennt niemand.',has).art,'stumm');
  assert.equal(blase(null,has).art,'bewusst');assert.equal(blase('',has).art,'bewusst')});
 
 test('SG.1: Satzanfänge und Schnitte',()=>{
- assert.deepEqual([...grenzen('Gut gemacht. Jetzt bist du dran.')],[0,13]);
+ assert.deepEqual([...grenzen('Gut gemacht. Jetzt bist du dran.')],[0,13]);assert.deepEqual([...grenzen('Gesucht war: exf4. Gut.')],[0,13,19]);
  const r=blase('Hier kannst du ihn bestrafen: Dh5+.',has);assert.equal(r.art,'stuecke');
  assert.equal(geschnitten('Hier kannst du ihn bestrafen: Dh5+.',r.at),'Hier kannst du ihn bestrafen: | Dh5+. [2 Clips]');
  assert.equal(fall('Der Gegner spielt 5.Sf3 und hat 1,5 Bauern auf e4.'),'Der Gegner spielt ‹Zug› und hat ‹Zahl› Bauern auf ‹Zug›.')});

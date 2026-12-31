@@ -37,11 +37,28 @@
   17 Formen von `tools/ton-ganz.mjs`: 0 besser, 0 schlechter, 0 anders. Heute gibt es für die Engine-Antworten keine ganzen Sätze neben den Bausteinen;
   alle Schnitte im Satz kommen aus den Satzvorlagen (Schritt 3).
 
+- SG.3 Schritt 3a, Vertiefung (dieser Commit):
+  - **Zugansagen:** Die 768 Zugsätze des Integrators sind die Schlüssel aus `tools/stimme.mjs` Zeile 12 („Springer nach e5.“, „Bauer schlägt f4.“,
+    6 Namen × 64 Felder × nach/schlägt), dieselben, die `moveParts()` bildet. Steht ein Zug als eigener Satz, trifft er sie schon; kein neuer Satz,
+    kein `wiring`.
+  - **Messregel geändert (offen):** Ein Doppelpunkt zählt jetzt als Satzgrenze, in `tools/ton-ganz.mjs grenzen` und in `voice.js imSatz` gleich.
+    Grund: `norm()` behandelt „:“ wie „.“, also sind „Gesucht war: exf4.“ und „Gesucht war. exf4.“ dieselben zwei Clips („Gesucht war“ +
+    „Bauer schlägt f4“) und klingen gleich. Die alte Regel zählte nur das Satzzeichen auf dem Schirm. „Label: Zug.“ ist genau die Form, die SG.3
+    vorsieht (Zug als eigener ganzer Satz). Weiter im Satz zählen: Semikolon, Zug oder Zahl im Satz, Zug + „Schach!“ an einer Stelle.
+    `tests/sg1.test.mjs` und `tests/sg3.test.mjs` entsprechend umgestellt.
+  - `voice.js sprechfassung`: „…: Dxb2. Dxb2 ist ungenau.“ wird gesprochen „…: Dxb2. Das ist ungenau.“ (auch „ist ein Fehler.“; beide Clips
+    gibt es in `saetze.js`). Die Anzeige bleibt (von `tests/vertiefung.test.mjs` festgehalten).
+  - `tools/stimme.mjs` sammelt ganz (Quelle „Engine-Sätze (SG.3)“, Paket `vertiefung`): „Abstand zum besten Zug: 0,0 … 10,0 Bauern.“ und
+    „Am Ende hast du / hat Weiß|Schwarz … mehr“ (ggf. „, dafür hat … mehr“) mit `vertiefung.js was` (jetzt exportiert). **331 neue Clips,
+    16 260 Zeichen, ≈ 5,2 MB** (14 Zeichen/s, 36 kbit/s).
+  - Messung: Vertiefung Stücke im Satz 15 % → 7 %, Sparring 6 % → 1 % (Doppelpunkt). Coach-Partie unverändert 16 %.
+    Rest in der Vertiefung kommt aus `coachpartie.js` FEST (gleich, ungenau, klein) und aus den Gründen von `widerlegung.js satz` („hxg3 schlägt den Läufer auf g3.“).
+
 ## Nächster Schritt
-1. SG.3 Schritt 3: Satzvorlagen der Engine-Antworten so umformen, dass ganze Sätze reichen („Der Springer geht nach e5.“ je Figur und Feld einmal;
-   Grund als eigener Satz in eigener Blase). Vorher prüfen: (a) Welchen Wortlaut haben die 768 Zugansagen, die der Integrator baut (TASKS.md SG,
-   „Sprechweise steht fest“)? Die Zugsätze müssen genau diesen Schlüssel treffen; keinen eigenen Satz dafür sammeln, Abweichung unter `wiring`.
-   (b) Widerlegung in `tools/ton-ganz.mjs` stammt aus `widerlegung-wert.json` (Beispielstellungen); in der App sind die Fälle offen, also Vorlagen
-   in `widerlegung.js`/`warum.js` nur unter `wiring`. In Spur-Dateien selbst: `coachpartie*.js`, `vertiefung*.js`, `baum.js`, `kette.js`
-   (häufigste Fälle in `docs/ton-ganz.md`: „Zug 1: e4 ist so gut wie d4.“, „Abstand zum besten Zug: 0,5 Bauern.“, „Deine Antwort: hxg3. …“).
-   Neue feste Sätze in `tools/stimme.mjs` sammeln, `tools/ton-ganz.mjs --schreiben` danach.
+1. SG.3 Schritt 3b, Coach-Partie (`coachpartie.js` FEST, `coachpartie-lauf.js sag`): Sätze mit zwei Zügen („{zug} ist so gut wie {best}.“, „Zug {nr}: {zug} …“,
+   „{zug} ist ungenau. Besser ist {best}.“, „Stockfish zieht {best} vor, um {cp} Bauern; …“) so sprechen, dass jeder Zug als eigener Satz oder nach
+   Doppelpunkt steht und die Zahl im ganzen Satz („… um 0,3 Bauern.“ je Wert sammeln). Erst prüfen, welche Tests (co*, be, baum, kette) den Wortlaut
+   festhalten: dann nur die Sprechfassung ändern (`sag` nimmt `v`), sonst Anzeige unter `wiring`. Vorsicht: CO.10 (e) bei `coachpartie.js` ~239
+   und `schon`/`ohneSchon` in `coachpartie-lauf.js` hängen an der Satzform.
+2. Danach: Gründe aus `widerlegung.js satz`/`warum.js` nur unter `wiring` (Vorschlag: „Das schlägt den Läufer auf g3.“ je Art × Feld ganz sammeln).
+3. SG.3 abhaken, wenn Coach-Partie fertig ist; dann SG.4 (Größe).

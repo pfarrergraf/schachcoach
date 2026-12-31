@@ -3,9 +3,9 @@ import fs from 'fs';import {PATH as LESSONS} from '../lessons.js';import {THEME,
 import * as KI from '../kinder/lauf.js';import * as KA from '../kinder/ansicht.js';import * as KP from '../kinder/pruefung.js';import * as KS from '../kinder/stufen.js';
 import * as F from '../saetze.js';import {vVon} from '../varianten.js';import {FOLGEN,texte as folgenTexte,bilder} from '../folgen.js';
 import {Chess} from '../chess.js';import {texte as kursTexte,bedingungKurz,zugWorte} from '../kurse.js';import {SAETZE as KURS} from '../kurse-lauf.js';import {saetze as zSaetze} from '../zeigen.js';
-import {texte as vtTexte,namenTexte,namenDe,lektionFens,anteilText,FEST as VT} from '../vertiefung.js';import {sprechfassung} from '../voice.js';import {deText} from '../coachpartie-lauf.js';import {FEST as CO} from '../coachpartie.js';import * as Ur from '../unterschied.js';import {baum,hinweise} from '../baum.js';import {RU9_SAETZE,RU11_NAMEN} from '../kette.js';
+import {texte as vtTexte,namenTexte,namenDe,lektionFens,anteilText,FEST as VT,was as vtWas} from '../vertiefung.js';import {sprechfassung} from '../voice.js';import {deText} from '../coachpartie-lauf.js';import {FEST as CO} from '../coachpartie.js';import * as Ur from '../unterschied.js';import {baum,hinweise} from '../baum.js';import {RU9_SAETZE,RU11_NAMEN} from '../kette.js';
 import {positionen,zuege as baumZuege} from '../baum.js';import {gegnerSatz} from '../coachpartie.js';import {karten as kursKarten} from '../kurse.js';
-import {FOLGEN as BS_FOLGEN,folge as bsFolge} from '../blickschule.js';import {FEST as WL} from '../widerlegung.js';import {FEST as WA} from '../warum.js';import {KATALOG,kontrolle,FEST as FA} from '../faustregeln.js';import {texte as kapitelTexte} from '../kapitel.js';
+import {FOLGEN as BS_FOLGEN,folge as bsFolge} from '../blickschule.js';import {FEST as WL,bauern as wlBauern} from '../widerlegung.js';import {FEST as WA} from '../warum.js';import {KATALOG,kontrolle,FEST as FA} from '../faustregeln.js';import {texte as kapitelTexte} from '../kapitel.js';
 const json=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url)));
 const P={coach:{},zuege:{}},R={},seen={};const add=(p,t)=>{if(!t)return;const s=speak(t),k=hash(norm(t));if(!norm(t))return;if(seen[k]&&seen[k]!=p){if(seen[k]!='zuege'){delete P[seen[k]][k];p='coach'}else p='zuege'}seen[k]=p;(P[p]??={})[k]=s;R[k]=t.replace(/(^|[^\p{L}\d])\d*…(?=[SLTDKa-h0][a-h1-8x-])/gu,'$1')};
 const FIG={S:'Springer',L:'Läufer',T:'Turm',D:'Dame',K:'König'};
@@ -168,6 +168,17 @@ const kursGanz=(p,t)=>{t=String(t??'').trim();if(!norm(t))return;const k=hash(no
 for(const f of fs.readdirSync(new URL('../kurse/',import.meta.url)).filter(f=>/^[enm]-[a-z0-9-]+\.json$/.test(f)&&!f.endsWith('.wert.json')).sort()){const C=json('kurse/'+f),p='kurs-'+C.id;
  for(const t of kursTexte(C,{sprueche}))kursGanz(p,t); // dieselben Texte wie bilder() b.text, ohne die Stellungen zu rechnen
  for(const k of kursKarten(C))kursGanz(p,`${de(k.san)}. ${k.t||''}`)}
+// SG.3: Antworten der Engine in der Vertiefung als ganze Sätze, wo die Werte endlich sind (vertiefung-lauf.js urteil, vertiefung.js ergebnis):
+// Abstand zum besten Zug (widerlegung.js bauern, unter der Kappe von zehn Bauern) und das Material am Ende (vertiefung.js was). Material: eine Art
+// (Figuren bis zwei, Bauern bis acht), eine Figur und bis drei Bauern, zwei Figuren und bis zwei Bauern; mit Ausgleich („dafür hat Schwarz …“) nur je eine Art.
+{const sg3=t=>ganz('Engine-Sätze (SG.3)','vertiefung',t),F=['q','r','b','n'],M=[];
+ for(let c=0;c<=1000;c+=10)sg3(VT.abstand.replace('{cp}',wlBauern(c)));
+ for(const t of F)for(const n of [1,2])M.push({[t]:n});for(let n=1;n<=8;n++)M.push({p:n});
+ for(const t of F){for(const p of [1,2,3])M.push({[t]:1,p});for(const p of [1,2])M.push({[t]:2,p})}
+ for(const [i,a] of F.entries())for(const b of F.slice(i+1))for(const p of [0,1,2])M.push(p?{[a]:1,[b]:1,p}:{[a]:1,[b]:1});
+ const E=[...F.map(t=>({[t]:1})),{p:1},{p:2},{p:3}];
+ for(const g of ['Weiß','Schwarz']){for(const o of M){sg3(VT.ergMehr.replace('{was}',vtWas(o)));sg3(VT.ergWeniger.replace('{gegner}',g).replace('{was}',vtWas(o)))}
+  for(const a of E)for(const b of E)if(!(a.p&&b.p)&&vtWas(a)!=vtWas(b))sg3(VT.ergMehrGegen.replace('{was}',vtWas(a)).replace('{gegner}',g).replace('{gegen}',vtWas(b)))}}
 // ST.4: offene Teile mit „…“ am Ende (Satzmelodie für die Aufnahme)
 for(const k of OFFEN)if(seen[k]){const p=seen[k];P[p][k]=P[p][k].replace(/[\s.…]*$/,'')+' …';R[k]=R[k].replace(/[\s.…]*$/,'')+' …'}
 export const TEXTE=P;

@@ -16,13 +16,13 @@ Schritt, Unterschied je Satz, Coach-Partie im Baum, Fehler an der Kante, Musterk
 Stücken bleibt, sind Antworten der Engine (Widerlegung, Coach-Partie außerhalb des Baums, Vertiefung, Sparring) – das ist SG.3.
 
 <!-- stand:anfang -->
-Stand 2026-12-31, `node tools/ton-ganz.mjs` (62 s): 17579 Blasen in 17 Übungsformen, davon 362 bewusst stumm.
-Von den 17217 gesprochenen: ganz 97 %, in Stücken 3 % (davon an Satzgrenzen 0 %, im Satz 2 %), stumm 0 %.
+Stand 2026-12-31, `node tools/ton-ganz.mjs` (132 s): 17799 Blasen in 17 Übungsformen, davon 362 bewusst stumm.
+Von den 17437 gesprochenen: ganz 97 %, in Stücken 3 % (davon an Satzgrenzen 0 %, im Satz 2 %), stumm 0 %.
 
 Gemessen gegen alles, was `tools/stimme.mjs` sammelt, als wäre es aufgenommen. Ohne `--index` (die aufgenommenen Clips liegen unter `audio/`, für die Spur gesperrt); der Integrator ruft `node tools/ton-ganz.mjs --index <audio-index> --schreiben` und bekommt die Spalte **nur nicht aufgenommen** dazu.
 
-**ganz** = ein Clip für die ganze Blase; **Stücke an Satzgrenzen** = mehrere Clips, nur an Satzenden (. ! ?) geschnitten; **Stücke im Satz** = mindestens ein Schnitt mitten im Satz
-(Doppelpunkt, Semikolon, vor oder nach einem Zug, einer Zahl, einem Namen); **stumm** = soll sprechen, kein Clip passt; **bewusst stumm** = die Übung gibt keine Stimme mit.
+**ganz** = ein Clip für die ganze Blase; **Stücke an Satzgrenzen** = mehrere Clips, nur an Satzenden (. ! ?) und nach Doppelpunkt geschnitten (SG.3: „Gesucht war: exf4.“ sind dieselben zwei Clips wie „Gesucht war. exf4.“); **Stücke im Satz** = mindestens ein Schnitt mitten im Satz
+(Semikolon, vor oder nach einem Zug, einer Zahl, einem Namen, zwischen Zug und „Schach!“); **stumm** = soll sprechen, kein Clip passt; **bewusst stumm** = die Übung gibt keine Stimme mit.
 Anteile ohne „bewusst stumm“. Durchgespielt mit festem Zufall (Saaten 7, 11): Coach-Partie, Sparring, Vertiefung (`tests/st4-lauf.mjs`), Meisterkurse (`kurse-lauf.js` spiele, gedachter Lernender).
 Aus den Daten: Lektion, Warum, Kofferpacken, Repertoire (in der Sprechfassung wie im Sparring), Musterkarten, Begleiter, Blickschule, Widerlegung (wie `tools/zeigen-abdeckung.mjs`), Folgen, Vorrat-Folgen, Kapitel. Die Kürzung in `app.js` (zgKurz) ist nicht nachgebildet.
 Nicht gemessen: Unterschiede üben (RU.4 bis RU.6), die Übungen der Meisterkurse („Geht das hier?“, Selbst spielen), die Göring-Übung, der Kinderzugang.
@@ -33,7 +33,7 @@ Nicht gemessen: Unterschiede üben (RU.4 bis RU.6), die Übungen der Meisterkurs
 | Blickschule | aus Daten | 1690 | 100 % | 0 % | 0 % | 0 % | 0 |
 | Coach-Partie | durchgespielt | 523 | 80 % | 4 % | 16 % | 0 % | 138 |
 | Folgen | aus Daten | 147 | 100 % | 0 % | 0 % | 0 % | 0 |
-| Kapitel | aus Daten | 407 | 100 % | 0 % | 0 % | 0 % | 0 |
+| Kapitel | aus Daten | 627 | 100 % | 0 % | 0 % | 0 % | 0 |
 | Kofferpacken | aus Daten | 710 | 100 % | 0 % | 0 % | 0 % | 0 |
 | Lektion | aus Daten | 9002 | 100 % | 0 % | 0 % | 0 % | 0 |
 | Meisterkurs Endspiel | durchgespielt | 903 | 100 % | 0 % | 0 % | 0 % | 0 |
@@ -41,12 +41,12 @@ Nicht gemessen: Unterschiede üben (RU.4 bis RU.6), die Übungen der Meisterkurs
 | Meisterkurs Muster | durchgespielt | 780 | 100 % | 0 % | 0 % | 0 % | 32 |
 | Musterkarten | aus Daten | 16 | 100 % | 0 % | 0 % | 0 % | 0 |
 | Repertoire | aus Daten | 317 | 100 % | 0 % | 0 % | 0 % | 0 |
-| Sparring | durchgespielt | 165 | 92 % | 1 % | 6 % | 0 % | 86 |
-| Vertiefung | durchgespielt | 388 | 78 % | 7 % | 15 % | 0 % | 43 |
+| Sparring | durchgespielt | 165 | 92 % | 6 % | 1 % | 0 % | 86 |
+| Vertiefung | durchgespielt | 388 | 80 % | 12 % | 7 % | 0 % | 43 |
 | Vorrat-Folgen | aus Daten | 402 | 100 % | 0 % | 0 % | 0 % | 0 |
 | Warum | aus Daten | 196 | 100 % | 0 % | 0 % | 0 % | 0 |
 | Widerlegung | aus Daten | 352 | 12 % | 0 % | 87 % | 1 % | 0 |
-| **alle** |  | 17579 | 97 % | 0 % | 2 % | 0 % | 362 |
+| **alle** |  | 17799 | 97 % | 0 % | 2 % | 0 % | 362 |
 
 ### Häufigste Fälle je Übungsform
 
@@ -60,20 +60,19 @@ Stücke im Satz mit „ | “ an jedem Schnitt; stumm mit dem ersten Satz, für 
 - im Satz (3×): „Da5 \| ist ungenau. \| Besser ist \| exf6.“
 - im Satz (3×): „Du hast die zweitbeste Möglichkeit gewählt. \| Stockfish zieht \| d5 \| vor, um \| 0,3 \| Bauern; der Unterschied ist klein. \| Dein Zug geht auch.“
 
-**Sparring** – 5 Stücke im Satz, 0 stumm
+**Sparring** – 1 Stücke im Satz, 0 stumm
 
-- im Satz (4×): „Gesucht war: \| exf4.“
 - im Satz (1×): „Gut, aber in deinem Repertoire spielst du \| Sbd2.“
 
-**Vertiefung** – 53 Stücke im Satz, 0 stumm
+**Vertiefung** – 25 Stücke im Satz, 0 stumm
 
-- im Satz (5×): „Abstand zum besten Zug: \| 0,5 \| Bauern.“
 - im Satz (3×): „c3 \| ist so gut wie \| Sf3.“
 - im Satz (3×): „Deine Antwort: \| hxg3. \| hxg3 \| schlägt den Läufer auf \| g3.“
-- im Satz (2×): „Am Ende hast du \| einen Läufer \| mehr.“
-- im Satz (2×): „Am Ende hast du \| einen Turm \| und \| einen Bauern \| mehr.“
+- im Satz (2×): „Dein Zug ist nicht unter den drei besten, aber nah dran. \| Stockfish zieht \| a6 \| vor, um \| 0,3 \| Bauern; der Unterschied ist klein. \| Dein Zug geht auch.“
+- im Satz (2×): „In sechs von hundert Partien spielt Schwarz: \| Lxf2+. [2 Clips] \| Das ist ein Fehler.“
+- im Satz (2×): „Lf4 \| ist ungenau. \| Besser ist \| Sf3.“
 
-**Widerlegung** – 307 Stücke im Satz, 3 stumm
+**Widerlegung** – 306 Stücke im Satz, 3 stumm
 
 - im Satz (37×): „Deshalb war \| Lxd5 \| ein Fehler.“
 - im Satz (37×): „In der Partie kam \| Lxd5.“
@@ -84,7 +83,7 @@ Stücke im Satz mit „ | “ an jedem Schnitt; stumm mit dem ersten Satz, für 
 
 ### Bildschirme ohne Lauf (offene Stellen aus `tools/ton-luecken.mjs`)
 
-Nur im Browser spielbar (`app.js` und Nachbarn): 41 offene Stellen im Quelltext, gezählt je Stelle, nicht je Blase. Einzelheiten in `docs/ton-luecken.md`.
+Nur im Browser spielbar (`app.js` und Nachbarn): 43 offene Stellen im Quelltext, gezählt je Stelle, nicht je Blase. Einzelheiten in `docs/ton-luecken.md`.
 
 | Bildschirm | stumm | bedingt | nur HTML | ohne Sprechform | zusammengesetzt | Beispiel |
 |---|--:|--:|--:|--:|--:|---|
@@ -97,7 +96,7 @@ Nur im Browser spielbar (`app.js` und Nachbarn): 41 offene Stellen im Quelltext,
 | Erklärung nach dem Zug | 3 | – | – | – | 4 | „${wer(s.fen,ich)} ${de(Wl.zeigSatz(s))}“ |
 | Ernstfall | 2 | – | – | – | – | „`Ernstfall ${name}. Die Uhr läuft ab deinem ersten Zug. Keine Hinweise, keine Rücknahme.`“ |
 | Folgen | 1 | – | – | – | – | „`${de(b.zug.san)}${b.m}`“ |
-| Kapitel | 2 | 2 | – | – | – | „`${o.opfer=='w'?'Weiß':'Schwarz'} will ${de(o.zug)} spielen.`“ |
+| Kapitel | 4 | 2 | – | – | – | „lage(T.K,c)“ |
 | Lektion | – | 1 | – | – | 1 | „x.q&&(!quiz\|\|trap)?x.q:'Dein Zug?'“ |
 | Musterblitz | 3 | 1 | – | – | – | „'Bereit?'“ |
 | Nachbesprechung | – | 1 | – | – | – | „x.t“ |

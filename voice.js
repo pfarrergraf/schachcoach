@@ -30,7 +30,12 @@ const KURZ=[[/^Diese Stellung kennst du auch über /,KURZ_UMSTELLUNG]],
  halbzuege=t=>t.split(/\s+/).filter(w=>moveParts(w.replace(/^[(„"»]+/,'').replace(ZN,''))).length;
 // ST.4: „Mögliche Fortsetzung: <mehr als vier Halbzüge>.“ (Fehler an der Kante, repertoire.json) fällt gesprochen ganz weg
 const WEG=/^Mögliche Fortsetzung:$/;
+// SG.3: steht der Zug eben am Ende des vorigen Satzes, sagt das Urteil „Das“ statt ihn noch einmal in den Satz zu kleben
+// („Fast immer spielt Schwarz: Qxb2. Qxb2 ist ungenau.“ -> „… Qxb2. Das ist ungenau.“, beide Sätze ganz aufgenommen)
+const NOCHMAL=/^(\S+) (ist ein Fehler|ist ungenau)\.$/,
+ nochmal=(x,v)=>{const m=x.match(NOCHMAL);return m&&moveParts(m[1])?.len==m[1].length&&(v==m[1]+'.'||v?.endsWith(' '+m[1]+'.'))?`Das ${m[2]}.`:null};
 export const sprechfassung=t=>{let neu=false;const S=sentences(t),s=S.flatMap((x,i)=>{if(WEG.test(x)&&halbzuege(S[i+1]||'')>4){neu=true;return[]}if(i&&WEG.test(S[i-1])&&halbzuege(x)>4)return[];
+ const d=i&&nochmal(x,S[i-1]);if(d){neu=true;return[d]}
  const k=KURZ.find(([r])=>r.test(x));if(!k||halbzuege(x)<=4)return[x];neu=true;return[k[1]]});return neu?s.join(' '):t};
 // Text in vorhandene Clips zerlegen; null, wenn ein Teil fehlt. at (BE.35): je Clip die Zeichenposition seines Anfangs im Text
 // ST.4: geht es so nicht, wird auch am Semikolon zerlegt („{was}; richtig war {best}.“: der Grund ist als ganzer Satz aufgenommen)
@@ -38,10 +43,10 @@ const teilsaetze=t=>t.split(/(?<=[.!?:;])\s+/).filter(Boolean);
 export function segments(text,has,at=[]){return zerlege(text,has,at,sentences)??(/;\s/.test(text)?zerlege(text,has,at,teilsaetze):null)}
 // SG.2: über alle Zerlegungen (von hinten), nicht gierig: ein langer Clip vorn darf keinen Satz ohne Clip zurücklassen
 // („Sd6#. Ersticktes Matt.“ ganz, dann fehlt „Dein eigener Springer …“ allein). SG.3: ganzer Clip zuerst, Schnitte an Satzgrenzen, im Satz nur gegen
-// Stille: Kosten [Schnitte im Satz, Clips] in dieser Reihenfolge verglichen. Satzgrenze wie tools/ton-ganz.mjs grenzen (nach . ! ? …, auch hinter
-// schließenden Anführungszeichen; Doppelpunkt und Semikolon sind im Satz); zwei Clips an derselben Stelle (Zug + „Schach!“) sind ein Schnitt im Satz.
+// Stille: Kosten [Schnitte im Satz, Clips] in dieser Reihenfolge verglichen. Satzgrenze wie tools/ton-ganz.mjs grenzen (nach . ! ? … und Doppelpunkt,
+// auch hinter schließenden Anführungszeichen; Semikolon ist im Satz); zwei Clips an derselben Stelle (Zug + „Schach!“) sind ein Schnitt im Satz.
 // Bei gleichen Kosten gilt die zuerst gefundene: der längste Satzbogen.
-const imSatz=(text,L)=>L.reduce((n,[,p],i)=>n+(i&&p<=L[i-1][1]||p&&!/[.!?…][”“"»)]*\s+$/.test(text.slice(0,p))?1:0),0);
+const imSatz=(text,L)=>L.reduce((n,[,p],i)=>n+(i&&p<=L[i-1][1]||p&&!/[.!?…:][”“"»)]*\s+$/.test(text.slice(0,p))?1:0),0);
 function zerlege(text,has,at,satzweise){const s=satzweise(text),st=[];for(let i=0,p=0;i<s.length;i++){p=text.indexOf(s[i],p);st.push(p);p+=s[i].length}
  const b=Array(s.length+1).fill(null);b[s.length]=[];
  for(let i=s.length-1;i>=0;i--){let best=null,bk=0;const nimm=(l,r)=>{if(!r)return;const L=[...l,...r],k=imSatz(text,L);if(!best||k<bk||k==bk&&L.length<best.length){best=L;bk=k}};

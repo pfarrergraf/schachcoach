@@ -376,7 +376,7 @@ export function satzZug(fen,z,b=null,weiter=null){if(!zug1(fen,z))return null;co
 
 // ---------- 5. Ergebnis vom Brett gezählt (nicht aus der Bewertung)
 const zaehle=(fen,f)=>{const o={p:0,n:0,b:0,r:0,q:0};for(const s of Object.values(Bg.brett(fen)))if(s.c==f&&s.t!='k')o[s.t]++;return o};
-const was=o=>liste(['q','r','b','n','p'].filter(t=>o[t]>0).map(t=>o[t]==1?EIN[t]:(ZAHL[o[t]]||o[t])+' '+MEHR[t]));
+export const was=o=>liste(['q','r','b','n','p'].filter(t=>o[t]>0).map(t=>o[t]==1?EIN[t]:(ZAHL[o[t]]||o[t])+' '+MEHR[t]));
 // fen = Stellung am Ende, seite = Lernender, vorher = Stellung am Anfang (für „Damen getauscht“)
 // -> {matt, mehr:{t:n}, weniger:{t:n}, n (Materialsaldo in Bauern), damen, satz}
 export function ergebnis(fen,seite,vorher=null){const c=new Chess(fen),g=anders(seite);
