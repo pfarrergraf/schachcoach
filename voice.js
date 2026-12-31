@@ -36,11 +36,15 @@ export const sprechfassung=t=>{let neu=false;const S=sentences(t),s=S.flatMap((x
 // ST.4: geht es so nicht, wird auch am Semikolon zerlegt („{was}; richtig war {best}.“: der Grund ist als ganzer Satz aufgenommen)
 const teilsaetze=t=>t.split(/(?<=[.!?:;])\s+/).filter(Boolean);
 export function segments(text,has,at=[]){return zerlege(text,has,at,sentences)??(/;\s/.test(text)?zerlege(text,has,at,teilsaetze):null)}
-// SG.2: wenigste Clips über alle Zerlegungen (von hinten), nicht gierig: ein langer Clip vorn darf keinen Satz ohne Clip zurücklassen
-// („Sd6#. Ersticktes Matt.“ ganz, dann fehlt „Dein eigener Springer …“ allein). Bei gleich vielen Clips gilt die zuerst gefundene: der längste Satzbogen.
+// SG.2: über alle Zerlegungen (von hinten), nicht gierig: ein langer Clip vorn darf keinen Satz ohne Clip zurücklassen
+// („Sd6#. Ersticktes Matt.“ ganz, dann fehlt „Dein eigener Springer …“ allein). SG.3: ganzer Clip zuerst, Schnitte an Satzgrenzen, im Satz nur gegen
+// Stille: Kosten [Schnitte im Satz, Clips] in dieser Reihenfolge verglichen. Satzgrenze wie tools/ton-ganz.mjs grenzen (nach . ! ? …, auch hinter
+// schließenden Anführungszeichen; Doppelpunkt und Semikolon sind im Satz); zwei Clips an derselben Stelle (Zug + „Schach!“) sind ein Schnitt im Satz.
+// Bei gleichen Kosten gilt die zuerst gefundene: der längste Satzbogen.
+const imSatz=(text,L)=>L.reduce((n,[,p],i)=>n+(i&&p<=L[i-1][1]||p&&!/[.!?…][”“"»)]*\s+$/.test(text.slice(0,p))?1:0),0);
 function zerlege(text,has,at,satzweise){const s=satzweise(text),st=[];for(let i=0,p=0;i<s.length;i++){p=text.indexOf(s[i],p);st.push(p);p+=s[i].length}
  const b=Array(s.length+1).fill(null);b[s.length]=[];
- for(let i=s.length-1;i>=0;i--){let best=null;const nimm=(l,r)=>{if(r&&(!best||l.length+r.length<best.length))best=[...l,...r]};
+ for(let i=s.length-1;i>=0;i--){let best=null,bk=0;const nimm=(l,r)=>{if(!r)return;const L=[...l,...r],k=imSatz(text,L);if(!best||k<bk||k==bk&&L.length<best.length){best=L;bk=k}};
   for(let j=s.length;j>i;j--){const k=norm(s.slice(i,j).join(' '));if(!k)nimm([],b[j]);else if(has(k))nimm([[k,st[i]]],b[j])}
   // Zug am Satzanfang, Rest des Satzes notfalls über den Doppelpunkt hinweg; sonst Satzteile, Züge und Zahlen (ST.1)
   const m=moveParts(s[i]),l=m&&m.parts.map(p=>[norm(p),st[i]]);
