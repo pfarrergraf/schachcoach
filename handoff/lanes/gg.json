@@ -5,31 +5,11 @@
   "done": false,
   "waits_on": [],
   "wiring": [
-    {
-      "datei": "kurse/index.json",
-      "was": "Eintrag e-goering über node tools/kurs-pruef.mjs alle --index (stand entwurf, rang 5)",
-      "zeilen": 1
-    },
-    {
-      "datei": "kurse/merksprueche.json",
-      "was": "Spruch e-goering (Sachkern im Status unter „Sprüche“: ein Bauer für Zeit; Läufer c4, Dame b3, Ziel f7)",
-      "zeilen": 1
-    },
-    {
-      "datei": "tools/stimme.mjs / Ton",
-      "was": "Stimmpaket kurs-e-goering aufnehmen (Sätze: node tools/kurs-pruef.mjs e-goering --texte); Stimmtest grün",
-      "zeilen": 0
-    },
-    {
-      "datei": "kurse-lauf.js / app.js (Spur KU)",
-      "was": "Werkzeug-Schwäche: Statistik-Tafel zeigt am Handy alle Stufen samt Großmeister, `stufen` wirkt nur im Film; bei 390×800 ragt der Großmeister-Block hinaus. Vorschlag: `stufen` auch in der App beachten oder Tafel im Gesprächsfeld scrollen",
-      "zeilen": 5
-    },
-    {
-      "datei": "tests/kurse-serie-e-sicht.mjs",
-      "was": "springt per Link direkt in Fragen; Fallen-Sätze und „Das kennst du aus …“ erscheinen dann erst bei der Antwort und melden „blase“. Für e-goering Fehlzug-Liste (FEHLZUG) ergänzen, falls die Serie-Durchsicht ihn prüfen soll; erste Vertiefung dort Stufe 1800 (Regex erwartet 1600)",
-      "zeilen": 6
-    }
+    "kurse/index.json: Eintrag e-goering über node tools/kurs-pruef.mjs alle --index (stand entwurf, rang 5) (~1 Zeilen)",
+    "kurse/merksprueche.json: Spruch e-goering (Sachkern im Status unter „Sprüche“: ein Bauer für Zeit; Läufer c4, Dame b3, Ziel f7) (~1 Zeilen)",
+    "tools/stimme.mjs / Ton: Stimmpaket kurs-e-goering aufnehmen (Sätze: node tools/kurs-pruef.mjs e-goering --texte); Stimmtest grün (~0 Zeilen)",
+    "kurse-lauf.js / app.js (Spur KU): Werkzeug-Schwäche: Statistik-Tafel zeigt am Handy alle Stufen samt Großmeister, `stufen` wirkt nur im Film; bei 390×800 ragt der Großmeister-Block hinaus. Vorschlag: `stufen` auch in der App beachten oder Tafel im Gesprächsfeld scrollen (~5 Zeilen)",
+    "tests/kurse-serie-e-sicht.mjs: springt per Link direkt in Fragen; Fallen-Sätze und „Das kennst du aus …“ erscheinen dann erst bei der Antwort und melden „blase“. Für e-goering Fehlzug-Liste (FEHLZUG) ergänzen, falls die Serie-Durchsicht ihn prüfen soll; erste Vertiefung dort Stufe 1800 (Regex erwartet 1600) (~6 Zeilen)"
   ],
   "questions": [],
   "next": "GG.6 (geht vor GG.4): reine Logik in kapitel/goering.js (oder kapitel/goering-stand.js) mit Test tests/goering-stand.test.mjs. (a) je Kapitel von kurse/e-goering.json (Ku.kapitel) eine Übung ab der Stellung vor dem Kapitel: 3–6 eigene Züge ohne Pfeile, Schwarz weicht über die Äste von kurse/plan/goering.json ab (Knoten per EPD). Richtig = gesund ∪ {z[0]} (answers gg-gesund1): gesunder Zug ohne Teilbaum -> ein Satz, zurück auf Baumzug, zählt richtig; Zugumstellung per EPD ohne Zurücksetzen. Fehler -> Grund + Widerlegung (strafe/pv), dieselbe Stelle noch einmal. (b) gemeistert = jede Falle nach docs/kapitel.md (3 Erfolge, 2 Wege, 1x schnell) UND jeder Ast >=5 % (plus 4…d5, ruhige Verteidigung) 3x richtig an 2 Tagen; Fehler setzt nur Ast/Falle zurück; Zuschauen zählt nie. (c) Stand je Ast/Falle (neu/in Arbeit/sitzt), nächstes Ziel, PAUSEN; Tests: übersieht Falle / kennt Ast nicht / kann alles. Einbau in den Abspieler unter wiring. Danach GG.4, dann GG.5.",
