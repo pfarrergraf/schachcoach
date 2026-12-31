@@ -67,7 +67,7 @@ test('SG.3: Vorlagen – Wortplätze nur aus ihrer Liste, Zugfolge unbegrenzt, u
 
 test('SG.3: Gründe als eigener Satz – Wortlaut wie in den Quellen, nur bekannte Teile, ganz Aufgenommenes bleibt, doppelter Zug fällt weg',async()=>{
  const Co=await import('../coachpartie.js'),Wl=await import('../widerlegung.js'),Wa=await import('../warum.js');
- const F=[Wl.FEST,Wa.FEST,Vt.FEST].flatMap(Object.values);for(const [k,g] of Object.entries(Co.GRUND))assert.ok(F.includes(g.t),k+': '+g.t);
+ const F=[...[Wl.FEST,Wa.FEST,Vt.FEST].flatMap(Object.values),Co.FEST.droht.replace('{zug} ','').replace(/\.$/,'')];for(const [k,g] of Object.entries(Co.GRUND))assert.ok(F.includes(g.t),k+': '+g.t);
  const S=Co.grundSaetze(),ganz=t=>S.includes(String(t));
  assert.ok(S.includes('Das greift den Bauern auf h2 an.')&&S.includes('Das fesselt den Springer auf f6 an die Dame.')&&S.includes('Das bereitet diesen Zug vor.'));
  assert.ok(!S.includes('Das greift den König auf e8 an.')&&!S.includes('Das schlägt den Bauern auf e8.')&&!S.includes('Das fesselt die Dame auf d8 an den Turm.'),'nie König als Ziel, Bauer nie auf Reihe 8, Fesselung nur vor Wertvollerem');
@@ -77,7 +77,7 @@ test('SG.3: Gründe als eigener Satz – Wortlaut wie in den Quellen, nur bekann
  assert.equal(g('Deine Antwort: hxg3. hxg3 schlägt den Läufer auf g3.'),'Deine Antwort: hxg3. Das schlägt den Läufer auf g3.','Zug schon als Satz davor');
  assert.equal(g('Das erlaubt Schwarz: gxf4 schlägt den Läufer auf f4.'),'Das erlaubt Schwarz: gxf4. Das schlägt den Läufer auf f4.');
  for(const t of ['Lc4 greift mit dem Läufer auf c4 den Bauern auf f7 an.','c3 gibt die Dame auf d1 frei und nimmt dem Läufer auf e7 das Feld b4.',
-  'Tg4 sperrt die 4. Reihe.','Der Gegner spielt exf6.','e5 droht exf6.','Sf3 ist ein guter Zug.','Lb5 greift den Springer auf c6 an und fesselt ihn.'])
+  'Tg4 sperrt die 4. Reihe.','Der Gegner spielt exf6.','Sf3 ist ein guter Zug.','Lb5 greift den Springer auf c6 an und fesselt ihn.'])
   assert.equal(g(t),t,'bleibt: '+t);
  const t='Ld6 greift den Bauern auf h2 an.';
  assert.equal(Co.grundSprich(t,x=>ganz(x)||x==t),t,'ganz aufgenommen: bleibt');
@@ -113,7 +113,7 @@ test('SG.3 (d): Grund als eigener Satz in eigener Blase – angezeigt wie gespro
  const {grund}=await import('../coachpartie-lauf.js');assert.deepEqual(grund('exf6 schlägt den Springer auf f6.','exf6 schlägt den Springer auf f6.'),[['exf6 schlägt den Springer auf f6.','exf6 schlägt den Springer auf f6.']]);
  // Coach-Partie und Vertiefung sagen jede Blase einzeln (ctx.grund ersetzt grund im Messlauf)
  const fs=await import('node:fs'),q=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
- assert.match(q('coachpartie-lauf.js'),/for\(const \[a,b\] of \(ctx\.grund\?\?grund\)\(d,w\)\)ctx\.say\(a,cls,b\)/);
+ assert.match(q('coachpartie-lauf.js'),/const L=\(ctx\.grund\?\?grund\)\(d,w,vor\);for\(const \[a,b\] of L\)ctx\.say\(a,cls,b\)/);
  assert.match(q('vertiefung-lauf.js'),/for\(const \[a,b\] of \(ctx\.grund\?\?grund\)\(d,einmal\(sprechfassung\(Co\.sprich\(d\)\)\)\)\)ctx\.say\(a,c,b\)/)});
 
 test('SG.3 (d): Messung teilt wie die App (mitGrund), Gegenprobe zählt geteilte Blasen als eine',async()=>{
@@ -133,3 +133,28 @@ test('SG.3 (d): durchgespielt mit gedachtem Index – Coach-Partie und Vertiefun
  assert.ok(B.every(x=>x.t==null||String(x.t).trim()),'keine leere Blase');
  const G=B.filter(x=>S.has(x.t));assert.ok(G.length>=geteilt&&G.every(x=>x.v===x.t),'Grund-Blasen angezeigt wie gesprochen');
  assert.ok(B.some(x=>x.wo.startsWith('vertiefung')&&S.has(x.t)),'auch in der Vertiefung')});
+
+test('SG.3 (a): Gegnerzug und Drohung außerhalb des Baums – fester Satz und Zug als eigener Satz, im Baum ganz Gesammeltes bleibt, der Zug kommt nicht doppelt',async()=>{
+ const Co=await import('../coachpartie.js'),S=new Set([...Co.grundSaetze(),Co.LAGE_SPRICH]),ganz=t=>S.has(String(t)),b=(t,vor)=>Co.grundBlasen(t,t,ganz,vor);
+ assert.ok(S.has('Das droht diesen Zug.')&&Co.LAGE_SPRICH=='Der Gegner spielt diesen Zug.');
+ assert.deepEqual(b('Der Gegner spielt exf6.'),[['Der Gegner spielt diesen Zug. exf6.','Der Gegner spielt diesen Zug. exf6.']]);
+ assert.deepEqual(b('Der Gegner spielt 0-0-0.'),[['Der Gegner spielt diesen Zug. 0-0-0.','Der Gegner spielt diesen Zug. 0-0-0.']]);
+ assert.deepEqual(b('Dg3 droht Dxg7.'),[['Dg3.','Dg3.'],['Das droht diesen Zug. Dxg7.','Das droht diesen Zug. Dxg7.']]);
+ assert.deepEqual(b('Sf6 droht …Sxe4.'),[['Sf6.','Sf6.'],['Das droht diesen Zug. …Sxe4.','Das droht diesen Zug. …Sxe4.']],'Drohung von Schwarz');
+ assert.deepEqual(b('Dg3 droht Matt mit Dxg7#.'),[['Dg3.','Dg3.'],['Das droht Matt mit diesem Zug. Dxg7#.','Das droht Matt mit diesem Zug. Dxg7#.']],'Matt bleibt drohtMatt');
+ // der Satz davor endet mit dem Zug: er fällt am Anfang weg (gesprochen wie angezeigt), sonst nicht
+ assert.deepEqual(b('Dg3 droht Dxg7.','Der Gegner spielt diesen Zug. Dg3.'),[['Das droht diesen Zug. Dxg7.','Das droht diesen Zug. Dxg7.']]);
+ assert.deepEqual(b('Dg3 droht Dxg7.','Der Gegner spielt Dg3.'),[['Das droht diesen Zug. Dxg7.','Das droht diesen Zug. Dxg7.']],'auch nach dem ganz aufgenommenen Satz');
+ assert.deepEqual(b('Dg3 droht Dxg7.','Der Gegner spielt Sg3.')[0],['Dg3.','Dg3.']);
+ assert.equal(Co.grundSprich('Dg3 droht Dxg7.',ganz,'Der Gegner spielt Dg3.'),'Das droht diesen Zug. Dxg7.');
+ // im Baum ganz gesammelt: bleibt; vor der Aufnahme des festen Satzes: bleibt; „… und droht.“ ohne Zug: bleibt
+ for(const t of ['Der Gegner spielt g6.','Lb5 droht Lxc6.'])assert.deepEqual(Co.grundBlasen(t,t,x=>ganz(x)||x==t),[[t,t]],'ganz: '+t);
+ assert.deepEqual(Co.grundBlasen('Der Gegner spielt exf6.','Der Gegner spielt exf6.',x=>x!=Co.LAGE_SPRICH&&ganz(x)),[['Der Gegner spielt exf6.','Der Gegner spielt exf6.']]);
+ assert.deepEqual(Co.grundBlasen('Dg3 droht Dxg7.','Dg3 droht Dxg7.',x=>x!='Das droht diesen Zug.'&&ganz(x)),[['Dg3 droht Dxg7.','Dg3 droht Dxg7.']]);
+ for(const t of ['Der Gegner spielt Sf6 und droht.','Der Gegner spielt diesen Zug.'])assert.deepEqual(b(t),[[t,t]]);
+ // die Sammlung führt beide festen Sätze, gegnerSatz liefert die Form, die umgeformt wird
+ const {TEXTE}=await import('../tools/stimme.mjs'),{norm,hash}=await import('../voice.js');for(const t of [Co.LAGE_SPRICH,'Das droht diesen Zug.'])assert.ok(hash(norm(t)) in TEXTE.co,t);
+ assert.match(Co.gegnerSatz('r1bqkbnr/pppp1ppp/2n5/4p3/4P3/5N2/PPPP1PPP/RNBQKB1R w KQkq - 2 3','Bc4')??'',/^Bc4 /);
+ // die Läufe merken sich, was zuletzt gesprochen wurde (vor), und vergessen es mit der Runde
+ const {laufe}=await import('./st4-lauf.mjs');let mitVor=0;
+ await laufe({saat:7,grund:(t,w,vor)=>{if(vor)mitVor++;return[[t,w]]}});assert.ok(mitVor>0,'vor kommt an')});

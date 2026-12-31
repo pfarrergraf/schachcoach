@@ -55,8 +55,9 @@ async function st4(saat){const {laufe}=await import('../tests/st4-lauf.mjs');
  return(await laufe({saat})).map(x=>({form:FORM_ST4[x.wo.split(':')[0]]||x.wo,quelle:'durchgespielt',t:x.t,v:x.v,...(x.g?{g:true}:{})}))}
 // SG.3: Gründe wie coachpartie-lauf.js grund, aber gegen die Sammlung (die Worker haben sie nicht: sie zu laden dauert so lange wie alle Läufe).
 // (d) Jeder Grund in eigener Blase (coachpartie.js grundBlasen); die Teile einer geteilten Blase tragen von = die Blase vorher (für vergleich)
-export const mitGrund=(B,has,grundBlasen)=>B.flatMap(b=>{if(!b.g)return[b];const L=grundBlasen(b.t,b.v,t=>has(norm(String(t))));
- return L.length==1?[{...b,v:L[0][1]}]:L.map(([t,v],teil)=>({...b,t,v,von:b.t,teil}))});
+// vor wie coachpartie-lauf.js: was die Blase davor gesprochen hat (nur, wenn auch sie durch grund ging); ändert grund nur die Anzeige (eine Blase), trägt sie auch von
+export const mitGrund=(B,has,grundBlasen)=>{let vor='';return B.flatMap(b=>{if(!b.g){vor='';return[b]}const L=grundBlasen(b.t,b.v,t=>has(norm(String(t))),vor);
+ vor=L.map(x=>x[1]).filter(Boolean).join(' ');return L.length==1&&L[0][0]===b.t?[{...b,v:L[0][1]}]:L.map(([t,v],teil)=>({...b,t,v,von:b.t,teil}))})};
 // Meisterkurse: der Film läuft durch, an jeder Frage zieht ein gedachter Lernender mit festem Zufall (meist richtig, sonst ein bekannter
 // Fehler oder irgendein Zug); nach zwei Fehlern kommt der Tipp, nach drei die Lösung – wie in der App
 export async function kurse(dateien,saat){const {Chess}=await import('../chess.js'),Ku=await import('../kurse.js'),{spiele}=await import('../kurse-lauf.js'),{zufall}=await import('../tests/st4-lauf.mjs');

@@ -882,7 +882,7 @@ export async function andere(fen,san,q={},{farbe=null,system=null,i=0}={}){
 
 // ---------- SG.3 Sprechfassung der Sätze mit Zügen und Zahlen: die Anzeige bleibt, gesprochen steht jeder Zug als eigener Satz (eine der 768 Zugansagen)
 // und die Zahl in einem ganzen Satz (je Wert aufgenommen, tools/stimme.mjs); kein Zug wird mitten in einen Satz geklebt. Die übrigen Sätze sind fest.
-// Nicht hier: lageZug und droht (gegnerSatz), die tools/stimme.mjs im Baum schon ganz sammelt („Der Gegner spielt g6.“); Gründe aus widerlegung.js;
+// Nicht hier: lageZug und droht (gegnerSatz), die tools/stimme.mjs im Baum schon ganz sammelt („Der Gegner spielt g6.“; außerhalb grundSprich); Gründe aus widerlegung.js;
 // Sätze mit Zuglisten (kFolge, kDanach, systemWo, autopilotWo: die Länge ist offen). Ab kBest: „Warum?“ (kette), „Andere Variante“ (andere), Kopf des Plans.
 export const SPRICH={
  gleich:'{zug}. Das ist so gut wie der beste Zug. {best}.',
@@ -957,20 +957,27 @@ export const GRUND={
  umwandlung:{t:'wandelt den Bauern in {art} um',w:['einen Springer','einen Läufer','einen Turm','eine Dame'].map(art=>({art}))},
  vor:{t:'bereitet {z} vor',s:'Das bereitet diesen Zug vor.'},verhindert:{t:'verhindert {z}',s:'Das verhindert diesen Zug.'},
  drohtMatt:{t:'droht Matt mit {z}',s:'Das droht Matt mit diesem Zug.'},drohtUmwandlung:{t:'droht die Umwandlung mit {z}',s:'Das droht die Umwandlung mit diesem Zug.'},
+ droht:{t:'droht {z}',s:'Das droht diesen Zug.'}, // SG.3 (a): FEST.droht (gegnerSatz) außerhalb des Baums
 };
 // alle ganzen Sätze der Gründe (für tools/stimme.mjs): „Das {Teil}.“ je Wert, bei Teilen mit Zug der feste Satz s (der Zug folgt als eigener Satz)
 export const grundSaetze=()=>[...new Set(Object.values(GRUND).flatMap(g=>g.s?[g.s]:(g.w||[{}]).map(v=>'Das '+fuell(g.t,v)+'.')))];
 let GS=null;const GRUND_ZUG=Object.values(GRUND).filter(g=>g.s).map(g=>[new RegExp('^'+g.t.replace('{z}','('+ZUG_RE+')')+'$'),g.s]),
  GRUND_RE=new RegExp('(?<=^|\\s)('+ZUG_RE+') ([a-zäöü][^.!?]*)\\.(?=\\s|$)','g'),
  grundTeil=x=>{const d='Das '+x+'.';if((GS??=new Set(grundSaetze())).has(d))return[d];for(const [re,s] of GRUND_ZUG){const m=x.match(re);if(m)return[s,m[1]]}return null};
-// Sprechfassung der Gründe (die Läufe, als letzter Schritt vor ctx.say); Text, der ganz aufgenommen ist, bleibt. M markiert Anfang und Ende jedes Grundes (grundBlasen)
-const gs=(t,ganz,M='')=>t==null||ganz(t)?t:String(t).replace(GRUND_RE,(a,z,r,i,s)=>{const T=r.split(/, | und /).map(grundTeil);
+// SG.3 (a): „Der Gegner spielt exf6.“ (lageZug) außerhalb des Baums als fester Satz mit dem Zug als eigenem Satz: „Der Gegner spielt diesen Zug. exf6.“
+// (im Baum ganz gesammelt, dort bleibt er; tools/stimme.mjs sammelt LAGE_SPRICH)
+export const LAGE_SPRICH='Der Gegner spielt diesen Zug.';
+const LAGE_RE=new RegExp('(?<=^|\\s)'+FEST.lageZug.replace('.','\\.').replace('{zug}','('+ZUG_RE+')')+'(?=\\s|$)','g');
+// Sprechfassung der Gründe (die Läufe, als letzter Schritt vor ctx.say); Text, der ganz aufgenommen ist, bleibt. M markiert Anfang und Ende jedes Grundes (grundBlasen).
+// vor = was die Blase davor gesprochen hat: endet sie mit dem Zug („Der Gegner spielt diesen Zug. Dg3.“), fällt er am Anfang dieser Blase weg („Das droht diesen Zug. Dxg7.“)
+const gs=(t,ganz,M='',vor='')=>t==null||ganz(t)?t:String(t).replace(GRUND_RE,(a,z,r,i,s)=>{const T=r.split(/, | und /).map(grundTeil);
  if(!T.every(Boolean)||ganz(a)||!T.every(([d])=>ganz(d)))return a;
- const vor=s.slice(0,i);return(vor.endsWith(' '+z+'. ')||vor==z+'. '?'':z+'. ')+T.map(([d,y])=>M+(y?d+' '+y+'.':d)).join(' ')+M});
-export const grundSprich=(t,ganz)=>gs(t,ganz);
+ const p=s.slice(0,i);return(p.endsWith(' '+z+'. ')||p==z+'. '||!p.trim()&&(' '+(vor??'').trim()).endsWith(' '+z+'.')?'':z+'. ')+T.map(([d,y])=>M+(y?d+' '+y+'.':d)).join(' ')+M})
+ .replace(LAGE_RE,(a,z)=>ganz(a)||!ganz(LAGE_SPRICH)?a:M+LAGE_SPRICH+' '+z+'.'+M);
+export const grundSprich=(t,ganz,vor)=>gs(t,ganz,'',vor);
 // SG.3 (d) Grund als eigener Satz in eigener Blase: angezeigt t, gesprochen w -> [[angezeigt, gesprochen], …]. Wird w umgeformt, steht jeder Grund
 // in einer eigenen Blase („exf6.“ | „Das schlägt den Springer auf f6.“), angezeigt wie gesprochen; was davor und danach steht, bleibt je eine Blase.
 // Passen Anzeige und Sprechfassung nicht Grund für Grund zueinander, bleibt es eine Blase wie bisher (gesprochen grundSprich)
 const GM='\u0001',teile=x=>x.split(/\s*\u0001\s*/).filter(Boolean);
-export const grundBlasen=(t,w,ganz)=>{const W=gs(w,ganz,GM);if(W==null||!W.includes(GM))return[[t,w]];
- const a=teile(gs(t,ganz,GM)??''),b=teile(W);return a.length==b.length?a.map((x,i)=>[x,b[i]]):[[t,W.replaceAll(GM,'')]]};
+export const grundBlasen=(t,w,ganz,vor)=>{const W=gs(w,ganz,GM,vor);if(W==null||!W.includes(GM))return[[t,w]];
+ const a=teile(gs(t,ganz,GM,vor)??''),b=teile(W);return a.length==b.length?a.map((x,i)=>[x,b[i]]):[[t,W.replaceAll(GM,'')]]};

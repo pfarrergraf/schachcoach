@@ -148,8 +148,8 @@
 - **SG.3 noch nicht abgehakt:** offen kFolge/kDanach (Zugfolgen), systemWo/autopilotWo (Gegnerliste), „Der Gegner spielt …“/„… droht …“ außerhalb des Baums.
 
 ## Nächster Schritt
-1. SG.3 Rest: (a) „Der Gegner spielt {zug}.“ und „{zug} droht {z}.“ außerhalb des Baums sprechen und zeigen wie `grundBlasen` (nur wenn nicht ganz
-   aufgenommen: „Der Gegner spielt diesen Zug.“ | „exf6.“ bzw. „Dg3.“ | „Das droht diesen Zug. Dxg7.“ – im Baum bleiben sie ganz); (b) kFolge/kDanach:
-   Zugfolge je Zug ein Satz („So geht es weiter. Sc6. Lb5. a6.“); (c) systemWo/autopilotWo: Gegnerliste aus dem Repertoire ganz sammeln (endlich).
-   Tests `tests/st2*`, `tests/sg3*`, Gegenprobe wie oben (`--blasen` vorher/nachher, `--vergleich`, Ziel 0 schlechter). Danach SG.3 abhaken.
+1. SG.3 Rest: (a) erledigt (Gegnerzug und Drohung außerhalb des Baums: „Der Gegner spielt diesen Zug. exf6.“, „Dg3.“ | „Das droht diesen Zug. Dxg7.“; steht der
+   Zug am Ende der Blase davor, fällt er weg; Gegenprobe 5 × Stücke → Sätze, 0 schlechter). Offen: (b) kFolge/kDanach: Zugfolge je Zug ein Satz („So geht es weiter.
+   Sc6. Lb5. a6.“); (c) systemWo/autopilotWo: Gegnerliste aus dem Repertoire ganz sammeln (endlich). Tests `tests/st2*`, `tests/sg3*`, Gegenprobe
+   (`--blasen` vorher/nachher, `--vergleich`, Ziel 0 schlechter). Danach SG.3 abhaken.
 2. SG.4 (Größe): Rechnung und Vorschlag in `docs/ton-ganz.md`.

@@ -220,12 +220,13 @@ function ohneSchon(w,schon){if(FESTE.has(w))return w;
  for(const [f,re] of SAETZE){re.lastIndex=0;if(!re.test(w))continue;if(schon.has(f))w=w.replace(re,'$1').replace(/\s+/g,' ').trim();else schon.add(f)}
  return w||null}
 // SG.3: Gründe der Engine als eigener Satz in eigener Blase, wo der Satz nicht ganz aufgenommen ist (coachpartie.js grundBlasen): (angezeigt, gesprochen)
-// -> [[angezeigt, gesprochen], …]; ctx.grund ersetzt das im Messlauf
-export const grund=(d,w)=>Co.grundBlasen(d,w,ganz);
-function aufbau(ctx,quellen){const de=ctx.de||(t=>t),schon=new Set,
-  sag=(t,cls='',v)=>{const d=deText(t,de);let w=v!==undefined?v:FESTE.has(t)?t:TAFEL.has(t)?d:sprechfassung(Co.sprich(d));if(v===undefined&&w&&!schon.has(w))w=ohneSchon(w,schon);if(w&&schon.has(w))w=null;else if(w)schon.add(w);for(const [a,b] of (ctx.grund??grund)(d,w))ctx.say(a,cls,b);return!!w};
+// -> [[angezeigt, gesprochen], …]; ctx.grund ersetzt das im Messlauf. vor = was der Satz davor gesprochen hat (ein Zug am Ende fällt hier am Anfang weg)
+export const grund=(d,w,vor)=>Co.grundBlasen(d,w,ganz,vor);
+function aufbau(ctx,quellen){const de=ctx.de||(t=>t),schon=new Set;let vor='';
+ const sag=(t,cls='',v)=>{const d=deText(t,de);let w=v!==undefined?v:FESTE.has(t)?t:TAFEL.has(t)?d:sprechfassung(Co.sprich(d));if(v===undefined&&w&&!schon.has(w))w=ohneSchon(w,schon);if(w&&schon.has(w))w=null;else if(w)schon.add(w);
+  const L=(ctx.grund??grund)(d,w,vor);for(const [a,b] of L)ctx.say(a,cls,b);vor=L.map(x=>x[1]).filter(Boolean).join(' ');return!!w};
  const ton=new Map,begleite=ctx.begleite?(f,sans)=>{const a=ctx.begleite(f,sans)||[];for(const b of a)if(b?.t)ton.set(b.t,b);return a}:quellen.begleite;
- return{sag,ton,q:{...quellen,begleite},neueRunde:()=>schon.clear()}}
+ return{sag,ton,q:{...quellen,begleite},neueRunde:()=>{schon.clear();vor=''}}}
 // ST.2: ein Sprecher für einen ganzen Lauf außerhalb der Coach-Runde (Sparring): feste Sätze der Abwägung höchstens einmal je Lauf
 export const sprecher=ctx=>aufbau(ctx,{}).sag;
 const kopf=(talk,titel,sub)=>{if(talk)talk.innerHTML=`<div class="bm"><h3>${esc(titel)}</h3><div class="sub">${esc(sub)}</div></div>`};
