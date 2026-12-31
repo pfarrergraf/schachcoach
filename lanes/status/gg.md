@@ -52,11 +52,16 @@ Bilder ansehen. Danach ready und `done: true`, kein Push. Je Runde ein Commit mi
   `G.punkte` mit `p.nach==nr` (`kapitel:true`); Stand in `LZ.kap.goering` (ohne Lernstand nur für die Sitzung), `save()`. Nach dem Film „Weiter üben“, solange
   `naechstes()` etwas liefert (`uebung(…,{ziel})`, ohne Ankündigung).
 - Neue Sätze in `SATZ`: `muster_nein`, `ohne_engine`, `ueberspringen` (stehen über `texte(P)` in der Liste für den Ton).
-- `tests/goering-lauf.test.mjs` (8 Tests): alles richtig bucht Äste; Musterfrage ohne Tipp, höchstens einmal; Köder → Grund, rote Widerlegung, gleiche Stelle,
-  Falle falsch, frühere Äste richtig; zweimal falsch → grüner Zug, ein Ast falsch; Überspringen bucht nichts; ohne Engine-Urteil Satz und gleiche Stelle;
-  Haken im Film nach jedem Schritt, nicht nach Link-Einstieg oder Vor.
-- Noch nicht im Browser geprüft (Teil 3).
-- Gate 31.12.: `node --test tests/*.test.mjs` 2265 pass, 0 fail; `node tools/check.mjs` alles in Ordnung (3 Hinweise).
+- Im Film (`weiter:true`) bleiben Schlusssatz und Schlussstellung stehen, bis „Weiter“ gedrückt wird; „Weiter üben“ nach dem Film hält ohnehin an `choose`.
+- Lernstand: `Ln.hebe` gibt den Stand bei aktueller Version unverändert zurück, `speichern` schreibt ihn ganz; `kap.goering.a` übersteht Neuladen (im Browser in Teil 3 prüfen).
+- Übungspunkte in einer abgelehnten Vertiefung entfallen im Film still; fürs Meistern holt `naechstes()` die Ziele später ohnehin.
+- `tests/goering-lauf.test.mjs` (10 Tests): alles richtig bucht Äste; Musterfrage ohne Tipp, höchstens einmal; Köder → Grund, rote Widerlegung, gleiche Stelle,
+  Falle falsch, frühere Äste richtig; zweimal falsch → grüner Zug, ein Ast falsch; Überspringen bucht nichts; Zug außerhalb des Baums (Leitweg der Falle
+  `db3-f7`): ohne Urteil `ohne_engine` und gleiche Stelle, Verlust 20 Fehler, Verlust 2 „auch“; `weiter:true` wartet; Haken im Film nach jedem Schritt,
+  nicht nach Link-Einstieg oder Vor.
+- Noch nicht im Browser geprüft (Teil 3). Dort auch: „Welches Muster?“ mit sieben langen Knöpfen plus Überspringen bei 390×800 (umbrechen, Brett bleibt sichtbar).
+- GG.7 steht (Stand dieser Runde) nicht in `TASKS.md`; vor `done:true` nach dem Rebase prüfen und nur abhaken, wenn der Punkt da ist.
+- Gate 31.12.: `node --test tests/*.test.mjs` 2267 pass, 0 fail; `node tools/check.mjs` alles in Ordnung (3 Hinweise).
 
 ## Stand 31.12. (GG.7 Teil 1: schlanker Export, Laden im Worker)
 
