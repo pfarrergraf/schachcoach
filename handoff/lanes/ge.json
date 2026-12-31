@@ -1,11 +1,18 @@
 {
   "lane": "ge",
-  "ready": "ee7c71d4",
-  "ready_base": "bd1e0c6e",
+  "ready": "85ce1021",
+  "ready_base": "d7f1768d",
   "done": false,
   "waits_on": [],
-  "wiring": ["sw.js: kurse.js, kurse-lauf.js, kurse/e-goering.json, kurse/e-goering.wert.json in die Liste F (vorab cachen), damit die Göring-Kapitelseite offline den Lernweg mit Einführung zeigt (sonst Rückfall auf die alte Seite); 4 Einträge, C-Version hochzählen"],
+  "wiring": [
+    "sw.js: kurse.js, kurse-lauf.js, kurse/e-goering.json, kurse/e-goering.wert.json in die Liste F (vorab cachen), damit die Göring-Kapitelseite offline den Lernweg mit Einführung zeigt (sonst Rückfall auf die alte Seite); 4 Einträge, C-Version hochzählen",
+    "sw.js: C-Version hochzählen (GE.5/GE.6: app.js, kapitel.js, kapitel/goering.js, kapitel/goering-folgen.json geändert, alle schon in F); keine neuen Dateien"
+  ],
   "questions": [],
-  "next": "GE.2: zuerst festlegen, wann 'Abfragen' als erledigt gilt (naechstes geht Station für Station und wechselt zwischen Abschnitt 2 und 3; voraus nicht vor die Theorie ziehen). Dann in app.js kapLernweg die data-kf-Knöpfe (Gegen mich spielen, Mit Uhr) erst danach anbieten; vorher kurze Wahl 'Erst die Einführung' (vorgeschlagen) / 'Trotzdem spielen', nie Sperre; erste Partie immer Stufe 1 mit Ankündigung (kapSchritt art spiel/wieder); Anfangszüge in Ruhe, antippen überspringt; in den ersten drei Partien Vorab-Satz des Coachs; Fallen-Blick nur Fallen mit erklärtem Muster und ein Lagesatz vor der ersten Frage. Danach GE.5+GE.6 zusammen, dann GE.3, GE.4.",
-  "round": {"turns": 60, "minutes": 55, "account": "c1"}
+  "next": "GE.5/GE.6 für den Vorstoß: in kapitel/vorstoss.js je Ort zeig:{f,b} und je freiem Zug zeig:{f} (39 Orte, 22 frei; Format und Regeln wie kapitel/goering.js, erster Satz von b = Kp.besserSatz). Vorlage: node tools/kapitel-orte.mjs vorstoss --linien (Tiefe 24), Werte: node tools/kapitel-orte.mjs vorstoss --tiefe=28, Prüfung: --pruef. tests/ge-folgen.test.mjs auf beide Kapitel ausweiten (Daten Pflicht, Texttest auch für Vorstoß). Dann GE.5 und GE.6 abhaken. Danach GE.3 (neue Sätze GE.2 und die Bilanzsätze brauchen Aufnahmen; lage() ohne Stimme; besserSatz in Partie/Vorausschauen ist dynamisch), dann GE.4.",
+  "round": {
+    "turns": 95,
+    "minutes": 110,
+    "account": "c1"
+  }
 }

@@ -10,8 +10,8 @@ const andere=f=>f=='w'?'b':'w',ohne=s=>s.replace(/[+#!?]/g,''),sanVon=x=>Array.i
 export function lade(K,D){const T={K,k:D.k,start:K.start,tiefe:[0]},q=[0];
  for(let i=0;i<q.length;i++)for(const e of T.k[q[i]])if(e[4]>=0&&T.tiefe[e[4]]==null){T.tiefe[e[4]]=T.tiefe[q[i]]+1;q.push(e[4])}
  T.farbe=n=>T.tiefe[n]%2==K.start.split(' ').length%2?'w':'b';
- T.orte=K.fallen.flatMap(f=>f.orte.map(([weg,zug,text])=>({falle:f,weg,zug,text,n:geh(T,weg),opfer:andere(f.wer)})));
- T.frei=K.fallen.flatMap(f=>f.frei.map(([weg,zug,text])=>({falle:f,weg,zug,text,n:geh(T,weg),opfer:andere(f.wer)})));return T}
+ T.orte=K.fallen.flatMap(f=>f.orte.map(([weg,zug,text,zeig])=>({falle:f,weg,zug,text,zeig,n:geh(T,weg),opfer:andere(f.wer)})));
+ T.frei=K.fallen.flatMap(f=>f.frei.map(([weg,zug,text,zeig])=>({falle:f,weg,zug,text,zeig,frei:true,n:geh(T,weg),opfer:andere(f.wer)})));return T}
 export const kante=(T,n,san)=>n>=0?T.k[n].find(e=>ohne(e[0])==ohne(san)):undefined;
 export function geh(T,weg){let n=0;for(const s of weg.split(' ').filter(Boolean)){const e=kante(T,n,s);if(!e||e[4]<0)return-1;n=e[4]}return n}
 export const verlust=(T,n,san)=>{const e=kante(T,n,san);return e?g(T.k[n][0][1])-g(e[1]):null};
@@ -102,19 +102,65 @@ export function vorausFrage(T,linien,tiefe,rng=Math.random){for(let v=0;v<80;v++
 // Fallen-Blick: gemischt echte Fallen und harmlose Zwillinge, keine Stellung doppelt
 export function blickRunde(T,fallen,n,rng=Math.random){const M=l=>l.filter(o=>fallen.includes(o.falle)).sort(()=>rng()-.5),a=M(T.orte).map(o=>({...o,falsch:true})),b=M(T.frei).map(o=>({...o,falsch:false})),h=Math.min(b.length,Math.floor(n/2));return[...a.slice(0,n-h),...b.slice(0,h)].sort(()=>rng()-.5)}
 
+// GE.5/GE.6: Folge je Ort zum Ansehen. art 'f' = nach dem Köder die Strafe (freier Zug: wie es weitergeht), 'b' = statt des Köders der bessere Zug.
+// Daten: o.zeig = {f, b} (Schritte wie in folgen.js); ohne Daten die beste Folge aus dem Baum ohne Sätze. -> Folge für Fo.zeige (ctx.zeig)
+export const zugNr=(c,san)=>`${c.moveNumber()}${c.turn()=='w'?'.':'…'} ${de(san)}`;
+// „Am besten ist:“ nie allein: wer, statt welches Zuges, welcher Zug (c = Stellung vor dem Zug)
+export const besserSatz=(c,statt,best)=>`Besser als ${zugNr(c,statt)} ist für ${c.turn()=='w'?'Weiß':'Schwarz'} ${zugNr(c,best)}.`;
+export function ortFolge(T,o,art,side=o.opfer){const vor=stellung(T,o.weg),z=o.zeig?.[art];let s=o.weg,schritte=z;
+ if(art=='f'){s=(o.weg+' '+o.zug).trim();if(!z){const e=kante(T,o.n,o.zug);schritte=(e&&e[4]>=0?folge(T,e[4],4):[]).map(m=>[m,''])}if(o.frei)schritte=[o.text,...schritte]}
+ else if(!z){const b=T.k[o.n]?.[0]?.[0];schritte=b?[[b,besserSatz(vor,o.zug,b)],o.text]:[o.text]}
+ return{id:`ort:${o.falle.id}:${o.weg}:${art}`,side,titel:o.falle.titel,teile:[{k:art=='b'?'Besser':o.frei?'So geht es weiter':'Die Strafe',s:(T.start+' '+s).trim(),z:schritte}]}}
+// Halbzüge einer Folge: [{san, t}], t = Satz beim letzten Zug seines Schritts (wie folgen.js bilder)
+export const halbzuege=z=>z.flatMap(x=>{if(typeof x=='string')return[];const m=x[0].split(' ').filter(Boolean);return m.map((san,i)=>({san,t:i==m.length-1?x[1]:''}))});
+// Werte für die Leiste (cp aus Sicht von Weiß) je Stellung der Folge, nie live: W (kapitel/<id>-folgen.json, tools/kapitel-orte.mjs, Stockfish Tiefe 24), sonst aus dem
+// Baum (dort oft flacher gerechnet: nach 7…Sf6? 8.Sg5 Le6 9.Sxe6 fxe6 10.Lxe6 sagt der Baum +2,3, Tiefe 24 +3,5)
+export function folgeWerte(T,F,W={}){const t=F.teile[0],c=new Chess,o={};for(const m of t.s.split(' ').filter(Boolean))c.move(m);let n=geh(T,t.s.split(' ').slice(T.start.split(' ').length).join(' '));
+ const setze=(cp)=>{const f=c.fen();if(W[f])o[f]=W[f][0];else if(cp!=null)o[f]=cp};
+ const bester=n=>n>=0&&T.k[n].length?(T.farbe(n)=='w'?1:-1)*T.k[n][0][1]:null;setze(bester(n));
+ for(const{san}of halbzuege(t.z)){const e=kante(T,n,san),w=n>=0&&e?(T.farbe(n)=='w'?1:-1)*e[1]:null;c.move(san);n=e?e[4]:-1;setze(c.isCheckmate()?(c.turn()=='w'?-1e4:1e4):w)}return o}
+// Alle Stellungen der Folgen (für tools/kapitel-orte.mjs und die Werkzeuge, die kapitel/<id>-folgen.json schreiben)
+export function ortFens(T){const o=new Set;for(const x of[...T.orte,...T.frei])for(const a of x.frei?['f']:['f','b']){const t=ortFolge(T,x,a).teile[0],c=new Chess;for(const m of t.s.split(' ').filter(Boolean))c.move(m);o.add(c.fen());for(const{san}of halbzuege(t.z)){c.move(san);o.add(c.fen())}}return[...o]}
+// Bilanz in Worten: Bewertung (halbe Bauern) und Material getrennt. Endliche Sätze (wertSaetze), damit sie als ganze Clips aufgenommen werden können.
+const HALB=['','einen halben Bauern','einen Bauern','anderthalb Bauern','zwei Bauern','zweieinhalb Bauern','drei Bauern','dreieinhalb Bauern','vier Bauern','viereinhalb Bauern','fünf Bauern','mehr als fünf Bauern'];
+const FARBE=w=>w?'Weiß':'Schwarz';
+export function wertSatz(cp,jetzt=true,fen){if(cp==null)return'';const we=cp>0;
+ if(Math.abs(cp)>9000){if(fen&&new Chess(fen).isCheckmate())return`${FARBE(!we)} ist matt.`;return jetzt?`${FARBE(we)} kann matt setzen.`:`Vorher konnte ${FARBE(we)} schon matt setzen.`}
+ const h=Math.min(11,Math.round(Math.abs(cp)/50));if(!h)return jetzt?'Jetzt ist es ausgeglichen.':'Vorher stand es ausgeglichen.';return jetzt?`Jetzt steht ${FARBE(we)} um ${HALB[h]} besser.`:`Vorher stand ${FARBE(we)} um ${HALB[h]} besser.`}
+const ZAHL=['','ein','zwei','drei','vier','fünf','sechs','sieben','acht'],ART=[['q','Dame','Damen','eine'],['r','Turm','Türme','einen'],['m','Figur','Figuren','eine'],['p','Bauern','Bauern','einen']];
+const menge=(n,[,e,m,a])=>n==1?`${a} ${e}`:`${ZAHL[n]||n} ${m}`,liste=l=>l.length>1?l.slice(0,-1).join(', ')+' und '+l.at(-1):l[0]||'';
+// Material aus Sicht von wer ('w'|'b'): Springer und Läufer zählen als Figur
+export function materialSatz(fen,wer='w'){const z={w:{q:0,r:0,m:0,p:0},b:{q:0,r:0,m:0,p:0}};for(const ch of fen.split(' ')[0]){const k=ch.toLowerCase(),f=ch==k?'b':'w';if('nb'.includes(k))z[f].m++;else if(k in z[f])z[f][k]++}
+ const d=ART.map(a=>[a,z[wer][a[0]]-z[andere(wer)][a[0]]]),mehr=d.filter(x=>x[1]>0).map(([a,n])=>menge(n,a)),weniger=d.filter(x=>x[1]<0).map(([a,n])=>menge(-n,a));
+ if(!mehr.length&&!weniger.length)return'Beim Material ist es gleich.';return`Beim Material hat ${FARBE(wer=='w')} ${[mehr.length&&liste(mehr)+' mehr',weniger.length&&liste(weniger)+' weniger'].filter(Boolean).join(' und ')}.`}
+// Bilanz nach einer Folge: vorher (cp vor dem Köder, nur bei der Strafe), jetzt, Material aus Sicht der Seite, die besser steht
+export function bilanz(vor,cp,fen){const o=[];if(vor!=null)o.push(wertSatz(vor,false));if(cp!=null){o.push(wertSatz(cp,true,fen));if(Math.abs(cp)<=9000)o.push(materialSatz(fen,cp>=0?'w':'b'))}return o.filter(Boolean)}
+export const wertSaetze=()=>{const o=[];for(const j of[true,false])for(const s of[1,-1])for(let h=0;h<=11;h++)o.push(wertSatz(s*h*50,j));for(const w of[1,-1])o.push(wertSatz(w*1e4,true),wertSatz(w*1e4,false),`${FARBE(w<0)} ist matt.`);return[...new Set(o)]};
+
 // ---------- 4. Oberfläche. ctx wie bei baum.js, dazu analyse, wert, zeig(folge), brich(x) (beendet input), weiter(fen,side), still
-export const SATZ={richtig:'Richtig erkannt.',falle:'Das war eine Falle.',sicher:'Der Zug ist gut.',fehl_sicher:'Nein, der Zug ist in Ordnung.',fehl_falle:'Nein, das ist eine Falle.',strafe:'Jetzt zeig, wie man sie bestraft.',besser:'Am besten ist:',darauf:'Darauf kommt:',noch:'Versuch es noch einmal.',
+export const SATZ={richtig:'Richtig erkannt.',falle:'Das war eine Falle.',sicher:'Der Zug ist gut.',fehl_sicher:'Nein, der Zug ist in Ordnung.',fehl_falle:'Nein, das ist eine Falle.',strafe:'Jetzt zeig, wie man sie bestraft.',darauf:'Darauf kommt:',noch:'Versuch es noch einmal.',
  blick:'Ist dieser Zug gut, oder tappt man in eine Falle?',du_b:'Ich spiele Weiß. Spiel du Caro-Kann.',du_w:'Jetzt bist du Weiß, und ich spiele Caro-Kann.',ich_stelle:'Ich stelle dir eine Falle. Tapp nicht hinein.',du_stellst:'Stell mir eine Falle. Der Tipp zeigt dir den Weg.',beide:'Heute sage ich nicht, wann eine Falle kommt.',uhr:'An der kritischen Stelle läuft die Uhr. Zehn Sekunden.',
  spaeter:'Wir steigen ein paar Züge später ein.',halt:'Halt kurz an. Hier liegt eine Falle.',mein_fehler:'Halt kurz an. Mein letzter Zug war ein Fehler.',getappt:'Du bist in die Falle getappt.',vermieden:'Falle erkannt und vermieden.',genau:'Genau, das ist die Strafe.',bestraft:'Genau, das bestraft meinen Fehler.',mehr:'Da war mehr drin. Was hat mein letzter Zug hergegeben?',teuer:'Dieser Zug kostet zu viel.',ungenau:'Spielbar, aber ungenau.',
  keine:'Diesmal kam keine Falle aufs Brett. Dein Weg war trotzdem gesund.',wegvon:'Der Zug ist gut, führt aber von der Falle weg. Probier einen anderen.',fertig:'Runde geschafft.',theorie:'Spiel den Hauptweg selbst. Andere gute Züge erkenne ich an.',auch:'Auch gut. Wir bleiben beim Hauptweg.',ende_linie:'Bis hierher reicht der Hauptweg. Gut gespielt.',
  voraus:'Stell dir die Züge nur im Kopf vor. Welcher Zug ist danach richtig?',voraus_ja:'Richtig vorausgesehen.',voraus_nein:'Schau, was auf dem Brett steht.',halten:'Halte, was du hast.',weg:'Damit gibst du zu viel her.',gehalten:'Gehalten. Genau so geht das.',raten:'Rate den nächsten Zug.',erste:'Die erste Partie spielen wir mit Ankündigung.',vorab:'Zuerst ziehe ich die Anfangszüge vor, danach bist du am Zug.',vorab_schnell:'Kennst du sie schon, tipp auf Weiterspielen.',
- frei_einf:'Die Einführung zeigt dir zuerst die Idee, die Zugfolge und die Muster.',frei_abfr:'Ein paar Fallen zeige ich dir zuerst in den Abfragen.',frei_frage_e:'Willst du erst die Einführung sehen?',frei_frage_a:'Willst du erst die Abfragen machen?',erst_zeigen:'Diese Fallen zeige ich dir zuerst.',meister:'Genau wie in der Partie.',gut_auch:'Auch ein guter Zug. In der Partie kam:',nicht:'Hier gab es Besseres. In der Partie kam:'};
+ frei_einf:'Die Einführung zeigt dir zuerst die Idee, die Zugfolge und die Muster.',frei_abfr:'Ein paar Fallen zeige ich dir zuerst in den Abfragen.',frei_frage_e:'Willst du erst die Einführung sehen?',frei_frage_a:'Willst du erst die Abfragen machen?',erst_zeigen:'Diese Fallen zeige ich dir zuerst.',meister:'Genau wie in der Partie.',selbst:'Jetzt spielst du die Folge selbst weiter.',gut_auch:'Auch ein guter Zug. In der Partie kam:',nicht:'Hier gab es Besseres. In der Partie kam:'};
 // Ansage zu Beginn einer Partie: nennt das Kapitel eigene Sätze (du_b, du_w), gelten die
 export const satz=K=>({...SATZ,...K.saetze});
-export const texte=K=>[...new Set([...Object.values(satz(K)),K.titel+'.',...K.fallen.flatMap(f=>[f.titel+'.',f.muster,f.strafe,...f.orte.map(o=>o[2]),...f.frei.map(o=>o[2])]),...K.theorie.flatMap(t=>[t.titel+'.',...t.z.filter(Array.isArray).map(x=>x[1])]),...K.pruef.flatMap(p=>[p.titel+'.',p.text,...p.tipps]),...K.partien.flatMap(p=>[p.titel+'.',p.intro,p.ende])])];
+export const texte=K=>[...new Set([...Object.values(satz(K)),K.titel+'.',...K.fallen.flatMap(f=>[f.titel+'.',f.muster,...[...f.orte,...f.frei].flatMap(o=>[o[2],...['f','b'].flatMap(a=>(o[3]?.[a]||[]).map(x=>typeof x=='string'?x:x[1]))])]),...wertSaetze(),...materialSaetze(K),...K.theorie.flatMap(t=>[t.titel+'.',...t.z.filter(Array.isArray).map(x=>x[1])]),...K.pruef.flatMap(p=>[p.titel+'.',p.text,...p.tipps]),...K.partien.flatMap(p=>[p.titel+'.',p.intro,p.ende])])];
+// Material am Ende jeder gezeigten Folge, aus Sicht beider Seiten (welche besser steht, sagt erst die Bewertung)
+function materialSaetze(K){const o=[];for(const f of K.fallen)for(const x of[...f.orte,...f.frei])for(const a of['f','b']){const z=x[3]?.[a];if(!z)continue;const c=new Chess;
+  for(const m of (K.start+' '+(a=='f'?x[0]+' '+x[1]:x[0])).split(' ').filter(Boolean))c.move(m);for(const{san}of halbzuege(z))c.move(san);o.push(materialSatz(c.fen(),'w'),materialSatz(c.fen(),'b'))}return o}
 const klar=c=>{c.talk.replaceChildren();c.ask('')},lan=(fen,san)=>{const m=new Chess(fen).move(san);return[m.from,m.to]};
 async function setze(ctx,c,san,wo){const m=c.move(san);ctx.B.set(c.fen(),{last:m});ctx.tick();ctx.line(wo,c);return m}
-async function zeigeFolge(ctx,fen,sans){const c=new Chess(fen);for(const s of sans){await ctx.pause(900);const m=c.move(s);ctx.B.set(c.fen(),{last:m});ctx.tick()}await ctx.pause(1300)}
+// Kurze Antwort am Brett; die Leiste läuft mit (Baum ab Knoten n, sonst ctx.W) und ist danach wieder leer
+async function zeigeFolge(ctx,fen,sans,T,n=-1){const c=new Chess(fen);for(const s of sans){await ctx.pause(900);const e=T&&n>=0?kante(T,n,s):null,w=e?(T.farbe(n)=='w'?1:-1)*e[1]:null,m=c.move(s);n=e?e[4]:-1;ctx.B.set(c.fen(),{last:m});ctx.tick();ctx.wert?.(c.isCheckmate()?(c.turn()=='w'?-1e4:1e4):ctx.W?.[c.fen()]?.[0]??w)}await ctx.pause(1300);ctx.wert?.(null)}
+// GE.6: Folge zum Ort am Brett (Abspieler wie „Zeig mir“: Pause, Zurück, Vor), danach die Bilanz in Worten; „Noch einmal zeigen“ oder „Weiter“.
+// vor: Bilanz mit „Vorher …“ (Wert der Stellung vor dem Köder bzw. vor dem guten Zug)
+export const NOCHMAL='Noch einmal zeigen';
+async function vorfuehren(ctx,T,o,art,vor=art=='f',side){const F=ortFolge(T,o,art,side),w=folgeWerte(T,F,ctx.W),t=F.teile[0],H=halbzuege(t.z),c=new Chess,v0=vor?folgeWerte(T,ortFolge(T,{...o,zeig:{b:[]}},'b'),ctx.W):{};
+ for(const m of t.s.split(' ').filter(Boolean))c.move(m);const s0=c.fen();for(const{san}of H)c.move(san);const B=bilanz(vor?v0[stellung(T,o.weg).fen()]??null:null,w[c.fen()]??null,c.fen());
+ for(;;){if(ctx.zeig)await ctx.zeig(F,w);else{ctx.B.set(s0);for(const x of t.z)if(typeof x=='string')ctx.say(x);await zeigeFolge(ctx,s0,H.map(h=>h.san));for(const h of H)if(h.t)ctx.say(h.t)}ctx.alive();
+  for(const x of B)ctx.say(x,'stat');const v=await ctx.choose([['Weiter',1,1],[NOCHMAL,'w']]);ctx.alive();ctx.wert?.(null);if(v!='w')return}}
 // Wie gut ist san? Erst der Baum, sonst Stockfish. -> {v: Verlust in Prozentpunkten, best, antwort:[san…]}
 async function urteile(ctx,T,n,fen,san){const e=kante(T,n,san);if(e)return{v:verlust(T,n,san),best:T.k[n][0][0],antwort:e[4]>=0?folge(T,e[4],3):[],cp:e[1]};
  const c=new Chess(fen),m=c.move(san);if(c.isCheckmate())return{v:0,best:san,antwort:[],cp:1e4};const[a]=await ctx.analyse(fen,{ms:350}),b=c.isGameOver()?null:(await ctx.analyse(c.fen(),{ms:350}))[0],cp=b?-b.cp:0,zug=(f,u)=>{try{return new Chess(f).move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]}).san}catch{return null}};
@@ -123,12 +169,12 @@ async function gegner(ctx,T,n,c,P){const e=n>=0&&T.k[n].length?coachZug(T,n,P):n
 
 export async function blick(ctx,T,fallen,{n=6,uhr=false}={}){const R=blickRunde(T,fallen,n);let ok=0;klar(ctx);
  for(const[i,o]of R.entries()){const c=stellung(T,o.weg),fen=c.fen(),letzt=c.history({verbose:true}).at(-1);ctx.talk.replaceChildren();ctx.bar(i/R.length);ctx.B.set(fen,{side:o.opfer,last:letzt});ctx.line('Fallen-Blick',c);if(!i)ctx.say(lage(T.K,c),'',null);await ctx.still(700);
-  const[a,b]=lan(fen,o.zug);ctx.B.arrows([[a,b,'#1f6fb2']]);ctx.say(`${o.opfer=='w'?'Weiß':'Schwarz'} will ${de(o.zug)} spielen.`,'',null);ctx.ask(SATZ.blick);const t0=Date.now(),v=await ctx.choose([['Guter Zug','g'],['Falle!','f']]);ctx.alive();ctx.ask('');
+  ctx.wert?.(null);const[a,b]=lan(fen,o.zug);ctx.B.arrows([[a,b,'#1f6fb2']]);ctx.say(`${o.opfer=='w'?'Weiß':'Schwarz'} will ${de(o.zug)} spielen.`,'',null);ctx.ask(SATZ.blick);const t0=Date.now(),v=await ctx.choose([['Guter Zug','g'],['Falle!','f']]);ctx.alive();ctx.ask('');
   const sek=(Date.now()-t0)/1e3,ja=(v=='f')==o.falsch;if(ja)ok++;ctx.say(ja?SATZ.richtig:o.falsch?SATZ.fehl_falle:SATZ.fehl_sicher,ja?'good':'trap');
-  if(o.falsch){await setze(ctx,c,o.zug,'Fallen-Blick');await ctx.pause(500);if(ja)await strafe(ctx,T,c,kante(T,o.n,o.zug)[4],o.falle);else{ctx.say(o.falle.muster);await zeigeFolge(ctx,c.fen(),folge(T,kante(T,o.n,o.zug)[4],3))}ctx.say(o.falle.strafe);ctx.say(SATZ.besser);ctx.say(`${de(T.k[o.n][0][0])}. ${o.text}`)}
-  else{await setze(ctx,c,o.zug,'Fallen-Blick');ctx.say(o.text)}
   if(uhr&&ja&&sek>ZEIT)ctx.say(`${Math.round(sek)} Sekunden. Das geht noch schneller.`,'stat',null);
-  await ctx.choose([['Weiter',1,1]]);ctx.alive()}
+  // GE.5/GE.6: nach jeder Antwort die Folge am Brett. Falle: erst die Strafe (wer „Falle!“ sagt, zieht sie zuerst selbst), dann der bessere Zug auf der Stellung davor
+  await setze(ctx,c,o.zug,'Fallen-Blick');await ctx.pause(500);if(o.falsch){if(ja)await strafe(ctx,T,c,kante(T,o.n,o.zug)[4],o.falle);await vorfuehren(ctx,T,o,'f');await vorfuehren(ctx,T,o,'b',false)}
+  else await vorfuehren(ctx,T,o,'f')}
  ctx.bar(1);ctx.say(`${ok} von ${R.length} richtig erkannt.`,ok>=R.length-1?'good':'',null);return{ok,von:R.length}}
 // Der Fehler steht auf dem Brett, der Spieler zieht die Strafe. true = im ersten Versuch
 async function strafe(ctx,T,c,n,falle){let sauber=true;const fen=c.fen(),s=c.turn();ctx.ask(SATZ.strafe);ctx.B.set(fen,{side:s,last:c.history({verbose:true}).at(-1)});
@@ -144,15 +190,16 @@ export async function spiel(ctx,T,{ich,fallen,stufe:st0}){ctx.B.can=null;const s
  if(S==1){const l=[...new Set(offen.map(o=>o.falle))].map(f=>[f,st.f[f.id]?.[art(f,ich)]?.r||0]).sort((a,b)=>a[1]-b[1]||Math.random()-.5);offen=offen.filter(o=>o.falle==l[0][0])}
  // Wege, die noch nicht geübt sind, bekommen mehr Gewicht
  const gew=o=>{const x=st.f[o.falle.id]?.[art(o.falle,ich)];return!x?1:(x.w.includes(o.weg)?.45:1)*(faellig(x,ctx.tag)?1:.6)},plane=()=>naehe(T,new Map(offen.map(o=>[o.n,gew(o)])),ich,hilft);
- const hilft=S==1&&offen[0]?.falle.wer==ich,vor=einstieg(T,offen,gew,ich,Math.random,hilft);let P=plane(),n=geh(T,vor),c=stellung(T,vor),treffer=0,fehler=0,nach=0,ruhe=0,strafK=null;const erg=[];klar(ctx);
+ const hilft=S==1&&offen[0]?.falle.wer==ich,vor=einstieg(T,offen,gew,ich,Math.random,hilft);let P=plane(),n=geh(T,vor),c=stellung(T,vor),treffer=0,fehler=0,nach=0,ruhe=0,strafK=null,skr=null;const erg=[];klar(ctx);ctx.wert?.(null);
  ctx.B.set(new Chess().fen(),{side:ich});ctx.say(satz(T.K)['du_'+ich]);if(S<S0)ctx.say(SATZ.erste);
  if(S==1){const f=offen[0].falle;ctx.say(f.wer==ich?SATZ.du_stellst:SATZ.ich_stelle);ctx.say(f.titel+'.');ctx.say(f.muster)}else ctx.say(S==2?SATZ.beide:SATZ.uhr);if(gp<3){ctx.say(SATZ.vorab);ctx.say(SATZ.vorab_schnell)}if(vor)ctx.say(SATZ.spaeter);
  {const d=new Chess();for(const s of (T.start+' '+vor).trim().split(' ')){const m=d.move(s);await ctx.pause(VOR_MS);ctx.B.set(d.fen(),{last:m});ctx.tick()}ctx.sprungEnde()}
  const knoepfe=(fen,tipp)=>ctx.acts([['Tipp',tipp],['Aufhören',()=>ctx.brich({aus:1})]]);
  for(;;){if(c.isGameOver())break;const dran=c.turn(),fen=c.fen();ctx.line(wo,c);
   if(dran!=ich){// Zug des Coachs
-   await ctx.pause(550);const o=offen.find(o=>o.n==n&&o.opfer!=ich);
-   if(o&&(S<3||Math.random()<.8)){await setze(ctx,c,o.zug,wo);n=kante(T,n,o.zug)[4];strafK={o,erst:true,nach:o.falle.nach};if(S==1)ctx.say(SATZ.mein_fehler,'trap');continue}
+   await ctx.pause(550);const sk=skr?.[0];if(sk&&c.moves().some(m=>ohne(m)==ohne(sk.san))){skr.shift();await setze(ctx,c,sk.san,wo);n=kante(T,n,sk.san)?.[4]??-1;if(sk.t)ctx.say(sk.t);continue}skr=null;
+   const o=offen.find(o=>o.n==n&&o.opfer!=ich);
+   if(o&&(S<3||Math.random()<.8)){await setze(ctx,c,o.zug,wo);n=kante(T,n,o.zug)[4];strafK={o,erst:true,nach:o.falle.nach};skr=halbzuege(ortFolge(T,o,'f').teile[0].z);if(S==1)ctx.say(SATZ.mein_fehler,'trap');continue}
    if(o)offen=offen.filter(x=>x!=o);
    const s=await gegner(ctx,T,n,c,P);ctx.alive();await setze(ctx,c,s,wo);n=kante(T,n,s)?.[4]??-1;continue}
   // Zug des Spielers
@@ -162,16 +209,19 @@ export async function spiel(ctx,T,{ich,fallen,stufe:st0}){ctx.B.can=null;const s
   let zug;try{for(;;){knoepfe(fen,async()=>{hilfe=true;const e=n>=0&&T.k[n].length?(strafK||krit?T.k[n][0]:wegZug(T,n,P)):null,p=e?lan(fen,e[0]):await ctx.analyse(fen,{ms:400}).then(r=>[r[0].pv[0].slice(0,2),r[0].pv[0].slice(2,4)]);if(ctx.B.game.fen()==fen)ctx.B.arrows([p])});
    const a=await ctx.input(ich);ctx.alive();if(a.aus){clearInterval(uhr);ctx.ask('');ctx.acts([]);return{erg,treffer,fehler,aus:true,fen,S}}ctx.acts([]);
    const sek=(Date.now()-t0)/1e3,u=await urteile(ctx,T,n,fen,a.m.san);ctx.alive();
-   if(krit&&ohne(a.m.san)==ohne(krit.zug)){clearInterval(uhr);versuch++;ctx.ask('');ctx.say(SATZ.getappt,'trap');ctx.say(krit.falle.titel+'.');await zeigeFolge(ctx,a.m.after,folge(T,kante(T,n,krit.zug)[4],3));ctx.say(krit.falle.strafe);await ctx.pause(600);ctx.B.set(fen);ctx.say(SATZ.noch);continue}
+   if(krit&&ohne(a.m.san)==ohne(krit.zug)){clearInterval(uhr);versuch++;ctx.ask('');ctx.say(SATZ.getappt,'trap');ctx.say(krit.falle.titel+'.');await vorfuehren(ctx,T,krit,'f');klar(ctx);ctx.B.set(fen);ctx.say(SATZ.noch);continue}
    if(strafK&&u.v>=(strafK.erst?GUT:FEHLER)){versuch++;ctx.say(SATZ.mehr,'trap');await ctx.pause(700);ctx.B.set(fen);continue}
-   if(u.v>=FEHLER){versuch++;fehler++;ctx.say(SATZ.teuer,'trap');if(u.antwort[0]){ctx.say(SATZ.darauf);ctx.say(de(u.antwort[0])+'.');await zeigeFolge(ctx,a.m.after,u.antwort)}ctx.B.set(fen);ctx.say(SATZ.noch);if(versuch>1&&u.best)ctx.B.hint(lan(fen,u.best)[0]);continue}
+   if(u.v>=FEHLER){versuch++;fehler++;ctx.say(SATZ.teuer,'trap');if(u.antwort[0]){ctx.say(SATZ.darauf);ctx.say(de(u.antwort[0])+'.');await zeigeFolge(ctx,a.m.after,u.antwort,T,kante(T,n,a.m.san)?.[4]??-1)}ctx.B.set(fen);ctx.say(SATZ.noch);if(versuch>1&&u.best)ctx.B.hint(lan(fen,u.best)[0]);continue}
    // Stufe 1, du stellst die Falle: gesunde Züge, die von ihr wegführen, noch einmal
    const zn=kante(T,n,a.m.san)?.[4]??-1;if(S==1&&!strafK&&!krit&&!erg.length&&offen[0]?.falle.wer==ich&&n>=0&&P[n]>.02&&!(zn>=0&&P[zn]>.02)){hilfe=true;ctx.say(SATZ.wegvon);await ctx.pause(500);ctx.B.set(fen);{const p=lan(fen,wegZug(T,n,P)[0]);ab++?ctx.B.arrows([p]):ctx.B.hint(p[0])}continue}
    zug={san:a.m.san,u,sek};break}}finally{clearInterval(uhr)}
   ctx.ask('');const sauber=!versuch&&!hilfe;
   if(krit){buche(st,krit.falle,'m',{ok:sauber,weg:krit.weg,sek:zug.sek,tag:ctx.tag});ctx.save();erg.push([krit.falle,'m',sauber]);if(sauber)treffer++;ctx.say(SATZ.vermieden,'good');if(S>1)ctx.say(krit.falle.titel+'.');if(!sauber||S==1)ctx.say(krit.text);offen=offen.filter(o=>o.falle!=krit.falle);P=plane();await ctx.pause(500)}
-  else if(strafK?.erst){const o=strafK.o;buche(st,o.falle,'s',{ok:sauber,weg:o.weg,sek:zug.sek,tag:ctx.tag});ctx.save();erg.push([o.falle,'s',sauber]);if(sauber)treffer++;ctx.say(SATZ.bestraft,'good');if(S>1)ctx.say(o.falle.titel+'.');ctx.say(o.falle.strafe);offen=offen.filter(x=>x.falle!=o.falle);P=plane()}
-  else if(zug.u.v>=GUT){ctx.say(SATZ.ungenau,'stat');if(zug.u.best){ctx.say(SATZ.besser,'stat');ctx.say(de(zug.u.best)+'.','stat')}}
+  else if(strafK?.erst){const o=strafK.o;buche(st,o.falle,'s',{ok:sauber,weg:o.weg,sek:zug.sek,tag:ctx.tag});ctx.save();erg.push([o.falle,'s',sauber]);if(sauber)treffer++;ctx.say(SATZ.bestraft,'good');if(S>1)ctx.say(o.falle.titel+'.');offen=offen.filter(x=>x.falle!=o.falle);P=plane();
+   // GE.5: erst die Folge zum Ansehen (Brett aus der eigenen Sicht), dann spielt der Lernende sie selbst weiter; mit Uhr (Stufe 3) ohne Unterbrechung
+   if(S<3){await vorfuehren(ctx,T,o,'f',false,ich);klar(ctx);const d=new Chess(fen),m=d.move(zug.san);ctx.B.set(d.fen(),{side:ich,last:m});ctx.say(SATZ.selbst)}}
+  else if(zug.u.v>=GUT){ctx.say(SATZ.ungenau,'stat');if(zug.u.best&&ohne(zug.u.best)!=ohne(zug.san)){ctx.say(besserSatz(c,zug.san,zug.u.best),'stat',null);ctx.B.set(fen);ctx.B.arrows([lan(fen,zug.u.best)]);await ctx.pause(1600);const d=new Chess(fen),m=d.move(zug.san);ctx.B.set(d.fen(),{last:m})}}
+  {const sk=skr?.[0];if(sk&&ohne(sk.san)==ohne(zug.san)){skr.shift();if(sk.t)ctx.say(sk.t)}else skr=null}
   c.move(zug.san);n=kante(T,n,zug.san)?.[4]??-1;ctx.line(wo,c);
   if(strafK){if(strafK.nach--<=0)strafK=null;else strafK.erst=false}
   // Ende: keine Falle mehr erreichbar (nach einer Falle noch ein ruhiger Zug), oder der Baum ist zu Ende
@@ -186,16 +236,16 @@ export async function theorieSpiel(ctx,T,L,ich){const c=stellung(T);let n=0,fehl
  for(const[i,x]of L.z.entries()){const san=sanVon(x),fen=c.fen();ctx.bar(i/L.z.length);
   if(c.turn()==ich){let v=0;ctx.ask('Du bist am Zug.','',null);for(;;){ctx.acts([['Tipp',()=>{fehler++;const[a,b]=lan(fen,san);v++?ctx.B.arrows([[a,b]]):ctx.B.hint(a)}]]);const{m}=await ctx.input(ich);ctx.alive();ctx.acts([]);if(ohne(m.san)==ohne(san)){c.move(m.san);break}
     const u=await urteile(ctx,T,n,fen,m.san);ctx.alive();if(u.v<GUT){ctx.say(SATZ.auch,'good');await ctx.pause(500);ctx.B.set(fen);await ctx.still(250);await setze(ctx,c,san,wo);break}
-    fehler++;ctx.say(u.v>=FEHLER?SATZ.teuer:SATZ.ungenau,'trap');if(u.v>=FEHLER&&u.antwort[0]){ctx.say(SATZ.darauf);ctx.say(de(u.antwort[0])+'.');await zeigeFolge(ctx,m.after,u.antwort.slice(0,2))}ctx.B.set(fen);if(++v>1){const[a,b]=lan(fen,san);ctx.B.arrows([[a,b]])}}ctx.ask('')}
+    fehler++;ctx.say(u.v>=FEHLER?SATZ.teuer:SATZ.ungenau,'trap');if(u.v>=FEHLER&&u.antwort[0]){ctx.say(SATZ.darauf);ctx.say(de(u.antwort[0])+'.');await zeigeFolge(ctx,m.after,u.antwort.slice(0,2),T,kante(T,n,m.san)?.[4]??-1)}ctx.B.set(fen);if(++v>1){const[a,b]=lan(fen,san);ctx.B.arrows([[a,b]])}}ctx.ask('')}
   else{await ctx.pause(550);await setze(ctx,c,san,wo)}
   ctx.line(wo,c);if(Array.isArray(x)){ctx.say(x[1]);await ctx.pause(300)}n=kante(T,n,san)?.[4]??-1}
  ctx.bar(1);ctx.say(SATZ.ende_linie,'good');return{fehler,fen:c.fen()}}
 
 export async function voraus(ctx,T,linien,{n=4,tiefe=2}={}){let ok=0,t=tiefe;const da=new Set;klar(ctx);for(let i=0;i<n;i++){let F;for(let j=0;j<12;j++){F=vorausFrage(T,linien,t)||vorausFrage(T,linien,2);if(!F||!da.has(F.n))break}if(!F)break;da.add(F.n);const c=stellung(T,F.vor),erst=c.turn(),nr=c.moveNumber();ctx.talk.replaceChildren();ctx.bar(i/n);const dran=F.zug.length%2?andere(erst):erst;
-  ctx.B.set(c.fen(),{side:dran,last:c.history({verbose:true}).at(-1)});ctx.line('Vorausschauen',c);ctx.say(F.zug.map((s,j)=>{const p=(erst=='b')+j;return(p%2?j?'':`${nr}… `:`${nr+(p>>1)}. `)+de(s)}).join(' '),'',null);ctx.ask(SATZ.voraus);
+  ctx.B.set(c.fen(),{side:dran,last:c.history({verbose:true}).at(-1)});ctx.wert?.(null);ctx.line('Vorausschauen',c);ctx.say(F.zug.map((s,j)=>{const p=(erst=='b')+j;return(p%2?j?'':`${nr}… `:`${nr+(p>>1)}. `)+de(s)}).join(' '),'',null);ctx.ask(SATZ.voraus);
   const v=await ctx.choose(F.wahl.map(s=>[de(s),s]));ctx.alive();ctx.ask('');const ja=v==F.soll;if(ja)ok++;ctx.say(ja?SATZ.voraus_ja:SATZ.voraus_nein,ja?'good':'trap');
   for(const s of F.zug){await ctx.pause(650);await setze(ctx,c,s,'Vorausschauen')}
-  if(!ja){const e=kante(T,F.n,v);if(e?.[4]>=0&&T.k[e[4]].length){const f=c.fen();await zeigeFolge(ctx,f,[v,...folge(T,e[4],1)]);ctx.B.set(f)}}await ctx.pause(500);await setze(ctx,c,F.soll,'Vorausschauen');ctx.say(SATZ.besser);ctx.say(de(F.soll)+'.');t=Math.max(2,Math.min(6,t+(ja?1:-1)));await ctx.choose([['Weiter',1,1]]);ctx.alive()}
+  if(!ja){const e=kante(T,F.n,v);if(e?.[4]>=0&&T.k[e[4]].length){const f=c.fen();await zeigeFolge(ctx,f,[v,...folge(T,e[4],1)],T,F.n);ctx.B.set(f)}ctx.say(besserSatz(c,v,F.soll),'',null)}await ctx.pause(500);await setze(ctx,c,F.soll,'Vorausschauen');t=Math.max(2,Math.min(6,t+(ja?1:-1)));await ctx.choose([['Weiter',1,1]]);ctx.alive()}
  ctx.bar(1);ctx.say(`${ok} von ${n} richtig vorausgesehen.`,'',null);return{ok,tiefe:t}}
 
 export async function pruefen(ctx,T,p,ich=p.side){const c=p.fen?new Chess(p.fen):stellung(T,p.weg);let n=0,sauber=true,h=0;klar(ctx);ctx.B.set(c.fen(),{side:ich});ctx.say(p.titel+'.');ctx.say(p.text);
