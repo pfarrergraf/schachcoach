@@ -4,7 +4,9 @@
 
 GE.5/GE.6 für den Vorstoß: dieselben Daten je Ort (`zeig:{f,b}`, frei `{f}`) für alle 39 Orte und 22 freien Züge in `kapitel/vorstoss.js`. Vorlage:
 `node tools/kapitel-orte.mjs vorstoss --linien` (Tiefe 24, einige Minuten CPU), dann Werte `node tools/kapitel-orte.mjs vorstoss --tiefe=28`, Prüfung
-`--pruef`; `tests/ge-folgen.test.mjs` auf beide Kapitel ausweiten (Daten Pflicht). Erst dann GE.5 und GE.6 abhaken. Danach GE.3, GE.4.
+`--pruef`; `tests/ge-folgen.test.mjs` auf beide Kapitel ausweiten (Daten Pflicht; dort gelten schon: zwei bis vier Züge je Seite außer Matt, Zeitform je
+Schritt – ein Satz nennt nur, was bis zu seinem Schritt steht, Späteres nur als Ziel „nach g4“). Erst dann GE.5 und GE.6 abhaken. Danach GE.3, GE.4.
+Bis dahin zeigt der Vorstoß-Fallen-Blick Baumfolgen ohne Sätze (nur Bilanz) und sagt `muster`/`strafe` nicht mehr.
 
 ## Stand 31.12. (GE.5/GE.6 Göring fertig, Vorstoß offen)
 
@@ -24,7 +26,9 @@ GE.5/GE.6 für den Vorstoß: dieselben Daten je Ort (`zeig:{f,b}`, frei `{f}`) f
 - `tools/kapitel-orte.mjs` (neu): Werte, `--pruef` (jeder Zug jeder Folge gegen den besten, Tiefe 24: Göring ohne Meldung), `--linien`.
   `tools/goering-folgen.mjs`, `tools/kapitel-folgen.mjs`: behalten die Werte der Orte (eine Zeile je Datei).
 - Browser (Port 9005, 390×800 hell, 412×790 dunkel): Leiste leer vor der Antwort, dann läuft sie mit; Folge mit Zurück/Pause/Vor, Bilanz, keine Seitenfehler.
-- Tests: `tests/ge-folgen.test.mjs` (9). Gate 2304 pass, check ok.
+- Nachtrag: alle Folgen mindestens zwei Züge je Seite (14 verlängert, `--pruef` ohne Meldung); Partie: nach der Strafe erst die Folge im Abspieler aus der
+  eigenen Sicht, dann „Jetzt spielst du die Folge selbst weiter.“ (`SATZ.selbst`), mit Uhr ohne Unterbrechung.
+- Tests: `tests/ge-folgen.test.mjs` (9, mit Zeitform-Prüfung je Schritt). Gate 2304 pass, check ok.
 
 ## Stand 31.12. (GE.2 fertig)
 

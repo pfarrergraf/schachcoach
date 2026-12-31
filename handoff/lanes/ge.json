@@ -1,6 +1,6 @@
 {
   "lane": "ge",
-  "ready": "85ce1021",
+  "ready": "1cf3f3c4",
   "ready_base": "d7f1768d",
   "done": false,
   "waits_on": [],
@@ -9,10 +9,10 @@
     "sw.js: C-Version hochzählen (GE.5/GE.6: app.js, kapitel.js, kapitel/goering.js, kapitel/goering-folgen.json geändert, alle schon in F); keine neuen Dateien"
   ],
   "questions": [],
-  "next": "GE.5/GE.6 für den Vorstoß: in kapitel/vorstoss.js je Ort zeig:{f,b} und je freiem Zug zeig:{f} (39 Orte, 22 frei; Format und Regeln wie kapitel/goering.js, erster Satz von b = Kp.besserSatz). Vorlage: node tools/kapitel-orte.mjs vorstoss --linien (Tiefe 24), Werte: node tools/kapitel-orte.mjs vorstoss --tiefe=28, Prüfung: --pruef. tests/ge-folgen.test.mjs auf beide Kapitel ausweiten (Daten Pflicht, Texttest auch für Vorstoß). Dann GE.5 und GE.6 abhaken. Danach GE.3 (neue Sätze GE.2 und die Bilanzsätze brauchen Aufnahmen; lage() ohne Stimme; besserSatz in Partie/Vorausschauen ist dynamisch), dann GE.4.",
+  "next": "GE.5/GE.6 für den Vorstoß: in kapitel/vorstoss.js je Ort zeig:{f,b} und je freiem Zug zeig:{f} (39 Orte, 22 frei; Format und Regeln wie kapitel/goering.js: erster Satz von b = Kp.besserSatz, zwei bis vier Züge je Seite außer Matt, Sätze in Gegenwart, Drohungen im Satz des gegnerischen Zuges). Vorlage: node tools/kapitel-orte.mjs vorstoss --linien (Tiefe 24), Werte: --tiefe=28, Prüfung: --pruef. tests/ge-folgen.test.mjs auf beide Kapitel ausweiten (Daten Pflicht, Text- und Zeitformtest). Dann GE.5 und GE.6 abhaken. Danach GE.3 (Aufnahmen für GE.2-Sätze, Bilanzsätze, SATZ.selbst; lage() ohne Stimme; besserSatz in Partie/Vorausschauen ist dynamisch), dann GE.4.",
   "round": {
-    "turns": 95,
-    "minutes": 110,
+    "turns": 120,
+    "minutes": 135,
     "account": "c1"
   }
 }
