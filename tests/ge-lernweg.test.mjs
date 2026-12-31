@@ -15,7 +15,7 @@ test('Einführung: Grenze als Daten, nur Kapitel ohne tiefer, fünf bis acht Min
  assert.ok(E.vertiefen.some(t=>t.tiefer&&t.nr<E.bis),'die Vertiefung innerhalb der Einführung steht unter Vertiefen');
  assert.equal(E.film.teile.length,kap.indexOf(g)+1,'Film endet an der Grenze');
  assert.throws(()=>Kp.einfuehrung({...G,einfuehrungBis:'Gibt es nicht'},kurs,Ku));assert.throws(()=>Kp.einfuehrung({...G,einfuehrungBis:kap.find(t=>t.tiefer).k},kurs,Ku));
- assert.equal(Kp.einfuehrung(V,kurs,Ku),null,'Kapitel ohne Einführung')});
+ assert.equal(Kp.einfuehrung({...V,einfuehrung:undefined},kurs,Ku),null,'Kapitel ohne Einführung')});
 
 test('Großer Knopf: erst die Einführung, weiter am Anfang des nächsten ungesehenen Kapitels, danach der nächste Schritt',()=>{const st={f:{},s:{}};
  let L=Kp.lernweg(G,st,tag,{},E);assert.deepEqual(L.naechstes,{art:'einf',ab:1});assert.equal(L.einf.gesehen,false);assert.equal(L.einf.begonnen,false);
@@ -94,3 +94,39 @@ test('Erste Partie immer Stufe 1 mit Ankündigung, Anfangszüge in Ruhe, in den 
  a=await anfang({f:{},s:{},p:3},{stufe:2});assert.ok(!a.log.includes(Kp.SATZ.vorab),'ab der vierten Partie ohne');
  assert.equal(Kp.partien({f:{},s:{}}),0);assert.equal(Kp.partien({f:{},s:{'pb:s1':[1,tag]}}),3,'wer vorher gespielt hat, gilt als erfahren');assert.equal(Kp.partien({f:{},s:{},n:2}),3);
  assert.ok(Kp.texte(G).includes(Kp.SATZ.vorab)&&Kp.texte(G).includes(Kp.SATZ.frei_einf),'neue Sätze stehen in texte() (Aufnahme als ganze Sätze)')});
+
+// GE.4: Vorstoß-Kapitel gleich behandelt – Einführung aus dem Meisterkurs e-caro-kann, Fallen-Blick nur mit gesehener Erklärung
+import {FOLGEN} from '../folgen.js';
+const ck=JSON.parse(fs.readFileSync(new URL('../kurse/e-caro-kann.json',import.meta.url))),EV=Kp.einfuehrung(V,ck,Ku),mitV=bis=>({ku:{'e-caro-kann':{bis,r:{}}}});
+
+test('Vorstoß: Einführung aus e-caro-kann bis zum Hebel, fünf bis acht Minuten, Zurückholen und die anderen Varianten unter Vertiefen',()=>{
+ assert.equal(V.einfuehrung,'e-caro-kann');assert.ok(EV);const kap=Ku.kapitel(ck),g=kap.find(t=>t.k==V.einfuehrungBis);assert.ok(g&&!g.tiefer,'Grenze ist kein tiefer');
+ assert.ok(EV.teile.every(t=>!t.tiefer));assert.ok(EV.min>=5&&EV.min<=8,`Dauer ${EV.min} Minuten`);assert.equal(EV.bis,EV.teile.at(-1).bis);
+ const k=EV.teile.map(t=>t.k);for(const t of['Die Antwort auf e4','Der Läufer kommt vor e6 heraus','Weiß tauscht den Läufer','Der Hebel gegen die Kette'])assert.ok(k.includes(t),t);
+ assert.ok(k.indexOf('Die Antwort auf e4')<k.indexOf('Der Läufer kommt vor e6 heraus'),'erst die Idee, dann der Vorstoß');
+ assert.deepEqual([...EV.teile,...EV.vertiefen].map(t=>t.nr).sort((a,b)=>a-b),kap.map(t=>t.nr),'jedes Kurskapitel genau einmal');
+ assert.equal(EV.vertiefen.find(t=>t.nr>EV.bis).k,'Den Bauern zurückholen','das Zurückholen ist das erste Kapitel nach der Einführung');
+ for(const t of['Der Abtausch auf d5','Der Läufer nach f4','Der Springer nach f3','Der Läufer nach c4'])assert.ok(EV.vertiefen.some(v=>v.k==t),t);
+ const st={f:{},s:{}};assert.deepEqual(Kp.lernweg(V,st,tag,{},EV).naechstes,{art:'einf',ab:1},'großer Knopf: erst die Einführung');
+ assert.deepEqual(Kp.vorFrei(V,st,tag,{},EV),{art:'einf',ab:1},'frei spielen erst nach der Einführung');
+ assert.equal(Kp.lernweg(V,st,tag,mitV(EV.bis),EV).einf.gesehen,true);assert.equal(Kp.lernweg(V,st,tag,mitV(EV.bis-1),EV).einf.gesehen,false)});
+
+test('Vorstoß: Film der Einführung läuft vom Anfang bis zur Grenze (Teil 10 knüpft an Teil 2 an), danach gesehen',async()=>{const R=Ln.neuerStand(),P=Ku.bilder(EV.film),
+  Q=new Map(P.filter(b=>b.frage).map(b=>[b.fen,b.frage.m.replace(/[!?]+$/,'')])),zeilen=new Set;let fen=null;
+ const ctx={B:{set(f){fen=f},arrows(){},badge(){},hint(){},can:null},say(){},acts(){},bar(){},line:k=>zeilen.add(k),tick(){},alive(){},talk:{replaceChildren(){}},hush(){},quiet:()=>Promise.resolve(),
+  input:()=>{const m=Q.get(fen);return m?Promise.resolve({m:new Chess(fen).move(m)}):new Promise(()=>{})},stelle:nr=>Ln.kursGesehen(R,EV.kurs,nr),tiefer:(nr,v)=>v===undefined?false:undefined};
+ const r=await spiele(ctx,EV.film,{ab:1,warte:w});assert.equal(r.fertig,true);assert.equal(R.ku['e-caro-kann'].bis,EV.bis);assert.equal(R.ku['e-caro-kann'].tiefer,undefined);
+ assert.ok(EV.teile.every(t=>zeilen.has(t.k)),'jedes Kapitel der Einführung gezeigt');assert.ok(!EV.vertiefen.some(t=>zeilen.has(t.k)),'nichts aus Vertiefen');assert.equal(Kp.einfGesehen(R,EV),true)});
+
+test('Vorstoß: Fallen-Blick zeigt erst die Folge, die das Muster erklärt; Fallen ohne Erklärung bleiben sichtbar',()=>{
+ const fid=new Set([...V.folgen.map(f=>f.id),...FOLGEN.map(f=>f.id),...JSON.parse(fs.readFileSync(new URL('../kapitel/vorstoss-folgen.json',import.meta.url))).folgen.map(f=>f.id)]),
+  sta=id=>V.stationen.find(q=>q.id==id),fa=q=>V.fallen.filter(f=>q.fallen.includes(f.id)),leer={f:{},s:{}},LE=Kp.lernweg(V,leer,tag,mitV(EV.bis),EV).einf;
+ assert.deepEqual(V.fallen.filter(f=>f.erklaert).map(f=>f.id).sort(),['geschenk','gift','jagd','stoss','verpufft','zuweit']);
+ for(const f of V.fallen.filter(f=>f.erklaert)){assert.ok(f.erklaert.folge?.length,f.id);const q=V.stationen.find(q=>q.fallen.includes(f.id));
+  assert.ok(f.erklaert.folge.some(i=>q.folgen.includes(i)),`${f.id}: eine Folge der eigenen Station erklärt sie`);for(const i of f.erklaert.folge)assert.ok(fid.has(i),i)}
+ assert.deepEqual(Kp.blickWahl(sta('s1'),fa(sta('s1')),leer,LE).zeig?.id,'z:zeig-caro-vorstoss','nichts gesehen: zuerst die Folge zu h4 h5');
+ assert.deepEqual(Kp.blickWahl(sta('s2'),fa(sta('s2')),leer,LE).zeig?.id,'z:kap-vorstoss-e6');assert.deepEqual(Kp.blickWahl(sta('s4'),fa(sta('s4')),leer,LE).zeig?.id,'z:kap-vorstoss-b2');
+ assert.deepEqual(Kp.blickWahl(sta('s1'),fa(sta('s1')),{f:{},s:{'z:film-c-h4':[1,tag]}},LE).fallen.map(f=>f.id),['jagd','zuweit'],'Folge gesehen: beide Fallen');
+ assert.deepEqual(Kp.blickWahl(sta('s3'),fa(sta('s3')),leer,LE).fallen.map(f=>f.id),['zufrueh','springer'],'ohne Erklärung wie bisher');
+ assert.deepEqual(Kp.blickWahl(sta('s5'),fa(sta('s5')),leer,LE).fallen.map(f=>f.id),['diagonale','fessel']);
+ assert.equal(Kp.lage(V,Kp.stellung(Kp.lade(V,JSON.parse(fs.readFileSync(new URL('../kapitel/vorstoss.json',import.meta.url)))),'Nf3 e6')),'Wir stehen im Caro-Kann nach 4… e6, und Weiß ist am Zug.')});

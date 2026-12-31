@@ -2,9 +2,36 @@
 
 ## Nächster Schritt
 
-GE.4 (Vorstoß-Kapitel gleich behandeln): Einführung aus dem vorhandenen Material (Feld `einfuehrung` am Kapitel wie bei Göring, Zuordnung der Kurskapitel
-begründen), danach Browserprobe wie ein neuer Nutzer auf Port 9005: leerer Lernstand, Göring antippen, dem großen Knopf folgen bis zur ersten eigenen
-Partie; 390×800 und 412×790, hell und dunkel, Bilder ansehen. Dann `done`.
+Spur fertig (GE.1–GE.6, GE.4 abgehakt). Offen nur Verdrahtung durch den Integrator (Beiblatt `wiring`: sw.js mit den Kursdateien, Stimme neu aufnehmen).
+
+## Stand 31.12. (GE.4 fertig)
+
+- `kapitel/vorstoss.js`: `einfuehrung:'e-caro-kann'`, `einfuehrungBis:'Der Hebel gegen die Kette'` (Teil 13). Zuordnung: e-caro-kann ist der einzige
+  Caro-Kann-Kurs, seine Hauptlinie ist genau 3.e5 Lf5. Einführung = sieben Kurskapitel ohne Vertiefung, sechs Minuten im Lesetempo (gesprochen etwa sieben,
+  wie Göring): Wer steht besser?, Die Antwort auf e4, Springer f7, Läufer h5, Läufer vor e6 heraus, Weiß tauscht den Läufer, Hebel gegen die Kette.
+  Nachteil offen benannt: Teil 1, 3 und 5 (etwa zwei Minuten) gehören zur klassischen Variante und zum Abtausch; der Film kann nur vom Anfang laufen (Teil 10
+  knüpft an Teil 2 an), und wer Caro-Kann nicht kennt, sieht so „erst der Läufer, dann e6“. Mit Teil 14 („Den Bauern zurückholen“) wären es gesprochen über acht
+  Minuten (dieselbe Grenze wie Göring); die Einführung endet darum mit Schwarz für den Moment einen Bauern zurück, wie Teil 13 selbst sagt. Das Zurückholen
+  ist das erste Kapitel unter „Vertiefen“, dort stehen auch Abtausch, Lf4, Sf3 und Lc4.
+- Fallen-Blick (GE.2) für Vorstoß: `erklaert.folge` für jagd, zuweit (zeig-caro-vorstoss, film-c-h4, Sturm auch film-c-bajonett), stoss, verpufft
+  (kap-vorstoss-e6), gift, geschenk (kap-vorstoss-b2, geschenk auch film-c-f4). **Ohne Eintrag**, weil weder Folge noch Kurskapitel das Muster zeigt:
+  zufrueh (c5 vor e6), springer (Sd4-f5, Sc3-b5), diagonale (Dh4+), fessel (Lb4; film-c-c4zug zeigt dort Da5+ Dd2). Sie bleiben im Blick wie bisher (sonst
+  verschwänden sie für immer, sobald eine Nachbarfalle erklärt ist); die Folge am Brett nach der Antwort erklärt sie. Eine eigene Folge für diese vier wäre
+  ein späterer Punkt.
+- Tests `tests/ge-lernweg.test.mjs` (+3): Einführung aus e-caro-kann (Grenze, Dauer 5–8, jedes Kurskapitel genau einmal, Zurückholen zuerst unter
+  Vertiefen), Film vom Anfang bis zur Grenze über `spiele` (Kursstand bis = Grenze), Fallen-Blick-Zuordnung und Lagesatz „Wir stehen im Caro-Kann nach 4… e6“.
+  Gate: 2355 pass, 0 fail; check ok.
+- Browserprobe `tests/ge-sicht.mjs` (nicht im Gate; Port 9005, 390×800 und 412×790, hell und dunkel; Bilder /tmp/ge-sicht): neuer Nutzer → Eröffnungen →
+  Göring: Knopf „Einführung ansehen“, startet den Film „Matt in neun Zügen“; nach der Einführung „Weiter“ mit „Als Nächstes: Zeig mir: Die Dame auf b3
+  gegen f7“; danach Fallen-Blick mit „Wir stehen im Göring-Gambit nach 7. 0-0, und Schwarz ist am Zug.“ vor der Frage; nach den Abfragen „Selbst spielen:
+  Spiel du Schwarz, ich stelle Fallen“ mit Ankündigung der Falle, Muster und „Zuerst ziehe ich die Anfangszüge vor …“. Vorstoß: „Einführung ansehen“, Film
+  beginnt mit „Wer steht besser?“. Keine Seitenfehler, kein waagrechtes Scrollen, Brett und Knöpfe im Bild. Film und Abfragen spielt die Probe nicht ganz
+  durch: an ihren Grenzen setzt sie den Stand so, wie ihn das Ende des Schritts schreibt, und folgt wieder dem großen Knopf.
+- Beobachtungen außerhalb der Spur (app.js, Abspieler/Knopfleiste): (1) Zu Beginn einer Partie kommen alle Ansagen auf einmal, die Liste rollt im Lesetempo
+  nach; bei 412×790 ist die letzte Blase („Wir steigen ein paar Züge später ein.“) etwa zwei Sekunden lang 16 px angeschnitten. (2) Im Fallen-Blick steht
+  während der Ansage „Weiterspielen“ neben „Guter Zug“; bei 390 px ist „Guter Zug“ halb verdeckt und „Falle!“ erst nach dem Rollen der Reihe oder nach der
+  Ansage zu sehen (so gebaut, app.js Z. 218). (3) Vorstoß hat 27 Abfragen (13 Folgen, 5 Blicke, 5 Vorausschauen, 4 Musterpartien), Göring 10; frei spielen braucht davon nur Folgen und Blicke (18 gegen 6); „Gegen mich spielen“ schlägt
+  also lange zuerst die Abfragen vor (nie gesperrt, „Trotzdem spielen“).
 
 ## Stand 31.12. (GE.3 fertig)
 
@@ -17,7 +44,9 @@ Partie; 390×800 und 412×790, hell und dunkel, Bilder ansehen. Dann `done`.
 - `tests/ge-saetze.test.mjs`: zehn geloste Runden je Übungsform (Blick, Partie Weiß/Schwarz mit Stufe 1–3, Hauptweg, Vorausschauen, Gegen Stockfish,
   Musterpartie), beide Kapitel; Mutationsprobe: ohne Baum-Sätze werden 10 von 12 Tests rot. Vorstoß-Schrittsätze („greift/deckt …“) gegen die Stellungen
   geprüft: keine leere Behauptung gefunden.
-- Gate: 2332 pass, 0 fail; `tools/check.mjs` ok. `ton-ganz`: 98 % ganz.
+- Sechs Titel, die mit einem Zug anfingen („f4: Hol dir den Bauern b2“, „Lxf7+ zur falschen Zeit“ …), sind jetzt ganze Sätze; geschenk (Lg5): der Satz
+  über die Dame b2 steht beim Schritt Dxb2. `tests/kapitel.test.mjs` prüft `texte(K,T)` gegen `tools/stimme.mjs`.
+- Gate: 2332 pass, 0 fail; `tools/check.mjs` ok. `ton-ganz`: 98 % ganz. Bereit: 10054a15.
 
 ## Stand 31.12. (GE.5/GE.6 fertig, auch Vorstoß)
 
