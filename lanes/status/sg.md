@@ -101,10 +101,21 @@
   systemWo und autopilotWo („Gegen e4, d4 oder c4 ist c6 dein Zug …“), dazu lageZug/droht außerhalb des Baums. Vorschlag für KAI: Zugfolgen als je ein
   Satz pro Zug sprechen („So geht es weiter. Sc6. Lb5. a6.“), die Gegnerliste aus den Daten des Repertoires ganz sammeln (endlich).
 
+- SG.3 Schritt 3e, Liste für KAI zu sg-q1 (dieser Commit): `node tools/ton-ganz.mjs --vorlagen --schreiben` schreibt in `docs/ton-ganz.md` den Abschnitt
+  „Satzvorlagen mit Zug nach Häufigkeit“: jede Vorlage aus FEST von `coachpartie.js`, `vertiefung.js`, `widerlegung.js`, `warum.js` mit Zug-Platz und jeder
+  Grund (Teilsatz), gezählt im angezeigten Text (Coach-Partie, Sparring, Vertiefung mit Saaten 7, 11, 13, 17, 19, 23; Widerlegung und Warum aus Daten),
+  gleicher Wortlaut aus mehreren Dateien eine Zeile. Je Vorlage: Treffer, davon heute schon ganz, verschiedene Füllungen, je Platz die gemessenen Werte und
+  die Grenze (Zug aus Daten: Vorrat 586 Gegnerzüge / 578 Antworten, Auswahl wie `Vt.ebene`; Baum 247; Fallen 14; sonst 768 als Obergrenze; Plätze ohne bekannte Menge: „offen“, kein Vorschlag), ganze Aufnahmen = Produkt, Größe (14 Zeichen/s,
+  36 kbit/s), heute gesprochen (umgeformt / am Doppelpunkt / im Satz / Grund), Vorschlag (ganz bis 5 000 Clips). **Ergebnis:** 33 gemessene Vorlagen, die heute
+  nicht ganz klingen, wären mit **15 965 Clips, ≈ 188 MB** ganz (Obergrenze; alle 80 kleinen Vorlagen zusammen 50 842 Clips, ≈ 688 MB). Zwei Züge oder Zug × Zahl
+  (gleich, ungenau, fehler, abw*, droht, klein, kostet …): Hunderttausende Clips → umgeformt lassen. Zweite Ebene der Vertiefung (13 925 Stellungen im Vorrat):
+  578 + 20 + 678 Sätze zu Anteil, „Fast immer“, „beste Verteidigung“; 4 500 Antwort-Blasen mit Grund als ein Clip (≈ 99 MB). Test: `tests/sg3.test.mjs` (Plätze, Zählen, Zusammenlegen, Produkt, Zeile; Wortplätze nur aus ihrer Liste, Abzug zählt nicht als „greift“; gemessen ≤ Grenze; Zugfolge unbegrenzt; unbekannte Menge offen).
+  Die zweite Hälfte von SG.3 („`segments()` bevorzugt den ganzen Clip … Test mit gedachtem Index“) steht in `tests/sg3.test.mjs` (erste Tests) und `tests/sg2.test.mjs`.
+
 ## Nächster Schritt
-1. SG.3 abschließen: unter `wiring` (a) die Gründe aus `widerlegung.js satz`/`warum.js` (Vorschlag: „Das schlägt den Läufer auf g3.“ je Art × Feld ganz,
-   Sprechfassung „{zug}. Das …“ wie `sprich`), (b) KAI-Liste zu sg-q1: die Satzvorlagen mit Zug (Doppelpunkt-Formen der Vertiefung/Sparring, `SPRICH`)
-   nach Häufigkeit, je mit Zahl der wirklich vorkommenden Züge und geschätzter Größe ganzer Aufnahmen. Daten: `tools/ton-ganz.mjs` zaehle → `faelle`
-   (doppelpunkt/umgeformt/stuecke, je Fall `alle` = verschiedene Blasen); für `SPRICH` die angezeigten Texte zählen (Saaten 7, 11; ggf. mehr Saaten).
-   Danach SG.3 in TASKS.md abhaken.
+1. SG.3 Rest (in den Grenzen der Spur): Gründe in Coach-Partie und Vertiefung als eigener Satz sprechen. `coachpartie.js sprich` um die Sätze aus
+   `widerlegung.js satz` erweitern: „Ld6 greift den Bauern auf h2 an und ist die beste Verteidigung.“ → „Ld6. Das greift den Bauern auf h2 an. Das ist die
+   beste Verteidigung.“ (Teile aus `widerlegung.js FEST`, mit `liste()` verbunden: an „, “ und „ und “ trennen, nur wenn jeder Teil eine bekannte Vorlage ist).
+   `tools/stimme.mjs` sammelt „Das {teil}.“ je Figur × Feld (greift, schlaegt, deckt, frei, rettet, fesselt: 320 bzw. 1 920; feste Teile je 1); Abzug und
+   „nimmt … das Feld“ bleiben. Messung vorher/nachher (Coach-Partie im Satz 6 %). Die Widerlegung selbst (Bildschirm in `app.js`) ist wiring. Danach SG.3 abhaken.
 2. SG.4 (Größe): Rechnung und Vorschlag in `docs/ton-ganz.md`.
