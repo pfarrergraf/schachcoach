@@ -20,9 +20,10 @@
 
   Die Sammlung hat danach 37 679 Clips mit 2 547 882 Zeichen (vorher 27 904 / 1 658 347), bei derselben Annahme ≈ 820 MB.
   Die heutige Gesamtgröße des Tonordners kennt nur der Integrator; Eichung: Bytes im Index ÷ Zeichen der Texte.
-- Nebenwirkung (nicht in dieser Scheibe gelöst): Ist eine Blase mit mehreren Sätzen ein einziger Clip, meldet `voice.js` `onseg` nur am Anfang
-  und am Ende. BE.35 (`app.js vorfuehren`) bleibt dann beim ersten Satz stehen, solange der Clip läuft, und zeigt die übrigen Bilder erst danach.
-  Abhilfe in `voice.js`: Satzanfänge anteilig nach Zeichen über `currentTime` melden (eigene Scheibe, vor dem Einspielen der neuen Clips).
+- Gelöst (31.12., Scheibe nach SG.2): Deckt ein Clip mehrere Sätze, meldet `voice.js` jetzt jeden weiteren Satzanfang über `onseg`, sobald der Clip
+  so weit ist (`timeupdate`, `currentTime / duration` gegen den Anteil der Sprechfassung, `satzZeiten()`; kein Schnitt nach nackter Zugnummer wie in
+  `zeigen.js saetze`). BE.35 (`app.js vorfuehren`) läuft so im ganzen Clip mit; ein spätes `timeupdate` nach dem Clip meldet nichts mehr.
+  Test: `tests/sg-onseg.test.mjs` (gedachter Index, Attrappe mit 10 s Dauer). `app.js` unverändert. Die neuen ganzen Clips dürfen nach dem Merge ausgeliefert werden.
 - Unterschied ist in `tools/ton-ganz.mjs` weiter nicht gemessen; die Form der Blase (ein Satz je `say` in `baum.js ruHilfe`) ist aus dem Quelltext gelesen.
 - `voice.js segments()` zerlegt jetzt mit den wenigsten Clips über alle Zerlegungen statt gierig: Mit den neuen ganzen Clips ließ die gierige Suche
   sonst einen Satz ohne Clip zurück (`tests/voice.test.mjs`, Nebenvarianten: „Sd6#. Ersticktes Matt.“ ganz, dann „Dein eigener Springer …“ allein).
@@ -31,9 +32,7 @@
 - `tools/ton-ganz.mjs` dauert jetzt ≈ 60 s allein (≈ 90 s neben dem Gate), weil `tools/stimme.mjs` ≈ 20 s länger lädt (vor allem `gegnerSatz` über 2 566 Gegnerzüge im Baum).
 
 ## Nächster Schritt
-1. Eigene kleine Scheibe vor SG.3: `voice.js` meldet bei einem Clip über mehrere Sätze `onseg` anteilig nach Zeichen über `currentTime`
-   (BE.35 in `app.js vorfuehren` bleibt sonst beim ersten Satz). Test mit gedachtem Index und erfundener Dauer.
-2. SG.3: Stockfish-Antworten außerhalb der Daten (Widerlegung, Coach-Partie, Vertiefung, Sparring): Sätze so umformen, dass wenige ganze Sätze reichen
+1. SG.3: Stockfish-Antworten außerhalb der Daten (Widerlegung, Coach-Partie, Vertiefung, Sparring): Sätze so umformen, dass wenige ganze Sätze reichen
    („Der Springer geht nach e5.“ je Figur und Feld einmal; Grund als eigener Satz in eigener Blase). Die Regel „ganzer Clip zuerst, Schnitte nur an
    Satzgrenzen, im Satz nur gegen Stille“ gehört in die Kosten von `zerlege()` in `voice.js` (heute: wenigste Clips). Vorlagen in `widerlegung.js`/`warum.js`
    sind keine Spur-Dateien: unter `wiring`. Häufigste Fälle: `docs/ton-ganz.md`.

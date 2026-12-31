@@ -11,7 +11,7 @@ const ers=(s,a,b)=>{if(!s.includes(a))throw Error('Stelle fehlt: '+a.slice(0,60)
 const L='globalThis.__log?.push';
 const patch={
  'voice.js':s=>{if(!AUDIO)s=ers(s,'segments(t,k=>hash(k)in x.clips,at)','segments(t,k=>(x.clips[hash(k)]??=[0,0,1e9],true),at)');
-  s=ers(s,'opt.onseg?.(t,at[i]);await play(u,g)',`opt.onseg?.(t,at[i]);${L}(['seg',seg[i],performance.now()|0]);await play(u,g)`);
+  s=ers(s,'opt.onseg?.(t,at[i]);await play(u,g,',`opt.onseg?.(t,at[i]);${L}(['seg',seg[i],performance.now()|0]);await play(u,g,`);
   s=ers(s,'const end=()=>{',`const end=()=>{${L}(['end',performance.now()|0,+el.currentTime.toFixed(2)]);`);
   s=ers(s,'export function talk(t){',`export function talk(t){${L}(['talk',t,performance.now()|0,opt.on]);`);
   s=ers(s,'export function hush(){',`export function hush(){${L}(['hush',busy,performance.now()|0]);`);return s},
