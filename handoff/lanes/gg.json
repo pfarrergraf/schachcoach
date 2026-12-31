@@ -1,22 +1,22 @@
 {
   "lane": "gg",
-  "ready": "23c9e193",
-  "ready_base": "6e789c14",
-  "done": false,
+  "ready": "b09608ac",
+  "ready_base": "23c9e193",
+  "done": true,
   "waits_on": [],
   "wiring": [
     "kurse/index.json: Eintrag e-goering über node tools/kurs-pruef.mjs alle --index (stand entwurf, rang 5) (~1 Zeilen)",
     "kurse/merksprueche.json: Spruch e-goering (Sachkern im Status unter „Sprüche“: ein Bauer für Zeit; Läufer c4, Dame b3, Ziel f7) (~1 Zeilen)",
-    "sw.js: kapitel/goering.js, kapitel/goering.json (236 kB), kapitel/goering-folgen.json, kapitel/goering-stand.js, kapitel/goering-plan.json (125 kB, Export aus GG.7) und kapitel/goering-werk.js (Worker) in F, nicht kurse/plan/goering.json; C erhöhen (~3 Zeilen)",
+    "sw.js: kapitel/goering.js, kapitel/goering.json (236 kB), kapitel/goering-folgen.json, kapitel/goering-stand.js, kapitel/goering-plan.json (125 kB, Export aus GG.7) und kapitel/goering-werk.js (Worker) in F, nicht kurse/plan/goering.json; C erhöhen (auch für geänderte kurse-lauf.js, style.css, app.js) (~3 Zeilen)",
     "kapitel.js: SATZ.du_b/du_w nennen fest „Caro-Kann“; je Kapitel ein Satz, z. B. aus K.name: „Ich spiele Schwarz. Spiel du das Göring-Gambit.“ / „Jetzt bist du Schwarz, und ich spiele das Göring-Gambit.“ (~2 Zeilen)",
     "tests/kurse-serie-e-sicht.mjs: für e-goering Fehlzug-Liste (FEHLZUG) ergänzen; erste Vertiefung dort Stufe 1800 (Regex erwartet 1600); Direktsprung in Fragen meldet Fallen-Sätze als „blase“ (~6 Zeilen)",
     "Ton: Stimmpaket kurs-e-goering aufnehmen (node tools/kurs-pruef.mjs e-goering --texte), Kapitel goering (Paket kap-goering) und Folgen kap-goering-* nachvertonen; tools/stimme.mjs sammelt seit GG.7 Teil 3c beides, auch die Übungssätze aus texte(P) (SATZ muster_nein, ohne_engine, ueberspringen) (~0 Zeilen)"
   ],
   "questions": [],
-  "next": "GG.7 Teil 3: (1)–(5) fertig (Export+Worker, Üben im Film, Stand-Karte .gst, Statistik-Tafel, Kapitel goering auf der Weiß-Seite über statisches KAPN, Stimmlisten; Status „Stand 31.12. (GG.7 Teil 3c)“). Jetzt (6) Browserprobe 390×800 und 412×790 hell/dunkel auf Port 9003 über index.html#kurs=e-goering (Server: python3 -m http.server 9003 --bind 127.0.0.1, beenden per PID; Playwright wie tests/kurse-serie-e-sicht.mjs bzw. /tmp/gg7/kap.mjs-Muster, PORT=9003): Übung richtig, mit Fehler+zweitem Versuch, Überspringen, Neuladen mit Stand, Stand-Karte nach dem Film, „Welches Muster?“ (7 Knöpfe + Überspringen); Bilder ansehen, Befund in lanes/status/gg.md. Dann GG.7 in TASKS.md abhaken (nur - [ ] → - [x], im selben Commit), ready und done:true.",
+  "next": "Spur GG übergeben: GG.1–GG.7 abgehakt, Browserprobe GG.7 grün (tests/goering-sicht.mjs, 390×800 und 412×790, hell/dunkel; Befund in lanes/status/gg.md „Stand 31.12. (GG.7 Teil 3d)“). Offen ist nur Integrator-Verdrahtung laut wiring (sw.js, Sätze in kapitel.js, tests/kurse-serie-e-sicht.mjs, Stimmpakete). Neue Arbeit nur, wenn in TASKS.md Abschnitt GG neue Punkte stehen oder handoff/answers/gg.md etwas verlangt.",
   "round": {
-    "turns": 30,
-    "minutes": 25,
+    "turns": 45,
+    "minutes": 45,
     "account": "c1"
   }
 }
