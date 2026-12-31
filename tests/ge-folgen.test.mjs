@@ -1,8 +1,10 @@
 // GE.5/GE.6: Nach jeder Antwort die Folge am Brett, je Ort eigene Sätze, „Besser als … ist für …“, Leiste mit Werten, Bilanz in Worten.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {Chess} from '../chess.js';
-import * as Kp from '../kapitel.js';import {KAPITEL as G} from '../kapitel/goering.js';
-const T=Kp.lade(G,JSON.parse(fs.readFileSync(new URL('../kapitel/goering.json',import.meta.url)))),W=JSON.parse(fs.readFileSync(new URL('../kapitel/goering-folgen.json',import.meta.url))).wert;
-const ORTE=[...T.orte,...T.frei],arten=o=>o.frei?['f']:['f','b'];
+import * as Kp from '../kapitel.js';import {KAPITEL as G} from '../kapitel/goering.js';import {KAPITEL as V} from '../kapitel/vorstoss.js';
+const json=n=>JSON.parse(fs.readFileSync(new URL('../kapitel/'+n,import.meta.url)));
+// Beide Kapitel: Göring und Caro-Kann-Vorstoß (alle Orte und freien Züge, GE.5 Test)
+const KAP=[G,V].map(K=>{const T=Kp.lade(K,json(K.id+'.json'));return{K,T,W:json(K.id+'-folgen.json').wert,ORTE:[...T.orte,...T.frei]}});
+const [{T,W,ORTE}]=KAP,arten=o=>o.frei?['f']:['f','b'];
 // Stellungen einer Folge: Startstellung und nach jedem Halbzug, dazu die gezogenen Züge
 function lauf(F){const t=F.teile[0],c=new Chess;for(const m of t.s.split(' ').filter(Boolean))c.move(m);const P=[c.fen()],Z=[];for(const{san}of Kp.halbzuege(t.z)){Z.push(c.move(san));P.push(c.fen())}return{P,Z,c}}
 const FIG={Bauer:'p',Bauern:'p',Springer:'n',Läufer:'b',Turm:'r',Dame:'q',König:'k'},NOT={S:'n',L:'b',T:'r',D:'q',K:'k'};
@@ -14,19 +16,20 @@ function pruefe(text,P,Z,pfeile,wo,ziele=null){const auf=(t,f)=>P.some(p=>{const
  const felder=new Set([...Z.flatMap(m=>[m.from,m.to]),...pfeile]);
  for(const[,f]of text.matchAll(/(?:^|[\s(])([a-h][1-8])(?=[\s.,)]|$)/g))assert.ok(felder.has(f)||P.some(p=>new Chess(p).get(f)),`${wo}: Feld ${f} kommt in der Folge nicht vor: ${text}`)}
 
-test('Jeder Ort und jeder freie Zug im Göring-Kapitel hat eine eigene Folge: legal, zwei bis vier Züge je Seite (außer Matt), Sätze mit Grund',()=>{
+for(const{K,T,ORTE}of KAP)test(`Jeder Ort und jeder freie Zug im Kapitel ${K.id} hat eine eigene Folge: legal, zwei bis vier Züge je Seite (außer Matt), Sätze mit Grund`,()=>{
+ assert.equal(new Set(ORTE.flatMap(o=>arten(o).map(a=>Kp.ortFolge(T,o,a).id))).size,ORTE.reduce((n,o)=>n+arten(o).length,0),'jede Folge hat eine eigene ID (Ort und Zug)');
  for(const o of ORTE){assert.ok(o.zeig?.f?.length,`${o.falle.id} ${o.weg}: Folge f fehlt`);if(!o.frei)assert.ok(o.zeig.b?.length,`${o.falle.id} ${o.weg}: besserer Zug b fehlt`);
   for(const a of arten(o)){const F=Kp.ortFolge(T,o,a),{Z,c}=lauf(F);assert.ok(Z.length>=4&&Z.length<=9||c.isCheckmate(),`${o.falle.id} ${o.weg}|${o.zug} ${a}: ${Z.length} Halbzüge, nötig zwei bis vier Züge je Seite (außer Matt)`);
    for(const x of o.zeig[a])if(typeof x!='string')assert.ok(x[1]&&/^[A-ZÄÖÜ].*[.!?]$/.test(x[1]),`${o.falle.id} ${a}: jeder Schritt hat einen ganzen Satz: ${x[1]}`)}}});
 
 test('„Am besten ist:“ steht nie allein: der bessere Zug nennt Seite, ersetzten Zug und Zugnummer, das Brett steht dafür auf der Stellung davor',()=>{
  assert.equal(Kp.SATZ.besser,undefined);assert.ok(!Kp.texte(G).some(t=>/^Am besten ist:?$/.test(t)));
- for(const o of T.orte){const b=o.zeig.b[0],F=Kp.ortFolge(T,o,'b');assert.equal(F.teile[0].s,(G.start+' '+o.weg).trim(),'Brett auf der Stellung vor dem Köder');
+ for(const{K,T}of KAP)for(const o of T.orte){const b=o.zeig.b[0],F=Kp.ortFolge(T,o,'b');assert.equal(F.teile[0].s,(K.start+' '+o.weg).trim(),'Brett auf der Stellung vor dem Köder');
   assert.ok(b[1].startsWith(Kp.besserSatz(Kp.stellung(T,o.weg),o.zug,b[0].split(' ')[0])),`${o.falle.id}: ${b[1]}`)}
  assert.equal(Kp.besserSatz(Kp.stellung(T,'dxc3 Nxc3 d6 Bc4 Bg4 Qb3'),'Bxf3','Qd7'),'Besser als 7… Lxf3 ist für Schwarz 7… Dd7.','Antwort ge-bestens1');
  assert.equal(Kp.besserSatz(Kp.stellung(T,'Nf6 e5 Nd5 cxd4 Bb4+'),'Nc3','Bd2'),'Besser als 7. Sc3 ist für Weiß 7. Ld2.')});
 
-test('Texte zu einer Falle nennen nur Figuren und Felder, die in dieser Stellung oder ihrer Folge stimmen (alle Orte und freien Züge)',()=>{
+for(const{K,T,ORTE}of KAP)test(`Texte zu einer Falle nennen nur Figuren und Felder, die in dieser Stellung oder ihrer Folge stimmen (${K.id}: alle Orte und freien Züge)`,()=>{
  for(const o of ORTE){const L=arten(o).map(a=>{const F=Kp.ortFolge(T,o,a);return{a,...lauf(F),F}}),alle={P:L.flatMap(l=>l.P),Z:L.flatMap(l=>l.Z)};
   const pf=x=>(x[2]?.a||'').split(' ').filter(Boolean).flatMap(p=>[p.slice(0,2),p.slice(2,4)]);
   pruefe(o.text,[Kp.stellung(T,o.weg).fen(),...alle.P],alle.Z,[],`${o.falle.id} ${o.weg}|${o.zug} Text`);
@@ -47,8 +50,8 @@ test('Beispiele des Eigentümers stimmen: Dame b3 bis zum Matt, 7.e5 mit Sg4 und
  assert.equal(Kp.materialSatz(Kp.stellung(T,g5.weg).fen(),'w'),'Beim Material hat Weiß zwei Bauern weniger.');
  assert.deepEqual(Kp.bilanz(0,350,Kp.stellung(T,g5.weg).fen()),['Vorher stand es ausgeglichen.','Jetzt steht Weiß um dreieinhalb Bauern besser.','Beim Material hat Weiß zwei Bauern weniger.'])});
 
-test('Leiste: jede Stellung jeder Folge hat einen Wert (Tiefe 24 aus kapitel/goering-folgen.json, sonst Baum), Matt auf dem Brett als Matt',()=>{
- for(const o of ORTE)for(const a of arten(o)){const F=Kp.ortFolge(T,o,a),w=Kp.folgeWerte(T,F,W),{P}=lauf(F);for(const p of P)assert.ok(Number.isFinite(w[p]),`${o.falle.id} ${a}: kein Wert für ${p}`)}
+test('Leiste: jede Stellung jeder Folge hat einen Wert (Tiefe 24 aus kapitel/<id>-folgen.json, sonst Baum), Matt auf dem Brett als Matt',()=>{
+ for(const{T,W,ORTE}of KAP)for(const o of ORTE)for(const a of arten(o)){const F=Kp.ortFolge(T,o,a),w=Kp.folgeWerte(T,F,W),{P}=lauf(F);for(const p of P)assert.ok(Number.isFinite(w[p]),`${o.falle.id} ${a}: kein Wert für ${p}`)}
  const db3=T.orte.find(o=>o.zug=='Bxf3'),F=Kp.ortFolge(T,db3,'f'),w=Kp.folgeWerte(T,F,W);assert.equal(w[lauf(F).c.fen()],1e4);
  assert.deepEqual(Kp.bilanz(100,1e4,lauf(F).c.fen()),['Vorher stand Weiß um einen Bauern besser.','Schwarz ist matt.'])});
 
@@ -56,9 +59,9 @@ test('Bilanz in Worten: endlich viele ganze Sätze, alle in texte() (Aufnahme al
  assert.equal(Kp.wertSatz(20),'Jetzt ist es ausgeglichen.');assert.equal(Kp.wertSatz(-160,false),'Vorher stand Schwarz um anderthalb Bauern besser.');assert.equal(Kp.wertSatz(900),'Jetzt steht Weiß um mehr als fünf Bauern besser.');
  assert.equal(Kp.materialSatz('4k3/8/8/8/8/8/8/R3K3 w - - 0 1','w'),'Beim Material hat Weiß einen Turm mehr.');assert.equal(Kp.materialSatz('rn2k3/pp6/8/8/8/8/8/R3K3 w - - 0 1','b'),'Beim Material hat Schwarz eine Figur und zwei Bauern mehr.');
  assert.equal(Kp.materialSatz('4k3/8/8/8/8/8/PP6/1N2K3 w - - 0 1','w'),'Beim Material hat Weiß eine Figur und zwei Bauern mehr.');
- const X=new Set(Kp.texte(G));for(const t of Kp.wertSaetze())assert.ok(X.has(t),t);
+ for(const{K,T,W,ORTE}of KAP){const X=new Set(Kp.texte(K));for(const t of Kp.wertSaetze())assert.ok(X.has(t),t);
  for(const o of ORTE)for(const a of arten(o)){const F=Kp.ortFolge(T,o,a),w=Kp.folgeWerte(T,F,W),{c}=lauf(F),v0=Kp.folgeWerte(T,Kp.ortFolge(T,{...o,zeig:{b:[]}},'b'),W)[Kp.stellung(T,o.weg).fen()];
-  for(const t of Kp.bilanz(v0,w[c.fen()],c.fen()))assert.ok(X.has(t),`${o.falle.id} ${a}: „${t}“ fehlt in texte()`);for(const x of o.zeig[a])assert.ok(X.has(typeof x=='string'?x:x[1]))}});
+  for(const t of Kp.bilanz(v0,w[c.fen()],c.fen()))assert.ok(X.has(t),`${o.falle.id} ${a}: „${t}“ fehlt in texte()`);for(const x of o.zeig[a])assert.ok(X.has(typeof x=='string'?x:x[1]))}}});
 
 // Fallen-Blick mit gestelltem Abspieler: nach jeder Antwort die Folge, bei einer Falle Strafe und besserer Zug, Leiste leer bis zur Antwort
 test('Fallen-Blick: nach jeder Antwort, richtig oder falsch, Falle oder guter Zug, spielt das Brett die Folge; erst danach „Weiter“',async()=>{
@@ -90,4 +93,22 @@ test('Partie: nach dem Köder sagt der Coach je Zug den Satz des Ortes, seine ei
   const b=E.findIndex(e=>e[1]==Kp.SATZ.bestraft),z=E.findIndex(e=>e[0]=='zeig');assert.ok(b>0&&z>b&&E[z][1].endsWith(':f')&&E[z][2]=='w','erst die Strafe ansehen, aus der eigenen Sicht');
   assert.ok(E.findIndex(e=>e[1]==Kp.SATZ.selbst)>z,'danach selbst weiterspielen');
   const coach=S.find(x=>x.san=='Kxf7'),i=E.findIndex(e=>e[1]==coach.t);assert.ok(i>z&&E[i+1]?.[0]=='zug','Satz des Coachs vor dem nächsten Zug des Lernenden');
+ }finally{Math.random=zufall}});
+
+// Dasselbe mit Schwarz im Vorstoß: der Coach (Weiß) tappt in eine Falle von Schwarz, der Lernende bestraft sie, sieht die Folge aus seiner Sicht und spielt sie weiter
+test('Partie mit Schwarz (Vorstoß, Falle von Schwarz): Strafe aus der eigenen Sicht ansehen, dann selbst weiterspielen; Sätze des Coachs vor dem nächsten eigenen Zug',async()=>{
+ const zufall=Math.random;Math.random=()=>0;try{const[,{K,T,W}]=KAP,falle=K.fallen.find(f=>f.id=='geschenk'),E=[];let fen=new Chess().fen();const B={game:new Chess(),set(f){fen=f;this.game=new Chess(f)},arrows(){},hint(){}};
+  const linie=o=>(K.start+' '+o.weg+' '+o.zug+' '+Kp.halbzuege(o.zeig.f).map(x=>x.san).join(' ')).split(' ');
+  const ctx={B,kap:{f:{},s:{}},tag:100,say:t=>E.push(['say',t]),zeig:async F=>{E.push(['zeig',F.id,F.side])},ask(){},acts(){},line(){},tick(){},alive(){},save(){},talk:{replaceChildren(){}},still:async()=>{},pause:async()=>{},sprungEnde(){},wert(){},W,
+   choose:async()=>1,analyse:async()=>{throw new Error('kein Stockfish nötig')},brich(){},
+   input:async()=>{E.push(['zug',fen]);for(const o of T.orte.filter(x=>x.falle==falle)){const z=new Chess();for(const m of linie(o)){if(z.fen()==fen)return{m:new Chess(fen).move(m)};z.move(m)}}return{aus:true}}};
+  await Kp.spiel(ctx,T,{ich:'b',fallen:[falle]});
+  const o=T.orte.find(x=>x.falle==falle&&E.some(e=>e[0]=='zeig'&&e[1]==Kp.ortFolge(T,x,'f').id));assert.ok(o,'eine Falle von Schwarz erreicht und bestraft');
+  const sagt=E.filter(e=>e[0]=='say').map(e=>e[1]),S=Kp.halbzuege(o.zeig.f);assert.ok(sagt.includes(Kp.SATZ.bestraft));assert.ok(!sagt.includes(falle.strafe),'kein allgemeiner Strafe-Text');
+  const b=E.findIndex(e=>e[1]==Kp.SATZ.bestraft),z=E.findIndex(e=>e[0]=='zeig');assert.ok(b>0&&z>b&&E[z][2]=='b','erst die Strafe ansehen, aus der Sicht von Schwarz');
+  assert.ok(E.findIndex(e=>e[1]==Kp.SATZ.selbst)>z,'danach selbst weiterspielen');
+  // Halbzüge der Folge: gerade Stellen zieht Schwarz (der Lernende), ungerade der Coach
+  const coach=S.filter((x,i)=>i%2&&x.t);assert.ok(coach.length,'der Coach hat in dieser Folge einen eigenen Satz');
+  for(const x of S.filter(x=>x.t))assert.ok(sagt.includes(x.t),'Satz fehlt: '+x.t);
+  for(const x of coach){const i=E.findIndex((e,j)=>j>z&&e[1]==x.t);assert.ok(i>z&&E[i+1]?.[0]=='zug',`Satz des Coachs vor dem nächsten Zug des Lernenden: ${x.t}`)}
  }finally{Math.random=zufall}});
