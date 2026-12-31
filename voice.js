@@ -36,17 +36,19 @@ export const sprechfassung=t=>{let neu=false;const S=sentences(t),s=S.flatMap((x
 // ST.4: geht es so nicht, wird auch am Semikolon zerlegt („{was}; richtig war {best}.“: der Grund ist als ganzer Satz aufgenommen)
 const teilsaetze=t=>t.split(/(?<=[.!?:;])\s+/).filter(Boolean);
 export function segments(text,has,at=[]){return zerlege(text,has,at,sentences)??(/;\s/.test(text)?zerlege(text,has,at,teilsaetze):null)}
-function zerlege(text,has,at,satzweise){const s=satzweise(text),o=[],st=[];for(let i=0,p=0;i<s.length;i++){p=text.indexOf(s[i],p);st.push(p);p+=s[i].length}
- const A=[],dazu=l=>{for(const[k,p]of l){o.push(k);A.push(p)}};
- for(let i=0;i<s.length;){let j=s.length;for(;j>i;j--){const k=norm(s.slice(i,j).join(' '));if(!k||has(k)){k&&dazu([[k,st[i]]]);break}}
-  if(j>i){i=j;continue}
+// SG.2: wenigste Clips über alle Zerlegungen (von hinten), nicht gierig: ein langer Clip vorn darf keinen Satz ohne Clip zurücklassen
+// („Sd6#. Ersticktes Matt.“ ganz, dann fehlt „Dein eigener Springer …“ allein). Bei gleich vielen Clips gilt die zuerst gefundene: der längste Satzbogen.
+function zerlege(text,has,at,satzweise){const s=satzweise(text),st=[];for(let i=0,p=0;i<s.length;i++){p=text.indexOf(s[i],p);st.push(p);p+=s[i].length}
+ const b=Array(s.length+1).fill(null);b[s.length]=[];
+ for(let i=s.length-1;i>=0;i--){let best=null;const nimm=(l,r)=>{if(r&&(!best||l.length+r.length<best.length))best=[...l,...r]};
+  for(let j=s.length;j>i;j--){const k=norm(s.slice(i,j).join(' '));if(!k)nimm([],b[j]);else if(has(k))nimm([[k,st[i]]],b[j])}
   // Zug am Satzanfang, Rest des Satzes notfalls über den Doppelpunkt hinweg; sonst Satzteile, Züge und Zahlen (ST.1)
-  const m=moveParts(s[i]),l=m&&m.parts.map(p=>[norm(p),st[i]]);let e=-1;
+  const m=moveParts(s[i]),l=m&&m.parts.map(p=>[norm(p),st[i]]);
   if(l?.every(([k])=>has(k))){const r=s[i].slice(m.len).replace(/^[\s.,:!?]+/,''),ra=st[i]+s[i].length-r.length;
-   if(!r)e=i+1;else for(e=s.length;e>i;e--){const k=norm([r,...s.slice(i+1,e)].join(' '));if(has(k)){l.push([k,ra]);break}}if(e<=i)e=-1}
-  if(e>0){dazu(l);i=e;continue}
-  const t=teile(s[i],st[i],has);if(!t)return null;dazu(t);i++}
- at.push(...A);return o}
+   if(!r)nimm(l,b[i+1]);else for(let e=s.length;e>i;e--){const k=norm([r,...s.slice(i+1,e)].join(' '));if(has(k))nimm([...l,[k,ra]],b[e])}}
+  if(!has(norm(s[i]))){const t=teile(s[i],st[i],has);if(t)nimm(t,b[i+1])} // steht der Satz ganz, sind Satzteile nie weniger Clips
+  b[i]=best}
+ if(!b[0])return null;at.push(...b[0].map(([,p])=>p));return b[0].map(([k])=>k)}
 // opt.onseg(text, pos) (BE.35): beim Start jedes Clips die Zeichenposition im Text; pos = Länge des Texts: zu Ende gesprochen oder übersprungen
 let idx=null,packs={},q=[],busy=false,idle=[],gen=0;export const miss=new Set;export const opt={on:false,rate:1,onseg:null,spricht:null,halt:null};
 const el=typeof Audio=='undefined'?null:new Audio();const kann=!!el?.canPlayType('audio/mp4; codecs="mp4a.40.2"');
