@@ -87,6 +87,17 @@ const orte=(G,st,f,rng)=>{const L=G.fallen.filter(z=>z.falle.id==f.id).sort(()=>
 export function stand(G,stand_,tag){const st=gstand(stand_),A=G.aeste.map(z=>({id:z.id,s:z.s,san:z.san,anteil:z.anteil,stand:wert(st,z)})),
  F=G.P.fallen.map(f=>{const z=G.fallen.find(z=>z.falle.id==f.id);return{id:f.id,titel:f.titel,art:z.a,stand:wert(st,z)}}),n=naechstes(G,stand_,tag);
  return{aeste:A,fallen:F,gemeistert:A.every(a=>a.stand==2)&&F.every(f=>f.stand==2),naechstes:n&&{teil:n.punkt.teil,ziel:n.z.id}}}
+// GG.7: Stand zum Anzeigen. Ast als Zugfolge ab 4.c3 in deutscher Kurzschrift; Gruppen in Arbeit, neu, sitzt; was als Nächstes dran ist und was zum Meistern fehlt
+export const STAND=['neu','in Arbeit','sitzt'],REGEL='Ein Ast sitzt, wenn du ihn dreimal hintereinander richtig weiterspielst, an mindestens zwei verschiedenen Tagen. Eine Falle sitzt nach drei Erfolgen, die letzten beiden hintereinander, über zwei verschiedene Wege, wo es sie gibt, und einmal in höchstens zehn Sekunden.';
+export const folge=(s,ab=6)=>zuege(s).map((m,i)=>({m:m.replace(/[NBRQK]/g,c=>({N:'S',B:'L',R:'T',Q:'D',K:'K'})[c]),i})).slice(ab).map(({m,i},j)=>i%2?(j?m:`${i+1>>1}…${m}`):`${(i>>1)+1}.${m}`).join(' ');
+export function bericht(G,stand_,tag){const S=stand(G,stand_,tag),z=n=>S.aeste.filter(a=>a.stand==n).length,A={sitzt:z(2),arbeit:z(1),neu:z(0),von:S.aeste.length};
+ const aeste=G.aeste.map((a,i)=>({text:folge(a.s+' '+a.san),stand:S.aeste[i].stand,anteil:a.anteil,pflicht:!!a.pflicht})).sort((a,b)=>[1,0,2][a.stand]-[1,0,2][b.stand]);
+ const fallen=S.fallen.map(f=>({titel:f.titel,art:f.art=='s'?'stellen':'meiden',stand:f.stand})),fa=fallen.filter(f=>f.stand<2).length,n=S.naechstes&&G.ziel(S.naechstes.ziel);
+ const naechstes=n?n.art=='ast'?`Als Nächstes: der Ast ${folge(n.s+' '+n.san)}.`:`Als Nächstes: die Falle „${n.falle.titel}“ (${n.a=='s'?'stellen':'meiden'}).`
+  :S.gemeistert?'Heute ist nichts fällig.':'Für heute ist alles geübt. Komm an einem anderen Tag wieder, denn ein Ast sitzt erst an zwei verschiedenen Tagen.';
+ const fehlt=S.gemeistert?'Gemeistert: Jeder Ast und jede Falle sitzt. Wiederholen hält es frisch.'
+  :`Zum Meistern fehlen noch ${A.von-A.sitzt} von ${A.von} Ästen und ${fa} von ${fallen.length} Fallen.`;
+ return{aeste:A,liste:aeste,fallen,naechstes,fehlt,regel:REGEL,gemeistert:S.gemeistert}}
 export const gemeistert=(G,stand_)=>{const st=gstand(stand_);return G.aeste.every(z=>wert(st,z)==2)&&G.P.fallen.every(f=>wert(st,G.fallen.find(z=>z.falle.id==f.id))==2)};
 // Nächstes Ziel und der Übungspunkt dazu (kürzester Weg). null: heute ist nichts fällig
 export function naechstes(G,stand_,tag,rng=Math.random){const st=gstand(stand_);
