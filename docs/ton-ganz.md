@@ -325,8 +325,8 @@ Größte Pakete (bei 14 Z/s; `preload()` in `voice.js` lädt beim Öffnen einer 
 - `audio/index.json` steht im Vorab-Cache (`sw.js:3`, Liste `F`) und wird vor dem ersten Satz gebraucht: ≈ 1,1 MB, je neuem Clip ≈ 33 B mehr.
 - Ein Satz lädt nur den Teil (≈ 1 MB), in dem sein Clip liegt (`voice.js:78` `pack`, aus `pump`).
 - `preload()` (`voice.js:81`) lädt beim Öffnen einer Lektion, einer Folge oder eines Kapitels **alle** Teile ihres Pakets und dazu `zuege`. Beim
-  Kapitel Vorstoß sind das ≈ 32 MB auf einmal, bei Göring ≈ 15 MB. `preload('kurs-…')` (`app.js:1077`, `app.js:1371`) trifft nichts: Kurston hat
-  eigene Indizes (`tools/pakete.mjs:6` lässt `kurs-*` aus dem Hauptindex), `preload` sucht nur dort. Meisterkurse laden also schon heute Satz für Satz.
+  Kapitel Vorstoß sind das ≈ 32 MB auf einmal, bei Göring ≈ 15 MB. `preload('kurs-…')` (`app.js:1077`, `app.js:1371`) lädt nur `zuege`, nichts vom Kurs:
+  Kurston hat eigene Indizes (`tools/pakete.mjs:6` lässt `kurs-*` aus dem Hauptindex), `preload` sucht nur dort. Meisterkurse laden also schon heute Satz für Satz.
 
 ### Was am Handy bleibt
 
