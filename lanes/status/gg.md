@@ -3,14 +3,13 @@
 ## Nächster Schritt
 
 GG.7 Teil 3 (Nachricht gg-einbau1; Grenzen: zusätzlich `kurse-lauf.js`, `kurse-seite.js`, `kurse.html`, `app.js`, `style.css` nur eigene Klassen,
-`tools/stimme.mjs`; nicht `kapitel.js`, `sw.js`, `kurse/index.json`, `kurse/merksprueche.json`, `kurse/stufen.json`). Teil 1 (Export, Worker) und
-Teil 2 (Üben im Film, „Weiter üben“) sind fertig, siehe „Stand 31.12. (GG.7 Teil 2)“. Jetzt: (3) sichtbar `stand(G,LZ,tag)`: je Ast und Falle neu / in Arbeit /
-sitzt, was als Nächstes dran ist, ehrlich was zum Meistern fehlt (z. B. nach dem Film über den Knöpfen und als Kursseite). (4) Statistik-Tafel bei 390×800
+`tools/stimme.mjs`; nicht `kapitel.js`, `sw.js`, `kurse/index.json`, `kurse/merksprueche.json`, `kurse/stufen.json`). Fertig: Teil 1 (Export, Worker),
+Teil 2 (Üben im Film, „Weiter üben“), (3) Stand-Karte (siehe „Stand 31.12. (GG.7 Teil 3a)“). Jetzt: (4) Statistik-Tafel bei 390×800
 (eigene Klasse am Tafel-Container, `stufen` beachten oder scrollen). (5) `KAPN` um `goering` (Weiß-Seite, statische Zuordnung Kapitel→Seite statt Modul laden;
 `kapKnopf`/`kapSeite` nennen fest „Der Vorstoß“ und „Du Caro-Kann, ich Weiß“ → je Kapitel aus `K.titel`/`K.side`), `tools/stimme.mjs`-Listen (Kapitel `goering`,
 Sätze aus `texte(P)`, darin die neuen SATZ `muster_nein`, `ohne_engine`, `ueberspringen`). (6) Browserprobe 390×800 und 412×790, hell und dunkel, Port 9003
-(`index.html#kurs=e-goering`): Kurs starten, eine Übung richtig, eine mit Fehler und zweitem Versuch, Abbruch (Überspringen), Neuladen mit erhaltenem Stand;
-Bilder ansehen. Danach ready und `done: true`, kein Push. Je Runde ein Commit mit grünem Gate.
+(`index.html#kurs=e-goering`): Kurs starten, eine Übung richtig, eine mit Fehler und zweitem Versuch, Abbruch (Überspringen), Neuladen mit erhaltenem Stand,
+Stand-Karte `.gst` nach dem Film (passt sie, klappen Fallen/Äste auf); Bilder ansehen. Danach ready und `done: true`, kein Push. Je Runde ein Commit mit grünem Gate.
 
 ## Verdrahtung (vollständig, Stand nach GG.5)
 
@@ -39,6 +38,16 @@ Bilder ansehen. Danach ready und `done: true`, kein Push. Je Runde ein Commit mi
 - Statistik-Tafel (`kurse-lauf.js`/`app.js`): zeigt am Handy alle Stufen samt Großmeister, `stufen` wirkt nur im Film; bei 390×800 ragt der
   Großmeister-Block hinaus → `stufen` auch in der App beachten oder Tafel scrollen.
 - `tools/stimme.mjs`: Kapitel `goering` in die Kapitel-Liste, Sätze aus `texte(P)`; `tests/goering-kapitel.test.mjs` prüft das danach mit.
+
+## Stand 31.12. (GG.7 Teil 3a: Stand sichtbar)
+
+- `kapitel/goering-stand.js` `bericht(G, stand, tag)`: `fehlt` („Zum Meistern fehlen noch x von 82 Ästen und y von 6 Fallen.“ bzw. „Gemeistert: …“),
+  `naechstes` (Ast als Zugfolge ab 4.c3 in deutscher Kurzschrift, `folge()`, oder Falle mit „stellen“/„meiden“; ohne Fälliges ehrlich: zweiter Tag nötig),
+  Zahlen je neu / in Arbeit / sitzt, `liste` (in Arbeit zuerst, sonst Baumreihenfolge), `fallen`, `regel` (wann Ast und Falle sitzen, wie `sitzt`/`beherrscht`).
+- `kurse-lauf.js` `goeringStand(R, Gs.STAND)` → HTML-Karte `.gst` (maskiert): oben fehlt + Nächstes + Zahlen, aufklappbar Fallen und Äste, unten die Regel.
+- `app.js` `kursStart`: Karte nach dem Film über den Knöpfen und nach jeder „Weiter üben“-Runde (`gz()`); nur angezeigt, nicht gesprochen (kein Ton nötig).
+- `style.css`: nur `.gst` (Karte wie die Tafel, Abzeichen `g1` Tint, `g2` grün). Noch nicht im Browser angesehen → (6).
+- Test in `tests/goering-lauf.test.mjs` (11 Tests). Gate 31.12.: 2268 pass, 0 fail (ein zeitabhängiger BE.35-Test war einmal rot, beim Wiederholen grün); check ok.
 
 ## Stand 31.12. (GG.7 Teil 2: Üben im Kursfilm)
 

@@ -1,6 +1,6 @@
 // GG.7: Üben im Kursfilm (kurse-lauf.js: ctx.ueben in spiele, goeringUebung) mit dem Baum aus kapitel/goering-stand.js, ohne Engine und ohne DOM.
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {Chess} from '../chess.js';import {epd} from '../kurse.js';
-import * as Gs from '../kapitel/goering-stand.js';import {spiele,goeringUebung,SAETZE} from '../kurse-lauf.js';
+import * as Gs from '../kapitel/goering-stand.js';import {spiele,goeringUebung,goeringStand,SAETZE} from '../kurse-lauf.js';
 
 const lies=n=>JSON.parse(fs.readFileSync(new URL('../'+n,import.meta.url),'utf8'));
 const K=lies('kurse/e-goering.json'),G=Gs.baue(Gs.auspacken(lies('kapitel/goering-plan.json')),K);
@@ -88,3 +88,21 @@ test('Kursfilm: Einstieg per Link und „Vor“ lösen keine Übung für übersp
 
 test('Kursfilm e-goering: jeder Übungspunkt liegt hinter einem Schritt des Films',()=>{
  for(const p of G.punkte)assert.ok(Number.isInteger(p.nach),'nach '+p.teil);assert.equal(new Set(G.punkte.map(p=>p.nach)).size,G.punkte.length,'je Schritt höchstens ein Punkt')});
+
+test('Göring-Stand: neu, in Arbeit, sitzt je Ast und Falle; Nächstes und was zum Meistern fehlt',async()=>{
+ const leer=Gs.bericht(G,{},1);assert.deepEqual(leer.aeste,{sitzt:0,arbeit:0,neu:G.aeste.length,von:G.aeste.length});assert.equal(leer.gemeistert,false);
+ assert.equal(leer.fehlt,`Zum Meistern fehlen noch ${G.aeste.length} von ${G.aeste.length} Ästen und ${G.P.fallen.length} von ${G.P.fallen.length} Fallen.`);
+ assert.match(leer.naechstes,/^Als Nächstes: (der Ast 4\.c3|die Falle „)/);assert.equal(leer.liste.length,G.aeste.length);assert.equal(leer.fallen.length,G.P.fallen.length);
+ assert.equal(Gs.folge('e4 e5 Nf3 Nc6 d4 exd4 c3 dxc3 Nxc3 Bb4 Bc4 Bxc3+ bxc3 Nf6 e5 d5'),'4.c3 dxc3 5.Sxc3 Lb4 6.Lc4 Lxc3+ 7.bxc3 Sf6 8.e5 d5');
+ assert.equal(Gs.folge('e4 e5 Nf3 Nc6 d4 exd4 c3 dxc3',7),'4…dxc3');
+ // eine richtige Übung: gebuchte Äste stehen „in Arbeit“ und vorn in der Liste, die Zahl der neuen sinkt
+ const stand={},U=neu(G.punkte[1],stand),o=ctxU(U,stand);const r=await goeringUebung(o.ctx,Gs,G,U,{warte:w}),B=Gs.bericht(G,stand,1),n=new Set(r.ergebnis.aeste.map(a=>a.id)).size;
+ assert.equal(B.aeste.arbeit,n);assert.equal(B.aeste.neu,G.aeste.length-n);assert.ok(B.liste.slice(0,n).every(x=>x.stand==1));assert.ok(B.liste.slice(n).every(x=>x.stand==0));
+ // alles sitzt: gemeistert, nichts fällig am selben Tag
+ const voll={kap:{goering:{f:{},s:{},a:{}}}},st=voll.kap.goering;for(const a of G.aeste)st.a[a.id]={n:3,ok:3,r:3,tage:[1,2,3],t:99};
+ for(const f of G.P.fallen){const a=G.fallen.find(z=>z.falle.id==f.id).a;st.f[f.id]={[a]:{n:3,ok:3,r:3,w:f.orte.map(o=>o.weg),z:1,t:99}}}
+ const M=Gs.bericht(G,voll,3);assert.equal(M.gemeistert,true);assert.equal(M.naechstes,'Heute ist nichts fällig.');assert.match(M.fehlt,/^Gemeistert/);assert.equal(M.aeste.sitzt,G.aeste.length);
+ // Karte: Zahlen, Nächstes, Fallen und Äste aufklappbar, Text maskiert
+ const h=goeringStand(B,Gs.STAND);assert.ok(h.startsWith('<div class="gst"'));assert.ok(h.includes(B.fehlt)&&h.includes(B.naechstes.replace(/"/g,'&quot;')));
+ assert.equal((h.match(/<li>/g)||[]).length,G.aeste.length+G.P.fallen.length);assert.equal((h.match(/<details>/g)||[]).length,2);assert.ok(h.includes('in Arbeit</em>'));
+ assert.ok(!goeringStand({...B,naechstes:'<b>'},Gs.STAND).includes('<p><b></p>'))});

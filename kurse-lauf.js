@@ -228,3 +228,11 @@ export async function goeringUebung(ctx,Gs,G,U,{warte=ms=>new Promise(r=>setTime
  // im Film (weiter): Ergebnis und Schlussstellung bleiben stehen, bis „Weiter“ (WEITER_MS nur als Rückfall)
  if(o&&weiter){acts(klein([['Weiter',()=>weck('weiter'),1]]));await Promise.race([warten(),warte(WEITER_MS)]);alive();acts([])}
  return{ende:U.ende,abbruch:!!U.abbruch,ergebnis:o}}
+
+// GG.7: Stand des Göring-Kurses als Karte unter dem Gespräch (nach dem Film und nach jeder Wiederholung). R = Gs.bericht(G, stand, tag).
+// Oben ehrlich, was zum Meistern fehlt, und was als Nächstes dran ist; aufklappbar die Fallen und die Äste (in Arbeit zuerst) je neu / in Arbeit / sitzt
+const hx=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+export function goeringStand(R,ST=['neu','in Arbeit','sitzt']){const A=R.aeste,f=R.fallen.filter(x=>x.stand==2).length,mk=(t,s)=>`<li><span>${hx(t)}</span><em class="g${s}">${ST[s]}</em></li>`;
+ return`<div class="gst" role="status"><b>${hx(R.fehlt)}</b><p>${hx(R.naechstes)}</p><p class="gz">Äste: ${A.sitzt} sitzen · ${A.arbeit} in Arbeit · ${A.neu} neu. Fallen: ${f} von ${R.fallen.length} sitzen.</p>`
+  +`<details><summary>Fallen</summary><ul>${R.fallen.map(x=>mk(`${x.titel} (${x.art})`,x.stand)).join('')}</ul></details>`
+  +`<details><summary>Äste</summary><ul>${R.liste.map(x=>mk(x.text,x.stand)).join('')}</ul></details><p class="gz">${hx(R.regel)}</p></div>`}

@@ -283,3 +283,9 @@ dialog.zg input[aria-invalid=true]{box-shadow:0 0 0 2px var(--red)}
 .tafel .z[role=button]{cursor:pointer;margin:0 -4px;padding:0 4px;border-radius:6px}.tafel .z.an{background:color-mix(in srgb,var(--tint) 13%,transparent)}.tafel .z[role=button]:focus-visible{outline:2px solid var(--tint);outline-offset:-1px}
 .tafel .z small{font-size:11px;color:var(--sec)}.tafel .z>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tafel .z .wenig{grid-column:3/-1;font-size:13px;color:var(--sec)}
 @container (max-width:470px){.tafel .z{grid-template-columns:3.3em 3.7em repeat(2,minmax(0,1fr))}.tafel .z>span:nth-of-type(3){display:none}}
+/* GG.7: Stand des Göring-Kurses im Gespräch (kurse-lauf.js goeringStand) */
+#talk .gst{flex:none;align-self:stretch;max-width:62ch;padding:9px 12px;border-radius:12px;background:var(--card);box-shadow:0 0 0 .5px var(--sep);color:var(--label);font-size:15px;line-height:1.38}
+#talk .gst p{position:static;margin:4px 0 0;padding:0;max-width:none;border-radius:0;background:none;color:inherit;font-size:inherit;animation:none;box-shadow:none}#talk .gst p.gz{color:var(--sec);font-size:13px}
+.gst summary{margin-top:6px;min-height:32px;display:flex;align-items:center;cursor:pointer;color:var(--tint);font-weight:600}.gst ul{margin:2px 0 0;padding:0;list-style:none}
+.gst li{display:flex;justify-content:space-between;gap:8px;align-items:baseline;padding:3px 0;border-top:.5px solid var(--sep);font-size:14px}.gst li span{min-width:0;overflow-wrap:anywhere}
+.gst em{flex:none;font-style:normal;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;background:var(--fill);color:var(--sec)}.gst em.g1{color:var(--tint)}.gst em.g2{background:var(--green-bg);color:var(--green-tx)}

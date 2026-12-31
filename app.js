@@ -1360,7 +1360,7 @@ function kursStart(id,ab=1,zu=null){start('Meisterkurs',async()=>{wert(null,1);c
   if(MS){$('#talk').replaceChildren();say(MS,'merk')}
   // Vertiefung ausgelassen: „Vertiefung ansehen“ merkt Ja für den ersten ausgelassenen tiefer-Teil und startet dort (KU.9c: Wahl je Teil)
   const tn=LZ&&Ku.kapitel(K).find(t=>t.tiefer&&Ln.kursTiefer(LZ,id,t.nr)===false)?.nr;
-  const mu=K.art=='muster'&&(K.geht?.length||K.gehtNicht?.length),ue=K.ueben?.length?K.ueben:null,g=GU&&await GU,gn=()=>g&&g.m.naechstes(g.G,gst(),Ln.tag());a();
+  const mu=K.art=='muster'&&(K.geht?.length||K.gehtNicht?.length),ue=K.ueben?.length?K.ueben:null,g=GU&&await GU,gn=()=>g&&g.m.naechstes(g.G,gst(),Ln.tag()),gz=()=>g&&$('#talk').insertAdjacentHTML('beforeend',Kl.goeringStand(g.m.bericht(g.G,gst(),Ln.tag()),g.m.STAND));a();gz();   // GG.7: Stand über den Knöpfen
   const v=await choose([zu&&[`Zurück zu „${zu.titel}“`,'z',1],mu&&['Geht das hier?','g',!zu],ue&&[Kl.SAETZE.ueben,'u',!zu&&!mu],gn()&&['Weiter üben','gu',!zu&&!mu&&!ue],['Noch einmal','w',!zu&&!mu&&!ue&&!gn()],tn&&['Vertiefung ansehen','t'],['Fertig','x']].filter(Boolean));a();if(v=='x')return tab('lessons');
   if(v=='z')return kursStart(zu.id,zu.nr);
   if(v=='t'){Ln.kursTiefer(LZ,id,tn,true);Ln.speichern(LZ);ab=tn}
@@ -1369,7 +1369,7 @@ function kursStart(id,ab=1,zu=null){start('Meisterkurs',async()=>{wert(null,1);c
     engine:async f=>{const r=await rechne(f,{ms:400});a();return r?.best},bewerte:async f=>{const[r]=await rechne(f,{ms:1500});a();return r?.cp==null?null:new Chess(f).turn()=='w'?r.cp:-r.cp}},ue[x],{nr:x+1,von:ue.length});a();
    const wn=x+1<ue.length;u=await choose([wn&&['Nächste Übung','n',r.bestanden!==false],['Noch einmal','u',r.bestanden===false],['Zurück zum Kurs','w'],['Fertig','x',r.bestanden!==false&&!wn]].filter(Boolean));a();if(u=='x')return tab('lessons');ab=1}
   // GG.7: Wiederholen nach Plan (naechstes: Schwaches zuerst), ohne Ankündigung
-  for(let u=v,n;u=='gu'&&(n=gn());){await gUeb(g,n.punkt,{ziel:n.z.id});u=await choose([gn()&&['Weiter üben','gu',1],['Zurück zum Kurs','w',!gn()],['Fertig','x']].filter(Boolean));a();if(u=='x')return tab('lessons');ab=1}
+  for(let u=v,n;u=='gu'&&(n=gn());){await gUeb(g,n.punkt,{ziel:n.z.id});gz();u=await choose([gn()&&['Weiter üben','gu',1],['Zurück zum Kurs','w',!gn()],['Fertig','x']].filter(Boolean));a();if(u=='x')return tab('lessons');ab=1}
   // KU.7b: gemischte Übung „Geht das hier?“ (auch mehrmals hintereinander); zuletzt falsche Stellen kommen zuerst, das Ergebnis je Stelle steht in LZ (Ln.kursMuster)
   for(let u=v;u=='g';){await Promise.race([lernen().catch(()=>{}),wait(1500)]);a();await Kl.uebe({B,say,acts,bar,line,tick,alive:a,talk:$('#talk'),hush:V.hush,quiet:V.quiet,input,wert:kw,
     muster:e=>{if(LZ){Ln.kursMuster(LZ,id,e);Ln.speichern(LZ)}}},K,Ku.mischung(K,undefined,Math.random,LZ?Ln.kursMuster(LZ,id):[]));a();$('#title').textContent=K.titel;
