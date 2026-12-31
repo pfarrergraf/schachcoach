@@ -26,9 +26,14 @@
 - Unterschied ist in `tools/ton-ganz.mjs` weiter nicht gemessen; die Form der Blase (ein Satz je `say` in `baum.js ruHilfe`) ist aus dem Quelltext gelesen.
 - `voice.js segments()` zerlegt jetzt mit den wenigsten Clips über alle Zerlegungen statt gierig: Mit den neuen ganzen Clips ließ die gierige Suche
   sonst einen Satz ohne Clip zurück (`tests/voice.test.mjs`, Nebenvarianten: „Sd6#. Ersticktes Matt.“ ganz, dann „Dein eigener Springer …“ allein).
+  Geprüft über alle 17 579 Blasen von `tools/ton-ganz.mjs`: gegen die alte und die neue Sammlung ordnen gierig (main) und neu jede Form gleich ein
+  (ganz / Satzgrenzen / im Satz / stumm), also kein zusätzlicher Schnitt im Satz, solange die neuen Clips noch nicht aufgenommen sind.
 - `tools/ton-ganz.mjs` dauert jetzt ≈ 60 s allein (≈ 90 s neben dem Gate), weil `tools/stimme.mjs` ≈ 20 s länger lädt (vor allem `gegnerSatz` über 2 566 Gegnerzüge im Baum).
 
 ## Nächster Schritt
-SG.3: Stockfish-Antworten außerhalb der Daten (Widerlegung, Coach-Partie, Vertiefung, Sparring): Sätze so umformen, dass wenige ganze Sätze reichen
-(„Der Springer geht nach e5.“ je Figur und Feld einmal; Grund als eigener Satz in eigener Blase), `segments()` bevorzugt den ganzen Clip und klebt nur an
-Satzgrenzen. Häufigste Fälle: `docs/ton-ganz.md`, Abschnitt „Häufigste Fälle“. Davor oder danach: `onseg` anteilig im ganzen Clip (siehe oben).
+1. Eigene kleine Scheibe vor SG.3: `voice.js` meldet bei einem Clip über mehrere Sätze `onseg` anteilig nach Zeichen über `currentTime`
+   (BE.35 in `app.js vorfuehren` bleibt sonst beim ersten Satz). Test mit gedachtem Index und erfundener Dauer.
+2. SG.3: Stockfish-Antworten außerhalb der Daten (Widerlegung, Coach-Partie, Vertiefung, Sparring): Sätze so umformen, dass wenige ganze Sätze reichen
+   („Der Springer geht nach e5.“ je Figur und Feld einmal; Grund als eigener Satz in eigener Blase). Die Regel „ganzer Clip zuerst, Schnitte nur an
+   Satzgrenzen, im Satz nur gegen Stille“ gehört in die Kosten von `zerlege()` in `voice.js` (heute: wenigste Clips). Vorlagen in `widerlegung.js`/`warum.js`
+   sind keine Spur-Dateien: unter `wiring`. Häufigste Fälle: `docs/ton-ganz.md`.
