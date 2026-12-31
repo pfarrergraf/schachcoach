@@ -52,9 +52,9 @@ function zerlege(text,has,at,satzweise){const s=satzweise(text),st=[];for(let i=
 // opt.onseg(text, pos) (BE.35): beim Start jedes Clips die Zeichenposition im Text; pos = Länge des Texts: zu Ende gesprochen oder übersprungen
 // Deckt ein Clip mehrere Sätze (SG.2: ganze Blase), meldet onseg jeden weiteren Satzanfang, sobald der Clip so weit ist: Anteil der Dauer nach
 // Länge der Sprechfassung. satzZeiten(text, von, bis): Zeichenbereich des Clips -> [{pos, anteil}] je Satzanfang darin, ohne den ersten
-// und ohne Schnitt nach nackter Zugnummer („Nach 12. Sd6#“, wie zeigen.js saetze)
-export function satzZeiten(text,von,bis){const s=sentences(text),o=[],L=n=>speak(text.slice(von,n)).length,g=L(bis);
- for(let i=0,p=0;i<s.length;i++){p=text.indexOf(s[i],p);if(p>von&&p<bis&&!/(^|[\s(])\d+\.\s*$/.test(text.slice(0,p)))o.push({pos:p,anteil:g?L(p)/g:(p-von)/(bis-von)});p+=s[i].length}return o}
+// und ohne Schnitt nach nackter Zugnummer („Nach 12. Sd6#“); schneidet wie zeigen.js saetze auch an „…“ und Zeilenumbruch, lieber einmal zu oft
+export function satzZeiten(text,von,bis){const o=[],L=n=>speak(text.slice(von,n)).length,g=L(bis);
+ for(const m of text.matchAll(/[.!?:…]+\s+|\n\s*/g)){const p=m.index+m[0].length;if(p>von&&p<bis&&!/(^|[\s(])\d+\.\s*$/.test(text.slice(0,p)))o.push({pos:p,anteil:g?L(p)/g:(p-von)/(bis-von)})}return o}
 let idx=null,packs={},q=[],busy=false,idle=[],gen=0;export const miss=new Set;export const opt={on:false,rate:1,onseg:null,spricht:null,halt:null};
 const el=typeof Audio=='undefined'?null:new Audio();const kann=!!el?.canPlayType('audio/mp4; codecs="mp4a.40.2"');
 // Kurston (KU): je Kurs ein eigener Index <KURSTON><id>/index.json, dazu fest/ für die festen Sätze; Paketnamen relativ zum Index. Der Ordner

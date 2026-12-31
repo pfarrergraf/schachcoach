@@ -8,7 +8,10 @@ test('satzZeiten: jeder weitere Satzanfang im Clip mit Anteil nach Sprechlänge'
  const g=speak(T).length;for(const{pos,anteil}of z)assert.equal(anteil,speak(T.slice(0,pos)).length/g);
  assert.ok(z[0].anteil>0&&z[0].anteil<z[1].anteil&&z[1].anteil<1);
  // nur Sätze innerhalb des Clips, der Anfang des Clips selbst nicht
- assert.deepEqual(satzZeiten(T,0,24),[]);assert.deepEqual(satzZeiten(T,24,T.length).map(x=>x.pos),[51]);assert.deepEqual(satzZeiten(T,5,5),[])});
+ assert.deepEqual(satzZeiten(T,0,24),[]);assert.deepEqual(satzZeiten(T,24,T.length).map(x=>x.pos),[51]);assert.deepEqual(satzZeiten(T,5,5),[]);
+ // jeder Satzanfang von zeigen.js (danach richtet sich app.js satzSt) ist dabei, auch nach „…“ und Zeilenumbruch
+ for(const t of ['Er zögert … Dann schlägt Sxe5 zu.','Erster Absatz\nZweiter Absatz: Le2 hält.','Nach 10…Se7 gewinnt Txe5 die Figur. Gut.']){const a=satzZeiten(t,0,t.length).map(x=>x.pos);
+  for(const x of saetze(t).slice(1))assert.ok(a.includes(x.von),`${t}: Satz ab ${x.von} fehlt (${a})`)}});
 // Attrappe: ein Clip für den ganzen Text, Dauer 10 s, timeupdate alle 0,5 s
 test('pump: ein Clip über drei Sätze meldet die Satzanfänge während des Clips, in Reihenfolge, dann das Ende',async()=>{
  const alt={fetch:globalThis.fetch,Audio:globalThis.Audio,c:URL.createObjectURL,r:URL.revokeObjectURL},log=[];let el;

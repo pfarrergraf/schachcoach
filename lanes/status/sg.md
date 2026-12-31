@@ -22,7 +22,8 @@
   Die heutige Gesamtgröße des Tonordners kennt nur der Integrator; Eichung: Bytes im Index ÷ Zeichen der Texte.
 - Gelöst (31.12., Scheibe nach SG.2): Deckt ein Clip mehrere Sätze, meldet `voice.js` jetzt jeden weiteren Satzanfang über `onseg`, sobald der Clip
   so weit ist (`timeupdate`, `currentTime / duration` gegen den Anteil der Sprechfassung, `satzZeiten()`; kein Schnitt nach nackter Zugnummer wie in
-  `zeigen.js saetze`). BE.35 (`app.js vorfuehren`) läuft so im ganzen Clip mit; ein spätes `timeupdate` nach dem Clip meldet nichts mehr.
+  `zeigen.js saetze`, dazu Schnitte an `…` und Zeilenumbruch; über alle 37 453 Sprechfassungen der Sammlung fehlt kein Satzanfang von `zeigen.js saetze`). Liefert der Browser
+  keine endliche Dauer, bleibt es beim alten Verhalten (Meldung nur an den Clipgrenzen). BE.35 (`app.js vorfuehren`) läuft so im ganzen Clip mit; ein spätes `timeupdate` nach dem Clip meldet nichts mehr.
   Test: `tests/sg-onseg.test.mjs` (gedachter Index, Attrappe mit 10 s Dauer). `app.js` unverändert. Die neuen ganzen Clips dürfen nach dem Merge ausgeliefert werden.
 - Unterschied ist in `tools/ton-ganz.mjs` weiter nicht gemessen; die Form der Blase (ein Satz je `say` in `baum.js ruHilfe`) ist aus dem Quelltext gelesen.
 - `voice.js segments()` zerlegt jetzt mit den wenigsten Clips über alle Zerlegungen statt gierig: Mit den neuen ganzen Clips ließ die gierige Suche
