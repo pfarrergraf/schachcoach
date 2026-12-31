@@ -1231,7 +1231,7 @@ test('BE.35: segments liefert je Clip die Zeichenposition, Rückgabe unveränder
  const at3=[];V.segments('Eins. Zwei.',k=>k=='eins zwei',at3);assert.deepEqual(at3,[0])});
 test('BE.35: voice.js meldet beim Start jedes Clips Text und Position, am Ende die Länge; Tempo teilt die Zeit',async()=>{const zurueck=attrappe35();
  try{for(const r of [1,1.5,2]){const {V,groesse}=await stimme35('v'+r,[120,60,90,100]);attrappe35.groesse=groesse;V.opt.on=true;V.setRate(r);
-  const log=[],t0=Date.now();V.opt.onseg=(t,p)=>log.push([t,p,Date.now()-t0]);V.talk(T35);await V.quiet();
+  const log=[],t0=performance.now();V.opt.onseg=(t,p)=>log.push([t,p,performance.now()-t0]);V.talk(T35);await V.quiet();
   assert.deepEqual(log.map(x=>x[1]),[0,24,28,40,T35.length],'Tempo '+r);assert.ok(log.every(x=>x[0]===T35));
   const soll=[0,120,180,270,370].map(x=>x/r);log.slice(1).forEach((x,i)=>assert.ok(x[2]>=soll[i+1]-5&&x[2]<soll[i+1]+150,`Tempo ${r}, Clip ${i+1}: ${x[2]} statt ${soll[i+1]}`))}
   // fehlt ein Clip, bleibt sie stumm und meldet nur das Ende (die Vorführung fällt auf die Schätzung zurück)
@@ -1240,13 +1240,13 @@ test('BE.35: voice.js meldet beim Start jedes Clips Text und Position, am Ende d
 // vorfuehren aus app.js mit der Stimme aus voice.js (Attrappe): Bild je Satz, der zweite Satz mit einem Zug
 const buehne35=async(tag,{rate=1,on=true,laenge=[200,100,150,180],ohne=-1,extra=[]}={})=>{const {V,groesse}=await stimme35(tag,laenge,ohne,extra);attrappe35.groesse=groesse;
  const app=datei('app.js'),a=app.indexOf('let VF=null'),code=app.slice(a,app.indexOf('\n// Antippen: Satz',a))+'\n'+app.match(/\nV\.opt\.onseg=.*\n/)[0];
- const t0=Date.now(),bilder=[],segs=[],B={game:{fen:()=>'X'},_can:null,zeig(b){if(b)bilder.push([b.satz,b.zug,Date.now()-t0,b.p])}};
+ const t0=performance.now(),bilder=[],segs=[],B={game:{fen:()=>'X'},_can:null,zeig(b){if(b)bilder.push([b.satz,b.zug,performance.now()-t0,b.p])}};
  const f=new Function('$','B','S','V','Zg','ank',code+'\nreturn {vorZeig}')(s=>({hidden:true}),B,{zv:'auto',rate},V,await import('../zeigen.js'),null);
- V.opt.on=on;V.setRate(rate);const o=V.opt.onseg;V.opt.onseg=(t,p)=>{segs.push([p,Date.now()-t0,t]);o(t,p)};
+ V.opt.on=on;V.setRate(rate);const o=V.opt.onseg;V.opt.onseg=(t,p)=>{segs.push([p,performance.now()-t0,t]);o(t,p)};
  return {V,f,bilder,segs,t0}};
 const takt35=async(tag,{ms=[1,10,5000,1],ton=true,...o}={})=>{const {V,f,bilder,segs,t0}=await buehne35(tag,o);
  const P=[{satz:0,ms:ms[0]},{satz:1,ms:ms[1]},{satz:1,zug:'Sf3',ms:ms[2]},{satz:2,ms:ms[3]}];
- if(ton)V.talk(T35);await f.vorZeig({t:T35,v:T35,fen:'X',brett:'X'},{P,ton});return {bilder,segs,ende:Date.now()-t0}};
+ if(ton)V.talk(T35);await f.vorZeig({t:T35,v:T35,fen:'X',brett:'X'},{P,ton});return {bilder,segs,ende:performance.now()-t0}};
 test('BE.35: Satzwechsel auf dem Brett folgt der Stimme, auch bei Tempo 1,5 und 2',async()=>{const zurueck=attrappe35();
  try{for(const rate of [1,1.5,2]){const {bilder,segs}=await takt35('a'+rate,{rate}),bei=p=>segs.find(x=>x[0]==p)[1];
   assert.deepEqual(bilder.map(x=>x.slice(0,2)),[[0,undefined],[1,undefined],[1,'Sf3'],[2,undefined]],'Tempo '+rate);
@@ -1269,7 +1269,7 @@ test('BE.35: zwei Blasen nacheinander – die erste hängt nicht an der zweiten;
  try{// A: ein Clip für drei Sätze (zusammengefasst), gleich danach B (T35) mit eigener Vorführung
   const A='Erster Satz hier. Zweiter Satz da. Dritter Satz dort.',{V,f,bilder,segs,t0}=await buehne35('zwei',{extra:[[A,200]]});
   const PA=[{satz:0,ms:1,p:'A'},{satz:1,ms:50,p:'A'},{satz:2,ms:50,p:'A'}],PB=[{satz:0,ms:1,p:'B'},{satz:1,ms:10,p:'B'},{satz:1,zug:'Sf3',ms:5000,p:'B'},{satz:2,ms:1,p:'B'}];
-  V.talk(A);let endeA=0;const a=f.vorZeig({t:A,v:A,fen:'X',brett:'X'},{P:PA,ton:true}).then(()=>endeA=Date.now()-t0);
+  V.talk(A);let endeA=0;const a=f.vorZeig({t:A,v:A,fen:'X',brett:'X'},{P:PA,ton:true}).then(()=>endeA=performance.now()-t0);
   V.talk(T35);const b=f.vorZeig({t:T35,v:T35,fen:'X',brett:'X'},{P:PB,ton:true});await Promise.all([a,b]);
   const bei=(t,p)=>segs.find(x=>x[2]==t&&x[0]==p)[1];
   assert.deepEqual(segs.filter(x=>x[2]==A).map(x=>x[0]),[0,A.length]);
