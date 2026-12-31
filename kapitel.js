@@ -110,7 +110,7 @@ export const besserSatz=(c,statt,best)=>`Besser als ${zugNr(c,statt)} ist für $
 export function ortFolge(T,o,art,side=o.opfer){const vor=stellung(T,o.weg),z=o.zeig?.[art];let s=o.weg,schritte=z;
  if(art=='f'){s=(o.weg+' '+o.zug).trim();if(!z){const e=kante(T,o.n,o.zug);schritte=(e&&e[4]>=0?folge(T,e[4],4):[]).map(m=>[m,''])}if(o.frei)schritte=[o.text,...schritte]}
  else if(!z){const b=T.k[o.n]?.[0]?.[0];schritte=b?[[b,besserSatz(vor,o.zug,b)],o.text]:[o.text]}
- return{id:`ort:${o.falle.id}:${o.weg}:${art}`,side,titel:o.falle.titel,teile:[{k:art=='b'?'Besser':o.frei?'So geht es weiter':'Die Strafe',s:(T.start+' '+s).trim(),z:schritte}]}}
+ return{id:`ort:${o.falle.id}:${o.weg}:${o.zug}:${art}`,side,titel:o.falle.titel,teile:[{k:art=='b'?'Besser':o.frei?'So geht es weiter':'Die Strafe',s:(T.start+' '+s).trim(),z:schritte}]}}
 // Halbzüge einer Folge: [{san, t}], t = Satz beim letzten Zug seines Schritts (wie folgen.js bilder)
 export const halbzuege=z=>z.flatMap(x=>{if(typeof x=='string')return[];const m=x[0].split(' ').filter(Boolean);return m.map((san,i)=>({san,t:i==m.length-1?x[1]:''}))});
 // Werte für die Leiste (cp aus Sicht von Weiß) je Stellung der Folge, nie live: W (kapitel/<id>-folgen.json, tools/kapitel-orte.mjs, Stockfish Tiefe 24), sonst aus dem
@@ -224,8 +224,8 @@ export async function spiel(ctx,T,{ich,fallen,stufe:st0}){ctx.B.can=null;const s
   {const sk=skr?.[0];if(sk&&ohne(sk.san)==ohne(zug.san)){skr.shift();if(sk.t)ctx.say(sk.t)}else skr=null}
   c.move(zug.san);n=kante(T,n,zug.san)?.[4]??-1;ctx.line(wo,c);
   if(strafK){if(strafK.nach--<=0)strafK=null;else strafK.erst=false}
-  // Ende: keine Falle mehr erreichbar (nach einer Falle noch ein ruhiger Zug), oder der Baum ist zu Ende
-  const p=n>=0?(T.k[n].length?P[n]:0):0;if(!strafK&&(p<(erg.length?.12:.02))&&(ruhe++>=(erg.length?1:3)))break}
+  // Ende: keine Falle mehr erreichbar (nach einer Falle noch ein ruhiger Zug), oder der Baum ist zu Ende; die gezeigte Folge (skr) wird erst zu Ende gespielt
+  const p=n>=0?(T.k[n].length?P[n]:0):0;if(!strafK&&!skr?.length&&(p<(erg.length?.12:.02))&&(ruhe++>=(erg.length?1:3)))break}
  ctx.ask('');ctx.acts([]);st.p=gp+1;ctx.save();if(!erg.length)ctx.say(SATZ.keine);else ctx.say(SATZ.fertig,'good');return{erg,treffer,fehler,fen:c.fen(),S}}
 
 // Mehrere kurze Partien hintereinander. Rückgabe wie spiel (letzte Partie), treffer und von über alle
