@@ -1,0 +1,15 @@
+{
+  "lane": "gg",
+  "ready": "a6ae01a6",
+  "ready_base": "1f8fc623",
+  "done": false,
+  "waits_on": [],
+  "wiring": [],
+  "questions": [],
+  "next": "GG.2 (Gefährlichste Antworten und Fallen) aus kurse/plan/goering.json bauen: neues Werkzeug tools/goering-fallen.mjs schreibt einen Abschnitt `fallen` (bzw. `plaene`) in kurse/plan/goering.json (oder eigene Datei kurse/plan/goering-fallen.json, falls ein Neuschreiben des Baums stört; Baum bleibt von tools/goering-baum.mjs erzeugt). Pläne gegen die ruhige Verteidigung (G+' dxc3 Nxc3 Bc5 Bc4 d6 O-O Nf6' und G+' dxc3 Nxc3 d6 Bc4 Nf6 O-O') und gegen 4…d5 5.exd5 Dxd5 6.cxd4, je mit Folge, die auch ohne Fehler trägt. Mindestens vier Fallen für Weiß (Db3 gegen f7, Lxf7+, e5, offene Linien; Kandidaten aus answers/gg.md gg-vorbild1: 5…d6 6.Lc4 Lg4 7.Db3 Lxf3 8.Lxf7+ Ke7 9.De6#; 5…Lb4 6.Lc4 Lxc3+ 7.bxc3 Sf6 8.e5 Se4 9.Dd5; 7…Sge7 8.Sg5 0-0 9.Dh5; 5…d6 6.Lc4 Le6 … 11…a6 12.Sxe6) und zwei für Schwarz, je `gesund` (Köder mindestens 9,5 Punkte, Zwillinge unter 5 wie docs/kapitel.md), Strafe und richtige Verteidigung (8…d5!, 9…Sd8, 7…Dd7) jeweils mit Stockfish nachgerechnet. Engine-Cache $HOME/.local/share/schachcoach/goering/arbeit/wert.jsonl weiter nutzen. Test tests/goering-fallen.test.mjs. HINWEIS für GG.3/GG.6: `gesund` steht je Weißknoten, der Baum verzweigt aber nur über z[0] (4607 Züge bis Halbzug 30 auszubauen geht nicht). Die Bewertung beim Üben muss gesund ∪ {z[0]} als richtig nehmen (2 Knoten, Halbzug 24 gxf5 und 26 Bxe5 im Ast 4…Sf6 5.e5, haben z[0] nicht in gesund). Nach einem gesunden Zug außerhalb von z[0] gibt es keinen Teilbaum: in GG.6(c) festlegen, ob der Versuch dann als richtig endet oder zum Baumzug zurückgesetzt wird.",
+  "round": {
+    "turns": 40,
+    "minutes": 75,
+    "account": "c1"
+  }
+}
