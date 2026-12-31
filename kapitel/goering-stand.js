@@ -84,13 +84,13 @@ export function liste(G,st,tag){const F=[...new Map(G.fallen.map(z=>[z.falle.id,
  return o.sort((a,b)=>a.rang-b.rang||(b.z.anteil??1)-(a.z.anteil??1))}
 // Für eine Falle die Orte (Wege), am liebsten einen noch nicht geschafften
 const orte=(G,st,f,rng)=>{const L=G.fallen.filter(z=>z.falle.id==f.id).sort(()=>rng()-.5),w=st.f[f.id]?.[L[0].a]?.w||[];return[...L.filter(z=>!w.includes(z.o.weg)),...L.filter(z=>w.includes(z.o.weg))]};
-export function stand(G,stand_,tag){const st=gstand(stand_),A=G.aeste.map(z=>({id:z.id,s:z.s,san:z.san,anteil:z.anteil,stand:wert(st,z)})),
- F=G.P.fallen.map(f=>{const z=G.fallen.find(z=>z.falle.id==f.id);return{id:f.id,titel:f.titel,art:z.a,stand:wert(st,z)}}),n=naechstes(G,stand_,tag);
+export function stand(G,stand_,tag,{art=null}={}){const st=gstand(stand_),A=G.aeste.map(z=>({id:z.id,s:z.s,san:z.san,anteil:z.anteil,stand:wert(st,z)})),
+ F=G.P.fallen.map(f=>{const z=G.fallen.find(z=>z.falle.id==f.id);return{id:f.id,titel:f.titel,art:z.a,stand:wert(st,z)}}),n=naechstes(G,stand_,tag,Math.random,{art});
  return{aeste:A,fallen:F,gemeistert:A.every(a=>a.stand==2)&&F.every(f=>f.stand==2),naechstes:n&&{teil:n.punkt.teil,ziel:n.z.id}}}
-// GG.7: Stand zum Anzeigen. Ast als Zugfolge ab 4.c3 in deutscher Kurzschrift; Gruppen in Arbeit, neu, sitzt; was als Nächstes dran ist und was zum Meistern fehlt
+// GG.7: Stand zum Anzeigen. KV.3: art wie in naechstes (Einstieg „Varianten abfragen“ bzw. „Fallen vermeiden“), damit „Als Nächstes“ nennt, was „Nächste“ bringt. Ast als Zugfolge ab 4.c3 in deutscher Kurzschrift; Gruppen in Arbeit, neu, sitzt; was als Nächstes dran ist und was zum Meistern fehlt
 export const STAND=['neu','in Arbeit','sitzt'],REGEL='Ein Ast sitzt, wenn du ihn dreimal hintereinander richtig weiterspielst, an mindestens zwei verschiedenen Tagen. Eine Falle sitzt nach drei Erfolgen, die letzten beiden hintereinander, über zwei verschiedene Wege, wo es sie gibt, und einmal in höchstens zehn Sekunden.';
 export const folge=(s,ab=6)=>zuege(s).map((m,i)=>({m:m.replace(/[NBRQK]/g,c=>({N:'S',B:'L',R:'T',Q:'D',K:'K'})[c]),i})).slice(ab).map(({m,i},j)=>i%2?(j?m:`${i+1>>1}…${m}`):`${(i>>1)+1}.${m}`).join(' ');
-export function bericht(G,stand_,tag){const S=stand(G,stand_,tag),z=n=>S.aeste.filter(a=>a.stand==n).length,A={sitzt:z(2),arbeit:z(1),neu:z(0),von:S.aeste.length};
+export function bericht(G,stand_,tag,{art=null}={}){const S=stand(G,stand_,tag,{art}),z=n=>S.aeste.filter(a=>a.stand==n).length,A={sitzt:z(2),arbeit:z(1),neu:z(0),von:S.aeste.length};
  const aeste=G.aeste.map((a,i)=>({text:folge(a.s+' '+a.san),stand:S.aeste[i].stand,anteil:a.anteil,pflicht:!!a.pflicht})).sort((a,b)=>[1,0,2][a.stand]-[1,0,2][b.stand]);
  const fallen=S.fallen.map(f=>({titel:f.titel,art:f.art=='s'?'stellen':'meiden',stand:f.stand})),fa=fallen.filter(f=>f.stand<2).length,n=S.naechstes&&G.ziel(S.naechstes.ziel);
  const naechstes=n?n.art=='ast'?`Als Nächstes: der Ast ${folge(n.s+' '+n.san)}.`:`Als Nächstes: die Falle „${n.falle.titel}“ (${n.a=='s'?'stellen':'meiden'}).`
@@ -99,9 +99,10 @@ export function bericht(G,stand_,tag){const S=stand(G,stand_,tag),z=n=>S.aeste.f
   :`Zum Meistern fehlen noch ${A.von-A.sitzt} von ${A.von} Ästen und ${fa} von ${fallen.length} Fallen.`;
  return{aeste:A,liste:aeste,fallen,naechstes,fehlt,regel:REGEL,gemeistert:S.gemeistert}}
 export const gemeistert=(G,stand_)=>{const st=gstand(stand_);return G.aeste.every(z=>wert(st,z)==2)&&G.P.fallen.every(f=>wert(st,G.fallen.find(z=>z.falle.id==f.id))==2)};
-// Nächstes Ziel und der Übungspunkt dazu (kürzester Weg). null: heute ist nichts fällig
-export function naechstes(G,stand_,tag,rng=Math.random){const st=gstand(stand_);
- for(const{z:z0}of liste(G,st,tag))for(const z of z0.art=='falle'?orte(G,st,z0.falle,rng):[z0]){const p=G.punkte.map(p=>({p,w:weit(z,p.e)})).filter(x=>x.w!=null).sort((a,b)=>a.w-b.w)[0];if(p)return{z,punkt:p.p}}return null}
+// Nächstes Ziel und der Übungspunkt dazu (kürzester Weg). null: heute ist nichts fällig. KV.3: art 'antwort' nur Äste, 'falle' nur Fallen, null beides
+export const passt=(z,art)=>!art||(art=='falle')==(z.art=='falle');
+export function naechstes(G,stand_,tag,rng=Math.random,{art=null}={}){const st=gstand(stand_);
+ for(const{z:z0}of liste(G,st,tag).filter(x=>passt(x.z,art)))for(const z of z0.art=='falle'?orte(G,st,z0.falle,rng):[z0]){const p=G.punkte.map(p=>({p,w:weit(z,p.e)})).filter(x=>x.w!=null).sort((a,b)=>a.w-b.w)[0];if(p)return{z,punkt:p.p}}return null}
 
 // ---------- 3. Übung. U = uebung(G, stand, punkt, {tag, rng, ziel, kapitel}); kapitel:true = gleich nach dem Kapitel (eine dort gezeigte Falle gilt als angekündigt); dann abwechselnd schwarz(G,U) und zug(G,U,san); zum Schluss bewerte(G,stand,U,tag)
 export function uebung(G,stand_,punkt,{tag=0,rng=Math.random,ziel=null,kapitel=false}={}){const st=gstand(stand_),P=typeof punkt=='number'?G.punkte.find(p=>p.teil==punkt&&!p.mitte):punkt;

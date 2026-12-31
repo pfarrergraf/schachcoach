@@ -112,7 +112,7 @@ test('Karte am Ende: was sitzt, was fehlt, Antworten und Fallen einzeln',async()
 const kurs=id=>JSON.parse(fs.readFileSync(new URL(`../kurse/${id}.json`,import.meta.url),'utf8')),app=fs.readFileSync(new URL('../app.js',import.meta.url),'utf8');
 test('KV.2 Einstieg: „Varianten abfragen“ und „Fallen vermeiden“ nur für Kurse mit Variantendaten',()=>{
  assert.deepEqual(inhalt(kurs('e-london')).abfragen.map(v=>[v.art,v.titel]),[['antwort','Varianten abfragen'],['falle','Fallen vermeiden']]);
- assert.deepEqual(inhalt(kurs('e-goering')).abfragen,[]);
+ assert.deepEqual(inhalt(kurs('e-goering')).abfragen,inhalt(kurs('e-london')).abfragen,'KV.3: Göring an derselben Stelle');assert.deepEqual(inhalt(kurs('e-italienisch')).abfragen,[]);
  for(const id of ['e-london'])assert.ok(fs.existsSync(new URL(`../kurse/varianten/${id}.json`,import.meta.url)),id);
  assert.match(app,/data-kvv="\$\{v\.art\}"/);assert.match(app,/\[data-kvv\]'\)\.forEach\(x=>x\.onclick=\(\)=>zu\(\{kv:x\.dataset\.kvv\}\)\)/);
  assert.match(app,/if\(\(w\?\.ueben!=null\|\|w\?\.kv\)&&h\?\.stopp\(w\)\)return;/,'im Film beendet die Abfrage den Film');
@@ -120,7 +120,7 @@ test('KV.2 Einstieg: „Varianten abfragen“ und „Fallen vermeiden“ nur fü
  assert.match(app,/zn=g\.Kv\.naechstes\(g\.V,gst\(\),Ln\.tag\(\),\{art,ohne:z\.id\}\)/,'nicht zweimal dasselbe hintereinander');
  assert.match(app,/for\(let z=g\.Kv\.naechstes\(g\.V,gst\(\),Ln\.tag\(\),\{art\}\),zn;z;z=zn\)/,'„Nächste“ spielt das vorab gewählte Ziel');
  assert.match(app,/Kl\.baumUebung\(\{[^\n]*urteil:kursVerlust,widerlege:[^\n]*g\.Kv\.widerlegung\(f,s,x\?\.pv\)\},buche:\(\)=>save\(\)\},g\.Kv,g\.V,g\.Kv\.uebung\(g\.V,gst\(\),z\)\)/);
- assert.match(app,/Kl\.baumStand\(g\.Kv\.bericht\(g\.V,gst\(\),Ln\.tag\(\),\{naechst:zn\}\),g\.Kv\.STAND\)/);
+ assert.match(app,/karte\(g\.Kv\.bericht\(g\.V,gst\(\),Ln\.tag\(\),\{naechst:zn\}\)\)/);assert.match(app,/Kl\.baumStand\(R,\(g\.Kv\|\|g\.m\)\.STAND\)/);
  assert.match(app,/if\(!g\)\{[^\n]*say\('Die Varianten sind noch nicht geladen\./,'ohne Daten ein Satz statt Hängen')});
 test('KV.2 Widerlegung der Engine: UCI-Hauptvariante nach dem Zug als SAN ab der Stellung davor',()=>{const f=new Chess().fen();
  assert.deepEqual(Kv.widerlegung(f,'f3',['e7e5','g2g4','d8h4','a2a3','a7a6']),['f3','e5','g4','Qh4#'],'nach dem Matt endet die Folge');

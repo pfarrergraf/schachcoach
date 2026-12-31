@@ -2,11 +2,19 @@
 
 ## Nächster Schritt
 
-KV.3: Göring in denselben Einstieg. Im Inhalt von `e-goering` dieselben Einträge „Varianten abfragen“ (Äste) und „Fallen vermeiden“ (Fallen) wie bei London
-(`Kl.inhalt` liefert `abfragen` nur für `VARIANTEN` in `kurse-lauf.js`). Göring hat ein anderes Modul (`kapitel/goering-stand.js`, `G = m.lade(K)`, `m.naechstes(G, st, tag)`
-→ `{punkt, z}`, `m.uebung(G, st, punkt, {tag, ziel})`); `kvAb` in `kursStart` (`app.js`) lädt bisher nur `kapitel/varianten.js`. Weg: `kvAb` für `e-goering` über `GU`
-(schon geladen) und `gUeb`, `art` als Filter auf Äste bzw. Fallen in `naechstes` von `goering-stand.js` (Göring-Verhalten sonst gleich, `tests/goering-lauf.test.mjs`).
-Browserprobe wie `tests/kv2-sicht.mjs`, dann KV.3 abhaken und `done: true`.
+Spur fertig (KV.1–KV.3 abgehakt, `done: true`). Offen ist nur die Verdrahtung durch den Integrator (Beiblatt `wiring`: `sw.js` C/FASSUNG, `kapitel/varianten*.js` in F,
+`tools/stimme.mjs` für London). Italienisch, Caro-Kann, Drache und Slawisch folgen erst nach der Abnahme von London durch den Eigentümer (eigener Abschnitt).
+
+## Stand 31.12. (KV.3 fertig, KV.3 abgehakt)
+
+- `kurse-lauf.js`: `VARIANTEN` enthält jetzt `e-goering`; der Inhalt zeigt bei Göring dieselben Einträge „Varianten abfragen“ und „Fallen vermeiden“ wie bei London.
+- `kapitel/goering-stand.js`: `naechstes(G, st, tag, rng, {art})` filtert auf Äste (`art 'antwort'`) bzw. Fallen (`'falle'`), `stand`/`bericht(…, {art})` reichen
+  es durch, damit „Als Nächstes“ auf der Karte genau das nennt, was „Nächste“ bringt. Ohne `art` unverändert (alle Göring-Tests grün).
+- `app.js` `kvAb`: für `e-goering` über `GU` und `gUeb` (wie „Weiter üben“, Muster-Frage, Buchung in `stand.kap.goering`); Karte über `bericht(…, {art})`;
+  ohne fälliges Ziel kein „Nächste“, gleich die Karte. London unverändert; gemeinsame `karte()`.
+- Tests: `tests/kv3-goering.test.mjs` (5), `tests/kv-uebung.test.mjs` angepasst. Browserprobe `tests/kv3-sicht.mjs` (390×800, 412×790, hell/dunkel) grün:
+  Fehler → dieselbe Stelle, Muster-Frage, Karte mit Ast bzw. Falle als Nächstes, Überspringen, Zum Inhalt → Fallen, Kurs bleibt „nicht begonnen“.
+- Spur-Gate: 2361 pass, 0 fail; `tools/check.mjs` ok.
 
 ## Stand 31.12. (KV.2 Teil 3 fertig, KV.2 abgehakt)
 

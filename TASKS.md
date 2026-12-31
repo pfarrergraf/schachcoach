@@ -1235,7 +1235,7 @@ Wunsch: „Ich will an eine bestimmte Stelle im Kurs springen und sie immer wied
   „Varianten abfragen“ und „Fallen vermeiden“. Vorbild und Wiederverwendung: `kapitel/goering-stand.js`, `goeringUebung`/`goeringStand` in `kurse-lauf.js`;
   daraus einen allgemeinen Teil für alle Kurse machen, Göring bleibt im Verhalten gleich. Daten: `kurse/varianten/e-london.json`, jede Stellung und jeder akzeptierte Zug mit Stockfish Tiefe 24 oder mehr geprüft
   (`~/.local/bin/stockfish`), Häufigkeit nur mit Quelle und n. Export höchstens 150 KB, Laden blockiert die Oberfläche nicht.
-- [ ] KV.3 **Göring in denselben Einstieg:** Inhalt, Varianten und Fallen des Göring-Kurses erscheinen an derselben Stelle wie bei London. Danach `done`.
+- [x] KV.3 **Göring in denselben Einstieg:** Inhalt, Varianten und Fallen des Göring-Kurses erscheinen an derselben Stelle wie bei London. Danach `done`.
   Italienisch, Caro-Kann, Drache und Slawisch folgen erst, wenn der Eigentümer London abgenommen hat (eigener Abschnitt).
 
 Grenzen: Dateien `kurse-lauf.js`, `kurse-seite.js`, `kurse.html`, `app.js` (nur Kurskarte und Einstieg), `style.css` (eigene Klassen), `kapitel/goering-stand.js`, neue Module, `kurse/varianten/**`, eigene Tests,
