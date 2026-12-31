@@ -159,7 +159,14 @@
   Test `tests/sg3.test.mjs` „SG.3 (c)“ mit echtem Zug des Systems aus `repertoire.json` (1.d4 e5: Lf4). Gegenprobe: 2 149 → 2 149 Blasen, 0 schlechter, 0
   geändert (die Läufe erreichen diese Sätze nicht, „nur auf Knopfdruck“). Vorlagenliste neu: systemWo/autopilotWo „umgeformt (sprich)“, Summe unverändert.
 - **SG.3 abgehakt** (a–d fertig).
+- **SG.4 Größe (abgehakt):** `node tools/ton-ganz.mjs --groesse [--index …] [--schreiben]` rechnet die Sammlung je Ort (Hauptordner, Kurston) gegen die
+  Grenzen, mit Index geeicht (Byte je Zeichen der aufgenommenen Clips); Abschnitt „Größe und Laden (SG.4)“ in `docs/ton-ganz.md` mit Befund und Vorschlag.
+  Ungeeicht: Ton 788 / 900 / 1 050 MB bei 16 / 14 / 12 Z/s (42 687 Clips, 2 800 575 Zeichen; Hauptordner 631, Kurston 270 MB bei 14 Z/s), übrige
+  Seite 147 MB (davon `engine/` 101 MB) → Seite 934–1 197 MB gegen 1 GB. Cloudflare-Grenzen greifen nicht (≈ 1 929 Dateien, größte 16 MiB).
+  Vorschlag: erst eichen (Integrator), über ≈ 900 MB Kurston auf eine zweite Pages-Seite derselben Herkunft (nur `KURSTON`/`KT`; Umzug nur auf
+  Benjamins Wort), `preload` nur zwei Teile und `packs` begrenzen (Folgescheibe, wenn KAI zustimmt), `tools/pakete.mjs` neue Clips in neue Teile.
+  Test `tests/sg4.test.mjs`.
 
 ## Nächster Schritt
-1. SG.4 (Größe): Rechnung und Vorschlag in `docs/ton-ganz.md` (GitHub Pages 1 GB je Seite, Cloudflare 25 MiB je Datei und 20 000 Dateien; Laden erst bei
-   Bedarf, was am Handy im Speicher bleibt); kein Umzug. Liste der neuen Texte und Aufruf unter `wiring`, dann `done`.
+1. Spur fertig (`done: true`). Offen nur beim Integrator/KAI: Eichung (`--groesse --index …`), Aufnahme der gesammelten Sätze, Entscheidung zu den
+   Vorschlägen 2–5 in `docs/ton-ganz.md` „Größe und Laden (SG.4)“ und zu sg-q1. Stimmt KAI Vorschlag 3 zu, ist das eine neue Scheibe in `voice.js`.

@@ -12,7 +12,8 @@
 // Aufruf: node tools/ton-ganz.mjs [--schreiben] [--index <pfad>]…   (--schreiben ersetzt in docs/ton-ganz.md den Abschnitt „stand“)
 // SG.3: node tools/ton-ganz.mjs --vorlagen [--schreiben]   (Satzvorlagen mit Zug nach Häufigkeit, Abschnitt „vorlagen“)
 //       node tools/ton-ganz.mjs --blasen <datei> · --vergleich <vorher> <nachher>   (Gegenprobe Blase für Blase)
-import fs from 'node:fs';import {Worker,isMainThread,workerData,parentPort} from 'node:worker_threads';
+// SG.4: node tools/ton-ganz.mjs --groesse [--index <pfad>]… [--schreiben]   (Größe gegen die Grenzen, Abschnitt „groesse“; mit Index geeicht)
+import fs from 'node:fs';import {execFileSync} from 'node:child_process';import {Worker,isMainThread,workerData,parentPort} from 'node:worker_threads';
 import {segments,sentences,norm,hash} from '../voice.js';
 
 // Satzanfänge: Textanfang und jede Stelle nach . ! ? … oder Doppelpunkt (auch hinter schließenden Anführungszeichen oder Klammern) und Leerraum.
@@ -198,6 +199,44 @@ export const ersetze=(txt,name,neu)=>{const a=`<!-- ${name}:anfang -->`,e=`<!-- 
 // aufgenommene Clips aus Index-Dateien (voice.js-Format {type, packs, clips:{hash:[…]}})
 export const aufgenommen=pfade=>{const H=new Set(pfade.flatMap(p=>Object.keys(JSON.parse(fs.readFileSync(p,'utf8')).clips||{})));return k=>H.has(hash(k))};
 
+// SG.4 Größe: die Sammlung (tools/stimme.mjs, Sprechtext) je Ort gegen die Grenzen. Hauptordner audio/ = alle Pakete außer kurs-*, Kurston audio/kurse/<id>/
+// (tools/kurs-ton.mjs). Ohne Index geschätzt: Zeichen ÷ Zeichen je Sekunde × 4 500 B/s (36 kbit/s), ohne die Hülle je M4A-Clip; mit Index geeicht:
+// Bytes der aufgenommenen Clips ÷ ihre Zeichen (Hülle eingerechnet). Dateien: tools/pakete.mjs schließt ein Paket ab etwa 1 MB (MAX = 1e6), je Paket
+// mindestens eine; dazu ein index.json je Ort und Kurs. Indexeintrag „"<hash>":[p,o,l],“ ≈ 33 B.
+export const KBS=4500,MB=1e6,ZPS=[12,14,16],EINTRAG=33,GRENZE={seite:1e9,datei:25*2**20,dateien:20000};
+export function groesse(T,{vor={},clips=null}={}){const z=o=>Object.values(o||{}).reduce((s,t)=>s+t.length,0);
+ let eich=null;if(clips){let n=0,zei=0,b=0,alle=0;const tx={};for(const o of Object.values(T))Object.assign(tx,o);
+  for(const [h,c] of Object.entries(clips)){alle+=c[2];if(h in tx){n++;zei+=tx[h].length;b+=c[2]}}eich={clips:Object.keys(clips).length,n,zeichen:zei,bytes:b,alle,bpz:zei?b/zei:null}}
+ const bytes=(zei,zps=14)=>zei/zps*KBS,orte={},pakete=[];
+ for(const [p,o] of Object.entries(T)){const k=p.startsWith('kurs-')?'kurs':'haupt',r=orte[k]??={pakete:0,clips:0,zeichen:0,vorClips:0,vorZeichen:0,dateien:1},zei=z(o);
+  const b=eich?.bpz?zei*eich.bpz:bytes(zei),teile=Math.max(1,Math.ceil(b/MB));r.pakete++;r.clips+=Object.keys(o).length;r.zeichen+=zei;r.vorClips+=Object.keys(vor[p]||{}).length;r.vorZeichen+=z(vor[p]);
+  r.dateien+=teile+(k=='kurs'?1:0);pakete.push({p,clips:Object.keys(o).length,zeichen:zei,mb:b/MB,teile})}
+ pakete.sort((a,b)=>b.zeichen-a.zeichen);
+ for(const r of Object.values(orte)){r.mb=Object.fromEntries(ZPS.map(s=>[s,bytes(r.zeichen,s)/MB]));r.vorMb=bytes(r.vorZeichen)/MB;if(eich?.bpz)r.geeicht=r.zeichen*eich.bpz/MB}
+ orte.haupt&&(orte.haupt.index=orte.haupt.clips*EINTRAG/MB);return{orte,pakete,eich}}
+const tz=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' '),de1=x=>{const [g,k]=x.toFixed(1).split('.');return x>=10?tz(Math.round(x)):g+','+k};
+export function groesseText(g,{rest=null,vorlagen=null,sek=0}={}){const H=g.orte.haupt||{},K=g.orte.kurs||{},S=k=>(H[k]||0)+(K[k]||0),mb=s=>(H.mb?.[s]||0)+(K.mb?.[s]||0);
+ const z=[`Stand ${new Date().toISOString().slice(0,10)}, \`node tools/ton-ganz.mjs --groesse${g.eich?' --index …':''}\` (${sek} s). Gezählt: alles, was \`tools/stimme.mjs\` sammelt (Sprechtext), als wäre es aufgenommen.`,
+  g.eich?`Geeicht an ${tz(g.eich.n)} aufgenommenen Clips der Sammlung (${tz(g.eich.clips)} im Index, ${de1(g.eich.alle/MB)} MB): **${de1(g.eich.bpz)} Byte je Zeichen** (entspricht ${de1(KBS/g.eich.bpz)} Zeichen/s bei 36 kbit/s, Hülle je Clip eingerechnet).`
+   :'Ohne Index (der Tonordner ist für die Spur gesperrt): Schätzung bei 12, 14 und 16 Zeichen je Sekunde, 36 kbit/s = 4 500 B/s, **ohne** die Hülle je M4A-Clip (Kopf, Moov; Größe offen). Eichen: `node tools/ton-ganz.mjs --groesse --index audio/index.json [--index audio/kurse/<id>/index.json …]` (Bytes der Clips ÷ ihre Zeichen).',
+  '','| Ort | Pakete | Clips | Zeichen | MB bei 16 / 14 / 12 Z/s |'+(g.eich?' MB geeicht |':'')+' Dateien (≈, '+(g.eich?'geeicht':'bei 14 Z/s')+') |','|---|--:|--:|--:|--:|'+(g.eich?'--:|':'')+'--:|'];
+ const zeile=(n,r,m)=>`| ${n} | ${r.pakete??''} | ${tz(r.clips??0)} | ${tz(r.zeichen??0)} | ${m.map(x=>de1(x)).join(' / ')} |`+(g.eich?` ${r.geeicht!=null?de1(r.geeicht):''} |`:'')+` ${r.dateien!=null?tz(r.dateien):''} |`;
+ z.push(zeile('Hauptordner `audio/`',H,[16,14,12].map(s=>H.mb?.[s]||0)),zeile('Kurston `audio/kurse/<id>/`',K,[16,14,12].map(s=>K.mb?.[s]||0)),
+  zeile('**Ton zusammen**',{pakete:S('pakete'),clips:S('clips'),zeichen:S('zeichen'),dateien:S('dateien'),geeicht:g.eich?S('geeicht'):null},[16,14,12].map(mb)));
+ if(rest)z.push(`| Rest der Seite (\`git ls-files\` ohne \`audio/\`, ohne \`plan.bin\`) |  |  |  | ${de1(rest.bytes/MB)} |`+(g.eich?'  |':'')+` ${tz(rest.dateien)} |`);
+ const seite=s=>mb(s)+(rest?rest.bytes/MB:0);
+ z.push('',`**Seite gesamt:** ${[16,14,12].map(s=>de1(seite(s))).join(' / ')} MB bei 16 / 14 / 12 Z/s`+(g.eich?`, geeicht ${de1(S('geeicht')+(rest?rest.bytes/MB:0))} MB`:'')+` gegen die Grenze von GitHub Pages (1 GB = 1 000 MB je veröffentlichter Seite).`,
+  `Vor SG.2 (Stand \`VOR\` in \`tools/stimme.mjs\`): ${tz(S('vorClips'))} Clips, ${tz(S('vorZeichen'))} Zeichen, ≈ ${de1(S('vorMb'))} MB bei 14 Z/s.`,
+  `Index \`audio/index.json\` (im Vorab-Cache des Service Workers, lädt vor dem ersten Satz): ≈ ${de1(H.index||0)} MB (${tz(H.clips||0)} Einträge × ${EINTRAG} B).`);
+ if(vorlagen)z.push(`Dazu, falls KAI sie ganz aufnehmen lässt (Abschnitt „Satzvorlagen mit Zug“): ${vorlagen}.`);
+ z.push('',`Cloudflare (nur zum Vergleich, kein Umzug): größte Datei ${rest?.groesste?de1(rest.groesste.bytes/2**20)+' MiB (`'+rest.groesste.n+'`)':'?'}, Tonpakete ≈ 1 MB – unter 25 MiB. Dateien ≈ ${tz(S('dateien')+(rest?.dateien||0))} von 20 000; ein Clip je Datei wären ${tz(S('clips'))} allein für den Ton.`,
+  '','Größte Pakete (bei 14 Z/s'+(g.eich?', geeicht':'')+'; `preload()` in `voice.js` lädt beim Öffnen einer Lektion, eines Kapitels oder einer Folge alle Teile ihres Pakets):','','| Paket | Clips | Zeichen | ≈ MB | Teile |','|---|--:|--:|--:|--:|',
+  ...g.pakete.slice(0,10).map(p=>`| \`${p.p}\` | ${tz(p.clips)} | ${tz(p.zeichen)} | ${de1(p.mb)} | ${p.teile} |`));
+ return z.join('\n')}
+// Rest der veröffentlichten Seite: was git verfolgt, ohne audio/ und plan.bin (beide für die Spur gesperrt)
+export function rest(){const l=execFileSync('git',['ls-files','-z','--','.',':!audio',':!plan.bin'],{cwd:new URL('..',import.meta.url),encoding:'utf8'}).split('\0').filter(Boolean);let bytes=0,dateien=0,groesste=null;
+ for(const n of l){let s;try{s=fs.statSync(new URL('../'+n,import.meta.url)).size}catch{continue}bytes+=s;dateien++;if(!groesste||s>groesste.bytes)groesste={n,bytes:s}}return{bytes,dateien,groesste}}
+
 const VORLAGEN_SAATEN=[7,11,13,17,19,23];
 // SG.3 Gegenprobe Blase für Blase (vor und nach einer Änderung an der Sprechfassung): node tools/ton-ganz.mjs --blasen <datei> schreibt die durchgespielten
 // Blasen (Saaten 7, 11, 13, 17) mit Art und Clips; --vergleich <vorher> <nachher> zählt Wechsel je Art, schlechtere Blasen (Rang wie zaehle) und mehr Clips
@@ -215,6 +254,10 @@ else if(isMainThread&&import.meta.url==`file://${process.argv[1]}`&&process.argv
  const {TEXTE}=await import('./stimme.mjs'),H=new Set(Object.values(TEXTE).flatMap(Object.keys)),has=k=>H.has(hash(k)),{grundBlasen}=await import('../coachpartie.js');
  const B=mitGrund(await lauf,has,grundBlasen).filter(b=>b.quelle=='durchgespielt').map(b=>{const r=blase(b.v,has,b.t);return{form:b.form,t:b.t,v:b.v,art:r.art,n:r.k?.length??0,...(b.von!=null?{von:b.von,teil:b.teil}:{})}});
  fs.writeFileSync(a[a.indexOf('--blasen')+1],JSON.stringify(B));console.log(B.length,'Blasen')}
+else if(isMainThread&&import.meta.url==`file://${process.argv[1]}`&&process.argv.includes('--groesse')){const t0=Date.now(),a=process.argv.slice(2),ix=a.flatMap((x,i)=>x=='--index'?[a[i+1]]:[]);
+ const {TEXTE,VOR}=await import('./stimme.mjs'),clips=ix.length?Object.assign({},...ix.map(p=>JSON.parse(fs.readFileSync(p,'utf8')).clips||{})):null,doc=fs.readFileSync(DOC,'utf8');
+ const v=doc.match(/Davon gemessen und heute nicht ganz: ([^\n]*?)\.\n/)?.[1],text=groesseText(groesse(TEXTE,{vor:VOR,clips}),{rest:rest(),vorlagen:v,sek:Math.round((Date.now()-t0)/1000)});
+ if(a.includes('--schreiben'))fs.writeFileSync(DOC,ersetze(doc,'groesse',text));console.log(text.split('\n').filter(l=>/^\*\*Seite|^Geeicht|Ton zusammen/.test(l)).join('\n'))}
 else if(isMainThread&&import.meta.url==`file://${process.argv[1]}`&&process.argv.includes('--vorlagen')){const a=process.argv.slice(2),lauf=blasen({saaten:VORLAGEN_SAATEN,teile:0});
  const Q={'coachpartie.js':(await import('../coachpartie.js')).FEST,'vertiefung.js':(await import('../vertiefung.js')).FEST,'widerlegung.js':(await import('../widerlegung.js')).FEST,'warum.js':(await import('../warum.js')).FEST};
  const {SPRICH,GRUND}=await import('../coachpartie.js'),{TEXTE}=await import('./stimme.mjs'),H=new Set(Object.values(TEXTE).flatMap(Object.keys)),has=k=>H.has(hash(k)),daten=await vorlagenDaten(),{grundBlasen}=await import('../coachpartie.js'),B=mitGrund(await lauf,has,grundBlasen).filter(b=>b.quelle=='durchgespielt'||b.form=='Widerlegung'||b.form=='Warum');

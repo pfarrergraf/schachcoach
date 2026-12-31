@@ -268,3 +268,96 @@ Stand 2026-12-31, `node tools/ton-ganz.mjs --vorlagen --schreiben`: Coach-Partie
 
 Summe „ganz aufnehmen“: 56 Vorlagen, 44 135 Clips, 597,7 MB (Obergrenze). Davon gemessen und heute nicht ganz: 16 Vorlagen, 9 351 Clips, 98,5 MB.
 <!-- vorlagen:ende -->
+
+## Größe und Laden (SG.4)
+
+Grenzen: GitHub Pages veröffentlicht `main` ohne Bauschritt, also zählt jede verfolgte Datei gegen **1 GB je Seite**. Cloudflare (nur zum Vergleich, kein Umzug):
+**25 MiB je Datei, 20 000 Dateien**. Die Rechnung erneuert `node tools/ton-ganz.mjs --groesse [--index …] --schreiben` (Abschnitt „groesse“, ≈ 60 s).
+
+<!-- groesse:anfang -->
+Stand 2026-12-31, `node tools/ton-ganz.mjs --groesse` (56 s). Gezählt: alles, was `tools/stimme.mjs` sammelt (Sprechtext), als wäre es aufgenommen.
+Ohne Index (der Tonordner ist für die Spur gesperrt): Schätzung bei 12, 14 und 16 Zeichen je Sekunde, 36 kbit/s = 4 500 B/s, **ohne** die Hülle je M4A-Clip (Kopf, Moov; Größe offen). Eichen: `node tools/ton-ganz.mjs --groesse --index audio/index.json [--index audio/kurse/<id>/index.json …]` (Bytes der Clips ÷ ihre Zeichen).
+
+| Ort | Pakete | Clips | Zeichen | MB bei 16 / 14 / 12 Z/s | Dateien (≈, bei 14 Z/s) |
+|---|--:|--:|--:|--:|--:|
+| Hauptordner `audio/` | 224 | 32 406 | 1 961 935 | 552 / 631 / 736 | 754 |
+| Kurston `audio/kurse/<id>/` | 60 | 10 281 | 838 640 | 236 / 270 / 314 | 363 |
+| **Ton zusammen** | 284 | 42 687 | 2 800 575 | 788 / 900 / 1 050 | 1 117 |
+| Rest der Seite (`git ls-files` ohne `audio/`, ohne `plan.bin`) |  |  |  | 147 | 812 |
+
+**Seite gesamt:** 934 / 1 047 / 1 197 MB bei 16 / 14 / 12 Z/s gegen die Grenze von GitHub Pages (1 GB = 1 000 MB je veröffentlichter Seite).
+Vor SG.2 (Stand `VOR` in `tools/stimme.mjs`): 30 001 Clips, 1 789 712 Zeichen, ≈ 575 MB bei 14 Z/s.
+Index `audio/index.json` (im Vorab-Cache des Service Workers, lädt vor dem ersten Satz): ≈ 1,1 MB (32 406 Einträge × 33 B).
+Dazu, falls KAI sie ganz aufnehmen lässt (Abschnitt „Satzvorlagen mit Zug“): 16 Vorlagen, 9 351 Clips, 98,5 MB.
+
+Cloudflare (nur zum Vergleich, kein Umzug): größte Datei 16 MiB (`engine/voll/stockfish-19-single.wasm.0`), Tonpakete ≈ 1 MB – unter 25 MiB. Dateien ≈ 1 929 von 20 000; ein Clip je Datei wären 42 687 allein für den Ton.
+
+Größte Pakete (bei 14 Z/s; `preload()` in `voice.js` lädt beim Öffnen einer Lektion, eines Kapitels oder einer Folge alle Teile ihres Pakets):
+
+| Paket | Clips | Zeichen | ≈ MB | Teile |
+|---|--:|--:|--:|--:|
+| `co` | 4 452 | 196 831 | 63 | 64 |
+| `kap-vorstoss` | 1 548 | 99 959 | 32 | 33 |
+| `ur-ital` | 1 653 | 99 917 | 32 | 33 |
+| `ur-london` | 1 448 | 82 286 | 26 | 27 |
+| `kurs-e-italienisch` | 944 | 79 196 | 25 | 26 |
+| `kurs-e-slawisch` | 755 | 73 532 | 24 | 24 |
+| `ur-caro` | 1 213 | 72 686 | 23 | 24 |
+| `coach` | 1 662 | 68 769 | 22 | 23 |
+| `kurs-e-caro-kann` | 667 | 59 819 | 19 | 20 |
+| `kurs-e-beschleunigter-drache` | 587 | 56 158 | 18 | 19 |
+<!-- groesse:ende -->
+
+### Befund (31.12., ungeeicht)
+
+- **Die Seite liegt an der 1-GB-Grenze, ehe die Vorlagen dazukommen.** Ton allein 788 bis 1 050 MB (bei 14 Z/s 900 MB), dazu 147 MB übrige
+  Dateien, davon 101 MB `engine/` (voller Stockfish in sechs Teilen zu 16 MiB). Seite gesamt 934 bis 1 197 MB. Vor SG.2 waren es ≈ 575 + 147 MB.
+  Die 16 Vorlagen aus sg-q1 (≈ 98,5 MB) gingen heute nicht mehr hinein. Welche Seite der Grenze gilt, entscheidet die Zahl Zeichen je Sekunde,
+  dazu die Hülle je M4A-Clip (bei 42 687 Clips nicht vernachlässigbar). Beides misst nur die Eichung am echten Index (Schritt 1).
+- **Die Grenzen von Cloudflare greifen nicht:** Tonpakete teilt `tools/pakete.mjs` ab 1 MB (Zeile 5, `MAX=1e6`), die größte Datei hat 16 MiB, zusammen
+  ≈ 1 900 Dateien von 20 000. Brechen würde das nur, wenn jeder Clip eine eigene Datei wäre (42 687). Die Pakete müssen also bleiben.
+- **Die Git-Geschichte wächst mit jeder Aufnahmerunde.** Ein Teil heißt nach seinem Inhalt (`<paket>~2.<sha>.bin`). Ein neuer Clip mitten im Paket
+  verschiebt alle folgenden 1-MB-Grenzen, also schreibt jede Runde viele Teile neu: Das Handy lädt sie neu, die alten bleiben in der Geschichte.
+  Der gemeinsame Objektspeicher des Repos hat heute ≈ 976 MiB gepackt (alle Zweige und Worktrees zusammen; GitHub empfiehlt Repos unter 1 GB). Bitte prüfen.
+
+### Laden erst bei Bedarf (so ist es heute)
+
+- `audio/index.json` steht im Vorab-Cache (`sw.js:3`, Liste `F`) und wird vor dem ersten Satz gebraucht: ≈ 1,1 MB, je neuem Clip ≈ 33 B mehr.
+- Ein Satz lädt nur den Teil (≈ 1 MB), in dem sein Clip liegt (`voice.js:78` `pack`, aus `pump`).
+- `preload()` (`voice.js:81`) lädt beim Öffnen einer Lektion, einer Folge oder eines Kapitels **alle** Teile ihres Pakets und dazu `zuege`. Beim
+  Kapitel Vorstoß sind das ≈ 32 MB auf einmal, bei Göring ≈ 15 MB. `preload('kurs-…')` (`app.js:1077`, `app.js:1371`) trifft nichts: Kurston hat
+  eigene Indizes (`tools/pakete.mjs:6` lässt `kurs-*` aus dem Hauptindex), `preload` sucht nur dort. Meisterkurse laden also schon heute Satz für Satz.
+
+### Was am Handy bleibt
+
+- **Arbeitsspeicher:** `voice.js:78` `packs` behält jeden geladenen Teil (ArrayBuffer) bis zum Neuladen der Seite. Nach dem Kapitel Vorstoß
+  sind das ≈ 32 MB, nach einer langen Sitzung alles, was gehört wurde.
+- **Gerätespeicher:** `sw.js:29` legt jeden abgespielten Teil in den Cache `sc-ton-b`. Dort bleibt er, bis ein neuer Index ihn nicht mehr nennt
+  (`sw.js:11` `putzen`). Wer alles übt, hat am Ende den ganzen Ton (≈ 0,8–1 GB) auf dem Gerät. `navigator.storage.persist()` wird nicht
+  aufgerufen. Der Browser darf den Cache bei Platzmangel also räumen; dann lädt der Teil beim nächsten Satz neu.
+- **Vorab-Cache `sc-59`:** App, Daten, `audio/index.json` und die kleine Engine. Der volle Stockfish liegt getrennt in `sc-engine`.
+
+### Vorschlag (Reihenfolge; kein Umzug in dieser Spur)
+
+1. **Erst eichen, dann entscheiden.** Der Integrator ruft auf:
+   `node tools/ton-ganz.mjs --groesse --index audio/index.json --index audio/kurse/<id>/index.json … --schreiben`. Damit stehen hier Byte je Zeichen,
+   die echte Tongröße und die hochgerechnete Seite. Liegt die Seite mit allem Gesammelten **unter ≈ 900 MB** (10 % Luft für die nächsten Runden),
+   ist nichts zu tun.
+2. **Darüber: Kurston auf eine zweite Pages-Seite derselben Herkunft** (`pfarrergraf.github.io/<zweites-repo>/`). Jede Pages-Seite hat ihre eigene
+   1-GB-Grenze. Gleiche Herkunft heißt: kein CORS, und der Service Worker fängt die Abrufe weiter ab (`sc-ton-b`). Zu ändern wären nur `KURSTON`
+   (`voice.js:71`, dafür gebaut: „Der Ordner darf später woandershin zeigen“) und `KT` (`sw.js:10`). Das entlastet um ≈ 270 MB (bei 14 Z/s)
+   und trennt die wachsende Geschichte des Tons vom App-Repo. Mit `engine/voll` (101 MB) ginge es genauso, es brächte aber nur gut ein Drittel davon.
+   **Umzug nur auf Benjamins Wort.**
+3. **Laden bei Bedarf schärfen** (`voice.js`; eine kleine Scheibe dieser Spur, wenn KAI zustimmt):
+   - `preload` lädt nur die ersten zwei Teile eines Pakets statt aller. Beim Kapitel Vorstoß wären das 2 statt 32 MB beim Öffnen. Nachteil: Offline gibt es dann
+     nur, was schon gehört wurde.
+   - Höchstens etwa acht Teile im Arbeitsspeicher (`packs`, die zuletzt benutzten). Ältere liefert der Service Worker ohne Netz sofort wieder. So
+     bleibt der Arbeitsspeicher unter ≈ 8 MB.
+4. **Pakete stabil halten** (`tools/pakete.mjs`, nicht Spur sg): Neue Clips kommen in einen neuen Teil am Ende des Pakets, statt die Grenzen der
+   alten Teile zu verschieben. Dann schreibt eine Aufnahmerunde nur neue Teile, das Handy lädt nur Neues, und Git wächst nur um Neues.
+5. **Die 16 Vorlagen aus sg-q1 (≈ 98,5 MB)** erst nach Schritt 1, wenn nötig nach Schritt 2.
+6. **Nicht empfohlen:**
+   - Die Bitrate senken (36 → 24 kbit/s spart ein Drittel). Das widerspricht dem Wunsch des Eigentümers nach besserer Qualität, und alles müsste neu
+     kodiert werden.
+   - Die Bausteine löschen. Sie bleiben der Rückfall, und alte Clips sollen gültig bleiben.
+   - Entwicklerordner aus der Seite nehmen (`tests/`, `tools/`, `docs/`, `lanes/`, `handoff/` zusammen ≈ 8 MB). Das lohnt nicht.
