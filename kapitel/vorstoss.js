@@ -1,6 +1,11 @@
 // Kapitel „Caro-Kann: Vorstoß“ (3.e5 Lf5). Format und Prüfregeln: docs/kapitel.md. Alle Zugfolgen beginnen nach `start`, SAN englisch.
 // fallen: wer = Farbe, die sie stellt. orte: [Weg, Köderzug, Text zum richtigen Zug, {f, b}]; frei: [Weg, Zug, Text, {f}] = sieht ähnlich aus, ist aber gut (Folgen: GE.5, unten).
 // nach: so viele eigene Züge nach der Strafe spielst du noch, bis der Gewinn auf dem Brett steht.
+// erklaert (GE.2/GE.4): Folgen der Stationen, die genau dieses Muster zeigen; der Fallen-Blick zeigt nur Fallen, deren Erklärung schon gesehen ist.
+// Läuferjagd und Sturm: h4 h5, „jetzt kommt g4 nicht mehr“ (zeig-caro-vorstoss, film-c-h4; Sturm auch film-c-bajonett: h4 h5 hält den h-Bauern auf). Stoß e6 und
+// verpufft: kap-vorstoss-e6. b2: kap-vorstoss-b2, der verlassene Bauer auch film-c-f4 (Le3 verlässt c1, Dxb2). Ohne Eintrag, weil keine Folge und kein
+// Kurskapitel das Muster zeigt (dann bleiben sie im Blick wie bisher, die Folge am Brett erklärt sie): zufrueh (c5 vor e6, Lf8 kann nicht zurückschlagen),
+// springer (Sd4-f5, Sc3-b5), diagonale (Dh4+ nach f4/g4), fessel (Lb4 gegen Sc3 und Dame; film-c-c4zug zeigt dort Da5+ Dd2, nicht die Fesselung).
 const start='e4 c6 d4 d5 e5 Bf5';
 // GE.5/GE.6: je Ort und je freiem Zug die Folge zum Ansehen (Format wie folgen.js: [Züge, Satz, {a: Pfeile}], Satz beim letzten Zug des Schritts):
 // f = nach dem Köder die Strafe (bzw. nach dem guten Zug der Plan), b = statt des Köders der bessere Zug und wie es weitergeht. Der erste Satz von b nennt Seite und
@@ -13,7 +18,7 @@ const H5=['Bd3 Bxd3','Weiß bietet den Läufertausch an, und Schwarz nimmt.'],G4
  D4=[['Bxd4 Nxd4 Nxd4','Auf d4 werden die Figuren getauscht.'],['Bb4','Der Läufer fesselt den Springer c3 an die Dame e1.',{a:'b4c3 c3e1'}]],
  FESSEL=[['Bb4 Na4','Der Läufer greift den Springer c3 an, und er weicht nach a4 aus.',{a:'b4c3r'}],['Ne7 Bxb4','Schwarz entwickelt sich. Weiß tauscht die Läufer.'],['Qxb4+ c3','Die Dame schlägt mit Schach zurück. Der Bauer c3 stellt sich dazwischen.']];
 const fallen=[
-{id:'jagd',wer:'w',titel:'Die Läuferjagd',nach:2,
+{id:'jagd',wer:'w',titel:'Die Läuferjagd',nach:2,erklaert:{folge:['zeig-caro-vorstoss','film-c-h4']},
  muster:'Schau, ob Weiß mit g4 den Läufer angreifen kann. Hat er dann noch ein sicheres Feld? Mit einem Bauern auf h4 wird es eng.',
  strafe:'Der Läufer wird mit Bauern gejagt. Jeder Bauernzug greift ihn an, und am Ende fehlt ihm ein sicheres Feld.',
  orte:[['h4','e6','Erst Platz für den Läufer, dann erst e6. Der Bauer auf h5 nimmt Weiß das Feld g4.',{
@@ -50,7 +55,7 @@ const fallen=[
     ['h4 h5','Jetzt kommt der h-Bauer. Schwarz antwortet mit h5, und der Läufer behält sein Feld.']]}],
   ['h4','h6','Auch h6 gibt dem Läufer ein Feld, nämlich h7. Etwas genauer ist h5.',{
    f:[H5,['Qxd3 e6','Die Dame schlägt zurück. Schwarz schließt die Kette.'],['h5 c5','Weiß gewinnt Raum am Königsflügel. '+HEBEL,{a:'c5d4'}]]}]]},
-{id:'stoss',wer:'w',titel:'Der Stoß nach e6',nach:1,
+{id:'stoss',wer:'w',titel:'Der Stoß nach e6',nach:1,erklaert:{folge:['kap-vorstoss-e6']},
  muster:'Steht dein Bauer noch auf e7, kann Weiß e6 opfern. Prüf vor jedem ruhigen Zug: Was passiert, wenn der Bauer nach e6 geht?',
  strafe:'Weiß gibt einen Bauern und reißt die Felder um den König auf. Der Bauer landet auf e6, und die Entwicklung klemmt.',
  orte:[['Nf3 h6 Be2','Bh7','Erst e6, dann ist der Stoß weg. Der Läufer steht auf f5 noch gut.',{
@@ -137,7 +142,7 @@ const fallen=[
   ['Nf3 e6 Be2 c5 Be3','cxd4','Hier darfst du tauschen. Danach kommt sofort der Springer nach e7.',{
    f:[['Nxd4 Ne7','Der Springer schlägt zurück. Sofort deckt der Springer e7 den Läufer f5.',{a:'e7f5'}],['O-O Nbc6','Weiß rochiert. Der zweite Springer greift den Springer d4 an.',{a:'c6d4'}],
     ['Bb5 a6','Der Läufer fesselt den Springer c6. Schwarz fragt ihn, was er will.',{a:'b5c6r'}]]}]]},
-{id:'gift',wer:'w',titel:'Der vergiftete Bauer b2',nach:1,
+{id:'gift',wer:'w',titel:'Der vergiftete Bauer b2',nach:1,erklaert:{folge:['kap-vorstoss-b2']},
  muster:'Vor dem Schlag auf b2 drei Fragen: Hängt etwas anderes? Wer deckt b2? Kommt die Dame wieder heraus?',
  strafe:'Der Bauer kostet zu viel. Weiß gewinnt eine Figur oder sogar die Dame.',
  orte:[['h4 h5 Bg5 Qb6 Bd3','Qxb2','Der Läufer f5 hängt. Nimm d4 oder tausch zuerst auf d3.',{
@@ -163,7 +168,7 @@ const fallen=[
   ['h4 h5 Bd3 Bxd3 Qxd3 e6 Bg5 Qb6 Nd2 c5 c4','Qxb2','Der Läufer steht auf g5. Die Dame nimmt und kommt wieder heraus.',{
    f:[['Rd1 Nc6','Der Turm deckt den Springer d2. Der Springer greift d4 an.',{a:'d1d2 c6d4'}],['Ne2 Nb4','Der Springer deckt d4. Der Springer b4 greift die Dame d3 an.',{a:'e2d4 b4d3r'}],
     ['Qf3 Nc2+','Die Dame weicht aus. Der Springer gibt auf c2 Schach.',{a:'c2e1r'}]]}]]},
-{id:'geschenk',wer:'b',titel:'Der verlassene Bauer b2',nach:0,
+{id:'geschenk',wer:'b',titel:'Der verlassene Bauer b2',nach:0,erklaert:{folge:['kap-vorstoss-b2','film-c-f4']},
  muster:'Zieht der weiße Läufer von c1 weg, schau sofort nach b2. Steht die schwarze Dame auf b6, fällt der Bauer oft umsonst.',
  strafe:'Die Dame nimmt auf b2 und bringt gleich die nächste Drohung mit.',
  orte:[['Nf3 e6 Be2 c5 O-O Nc6 c3 cxd4 cxd4 Qb6','Bg5','Weiß entwickelt besser den Springer nach c3 und lässt den Läufer zu Hause.',{
@@ -218,7 +223,7 @@ const fallen=[
   ['f4 e6','Nf3','Der Springer f3 bewacht das Feld, auf dem die Dame Schach geben würde. Alles in Ordnung für Weiß.',{
    f:[['c5 Be3','Schwarz greift das Zentrum an. Der Läufer deckt d4.',{a:'c5d4'}],['Qb6 dxc5','Die Dame drückt auf b2. Weiß schlägt auf c5.',{a:'b6b2'}],
     ['Bxc5 Bxc5 Qxc5','Die Läufer werden getauscht. Das Spiel ist ausgeglichen.']]}]]},
-{id:'zuweit',wer:'b',titel:'Der Sturm geht zu weit',nach:0,
+{id:'zuweit',wer:'b',titel:'Der Sturm geht zu weit',nach:0,erklaert:{folge:['zeig-caro-vorstoss','film-c-h4','film-c-bajonett']},
  muster:'Jeder Bauer im Sturm braucht einen Helfer. Zähl nach: Wer deckt g4, wer deckt h5?',
  strafe:'Der Sturm hat eine Lücke. Schwarz schlägt zu und steht besser.',
  orte:[['h4 h5','g4','Der Bauer auf h5 bewacht g4 schon. Weiß tauscht besser die Läufer.',{
@@ -247,7 +252,7 @@ const fallen=[
   ['Nc3 e6 g4 Bg6','Nge2','Der Springer hilft den Bauern und lässt die Diagonale zu.',{
    f:[['c5 h4','Schwarz greift das Zentrum an. Weiß droht h5.',{a:'c5d4 h4h5r'}],['h5 Nf4','Schwarz hält den Bauern auf. Der Springer greift den Läufer g6 und den Bauern h5 an.',{a:'f4g6r f4h5r'}],
     ['Bh7 Nxh5','Der Läufer weicht aus, und der Springer nimmt den Bauern h5.']]}]]},
-{id:'verpufft',wer:'b',titel:'Der Stoß e6 verpufft',nach:0,
+{id:'verpufft',wer:'b',titel:'Der Stoß e6 verpufft',nach:0,erklaert:{folge:['kap-vorstoss-e6']},
  muster:'Der Stoß nach e6 wirkt nur, wenn dort der f-Bauer schlagen muss. Kann der Läufer nehmen, ist es ein Geschenk.',
  strafe:'Hier muss Schwarz nicht mit dem f-Bauern schlagen. Der Stoß hat kein Ziel, und Weiß verliert Material.',
  orte:[['Be2 Nd7','e6','Der Läufer f5 kann auf e6 schlagen. Weiß entwickelt besser den Springer nach f3.',{
@@ -354,6 +359,14 @@ const stationen=[
 {id:'s6',titel:'Mittelspiel und Endspiel',kurz:'Den Vorteil halten, gegen Stockfish',folgen:['film-c-m-sf5'],fallen:[],theorie:[],pruef:pruef.map(p=>p.id)},
 {id:'s7',titel:'Musterpartien',kurz:'Zug für Zug mitraten',folgen:['film-c-p-giri'],fallen:[],theorie:[],partien:partien.map(p=>p.id)}];
 const zug=x=>Array.isArray(x)?x[0]:x;
-export const KAPITEL={id:'vorstoss',gruppe:G,side:'b',titel:'Caro-Kann: der Vorstoß',name:'Caro-Kann',kurz:'Fallen erkennen und stellen, mit beiden Farben',start,fallen,theorie,pruef,partien,folgen,stationen,
+// GE.4: Einführung = Meisterkurs e-caro-kann (der einzige Caro-Kann-Kurs; seine Hauptlinie ist genau dieser Vorstoß 3.e5 Lf5) bis „Der Hebel gegen die Kette“
+// (Teil 13), ohne Vertiefungen: Wer steht besser?, Die Antwort auf e4 (Idee 1…c6 und 2…d5, die drei Antworten von Weiß), Springer f7, Läufer h5, Läufer vor e6
+// heraus (3.e5 Lf5, der Kern), Weiß tauscht den Läufer (Ld3 Lxd3, wie Theorie t-d3), Hebel gegen die Kette (c5 gegen d4). Teil 1, 3 und 5 (zusammen etwa zwei
+// Minuten) gehören zur klassischen Variante und zum Abtausch, nicht zum Vorstoß; sie bleiben, weil der Film nur vom Anfang laufen kann (Teil 10 beginnt mit
+// „Zurück zur Stellung nach deinem Bauern auf d5“) und wer Caro-Kann nicht kennt, so die Grundidee „erst der Läufer, dann e6“ und den Rest der Eröffnung sieht.
+// Unter „Vertiefen“ stehen darum auch Abtausch, Lf4, Sf3 und Lc4. Dauer: sechs Minuten im Lesetempo (Kp.einfuehrung), gesprochen eher sieben, wie Göring.
+// Mit „Den Bauern zurückholen“ (Teil 14) wären es gesprochen über acht Minuten, dieselbe Grenze wie bei Göring. Die Einführung endet darum mit Schwarz einen
+// Bauern zurück, was Teil 13 selbst sagt („für den Moment … Du holst ihn nicht sofort zurück“); das Zurückholen ist das erste Kapitel unter „Vertiefen“.
+export const KAPITEL={id:'vorstoss',gruppe:G,side:'b',titel:'Caro-Kann: der Vorstoß',name:'Caro-Kann',kurz:'Fallen erkennen und stellen, mit beiden Farben',einfuehrung:'e-caro-kann',einfuehrungBis:'Der Hebel gegen die Kette',start,fallen,theorie,pruef,partien,folgen,stationen,
  wege:()=>[...fallen.flatMap(f=>[...f.orte,...f.frei].map(o=>o[0]+' '+o[1])),...theorie.map(t=>t.z.map(zug).join(' ')),...pruef.filter(p=>p.weg).map(p=>p.weg),
   'Nf3 e6 c3 c5 dxc5 Bxc5 b4 Bb6','h4 h5 Bd3 Bxd3 Qxd3 Qa5+ Nd2 e6 Nf3 c5','Nf3 e6 c3 c5 Be2 Nc6 O-O cxd4 cxd4 Nge7'].map(w=>start+' '+w)};
