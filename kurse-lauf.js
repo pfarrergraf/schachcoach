@@ -21,7 +21,7 @@
 // KV.1 Springen: ctx.springe?({zu, stopp}) meldet die Griffe an (am Ende ctx.springe(null)). zu(nr) springt an den Anfang des Schritts nr (wie ein Link: Frage offen,
 // Vertiefung ohne Frage, Pause bleibt), stopp(ziel) beendet den Film mit {fertig:false, ziel}; beides gilt nicht, solange eine Übung (ctx.ueben) läuft (Rückgabe false).
 // ctx.ort?(nr) meldet jeden Schritt, der steht, für die Leiste; ort(null), solange eine Übung läuft. Springen verfälscht den Lernstand nicht: Fragen zählen nur beantwortet,
-// und ctx.stelle meldet nach einem Sprung nach vorn (hinter den weitesten Schritt, den der Film im Fluss erreicht hat; Anfang: ab - 1) nur Schritte bis dorthin, bis ein Sprung zurückführt.
+// und ctx.stelle meldet nach einem Sprung nach vorn (hinter den weitesten Schritt, den der Film im Fluss erreicht hat; Anfang: Option bis = gesehen bis, ohne sie ab - 1) nur Schritte bis dorthin, bis ein Sprung zurückführt.
 // ctx = {B, say, acts, bar, line, tick, alive, talk, hush, quiet, input, wert?(fen|null), engine?(fen), stelle?(nr), ort?(nr), springe?(griffe), frage?(ergebnis), stufen?, tafel?(zeilen, {seite, ep}), tiefer?(nr, wahl?), link?(nr), index?, namen?, verweis?(id, nr), ueben?(nr)}.
 // Liefert {fertig:true, fragen:[{nr, versuche, fehl, tipp, erst, geloest}]} (erst = richtig beim ersten Versuch ohne Tipp; für KU.4), nach stopp {fertig:false, ziel, fragen}.
 import {Chess} from './chess.js';import {de} from './explain.js';import * as Ku from './kurse.js';
@@ -51,7 +51,7 @@ export const falleSaetze=(f,seite)=>[seite?(f.fuer==seite?SAETZE.falleDu:SAETZE.
 const UCI=/^[a-h][1-8][a-h][1-8][qrbn]?$/;
 const mache=(c,s)=>{try{return typeof s!='string'?null:UCI.test(s)?c.move({from:s.slice(0,2),to:s.slice(2,4),promotion:s[4]}):c.move(s.replace(/[!?]+$/,''))}catch{return null}};
 
-export async function spiele(ctx,K,{ab=1,warte=ms=>new Promise(r=>setTimeout(r,ms))}={}){const{B,say,acts,bar,line,tick,alive,talk,hush,quiet}=ctx,P=Ku.bilder(K),E=new Map;
+export async function spiele(ctx,K,{ab=1,bis=null,warte=ms=>new Promise(r=>setTimeout(r,ms))}={}){const{B,say,acts,bar,line,tick,alive,talk,hush,quiet}=ctx,P=Ku.bilder(K),E=new Map;
  // Einheit = Bilder eines Schritts; Frage und Antwort sind je eine eigene Einheit
  const id=n=>P[n].nr+(P[n].antwort?'a':''),anf=n=>{while(n>0&&id(n-1)==id(n))n--;return n},ende=n=>{while(n<P.length-1&&id(n+1)==id(n))n++;return n};
  let i=P.findIndex(b=>b.nr>=ab),aus=false,weck=()=>{},behalte=false,wunsch=false,gesprungen=ab>1;i=i<0?anf(P.length-1):anf(i);
@@ -102,7 +102,7 @@ export async function spiele(ctx,K,{ab=1,warte=ms=>new Promise(r=>setTimeout(r,m
  // GG.7: ctx.ueben(nr), sobald das letzte Bild des Schritts nr im Fluss fertig ist (nicht nach Zurück, Vor oder Sprung); der Film wartet, die Knöpfe gehören solange der Übung
  let ueb=false;const geuebt=async n=>{if(!ctx.ueben||P[i]?.nr==P[n].nr)return;fest=ueb=true;ctx.ort?.(null);await ctx.ueben(P[n].nr);fest=ueb=false;alive();knoepfe()};
  // KV.1: weit = weitester Schritt im Fluss, luecke = nach einem Sprung nach vorn dahinter (dann meldet stelle nichts Neues)
- let weit=ab-1,luecke=false,ziel;
+ let weit=bis??ab-1,luecke=!!P[i]&&P[i].nr>weit+1,ziel;
  ctx.springe?.({zu:nr=>{if(ueb||!P.length)return false;let n=P.findIndex(b=>b.nr>=nr);n=anf(n<0?P.length-1:n);luecke=P[n].nr>weit+1;geh(n);return true},
   stopp:z=>{if(ueb)return false;ziel=z;hush();B.can=null;weck('sprung');return true}});
  knoepfe();

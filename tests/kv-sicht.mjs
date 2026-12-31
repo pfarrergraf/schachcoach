@@ -1,6 +1,7 @@
 // KV.1 Durchsicht am Brett (nicht im Gate): e-london über den festen Link, je Größe und Farbschema ein frischer Besuch.
 // Leiste unter dem Brett (Marken, Ziehen mit Kapitelname, Loslassen springt), Inhalt als Blatt (Kapitel, Fallen, Vertiefungen, Übungen), Stern „Immer wieder üben“
-// (Gemerktes oben), Übung aus dem Inhalt startet sofort; Kursliste mit „Inhalt“ neben der Karte. Misst: Brett ganz im Bild, Leiste und Knöpfe im Bild, Treffer ≥ 44 px,
+// (Gemerktes oben), Übung aus dem Inhalt startet sofort; Kursliste mit „Inhalt“ neben der Karte; Sprünge verschieben „gesehen bis“ nicht, ein bis zum Ende
+// gesehener Kurs öffnet beim Antippen der Karte zuerst den Inhalt. Misst: Brett ganz im Bild, Leiste und Knöpfe im Bild, Treffer ≥ 44 px,
 // kein waagrechtes Scrollen. Server vorher: python3 -m http.server 9004 --bind 127.0.0.1. Aufruf: node tests/kv-sicht.mjs (PW, CHROME, PORT, SCHEMA, GROESSEN=390x800,412x790)
 // Bilder nach /tmp/kv-sicht/<B>x<H>-<schema>-<schritt>.png
 import {mkdirSync,readFileSync} from 'node:fs';import * as Ku from '../kurse.js';
@@ -53,5 +54,15 @@ for(const[w,h]of GROESSEN)for(const cs of SCHEMA){const ctx=await br.newContext(
  pruef(Lm.n>0&&!Lm.klein&&Lm.quer,'Liste: '+JSON.stringify(Lm));
  await p.locator('[data-kinh="e-london"]').click();await p.locator('dialog.sh').waitFor({timeout:15000});await p.waitForTimeout(500);await p.screenshot({path:`${OUT}/${tag}-vorstart.png`});
  const V=await p.evaluate(()=>[...document.querySelectorAll('dialog.sh .kvli')][0]?.textContent);pruef(/Film von vorn/.test(V),'vor dem Start: '+V);
+ // Lernstand: die Sprünge (Leiste auf Schritt 60, Inhalt auf das gemerkte Kapitel) haben „gesehen bis“ nicht verschoben; dann bis zum Ende gesehen → die Karte öffnet zuerst den Inhalt
+ const bis=await p.evaluate(async()=>{const m=await import('./lernen.js');return JSON.parse(localStorage.getItem(m.KEY))?.ku?.['e-london']?.bis});pruef(bis!=null&&bis<kap.find(t=>t.falle).nr,'gesehen bis nach den Sprüngen: '+bis);
+ // vor dem Laden setzen (die offene Seite speichert ihren Stand beim Verlassen noch einmal)
+ const KEY=await p.evaluate(async()=>(await import('./lernen.js')).KEY);
+ await ctx.addInitScript(([k,n])=>{try{const s=JSON.parse(localStorage.getItem(k));if(s?.ku?.['e-london']){s.ku['e-london'].bis=n;localStorage.setItem(k,JSON.stringify(s))}}catch{}},[KEY,N]);
+ await p.goto(URL0);await p.waitForTimeout(800);await p.evaluate(()=>document.querySelector('nav button[data-t=lessons]')?.click());await p.waitForTimeout(500);
+ await p.locator('[data-g="#kurse"]').click();await p.locator('[data-kurs="e-london"][data-inh]').waitFor({timeout:15000});
+ pruef((await p.locator('[data-kurs="e-london"]').textContent()).includes(`Bis Schritt ${N} von ${N}`),'Karte: bis zum Ende gesehen');
+ await p.locator('[data-kurs="e-london"]').click();const od=await p.locator('dialog.sh').waitFor({timeout:15000}).then(()=>true,()=>false);await p.waitForTimeout(400);
+ await p.screenshot({path:`${OUT}/${tag}-durch.png`});pruef(od,'bis zum Ende gesehen: die Karte öffnet zuerst den Inhalt');
  await ctx.close()}
 await br.close();console.log(fehler?`FEHLER ${fehler}`:'alles in Ordnung');process.exit(fehler?1:0);

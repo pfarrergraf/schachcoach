@@ -1364,7 +1364,7 @@ function kursStart(id,ab=1,zu=null,o={}){start('Meisterkurs',async()=>{wert(null
    springe:g=>{h=g},ort:nr=>{jn=nr;lst?.(nr)},stelle:nr=>lernen().then(()=>{if(Ln.kursGesehen(LZ,id,nr))Ln.speichern(LZ)}).catch(()=>{}),frage:e=>lernen().then(()=>{Ln.kursFrage(LZ,kurKat(),id,e,KK.find(k=>k.nr==e.nr)||null);save()}).catch(()=>{}),
    engine:async f=>{const r=await rechne(f,{ms:400});a();return r?.best},stufen:ST,tafel:kursTafel,link:nr=>kursKopie(location.origin+location.pathname+Ku.link(K,nr)),
    index:IX,namen:NM,verweis:(m,nr)=>kursStart(m,1,{id,nr,titel:K.titel}),ueben,
-   tiefer:(nr,v)=>v===undefined?Promise.race([lernen().then(()=>Ln.kursTiefer(LZ,id,nr)),new Promise(r=>setTimeout(r,1500,null))]).catch(()=>null):lernen().then(()=>{Ln.kursTiefer(LZ,id,nr,v);Ln.speichern(LZ)}).catch(()=>{})},K,{ab});a();ab=1;
+   tiefer:(nr,v)=>v===undefined?Promise.race([lernen().then(()=>Ln.kursTiefer(LZ,id,nr)),new Promise(r=>setTimeout(r,1500,null))]).catch(()=>null):lernen().then(()=>{Ln.kursTiefer(LZ,id,nr,v);Ln.speichern(LZ)}).catch(()=>{})},K,{ab,bis:wahl?.nr?(LZ&&Ln.kursStand(LZ,id)?.bis)||0:null});a();ab=1;
   $('#kvl')?.remove();lst=null;if(r.ziel?.ueben!=null)ux=r.ziel.ueben}
   wahl=null;
   // KU.9b: Schlusskarte mit dem Merkspruch über den Knöpfen, gesprochen; das Brett der letzten Stellung bleibt stehen

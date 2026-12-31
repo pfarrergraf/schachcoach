@@ -59,6 +59,12 @@ test('KV.1 Springen: ab = gesehen bis zählt als Fluss; Sprung auf den nächsten
  const o=ctxFuer([null,'Rh8#'],{beimOrt:(nr,o)=>{if(nr==2&&!n++)setImmediate(()=>o.h.zu(3))}});
  await spiele(o.ctx,K,{ab:2,warte:w});assert.deepEqual([...new Set(o.stellen)],[2,3,4])});
 
+test('KV.1 Inhalt vor dem Start: Kapitel hinter „gesehen bis“ (Option bis) zählt nicht als gesehen, die Frage schon',async()=>{const K=lade('probe-n');
+ const o=ctxFuer(['Rh8#']);const r=await spiele(o.ctx,K,{ab:4,bis:1,warte:w});
+ assert.deepEqual(o.stellen,[]);assert.deepEqual(r.fragen.map(f=>[f.nr,f.erst]),[[4,true]]);assert.deepEqual(o.ergebnisse.map(e=>e.nr),[4]);
+ const o2=ctxFuer(['Rh8#']);await spiele(o2.ctx,K,{ab:4,bis:3,warte:w});assert.deepEqual([...new Set(o2.stellen)],[4],'direkt hinter gesehen bis: weiter im Fluss');
+ assert.match(app,/K,\{ab,bis:wahl\?\.nr\?\(LZ&&Ln\.kursStand\(LZ,id\)\?\.bis\)\|\|0:null\}\)/,'kursStart gibt bis nur bei einer Wahl im Inhalt mit')});
+
 test('KV.1 stopp: Übung aus dem Inhalt beendet den Film mit dem Ziel',async()=>{const K=lade('e-london');let n=0;
  const o=ctxFuer([],{beimOrt:(nr,o)=>{if(!n++)setImmediate(()=>assert.equal(o.h.stopp({ueben:1}),true))}});
  const r=await spiele(o.ctx,K,{warte:w});assert.equal(r.fertig,false);assert.deepEqual(r.ziel,{ueben:1});assert.deepEqual(r.fragen,[])});
