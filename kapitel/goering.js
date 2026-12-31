@@ -113,5 +113,6 @@ const stationen=[
 {id:'s4',titel:'Die ruhige Verteidigung',kurz:'Kein Fehler von Schwarz, trotzdem spielbar',folgen:[],fallen:[],theorie:['t-lc5','t-d6']},
 {id:'s5',titel:'Mittelspiel und Endspiel',kurz:'Den Vorteil halten, gegen Stockfish',folgen:[],fallen:[],theorie:[],pruef:pruef.map(p=>p.id)}];
 const zug=x=>Array.isArray(x)?x[0]:x;
-export const KAPITEL={id:'goering',gruppe:G,side:'w',titel:'Göring-Gambit: Fallen und Hauptwege',name:'Göring-Gambit',kurz:'Fallen stellen und meiden, mit beiden Farben',start,fallen,theorie,pruef,partien:[],folgen,stationen,
+export const KAPITEL={id:'goering',gruppe:G,side:'w',titel:'Göring-Gambit: Fallen und Hauptwege',name:'Göring-Gambit',kurz:'Fallen stellen und meiden, mit beiden Farben',
+ saetze:{du_w:'Ich spiele Schwarz. Spiel du das Göring-Gambit.',du_b:'Jetzt bist du Schwarz, und ich spiele das Göring-Gambit.'},start,fallen,theorie,pruef,partien:[],folgen,stationen,
  wege:()=>[...fallen.flatMap(f=>[...f.orte,...f.frei].map(o=>o[0]+' '+o[1])),...theorie.map(t=>t.z.map(zug).join(' ')),...pruef.filter(p=>p.weg).map(p=>p.weg),...folgen_].map(w=>start+' '+w)};

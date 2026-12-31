@@ -71,7 +71,9 @@ export const SATZ={richtig:'Richtig erkannt.',falle:'Das war eine Falle.',sicher
  spaeter:'Wir steigen ein paar Züge später ein.',halt:'Halt kurz an. Hier liegt eine Falle.',mein_fehler:'Halt kurz an. Mein letzter Zug war ein Fehler.',getappt:'Du bist in die Falle getappt.',vermieden:'Falle erkannt und vermieden.',genau:'Genau, das ist die Strafe.',bestraft:'Genau, das bestraft meinen Fehler.',mehr:'Da war mehr drin. Was hat mein letzter Zug hergegeben?',teuer:'Dieser Zug kostet zu viel.',ungenau:'Spielbar, aber ungenau.',
  keine:'Diesmal kam keine Falle aufs Brett. Dein Weg war trotzdem gesund.',wegvon:'Der Zug ist gut, führt aber von der Falle weg. Probier einen anderen.',fertig:'Runde geschafft.',theorie:'Spiel den Hauptweg selbst. Andere gute Züge erkenne ich an.',auch:'Auch gut. Wir bleiben beim Hauptweg.',ende_linie:'Bis hierher reicht der Hauptweg. Gut gespielt.',
  voraus:'Stell dir die Züge nur im Kopf vor. Welcher Zug ist danach richtig?',voraus_ja:'Richtig vorausgesehen.',voraus_nein:'Schau, was auf dem Brett steht.',halten:'Halte, was du hast.',weg:'Damit gibst du zu viel her.',gehalten:'Gehalten. Genau so geht das.',raten:'Rate den nächsten Zug.',meister:'Genau wie in der Partie.',gut_auch:'Auch ein guter Zug. In der Partie kam:',nicht:'Hier gab es Besseres. In der Partie kam:'};
-export const texte=K=>[...new Set([...Object.values(SATZ),K.titel+'.',...K.fallen.flatMap(f=>[f.titel+'.',f.muster,f.strafe,...f.orte.map(o=>o[2]),...f.frei.map(o=>o[2])]),...K.theorie.flatMap(t=>[t.titel+'.',...t.z.filter(Array.isArray).map(x=>x[1])]),...K.pruef.flatMap(p=>[p.titel+'.',p.text,...p.tipps]),...K.partien.flatMap(p=>[p.titel+'.',p.intro,p.ende])])];
+// Ansage zu Beginn einer Partie: nennt das Kapitel eigene Sätze (du_b, du_w), gelten die
+export const satz=K=>({...SATZ,...K.saetze});
+export const texte=K=>[...new Set([...Object.values(satz(K)),K.titel+'.',...K.fallen.flatMap(f=>[f.titel+'.',f.muster,f.strafe,...f.orte.map(o=>o[2]),...f.frei.map(o=>o[2])]),...K.theorie.flatMap(t=>[t.titel+'.',...t.z.filter(Array.isArray).map(x=>x[1])]),...K.pruef.flatMap(p=>[p.titel+'.',p.text,...p.tipps]),...K.partien.flatMap(p=>[p.titel+'.',p.intro,p.ende])])];
 const klar=c=>{c.talk.replaceChildren();c.ask('')},lan=(fen,san)=>{const m=new Chess(fen).move(san);return[m.from,m.to]};
 async function setze(ctx,c,san,wo){const m=c.move(san);ctx.B.set(c.fen(),{last:m});ctx.tick();ctx.line(wo,c);return m}
 async function zeigeFolge(ctx,fen,sans){const c=new Chess(fen);for(const s of sans){await ctx.pause(900);const m=c.move(s);ctx.B.set(c.fen(),{last:m});ctx.tick()}await ctx.pause(1300)}
@@ -102,7 +104,7 @@ export async function spiel(ctx,T,{ich,fallen,stufe:st0}){const st=ctx.kap,S=st0
  // Wege, die noch nicht geübt sind, bekommen mehr Gewicht
  const gew=o=>{const x=st.f[o.falle.id]?.[art(o.falle,ich)];return!x?1:(x.w.includes(o.weg)?.45:1)*(faellig(x,ctx.tag)?1:.6)},plane=()=>naehe(T,new Map(offen.map(o=>[o.n,gew(o)])),ich,hilft);
  const hilft=S==1&&offen[0]?.falle.wer==ich,vor=einstieg(T,offen,gew,ich,Math.random,hilft);let P=plane(),n=geh(T,vor),c=stellung(T,vor),treffer=0,fehler=0,nach=0,ruhe=0,strafK=null;const erg=[];klar(ctx);
- ctx.B.set(new Chess().fen(),{side:ich});ctx.say(ich=='b'?SATZ.du_b:SATZ.du_w);
+ ctx.B.set(new Chess().fen(),{side:ich});ctx.say(satz(T.K)['du_'+ich]);
  if(S==1){const f=offen[0].falle;ctx.say(f.wer==ich?SATZ.du_stellst:SATZ.ich_stelle);ctx.say(f.titel+'.');ctx.say(f.muster)}else ctx.say(S==2?SATZ.beide:SATZ.uhr);if(vor)ctx.say(SATZ.spaeter);
  {const d=new Chess();for(const s of (T.start+' '+vor).trim().split(' ')){const m=d.move(s);await ctx.still(330);ctx.B.set(d.fen(),{last:m});ctx.tick()}}
  const knoepfe=(fen,tipp)=>ctx.acts([['Tipp',tipp],['Aufhören',()=>ctx.brich({aus:1})]]);
