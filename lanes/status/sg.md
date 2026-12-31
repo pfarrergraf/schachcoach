@@ -31,9 +31,17 @@
   Geprüft über alle 17 579 Blasen von `tools/ton-ganz.mjs`: gegen die alte und die neue Sammlung ordnen gierig (main) und neu jede Form gleich ein
   (ganz / Satzgrenzen / im Satz / stumm), also kein zusätzlicher Schnitt im Satz, solange die neuen Clips noch nicht aufgenommen sind.
 - `tools/ton-ganz.mjs` dauert jetzt ≈ 60 s allein (≈ 90 s neben dem Gate), weil `tools/stimme.mjs` ≈ 20 s länger lädt (vor allem `gegnerSatz` über 2 566 Gegnerzüge im Baum).
+- SG.3 Schritt 2 (b77b0889): `voice.js zerlege()` vergleicht [Schnitte im Satz, Clips] statt nur Clips: ganzer Clip zuerst, dann Schnitte an Satzgrenzen
+  (wie `tools/ton-ganz.mjs grenzen`: nach . ! ? …; Doppelpunkt, Semikolon und Zug + „Schach!“ an einer Stelle zählen als im Satz), im Satz nur gegen Stille.
+  Test mit gedachtem Index: `tests/sg3.test.mjs` (2 von 4 Tests scheitern mit dem alten `voice.js`). Gegenprobe Blase für Blase gegen main über alle
+  17 Formen von `tools/ton-ganz.mjs`: 0 besser, 0 schlechter, 0 anders. Heute gibt es für die Engine-Antworten keine ganzen Sätze neben den Bausteinen;
+  alle Schnitte im Satz kommen aus den Satzvorlagen (Schritt 3).
 
 ## Nächster Schritt
-1. SG.3: Stockfish-Antworten außerhalb der Daten (Widerlegung, Coach-Partie, Vertiefung, Sparring): Sätze so umformen, dass wenige ganze Sätze reichen
-   („Der Springer geht nach e5.“ je Figur und Feld einmal; Grund als eigener Satz in eigener Blase). Die Regel „ganzer Clip zuerst, Schnitte nur an
-   Satzgrenzen, im Satz nur gegen Stille“ gehört in die Kosten von `zerlege()` in `voice.js` (heute: wenigste Clips). Vorlagen in `widerlegung.js`/`warum.js`
-   sind keine Spur-Dateien: unter `wiring`. Häufigste Fälle: `docs/ton-ganz.md`.
+1. SG.3 Schritt 3: Satzvorlagen der Engine-Antworten so umformen, dass ganze Sätze reichen („Der Springer geht nach e5.“ je Figur und Feld einmal;
+   Grund als eigener Satz in eigener Blase). Vorher prüfen: (a) Welchen Wortlaut haben die 768 Zugansagen, die der Integrator baut (TASKS.md SG,
+   „Sprechweise steht fest“)? Die Zugsätze müssen genau diesen Schlüssel treffen; keinen eigenen Satz dafür sammeln, Abweichung unter `wiring`.
+   (b) Widerlegung in `tools/ton-ganz.mjs` stammt aus `widerlegung-wert.json` (Beispielstellungen); in der App sind die Fälle offen, also Vorlagen
+   in `widerlegung.js`/`warum.js` nur unter `wiring`. In Spur-Dateien selbst: `coachpartie*.js`, `vertiefung*.js`, `baum.js`, `kette.js`
+   (häufigste Fälle in `docs/ton-ganz.md`: „Zug 1: e4 ist so gut wie d4.“, „Abstand zum besten Zug: 0,5 Bauern.“, „Deine Antwort: hxg3. …“).
+   Neue feste Sätze in `tools/stimme.mjs` sammeln, `tools/ton-ganz.mjs --schreiben` danach.
