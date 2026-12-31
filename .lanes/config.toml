@@ -14,7 +14,7 @@ answers_dir  = "handoff/answers"
 # Seit dem Start von TE (28.12.) fehlen hier die Dateien, die TE ändern darf: app.js, lernen.js, partien.js, meine.js,
 # index.html, style.css, sw.js, saetze.js, seit dem Start von BE auch baum.js, seit BE.28 auch profil.js. Andere Spuren ändern sie laut ihren
 # Grenzen in TASKS.md nicht.
-shared_files = ["TASKS.md", "AGENTS.md", "CLAUDE.md", "engine.js", "coach.js", "muster.js", "kapitel.js", "folgen.js", "matt.js", "endspiele.js", "manifest.webmanifest"]
+shared_files = ["TASKS.md", "AGENTS.md", "CLAUDE.md", "engine.js", "coach.js", "muster.js", "folgen.js", "matt.js", "endspiele.js", "manifest.webmanifest"]
 taboo_paths  = [".env", ".env.*", ".cache/", "_scratch/", "audio/", "plan.bin"]
 doc_paths    = ["TASKS.md", "lanes/", "handoff/", "docs/", "*.md"]
 
@@ -343,6 +343,19 @@ budget = { rounds_per_day = 100 }
 role = "kurs"
 section = "GG"
 port = 9003
+budget = { rounds_per_day = 100 }
+
+# 31.12. (Eigentümer, am Handy): erst Einführung, dann üben; ganze Sätze statt Tonstücke. kapitel.js dafür aus shared_files genommen.
+[lanes.ge]
+role = "kurs"
+section = "GE"
+port = 9005
+budget = { rounds_per_day = 100 }
+
+[lanes.sg]
+role = "kurs"
+section = "SG"
+port = 9006
 budget = { rounds_per_day = 100 }
 
 [schedule]

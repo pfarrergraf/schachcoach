@@ -1241,3 +1241,47 @@ Wunsch: „Ich will an eine bestimmte Stelle im Kurs springen und sie immer wied
 Grenzen: Dateien `kurse-lauf.js`, `kurse-seite.js`, `kurse.html`, `app.js` (nur Kurskarte und Einstieg), `style.css` (eigene Klassen), `kapitel/goering-stand.js`, neue Module, `kurse/varianten/**`, eigene Tests,
 `lanes/status/kv.md`. Nicht: `sw.js`, `kapitel.js`, `kurse/index.json`, `audio/**`, `kinder/**`, andere Kurse; was dort nötig ist, als Verdrahtung im Beiblatt, darauf nicht warten. Kein Push, kein Deploy, keine GPU.
 Neue feste Sätze für die Stimme sammeln (`tools/stimme.mjs`), aufnehmen macht der Integrator. Browserprobe 390×800 und 412×790, hell und dunkel, Bilder ansehen; Gate grün je Punkt.
+
+## GE – Eröffnung als Lernweg: erst Einführung, dann üben (Eigentümer 31.12., am Handy mit Göring)
+
+**Wortlaut:** „Ich dachte, ich kriege jetzt eine ganz große Einführung in dieses Göring-Gambit. Stattdessen fangen wir mittendrin irgendwo an, wo eine Falle ist.“ „Da geht es direkt klack, klack, klack mit den Zügen los.“
+„Ich brauche erstmal die Einführung. Ein erstes Video zu der Eröffnung und dann Abfragen und Übungen und danach weitere Vertiefungen.“
+**Befund (Integrator):** Die Einführung gibt es: Meisterkurs `kurse/e-goering.json`, 19 Kapitel, beginnt mit „Matt in neun Zügen“ und „Ein Bauer für die Zeit“. Die Kapitelseite (`kapSeite` in `app.js`) nennt ihn nicht; der große Knopf führt nach dem
+ersten Zuschauen in den Fallen-Blick, „Gegen mich spielen“ (`data-kf`) startet sofort eine gemischte Partie ohne Ankündigung (Stufe 2), und `spiel` spult die ersten Züge mit 330 ms ab. Kurs und Kapitel wirken wie zwei fremde Dinge.
+
+- [ ] GE.1 **Ein Weg in vier Abschnitten** auf der Kapitelseite: 1. Einführung (Film), 2. Abfragen, 3. Selbst üben und spielen, 4. Vertiefen. Neues Feld `einfuehrung:'e-goering'` am Kapitel, allgemein gebaut (jedes Kapitel kann eines haben). Solange die
+  Einführung nicht gesehen ist, startet der große Knopf genau sie und heißt „Einführung ansehen“ (danach „Weiter“, mit dem nächsten Schritt im Klartext). Einführung = die Kapitel des Kurses ohne `tiefer:true`, die Idee, Zugfolge und die Muster erklären;
+  Umfang etwa fünf bis acht Minuten, Grenze als Daten festlegen und begründen. Der Rest des Kurses steht unter „Vertiefen“. Fortschritt aus dem Kursstand (`stand.ku`) lesen, „gesehen“ nur, wenn wirklich gesehen.
+- [ ] GE.2 **Nichts Unerklärtes:** „Gegen mich spielen“ und „Mit Uhr“ stehen erst nach Einführung und Abfragen; wer sie vorher antippt, bekommt eine kurze Wahl „Erst die Einführung“ (vorgeschlagen) oder „Trotzdem spielen“, nie eine Sperre. Die erste
+  Partie eines Lernenden ist immer Stufe 1 mit Ankündigung, gleich über welchen Knopf. Die Anfangszüge einer Partie laufen in Ruhe (gut mitverfolgbar, antippen überspringt); in den ersten drei Partien sagt der Coach vorher, was gleich passiert.
+  Der Fallen-Blick zeigt nur Fallen, deren Muster in Einführung oder Folge schon erklärt wurde, und sagt vor der ersten Frage in einem Satz, wo in der Eröffnung wir stehen und wer dran ist.
+- [ ] GE.5 **Nach jedem richtigen Zug: warum, und wie es weitergeht (vor GE.3)**. Meldung des Eigentümers 31.12., Partie 4.c3 dxc3 5.Sxc3 Lc5 6.Lc4 Sf6 7.e5: „Genau, das bestraft meinen Fehler. … Dann zieht er mit dem Springer auf g4 und bedroht zusammen mit seinem Läufer f2.
+  Wovon spricht er da? Soll ich jetzt mit dem Springer auf g5 ziehen? Wo ist denn die Erklärung?“ Drei Fehler: (a) `falle.strafe` erzählt das Ende der Folge als schon geschehen („Schwarz hat den Bauern f7 verloren“), obwohl erst 7.e5 gespielt ist. (b) Der Text gehört zur Falle, nicht zur Stellung:
+  „Lxf7+ und der Springer auf g5“ passt hier nicht. Hier ist der Weg 7…Sg4 8.Lxf7+ Kxf7 9.Dd5+ und 10.Dxc5; damit ist auch der Angriff auf f2 vorbei (Stockfish Tiefe 24: +1,1, ruhige Züge wie 8.0-0 nur ausgeglichen). (c) Drohungen des Gegners bleiben unerwähnt.
+  Bauen: `strafe` je Ort statt je Falle, in Gegenwart und Zukunft richtig („Dein Bauer greift den Springer an. Zieht er nach g4, greift er f2 an, aber dann …“), Folge zum Ansehen am Brett, danach spielt der Lernende sie selbst weiter; droht der Gegner etwas, sagt der Coach es, bevor der Lernende zieht.
+  Beste Verteidigungen nennen (hier 7…d5, kostet Schwarz mehr: +1,4). Test: Jeder Text zu einer Falle nennt nur Figuren und Felder, die in genau dieser Stellung oder ihrer Folge stimmen; alle Orte von `goering` und `vorstoss` geprüft, Folgen mit Stockfish Tiefe 24.
+- [ ] GE.3 **Ganze Sätze im Kapitel:** Jede Blase in `kapitel.js` ist ein vollständiger Satz, der als ein Clip aufgenommen werden kann; keine Blase besteht aus Zug plus angehängtem Rest („Se5. Erst Se5 oder d5 …“ wird „Am besten ist Springer nach e5. …“), „Am besten ist:“ steht nicht
+  allein. Alle Fassungen, die aus Baum und Fallen folgen können („Schwarz will rochieren.“, bester Zug je Falle), in `texte(K)` aufzählen, damit `tools/stimme.mjs` sie sammelt. Test: Aus zehn gelosten Runden je Übungsform kommt keine Blase (außer Zahlen und Uhr), die nicht in `texte(K)` steht.
+- [ ] GE.4 **Vorstoß-Kapitel gleich behandeln** (Einführung aus dem vorhandenen Material, Zuordnung begründen), danach Browserprobe wie ein neuer Nutzer: leerer Lernstand, Göring antippen, dem großen Knopf folgen bis zur ersten eigenen Partie; bei 390×800 und 412×790, hell und dunkel,
+  Bilder ansehen. Wer die Eröffnung nicht kennt, muss an jeder Stelle wissen, was gerade geschieht und warum. Dann `done`.
+
+Grenzen: `app.js` (nur Kapitelseite, `kapSchritt`, `kapStart`, `data-k*`-Knöpfe), `kapitel.js`, `kapitel/goering.js`, `kapitel/vorstoss.js`, `style.css` (eigene Klassen), eigene Tests, `lanes/status/ge.md`. Nicht: `kurse-lauf.js`, `kurse-seite.js`, Kursleiste und Inhalt
+(Spur kv arbeitet dort gleichzeitig; ihre Aufrufe `kursStart(id,ab,zu,{…})` benutzen), `voice.js`, `tools/stimme.mjs` (Spur sg), `sw.js`, `audio/**`, `kurse/*.json`. Alter Lernstand bleibt gültig. Kein Push, keine GPU, auf niemanden warten; Verdrahtung im Beiblatt nennen.
+
+## SG – Ganze Sätze statt Tonstücke (Eigentümer 31.12., am Handy)
+
+**Wortlaut:** „An vielen Stellen gibt es gar keinen Sound.“ „Kleine Audio-Stückchen, die aneinandergereiht werden … die Audios hören sich irgendwie abgehackt an. Besser wäre, wenn die ganzen Sätze, die eingeblendet werden, auch vollständig als eine Audiodatei gesprochen werden.
+Das mag etwas mehr Platz kosten, aber das ist dann halt so für bessere Qualität.“ Ersetzt die Bausteinlösung aus ST als Regelfall; Bausteine bleiben nur Rückfall.
+
+**Sprechweise steht fest (Eigentümer, Hörprobe 30.12., 23 von 26 passten):** Figur, Buchstabe und Zahl in einem Atemzug, voller Schlusslaut. Gilt in der ganzen App; die 768 Zugansagen baut der Integrator ein, nicht die Spur.
+
+- [ ] SG.1 **Messen:** `tools/ton-ganz.mjs` spielt mit festem Zufall je Übungsform genug Runden durch (ohne Browser, wie `tools/ton-luecken.mjs`) und zählt jede angezeigte Blase: ganzer Clip, Stücke, stumm. Ausgabe `docs/ton-ganz.md`: je Übungsform Anteil und die häufigsten Fälle.
+  Texte, die nur noch nicht aufgenommen sind (in `stimme.mjs` gesammelt), getrennt ausweisen: Das ist Arbeit des Integrators, kein Fehler im Code. Laufzeit höchstens etwa eine Minute, sonst in Teile zerlegen, die gleichzeitig laufen.
+- [ ] SG.2 **Endliches ganz aufzählen:** Alles, was aus festen Daten entsteht (Lektionen, Folgen, Warum, Unterschied, Begleiter, Repertoire, Vorrat, Coach-Partie im Baum, Meisterkurse), sammelt `tools/stimme.mjs` als vollständige Blase, wie sie auf dem Schirm steht, nicht als Satzteile. Der Schlüssel bleibt
+  `hash(norm(text))`; `speak`, `norm`, `hash` nicht ändern, alte Clips bleiben gültig. Doppelte vermeiden. Vorher schätzen und im Status nennen: neue Clips, Zeichen, MB (36 kbit/s), Gesamtgröße von `audio/`.
+- [ ] SG.3 **Wirklich Offenes** (Stockfish-Antworten außerhalb der Daten): Sätze so umformen, dass wenige ganze Sätze reichen (Figur und Feld als vollständiger Satz „Der Springer geht nach e5.“, je Figur und Feld einmal; Grund als eigener Satz in eigener Blase). Kein Zug wird mitten in einen Satz geklebt.
+  `segments()` bevorzugt den ganzen Clip und klebt nur noch an Satzgrenzen; mitten im Satz nur, wenn sonst Stille wäre. Test mit gedachtem Index.
+- [ ] SG.4 **Größe:** Vorschlag, wie der Ton unter den Grenzen bleibt (GitHub Pages 1 GB je Seite, Cloudflare 25 MiB je Datei und 20.000 Dateien): Rechnung, Laden erst bei Bedarf, was am Handy im Speicher bleibt; Vorschlag als Text in `docs/ton-ganz.md`, kein Umzug. Liste der neuen Texte und Aufruf unter `wiring`, dann `done`.
+
+Grenzen: `voice.js`, `tools/stimme.mjs`, `tools/ton-luecken.mjs`, `tools/ton-ganz.mjs`, `docs/ton-luecken.md`, `docs/ton-ganz.md`, `coachpartie-lauf.js`, `coachpartie.js`, `baum.js`, `kette.js`, `vertiefung-lauf.js`, `vertiefung.js`, `tests/sg*.mjs`, `tests/voice.test.mjs`, `tests/st*.mjs`, `lanes/status/sg.md`.
+Nicht: `app.js`, `kapitel.js` (Spur ge), `kurse-lauf.js` (Spur kv), `audio/**`, `tools/tts/**`, `sw.js`; was dort nötig ist, unter `wiring`. Aufnehmen macht der Integrator. Kein Push, keine GPU, auf niemanden warten.
