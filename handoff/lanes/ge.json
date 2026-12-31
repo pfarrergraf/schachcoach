@@ -1,11 +1,11 @@
 {
   "lane": "ge",
-  "ready": "ee7c71d4",
-  "ready_base": "bd1e0c6e",
+  "ready": "f916c5ae",
+  "ready_base": "6b58846b",
   "done": false,
   "waits_on": [],
   "wiring": ["sw.js: kurse.js, kurse-lauf.js, kurse/e-goering.json, kurse/e-goering.wert.json in die Liste F (vorab cachen), damit die Göring-Kapitelseite offline den Lernweg mit Einführung zeigt (sonst Rückfall auf die alte Seite); 4 Einträge, C-Version hochzählen"],
   "questions": [],
-  "next": "GE.2: zuerst festlegen, wann 'Abfragen' als erledigt gilt (naechstes geht Station für Station und wechselt zwischen Abschnitt 2 und 3; voraus nicht vor die Theorie ziehen). Dann in app.js kapLernweg die data-kf-Knöpfe (Gegen mich spielen, Mit Uhr) erst danach anbieten; vorher kurze Wahl 'Erst die Einführung' (vorgeschlagen) / 'Trotzdem spielen', nie Sperre; erste Partie immer Stufe 1 mit Ankündigung (kapSchritt art spiel/wieder); Anfangszüge in Ruhe, antippen überspringt; in den ersten drei Partien Vorab-Satz des Coachs; Fallen-Blick nur Fallen mit erklärtem Muster und ein Lagesatz vor der ersten Frage. Danach GE.5+GE.6 zusammen, dann GE.3, GE.4.",
-  "round": {"turns": 60, "minutes": 55, "account": "c1"}
+  "next": "GE.5 + GE.6 in einem Zug: nach jeder Antwort im Kapitel (Partie, Fallen-Blick, Strafe) die Folge am Brett zeigen, Abspieler wie Zeig mir (folgen.js zeige / zeigeFolge in kapitel.js), Bewertungsbalken (ctx.wert) im ganzen Kapitel. Antwort ge-bestens1: 'Am besten ist:' immer mit wem und anstelle welches Zuges sagen und das Brett auf diese Stellung zurückstellen; in der Falle db3-f7 nach 7…Lxf3 8.Lxf7+ wirklich 8…Ke7 9.De6 matt zeigen statt 'oft geht eine Figur verloren'. Danach GE.3 (dabei: neue GE.2-Sätze erste/vorab*/frei_*/erst_zeigen brauchen Aufnahmen; lage() steht ohne Stimme), dann GE.4 (Vorstoß: Wahl vor freiem Spiel zeigt dort schon 'Abfragen', Seite hat den Abschnitt erst mit GE.4).",
+  "round": {"turns": 45, "minutes": 50, "account": "c1"}
 }
