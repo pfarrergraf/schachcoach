@@ -1,0 +1,13 @@
+{
+  "lane": "kv",
+  "ready": "467a8fd7",
+  "ready_base": "f121b81e",
+  "done": false,
+  "waits_on": [],
+  "wiring": [
+    "sw.js: C erhöhen (geänderte app.js, style.css, kurse-lauf.js) und FASSUNG in app.js gleich setzen (~2 Zeilen); keine neuen Dateien in F (kurse-lauf.js wird nachgeladen)"
+  ],
+  "questions": [],
+  "next": "KV.2 Pilot London, Teil 1 Daten: kurse/varianten/e-london.json (4–6 Hauptantworten von Schwarz nach den ersten eigenen Zügen, je mit Quelle und n; alle belegten Fallen beider Seiten; je Antwort 2–4 Folgezüge; jede Stellung und jeder akzeptierte Zug mit ~/.local/bin/stockfish Tiefe >= 24 geprüft; Export <= 150 KB) plus Prüf-/Bauwerkzeug unter tools/ und Test tests/kv-varianten.test.mjs. Häufigkeiten nur mit Quelle (human.json / kurse/stufen.json / Lichess-Daten im Repo prüfen). Danach Teil 2: allgemeiner Übungsteil nach Vorbild goeringUebung/goeringStand in kurse-lauf.js (Göring gleich), Teil 3: Einträge „Varianten abfragen“/„Fallen vermeiden“ in kvInhalt (app.js).",
+  "round": {"turns": 75, "minutes": 95, "account": "c1"}
+}
