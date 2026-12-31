@@ -1,7 +1,7 @@
 {
   "lane": "gg",
-  "ready": "87ec1500",
-  "ready_base": "c4a7aacd",
+  "ready": "6e789c14",
+  "ready_base": "6d823a8f",
   "done": false,
   "waits_on": [],
   "wiring": [
@@ -13,10 +13,10 @@
     "Ton: Stimmpaket kurs-e-goering aufnehmen (node tools/kurs-pruef.mjs e-goering --texte), Kapitel goering und Folgen kap-goering-* nachvertonen, Sätze aus texte(P) in kapitel/goering-stand.js (neu: SATZ muster_nein, ohne_engine, ueberspringen); die Listen in tools/stimme.mjs ergänzt GG.7 (~0 Zeilen)"
   ],
   "questions": [],
-  "next": "GG.7 Teil 3 (Teil 1 Export+Worker, Teil 2 Üben im Film + „Weiter üben“, (3) Stand-Karte .gst fertig, siehe Status „Stand 31.12. (GG.7 Teil 3a)“): (4) Statistik-Tafel bei 390×800 (eigene Klasse am Tafel-Container, stufen beachten oder scrollen; kursTafel in app.js, CSS .tafel); (5) KAPN goering auf Weiß-Seite (statische Zuordnung, kapKnopf/kapSeite-Texte je Kapitel aus K.titel/K.side), tools/stimme.mjs-Listen inkl. neuer SATZ muster_nein, ohne_engine, ueberspringen; (6) Browserprobe 390×800 und 412×790 hell/dunkel auf Port 9003 über index.html#kurs=e-goering (Server: python3 -m http.server 9003 --bind 127.0.0.1; Playwright wie tests/kurse-serie-e-sicht.mjs): Übung richtig, mit Fehler+zweitem Versuch, Überspringen, Neuladen mit Stand, Stand-Karte nach dem Film, „Welches Muster?“ (7 Knöpfe + Überspringen) bei 390×800. Vor done:true: steht GG.7 nach dem Rebase in TASKS.md? Nur dann abhaken, sonst im Beiblatt sagen. Danach ready und done:true.",
+  "next": "GG.7 Teil 3: (1)–(4) fertig (Export+Worker, Üben im Film, Stand-Karte .gst, Statistik-Tafel mit stufen des Schritts, Status „Stand 31.12. (GG.7 Teil 3b)“). Jetzt (5) KAPN goering auf Weiß-Seite in app.js (statische Zuordnung Kapitel→Seite, kapKnopf/kapSeite-Texte je Kapitel aus K.titel/K.side statt fest „Der Vorstoß“/„Du Caro-Kann, ich Weiß“), tools/stimme.mjs-Listen (Kapitel goering, Sätze aus texte(P) inkl. SATZ muster_nein, ohne_engine, ueberspringen). (6) Browserprobe 390×800 und 412×790 hell/dunkel auf Port 9003 über index.html#kurs=e-goering (Server: python3 -m http.server 9003 --bind 127.0.0.1, beenden per PID, nicht pkill -f mit dem Muster im eigenen Befehl; Playwright wie tests/kurse-serie-e-sicht.mjs, PORT=9003): Übung richtig, mit Fehler+zweitem Versuch, Überspringen, Neuladen mit Stand, Stand-Karte nach dem Film, „Welches Muster?“ (7 Knöpfe + Überspringen). Vor done:true: GG.7 in TASKS.md abhaken (steht auf main). Danach ready und done:true.",
   "round": {
-    "turns": 30,
-    "minutes": 35,
+    "turns": 25,
+    "minutes": 25,
     "account": "c1"
   }
 }
