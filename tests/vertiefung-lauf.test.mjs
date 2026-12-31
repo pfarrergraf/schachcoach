@@ -1,5 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {Chess} from '../chess.js';
-import * as Vt from '../vertiefung.js';import * as Vl from '../vertiefung-lauf.js';import {bilder} from '../folgen.js';import {de} from '../explain.js';import {sprechfassung,moveParts} from '../voice.js';
+import * as Vt from '../vertiefung.js';import * as Vl from '../vertiefung-lauf.js';import {bilder} from '../folgen.js';import {de} from '../explain.js';import {sprechfassung as roh,moveParts} from '../voice.js';import {sprich} from '../coachpartie.js';
+const sprechfassung=t=>roh(sprich(t)); // SG.3: Sätze des Coachs mit zwei Zügen oder einer Zahl spricht der Lauf in der Fassung von coachpartie.js sprich
 const D=JSON.parse(fs.readFileSync(new URL('../vertiefung.json',import.meta.url)));
 const finde=z=>Object.values(D.e).find(E=>E.zuege==z);
 const ENG=finde('d4 e5 dxe5'),CARO=finde('e4 c6 d4 d5 e5 Bf5'),LON=finde('d4 d5 Bf4 c5 e3');

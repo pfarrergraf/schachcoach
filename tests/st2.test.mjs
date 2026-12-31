@@ -2,7 +2,8 @@
 // Runde und ohne Zugnummer. Geprüft mit einem gedachten Clip-Index wie tests/st1.test.mjs.
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
 import * as Bm from '../baum.js';import * as Co from '../coachpartie.js';import {coachLauf,deText,KNOPF} from '../coachpartie-lauf.js';
-import {segments,norm,moveParts,sprechfassung,KURZ_UMSTELLUNG} from '../voice.js';import {de} from '../explain.js';
+import {segments,norm,moveParts,sprechfassung as roh,KURZ_UMSTELLUNG} from '../voice.js';import {de} from '../explain.js';
+const sprechfassung=t=>roh(Co.sprich(t)); // SG.3: Sätze des Coachs mit zwei Zügen oder einer Zahl spricht der Lauf in der Fassung von coachpartie.js sprich
 const D=JSON.parse(fs.readFileSync(new URL('../repertoire.json',import.meta.url))),baum={weiss:Bm.baum(D,'weiss'),schwarz:Bm.baum(D,'schwarz')};
 const nie=()=>{throw new Error('hier darf nicht gerechnet werden')};
 
@@ -149,7 +150,7 @@ test('ST.2 Fallen: jede Meldung spricht, „Dein Zug?“ einmal je Variante ohne
  // Runden: je Variante ein Abschnitt bis zur Wahl nach dem Abschluss (Zurück in der ersten Variante liegt mitten in der Runde; DL.3: kein „Weiter“)
  const R=[[]];for(const x of log)if(x.art=='runde'){if(R.at(-1).some(y=>y.art=='say'&&[Co.FEST.bestanden,Co.FEST.nichtBestanden].includes(y.t)))R.push([])}else R.at(-1).push(x);
  assert.equal(R.length,5,'vier Runden und der Rest');
- for(const r of R)einmalJeRunde(r,t=>t==Co.FEST.naechste||/^Hier spielst du /.test(t)?t:null);   // Nachprüfung: einmal je Variante
+ for(const r of R)einmalJeRunde(r,t=>t==Co.FEST.naechste?t:/^Hier spielst du /.test(t)?sprechfassung(t):null);   // Nachprüfung: einmal je Variante
  for(const r of R.slice(0,4)){const A=r.filter(x=>x.art=='ask'&&x.t.startsWith('Dein Zug?'));assert.ok(A.length>1,JSON.stringify(A));
   assert.match(A[0].t,/^Dein Zug\? \(Zug \d+\)$/);assert.deepEqual(A.map(x=>x.v),['Dein Zug?',...A.slice(1).map(()=>null)])}});
 
@@ -170,7 +171,7 @@ test('ST.2 Fallen: der feste Satz zum eigenen Zug spricht einmal je Variante, di
    assert.ok(S.filter(x=>hat(x.v,f)).length<=1,f+' mehrmals im Ton:\n'+S.map(x=>x.v).join('\n'));
    if(T.length)assert.ok(hat(T[0].v,f),'beim ersten Mal stumm: '+T[0].t);
    for(const x of T.slice(1))assert.ok(x.v==null||x.v==(' '+sprechfassung(x.t)+' ').split(' '+f+' ').join(' ').trim(),x.t+' || '+x.v)}
-  einmalJeRunde(r,t=>t==Co.FEST.naechste||/^Hier spielst du /.test(t)?t:null)}
+  einmalJeRunde(r,t=>t==Co.FEST.naechste?t:/^Hier spielst du /.test(t)?sprechfassung(t):null)}
  assert.ok(mehrmals>0,'kein fester Satz zweimal in einer Variante: '+log.map(x=>x.t).join('\n'))});
 
 // ST.2 Lektion (app.js lässt sich nicht importieren: Quelltext wie tests/be.test.mjs)

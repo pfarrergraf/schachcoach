@@ -879,3 +879,38 @@ export async function andere(fen,san,q={},{farbe=null,system=null,i=0}={}){
  const g=gegnerSatz(fen,x.san);if(g)t.push(g);
  const ga=antwort&&(q.notiz?.(nach,antwort)??zugSatz(nach,antwort));
  return{fen,anders:x.san,anteil:x.anteil,antwort,linie,n:A.length,saetze:t,antwortSaetze:antwort?[fuell(FEST.aAntwort,{antwort}),...(ga?[ga]:[])]:[]}}
+
+// ---------- SG.3 Sprechfassung der Sätze mit Zügen und Zahlen: die Anzeige bleibt, gesprochen steht jeder Zug als eigener Satz (eine der 768 Zugansagen)
+// und die Zahl in einem ganzen Satz (je Wert aufgenommen, tools/stimme.mjs); kein Zug wird mitten in einen Satz geklebt. Die übrigen Sätze sind fest.
+// Nicht hier: lageZug und droht (gegnerSatz), die tools/stimme.mjs im Baum schon ganz sammelt („Der Gegner spielt g6.“); Gründe aus widerlegung.js.
+export const SPRICH={
+ gleich:'{zug}. Das ist so gut wie der beste Zug. {best}.',
+ gleichBaum:'{zug}. Das ist so gut wie der Zug deines Repertoires. {best}.',
+ gleichLinie:'{zug}. Das ist so gut wie der Zug dieser Übung. {best}.',
+ nochBesser:'Noch besser ist dieser Zug. {best}.',
+ ungenau:'{zug}. Das ist ungenau. Besser ist dieser Zug. {best}.',
+ fehler:'{zug}. Das ist ein Fehler. Richtig ist dieser Zug. {best}.',
+ repertoire:'Dein Repertoire spielt hier einen anderen Zug. {haupt}.',
+ linieHier:'Diese Übung spielt hier einen anderen Zug. {haupt}.',
+ klein:'Stockfish zieht diesen Zug vor. {best}. Der Unterschied ist mit {cp} Bauern klein.',
+ ohneGrund:'Stockfish zieht diesen Zug vor. {best}. Der Unterschied beträgt {cp} Bauern. Einen einfachen Grund dafür gibt es hier nicht.',
+ entschieden:'Stockfish zieht diesen Zug vor. {best}. Der Unterschied ist entscheidend.',
+ abwGrund:'Zug {nr}. {zug}. {was}. Richtig war dieser Zug. {best}.',
+ abwUngenau:'Zug {nr}. {zug}. Das war ungenau. Richtig war dieser Zug. {best}.',
+ abwFehler:'Zug {nr}. {zug}. Das war ein Fehler. Richtig war dieser Zug. {best}.',
+ abwSpielbar:'Zug {nr}. {zug}. Das geht auch. Besser ist dieser Zug. {best}.',
+ abwGleich:'Zug {nr}. {zug}. Genauso gut ist dieser Zug. {best}.',
+ zeigen:'Hier spielst du diesen Zug. {best}.',
+ uebersieht:'{zug}. Das übersieht diesen Zug. {z}.',
+ uebersiehtDrohung:'{zug}. Das übersieht die Drohung. {z}.',
+};
+// Werte der Zahlensätze (für tools/stimme.mjs): Zugnummern wie die Bausteine „Zug“ + „3“ (ST.1, bis 40); Abstand wie widerlegung.js bauern
+// (eine Stelle nach dem Komma), klein bis SPIELBAR_CP, sonst bis zur Kappe
+export const SPRICH_WERTE={nr:Array.from({length:40},(_,i)=>String(i+1)),
+ klein:Array.from({length:K.SPIELBAR_CP/10+1},(_,i)=>Wl.bauern(i*10)),ohneGrund:Array.from({length:(K.KAPPE_CP-K.SPIELBAR_CP)/10+1},(_,i)=>Wl.bauern(K.SPIELBAR_CP+i*10))};
+const ZUG_RE='…?(?:[KDTLS][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8]|0-0(?:-0)?)(?:=[DTLS])?[+#]?',
+ FELD_RE={zug:ZUG_RE,best:ZUG_RE,haupt:ZUG_RE,z:ZUG_RE,cp:'\\d+,\\d',nr:'\\d+',was:'[^;:]+?'},
+ SPRICH_RE=Object.entries(SPRICH).map(([k,s])=>{const N=[],q=FEST[k].split(/(\{\w+\})/).map(x=>{const m=x.match(/^\{(\w+)\}$/);if(!m)return x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');N.push(m[1]);return`(${FELD_RE[m[1]]})`}).join('');
+  return[new RegExp('(?<=^|\\s)'+q+'(?=\\s|$)','g'),N,s,FEST[k].length]}).sort((a,b)=>b[3]-a[3]); // längere zuerst: „Zug 3: … ist so gut wie …“ vor „… ist so gut wie …“
+// angezeigter Text (deutsche Notation) -> Sprechfassung; Text ohne solche Sätze bleibt, wie er ist
+export const sprich=t=>SPRICH_RE.reduce((a,[re,N,s])=>a.replace(re,(...m)=>fuell(s,Object.fromEntries(N.map((n,i)=>[n,m[i+1]])))),String(t));
