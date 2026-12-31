@@ -134,14 +134,21 @@
   noch einmal entscheiden): 16 gemessene Vorlagen, die heute nicht ganz klingen, 9 351 Clips, ≈ 98,6 MB (vorher 33 / 15 965 / 188 MB).
   Tests: `tests/sg3.test.mjs` (Wortlaut gegen die drei FEST, Werte, Umformung, was bleibt, ganz Aufgenommenes bleibt, ohne Index nichts), `tests/sg2.test.mjs`
   (jeder Satz gesammelt, umgeformt nur Satzgrenzen, alle Gründe des Baums bleiben).
-- **SG.3 noch nicht abgehakt:** Der Plan verlangt „Grund als eigener Satz in eigener Blase“ – bisher nur in der Sprechfassung, die Anzeige bleibt ein Satz.
-  Offen außerdem kFolge/kDanach (Zugfolgen), systemWo/autopilotWo (Gegnerliste), „Der Gegner spielt …“/„… droht …“ außerhalb des Baums.
+- **SG.3 (d) Grund als eigener Satz in eigener Blase (Anzeige):** `coachpartie.js grundBlasen(angezeigt, gesprochen, ganz)` -> `[[angezeigt, gesprochen], …]`:
+  wird die Sprechfassung umgeformt (wie `grundSprich`, nur mit Index), steht jeder Grund in einer eigenen Blase, angezeigt wie gesprochen („exf6.“ |
+  „Das schlägt den Springer auf f6.“; „Deine Antwort: hxg3.“ | „Das schlägt den Läufer auf g3.“); was davor/danach steht, bleibt je eine Blase. Passen Anzeige
+  und Sprechfassung nicht Grund für Grund zueinander, bleibt es eine Blase wie bisher. `coachpartie-lauf.js sag` und `vertiefung-lauf.js sag` sagen jede Blase
+  einzeln (`ctx.grund(d, w)` liefert jetzt Paare). Messung: `mitGrund` teilt wie die App (Teile tragen `von`, `teil`); `vergleich` zählt geteilte Blasen als
+  eine (schlechteste Art, Clips zusammen). Gegenprobe gegen 746287eb (2 095 → 2 153 Blasen): umgeformt → ganz 6, umgeformt → Satzgrenzen 5, Satzgrenzen → ganz 24,
+  umgeformt → Doppelpunkt 9 (Vertiefung, „Deine Antwort: …“), **0 schlechter**, keine mit mehr Clips. Messung (Saaten 7, 11): Coach-Partie ganz **80 % → 85 %**,
+  umgeformt 12 → 9 %; Vertiefung ganz 80 → 81 %, umgeformt 6 → 4 %. Tests `tests/sg3.test.mjs` (2 neue).
+- **Gate 746287eb rot nur durch BE.35** (`tests/be.test.mjs`, nicht sg): misst mit `Date.now()`, die Wanduhr springt im Gate (884 ms für einen Schritt bei
+  637 ms für den ganzen Test); ebenso in 5 Gate-Läufen anderer Spuren. Fix (BE/Integrator): `performance.now()`; steht unter `wiring`.
+- **SG.3 noch nicht abgehakt:** offen kFolge/kDanach (Zugfolgen), systemWo/autopilotWo (Gegnerliste), „Der Gegner spielt …“/„… droht …“ außerhalb des Baums.
 
 ## Nächster Schritt
-1. SG.3 Rest: (a) „Der Gegner spielt {zug}.“ und „{zug} droht {z}.“ außerhalb des Baums sprechen wie `grundSprich` (nur wenn nicht ganz aufgenommen:
-   „Der Gegner spielt diesen Zug. exf6.“ bzw. „Dg3. Das droht diesen Zug. Dxg7.“ – im Baum bleiben sie ganz); (b) kFolge/kDanach: Zugfolge je Zug ein Satz
-   („So geht es weiter. Sc6. Lb5. a6.“); (c) systemWo/autopilotWo: Gegnerliste aus dem Repertoire ganz sammeln (endlich). (d) Plan verlangt „Grund als
-   eigener Satz in eigener Blase“ (Anzeige): Gründe der Engine in `coachpartie-lauf.js`/`vertiefung-lauf.js` als eigene Blase sagen, der Zug als eigener Satz
-   davor, damit die angezeigte Blase selbst ganz ist (heute „umgeformt“, zählt nicht als ganz). Gute Reihenfolge: (d) vor (a), weil die Satzform für Züge
-   auch „Der Gegner spielt …“ bestimmt. Tests `tests/st2*`, `tests/vertiefung-lauf*`, Gegenprobe wie oben. Danach SG.3 abhaken.
+1. SG.3 Rest: (a) „Der Gegner spielt {zug}.“ und „{zug} droht {z}.“ außerhalb des Baums sprechen und zeigen wie `grundBlasen` (nur wenn nicht ganz
+   aufgenommen: „Der Gegner spielt diesen Zug.“ | „exf6.“ bzw. „Dg3.“ | „Das droht diesen Zug. Dxg7.“ – im Baum bleiben sie ganz); (b) kFolge/kDanach:
+   Zugfolge je Zug ein Satz („So geht es weiter. Sc6. Lb5. a6.“); (c) systemWo/autopilotWo: Gegnerliste aus dem Repertoire ganz sammeln (endlich).
+   Tests `tests/st2*`, `tests/sg3*`, Gegenprobe wie oben (`--blasen` vorher/nachher, `--vergleich`, Ziel 0 schlechter). Danach SG.3 abhaken.
 2. SG.4 (Größe): Rechnung und Vorschlag in `docs/ton-ganz.md`.

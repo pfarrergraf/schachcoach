@@ -963,7 +963,14 @@ export const grundSaetze=()=>[...new Set(Object.values(GRUND).flatMap(g=>g.s?[g.
 let GS=null;const GRUND_ZUG=Object.values(GRUND).filter(g=>g.s).map(g=>[new RegExp('^'+g.t.replace('{z}','('+ZUG_RE+')')+'$'),g.s]),
  GRUND_RE=new RegExp('(?<=^|\\s)('+ZUG_RE+') ([a-zäöü][^.!?]*)\\.(?=\\s|$)','g'),
  grundTeil=x=>{const d='Das '+x+'.';if((GS??=new Set(grundSaetze())).has(d))return[d];for(const [re,s] of GRUND_ZUG){const m=x.match(re);if(m)return[s,m[1]]}return null};
-// Sprechfassung der Gründe (die Läufe, als letzter Schritt vor ctx.say); Text, der ganz aufgenommen ist, bleibt
-export const grundSprich=(t,ganz)=>t==null||ganz(t)?t:String(t).replace(GRUND_RE,(a,z,r,i,s)=>{const T=r.split(/, | und /).map(grundTeil);
+// Sprechfassung der Gründe (die Läufe, als letzter Schritt vor ctx.say); Text, der ganz aufgenommen ist, bleibt. M markiert Anfang und Ende jedes Grundes (grundBlasen)
+const gs=(t,ganz,M='')=>t==null||ganz(t)?t:String(t).replace(GRUND_RE,(a,z,r,i,s)=>{const T=r.split(/, | und /).map(grundTeil);
  if(!T.every(Boolean)||ganz(a)||!T.every(([d])=>ganz(d)))return a;
- const vor=s.slice(0,i);return(vor.endsWith(' '+z+'. ')||vor==z+'. '?'':z+'. ')+T.map(([d,y])=>y?d+' '+y+'.':d).join(' ')});
+ const vor=s.slice(0,i);return(vor.endsWith(' '+z+'. ')||vor==z+'. '?'':z+'. ')+T.map(([d,y])=>M+(y?d+' '+y+'.':d)).join(' ')+M});
+export const grundSprich=(t,ganz)=>gs(t,ganz);
+// SG.3 (d) Grund als eigener Satz in eigener Blase: angezeigt t, gesprochen w -> [[angezeigt, gesprochen], …]. Wird w umgeformt, steht jeder Grund
+// in einer eigenen Blase („exf6.“ | „Das schlägt den Springer auf f6.“), angezeigt wie gesprochen; was davor und danach steht, bleibt je eine Blase.
+// Passen Anzeige und Sprechfassung nicht Grund für Grund zueinander, bleibt es eine Blase wie bisher (gesprochen grundSprich)
+const GM='\u0001',teile=x=>x.split(/\s*\u0001\s*/).filter(Boolean);
+export const grundBlasen=(t,w,ganz)=>{const W=gs(w,ganz,GM);if(W==null||!W.includes(GM))return[[t,w]];
+ const a=teile(gs(t,ganz,GM)??''),b=teile(W);return a.length==b.length?a.map((x,i)=>[x,b[i]]):[[t,W.replaceAll(GM,'')]]};

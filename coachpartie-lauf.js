@@ -219,10 +219,11 @@ const SAETZE=[...FESTE].sort((a,b)=>b.length-a.length).map(f=>[f,new RegExp('(^|
 function ohneSchon(w,schon){if(FESTE.has(w))return w;
  for(const [f,re] of SAETZE){re.lastIndex=0;if(!re.test(w))continue;if(schon.has(f))w=w.replace(re,'$1').replace(/\s+/g,' ').trim();else schon.add(f)}
  return w||null}
-// SG.3: Gründe der Engine als eigener Satz, wo der Satz nicht ganz aufgenommen ist (coachpartie.js grundSprich); ctx.grund ersetzt das im Messlauf
-export const grund=w=>Co.grundSprich(w,ganz);
+// SG.3: Gründe der Engine als eigener Satz in eigener Blase, wo der Satz nicht ganz aufgenommen ist (coachpartie.js grundBlasen): (angezeigt, gesprochen)
+// -> [[angezeigt, gesprochen], …]; ctx.grund ersetzt das im Messlauf
+export const grund=(d,w)=>Co.grundBlasen(d,w,ganz);
 function aufbau(ctx,quellen){const de=ctx.de||(t=>t),schon=new Set,
-  sag=(t,cls='',v)=>{const d=deText(t,de);let w=v!==undefined?v:FESTE.has(t)?t:TAFEL.has(t)?d:sprechfassung(Co.sprich(d));if(v===undefined&&w&&!schon.has(w))w=ohneSchon(w,schon);if(w&&schon.has(w))w=null;else if(w)schon.add(w);ctx.say(d,cls,(ctx.grund??grund)(w));return!!w};
+  sag=(t,cls='',v)=>{const d=deText(t,de);let w=v!==undefined?v:FESTE.has(t)?t:TAFEL.has(t)?d:sprechfassung(Co.sprich(d));if(v===undefined&&w&&!schon.has(w))w=ohneSchon(w,schon);if(w&&schon.has(w))w=null;else if(w)schon.add(w);for(const [a,b] of (ctx.grund??grund)(d,w))ctx.say(a,cls,b);return!!w};
  const ton=new Map,begleite=ctx.begleite?(f,sans)=>{const a=ctx.begleite(f,sans)||[];for(const b of a)if(b?.t)ton.set(b.t,b);return a}:quellen.begleite;
  return{sag,ton,q:{...quellen,begleite},neueRunde:()=>schon.clear()}}
 // ST.2: ein Sprecher für einen ganzen Lauf außerhalb der Coach-Runde (Sparring): feste Sätze der Abwägung höchstens einmal je Lauf

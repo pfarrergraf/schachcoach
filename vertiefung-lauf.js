@@ -72,7 +72,7 @@ function sitzung(ctx,warte,Q={},titel=''){let raus=false,vor=null;const weck=[],
   zeige:async F=>{if(F)await Fo.zeige({...ctx,acts,alive},F,warte);vor=null;alive();ctx.line(titel);acts([])},
   input:async side=>{acts([]);const r=await Promise.race([ctx.input(side),bisRaus().then(()=>null)]);ctx.B.can=null;alive();ctx.ask('');acts([]);return r},
   choose:async l=>{const v=await Promise.race([ctx.choose([...l,[RAUS_T,Raus]]),bisRaus().then(()=>Raus)]);if(v===Raus)raus=true;alive();return v},
-  sag:(t,c='')=>{const d=de(t);ctx.say(d,c,(ctx.grund??grund)(einmal(sprechfassung(Co.sprich(d)))))},   // SG.3: Sätze des Coachs mit Zügen gesprochen wie in der Coach-Partie
+  sag:(t,c='')=>{const d=de(t);for(const [a,b] of (ctx.grund??grund)(d,einmal(sprechfassung(Co.sprich(d)))))ctx.say(a,c,b)},   // SG.3: Sätze des Coachs mit Zügen gesprochen wie in der Coach-Partie
   frage:t=>{const d=de(t);ctx.ask(d,'',einmal(sprechfassung(d)))},
   setze:(fen,side,last=null)=>{ctx.B.set(fen,{side,...(last?{last}:{})})},
   // Zug des Gegners (oder der Gegenseite) auf dem Brett

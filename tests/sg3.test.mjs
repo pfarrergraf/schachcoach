@@ -92,3 +92,36 @@ test('SG.3: Gegenprobe Blase für Blase (tools/ton-ganz.mjs vergleich): Wechsel,
  const r=vergleich([b('a','stuecke',3),b('b','ganz',1),b('c','saetze',2)],[b('a','saetze',2),b('b','umgeformt',2),b('c','saetze',3)]);
  assert.deepEqual(r.wechsel,{'Coach-Partie: stuecke → saetze':1,'Coach-Partie: ganz → umgeformt':1});assert.equal(r.schlechter.length,1);assert.equal(r.mehr,1);
  assert.throws(()=>vergleich([b('a','ganz',1)],[b('x','ganz',1)]))});
+
+test('SG.3 (d): Grund als eigener Satz in eigener Blase – angezeigt wie gesprochen, sonst eine Blase wie bisher; die Läufe sagen jede Blase',async()=>{
+ const Co=await import('../coachpartie.js'),S=Co.grundSaetze(),ganz=t=>S.includes(String(t)),b=(t,w=t)=>Co.grundBlasen(t,w,ganz);
+ assert.deepEqual(b('exf6 schlägt den Springer auf f6.'),[['exf6.','exf6.'],['Das schlägt den Springer auf f6.','Das schlägt den Springer auf f6.']]);
+ assert.deepEqual(b('Ld6 greift den Bauern auf h2 an und ist die beste Verteidigung. Weiß steht besser.'),
+  [['Ld6.','Ld6.'],['Das greift den Bauern auf h2 an.','Das greift den Bauern auf h2 an.'],['Das ist die beste Verteidigung.','Das ist die beste Verteidigung.'],['Weiß steht besser.','Weiß steht besser.']]);
+ assert.deepEqual(b('Sf3 bereitet 0-0 vor.'),[['Sf3.','Sf3.'],['Das bereitet diesen Zug vor. 0-0.','Das bereitet diesen Zug vor. 0-0.']],'Zug nach dem festen Satz bleibt in dessen Blase');
+ assert.deepEqual(b('Deine Antwort: hxg3. hxg3 schlägt den Läufer auf g3.'),[['Deine Antwort: hxg3.','Deine Antwort: hxg3.'],['Das schlägt den Läufer auf g3.','Das schlägt den Läufer auf g3.']]);
+ // gesprochen anders als angezeigt (sprich, schon Gesagtes fällt weg): Blase für Blase gepaart
+ assert.deepEqual(b('Das ist der beste Zug. d4 greift den Springer auf c3 an.','d4 greift den Springer auf c3 an.'),[['Das ist der beste Zug. d4.','d4.'],['Das greift den Springer auf c3 an.','Das greift den Springer auf c3 an.']]);
+ // bleibt eine Blase: nichts umgeformt, nicht aufgenommen, stumm, Anzeige passt nicht Grund für Grund
+ for(const t of ['Der Gegner spielt exf6.','Lb5 greift den Springer auf c6 an und fesselt ihn.'])assert.deepEqual(b(t),[[t,t]]);
+ assert.deepEqual(Co.grundBlasen('exf6 schlägt den Springer auf f6.','exf6 schlägt den Springer auf f6.',()=>false),[['exf6 schlägt den Springer auf f6.','exf6 schlägt den Springer auf f6.']],'vor der Aufnahme wie bisher');
+ assert.deepEqual(b('exf6 schlägt den Springer auf f6.',null),[['exf6 schlägt den Springer auf f6.',null]],'bewusst stumm bleibt stumm');
+ assert.deepEqual(b('Gut gespielt.','exf6 schlägt den Springer auf f6.'),[['Gut gespielt.','exf6. Das schlägt den Springer auf f6.']]);
+ for(const t of ['exf6 schlägt den Springer auf f6.','Ld6 greift den Bauern auf h2 an und ist die beste Verteidigung.','Gut. Sf3 bereitet 0-0 vor. Danach e4.'])
+  assert.equal(b(t).map(x=>x[1]).join(' '),Co.grundSprich(t,ganz),'gesprochen zusammen wie grundSprich: '+t);
+ // ohne Index (voice.js ganz) teilen die Läufe nichts
+ const {grund}=await import('../coachpartie-lauf.js');assert.deepEqual(grund('exf6 schlägt den Springer auf f6.','exf6 schlägt den Springer auf f6.'),[['exf6 schlägt den Springer auf f6.','exf6 schlägt den Springer auf f6.']]);
+ // Coach-Partie und Vertiefung sagen jede Blase einzeln (ctx.grund ersetzt grund im Messlauf)
+ const fs=await import('node:fs'),q=f=>fs.readFileSync(new URL('../'+f,import.meta.url),'utf8');
+ assert.match(q('coachpartie-lauf.js'),/for\(const \[a,b\] of \(ctx\.grund\?\?grund\)\(d,w\)\)ctx\.say\(a,cls,b\)/);
+ assert.match(q('vertiefung-lauf.js'),/for\(const \[a,b\] of \(ctx\.grund\?\?grund\)\(d,einmal\(sprechfassung\(Co\.sprich\(d\)\)\)\)\)ctx\.say\(a,c,b\)/)});
+
+test('SG.3 (d): Messung teilt wie die App (mitGrund), Gegenprobe zählt geteilte Blasen als eine',async()=>{
+ const {mitGrund,vergleich}=await import('../tools/ton-ganz.mjs'),Co=await import('../coachpartie.js'),{norm,hash}=await import('../voice.js');
+ const H=new Set(Co.grundSaetze().map(t=>hash(norm(t)))),has=k=>H.has(hash(k)),t='exf6 schlägt den Springer auf f6.';
+ const B=mitGrund([{form:'Coach-Partie',t,v:t,g:true},{form:'Coach-Partie',t:'Gut.',v:'Gut.'}],has,Co.grundBlasen);
+ assert.deepEqual(B.map(b=>[b.t,b.v,b.von,b.teil]),[['exf6.','exf6.',t,0],['Das schlägt den Springer auf f6.','Das schlägt den Springer auf f6.',t,1],['Gut.','Gut.',undefined,undefined]]);
+ const x=(t,art,n,von,teil)=>({form:'Coach-Partie',t,v:t,art,n,...(von?{von,teil}:{})});
+ const r=vergleich([x(t,'umgeformt',3),x(t,'umgeformt',3),x('Gut.','ganz',1)],[x('exf6.','ganz',1,t,0),x('Das …','ganz',1,t,1),x('exf6.','saetze',1,t,0),x('Das …','ganz',1,t,1),x('Gut.','ganz',1)]);
+ assert.deepEqual(r.wechsel,{'Coach-Partie: umgeformt → ganz':1,'Coach-Partie: umgeformt → saetze':1});assert.equal(r.schlechter.length,0);
+ assert.throws(()=>vergleich([x(t,'ganz',1)],[x('exf6.','ganz',1,t,0),x('Gut.','ganz',1,'Gut.',0)]))});

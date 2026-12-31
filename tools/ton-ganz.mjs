@@ -53,8 +53,10 @@ const json=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url),'utf8'
 const FORM_ST4={coach:'Coach-Partie',sparring:'Sparring',vertiefung:'Vertiefung'};
 async function st4(saat){const {laufe}=await import('../tests/st4-lauf.mjs');
  return(await laufe({saat})).map(x=>({form:FORM_ST4[x.wo.split(':')[0]]||x.wo,quelle:'durchgespielt',t:x.t,v:x.v,...(x.g?{g:true}:{})}))}
-// SG.3: Gründe wie coachpartie-lauf.js grund, aber gegen die Sammlung (die Worker haben sie nicht: sie zu laden dauert so lange wie alle Läufe)
-export const mitGrund=(B,has,grundSprich)=>B.map(b=>b.g?{...b,v:grundSprich(b.v,t=>has(norm(String(t))))}:b);
+// SG.3: Gründe wie coachpartie-lauf.js grund, aber gegen die Sammlung (die Worker haben sie nicht: sie zu laden dauert so lange wie alle Läufe).
+// (d) Jeder Grund in eigener Blase (coachpartie.js grundBlasen); die Teile einer geteilten Blase tragen von = die Blase vorher (für vergleich)
+export const mitGrund=(B,has,grundBlasen)=>B.flatMap(b=>{if(!b.g)return[b];const L=grundBlasen(b.t,b.v,t=>has(norm(String(t))));
+ return L.length==1?[{...b,v:L[0][1]}]:L.map(([t,v],teil)=>({...b,t,v,von:b.t,teil}))});
 // Meisterkurse: der Film läuft durch, an jeder Frage zieht ein gedachter Lernender mit festem Zufall (meist richtig, sonst ein bekannter
 // Fehler oder irgendein Zug); nach zwei Fehlern kommt der Tipp, nach drei die Lösung – wie in der App
 export async function kurse(dateien,saat){const {Chess}=await import('../chess.js'),Ku=await import('../kurse.js'),{spiele}=await import('../kurse-lauf.js'),{zufall}=await import('../tests/st4-lauf.mjs');
@@ -198,25 +200,29 @@ export const aufgenommen=pfade=>{const H=new Set(pfade.flatMap(p=>Object.keys(JS
 const VORLAGEN_SAATEN=[7,11,13,17,19,23];
 // SG.3 Gegenprobe Blase für Blase (vor und nach einer Änderung an der Sprechfassung): node tools/ton-ganz.mjs --blasen <datei> schreibt die durchgespielten
 // Blasen (Saaten 7, 11, 13, 17) mit Art und Clips; --vergleich <vorher> <nachher> zählt Wechsel je Art, schlechtere Blasen (Rang wie zaehle) und mehr Clips
-export function vergleich(A,B){const w={},schlechter=[];let mehr=0;if(A.length!=B.length||A.some((a,i)=>a.t!==B[i].t))throw new Error('andere Blasen: gleiche Saaten und Daten nehmen');
+// Geteilte Blasen (von, SG.3 d) zählen als eine: die schlechteste Art ihrer Teile, Clips zusammen
+const ungeteilt=L=>L.reduce((o,b)=>{const p=o.at(-1);if(b.teil>0){p.n+=b.n;if(RANG[b.art]>RANG[p.art])p.art=b.art}
+ else o.push(b.von!=null?{...b,t:b.von}:b);return o},[]);
+export function vergleich(A,B){const w={},schlechter=[];let mehr=0;A=ungeteilt(A);B=ungeteilt(B);
+ if(A.length!=B.length||A.some((a,i)=>a.t!==B[i].t))throw new Error('andere Blasen: gleiche Saaten und Daten nehmen');
  for(const [i,a] of A.entries()){const b=B[i];if(a.art!=b.art)w[a.form+': '+a.art+' → '+b.art]=(w[a.form+': '+a.art+' → '+b.art]||0)+1;
   if((RANG[b.art]??-1)>(RANG[a.art]??-1))schlechter.push(b);else if(a.art==b.art&&b.n>a.n)mehr++}
  return{wechsel:w,schlechter,mehr}}
 if(isMainThread&&import.meta.url==`file://${process.argv[1]}`&&process.argv.includes('--vergleich')){const a=process.argv.slice(2),i=a.indexOf('--vergleich'),L=f=>JSON.parse(fs.readFileSync(f,'utf8'));
  const r=vergleich(L(a[i+1]),L(a[i+2]));console.log(r.wechsel,'\nschlechter',r.schlechter.length,'· gleiche Art mit mehr Clips',r.mehr);for(const b of r.schlechter.slice(0,10))console.log(b.art,'|',b.v)}
 else if(isMainThread&&import.meta.url==`file://${process.argv[1]}`&&process.argv.includes('--blasen')){const a=process.argv.slice(2),lauf=blasen({saaten:[7,11,13,17],teile:0});
- const {TEXTE}=await import('./stimme.mjs'),H=new Set(Object.values(TEXTE).flatMap(Object.keys)),has=k=>H.has(hash(k)),{grundSprich}=await import('../coachpartie.js');
- const B=mitGrund(await lauf,has,grundSprich).filter(b=>b.quelle=='durchgespielt').map(b=>{const r=blase(b.v,has,b.t);return{form:b.form,t:b.t,v:b.v,art:r.art,n:r.k?.length??0}});
+ const {TEXTE}=await import('./stimme.mjs'),H=new Set(Object.values(TEXTE).flatMap(Object.keys)),has=k=>H.has(hash(k)),{grundBlasen}=await import('../coachpartie.js');
+ const B=mitGrund(await lauf,has,grundBlasen).filter(b=>b.quelle=='durchgespielt').map(b=>{const r=blase(b.v,has,b.t);return{form:b.form,t:b.t,v:b.v,art:r.art,n:r.k?.length??0,...(b.von!=null?{von:b.von,teil:b.teil}:{})}});
  fs.writeFileSync(a[a.indexOf('--blasen')+1],JSON.stringify(B));console.log(B.length,'Blasen')}
 else if(isMainThread&&import.meta.url==`file://${process.argv[1]}`&&process.argv.includes('--vorlagen')){const a=process.argv.slice(2),lauf=blasen({saaten:VORLAGEN_SAATEN,teile:0});
  const Q={'coachpartie.js':(await import('../coachpartie.js')).FEST,'vertiefung.js':(await import('../vertiefung.js')).FEST,'widerlegung.js':(await import('../widerlegung.js')).FEST,'warum.js':(await import('../warum.js')).FEST};
- const {SPRICH,GRUND}=await import('../coachpartie.js'),{TEXTE}=await import('./stimme.mjs'),H=new Set(Object.values(TEXTE).flatMap(Object.keys)),has=k=>H.has(hash(k)),daten=await vorlagenDaten(),{grundSprich}=await import('../coachpartie.js'),B=mitGrund(await lauf,has,grundSprich).filter(b=>b.quelle=='durchgespielt'||b.form=='Widerlegung'||b.form=='Warum');
+ const {SPRICH,GRUND}=await import('../coachpartie.js'),{TEXTE}=await import('./stimme.mjs'),H=new Set(Object.values(TEXTE).flatMap(Object.keys)),has=k=>H.has(hash(k)),daten=await vorlagenDaten(),{grundBlasen}=await import('../coachpartie.js'),B=mitGrund(await lauf,has,grundBlasen).filter(b=>b.quelle=='durchgespielt'||b.form=='Widerlegung'||b.form=='Warum');
  const KNOPF=['kBest','kPlatz','kNicht','kVerlockend','kKostet','kFalle','kRep','kLinie','planMehr','systemMehr','planStark','falleWar','aStatt','aAnteil','aAntwort','kFolge','kDanach','systemWo','autopilotWo'];
  const {text}=vorlagenBericht(vorlagen(B,vorlagenVon(Q),has),{daten,sprich:new Set(Object.keys(SPRICH)),knopf:new Set(KNOPF),saaten:VORLAGEN_SAATEN,grund:new Set(Object.values(GRUND).map(g=>g.t))});
  if(a.includes('--schreiben'))fs.writeFileSync(DOC,ersetze(fs.readFileSync(DOC,'utf8'),'vorlagen',text));console.log(text.split('\n').slice(-1)[0])}
 else if(isMainThread&&import.meta.url==`file://${process.argv[1]}`){const t0=Date.now(),a=process.argv.slice(2),ix=a.flatMap((x,i)=>x=='--index'?[a[i+1]]:[]);
  const lauf=blasen(),{TEXTE}=await import('./stimme.mjs'),H=new Set(Object.values(TEXTE).flatMap(Object.keys)),has=k=>H.has(hash(k));
  const {luecken}=await import('./ton-luecken.mjs'),stellen=luecken(has);
- const {grundSprich}=await import('../coachpartie.js'),je=zaehle(mitGrund(await lauf,has,grundSprich),has,ix.length?aufgenommen(ix):null),B=bericht(je,{rec:ix.length>0,sek:Math.round((Date.now()-t0)/1000),stellen});
+ const {grundBlasen}=await import('../coachpartie.js'),je=zaehle(mitGrund(await lauf,has,grundBlasen),has,ix.length?aufgenommen(ix):null),B=bericht(je,{rec:ix.length>0,sek:Math.round((Date.now()-t0)/1000),stellen});
  if(a.includes('--schreiben'))fs.writeFileSync(DOC,ersetze(fs.existsSync(DOC)?fs.readFileSync(DOC,'utf8'):'# Ganze Sätze statt Tonstücke (SG)\n','stand',B));
  console.log(B.split('\n').slice(0,2).join('\n'))}
