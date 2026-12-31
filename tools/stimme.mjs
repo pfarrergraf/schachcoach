@@ -3,7 +3,7 @@ import fs from 'fs';import {PATH as LESSONS} from '../lessons.js';import {THEME,
 import * as KI from '../kinder/lauf.js';import * as KA from '../kinder/ansicht.js';import * as KP from '../kinder/pruefung.js';import * as KS from '../kinder/stufen.js';
 import * as F from '../saetze.js';import {vVon} from '../varianten.js';import {FOLGEN,texte as folgenTexte,bilder} from '../folgen.js';
 import {Chess} from '../chess.js';import {texte as kursTexte,bedingungKurz,zugWorte} from '../kurse.js';import {SAETZE as KURS} from '../kurse-lauf.js';import {saetze as zSaetze} from '../zeigen.js';
-import {texte as vtTexte,namenTexte,namenDe,lektionFens,anteilText,FEST as VT,was as vtWas} from '../vertiefung.js';import {sprechfassung} from '../voice.js';import {deText} from '../coachpartie-lauf.js';import {FEST as CO} from '../coachpartie.js';import * as Ur from '../unterschied.js';import {baum,hinweise} from '../baum.js';import {RU9_SAETZE,RU11_NAMEN} from '../kette.js';
+import {texte as vtTexte,namenTexte,namenDe,lektionFens,anteilText,FEST as VT,was as vtWas} from '../vertiefung.js';import {sprechfassung} from '../voice.js';import {deText} from '../coachpartie-lauf.js';import {FEST as CO,SPRICH as CO_SPRICH,SPRICH_WERTE as CO_WERTE} from '../coachpartie.js';import * as Ur from '../unterschied.js';import {baum,hinweise} from '../baum.js';import {RU9_SAETZE,RU11_NAMEN} from '../kette.js';
 import {positionen,zuege as baumZuege} from '../baum.js';import {gegnerSatz} from '../coachpartie.js';import {karten as kursKarten} from '../kurse.js';
 import {FOLGEN as BS_FOLGEN,folge as bsFolge} from '../blickschule.js';import {FEST as WL,bauern as wlBauern} from '../widerlegung.js';import {FEST as WA} from '../warum.js';import {KATALOG,kontrolle,FEST as FA} from '../faustregeln.js';import {texte as kapitelTexte} from '../kapitel.js';
 const json=f=>JSON.parse(fs.readFileSync(new URL('../'+f,import.meta.url)));
@@ -179,6 +179,13 @@ for(const f of fs.readdirSync(new URL('../kurse/',import.meta.url)).filter(f=>/^
  const E=[...F.map(t=>({[t]:1})),{p:1},{p:2},{p:3}];
  for(const g of ['Weiß','Schwarz']){for(const o of M){sg3(VT.ergMehr.replace('{was}',vtWas(o)));sg3(VT.ergWeniger.replace('{gegner}',g).replace('{was}',vtWas(o)))}
   for(const a of E)for(const b of E)if(!(a.p&&b.p)&&vtWas(a)!=vtWas(b))sg3(VT.ergMehrGegen.replace('{was}',vtWas(a)).replace('{gegner}',g).replace('{gegen}',vtWas(b)))}}
+// SG.3: Coach-Partie, Vertiefung und Sparring sprechen Sätze mit zwei Zügen oder einer Zahl in der Fassung von coachpartie.js SPRICH: jeder Satz ohne
+// Platzhalter ganz („Besser ist dieser Zug.“), die Zugnummer als ganzer Satz („Zug 6.“) und der Abstand je Wert („Der Unterschied ist mit 0,3 Bauern klein.“)
+{const sg3=t=>ganz('Engine-Sätze (SG.3)','co',t);
+ for(const t of Object.values(CO_SPRICH))for(const x of sentences(t))if(!x.includes('{'))sg3(x);
+ for(const n of CO_WERTE.nr)sg3('Zug '+n+'.');
+ const satzMit=(k,w)=>sentences(CO_SPRICH[k]).find(x=>x.includes('{cp}')).replace('{cp}',w);
+ for(const k of ['klein','ohneGrund'])for(const w of CO_WERTE[k])sg3(satzMit(k,w))}
 // ST.4: offene Teile mit „…“ am Ende (Satzmelodie für die Aufnahme)
 for(const k of OFFEN)if(seen[k]){const p=seen[k];P[p][k]=P[p][k].replace(/[\s.…]*$/,'')+' …';R[k]=R[k].replace(/[\s.…]*$/,'')+' …'}
 export const TEXTE=P;

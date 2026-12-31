@@ -211,7 +211,7 @@ async function spiele(ctx,s,sag,ton,bekannt,q={},o={}){const {B:Br,ask,acts,choo
 // sag (deutsche Notation, feste Sätze mit Stimme), Begleiter (wie baumSparring: Klasse und Stimme bleiben am Satz, die Lage filtert
 // ihn wie die übrigen) und die Quellen mit diesem Begleiter
 // CO.9 (f), neuester Satz ganz sichtbar: das leistet say selbst (zgRoll in app.js, Spur zg, auch wenn danach Knöpfe erscheinen)
-// ST.2: ohne eigene Stimme (v) spricht jeder Satz, wie er dasteht (lange Zugfolgen gekürzt: voice.js sprechfassung); v = null: stumm (Statistik).
+// ST.2: ohne eigene Stimme (v) spricht jeder Satz, wie er dasteht (lange Zugfolgen gekürzt: voice.js sprechfassung; SG.3: Sätze mit zwei Zügen oder einer Zahl wie coachpartie.js sprich); v = null: stumm (Statistik).
 // Dieselbe Sprechfassung höchstens einmal je Runde (wie Sparring und Kofferpacken), wiederholt bleibt sie stumm, die Schrift bleibt;
 // Satzweise: ein fester Satz (FESTE) mitten in einer längeren Fassung („Das ist der Zug dieser Übung. Du entwickelst …“) spricht auch nur
 // beim ersten Mal, danach spricht die Fassung ohne ihn (nicht bei eigener Stimme v). neueRunde() vergisst das Gesagte. sag -> true, wenn der Satz gesprochen wird
@@ -220,7 +220,7 @@ function ohneSchon(w,schon){if(FESTE.has(w))return w;
  for(const [f,re] of SAETZE){re.lastIndex=0;if(!re.test(w))continue;if(schon.has(f))w=w.replace(re,'$1').replace(/\s+/g,' ').trim();else schon.add(f)}
  return w||null}
 function aufbau(ctx,quellen){const de=ctx.de||(t=>t),schon=new Set,
-  sag=(t,cls='',v)=>{const d=deText(t,de);let w=v!==undefined?v:FESTE.has(t)?t:TAFEL.has(t)?d:sprechfassung(d);if(v===undefined&&w&&!schon.has(w))w=ohneSchon(w,schon);if(w&&schon.has(w))w=null;else if(w)schon.add(w);ctx.say(d,cls,w);return!!w};
+  sag=(t,cls='',v)=>{const d=deText(t,de);let w=v!==undefined?v:FESTE.has(t)?t:TAFEL.has(t)?d:sprechfassung(Co.sprich(d));if(v===undefined&&w&&!schon.has(w))w=ohneSchon(w,schon);if(w&&schon.has(w))w=null;else if(w)schon.add(w);ctx.say(d,cls,w);return!!w};
  const ton=new Map,begleite=ctx.begleite?(f,sans)=>{const a=ctx.begleite(f,sans)||[];for(const b of a)if(b?.t)ton.set(b.t,b);return a}:quellen.begleite;
  return{sag,ton,q:{...quellen,begleite},neueRunde:()=>schon.clear()}}
 // ST.2: ein Sprecher für einen ganzen Lauf außerhalb der Coach-Runde (Sparring): feste Sätze der Abwägung höchstens einmal je Lauf

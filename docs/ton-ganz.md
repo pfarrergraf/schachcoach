@@ -16,8 +16,8 @@ Schritt, Unterschied je Satz, Coach-Partie im Baum, Fehler an der Kante, Musterk
 Stücken bleibt, sind Antworten der Engine (Widerlegung, Coach-Partie außerhalb des Baums, Vertiefung, Sparring) – das ist SG.3.
 
 <!-- stand:anfang -->
-Stand 2026-12-31, `node tools/ton-ganz.mjs` (60 s): 17799 Blasen in 17 Übungsformen, davon 362 bewusst stumm.
-Von den 17437 gesprochenen: ganz 97 %, in Stücken 3 % (davon an Satzgrenzen 0 %, zwei ganze Teile am Doppelpunkt 0 %, im Satz 2 %), stumm 0 %.
+Stand 2026-12-31, `node tools/ton-ganz.mjs` (70 s): 17799 Blasen in 17 Übungsformen, davon 362 bewusst stumm.
+Von den 17437 gesprochenen: ganz 97 %, in Stücken 3 % (davon an Satzgrenzen 1 %, zwei ganze Teile am Doppelpunkt 0 %, im Satz 2 %), stumm 0 %.
 
 Gemessen gegen alles, was `tools/stimme.mjs` sammelt, als wäre es aufgenommen. Ohne `--index` (die aufgenommenen Clips liegen unter `audio/`, für die Spur gesperrt); der Integrator ruft `node tools/ton-ganz.mjs --index <audio-index> --schreiben` und bekommt die Spalte **nur nicht aufgenommen** dazu.
 
@@ -31,7 +31,7 @@ Nicht gemessen: Unterschiede üben (RU.4 bis RU.6), die Übungen der Meisterkurs
 |---|---|--:|--:|--:|--:|--:|--:|--:|
 | Begleiter | aus Daten | 341 | 100 % | 0 % | 0 % | 0 % | 0 % | 0 |
 | Blickschule | aus Daten | 1690 | 100 % | 0 % | 0 % | 0 % | 0 % | 0 |
-| Coach-Partie | durchgespielt | 523 | 80 % | 4 % | 0 % | 16 % | 0 % | 138 |
+| Coach-Partie | durchgespielt | 523 | 80 % | 14 % | 0 % | 6 % | 0 % | 138 |
 | Folgen | aus Daten | 147 | 100 % | 0 % | 0 % | 0 % | 0 % | 0 |
 | Kapitel | aus Daten | 627 | 100 % | 0 % | 0 % | 0 % | 0 % | 0 |
 | Kofferpacken | aus Daten | 710 | 100 % | 0 % | 0 % | 0 % | 0 % | 0 |
@@ -42,41 +42,41 @@ Nicht gemessen: Unterschiede üben (RU.4 bis RU.6), die Übungen der Meisterkurs
 | Musterkarten | aus Daten | 16 | 100 % | 0 % | 0 % | 0 % | 0 % | 0 |
 | Repertoire | aus Daten | 317 | 100 % | 0 % | 0 % | 0 % | 0 % | 0 |
 | Sparring | durchgespielt | 165 | 92 % | 1 % | 5 % | 1 % | 0 % | 86 |
-| Vertiefung | durchgespielt | 388 | 80 % | 7 % | 6 % | 7 % | 0 % | 43 |
+| Vertiefung | durchgespielt | 388 | 80 % | 11 % | 6 % | 3 % | 0 % | 43 |
 | Vorrat-Folgen | aus Daten | 402 | 100 % | 0 % | 0 % | 0 % | 0 % | 0 |
 | Warum | aus Daten | 196 | 100 % | 0 % | 0 % | 0 % | 0 % | 0 |
 | Widerlegung | aus Daten | 352 | 12 % | 0 % | 0 % | 87 % | 1 % | 0 |
-| **alle** |  | 17799 | 97 % | 0 % | 0 % | 2 % | 0 % | 362 |
+| **alle** |  | 17799 | 97 % | 1 % | 0 % | 2 % | 0 % | 362 |
 
 ### Häufigste Fälle je Übungsform
 
 Am Doppelpunkt und Stücke im Satz mit „ | “ an jedem Schnitt, dazu wie viele verschiedene Blasen der Fall hatte; stumm mit dem ersten Satz, für den kein Clip passt. Züge, Felder und Zahlen gleichgemacht (‹Zug›, ‹Zahl›).
 
-**Coach-Partie** – 0 am Doppelpunkt, 60 Stücke im Satz, 0 stumm
+**Coach-Partie** – 0 am Doppelpunkt, 22 Stücke im Satz, 0 stumm
 
-- im Satz (7×, 4 verschieden): „Zug \| 1: \| e4 \| ist so gut wie \| d4.“
-- im Satz (6×, 3 verschieden): „e4 \| ist so gut wie der Zug deines Repertoires, \| d4.“
 - im Satz (4×, 3 verschieden): „Ld6 \| greift den Bauern auf h2 an.“
-- im Satz (3×, 3 verschieden): „Da5 \| ist ungenau. \| Besser ist \| exf6.“
-- im Satz (3×, 3 verschieden): „Du hast die zweitbeste Möglichkeit gewählt. \| Stockfish zieht \| d5 \| vor, um \| 0,3 \| Bauern; der Unterschied ist klein. \| Dein Zug geht auch.“
+- im Satz (2×, 2 verschieden): „exf6 \| schlägt den Bauern auf \| f6.“
+- im Satz (2×, 2 verschieden): „exf6 \| schlägt den Springer auf f6.“
+- im Satz (2×, 2 verschieden): „Lf5 \| greift den Springer auf e4 an.“
+- im Satz (1×, 1 verschieden): „0-0 \| deckt den Bauern auf \| g7.“
 
 **Sparring** – 4 am Doppelpunkt, 1 Stücke im Satz, 0 stumm
 
 - am Doppelpunkt (4×, 4 verschieden): „Gesucht war: \| exf4.“
 - im Satz (1×, 1 verschieden): „Gut, aber in deinem Repertoire spielst du \| Sbd2.“
 
-**Vertiefung** – 19 am Doppelpunkt, 25 Stücke im Satz, 0 stumm
+**Vertiefung** – 19 am Doppelpunkt, 11 Stücke im Satz, 0 stumm
 
 - am Doppelpunkt (2×, 1 verschieden): „Das erlaubt Weiß: \| Sh4 greift den Läufer auf f5 an.“
 - am Doppelpunkt (2×, 1 verschieden): „Deine Antwort: \| Sbd2. \| Sbd2 entwickelt eine Figur.“
 - am Doppelpunkt (2×, 1 verschieden): „Deine Antwort: \| Sxe5. \| Sxe5 schlägt den Springer auf e5.“
 - am Doppelpunkt (2×, 1 verschieden): „In drei von zehn Partien spielt Schwarz: \| Sxe5. \| Das ist ein Fehler.“
 - am Doppelpunkt (1×, 1 verschieden): „Das erlaubt Schwarz: \| fxe5 schlägt den Bauern auf e5.“
-- im Satz (3×, 2 verschieden): „c3 \| ist so gut wie \| Sf3.“
 - im Satz (3×, 2 verschieden): „Deine Antwort: \| hxg3. \| hxg3 \| schlägt den Läufer auf \| g3.“
-- im Satz (2×, 2 verschieden): „Dein Zug ist nicht unter den drei besten, aber nah dran. \| Stockfish zieht \| a6 \| vor, um \| 0,3 \| Bauern; der Unterschied ist klein. \| Dein Zug geht auch.“
 - im Satz (2×, 1 verschieden): „In sechs von hundert Partien spielt Schwarz: \| Lxf2+. [2 Clips] \| Das ist ein Fehler.“
-- im Satz (2×, 2 verschieden): „Lf4 \| ist ungenau. \| Besser ist \| Sf3.“
+- im Satz (1×, 1 verschieden): „Das erlaubt Schwarz: \| dxe4 \| schlägt den Bauern auf e4, greift mit der Dame auf d8 die Dame auf d1 an und greift den Springer auf f3 an.“
+- im Satz (1×, 1 verschieden): „Das erlaubt Schwarz: \| Dxf6 \| schlägt den Bauern auf \| f6 \| und \| greift den Läufer auf f4 an.“
+- im Satz (1×, 1 verschieden): „Das erlaubt Schwarz: \| gxf4 \| schlägt den Läufer auf f4.“
 
 **Widerlegung** – 1 am Doppelpunkt, 306 Stücke im Satz, 3 stumm
 

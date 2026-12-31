@@ -46,3 +46,15 @@ test('SG.3: Vertiefung – Abstand, Material am Ende und Fehler des Gegners ohne
   assert.match(v,/ Das ist (ein Fehler|ungenau)\.$/);
   // zwei ganze Teile am Doppelpunkt (KAI 31.12.: eigens gezählt); mit Schach: Zugansage und „Schach!“ an derselben Stelle, der einzige Schnitt im Satz (Rest, den SG.3 hinnimmt)
   assert.equal(r.art,/[+#]/.test(f.zug)?'stuecke':'doppelpunkt',v);if(r.art=='stuecke')assert.equal(new Set(r.at).size,r.at.length-1,v)}});
+
+test('SG.3: Coach-Partie – Sätze mit zwei Zügen oder einer Zahl gesprochen als ganze Sätze, jeder Zug für sich (gegen die Sammlung)',async()=>{
+ const Co=await import('../coachpartie.js'),{blase}=await import('../tools/ton-ganz.mjs'),{bauern}=await import('../widerlegung.js');
+ const v={zug:'Qa5',best:'exf6',haupt:'Nf3',z:'Bxf7+',nr:'12',was:'Weiß gewinnt einen Bauern'};
+ for(const k of Object.keys(Co.SPRICH))for(const cp of k=='klein'?[0,30,40]:k=='ohneGrund'?[41,250,999]:[null]){
+  const t=deText(Co.fuell(Co.FEST[k],{...v,cp:cp==null?'':bauern(cp)}),de),w=sprechfassung(Co.sprich(t)),r=blase(w,has);
+  assert.notEqual(w,t,'umgeformt: '+t);assert.ok(r.art=='saetze'||/[+#]/.test(w)&&r.art=='stuecke'&&new Set(r.at).size==r.at.length-1,`${k}: ${w} (${r.art})`)}
+ // so in der Runde: Urteil, Abstand und Abschluss, mit „Schwarz …“-Zügen
+ for(const t of ['Du hast die zweitbeste Möglichkeit gewählt. Stockfish zieht d5 vor, um 0,3 Bauern; der Unterschied ist klein. Dein Zug geht auch.',
+  'Zug 6: …Da5 war ungenau, richtig war …exf6.','g6 ist ungenau. Besser ist e5. Dein Repertoire spielt hier c6. Weiß gewinnt einen Bauern.'])
+  assert.equal(blase(sprechfassung(Co.sprich(t)),has).art,'saetze',Co.sprich(t));
+ assert.equal(Co.sprich('Der Gegner spielt g6. Das ist der beste Zug.'),'Der Gegner spielt g6. Das ist der beste Zug.','im Baum ganz gesammelt: bleibt')});

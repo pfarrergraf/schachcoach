@@ -62,11 +62,26 @@
   je Fall mit der Zahl verschiedener Blasen („3×, 2 verschieden“). Stand: Sparring 5 %, Vertiefung 6 % am Doppelpunkt; „ganz“ unverändert.
   Offen für das Ende von SG.3: unter `wiring` die Satzvorlagen nach Häufigkeit, je mit Zahl der wirklich vorkommenden Züge und Größe (KAI entscheidet).
 
+- SG.3 Schritt 3b, Coach-Partie (dieser Commit): `coachpartie.js SPRICH` + `sprich(t)`: Sätze mit zwei Zügen oder einer Zahl (gleich, gleichBaum,
+  gleichLinie, nochBesser, ungenau, fehler, repertoire, linieHier, klein, ohneGrund, entschieden, abw*, zeigen, uebersieht, uebersiehtDrohung) werden
+  **gesprochen** als ganze Sätze, jeder Zug als eigener Satz (eine der 768 Zugansagen), die Zahl in einem ganzen Satz je Wert:
+  „Da5 ist ungenau. Besser ist exf6.“ → „Da5. Das ist ungenau. Besser ist dieser Zug. exf6.“; „Stockfish zieht d5 vor, um 0,3 Bauern; der Unterschied
+  ist klein.“ → „Stockfish zieht diesen Zug vor. d5. Der Unterschied ist mit 0,3 Bauern klein.“; „Zug 6: Da5 war ungenau, richtig war exf6.“ →
+  „Zug 6. Da5. Das war ungenau. Richtig war dieser Zug. exf6.“ Die **Anzeige bleibt** (kein Test, kein Shared File berührt). Angewandt in
+  `coachpartie-lauf.js aufbau sag` (Coach-Partie, Sparring) und `vertiefung-lauf.js sag`, vor `sprechfassung`. Längere Vorlagen zuerst
+  („Zug 3: … ist so gut wie …“ vor „… ist so gut wie …“). Nicht umgeformt: `lageZug` und `droht` (im Baum schon ganz gesammelt), Gründe aus `widerlegung.js`.
+  Gesprochen ist der Satz damit länger als angezeigt; nimmt KAI einzelne Vorlagen ganz auf (Liste kommt am Ende von SG.3), fällt dort `sprich` weg.
+- `tools/stimme.mjs` sammelt dazu ganz (Quelle „Engine-Sätze (SG.3)“, Paket `co`): die festen Sätze aus `SPRICH`, „Zug 1.“ … „Zug 40.“, „Der Unterschied
+  ist mit 0,0 … 0,4 Bauern klein.“, „Der Unterschied beträgt 0,4 … 10,0 Bauern.“ (`SPRICH_WERTE`). **157 neue Clips, 4 412 Zeichen, ≈ 1,4 MB**.
+- Messung danach: Coach-Partie im Satz 16 % → 6 % (60 → 23 Blasen; an Satzgrenzen 4 % → 14 %), Vertiefung 7 % → 3 %; „ganz“ unverändert.
+  Rest der Coach-Partie im Satz: nur Gründe aus `widerlegung.js satz` („Ld6 greift den Bauern auf h2 an.“), dazu je einmal „Der Gegner spielt exf6.“
+  und „Dg3 droht Dxg7.“ außerhalb des Baums. Test: `tests/sg2.test.mjs` (jede Vorlage aus `SPRICH` gegen die Sammlung: nur Satzgrenzen).
+  Angepasst (Erwartung der Sprechfassung = `sprechfassung(sprich(t))`): `tests/st2.test.mjs`, `tests/vertiefung-lauf.test.mjs` (Test der Spur-Datei `vertiefung-lauf.js`).
+
 ## Nächster Schritt
-1. SG.3 Schritt 3b, Coach-Partie (`coachpartie.js` FEST, `coachpartie-lauf.js sag`): Sätze mit zwei Zügen („{zug} ist so gut wie {best}.“, „Zug {nr}: {zug} …“,
-   „{zug} ist ungenau. Besser ist {best}.“, „Stockfish zieht {best} vor, um {cp} Bauern; …“) so sprechen, dass jeder Zug als eigener Satz oder nach
-   Doppelpunkt steht und die Zahl im ganzen Satz („… um 0,3 Bauern.“ je Wert sammeln). Erst prüfen, welche Tests (co*, be, baum, kette) den Wortlaut
-   festhalten: dann nur die Sprechfassung ändern (`sag` nimmt `v`), sonst Anzeige unter `wiring`. Vorsicht: CO.10 (e) bei `coachpartie.js` ~239
-   und `schon`/`ohneSchon` in `coachpartie-lauf.js` hängen an der Satzform.
-2. Danach: Gründe aus `widerlegung.js satz`/`warum.js` nur unter `wiring` (Vorschlag: „Das schlägt den Läufer auf g3.“ je Art × Feld ganz sammeln).
-3. SG.3 abhaken, wenn Coach-Partie fertig ist; dann SG.4 (Größe).
+1. SG.3 abschließen: unter `wiring` (a) die Gründe aus `widerlegung.js satz`/`warum.js` (Vorschlag: „Das schlägt den Läufer auf g3.“ je Art × Feld ganz,
+   Sprechfassung „{zug}. Das …“ wie `sprich`), (b) KAI-Liste zu sg-q1: die Satzvorlagen mit Zug (Doppelpunkt-Formen der Vertiefung/Sparring, `SPRICH`)
+   nach Häufigkeit, je mit Zahl der wirklich vorkommenden Züge und geschätzter Größe ganzer Aufnahmen. Daten: `tools/ton-ganz.mjs` zaehle → `faelle`
+   (doppelpunkt/stuecke, je Fall `alle` = verschiedene Blasen); für `SPRICH` die angezeigten Texte zählen (Saaten 7, 11; ggf. mehr Saaten).
+   Danach SG.3 in TASKS.md abhaken.
+2. SG.4 (Größe): Rechnung und Vorschlag in `docs/ton-ganz.md`.
