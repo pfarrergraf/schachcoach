@@ -86,3 +86,9 @@ test('SG.3: Gründe als eigener Satz – Wortlaut wie in den Quellen, nur bekann
  assert.equal(Co.grundSprich(null,ganz),null);
  const V=await import('../voice.js');assert.equal(V.ganz(t),false,'ohne Index nie ganz: die Läufe sprechen wie bisher');
  assert.equal(Co.sprich(t),t,'die Anzeige und sprich bleiben')});
+
+test('SG.3: Gegenprobe Blase für Blase (tools/ton-ganz.mjs vergleich): Wechsel, schlechter, mehr Clips; andere Blasen werfen',async()=>{
+ const {vergleich}=await import('../tools/ton-ganz.mjs'),b=(t,art,n)=>({form:'Coach-Partie',t,v:t,art,n});
+ const r=vergleich([b('a','stuecke',3),b('b','ganz',1),b('c','saetze',2)],[b('a','saetze',2),b('b','umgeformt',2),b('c','saetze',3)]);
+ assert.deepEqual(r.wechsel,{'Coach-Partie: stuecke → saetze':1,'Coach-Partie: ganz → umgeformt':1});assert.equal(r.schlechter.length,1);assert.equal(r.mehr,1);
+ assert.throws(()=>vergleich([b('a','ganz',1)],[b('x','ganz',1)]))});

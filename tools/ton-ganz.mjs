@@ -11,6 +11,7 @@
 // die wirklich aufgenommenen Clips: Blasen, die nur deshalb schlechter klingen, stehen getrennt (Arbeit des Integrators, kein Fehler im Code).
 // Aufruf: node tools/ton-ganz.mjs [--schreiben] [--index <pfad>]…   (--schreiben ersetzt in docs/ton-ganz.md den Abschnitt „stand“)
 // SG.3: node tools/ton-ganz.mjs --vorlagen [--schreiben]   (Satzvorlagen mit Zug nach Häufigkeit, Abschnitt „vorlagen“)
+//       node tools/ton-ganz.mjs --blasen <datei> · --vergleich <vorher> <nachher>   (Gegenprobe Blase für Blase)
 import fs from 'node:fs';import {Worker,isMainThread,workerData,parentPort} from 'node:worker_threads';
 import {segments,sentences,norm,hash} from '../voice.js';
 
@@ -150,12 +151,13 @@ export function vorlagen(B,V,has=null){const o=new Map(V.map(v=>[v,{n:0,ganz:0,f
 const KB=36000/8/14; // Byte je gesprochenem Zeichen
 const mb=z=>z/1e6<.1?'< 0,1 MB':(z/1e6).toFixed(1).replace('.',',')+' MB',tsd=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,' ');
 // Bericht: daten = {zug: {Datei.Schlüssel.Platz: Zahl der Züge aus den Daten}, ganz: {Datei.Schlüssel: Zahl der verschiedenen ganzen Sätze aus den Daten}},
-// sprich = Schlüssel aus coachpartie.js SPRICH, knopf = Schlüssel, die nur auf Knopfdruck kommen (nie durchgespielt), saaten
-export function vorlagenBericht(o,{daten={zug:{},ganz:{}},sprich=new Set,knopf=new Set,saaten=[],grenze=5000}={}){
+// sprich = Schlüssel aus coachpartie.js SPRICH, knopf = Schlüssel, die nur auf Knopfdruck kommen (nie durchgespielt), saaten, grund = Teilsätze aus
+// coachpartie.js GRUND (seit SG.3 als „Das …“ gesammelt und in Coach-Partie und Vertiefung so gesprochen: nicht mehr in der Summe)
+export function vorlagenBericht(o,{daten={zug:{},ganz:{}},sprich=new Set,knopf=new Set,saaten=[],grenze=5000,grund=new Set}={}){
  const z=[],L=[...o].filter(([v,x])=>x.n||!v.teil||v.P.length).map(([v,x])=>{const id=v.datei+'.'+v.k,Q=v.quellen||[id],Pz=v.P.map((p,i)=>{const d=Q.map(q=>daten.zug[q+'.'+p.n]).find(x=>x!=null);return{...p,gem:x.Z[i].size,max:d??p.max,ausDaten:d!=null}});
   const dg=Q.map(q=>daten.ganz[q]).find(x=>x!=null),offen=dg==null&&Pz.some(p=>p.max==null),bekannt=Pz.reduce((a,p)=>a*Math.max(1,p.max??1),1),ganz=offen?null:dg??bekannt,obergrenze=dg==null&&Pz.some(p=>p.art=='zug'&&!p.ausDaten),
    lang=x.n?x.laenge/x.n:norm(v.teil?'Das '+v.t+'.':v.t).length+Pz.filter(p=>p.art=='zug').length*14;
-  return{v,id:Q.join(', '),x,Pz,ganz,offen,bekannt,obergrenze,lang,heute:Q.some(q=>sprich.has(q.replace(/^coachpartie\.js\./,'')))&&Q.some(q=>q.startsWith('coachpartie.js.'))?'umgeformt (sprich)':v.teil?'im Satz (Grund)':/:\s*\{\w+\}/.test(v.t)?'am Doppelpunkt':'im Satz'}});
+  return{v,id:Q.join(', '),x,Pz,ganz,offen,bekannt,obergrenze,lang,heute:Q.some(q=>sprich.has(q.replace(/^coachpartie\.js\./,'')))&&Q.some(q=>q.startsWith('coachpartie.js.'))?'umgeformt (sprich)':v.teil&&grund.has(v.t)?'eigener Satz „Das …“ (Coach-Partie, Vertiefung)':v.teil?'im Satz (Grund)':/:\s*\{\w+\}/.test(v.t)?'am Doppelpunkt':'im Satz'}});
  L.sort((a,b)=>b.x.n-a.x.n||(a.ganz??Infinity)-(b.ganz??Infinity)||a.id.localeCompare(b.id));
  const zelle=s=>String(s).replace(/\|/g,'\\|'),pl=p=>`${p.n}: ${p.art}${p.art=='zug'?` ${p.gem} gemessen, ${p.ausDaten?p.max+' aus Daten':p.max==Infinity?'Zugfolge':'bis 768'}`:` ${p.gem} gemessen${p.max!=null?', '+(p.ausDaten?p.max+' aus Daten':'bis '+p.max):', Menge offen'}`}`,gz=n=>n==Infinity?'unbegrenzt':tsd(n);
  z.push(`Stand ${new Date().toISOString().slice(0,10)}, \`node tools/ton-ganz.mjs --vorlagen --schreiben\`: Coach-Partie, Sparring, Vertiefung durchgespielt (Saaten ${saaten.join(', ')}), Widerlegung und Warum aus Daten.`,
@@ -163,8 +165,8 @@ export function vorlagenBericht(o,{daten={zug:{},ganz:{}},sprich=new Set,knopf=n
   `**davon schon ganz** = Treffer in Blasen, die heute schon ein ganzer Clip sind (aus Daten gesammelt, etwa im Baum). **Vorschlag** (KAI entscheidet): ganz aufnehmen, wenn höchstens ${tsd(grenze)} Clips; sonst so lassen (umgeformt: jeder Zug ein eigener ganzer Satz). **offen** = ein Platz hat keine bekannte Menge (Name, Bewertung in Worten …): keine Zahl, kein Vorschlag, nicht in der Summe. „Nur auf Knopfdruck“ = Blatt „Coach fragen“, nie durchgespielt (Werte aus den Daten, wo endlich).`,'',
   '| Vorlage | Quelle | gemessen | davon schon ganz | verschieden | Plätze | ganze Aufnahmen | Größe ganz | heute gesprochen | Vorschlag |','|---|---|--:|--:|--:|---|--:|--:|---|---|');
  for(const r of L){const gr=r.offen?null:r.ganz*r.lang*KB;
-  z.push(`| „${zelle(r.v.t)}“ | \`${r.id}\` | ${r.x.n||(knopf.has(r.v.k)&&r.v.datei=='coachpartie.js'?'nur auf Knopfdruck':0)} | ${r.x.ganz} | ${r.x.F.size} | ${zelle(r.Pz.map(pl).join('; '))} | ${r.offen?(r.bekannt>grenze?'> '+gz(r.bekannt):'offen'):(r.obergrenze?'≤ ':'')+gz(r.ganz)} | ${r.offen?'offen':r.ganz==Infinity?'–':(r.obergrenze?'≤ ':'')+mb(gr)} | ${r.heute} | ${r.offen?(r.bekannt>grenze?'so lassen':'Größe offen'):r.ganz<=grenze?'ganz aufnehmen':'so lassen'} |`)}
- const ja=L.filter(r=>!r.offen&&r.ganz<=grenze),sum=a=>a.reduce((s,r)=>s+r.ganz,0),gross=a=>a.reduce((s,r)=>s+r.ganz*r.lang*KB,0);
+  z.push(`| „${zelle(r.v.t)}“ | \`${r.id}\` | ${r.x.n||(knopf.has(r.v.k)&&r.v.datei=='coachpartie.js'?'nur auf Knopfdruck':0)} | ${r.x.ganz} | ${r.x.F.size} | ${zelle(r.Pz.map(pl).join('; '))} | ${r.offen?(r.bekannt>grenze?'> '+gz(r.bekannt):'offen'):(r.obergrenze?'≤ ':'')+gz(r.ganz)} | ${r.offen?'offen':r.ganz==Infinity?'–':(r.obergrenze?'≤ ':'')+mb(gr)} | ${r.heute} | ${r.v.teil&&grund.has(r.v.t)?'gesammelt (grundSaetze)':r.offen?(r.bekannt>grenze?'so lassen':'Größe offen'):r.ganz<=grenze?'ganz aufnehmen':'so lassen'} |`)}
+ const ja=L.filter(r=>!r.offen&&r.ganz<=grenze&&!(r.v.teil&&grund.has(r.v.t))),sum=a=>a.reduce((s,r)=>s+r.ganz,0),gross=a=>a.reduce((s,r)=>s+r.ganz*r.lang*KB,0);
  const off=ja.filter(r=>r.x.n>r.x.ganz);
  z.push('',`Summe „ganz aufnehmen“: ${ja.length} Vorlagen, ${tsd(sum(ja))} Clips, ${mb(gross(ja))} (Obergrenze). Davon gemessen und heute nicht ganz: ${off.length} Vorlagen, ${tsd(sum(off))} Clips, ${mb(gross(off))}.`);
  return{text:z.join('\n'),L}}
@@ -194,11 +196,23 @@ export const ersetze=(txt,name,neu)=>{const a=`<!-- ${name}:anfang -->`,e=`<!-- 
 export const aufgenommen=pfade=>{const H=new Set(pfade.flatMap(p=>Object.keys(JSON.parse(fs.readFileSync(p,'utf8')).clips||{})));return k=>H.has(hash(k))};
 
 const VORLAGEN_SAATEN=[7,11,13,17,19,23];
-if(isMainThread&&import.meta.url==`file://${process.argv[1]}`&&process.argv.includes('--vorlagen')){const a=process.argv.slice(2),lauf=blasen({saaten:VORLAGEN_SAATEN,teile:0});
+// SG.3 Gegenprobe Blase für Blase (vor und nach einer Änderung an der Sprechfassung): node tools/ton-ganz.mjs --blasen <datei> schreibt die durchgespielten
+// Blasen (Saaten 7, 11, 13, 17) mit Art und Clips; --vergleich <vorher> <nachher> zählt Wechsel je Art, schlechtere Blasen (Rang wie zaehle) und mehr Clips
+export function vergleich(A,B){const w={},schlechter=[];let mehr=0;if(A.length!=B.length||A.some((a,i)=>a.t!==B[i].t))throw new Error('andere Blasen: gleiche Saaten und Daten nehmen');
+ for(const [i,a] of A.entries()){const b=B[i];if(a.art!=b.art)w[a.form+': '+a.art+' → '+b.art]=(w[a.form+': '+a.art+' → '+b.art]||0)+1;
+  if((RANG[b.art]??-1)>(RANG[a.art]??-1))schlechter.push(b);else if(a.art==b.art&&b.n>a.n)mehr++}
+ return{wechsel:w,schlechter,mehr}}
+if(isMainThread&&import.meta.url==`file://${process.argv[1]}`&&process.argv.includes('--vergleich')){const a=process.argv.slice(2),i=a.indexOf('--vergleich'),L=f=>JSON.parse(fs.readFileSync(f,'utf8'));
+ const r=vergleich(L(a[i+1]),L(a[i+2]));console.log(r.wechsel,'\nschlechter',r.schlechter.length,'· gleiche Art mit mehr Clips',r.mehr);for(const b of r.schlechter.slice(0,10))console.log(b.art,'|',b.v)}
+else if(isMainThread&&import.meta.url==`file://${process.argv[1]}`&&process.argv.includes('--blasen')){const a=process.argv.slice(2),lauf=blasen({saaten:[7,11,13,17],teile:0});
+ const {TEXTE}=await import('./stimme.mjs'),H=new Set(Object.values(TEXTE).flatMap(Object.keys)),has=k=>H.has(hash(k)),{grundSprich}=await import('../coachpartie.js');
+ const B=mitGrund(await lauf,has,grundSprich).filter(b=>b.quelle=='durchgespielt').map(b=>{const r=blase(b.v,has,b.t);return{form:b.form,t:b.t,v:b.v,art:r.art,n:r.k?.length??0}});
+ fs.writeFileSync(a[a.indexOf('--blasen')+1],JSON.stringify(B));console.log(B.length,'Blasen')}
+else if(isMainThread&&import.meta.url==`file://${process.argv[1]}`&&process.argv.includes('--vorlagen')){const a=process.argv.slice(2),lauf=blasen({saaten:VORLAGEN_SAATEN,teile:0});
  const Q={'coachpartie.js':(await import('../coachpartie.js')).FEST,'vertiefung.js':(await import('../vertiefung.js')).FEST,'widerlegung.js':(await import('../widerlegung.js')).FEST,'warum.js':(await import('../warum.js')).FEST};
- const {SPRICH}=await import('../coachpartie.js'),{TEXTE}=await import('./stimme.mjs'),H=new Set(Object.values(TEXTE).flatMap(Object.keys)),has=k=>H.has(hash(k)),daten=await vorlagenDaten(),{grundSprich}=await import('../coachpartie.js'),B=mitGrund(await lauf,has,grundSprich).filter(b=>b.quelle=='durchgespielt'||b.form=='Widerlegung'||b.form=='Warum');
+ const {SPRICH,GRUND}=await import('../coachpartie.js'),{TEXTE}=await import('./stimme.mjs'),H=new Set(Object.values(TEXTE).flatMap(Object.keys)),has=k=>H.has(hash(k)),daten=await vorlagenDaten(),{grundSprich}=await import('../coachpartie.js'),B=mitGrund(await lauf,has,grundSprich).filter(b=>b.quelle=='durchgespielt'||b.form=='Widerlegung'||b.form=='Warum');
  const KNOPF=['kBest','kPlatz','kNicht','kVerlockend','kKostet','kFalle','kRep','kLinie','planMehr','systemMehr','planStark','falleWar','aStatt','aAnteil','aAntwort','kFolge','kDanach','systemWo','autopilotWo'];
- const {text}=vorlagenBericht(vorlagen(B,vorlagenVon(Q),has),{daten,sprich:new Set(Object.keys(SPRICH)),knopf:new Set(KNOPF),saaten:VORLAGEN_SAATEN});
+ const {text}=vorlagenBericht(vorlagen(B,vorlagenVon(Q),has),{daten,sprich:new Set(Object.keys(SPRICH)),knopf:new Set(KNOPF),saaten:VORLAGEN_SAATEN,grund:new Set(Object.values(GRUND).map(g=>g.t))});
  if(a.includes('--schreiben'))fs.writeFileSync(DOC,ersetze(fs.readFileSync(DOC,'utf8'),'vorlagen',text));console.log(text.split('\n').slice(-1)[0])}
 else if(isMainThread&&import.meta.url==`file://${process.argv[1]}`){const t0=Date.now(),a=process.argv.slice(2),ix=a.flatMap((x,i)=>x=='--index'?[a[i+1]]:[]);
  const lauf=blasen(),{TEXTE}=await import('./stimme.mjs'),H=new Set(Object.values(TEXTE).flatMap(Object.keys)),has=k=>H.has(hash(k));

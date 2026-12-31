@@ -127,6 +127,11 @@
 - Messung (Saaten 7, 11): Coach-Partie im Satz **6 % → 1 %** (ganz 80 % unverändert; an Satzgrenzen 4 → 7 %, umgeformt 10 → 12 %), Vertiefung im Satz
   **3 % → 1 %** (umgeformt 4 → 6 %), Sparring unverändert. Gegenprobe Blase für Blase (Saaten 7, 11, 13, 17; 2 095 Blasen): 47 besser, **0 schlechter**,
   keine Blase mit mehr Clips. Rest im Satz: „Der Gegner spielt exf6.“ und „Dg3 droht Dxg7.“ außerhalb des Baums, „Lxf2+.“ (Zug + „Schach!“ zwei Clips).
+  **Gegenprobe für jede weitere Scheibe:** `node tools/ton-ganz.mjs --blasen vorher.json` (vor der Änderung, z. B. auf dem alten Kopf), nach der Änderung
+  `--blasen nachher.json`, dann `--vergleich vorher.json nachher.json`: gleiche Blasen in gleicher Reihenfolge (Saaten 7, 11, 13, 17, durchgespielt), Wechsel
+  je Art, schlechtere Blasen (Rang ganz < Satzgrenzen < Doppelpunkt < umgeformt < im Satz < stumm) und gleiche Art mit mehr Clips; Ziel: 0 schlechter.
+  Vorlagenliste (`--vorlagen --schreiben`): Gründe aus `GRUND` stehen dort jetzt als „gesammelt (grundSaetze)“, nicht mehr in der Summe (KAI muss nicht
+  noch einmal entscheiden): 16 gemessene Vorlagen, die heute nicht ganz klingen, 9 351 Clips, ≈ 98,6 MB (vorher 33 / 15 965 / 188 MB).
   Tests: `tests/sg3.test.mjs` (Wortlaut gegen die drei FEST, Werte, Umformung, was bleibt, ganz Aufgenommenes bleibt, ohne Index nichts), `tests/sg2.test.mjs`
   (jeder Satz gesammelt, umgeformt nur Satzgrenzen, alle Gründe des Baums bleiben).
 - **SG.3 noch nicht abgehakt:** Der Plan verlangt „Grund als eigener Satz in eigener Blase“ – bisher nur in der Sprechfassung, die Anzeige bleibt ein Satz.
@@ -135,6 +140,8 @@
 ## Nächster Schritt
 1. SG.3 Rest: (a) „Der Gegner spielt {zug}.“ und „{zug} droht {z}.“ außerhalb des Baums sprechen wie `grundSprich` (nur wenn nicht ganz aufgenommen:
    „Der Gegner spielt diesen Zug. exf6.“ bzw. „Dg3. Das droht diesen Zug. Dxg7.“ – im Baum bleiben sie ganz); (b) kFolge/kDanach: Zugfolge je Zug ein Satz
-   („So geht es weiter. Sc6. Lb5. a6.“); (c) systemWo/autopilotWo: Gegnerliste aus dem Repertoire ganz sammeln (endlich). (d) Entscheidung, ob „eigene
-   Blase“ auch die Anzeige meint (dann Gründe in `coachpartie-lauf.js` als eigene Blase sagen; Tests `tests/st2*`, `tests/vertiefung-lauf*`). Danach SG.3 abhaken.
+   („So geht es weiter. Sc6. Lb5. a6.“); (c) systemWo/autopilotWo: Gegnerliste aus dem Repertoire ganz sammeln (endlich). (d) Plan verlangt „Grund als
+   eigener Satz in eigener Blase“ (Anzeige): Gründe der Engine in `coachpartie-lauf.js`/`vertiefung-lauf.js` als eigene Blase sagen, der Zug als eigener Satz
+   davor, damit die angezeigte Blase selbst ganz ist (heute „umgeformt“, zählt nicht als ganz). Gute Reihenfolge: (d) vor (a), weil die Satzform für Züge
+   auch „Der Gegner spielt …“ bestimmt. Tests `tests/st2*`, `tests/vertiefung-lauf*`, Gegenprobe wie oben. Danach SG.3 abhaken.
 2. SG.4 (Größe): Rechnung und Vorschlag in `docs/ton-ganz.md`.
