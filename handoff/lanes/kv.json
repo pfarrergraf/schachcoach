@@ -1,13 +1,14 @@
 {
   "lane": "kv",
-  "ready": "467a8fd7",
-  "ready_base": "f121b81e",
+  "ready": "23361ba1",
+  "ready_base": "809727a9",
   "done": false,
   "waits_on": [],
   "wiring": [
-    "sw.js: C erhöhen (geänderte app.js, style.css, kurse-lauf.js) und FASSUNG in app.js gleich setzen (~2 Zeilen); keine neuen Dateien in F (kurse-lauf.js wird nachgeladen)"
+    "sw.js: C erhöhen (geänderte app.js, style.css, kurse-lauf.js) und FASSUNG in app.js gleich setzen (~2 Zeilen); keine neuen Dateien in F (kurse-lauf.js wird nachgeladen) – aus KV.1, falls noch offen",
+    "sw.js: kurse/varianten/e-london.json nicht in F (wird im Übungsteil nachgeladen); erst mit KV.2 Teil 2 nötig"
   ],
   "questions": [],
-  "next": "KV.2 Pilot London, Teil 1 Daten: kurse/varianten/e-london.json (4–6 Hauptantworten von Schwarz nach den ersten eigenen Zügen, je mit Quelle und n; alle belegten Fallen beider Seiten; je Antwort 2–4 Folgezüge; jede Stellung und jeder akzeptierte Zug mit ~/.local/bin/stockfish Tiefe >= 24 geprüft; Export <= 150 KB) plus Prüf-/Bauwerkzeug unter tools/ und Test tests/kv-varianten.test.mjs. Häufigkeiten nur mit Quelle (human.json / kurse/stufen.json / Lichess-Daten im Repo prüfen). Danach Teil 2: allgemeiner Übungsteil nach Vorbild goeringUebung/goeringStand in kurse-lauf.js (Göring gleich), Teil 3: Einträge „Varianten abfragen“/„Fallen vermeiden“ in kvInhalt (app.js).",
-  "round": {"turns": 75, "minutes": 95, "account": "c1"}
+  "next": "KV.2 Teil 2: allgemeiner Übungsteil nach Vorbild goeringUebung/goeringStand (kurse-lauf.js, kapitel/goering-stand.js), Göring gleich; liest kurse/varianten/e-london.json nachgeladen. Format und Ablauf stehen in lanes/status/kv.md unter ‚Nächster Schritt‘. Danach Teil 3: Einträge ‚Varianten abfragen‘/‚Fallen vermeiden‘ in kvInhalt (app.js). KV.2 erst nach Teil 3 abhaken. Daten neu bauen: node tools/kv-varianten.mjs bauen (alles im Cache ~/.local/share/schachcoach/kv/wert.jsonl).",
+  "round": {"turns": 45, "minutes": 50, "account": "c1"}
 }
