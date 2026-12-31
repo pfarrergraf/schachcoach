@@ -2,11 +2,22 @@
 
 ## Nächster Schritt
 
-GE.5/GE.6 für den Vorstoß: dieselben Daten je Ort (`zeig:{f,b}`, frei `{f}`) für alle 39 Orte und 22 freien Züge in `kapitel/vorstoss.js`. Vorlage:
-`node tools/kapitel-orte.mjs vorstoss --linien` (Tiefe 24, einige Minuten CPU), dann Werte `node tools/kapitel-orte.mjs vorstoss --tiefe=28`, Prüfung
-`--pruef`; `tests/ge-folgen.test.mjs` auf beide Kapitel ausweiten (Daten Pflicht; dort gelten schon: zwei bis vier Züge je Seite außer Matt, Zeitform je
-Schritt – ein Satz nennt nur, was bis zu seinem Schritt steht, Späteres nur als Ziel „nach g4“). Erst dann GE.5 und GE.6 abhaken. Danach GE.3, GE.4.
-Bis dahin zeigt der Vorstoß-Fallen-Blick Baumfolgen ohne Sätze (nur Bilanz) und sagt `muster`/`strafe` nicht mehr.
+GE.3 (ganze Sätze im Kapitel): jede Blase in `kapitel.js` ein vollständiger Satz, der als ein Clip aufgenommen werden kann; alle Fassungen aus Baum und
+Fallen in `texte(K)`. Offen dafür: `lage()` hat noch keine Stimme, `besserSatz` in Partie und Vorausschauen ist dynamisch (Zugnummer und Züge aus dem
+Spiel) – entweder endlich aufzählen oder als Rückfall markieren; `SATZ.selbst` und die Bilanzsätze sind schon in `texte()`. Test: zehn geloste Runden je
+Übungsform, keine Blase außer Zahlen und Uhr fehlt in `texte(K)`. Danach GE.4 (Vorstoß-Einführung, Browserprobe wie ein neuer Nutzer, dann `done`).
+
+## Stand 31.12. (GE.5/GE.6 fertig, auch Vorstoß)
+
+- `kapitel/vorstoss.js`: alle 39 Orte `{f, b}`, alle 22 freien Züge `{f}`, Sätze je Schritt in Gegenwart, Drohungen im Satz des Zuges, erster Satz von b
+  = `Kp.besserSatz`. Linien aus `tools/kapitel-orte.mjs vorstoss --linien` (Tiefe 24), `--pruef` ohne Meldung, Werte Tiefe 28 in `kapitel/vorstoss-folgen.json`.
+- Texte korrigiert, die nicht stimmten: jagd `Sc3 e6 g4|Le4` (lobte e4, richtig ist g6), springer `…Dxb2 De1|Da3` (c4 kostet 6,6 Punkte, nur cxd4),
+  stoss `…Dxd3|Sd7` (kein Matt auf g6 nötig, der Springer d7 geht verloren), gift frei (Läufer e3 statt „nicht mehr auf c1“), geschenk `Le3 Db6|Sc3` (b3 fiel weg),
+  zuweit `h4 h5|g4` (c4 fiel weg), diagonale frei, stoss `Sf3 Sd7 Ld3|Lg6`.
+- `kapitel.js`: Folgen-ID enthält den Köderzug (Falle und Zwilling am selben Weg hatten dieselbe ID). Partie: das Spiel endet erst, wenn die gezeigte Folge
+  gespielt ist (bei `nach:0` fehlte sonst der letzte Satz des Coachs, z. B. geschenk `…Db6|Lg5` 12.Lxd2).
+- Tests: `tests/ge-folgen.test.mjs` prüft Göring und Vorstoß (Daten Pflicht, Länge, Textprüfung mit Zeitform, Leiste, Bilanz in `texte()`), dazu Partie mit
+  Schwarz gegen eine Falle von Schwarz (Coach-Satz vor dem eigenen Zug). Gate 2314 pass, check ok.
 
 ## Stand 31.12. (GE.5/GE.6 Göring fertig, Vorstoß offen)
 
