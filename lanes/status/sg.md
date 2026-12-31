@@ -56,6 +56,11 @@
     brauchen weniger Clips, 0 mehr, 0 neu stumm, 0 Schlüssel verloren (331 dazu). Der Rest des Rückgangs (Sparring ganz, Vertiefung zum größeren Teil)
     ist nur die geänderte Zählung am Doppelpunkt, kein anderer Klang. Ob das der Wunsch des Eigentümers erfüllt, ist Frage sg-q1.
     Rest in der Vertiefung kommt aus `coachpartie.js` FEST (gleich, ungenau, klein) und aus den Gründen von `widerlegung.js satz` („hxg3 schlägt den Läufer auf g3.“).
+- **sg-q1 beantwortet (KAI 31.12.):** „Gesucht war: exf4.“ aus zwei ganzen Clips gilt als Übergang, wenn Schnitt und Pause genau am Doppelpunkt liegen
+  und im Satzteil nichts geklebt ist. Wunsch des Eigentümers bleibt: jeder angezeigte Satz eine ganze Aufnahme. Umgesetzt: `tools/ton-ganz.mjs` zählt
+  diese Form eigens (Art `doppelpunkt`, Spalte „am Doppelpunkt“, zwischen „an Satzgrenzen“ und „im Satz“; Doppelpunkt und Punkt in einer Blase = Doppelpunkt),
+  je Fall mit der Zahl verschiedener Blasen („3×, 2 verschieden“). Stand: Sparring 5 %, Vertiefung 6 % am Doppelpunkt; „ganz“ unverändert.
+  Offen für das Ende von SG.3: unter `wiring` die Satzvorlagen nach Häufigkeit, je mit Zahl der wirklich vorkommenden Züge und Größe (KAI entscheidet).
 
 ## Nächster Schritt
 1. SG.3 Schritt 3b, Coach-Partie (`coachpartie.js` FEST, `coachpartie-lauf.js sag`): Sätze mit zwei Zügen („{zug} ist so gut wie {best}.“, „Zug {nr}: {zug} …“,

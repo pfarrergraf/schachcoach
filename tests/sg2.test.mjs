@@ -44,5 +44,5 @@ test('SG.3: Vertiefung – Abstand, Material am Ende und Fehler des Gegners ohne
   ein(Vt.ergebnis(fen,s).satz);
  for(const f of [{zug:'Qxb2',anteil:0.99,k:'u'},{zug:'Bxf2+',anteil:0.06,k:'f'},{zug:'Nxe5',anteil:0.3,k:'f'}]){const v=sprechfassung(de(Vt.satzFehler(f,'w'))),r=blase(v,has);
   assert.match(v,/ Das ist (ein Fehler|ungenau)\.$/);
-  // mit Schach: Zugansage und „Schach!“ an derselben Stelle, der einzige Schnitt im Satz (Rest, den SG.3 hinnimmt)
-  assert.equal(r.art,/[+#]/.test(f.zug)?'stuecke':'saetze',v);if(r.art=='stuecke')assert.equal(new Set(r.at).size,r.at.length-1,v)}});
+  // zwei ganze Teile am Doppelpunkt (KAI 31.12.: eigens gezählt); mit Schach: Zugansage und „Schach!“ an derselben Stelle, der einzige Schnitt im Satz (Rest, den SG.3 hinnimmt)
+  assert.equal(r.art,/[+#]/.test(f.zug)?'stuecke':'doppelpunkt',v);if(r.art=='stuecke')assert.equal(new Set(r.at).size,r.at.length-1,v)}});

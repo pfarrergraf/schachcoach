@@ -7,7 +7,8 @@ const has=idx(['Der Gegner spielt g6.','Der Gegner spielt','Bauer nach g6','Dame
 test('SG.1: ganze Blase ein Clip, mehrere ganze Sätze, Stücke im Satz, stumm, bewusst stumm',()=>{
  assert.equal(blase('Der Gegner spielt g6.',has).art,'ganz');
  assert.equal(blase('Gut gemacht. Jetzt bist du dran.',has).art,'saetze');
- assert.equal(blase('Der Gegner spielt: g6.',idx(['Der Gegner spielt','Bauer nach g6'])).art,'saetze','SG.3: Schnitt am Doppelpunkt ist eine Satzgrenze');
+ assert.equal(blase('Der Gegner spielt: g6.',idx(['Der Gegner spielt','Bauer nach g6'])).art,'doppelpunkt','KAI 31.12.: zwei ganze Teile am Doppelpunkt eigens gezählt');
+ assert.equal(blase('Der Gegner spielt: g6. Gut gemacht.',idx(['Der Gegner spielt','Bauer nach g6','Gut gemacht.'])).art,'doppelpunkt','Doppelpunkt und Punkt: die schwächere Art');
  assert.equal(blase('Der Gegner spielt g6.',idx(['Der Gegner spielt','Bauer nach g6'])).art,'stuecke','Zug mitten im Satz');
  assert.equal(blase('Dh5+.',has).art,'stuecke','Zug und „Schach!“ an derselben Stelle');
  assert.equal(blase('Das kennt niemand.',has).art,'stumm');
@@ -25,7 +26,10 @@ test('SG.1: Zählen je Übungsform; was nur nicht aufgenommen ist, steht getrenn
  assert.deepEqual([je.A.n,je.A.ganz,je.A.saetze,je.A.bewusst,je.A.fehlt],[3,1,1,1,1],'„Der Gegner spielt g6.“ ist nur als Stücke aufgenommen');
  assert.deepEqual([je.B.n,je.B.stumm],[1,1],'leere Blase zählt nicht');
  assert.equal(je.B.faelle.stumm.get('Das kennt niemand.').n,1);
- const T=bericht(je,{rec:true});assert.match(T,/\| A \|  \| 3 \| 50 % \| 50 % \| 0 % \| 0 % \| 1 \| 1 \|/);assert.match(T,/nur nicht aufgenommen/)});
+ const D=zaehle([1,2,3].map(i=>({form:'C',t:'x',v:`Der Gegner spielt: ${['g6','Dh5','g6'][i-1]}.`})),idx(['Der Gegner spielt','Bauer nach g6','Dame nach h5'])).C;
+ assert.deepEqual([D.doppelpunkt,D.faelle.doppelpunkt.get('Der Gegner spielt: | ‹Zug›.').n,D.faelle.doppelpunkt.get('Der Gegner spielt: | ‹Zug›.').alle.size],[3,3,2],'zwei verschiedene Züge');
+ assert.match(bericht({C:D}),/am Doppelpunkt \(3×, 2 verschieden\)/);
+ const T=bericht(je,{rec:true});assert.match(T,/\| A \|  \| 3 \| 50 % \| 50 % \| 0 % \| 0 % \| 0 % \| 1 \| 1 \|/);assert.match(T,/nur nicht aufgenommen/)});
 
 test('SG.1: Meisterkurs mit gedachtem Lernenden läuft durch und meldet jede Blase',async()=>{
  const B=await kurse(['probe-n.json'],7);assert.ok(B.length>3);assert.ok(B.every(b=>b.form=='Meisterkurs Endspiel'&&'v' in b));
