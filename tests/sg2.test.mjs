@@ -49,8 +49,12 @@ test('SG.3: Vertiefung – Abstand, Material am Ende und Fehler des Gegners ohne
 
 test('SG.3: Coach-Partie – Sätze mit zwei Zügen oder einer Zahl gesprochen als ganze Sätze, jeder Zug für sich (gegen die Sammlung)',async()=>{
  const Co=await import('../coachpartie.js'),{blase}=await import('../tools/ton-ganz.mjs'),{bauern}=await import('../widerlegung.js');
- const v={zug:'Qa5',best:'exf6',haupt:'Nf3',z:'Bxf7+',nr:'12',was:'Weiß gewinnt einen Bauern'};
- for(const k of Object.keys(Co.SPRICH))for(const cp of k=='klein'?[0,30,40]:k=='ohneGrund'?[41,250,999]:[null]){
+ const v={zug:'Qa5',best:'exf6',haupt:'Nf3',z:'Bxf7+',nr:'12',was:'Weiß gewinnt einen Bauern',anders:'Nc6',antwort:'d4',plan:'c3',platz:'2',n:'3',p:'9',
+  name:'Der vergiftete Bauer: Blackburne-Falle'},CP={klein:[0,30,40],ohneGrund:[41,250,999],kKostet:[41,999,1500],kRep:[5,30,999,2000],kLinie:[5,1310],planMehr:[10,100],systemMehr:[10,100]};
+ for(const k of Object.keys(Co.SPRICH)){for(const m of Co.FEST[k].matchAll(/\{(\w+)\}/g))assert.ok(m[1]=='cp'||m[1] in v,k+': Probe ohne {'+m[1]+'}');
+  if(Co.FEST[k].includes('{cp}'))assert.ok(CP[k]&&Co.SPRICH_WERTE[k],k+': Zahl ohne Werte');
+  for(const n of ['platz','n','p'])if(Co.FEST[k].includes('{'+n+'}'))assert.ok(Co.SPRICH_WERTE[k]?.includes(v[n]),k+': Werte ohne '+v[n])}
+ for(const k of Object.keys(Co.SPRICH))for(const cp of CP[k]||[null]){
   const t=deText(Co.fuell(Co.FEST[k],{...v,cp:cp==null?'':bauern(cp)}),de),w=sprechfassung(Co.sprich(t)),r=blase(w,has);
   assert.notEqual(w,t,'umgeformt: '+t);assert.ok(r.art=='saetze'||/[+#]/.test(w)&&r.art=='stuecke'&&new Set(r.at).size==r.at.length-1,`${k}: ${w} (${r.art})`)}
  // so in der Runde: Urteil, Abstand und Abschluss, mit „Schwarz …“-Zügen

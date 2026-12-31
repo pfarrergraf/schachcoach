@@ -882,7 +882,8 @@ export async function andere(fen,san,q={},{farbe=null,system=null,i=0}={}){
 
 // ---------- SG.3 Sprechfassung der Sätze mit Zügen und Zahlen: die Anzeige bleibt, gesprochen steht jeder Zug als eigener Satz (eine der 768 Zugansagen)
 // und die Zahl in einem ganzen Satz (je Wert aufgenommen, tools/stimme.mjs); kein Zug wird mitten in einen Satz geklebt. Die übrigen Sätze sind fest.
-// Nicht hier: lageZug und droht (gegnerSatz), die tools/stimme.mjs im Baum schon ganz sammelt („Der Gegner spielt g6.“); Gründe aus widerlegung.js.
+// Nicht hier: lageZug und droht (gegnerSatz), die tools/stimme.mjs im Baum schon ganz sammelt („Der Gegner spielt g6.“); Gründe aus widerlegung.js;
+// Sätze mit Zuglisten (kFolge, kDanach, systemWo, autopilotWo: die Länge ist offen). Ab kBest: „Warum?“ (kette), „Andere Variante“ (andere), Kopf des Plans.
 export const SPRICH={
  gleich:'{zug}. Das ist so gut wie der beste Zug. {best}.',
  gleichBaum:'{zug}. Das ist so gut wie der Zug deines Repertoires. {best}.',
@@ -903,13 +904,31 @@ export const SPRICH={
  zeigen:'Hier spielst du diesen Zug. {best}.',
  uebersieht:'{zug}. Das übersieht diesen Zug. {z}.',
  uebersiehtDrohung:'{zug}. Das übersieht die Drohung. {z}.',
+ kBest:'Am stärksten ist hier dieser Zug. {best}.',
+ kPlatz:'{zug}. Dein Zug steht auf Platz {platz}.',
+ kNicht:'{zug}. Dein Zug ist nicht unter den {n} besten.',
+ kVerlockend:'Verlockend ist dieser Zug. {zug}. Viele spielen ihn hier.',
+ kKostet:'{zug}. Dieser Zug ist schwächer. Der Unterschied beträgt {cp} Bauern.',
+ kFalle:'{zug}. Dieser Zug läuft in die Falle {name}.',
+ kRep:'Stockfish zieht diesen Zug vor. {best}. Der Unterschied beträgt {cp} Bauern. Für dein Repertoire zählt das nicht.',
+ kLinie:'Stockfish zieht diesen Zug vor. {best}. Der Unterschied beträgt {cp} Bauern. Die Übung bleibt bei diesem Zug. {zug}.',
+ planMehr:'Stockfish sieht noch mehr in diesem Zug. {zug}. Der Unterschied beträgt {cp} Bauern.',
+ systemMehr:'{haupt}. Dieser Zug ist hier stärker. Der Unterschied beträgt {cp} Bauern.',
+ planStark:'Dein Plan ist dieser Zug. {plan}. Beide Züge sind richtig.',
+ falleWar:'Die Falle war dieser Zug. {zug}.',
+ aStatt:'{zug}. Statt dieses Zuges spielt der Gegner auch diesen. {anders}.',
+ aAnteil:'{anders}. Dieser Zug kommt in {p} von hundert Partien.',
+ aAntwort:'Darauf spielst du diesen Zug. {antwort}.',
 };
-// Werte der Zahlensätze (für tools/stimme.mjs): Zugnummern wie die Bausteine „Zug“ + „3“ (ST.1, bis 40); Abstand wie widerlegung.js bauern
-// (eine Stelle nach dem Komma), klein bis SPIELBAR_CP, sonst bis zur Kappe
-export const SPRICH_WERTE={nr:Array.from({length:40},(_,i)=>String(i+1)),
- klein:Array.from({length:K.SPIELBAR_CP/10+1},(_,i)=>Wl.bauern(i*10)),ohneGrund:Array.from({length:(K.KAPPE_CP-K.SPIELBAR_CP)/10+1},(_,i)=>Wl.bauern(K.SPIELBAR_CP+i*10))};
+// Werte der Zahlensätze (für tools/stimme.mjs): Zugnummern wie die Bausteine „Zug“ + „3“ (ST.1, bis 40); je Schlüssel die Werte seiner Zahl (der eine
+// Platzhalter, der kein Zug ist): Abstand wie widerlegung.js bauern (eine Stelle nach dem Komma), klein bis SPIELBAR_CP, sonst bis zur Kappe; Platz und
+// Zahl der Rangliste bis RANG_N; Anteil in Prozent wie proz (1 bis 99). Die Namen der Fallen (kFalle) sammelt tools/stimme.mjs aus den Daten.
+const cpVon=(a,b)=>Array.from({length:(b-a)/10+1},(_,i)=>Wl.bauern(a+i*10)),bisN=n=>Array.from({length:n},(_,i)=>String(i+1));
+// kette rechnet den Abstand aus zwei gekappten Werten (kappe je Seite): bis zur doppelten Kappe; alle Abstände sprechen denselben Satz
+export const SPRICH_WERTE={nr:bisN(40),klein:cpVon(0,K.SPIELBAR_CP),ohneGrund:cpVon(K.SPIELBAR_CP,K.KAPPE_CP),kKostet:cpVon(K.SPIELBAR_CP,2*K.KAPPE_CP),
+ kRep:cpVon(0,2*K.KAPPE_CP),kLinie:cpVon(0,2*K.KAPPE_CP),planMehr:cpVon(0,2*K.KAPPE_CP),systemMehr:cpVon(0,2*K.KAPPE_CP),kPlatz:bisN(K.RANG_N),kNicht:bisN(K.RANG_N),aAnteil:bisN(99)};
 const ZUG_RE='…?(?:[KDTLS][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8]|0-0(?:-0)?)(?:=[DTLS])?[+#]?',
- FELD_RE={zug:ZUG_RE,best:ZUG_RE,haupt:ZUG_RE,z:ZUG_RE,cp:'\\d+,\\d',nr:'\\d+',was:'[^;:]+?'},
+ FELD_RE={zug:ZUG_RE,best:ZUG_RE,haupt:ZUG_RE,z:ZUG_RE,anders:ZUG_RE,antwort:ZUG_RE,plan:ZUG_RE,cp:'\\d+,\\d',nr:'\\d+',platz:'\\d+',n:'\\d+',p:'\\d+',was:'[^;:]+?',name:'[^;]+?'},
  SPRICH_RE=Object.entries(SPRICH).map(([k,s])=>{const N=[],q=FEST[k].split(/(\{\w+\})/).map(x=>{const m=x.match(/^\{(\w+)\}$/);if(!m)return x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');N.push(m[1]);return`(${FELD_RE[m[1]]})`}).join('');
   return[new RegExp('(?<=^|\\s)'+q+'(?=\\s|$)','g'),N,s,FEST[k].length]}).sort((a,b)=>b[3]-a[3]); // längere zuerst: „Zug 3: … ist so gut wie …“ vor „… ist so gut wie …“
 // angezeigter Text (deutsche Notation) -> Sprechfassung; Text ohne solche Sätze bleibt, wie er ist

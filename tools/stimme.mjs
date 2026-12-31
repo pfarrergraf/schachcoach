@@ -81,8 +81,8 @@ for(const a of 'abcdefgh')for(let r=1;r<9;r++)neu('co',a+r); // ST.4: Felder (�
 {const EIN=['einen Bauern','einen Springer','einen Läufer','einen Turm','eine Dame'],MEHR=['Bauern','Springer','Läufer','Türme','Damen'],Z=['zwei','drei','vier','fünf','sechs','sieben','acht'];
  for(const t of [...EIN,...Z.map(z=>z+' Bauern'),...MEHR.slice(1).map(m=>'zwei '+m),'und'])neu('co',t)} // mehr als zwei Figuren einer Art Unterschied: kommt nicht vor
 // ST.4: „Sf3 läuft in die Falle …“ (coachpartie.js kFalle): der Rest des Satzes mit dem Namen der Falle aus dem Vorrat
-{const FA=new Set;for(const f of fs.readdirSync(new URL('../vorrat/',import.meta.url)).filter(f=>/^[a-z]+\.json$/.test(f)))for(const k of Object.values(json('vorrat/'+f).k))for(const z of k.z||[])if(z.fa)FA.add(z.fa);
- for(const n of [...FA].sort())neu('co',deText(CO.kFalle.replace(/^\{zug\} /,'').replace('{name}',n),de))}
+const FALLEN=new Set;{for(const f of fs.readdirSync(new URL('../vorrat/',import.meta.url)).filter(f=>/^[a-z]+\.json$/.test(f)))for(const k of Object.values(json('vorrat/'+f).k))for(const z of k.z||[])if(z.fa)FALLEN.add(z.fa);
+ for(const n of [...FALLEN].sort())neu('co',deText(CO.kFalle.replace(/^\{zug\} /,'').replace('{name}',n),de))}
 for(const n of namenDe(json('repertoire.json')))neu('co',n+'.'); // ST.3: „Eröffnung:“ + Name, wie die Coach-Runde ihn ansagt
 // ST.4: Notizen des Repertoires (Plan, Übergang, Zugumstellung, Fallen, Fehler an der Kante, Ende des Baums), wie Sparring und Coach-Runde sie sprechen
 const K=new Set;for(const f of ['weiss','schwarz']){const B=baum(json('repertoire.json'),f),T=new Set(['Hier endet der Baum. Ab jetzt spielst du nach Plan.','Hier endet die Statistik. Ab jetzt spielst du nach Plan.','Die Partie ist zu Ende.','Hier endet der Baum.']);
@@ -180,12 +180,14 @@ for(const f of fs.readdirSync(new URL('../kurse/',import.meta.url)).filter(f=>/^
  for(const g of ['Weiß','Schwarz']){for(const o of M){sg3(VT.ergMehr.replace('{was}',vtWas(o)));sg3(VT.ergWeniger.replace('{gegner}',g).replace('{was}',vtWas(o)))}
   for(const a of E)for(const b of E)if(!(a.p&&b.p)&&vtWas(a)!=vtWas(b))sg3(VT.ergMehrGegen.replace('{was}',vtWas(a)).replace('{gegner}',g).replace('{gegen}',vtWas(b)))}}
 // SG.3: Coach-Partie, Vertiefung und Sparring sprechen Sätze mit zwei Zügen oder einer Zahl in der Fassung von coachpartie.js SPRICH: jeder Satz ohne
-// Platzhalter ganz („Besser ist dieser Zug.“), die Zugnummer als ganzer Satz („Zug 6.“) und der Abstand je Wert („Der Unterschied ist mit 0,3 Bauern klein.“)
+// Platzhalter ganz („Besser ist dieser Zug.“), die Zugnummer als ganzer Satz („Zug 6.“), je Schlüssel der Satz mit der Zahl je Wert aus SPRICH_WERTE
+// („Der Unterschied ist mit 0,3 Bauern klein.“, „Dein Zug steht auf Platz 2.“) und der Satz mit dem Namen der Falle je Falle aus dem Vorrat
 {const sg3=t=>ganz('Engine-Sätze (SG.3)','co',t);
  for(const t of Object.values(CO_SPRICH))for(const x of sentences(t))if(!x.includes('{'))sg3(x);
  for(const n of CO_WERTE.nr)sg3('Zug '+n+'.');
- const satzMit=(k,w)=>sentences(CO_SPRICH[k]).find(x=>x.includes('{cp}')).replace('{cp}',w);
- for(const k of ['klein','ohneGrund'])for(const w of CO_WERTE[k])sg3(satzMit(k,w))}
+ const ZUGF=new Set(['zug','best','haupt','z','anders','antwort','plan']),zahl=k=>{for(const x of sentences(CO_SPRICH[k]))for(const m of x.matchAll(/\{(\w+)\}/g))if(!ZUGF.has(m[1]))return[x,m[0]]};
+ for(const k of Object.keys(CO_WERTE))if(k!='nr'){const [x,p]=zahl(k);for(const w of CO_WERTE[k])sg3(x.replace(p,w))}
+ const [xf,pf]=zahl('kFalle');for(const n of [...FALLEN].sort())sg3(deText(xf.replace(pf,n),de))}
 // ST.4: offene Teile mit „…“ am Ende (Satzmelodie für die Aufnahme)
 for(const k of OFFEN)if(seen[k]){const p=seen[k];P[p][k]=P[p][k].replace(/[\s.…]*$/,'')+' …';R[k]=R[k].replace(/[\s.…]*$/,'')+' …'}
 export const TEXTE=P;

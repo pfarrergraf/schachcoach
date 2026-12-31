@@ -78,10 +78,33 @@
   und „Dg3 droht Dxg7.“ außerhalb des Baums. Test: `tests/sg2.test.mjs` (jede Vorlage aus `SPRICH` gegen die Sammlung: nur Satzgrenzen).
   Angepasst (Erwartung der Sprechfassung = `sprechfassung(sprich(t))`): `tests/st2.test.mjs`, `tests/vertiefung-lauf.test.mjs` (Test der Spur-Datei `vertiefung-lauf.js`).
 
+- SG.3 Schritt 3c, Messung ehrlich (dieser Commit): `tools/ton-ganz.mjs blase(v, has, t)` bekommt den angezeigten Text dazu. Neue Art **umgeformt**
+  (Spalte zwischen „am Doppelpunkt“ und „im Satz“): die Stimme spricht nur ganze Sätze, aber mehr Clips, als die angezeigte Blase Sätze hat
+  (`sentences` trennt auch am Doppelpunkt) – ein angezeigter Satz ist also geteilt. „Besser ist exf6.“ gesprochen „Besser ist dieser Zug. | exf6.“ zählte
+  bisher als „an Satzgrenzen“, ist aber kein ganzer Satz. **Korrektur zu 3b:** Der Rückgang der Coach-Partie im Satz 16 % → 6 % war zum Teil diese
+  Umbenennung; die gesprochenen Sätze sind ganz, der angezeigte Satz aber zweigeteilt. Stand jetzt: Coach-Partie ganz 80 %, an Satzgrenzen 4 %,
+  umgeformt 10 %, im Satz 6 %; Sparring 92 / 0 / 0 am Doppelpunkt / 6 umgeformt / 1 % („Gesucht war exf4 (Zug 5).“ gesprochen „Gesucht war: | exf4.“
+  war bisher „am Doppelpunkt“); Vertiefung 80 / 7 / 6 / 4 / 3 %. Test: `tests/sg1.test.mjs`.
+  Hinweis (kein Fehler, nur notiert): `app.js vorfuehren` hält den Takt der Stimme nur bei `d.v===d.t`; bei `sprich`-Blasen gilt die Schätzung.
+
+- SG.3 Schritt 3d, Fragen „Warum?“ und „andere Variante“ (dieser Commit): `tests/st4-lauf.mjs` tippt das Blatt „Coach fragen“ (ctx.fragen) nie an, die
+  Sätze aus `coachpartie.js kette`/`planKopf`/`andere` waren ungemessen (jetzt unter „Nicht gemessen“ in `docs/ton-ganz.md`). `SPRICH` deckt sie ab:
+  kBest, kPlatz, kNicht, kVerlockend, kKostet, kFalle, kRep, kLinie, planMehr, systemMehr, planStark, falleWar, aStatt, aAnteil, aAntwort
+  („Am stärksten ist hier Sf3.“ → „Am stärksten ist hier dieser Zug. Sf3.“; „Sf3 kostet 1,2 Bauern.“ → „Sf3. Dieser Zug ist schwächer. Der Unterschied
+  beträgt 1,2 Bauern.“). Alle Abstände sprechen denselben Satz „Der Unterschied beträgt {cp} Bauern.“ (0,0 … 20,0: `kette` kappt jede Seite einzeln,
+  der Abstand reicht also bis zur doppelten Kappe); Platz und Rangliste 1 … 3, Anteil
+  1 … 99 von hundert, Fallen je Name aus dem Vorrat (14). `aAntwort` läuft über `vorfuehren` mit `C={...ctx,sag}`, also auch über `sprich`.
+  `FELD_RE` kennt jetzt anders/antwort/plan/platz/n/p/name (Fallennamen haben Doppelpunkte: `[^;]+?`). `tools/stimme.mjs`: Zahlensätze allgemein aus
+  `SPRICH_WERTE` je Schlüssel. **234 neue Clips, 9 755 Zeichen, ≈ 3,1 MB** (Paket `co` jetzt 391 Clips, 14 167 Zeichen, ≈ 4,6 MB). Test `tests/sg2.test.mjs`:
+  jede Vorlage hat Probe und Werte, wird umgeformt und spricht nur an Satzgrenzen.
+  **Bleibt offen** (Länge offen, nicht über `SPRICH`): kFolge („So geht es nach Sf3 weiter: Sc6 Lb5 a6.“), kDanach (Rangliste mit Abständen),
+  systemWo und autopilotWo („Gegen e4, d4 oder c4 ist c6 dein Zug …“), dazu lageZug/droht außerhalb des Baums. Vorschlag für KAI: Zugfolgen als je ein
+  Satz pro Zug sprechen („So geht es weiter. Sc6. Lb5. a6.“), die Gegnerliste aus den Daten des Repertoires ganz sammeln (endlich).
+
 ## Nächster Schritt
 1. SG.3 abschließen: unter `wiring` (a) die Gründe aus `widerlegung.js satz`/`warum.js` (Vorschlag: „Das schlägt den Läufer auf g3.“ je Art × Feld ganz,
    Sprechfassung „{zug}. Das …“ wie `sprich`), (b) KAI-Liste zu sg-q1: die Satzvorlagen mit Zug (Doppelpunkt-Formen der Vertiefung/Sparring, `SPRICH`)
    nach Häufigkeit, je mit Zahl der wirklich vorkommenden Züge und geschätzter Größe ganzer Aufnahmen. Daten: `tools/ton-ganz.mjs` zaehle → `faelle`
-   (doppelpunkt/stuecke, je Fall `alle` = verschiedene Blasen); für `SPRICH` die angezeigten Texte zählen (Saaten 7, 11; ggf. mehr Saaten).
+   (doppelpunkt/umgeformt/stuecke, je Fall `alle` = verschiedene Blasen); für `SPRICH` die angezeigten Texte zählen (Saaten 7, 11; ggf. mehr Saaten).
    Danach SG.3 in TASKS.md abhaken.
 2. SG.4 (Größe): Rechnung und Vorschlag in `docs/ton-ganz.md`.
