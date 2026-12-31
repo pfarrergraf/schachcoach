@@ -18,8 +18,12 @@
 // solange es steht, je Eröffnung mit Kurs derselbe Knopf → ctx.verweis(id, nr); geplante Eröffnungen ohne Kurs nur im Satz.
 // Falle (KU.7b): am ersten Bild des Falle-Teils, das keine Frage ist, einmal je Teil falleSaetze(b.falle, K.seite) vor dem Satz des Bilds (wer stellt sie, gesund oder nicht).
 // Übung zwischendurch (GG.7): ist das letzte Bild eines Schritts im Fluss fertig, wartet der Film auf ctx.ueben(nr) (etwa goeringUebung unten).
-// ctx = {B, say, acts, bar, line, tick, alive, talk, hush, quiet, input, wert?(fen|null), engine?(fen), stelle?(nr), frage?(ergebnis), stufen?, tafel?(zeilen, {seite, ep}), tiefer?(nr, wahl?), link?(nr), index?, namen?, verweis?(id, nr), ueben?(nr)}.
-// Liefert {fertig:true, fragen:[{nr, versuche, fehl, tipp, erst, geloest}]} (erst = richtig beim ersten Versuch ohne Tipp; für KU.4).
+// KV.1 Springen: ctx.springe?({zu, stopp}) meldet die Griffe an (am Ende ctx.springe(null)). zu(nr) springt an den Anfang des Schritts nr (wie ein Link: Frage offen,
+// Vertiefung ohne Frage, Pause bleibt), stopp(ziel) beendet den Film mit {fertig:false, ziel}; beides gilt nicht, solange eine Übung (ctx.ueben) läuft (Rückgabe false).
+// ctx.ort?(nr) meldet jeden Schritt, der steht, für die Leiste; ort(null), solange eine Übung läuft. Springen verfälscht den Lernstand nicht: Fragen zählen nur beantwortet,
+// und ctx.stelle meldet nach einem Sprung nach vorn (hinter den weitesten Schritt, den der Film im Fluss erreicht hat; Anfang: ab - 1) nur Schritte bis dorthin, bis ein Sprung zurückführt.
+// ctx = {B, say, acts, bar, line, tick, alive, talk, hush, quiet, input, wert?(fen|null), engine?(fen), stelle?(nr), ort?(nr), springe?(griffe), frage?(ergebnis), stufen?, tafel?(zeilen, {seite, ep}), tiefer?(nr, wahl?), link?(nr), index?, namen?, verweis?(id, nr), ueben?(nr)}.
+// Liefert {fertig:true, fragen:[{nr, versuche, fehl, tipp, erst, geloest}]} (erst = richtig beim ersten Versuch ohne Tipp; für KU.4), nach stopp {fertig:false, ziel, fragen}.
 import {Chess} from './chess.js';import {de} from './explain.js';import * as Ku from './kurse.js';
 
 const FARBE={'!!':'good','!':'good','?!':'trap','?':'trap','??':'trap'};
@@ -96,16 +100,20 @@ export async function spiele(ctx,K,{ab=1,warte=ms=>new Promise(r=>setTimeout(r,m
    if(fehl==2)tipp()}}
 
  // GG.7: ctx.ueben(nr), sobald das letzte Bild des Schritts nr im Fluss fertig ist (nicht nach Zurück, Vor oder Sprung); der Film wartet, die Knöpfe gehören solange der Übung
- const geuebt=async n=>{if(!ctx.ueben||P[i]?.nr==P[n].nr)return;fest=true;await ctx.ueben(P[n].nr);fest=false;alive();knoepfe()};
+ let ueb=false;const geuebt=async n=>{if(!ctx.ueben||P[i]?.nr==P[n].nr)return;fest=ueb=true;ctx.ort?.(null);await ctx.ueben(P[n].nr);fest=ueb=false;alive();knoepfe()};
+ // KV.1: weit = weitester Schritt im Fluss, luecke = nach einem Sprung nach vorn dahinter (dann meldet stelle nichts Neues)
+ let weit=ab-1,luecke=false,ziel;
+ ctx.springe?.({zu:nr=>{if(ueb||!P.length)return false;let n=P.findIndex(b=>b.nr>=nr);n=anf(n<0?P.length-1:n);luecke=P[n].nr>weit+1;geh(n);return true},
+  stopp:z=>{if(ueb)return false;ziel=z;hush();B.can=null;weck('sprung');return true}});
  knoepfe();
- while(i<P.length){alive();if(wunsch){wunsch=false;fest=true;await selbst(P[i].fen);fest=false;alive();i=anf(i);knoepfe();continue}
+ while(i<P.length){alive();if(ziel!==undefined)break;if(wunsch){wunsch=false;fest=true;await selbst(P[i].fen);fest=false;alive();i=anf(i);knoepfe();continue}
   if(ctx.tiefer&&P[i].tiefer&&P[anf(i)].anfang&&!gesprungen){const tk=tn(i);if(!W.has(tk))W.set(tk,(await ctx.tiefer(tk))??null);alive();
    if(W.get(tk)==null){const b=P[i],n=i,t=SAETZE.tiefer.replace('{stufe}',b.stufe??'').replace('{k}',b.k);line(b.k,null);if(!behalte)talk.replaceChildren();behalte=false;say(t,'stat');
     acts(klein([['Zurück',zurueck],[SAETZE.ja,()=>weck('ja'),1],[SAETZE.nein,()=>weck('nein')]]));const r=await new Promise(r=>weck=r);alive();knoepfe();
     if(i!=n||r=='sprung')continue;W.set(tk,r=='ja');ctx.tiefer(tk,r=='ja')}
-   if(W.get(tk)===false){const n=hinter(i);ctx.stelle?.(P[n-1].nr);i=n;continue}}
+   if(W.get(tk)===false){const n=hinter(i);if(!luecke){weit=Math.max(weit,P[n-1].nr);ctx.stelle?.(P[n-1].nr)}i=n;continue}}
   gesprungen=false;
-  const b=P[i],n=i;zeig(b);if(b.zug)tick();bar((i+1)/P.length);line(b.k,b.frage?null:{history:()=>b.h});ctx.stelle?.(b.nr);
+  const b=P[i],n=i;zeig(b);if(b.zug)tick();bar((i+1)/P.length);line(b.k,b.frage?null:{history:()=>b.h});ctx.ort?.(b.nr);if(!luecke||b.nr<=weit){weit=Math.max(weit,b.nr);ctx.stelle?.(b.nr)}
   const T0=b.stat&&ctx.tafel?Ku.tafel(ctx.stufen,b.stat,{seite:K.seite}):null,Tw=T0&&b.statStufen?.length?T0.filter(r=>b.statStufen.includes(r.k)):null,T=Tw?.length?Tw:T0,mehr=T?T.length*1500:0;
   const fs=b.falle&&!b.frage&&!VG.has(b.teil+'|falle')?(VG.add(b.teil+'|falle'),falleSaetze(b.falle,K.seite)):[];
   if(b.text||T||fs.length){if(!behalte)talk.replaceChildren();if(b.m&&b.zug)say(`${de(b.zug.san)}${b.m}`,FARBE[b.m],null);for(const t of fs)say(t,'trap');if(b.text)say(b.text);if(T)ctx.tafel(T,{seite:K.seite||b.stat.split(' ')[1],ep:b.stat})}behalte=false;
@@ -116,7 +124,7 @@ export async function spiele(ctx,K,{ab=1,warte=ms=>new Promise(r=>setTimeout(r,m
   let w=await(b.text||vt?lese(b.text+vt,(b.antwort?2500:1000)+mehr):Promise.race([new Promise(r=>weck=r),warte(1300+mehr)]));alive();
   while(w!='sprung'&&aus){w=await new Promise(r=>weck=r);alive()}
   if(w!='sprung'&&i==n){i++;await geuebt(n)}}
- hush();ctx.pause?.(null);return{fertig:true,fragen:[...E.values()]}}
+ hush();ctx.pause?.(null);ctx.springe?.(null);return ziel!==undefined?{fertig:false,ziel,fragen:[...E.values()]}:{fertig:true,fragen:[...E.values()]}}
 
 // Übung „Geht das hier?“ eines Musterkurses M (KU.7b) über L = Ku.mischung(M, n, zufall, vorn). Je Stelle erst Ja/Nein (das Brett nimmt noch keinen Zug),
 // dann der Zug: bei geht der Schlüsselzug m, bei gehtNicht der bessere Zug besser (fehlt er, endet die Stelle nach der Erklärung). gehtNicht: Überschrift
@@ -236,3 +244,18 @@ export function goeringStand(R,ST=['neu','in Arbeit','sitzt']){const A=R.aeste,f
  return`<div class="gst" role="status"><b>${hx(R.fehlt)}</b><p>${hx(R.naechstes)}</p><p class="gz">Äste: ${A.sitzt} sitzen · ${A.arbeit} in Arbeit · ${A.neu} neu. Fallen: ${f} von ${R.fallen.length} sitzen.</p>`
   +`<details><summary>Fallen</summary><ul>${R.fallen.map(x=>mk(`${x.titel} (${x.art})`,x.stand)).join('')}</ul></details>`
   +`<details><summary>Äste</summary><ul>${R.liste.map(x=>mk(x.text,x.stand)).join('')}</ul></details><p class="gz">${hx(R.regel)}</p></div>`}
+
+// KV.1: Inhalt eines Kurses K für die Kapitelliste: kapitel aus Ku.kapitel (nr = erster Schritt, bis = letzter, falle, tiefer, stufe, gemerkt), gemerkt = dieselben, nur
+// die gemerkten (sie stehen oben), uebungen aus K.ueben ({x, titel, ziel}). merk = Schrittnummern gemerkter Kapitel (gemerkt(stand, id)).
+// Titel der Übungen nur zum Lesen (nicht gesprochen, darum nicht in SAETZE): u.titel, sonst nach ziel.
+export const UEB_TITEL={remis:'{n} Züge durchhalten',matt:'Matt setzen',gewinn:'Den Vorteil verwerten',umwandlung:'Den Bauern durchbringen',halten:'Die Stellung halten'};
+export const uebTitel=u=>typeof u?.titel=='string'&&u.titel.trim()?u.titel.trim():(UEB_TITEL[u?.ziel]||'Selbst spielen').replace('{n}',grenze(u||{})??'');
+export function inhalt(K,merk=[]){const M=new Set(merk),N=Ku.anzahl(K),k=Ku.kapitel(K);
+ const kapitel=k.map((t,x)=>({...t,bis:(k[x+1]?.nr??N+1)-1,stufe:K.teile[x].stufe??null,gemerkt:M.has(t.nr)}));
+ return{anzahl:N,kapitel,gemerkt:kapitel.filter(t=>t.gemerkt),uebungen:(K.ueben||[]).map((u,x)=>({x,titel:uebTitel(u),ziel:u.ziel}))}}
+// Kapitel, in dem der Schritt nr liegt (vor dem ersten: das erste)
+export const kapitelAn=(K,nr)=>{const k=Ku.kapitel(K);let t=k[0];for(const x of k)if(x.nr<=nr)t=x;return t};
+// Gemerkte Kapitel („Immer wieder üben“) im Lernstand: stand.ku[id].merk = [nr, …] (erste Schrittnummer des Kapitels, aufsteigend; leer: kein Feld)
+export const gemerkt=(stand,id)=>[...stand?.ku?.[id]?.merk||[]];
+export function merke(stand,id,nr,an){const p=(stand.ku??={})[id]??={bis:0,r:{}},M=new Set(p.merk||[]);if(an)M.add(nr);else M.delete(nr);
+ if(M.size)p.merk=[...M].sort((a,b)=>a-b);else delete p.merk;return!!an}

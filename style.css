@@ -291,3 +291,28 @@ dialog.zg input[aria-invalid=true]{box-shadow:0 0 0 2px var(--red)}
 .gst em{flex:none;font-style:normal;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;background:var(--fill);color:var(--sec)}.gst em.g1{color:var(--tint)}.gst em.g2{background:var(--green-bg);color:var(--green-tx)}
 /* GG.7: „Welches Muster passt hier?“ – sieben Muster und Überspringen kompakt in zwei Spalten, damit die Frage darüber sichtbar bleibt (390×800) */
 body:not(.kind) #zgl #acts.gmu[data-voll] button{flex:1 1 40%;min-height:38px;padding:2px 10px;font-size:14px;line-height:1.15;white-space:normal}
+/* KV.1: Leiste im Kurs (oben im Gespräch, unter dem Brett): Schieberegler mit Kapitelmarken, beim Ziehen der Kapitelname; daneben „Inhalt“ */
+#kvl{flex:none;display:flex;align-items:center;gap:6px;padding:0 2px}#kvl[hidden]{display:none}
+.kvs{position:relative;flex:1;min-width:0;height:44px;--th:24px}
+.kvs input{position:absolute;inset:0;width:100%;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer;touch-action:none}
+.kvs input::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:var(--fill)}
+.kvs input::-webkit-slider-thumb{-webkit-appearance:none;width:var(--th);height:var(--th);margin-top:calc(2px - var(--th)/2);border-radius:50%;background:var(--tint);box-shadow:0 1px 4px #0000004d}
+.kvs input::-moz-range-track{height:4px;border-radius:2px;background:var(--fill)}
+.kvs input::-moz-range-thumb{width:var(--th);height:var(--th);border:0;border-radius:50%;background:var(--tint)}
+.kvs input:focus-visible{outline:2px solid var(--tint);outline-offset:2px;border-radius:10px}
+.kvm{position:absolute;left:calc(var(--th)/2);right:calc(var(--th)/2);top:50%;height:0;pointer-events:none}
+.kvm i{position:absolute;left:calc(var(--x)*100%);top:-7px;width:2px;height:14px;margin-left:-1px;border-radius:1px;background:var(--sec);opacity:.6}
+.kvn{position:absolute;z-index:6;bottom:42px;left:calc(var(--th)/2 + (100% - var(--th))*var(--x));transform:translateX(-50%);max-width:min(80vw,320px);padding:4px 10px;border-radius:8px;background:var(--label);color:var(--bg);font-size:14px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.kvn[hidden]{display:none}
+.kvi{flex:none;min-height:44px;min-width:44px;padding:0 12px;font-size:15px}
+/* KV.1: Kursliste – „Inhalt“ neben der Karte; Inhaltsblatt mit Stern „Immer wieder üben“ je Kapitel */
+.list>.kvr{display:flex;align-items:center;position:relative}
+.list>.kvr+.kvr::before,.list>.kvr+button::before,.list>button+.kvr::before,.kvli>.kvz+.kvz::before{content:"";position:absolute;left:16px;right:0;top:0;border-top:.5px solid var(--sep);z-index:1}
+.kvr>.les,.kvz>.les{flex:1;min-width:0;display:flex;align-items:center;min-height:48px;border-radius:0;background:none;color:var(--label);font-weight:400;text-align:left;justify-content:flex-start;padding:10px 8px 10px 16px;gap:10px}
+.kvr>.les:active,.kvz>.les:active{background:var(--fill);opacity:1}
+.kvb{flex:none;align-self:stretch;min-width:44px;min-height:44px;border-radius:0;background:none;color:var(--tint);font-size:15px;font-weight:500;padding:0 14px}
+.kvli{margin:0}.kvz{display:flex;align-items:center;position:relative}.kvz>.les::after{display:none}
+.kvz>.les[aria-current] b{font-weight:600}.kvz>.les[aria-current]{box-shadow:inset 3px 0 0 var(--tint)}.kvz>.kvf small{color:var(--red)}
+.kvst{flex:none;width:48px;min-height:48px;border-radius:0;background:none;display:grid;place-items:center}
+.kvst i{width:22px;height:22px;background:var(--sec);-webkit-mask:var(--kvs) center/contain no-repeat;mask:var(--kvs) center/contain no-repeat;--kvs:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3.2l2.6 5.5 6 .7-4.4 4.1 1.2 5.9L12 16.5l-5.4 2.9 1.2-5.9L3.4 9.4l6-.7z' fill='none' stroke='%23000' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.kvst[aria-pressed=true] i{background:var(--tint);--kvs:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3.2l2.6 5.5 6 .7-4.4 4.1 1.2 5.9L12 16.5l-5.4 2.9 1.2-5.9L3.4 9.4l6-.7z' stroke='%23000' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E")}

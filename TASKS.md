@@ -1222,7 +1222,7 @@ offene Fragen mit der sinnvollsten Annahme lösen und im Status nennen, dann den
 Wunsch: „Ich will an eine bestimmte Stelle im Kurs springen und sie immer wieder vertiefen“, „direkt zur Übung ‚15 Züge durchhalten‘“ und
 „je nachdem, was Schwarz macht, soll ich so oder so reagieren, da muss es eine Abfrage geben“. Gilt für alle Meisterkurse (`kurse/*.json`).
 
-- [ ] KV.1 **Springen im Kurs:** (a) Leiste unter dem Brett zum Ziehen und Antippen, mit Marken an den Kapitelgrenzen (`teile[].k`); beim Ziehen steht der
+- [x] KV.1 **Springen im Kurs:** (a) Leiste unter dem Brett zum Ziehen und Antippen, mit Marken an den Kapitelgrenzen (`teile[].k`); beim Ziehen steht der
   Kapitelname da, Loslassen springt an den Schritt. (b) Kapitelliste („Inhalt“) aus dem laufenden Kurs und vor dem Start: Kapitel, Fallen und Vertiefungen erkennbar, dazu die Übungen
   aus `ueben` als eigene Einträge („15 Züge durchhalten“, „Matt setzen“), Tippen startet sie sofort. (c) Ist ein Kurs schon bis zum Ende gesehen, öffnet die Karte
   zuerst diesen Inhalt statt den Film von vorn. (d) Kapitel merken („Immer wieder üben“), Gemerktes steht oben. Springen verfälscht den Lernstand nicht: übersprungene Fragen gelten
