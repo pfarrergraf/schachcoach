@@ -2,10 +2,21 @@
 
 ## Nächster Schritt
 
-KV.2 „Was machst du, wenn …?“ – Pilot London: zuerst die Daten `kurse/varianten/e-london.json` (vier bis sechs Hauptantworten von Schwarz mit Quelle
-und n, alle belegten Fallen beider Seiten, je Antwort zwei bis vier Folgezüge; jede Stellung und jeder akzeptierte Zug mit `~/.local/bin/stockfish`
-Tiefe ≥ 24 geprüft, Export ≤ 150 KB) mit Prüfwerkzeug und Test; danach der allgemeine Übungsteil nach dem Vorbild `goeringUebung`/`goeringStand`
-(Göring im Verhalten gleich) und die Einträge „Varianten abfragen“/„Fallen vermeiden“ im Inhalt (`kvInhalt` in `app.js`, Liste `vorn`/eigene Gruppe).
+KV.2 Teil 2: allgemeiner Übungsteil „Was machst du, wenn …?“ nach dem Vorbild `goeringUebung`/`goeringStand` (`kurse-lauf.js`, `kapitel/goering-stand.js`),
+Göring im Verhalten gleich. Er liest `kurse/varianten/e-london.json` nachgeladen (blockiert nicht). Der Lernende spielt die eigenen Züge bis zur Antwort, der Coach
+stellt die `frage`, führt `san` aus, akzeptiert jeden Zug aus den gesunden Zügen des Knotens (`knoten[i][3]`). Bei einem Fehler aus `fehler` zeigt er die Widerlegung
+und `gruende[g]`, dann dieselbe Stelle noch einmal. Danach `folge` (zwei bis vier eigene Züge). Fallen: `wer=='b'` heißt ausweichen (`abwehr`/`gesund`),
+`wer=='w'` heißt strafen (`strafe.folge`). Reihenfolge gemischt, Schwaches öfter. „Sitzt“ heißt dreimal richtig an mindestens zwei Tagen.
+Teil 3: Einträge „Varianten abfragen“/„Fallen vermeiden“ in `kvInhalt` (`app.js`). Neue feste Sätze (Fragen, `gruende`) für `tools/stimme.mjs` sammeln.
+
+## Stand 31.12. (KV.2 Teil 1 fertig, ff69c8d4)
+
+- `kurse/varianten/e-london.json` (130,8 kB), gebaut mit `tools/kv-varianten.mjs` (`rechnen` mit `STOCKFISH=~/.local/bin/stockfish`, `bericht`, `bauen`;
+  Engine-Zwischenstand `~/.local/share/schachcoach/kv/wert.jsonl`, Schlüssel ohne Zugzähler). `knoten[i] = [Eltern, Zug, Baumzüge, gesunde Züge, pv, Anteile?]`,
+  1190 Stellungen, Tiefe 24, gesund unter 5 Punkten Gewinnaussicht. Weiß außerhalb des Kurses ohne Materialopfer (gegen …Db6 jetzt Sc3, kein Gambit mehr).
+- Sechs Antworten: Ld6 (elite n=279), Db6 (elite n=387, Gefahr), c5 (elite n=2030), g6, Lf5, Sc6 (human n=10977/51717). Elf Fallen, darunter beide
+  Kursfallen; zwei Köder aus dem Bericht (…Dd7 und …c6 im f6-Komplex) lagen mit voller MultiPV unter 9,5 Punkten und fehlen deshalb.
+  32 Fehler von Weiß mit Grund (`gruende`). Test `tests/kv-varianten.test.mjs`.
 
 ## Stand 31.12. (KV.1 fertig)
 
