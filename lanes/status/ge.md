@@ -2,10 +2,22 @@
 
 ## Nächster Schritt
 
-GE.3 (ganze Sätze im Kapitel): jede Blase in `kapitel.js` ein vollständiger Satz, der als ein Clip aufgenommen werden kann; alle Fassungen aus Baum und
-Fallen in `texte(K)`. Offen dafür: `lage()` hat noch keine Stimme, `besserSatz` in Partie und Vorausschauen ist dynamisch (Zugnummer und Züge aus dem
-Spiel) – entweder endlich aufzählen oder als Rückfall markieren; `SATZ.selbst` und die Bilanzsätze sind schon in `texte()`. Test: zehn geloste Runden je
-Übungsform, keine Blase außer Zahlen und Uhr fehlt in `texte(K)`. Danach GE.4 (Vorstoß-Einführung, Browserprobe wie ein neuer Nutzer, dann `done`).
+GE.4 (Vorstoß-Kapitel gleich behandeln): Einführung aus dem vorhandenen Material (Feld `einfuehrung` am Kapitel wie bei Göring, Zuordnung der Kurskapitel
+begründen), danach Browserprobe wie ein neuer Nutzer auf Port 9005: leerer Lernstand, Göring antippen, dem großen Knopf folgen bis zur ersten eigenen
+Partie; 390×800 und 412×790, hell und dunkel, Bilder ansehen. Dann `done`.
+
+## Stand 31.12. (GE.3 fertig)
+
+- `kapitel.js`: keine Blase mehr aus Zug plus Rest. „Darauf kommt:“ + Zug → `daraufSatz` („Darauf kommt Sxe5.“), „In der Partie kam:“ + Zug → `partieSatz`
+  (ohne Zugnummer: „20. Sxe5“ und „20… Sxe5“ sind für die Stimme derselbe Clip), Rochade in Worten. Fallen-Blick: `lage()` und `willSatz` („Schwarz will
+  kurz rochieren.“) jetzt mit Stimme; Vorausschauen: `vorausSatz` („Es folgen 7. Lc4 Sf6.“) mit Stimme; „Du bist am Zug.“ ist `SATZ.dran`.
+- `texte(K,T)`: mit Baum zusätzlich Lage und Zug je Ort, „Darauf kommt …“ nach jedem teuren Zug im Baum, „Besser als …“ nach jedem ungenauen, jede Frage,
+  die `vorausFrage` stellen kann, Partiezüge der Musterpartien (Göring 325 → 878, Vorstoß 692 → 1672 Sätze). Rückfall bleiben nur Stockfish-Züge abseits
+  des Baums (pruefen, Partie nach dem Baum). `tools/stimme.mjs` und `tools/ton-ganz.mjs` geben den Baum mit.
+- `tests/ge-saetze.test.mjs`: zehn geloste Runden je Übungsform (Blick, Partie Weiß/Schwarz mit Stufe 1–3, Hauptweg, Vorausschauen, Gegen Stockfish,
+  Musterpartie), beide Kapitel; Mutationsprobe: ohne Baum-Sätze werden 10 von 12 Tests rot. Vorstoß-Schrittsätze („greift/deckt …“) gegen die Stellungen
+  geprüft: keine leere Behauptung gefunden.
+- Gate: 2332 pass, 0 fail; `tools/check.mjs` ok. `ton-ganz`: 98 % ganz.
 
 ## Stand 31.12. (GE.5/GE.6 fertig, auch Vorstoß)
 
