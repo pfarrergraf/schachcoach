@@ -20,5 +20,9 @@ Mustern und einem Satz zur Lage vor der ersten Frage.
   `kapLernweg`: 1. Einführung, 2. Abfragen, 3. Selbst üben und spielen (mit „Gegen mich spielen“), 4. Vertiefen (`data-kvt` → `kursStart(kurs,nr)`).
   Großer Knopf `data-kn`: „Einführung ansehen“ / „Einführung weiter ansehen“ / „Weiter“ mit „Als Nächstes: …“. Vorstoß unverändert (keine Einführung, GE.4).
 - Test `tests/ge-lernweg.test.mjs` (Grenze, Dauer 5–8 min, Knopf leer/teilweise/ganz, Vertiefen-Stand, Film läuft bis zur Grenze ohne Vertiefungsfrage).
-- Browser kurz (390×800 hell/dunkel, Port 9005): Seite mit vier Abschnitten, Knopf startet den Film „Matt in neun Zügen“, keine Seitenfehler.
+- Browser kurz (390×800 hell/dunkel, 412×790, Port 9005): Seite mit vier Abschnitten, Knopf startet den Film „Matt in neun Zügen“; mit Kursstand bis 20
+  „Einführung weiter ansehen“, bis 44 „Weiter“ + „Als Nächstes: Zeig mir: Die Dame auf b3 gegen f7“, startet „Zeig mir“; keine Seitenfehler.
+- Offline: ohne `kurse.js`/Kurs im Cache fällt die Seite auf die bisherige Form zurück (Einführung erst, wenn `sw.js` sie vorhält, siehe `wiring`).
+- Für GE.2 zu klären: `naechstes` geht Station für Station (Zeig, Blick, Spiel, Theorie, Voraus), wechselt also zwischen Abschnitt 2 und 3. „Nach den
+  Abfragen“ für die Sperre von „Gegen mich spielen“ festlegen (alle Abfragen oder die der ersten Station); `voraus` nicht vor die Theorie ziehen.
 - Gate: 2286 pass, 0 fail; check ok.
