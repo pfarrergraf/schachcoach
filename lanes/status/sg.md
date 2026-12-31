@@ -78,10 +78,21 @@
   und „Dg3 droht Dxg7.“ außerhalb des Baums. Test: `tests/sg2.test.mjs` (jede Vorlage aus `SPRICH` gegen die Sammlung: nur Satzgrenzen).
   Angepasst (Erwartung der Sprechfassung = `sprechfassung(sprich(t))`): `tests/st2.test.mjs`, `tests/vertiefung-lauf.test.mjs` (Test der Spur-Datei `vertiefung-lauf.js`).
 
+- SG.3 Schritt 3c, Messung ehrlich (dieser Commit): `tools/ton-ganz.mjs blase(v, has, t)` bekommt den angezeigten Text dazu. Neue Art **umgeformt**
+  (Spalte zwischen „am Doppelpunkt“ und „im Satz“): die Stimme spricht nur ganze Sätze, aber mehr Clips, als die angezeigte Blase Sätze hat
+  (`sentences` trennt auch am Doppelpunkt) – ein angezeigter Satz ist also geteilt. „Besser ist exf6.“ gesprochen „Besser ist dieser Zug. | exf6.“ zählte
+  bisher als „an Satzgrenzen“, ist aber kein ganzer Satz. **Korrektur zu 3b:** Der Rückgang der Coach-Partie im Satz 16 % → 6 % war zum Teil diese
+  Umbenennung; die gesprochenen Sätze sind ganz, der angezeigte Satz aber zweigeteilt. Stand jetzt: Coach-Partie ganz 80 %, an Satzgrenzen 4 %,
+  umgeformt 10 %, im Satz 6 %; Sparring 92 / 0 / 0 am Doppelpunkt / 6 umgeformt / 1 % („Gesucht war exf4 (Zug 5).“ gesprochen „Gesucht war: | exf4.“
+  war bisher „am Doppelpunkt“); Vertiefung 80 / 7 / 6 / 4 / 3 %. Test: `tests/sg1.test.mjs`.
+  Hinweis (kein Fehler, nur notiert): `app.js vorfuehren` hält den Takt der Stimme nur bei `d.v===d.t`; bei `sprich`-Blasen gilt die Schätzung.
+
 ## Nächster Schritt
-1. SG.3 abschließen: unter `wiring` (a) die Gründe aus `widerlegung.js satz`/`warum.js` (Vorschlag: „Das schlägt den Läufer auf g3.“ je Art × Feld ganz,
+1. SG.3 abschließen: (0) grep in `coachpartie.js FEST` nach Platzhaltern mit Zug/Zahl außerhalb der `SPRICH`-Schlüssel (planMehr, systemMehr, systemWo,
+   autopilotWo, planStark, droht, falleWar, aStatt, aAnteil, aAntwort, kFalle, lageZug außerhalb des Baums): je abdecken oder hier/unter `wiring` auflisten.
+   Dann unter `wiring` (a) die Gründe aus `widerlegung.js satz`/`warum.js` (Vorschlag: „Das schlägt den Läufer auf g3.“ je Art × Feld ganz,
    Sprechfassung „{zug}. Das …“ wie `sprich`), (b) KAI-Liste zu sg-q1: die Satzvorlagen mit Zug (Doppelpunkt-Formen der Vertiefung/Sparring, `SPRICH`)
    nach Häufigkeit, je mit Zahl der wirklich vorkommenden Züge und geschätzter Größe ganzer Aufnahmen. Daten: `tools/ton-ganz.mjs` zaehle → `faelle`
-   (doppelpunkt/stuecke, je Fall `alle` = verschiedene Blasen); für `SPRICH` die angezeigten Texte zählen (Saaten 7, 11; ggf. mehr Saaten).
+   (doppelpunkt/umgeformt/stuecke, je Fall `alle` = verschiedene Blasen); für `SPRICH` die angezeigten Texte zählen (Saaten 7, 11; ggf. mehr Saaten).
    Danach SG.3 in TASKS.md abhaken.
 2. SG.4 (Größe): Rechnung und Vorschlag in `docs/ton-ganz.md`.
