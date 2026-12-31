@@ -159,6 +159,16 @@ test('Kurslauf: Statistik-Schritt zeigt die Tafel nach dem Satz; ohne Eintrag nu
  assert.deepEqual(T[0].t,Ku.tafel(Ku.stufenFuer(K,echteStufen,probeStufen),st.stat,{seite:K.seite}));assert.deepEqual(T[0].x,{seite:K.seite,ep:st.stat},'Seite und Stellung für Kopf und Pfeile');assert.ok(T[0].t.some(r=>r.wenig)&&T[0].t.some(r=>r.zuege.some(z=>z.punkte==null)));
  const{o,T:T2}=await lauf({stufen:[],k:{}});assert.equal(T2.length,0);assert.ok(texte(o).includes(st.text))});
 
+// GG.7: nennt der Statistik-Schritt stufen, zeigt die App nur diese Zeilen (wie der Film); fehlen sie in den Daten alle, bleibt die ganze Tafel
+test('Kurslauf: Statistik-Schritt mit stufen zeigt nur diese Zeilen (e-goering: kein Großmeister-Block)',async()=>{
+ const lauf=(K,stufen)=>{const st=Ku.bilder(K).find(b=>b.stat);return new Promise(fertig=>{const o=ctxFuer([]),T=[];o.ctx.stufen=stufen;o.ctx.tafel=t=>T.push(t);
+  o.ctx.say=(t,c,v)=>{o.ges.push({t,c,v});if(o.ges.length>1&&t!=st.text)fertig(T)};spiele(o.ctx,K,{ab:st.nr,warte:w})})};
+ const G=lade('e-goering'),[Tg]=await lauf(G,echteStufen);assert.deepEqual(Tg.map(r=>r.k),['1400','1600','2000']);assert.ok(Tg.every(r=>r.art=='online'&&!r.wenig));
+ const K=lade('probe-e'),S=Ku.stufenFuer(K,echteStufen,probeStufen),roh=K.teile.flatMap(t=>t.z).find(x=>x&&typeof x=='object'&&!Array.isArray(x)&&x.stat);
+ const alle=(await lauf(K,S))[0].map(r=>r.k);roh.stufen=[alle.at(-1)];assert.deepEqual((await lauf(K,S))[0].map(r=>r.k),[alle.at(-1)]);
+ roh.stufen=['2200'];const ohne=(await lauf(K,{...S,k:Object.fromEntries(Object.entries(S.k).map(([e,v])=>[e,Object.fromEntries(Object.entries(v).filter(([k])=>k!='2200'))]))}))[0];
+ assert.ok(ohne.length>0&&!ohne.some(r=>r.k=='2200'),'gewählte Stufe fehlt: ganze Tafel')});
+
 // KU.7b: Frage vor einer Vertiefung (tiefer-Teil); merk = gemerkte Wahl (ctx.tiefer(nr)), Wert oder {nr: Wahl}; knopf = Antwort auf die Frage, Text oder Liste der Antworten nacheinander
 // der Lernende zieht an jeder Frage (auch einer wiederholten) den Zug des Kurses; zurueckAn = Stellung einer Frage, an der er beim ersten Mal statt zu ziehen „Zurück“ drückt
 function tieferLauf(K,{merk=null,knopf=null,ab=1,bei,zurueckAn}={}){let zur=0;const P=Ku.bilder(K),Q=new Map(P.filter(b=>b.frage).map(b=>[b.fen,b.frage.m.replace(/[!?]+$/,'')])),gemerkt=[],o=ctxFuer([],{aktion:o=>{

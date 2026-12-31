@@ -5,7 +5,7 @@
 // Jederzeit „Selbst spielen“: ab der Stellung des aktuellen Bilds zieht der Lernende (ctx.input(K.seite)); der Gegner antwortet aus
 // K.ueben[].baum[epd], sonst mit ctx.engine(fen) (UCI oder SAN), ohne beides kommt ein Hinweis. „Zurück zum Film“ führt an dieselbe Stelle.
 // Während einer offenen Frage bleibt die Bewertungsleiste aus (ctx.wert(null)) und die Notationszeile leer; die Lösung steht erst nach der Antwort.
-// Statistik-Schritt: ctx.tafel(Ku.tafel(ctx.stufen, b.stat, {seite}), {seite, ep}) nach dem Satz (Punkte aus Sicht von K.seite), je Stufe 1,5 s mehr Lesezeit; ohne Eintrag oder ohne ctx.tafel nur der Satz.
+// Statistik-Schritt: ctx.tafel(Ku.tafel(ctx.stufen, b.stat, {seite}), {seite, ep}) nach dem Satz; nennt der Schritt stufen (b.statStufen), nur diese Zeilen wie im Film (GG.7: passt bei 390×800), fehlen sie alle, die ganze Tafel (Punkte aus Sicht von K.seite), je Stufe 1,5 s mehr Lesezeit; ohne Eintrag oder ohne ctx.tafel nur der Satz.
 // Vertiefung (tiefer-Teil): kommt der Film im Fluss an seinem ersten Bild an, fragt er „Ja, zeigen“ / „Nein, weiter“; die Wahl gilt je Teil (KU.9c) und wird über
 // ctx.tiefer(nr, wahl) gemerkt, nr = erste Schrittnummer des Teils (Ku.kapitel); ctx.tiefer(nr) liefert die gemerkte Wahl oder null. Nein springt hinter den Teil
 // (und hinter folgende schon abgelehnte), meldet den letzten übersprungenen Schritt als gesehen, und Zurück/Vor lassen ihn dann ebenfalls aus. Vor zählt als Fluss;
@@ -106,7 +106,7 @@ export async function spiele(ctx,K,{ab=1,warte=ms=>new Promise(r=>setTimeout(r,m
    if(W.get(tk)===false){const n=hinter(i);ctx.stelle?.(P[n-1].nr);i=n;continue}}
   gesprungen=false;
   const b=P[i],n=i;zeig(b);if(b.zug)tick();bar((i+1)/P.length);line(b.k,b.frage?null:{history:()=>b.h});ctx.stelle?.(b.nr);
-  const T=b.stat&&ctx.tafel?Ku.tafel(ctx.stufen,b.stat,{seite:K.seite}):null,mehr=T?T.length*1500:0;
+  const T0=b.stat&&ctx.tafel?Ku.tafel(ctx.stufen,b.stat,{seite:K.seite}):null,Tw=T0&&b.statStufen?.length?T0.filter(r=>b.statStufen.includes(r.k)):null,T=Tw?.length?Tw:T0,mehr=T?T.length*1500:0;
   const fs=b.falle&&!b.frage&&!VG.has(b.teil+'|falle')?(VG.add(b.teil+'|falle'),falleSaetze(b.falle,K.seite)):[];
   if(b.text||T||fs.length){if(!behalte)talk.replaceChildren();if(b.m&&b.zug)say(`${de(b.zug.san)}${b.m}`,FARBE[b.m],null);for(const t of fs)say(t,'trap');if(b.text)say(b.text);if(T)ctx.tafel(T,{seite:K.seite||b.stat.split(' ')[1],ep:b.stat})}behalte=false;
   const va=ctx.index&&!b.frage?Ku.verweisAm(K,P,n,ctx.index,ctx.namen):[],vi=IV.length&&!b.frage&&id(n)==id(i0)?IV.filter(x=>!va.some(y=>y.id==x.id)):[],v=[...va,...vi];if(v.map(x=>x.id).join()!=vw.map(x=>x.id).join()){vw=v;knoepfe()}

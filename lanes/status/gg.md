@@ -4,12 +4,12 @@
 
 GG.7 Teil 3 (Nachricht gg-einbau1; Grenzen: zusätzlich `kurse-lauf.js`, `kurse-seite.js`, `kurse.html`, `app.js`, `style.css` nur eigene Klassen,
 `tools/stimme.mjs`; nicht `kapitel.js`, `sw.js`, `kurse/index.json`, `kurse/merksprueche.json`, `kurse/stufen.json`). Fertig: Teil 1 (Export, Worker),
-Teil 2 (Üben im Film, „Weiter üben“), (3) Stand-Karte (siehe „Stand 31.12. (GG.7 Teil 3a)“). Jetzt: (4) Statistik-Tafel bei 390×800
-(eigene Klasse am Tafel-Container, `stufen` beachten oder scrollen). (5) `KAPN` um `goering` (Weiß-Seite, statische Zuordnung Kapitel→Seite statt Modul laden;
-`kapKnopf`/`kapSeite` nennen fest „Der Vorstoß“ und „Du Caro-Kann, ich Weiß“ → je Kapitel aus `K.titel`/`K.side`), `tools/stimme.mjs`-Listen (Kapitel `goering`,
-Sätze aus `texte(P)`, darin die neuen SATZ `muster_nein`, `ohne_engine`, `ueberspringen`). (6) Browserprobe 390×800 und 412×790, hell und dunkel, Port 9003
-(`index.html#kurs=e-goering`): Kurs starten, eine Übung richtig, eine mit Fehler und zweitem Versuch, Abbruch (Überspringen), Neuladen mit erhaltenem Stand,
-Stand-Karte `.gst` nach dem Film (passt sie, klappen Fallen/Äste auf); Bilder ansehen. Danach ready und `done: true`, kein Push. Je Runde ein Commit mit grünem Gate.
+Teil 2 (Üben im Film, „Weiter üben“), (3) Stand-Karte, (4) Statistik-Tafel (siehe „Stand 31.12. (GG.7 Teil 3b)“). Jetzt: (5) `KAPN` um `goering`
+(Weiß-Seite, statische Zuordnung Kapitel→Seite statt Modul laden; `kapKnopf`/`kapSeite` nennen fest „Der Vorstoß“ und „Du Caro-Kann, ich Weiß“ → je Kapitel
+aus `K.titel`/`K.side`), `tools/stimme.mjs`-Listen (Kapitel `goering`, Sätze aus `texte(P)`, darin die neuen SATZ `muster_nein`, `ohne_engine`, `ueberspringen`).
+(6) Browserprobe 390×800 und 412×790, hell und dunkel, Port 9003 (`index.html#kurs=e-goering`): Kurs starten, eine Übung richtig, eine mit Fehler und zweitem
+Versuch, Abbruch (Überspringen), Neuladen mit erhaltenem Stand, Stand-Karte `.gst` nach dem Film (passt sie, klappen Fallen/Äste auf); Bilder ansehen.
+Danach ready und `done: true`, kein Push. Je Runde ein Commit mit grünem Gate.
 
 ## Verdrahtung (vollständig, Stand nach GG.5)
 
@@ -35,9 +35,20 @@ Stand-Karte `.gst` nach dem Film (passt sie, klappen Fallen/Äste auf); Bilder a
   Stellung bleibt, `r.grund` sagen, `r.widerlegung` zeigen; `r.zeige` → Zug wird gespielt; `r.ende` → `bewerte(G,LZ,U,tag)` und speichern.
   Abbruch `abbrechen(U)`, Tipp `tipp(G,U)`, vorher Frage `SATZ.welches` mit `MUSTER` (`r.muster` ist die Lösung). Wiederholen: `naechstes(G,LZ,tag)` →
   `uebung(G,LZ,n.punkt,{tag,ziel:n.z.id})`; Anzeige `stand(G,LZ,tag)`.
-- Statistik-Tafel (`kurse-lauf.js`/`app.js`): zeigt am Handy alle Stufen samt Großmeister, `stufen` wirkt nur im Film; bei 390×800 ragt der
-  Großmeister-Block hinaus → `stufen` auch in der App beachten oder Tafel scrollen.
+- Statistik-Tafel: erledigt in GG.7 Teil 3b (`stufen` des Schritts gilt jetzt auch in der App).
 - `tools/stimme.mjs`: Kapitel `goering` in die Kapitel-Liste, Sätze aus `texte(P)`; `tests/goering-kapitel.test.mjs` prüft das danach mit.
+
+## Stand 31.12. (GG.7 Teil 3b: Statistik-Tafel passt)
+
+- `kurse-lauf.js`: nennt ein Statistik-Schritt `stufen` (`b.statStufen`), zeigt die App nur diese Zeilen wie der Film; fehlen sie in den Daten alle,
+  bleibt die ganze Tafel. Ohne `stufen` unverändert. Wirkt auch in e-slawisch und e-beschleunigter-drache (dort wählt der Kurs je 2 bis 3 Stufen) – gewollt,
+  weil der Film es schon so zeigt.
+- e-goering: 1400, 1600, 2000 online, kein Großmeister-Block mehr. Browser (Port 9003, `tests/kurse-serie-e-sicht.mjs` mit `FRAGEN=0`): Tafel ok bei
+  390×800 und 412×790, hell und dunkel; Bilder `/tmp/kurse-serie-e-sicht/e-goering/*-tafel.png` angesehen (unter dem Satz, über den Knöpfen, nichts ragt hinaus).
+  Das Skript bricht danach an der Vertiefung ab (Regex 1600, Stufe 1800, bekannt unter `wiring`).
+- Hinweis für Autor/KAI: Am Handy (Container unter 470 px) zeigt die Tafel nur zwei Züge je Stufe (Sxd4, Lc4); das Gambit c3, von dem der Satz spricht,
+  ist die dritte Spalte und erst ab 470 px zu sehen. Generische `.tafel`-Regel, darum nicht geändert.
+- Test in `tests/kurse-lauf.test.mjs` (Auswahl, Fallback ganze Tafel). Gate 31.12.: 2269 pass, 0 fail; check ok.
 
 ## Stand 31.12. (GG.7 Teil 3a: Stand sichtbar)
 
