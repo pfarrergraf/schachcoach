@@ -2,21 +2,22 @@
 
 ## Nächster Schritt
 
-GG.7 Teil 3 (Nachricht gg-einbau1; Grenzen: zusätzlich `kurse-lauf.js`, `kurse-seite.js`, `kurse.html`, `app.js`, `style.css` nur eigene Klassen,
-`tools/stimme.mjs`; nicht `kapitel.js`, `sw.js`, `kurse/index.json`, `kurse/merksprueche.json`, `kurse/stufen.json`). Fertig: Teil 1 (Export, Worker),
-Teil 2 (Üben im Film, „Weiter üben“), (3) Stand-Karte, (4) Statistik-Tafel, (5) Kapitel goering auf der Weiß-Seite und Stimmlisten (siehe „Stand 31.12.
-(GG.7 Teil 3c)“). Jetzt: (6) Browserprobe 390×800 und 412×790, hell und dunkel, Port 9003 (`index.html#kurs=e-goering`): Kurs starten, eine Übung
-richtig, eine mit Fehler und zweitem Versuch, Abbruch (Überspringen), Neuladen mit erhaltenem Stand, Stand-Karte `.gst` nach dem Film (passt sie, klappen
-Fallen/Äste auf), „Welches Muster?“ (7 Knöpfe + Überspringen); Bilder ansehen. Dann GG.7 in TASKS.md abhaken, ready und `done: true`, kein Push.
+GG.1–GG.7 übergeben (`done: true`). Offen ist nur Verdrahtung beim Integrator (siehe Beiblatt `wiring`: `sw.js`, Sätze in `kapitel.js`,
+`tests/kurse-serie-e-sicht.mjs`, Stimmpakete `kurs-e-goering`, `kap-goering`). Danach wartet die Spur auf neue Punkte in TASKS.md.
 
-- `kurse-lauf.js` / `app.js`: GG.6 einbauen. G = `baue(P,K)` aus `kapitel/goering-stand.js` (einmal); Übungspunkte `G.punkte` {teil, nach, mitte, fen};
-  nach Schritt `p.nach`: `U = uebung(G, LZ, p, {tag, kapitel:true})`; Brett auf `U.fen` ohne Pfeile, `SATZ.los`; Schwarz: `schwarz(G,U,LZ)`; eigener
-  Zug `r = zug(G,U,san,{sek})`; `r.art=='engine'` → Stockfish (wie `urteile()` in `kapitel.js`) und `zug(...,{sek,verlust})` erneut; `r.nochmal` →
-  Stellung bleibt, `r.grund` sagen, `r.widerlegung` zeigen; `r.zeige` → Zug wird gespielt; `r.ende` → `bewerte(G,LZ,U,tag)` und speichern.
-  Abbruch `abbrechen(U)`, Tipp `tipp(G,U)`, vorher Frage `SATZ.welches` mit `MUSTER` (`r.muster` ist die Lösung). Wiederholen: `naechstes(G,LZ,tag)` →
-  `uebung(G,LZ,n.punkt,{tag,ziel:n.z.id})`; Anzeige `stand(G,LZ,tag)`.
-- Statistik-Tafel: erledigt in GG.7 Teil 3b (`stufen` des Schritts gilt jetzt auch in der App).
-- `app.js` `KAPN` und `tools/stimme.mjs`: erledigt in GG.7 Teil 3c.
+## Stand 31.12. (GG.7 Teil 3d: Browserprobe, GG.7 abgehakt)
+
+- Browserprobe `tests/goering-sicht.mjs` (nicht im Gate; Port 9003; Brett und Übung über abgefangene Antworten lesbar, Repo unverändert) bei 390×800 und
+  412×790, hell und dunkel: Übung nach Schritt 2 und 11 richtig („Gut. Übung geschafft.“), nach Schritt 14 mit Fehlzug Sd4 („Dieser Zug gibt zu viel her.
+  Versuch es an derselben Stelle noch einmal.“, Stellung bleibt, zweiter Versuch richtig, „Übung beendet. Die Stelle mit dem Fehler kommt bald wieder.“),
+  nach Schritt 24 Überspringen (Film läuft weiter), Neuladen, Schritt 111 überspringen → Film-Ende mit Stand-Karte: „Äste: 0 sitzen · 3–4 in Arbeit“ nach dem
+  Neuladen erhalten, „Weiter üben“ da, Fallen und Äste klappen auf, Karte bleibt in der Breite (14–376 px bei 390), rollt in der Höhe. 81 Messungen, 0 Fehler,
+  keine Seitenfehler. Bilder angesehen (Muster-Frage, Fehler, Stand-Karte offen, hell und dunkel).
+- Befund und Fix: „Welches Muster?“ – die acht Knöpfe verdeckten die Frage (390×800 ganz, 412×790 halb). Jetzt eigene Klasse `gmu` (zwei kompakte Spalten,
+  38 px, `style.css`) und die Frage zusätzlich in der Zeile über dem Gespräch, danach wieder „Selbst üben“ (`kurse-lauf.js`); Test in
+  `tests/goering-lauf.test.mjs`. Beobachtet, kein Fehler: unmittelbar nach dem Fehlzug zeigt das Brett für eine Animation noch den Fehlzug, nach 1,2 s die
+  Ausgangsstellung.
+- Gate 31.12.: 2270 pass, 0 fail; check ok (ein Lauf vorher: BE.35 Zeitmessung in `tests/be.test.mjs` unter Last rot, einzeln und im zweiten Lauf grün).
 
 ## Stand 31.12. (GG.7 Teil 3c: Kapitel goering auf der Weiß-Seite, Stimme)
 

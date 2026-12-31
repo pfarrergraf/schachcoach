@@ -197,7 +197,7 @@ export async function uebung(ctx,u,{nr=1,von=1}={}){const{B,say,acts,line,tick,a
 
 // GG.7: Übung des Göring-Kurses (GG.6) nach einem Kapitel oder als Wiederholung. Gs = Modul kapitel/goering-stand.js, G = Gs.lade(K), U = Gs.uebung(G, stand, punkt, …).
 // Weiß zieht der Lernende ohne Pfeile, ohne Leiste und ohne Notation; Schwarz kommt aus Gs.schwarz. Vor dem ersten eigenen Zug, zu dem ein Muster passt, einmal
-// „Welches Muster passt hier?“ (Gs.MUSTER; zählt nicht fürs Meistern und ist kein Tipp; falsch geraten: nach dem Zug das richtige Muster). Urteil Gs.zug:
+// „Welches Muster passt hier?“ (auch als Zeile über dem Gespräch, die Knöpfe verdecken es sonst bei 412×790; Gs.MUSTER; zählt nicht fürs Meistern und ist kein Tipp; falsch geraten: nach dem Zug das richtige Muster). Urteil Gs.zug:
 // gut oder auch gut → das Brett zeigt U.fen (bei „auch“ den Baumzug mit grünem Pfeil); Fehler → Grund, Widerlegung mit roten Pfeilen, dieselbe Stelle noch einmal;
 // beim zweiten Fehler zeigt die App den Zug. art 'engine' (Zug außerhalb des Baums): ctx.urteil(fen, san) → Verlust in Prozentpunkten wie urteile() in kapitel.js,
 // dann Gs.zug(…, {verlust}); ohne Urteil dieselbe Stelle noch einmal. sek ab dem Moment, in dem die Stellung steht. Knöpfe Tipp (Gs.tipp: die Übung zählt dann nicht)
@@ -210,7 +210,7 @@ export async function goeringUebung(ctx,Gs,G,U,{warte=ms=>new Promise(r=>setTime
  while(!U.ende){alive();const fen=U.fen;
   if(new Chess(fen).turn()=='b'){acts(klein([halt]));if(await pause(700)=='aus')break;const s=Gs.schwarz(G,U,ctx.stand());if(!s)break;B.set(U.fen,{side:'w',last:mache(new Chess(fen),s)});tick();continue}
   const e=Ku.epd(fen),soll=U.leit.get(e)||G.N[e]?.z?.[0]?.san,mu=soll&&Gs.muster(soll);
-  if(!gefragt&&mu){gefragt=true;say(S.welches,'stat');acts(klein([...Object.entries(Gs.MUSTER).map(([k,t])=>[t,()=>weck(k)]),halt]));const a=await warten();alive();if(U.ende)break;
+  if(!gefragt&&mu){gefragt=true;line(S.welches,null);say(S.welches,'stat');acts(Object.assign([...Object.entries(Gs.MUSTER).map(([k,t])=>[t,()=>weck(k)]),halt],{art:'klein gmu'}));const a=await warten();alive();line(SAETZE.ueben,null);if(U.ende)break;
    geraten=a==mu;say(geraten?SAETZE.richtig:S.muster_nein,geraten?'good':'stat')}
   acts(klein([[SAETZE.tipp,()=>{const m=mache(new Chess(fen),Gs.tipp(G,U));if(m){B.hint([m.from]);say(`${SAETZE.tipp}: ${SAETZE.zugTipp.replace('{f}',m.from)}`,'stat')}}],halt]));
   const t0=Date.now(),r=await Promise.race([warten(),Promise.resolve(ctx.input('w')).then(x=>({m:x?.m??null}))]);alive();B.can=null;if(U.ende)break;if(!r?.m){Gs.abbrechen(U);break}

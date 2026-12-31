@@ -289,3 +289,5 @@ dialog.zg input[aria-invalid=true]{box-shadow:0 0 0 2px var(--red)}
 .gst summary{margin-top:6px;min-height:32px;display:flex;align-items:center;cursor:pointer;color:var(--tint);font-weight:600}.gst ul{margin:2px 0 0;padding:0;list-style:none}
 .gst li{display:flex;justify-content:space-between;gap:8px;align-items:baseline;padding:3px 0;border-top:.5px solid var(--sep);font-size:14px}.gst li span{min-width:0;overflow-wrap:anywhere}
 .gst em{flex:none;font-style:normal;font-size:12px;font-weight:600;padding:1px 8px;border-radius:10px;background:var(--fill);color:var(--sec)}.gst em.g1{color:var(--tint)}.gst em.g2{background:var(--green-bg);color:var(--green-tx)}
+/* GG.7: „Welches Muster passt hier?“ – sieben Muster und Überspringen kompakt in zwei Spalten, damit die Frage darüber sichtbar bleibt (390×800) */
+body:not(.kind) #zgl #acts.gmu[data-voll] button{flex:1 1 40%;min-height:38px;padding:2px 10px;font-size:14px;line-height:1.15;white-space:normal}

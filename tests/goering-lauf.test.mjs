@@ -10,12 +10,12 @@ const richtig=U=>{const e=epd(U.fen);return U.leit.get(e)||G.N[e].z[0].san};
 const falsch=U=>{const e=epd(U.fen),k=G.N[e],gut=new Set([...(k?.gesund||[]).map(g=>g.san),k?.z?.[0]?.san,U.leit.get(e)]);return new Chess(U.fen).moves().find(m=>!gut.has(m)&&m!='O-O')};
 
 // Gedachte Oberfläche: spieler(U, n) liefert den n-ten eigenen Zug (null = nie); bei „Welches Muster?“ drückt muster(richtige Kennung) einen Knopf
-function ctxU(U,stand,{spieler=richtig,muster=k=>Gs.MUSTER[k],urteil=()=>20,aktion}={}){const o={ges:[],kn:[],sets:[],pfeile:[],gebucht:[],n:0};let fen=U.fen;
- o.ctx={B:{set(f){fen=f;o.sets.push(f)},arrows(a){o.pfeile.push(a)},hint(){},can:null},say:(t,c)=>{o.ges.push({t,c});aktion?.(o,t)},acts:l=>o.kn=l.filter(Boolean),line(){},tick(){},alive(){},
+function ctxU(U,stand,{spieler=richtig,muster=k=>Gs.MUSTER[k],urteil=()=>20,aktion}={}){const o={ges:[],kn:[],sets:[],pfeile:[],gebucht:[],zeilen:[],n:0};let fen=U.fen;
+ o.ctx={B:{set(f){fen=f;o.sets.push(f)},arrows(a){o.pfeile.push(a)},hint(){},can:null},say:(t,c)=>{o.ges.push({t,c});aktion?.(o,t)},acts:l=>(o.kn=l.filter(Boolean),o.art=l.art),line:t=>o.zeilen.push(t),tick(){},alive(){},
   talk:{replaceChildren(){}},hush(){},wert(){},stand:()=>stand,tag:1,urteil:(f,s)=>urteil(f,s),buche:e=>o.gebucht.push(e),
   input:()=>{const s=spieler(U,o.n++);if(s==null)return new Promise(()=>{});return w().then(()=>({m:new Chess(fen).move(s)}))}};
  o.druck=t=>o.kn.find(k=>k[0]==t)[1]();
- o.aktion=(o,t)=>{if(t==Gs.SATZ.welches)setImmediate(()=>{const e=epd(U.fen),soll=U.leit.get(e)||G.N[e].z[0].san,k=Gs.muster(soll);o.gefragt=k;o.druck(muster(k))})};
+ o.aktion=(o,t)=>{if(t==Gs.SATZ.welches)setImmediate(()=>{o.frageArt=o.art;o.frageZeile=o.zeilen.at(-1);const e=epd(U.fen),soll=U.leit.get(e)||G.N[e].z[0].san,k=Gs.muster(soll);o.gefragt=k;o.druck(muster(k))})};
  if(!aktion)aktion=o.aktion;return o}
 const texte=o=>o.ges.map(g=>g.t);
 const neu=(p,stand,o={})=>Gs.uebung(G,stand,p,{tag:1,rng:zufall(o.s),kapitel:o.kapitel});
@@ -32,7 +32,9 @@ test('Göring-Übung: „Welches Muster?“ setzt keinen Tipp; falsch geraten ne
  for(const[j,p]of G.punkte.entries()){const stand={},U=neu(p,stand,{s:j+3}),o=ctxU(U,stand,{muster:k=>Object.entries(Gs.MUSTER).find(([x])=>x!=k)[1]});
   const r=await goeringUebung(o.ctx,Gs,G,U,{warte:w});assert.equal(U.tipp,false);if(!o.gefragt)continue;gefragt++;
   const T=texte(o),i=T.indexOf(Gs.SATZ.muster_nein);assert.ok(i>0);assert.ok(T.slice(i).includes(Gs.MUSTER[o.gefragt]+'.'),'das richtige Muster nach dem Zug');
-  assert.equal(T.filter(t=>t==Gs.SATZ.welches).length,1,'höchstens einmal je Übung');assert.ok(r.ergebnis.aeste.every(a=>a.ok),'die Musterfrage zählt nicht als Fehler')}
+  assert.equal(T.filter(t=>t==Gs.SATZ.welches).length,1,'höchstens einmal je Übung');assert.ok(r.ergebnis.aeste.every(a=>a.ok),'die Musterfrage zählt nicht als Fehler')
+  // GG.7 Browserprobe: die Frage steht auch in der Zeile (die acht Knöpfe verdecken das Gespräch bei 412×790), danach wieder „Selbst üben“; Knöpfe kompakt (gmu)
+  assert.equal(o.frageZeile,Gs.SATZ.welches);assert.ok(o.zeilen.indexOf(Gs.SATZ.welches)<o.zeilen.length-1&&o.zeilen.at(-1)!=Gs.SATZ.welches);assert.match(o.frageArt,/\bgmu\b/)}
  assert.ok(gefragt>=5,'die Frage kommt in mehreren Übungen: '+gefragt)});
 
 test('Göring-Übung: in die Falle getappt – Grund, Widerlegung mit roten Pfeilen, zweiter Versuch richtig, die Falle zählt falsch',async()=>{
