@@ -58,13 +58,13 @@ export async function kurse(dateien,saat){const {Chess}=await import('../chess.j
  return o}
 // Feste Daten: jede Blase, wie die App sie zeigt (zeigen-abdeckung texte(); Antwortknöpfe im Kofferpacken sind keine Blasen), Folgen, Kapitel
 // Notizen des Repertoires spricht die App so, wie Sparring und Coach-Runde sie sagen (ST.2/ST.4: deText, sprechfassung); in „Baum ansehen“ sind sie Kästen zum Lesen
-async function daten(){const {texte}=await import('./zeigen-abdeckung.mjs'),{FOLGEN,texte:fT}=await import('../folgen.js'),{texte:kT}=await import('../kapitel.js'),o=[];
+async function daten(){const {texte}=await import('./zeigen-abdeckung.mjs'),{FOLGEN,texte:fT}=await import('../folgen.js'),{texte:kT,lade:kL}=await import('../kapitel.js'),o=[];
  const {de}=await import('../explain.js'),{deText}=await import('../coachpartie-lauf.js'),{sprechfassung}=await import('../voice.js');
  const d=(form,t,v=t)=>{if(t)o.push({form,quelle:'aus Daten',t,v})};
  for(const t of await texte())if(!(t.form=='Kofferpacken'&&/ o\d+$/.test(t.quelle)))d(t.form,t.text,t.form=='Repertoire'?sprechfassung(deText(t.text,de)):t.text);
  for(const F of FOLGEN)for(const t of fT(F))d('Folgen',t);
  for(const f of fs.readdirSync(new URL('../vorrat/',import.meta.url)).filter(f=>f.endsWith('-folgen.json')).sort())for(const F of json('vorrat/'+f).folgen)for(const t of fT(F))d('Vorrat-Folgen',t);
- for(const id of ['vorstoss','goering']){const{KAPITEL}=await import('../kapitel/'+id+'.js');for(const t of kT(KAPITEL))d('Kapitel',t)}
+ for(const id of ['vorstoss','goering']){const{KAPITEL}=await import('../kapitel/'+id+'.js');for(const t of kT(KAPITEL,kL(KAPITEL,json('kapitel/'+id+'.json'))))d('Kapitel',t)}
  return o}
 const JOBS={st4:([s])=>st4(s),kurse:([l,s])=>kurse(l,s),daten:()=>daten()};
 if(!isMainThread&&workerData?.sg)parentPort.postMessage(await JOBS[workerData.job](workerData.arg));
