@@ -1,13 +1,13 @@
 {
   "lane": "ge",
-  "ready": "a7d2a390",
+  "ready": "10054a15",
   "ready_base": "c2b5c03c",
   "done": false,
   "waits_on": [],
   "wiring": [
     "sw.js: kurse.js, kurse-lauf.js, kurse/e-goering.json, kurse/e-goering.wert.json in die Liste F (vorab cachen), damit die Göring-Kapitelseite offline den Lernweg mit Einführung zeigt (sonst Rückfall auf die alte Seite); 4 Einträge, C-Version hochzählen",
     "sw.js: C-Version hochzählen (seit sc-58 geändert, alle schon in F: app.js, kapitel.js, kapitel/goering.js, kapitel/goering-folgen.json, kapitel/vorstoss.js, kapitel/vorstoss-folgen.json); keine neuen Dateien",
-    "Stimme (Integrator): tools/stimme.mjs sammelt für kap-goering/kap-vorstoss jetzt rund 1500 Sätze mehr (GE.3: Darauf/Besser als/Lage/Es folgen/In der Partie kam); neu aufnehmen, dann node tools/ton-ganz.mjs --index <audio-index> --schreiben"
+    "Stimme (Integrator): tools/stimme.mjs sammelt für kap-goering/kap-vorstoss jetzt rund 1500 Sätze mehr (GE.3: Darauf kommt …/Besser als …/Wir stehen im …/… will … spielen/Es folgen …/In der Partie kam …) und geänderte Sätze (SATZ.gut_auch „Auch ein guter Zug.“, SATZ.nicht „Hier gab es Besseres.“, „Darauf kommt:“ entfällt, sechs Kapiteltitel, ein Vorstoß-Schrittsatz). Bis zur Aufnahme mit dem Merge können diese Blasen stumm sein oder aus Stücken klingen; neu aufnehmen, dann node tools/ton-ganz.mjs --index <audio-index> --schreiben"
   ],
   "questions": [],
   "next": "GE.4: Vorstoß-Kapitel bekommt eine Einführung wie Göring (Feld einfuehrung/einfuehrungBis in kapitel/vorstoss.js, passenden Meisterkurs unter kurse/ suchen, Zuordnung der Kurskapitel begründen; tests/ge-lernweg.test.mjs als Muster). Danach Browserprobe wie ein neuer Nutzer auf Port 9005 (leerer Lernstand, Göring antippen, großem Knopf folgen bis zur ersten eigenen Partie; 390x800 und 412x790, hell/dunkel, Bilder ansehen). Dann done.",

@@ -17,7 +17,9 @@ Partie; 390×800 und 412×790, hell und dunkel, Bilder ansehen. Dann `done`.
 - `tests/ge-saetze.test.mjs`: zehn geloste Runden je Übungsform (Blick, Partie Weiß/Schwarz mit Stufe 1–3, Hauptweg, Vorausschauen, Gegen Stockfish,
   Musterpartie), beide Kapitel; Mutationsprobe: ohne Baum-Sätze werden 10 von 12 Tests rot. Vorstoß-Schrittsätze („greift/deckt …“) gegen die Stellungen
   geprüft: keine leere Behauptung gefunden.
-- Gate: 2332 pass, 0 fail; `tools/check.mjs` ok. `ton-ganz`: 98 % ganz.
+- Sechs Titel, die mit einem Zug anfingen („f4: Hol dir den Bauern b2“, „Lxf7+ zur falschen Zeit“ …), sind jetzt ganze Sätze; geschenk (Lg5): der Satz
+  über die Dame b2 steht beim Schritt Dxb2. `tests/kapitel.test.mjs` prüft `texte(K,T)` gegen `tools/stimme.mjs`.
+- Gate: 2332 pass, 0 fail; `tools/check.mjs` ok. `ton-ganz`: 98 % ganz. Bereit: 10054a15.
 
 ## Stand 31.12. (GE.5/GE.6 fertig, auch Vorstoß)
 
