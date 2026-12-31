@@ -924,8 +924,9 @@ export const SPRICH={
 // Platzhalter, der kein Zug ist): Abstand wie widerlegung.js bauern (eine Stelle nach dem Komma), klein bis SPIELBAR_CP, sonst bis zur Kappe; Platz und
 // Zahl der Rangliste bis RANG_N; Anteil in Prozent wie proz (1 bis 99). Die Namen der Fallen (kFalle) sammelt tools/stimme.mjs aus den Daten.
 const cpVon=(a,b)=>Array.from({length:(b-a)/10+1},(_,i)=>Wl.bauern(a+i*10)),bisN=n=>Array.from({length:n},(_,i)=>String(i+1));
-export const SPRICH_WERTE={nr:bisN(40),klein:cpVon(0,K.SPIELBAR_CP),ohneGrund:cpVon(K.SPIELBAR_CP,K.KAPPE_CP),kKostet:cpVon(K.SPIELBAR_CP,K.KAPPE_CP),
- kRep:cpVon(0,K.KAPPE_CP),kLinie:cpVon(0,K.KAPPE_CP),planMehr:cpVon(0,K.KAPPE_CP),systemMehr:cpVon(0,K.KAPPE_CP),kPlatz:bisN(K.RANG_N),kNicht:bisN(K.RANG_N),aAnteil:bisN(99)};
+// kette rechnet den Abstand aus zwei gekappten Werten (kappe je Seite): bis zur doppelten Kappe; alle Abstände sprechen denselben Satz
+export const SPRICH_WERTE={nr:bisN(40),klein:cpVon(0,K.SPIELBAR_CP),ohneGrund:cpVon(K.SPIELBAR_CP,K.KAPPE_CP),kKostet:cpVon(K.SPIELBAR_CP,2*K.KAPPE_CP),
+ kRep:cpVon(0,2*K.KAPPE_CP),kLinie:cpVon(0,2*K.KAPPE_CP),planMehr:cpVon(0,2*K.KAPPE_CP),systemMehr:cpVon(0,2*K.KAPPE_CP),kPlatz:bisN(K.RANG_N),kNicht:bisN(K.RANG_N),aAnteil:bisN(99)};
 const ZUG_RE='…?(?:[KDTLS][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8]|0-0(?:-0)?)(?:=[DTLS])?[+#]?',
  FELD_RE={zug:ZUG_RE,best:ZUG_RE,haupt:ZUG_RE,z:ZUG_RE,anders:ZUG_RE,antwort:ZUG_RE,plan:ZUG_RE,cp:'\\d+,\\d',nr:'\\d+',platz:'\\d+',n:'\\d+',p:'\\d+',was:'[^;:]+?',name:'[^;]+?'},
  SPRICH_RE=Object.entries(SPRICH).map(([k,s])=>{const N=[],q=FEST[k].split(/(\{\w+\})/).map(x=>{const m=x.match(/^\{(\w+)\}$/);if(!m)return x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');N.push(m[1]);return`(${FELD_RE[m[1]]})`}).join('');
