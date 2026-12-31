@@ -51,7 +51,10 @@
   - `tools/stimme.mjs` sammelt ganz (Quelle „Engine-Sätze (SG.3)“, Paket `vertiefung`): „Abstand zum besten Zug: 0,0 … 10,0 Bauern.“ und
     „Am Ende hast du / hat Weiß|Schwarz … mehr“ (ggf. „, dafür hat … mehr“) mit `vertiefung.js was` (jetzt exportiert). **331 neue Clips,
     16 260 Zeichen, ≈ 5,2 MB** (14 Zeichen/s, 36 kbit/s).
-  - Messung: Vertiefung Stücke im Satz 15 % → 7 %, Sparring 6 % → 1 % (Doppelpunkt). Coach-Partie unverändert 16 %.
+  - Messung: Vertiefung Stücke im Satz 15 % → 7 % (53 → 25 Blasen), Sparring 6 % → 1 %, Coach-Partie unverändert 16 %. **Davon echt besser klingend:**
+    Gegenprobe Blase für Blase gegen dbeb80c5 (alle 17 799 Blasen, Clips je Blase, unabhängig von der Doppelpunkt-Regel): 13 Vertiefungs-Blasen
+    brauchen weniger Clips, 0 mehr, 0 neu stumm, 0 Schlüssel verloren (331 dazu). Der Rest des Rückgangs (Sparring ganz, Vertiefung zum größeren Teil)
+    ist nur die geänderte Zählung am Doppelpunkt, kein anderer Klang. Ob das der Wunsch des Eigentümers erfüllt, ist Frage sg-q1.
     Rest in der Vertiefung kommt aus `coachpartie.js` FEST (gleich, ungenau, klein) und aus den Gründen von `widerlegung.js satz` („hxg3 schlägt den Läufer auf g3.“).
 
 ## Nächster Schritt
