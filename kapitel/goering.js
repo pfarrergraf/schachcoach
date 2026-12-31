@@ -113,6 +113,10 @@ const stationen=[
 {id:'s4',titel:'Die ruhige Verteidigung',kurz:'Kein Fehler von Schwarz, trotzdem spielbar',folgen:[],fallen:[],theorie:['t-lc5','t-d6']},
 {id:'s5',titel:'Mittelspiel und Endspiel',kurz:'Den Vorteil halten, gegen Stockfish',folgen:[],fallen:[],theorie:[],pruef:pruef.map(p=>p.id)}];
 const zug=x=>Array.isArray(x)?x[0]:x;
-export const KAPITEL={id:'goering',gruppe:G,side:'w',titel:'Göring-Gambit: Fallen und Hauptwege',name:'Göring-Gambit',kurz:'Fallen stellen und meiden, mit beiden Farben',
+// GE.1: Einführung = Meisterkurs e-goering bis „Der Springer springt nach e4“ (Teil 8), ohne die Vertiefung „Zwei Bauern statt einem“: Matt in neun Zügen
+// und Ein Bauer für die Zeit (Idee und Zugfolge), die drei Muster Läufer c4, Dame b3, Bauer e5 und je die Falle, die aus Muster zwei und drei folgt (Lxf3, Se4).
+// Geschätzt sechs Minuten im Lesetempo (Kp.einfuehrung), gesprochen eher sieben. Ab Teil 9 kommen drei Vertiefungsfallen, dann die ruhige Verteidigung und das
+// Ablehnen; schon mit der ruhigen Verteidigung wären es gesprochen über acht Minuten. Darum endet die Einführung nach Teil 8, der Rest steht unter „Vertiefen“.
+export const KAPITEL={id:'goering',gruppe:G,side:'w',titel:'Göring-Gambit: Fallen und Hauptwege',name:'Göring-Gambit',kurz:'Fallen stellen und meiden, mit beiden Farben',einfuehrung:'e-goering',einfuehrungBis:'Der Springer springt nach e4',
  saetze:{du_w:'Ich spiele Schwarz. Spiel du das Göring-Gambit.',du_b:'Jetzt bist du Schwarz, und ich spiele das Göring-Gambit.'},start,fallen,theorie,pruef,partien:[],folgen,stationen,
  wege:()=>[...fallen.flatMap(f=>[...f.orte,...f.frei].map(o=>o[0]+' '+o[1])),...theorie.map(t=>t.z.map(zug).join(' ')),...pruef.filter(p=>p.weg).map(p=>p.weg),...folgen_].map(w=>start+' '+w)};
