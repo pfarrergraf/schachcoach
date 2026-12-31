@@ -2,22 +2,22 @@
 
 ## Nächster Schritt
 
-GG.7 (Nachricht gg-einbau1 des Integrators, 31.12. 04:20; steht noch nicht in TASKS.md): Üben (GG.6) und Kapitel (GG.4) selbst in die App einbauen.
-Erlaubt zusätzlich: `kurse-lauf.js`, `kurse-seite.js`, `kurse.html`, `app.js`, `style.css` (nur eigene Klassen), `tools/stimme.mjs`. Nicht ändern:
-`kapitel.js`, `sw.js`, `kurse/index.json`, `kurse/merksprueche.json`, `kurse/stufen.json` (unter wiring). Reihenfolge: (1) schlanker Export für `baue()`
-über `tools/goering-*.mjs`, höchstens 150 KB, erst beim Öffnen des Kurses laden, `baue()` im Worker oder in Häppchen; (2) Abspieler nach dem Ablauf
-unter „Verdrahtung, übernimmt GG.7“ unten; andere Kurse und `vorstoss` unverändert, alter Lernstand lesbar, neue Felder nur ergänzen; (3) sichtbar:
-Stand je Ast und Falle (neu, in Arbeit, sitzt), was als Nächstes dran ist, was zum Meistern fehlt; (4) Statistik-Tafel bei 390×800 nicht hinausragen;
-(5) Browserprobe 390×800 und 412×790, hell und dunkel, Port 9003: Kurs starten, eine Übung richtig, eine mit Fehler und zweitem Versuch, Abbruch,
-Neuladen mit erhaltenem Stand; Bilder ansehen. Danach ready und `done: true`, kein Push.
+GG.7 Teil 2 (Nachricht gg-einbau1; Grenzen: zusätzlich `kurse-lauf.js`, `kurse-seite.js`, `kurse.html`, `app.js`, `style.css` nur eigene Klassen,
+`tools/stimme.mjs`; nicht `kapitel.js`, `sw.js`, `kurse/index.json`, `kurse/merksprueche.json`, `kurse/stufen.json`). Teil 1 (Export, Worker) ist fertig,
+siehe „Stand 31.12. (GG.7 Teil 1)“. Jetzt: (2) Abspieler nach „Verdrahtung, übernimmt GG.7“ unten: beim Öffnen von `e-goering` `G = await lade(K)`
+aus `kapitel/goering-stand.js` (nicht vorher, andere Kurse unberührt); Übung nach Schritt `p.nach` jedes `G.punkte`; Stand in `stand.kap.goering`
+(nur ergänzen, alter Lernstand lesbar). (3) sichtbar: Stand je Ast und Falle (neu, in Arbeit, sitzt), was als Nächstes dran ist, was zum Meistern fehlt
+(`stand(G,LZ,tag)`). (4) Statistik-Tafel bei 390×800. (5) `KAPN` um `goering` (Weiß-Seite), `tools/stimme.mjs`-Listen. (6) Browserprobe 390×800 und
+412×790, hell und dunkel, Port 9003: Kurs starten, eine Übung richtig, eine mit Fehler und zweitem Versuch, Abbruch, Neuladen mit erhaltenem Stand;
+Bilder ansehen. Danach ready und `done: true`, kein Push. Gern in mehreren Runden, je Runde ein Commit mit grünem Gate.
 
 ## Verdrahtung (vollständig, Stand nach GG.5)
 
 **Bleibt beim Integrator (KAI):**
 - `kurse/index.json`: Eintrag `e-goering` über `node tools/kurs-pruef.mjs alle --index` (Stand `entwurf`, Rang 5), ~1 Zeile.
 - `kurse/merksprueche.json`: Spruch `e-goering`, Sachkern unter „Sprüche“ (ein Bauer für Zeit; Läufer c4, Dame b3, Ziel f7), ~1 Zeile.
-- `sw.js`: `kapitel/goering.js`, `kapitel/goering.json` (236 kB), `kapitel/goering-folgen.json`, `kapitel/goering-stand.js` und der Export aus GG.7
-  (statt `kurse/plan/goering.json`, 893 KB) in `F`, `C` erhöhen, ~3 Zeilen.
+- `sw.js`: `kapitel/goering.js`, `kapitel/goering.json` (236 kB), `kapitel/goering-folgen.json`, `kapitel/goering-stand.js`,
+  `kapitel/goering-plan.json` (125 kB) und `kapitel/goering-werk.js` in `F` (nicht `kurse/plan/goering.json`, 893 KB), `C` erhöhen, ~3 Zeilen.
 - `kapitel.js`: `SATZ.du_b`/`du_w` nennen fest „Caro-Kann“; je Kapitel ein Satz, z. B. aus `K.name`: „Ich spiele Schwarz. Spiel du das Göring-Gambit.“ /
   „Jetzt bist du Schwarz, und ich spiele das Göring-Gambit.“, ~2 Zeilen.
 - `tests/kurse-serie-e-sicht.mjs`: springt per Link direkt in Fragen, Fallen-Sätze und „Das kennst du aus …“ melden dann „blase“; für `e-goering`
@@ -38,6 +38,19 @@ Neuladen mit erhaltenem Stand; Bilder ansehen. Danach ready und `done: true`, ke
 - Statistik-Tafel (`kurse-lauf.js`/`app.js`): zeigt am Handy alle Stufen samt Großmeister, `stufen` wirkt nur im Film; bei 390×800 ragt der
   Großmeister-Block hinaus → `stufen` auch in der App beachten oder Tafel scrollen.
 - `tools/stimme.mjs`: Kapitel `goering` in die Kapitel-Liste, Sätze aus `texte(P)`; `tests/goering-kapitel.test.mjs` prüft das danach mit.
+
+## Stand 31.12. (GG.7 Teil 1: schlanker Export, Laden im Worker)
+
+- `tools/goering-export.mjs` → `kapitel/goering-plan.json` (125 kB, bricht über 150 kB ab): nur was `baue()` und die Übung lesen. Knoten als Liste
+  `[Elternindex, letzter Zug, Baumzüge, gesunde Züge, pv, Anteile]`; Anteile nur am Zug von Schwarz und nur aus Quellen ab 100 Partien (wie `anteil()`).
+  Nach jedem Neubau des Plans neu ausführen; `tests/goering-export.test.mjs` merkt es sonst.
+- `kapitel/goering-stand.js`: `auspacken(X)` rechnet die EPD je Knoten aus dem Elternknoten nach (ein Zug je Knoten, nicht die ganze Folge: die
+  ganze Folge kostet 1,8 s); `mitZiel(G)` hängt `G.ziel` an (Funktionen gehen nicht durch `postMessage`); `lade(K)` holt den Export erst beim Aufruf
+  und baut im Worker `kapitel/goering-werk.js`, ohne Worker auf dem Hauptfaden.
+- `tests/goering-export.test.mjs` (5 Tests): gleiche Knoten und Felder, gleiche Äste samt Anteil (Ast-Kennungen sind Schlüssel im Lernstand), gleiche
+  Fallenorte und Übungspunkte, jede Übung Zug für Zug gleich (auch mit Fehler und Widerlegung), `mitZiel` nach `structuredClone`.
+- Browser (Chromium headless, Port 9003): `lade(K)` 0,5 s, Hauptfaden dabei nie länger als 16 ms blockiert; Worker direkt: 82 Äste, 20 Übungspunkte.
+- Gate 31.12.: `node --test tests/*.test.mjs` 2257 pass, 0 fail; `node tools/check.mjs` alles in Ordnung (3 Hinweise).
 
 ## Stand 31.12. (GG.5 abgehakt: Blatt, Quellen, Rechentiefe)
 
