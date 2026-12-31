@@ -76,7 +76,7 @@ export function text(P) {
   const {abschnitte, kernPly} = blatt(P);
   const T = new Map(abschnitte.map(a => [a.e, titel(a.weg, kernPly)])), ziel = e => { if (!T.has(e)) throw new Error('Gabel ohne Abschnitt: ' + e); return T.get(e); };
   const o = [ANFANG, ''];
-  o.push(`${abschnitte.length} Weggabelungen von Schwarz, in der Reihenfolge des Baums. „Anteil“ ist der Anteil der Antwort in der ersten Quelle mit n ≥ 100`,
+  o.push(`${abschnitte.length} Weggabelungen von Schwarz, in der Reihenfolge des Baums. „Anteil“ ist der Anteil der Antwort in der ersten Quelle mit n ≥ 100, die den Zug führt`,
     `(1200–1499 = \`human.json\`, roh = Rohpartien, Elite = \`elite.json\`), sonst kein Anteil. „Du spielst“ ist der Weg des Baums bis zur nächsten`,
     `Weggabelung (höchstens ${MAX_WEITER} Halbzüge), „Wert“ die Rechnung nach deinem ersten Zug (Sicht Weiß, Tiefe in Klammern). „Auch gut“ nennt bis zu zwei`,
     'weitere gesunde Züge für Weiß mit höchstens 2 Punkten Verlust; jeder gesunde Zug (unter 5 Punkten) zählt beim Üben als richtig.',

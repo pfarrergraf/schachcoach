@@ -50,7 +50,7 @@ zählen fürs Meistern:
 
 <!-- blatt:anfang (erzeugt von tools/goering-blatt.mjs, nicht von Hand ändern) -->
 
-27 Weggabelungen von Schwarz, in der Reihenfolge des Baums. „Anteil“ ist der Anteil der Antwort in der ersten Quelle mit n ≥ 100
+27 Weggabelungen von Schwarz, in der Reihenfolge des Baums. „Anteil“ ist der Anteil der Antwort in der ersten Quelle mit n ≥ 100, die den Zug führt
 (1200–1499 = `human.json`, roh = Rohpartien, Elite = `elite.json`), sonst kein Anteil. „Du spielst“ ist der Weg des Baums bis zur nächsten
 Weggabelung (höchstens 8 Halbzüge), „Wert“ die Rechnung nach deinem ersten Zug (Sicht Weiß, Tiefe in Klammern). „Auch gut“ nennt bis zu zwei
 weitere gesunde Züge für Weiß mit höchstens 2 Punkten Verlust; jeder gesunde Zug (unter 5 Punkten) zählt beim Üben als richtig.
@@ -482,7 +482,7 @@ Nach 4…dxc3 rechnet Stockfish (Tiefe 30) 5.Sxc3 mit −0,08, 5.Lc4 mit −0,07
   im Baum, ihr Anteil im Blatt kommt aus der Kernstellung.
 - **Meisterpartien.** Die pgnmentor-Zählung liegt in einem gesperrten Zwischenspeicher und wurde nicht benutzt; Meisterzüge nur aus
   `elite.json`. Eine belegte Meisterpartie gibt es nicht, deshalb hat das Kapitel keine Musterpartien.
-- **Tiefe ändert Werte.** Bei 2 s kostete der Köder 9…Sg4 (nach 6…Lxc3+ 7.bxc3 Sf6 8.e5) 5,9 Punkte, mit Tiefe 24 aber 15,9. Werte mit
+- **Tiefe ändert Werte.** Im Kapitelbaum (2 s je Stellung) kostete der Köder 8…Sg4 (nach 6…Lxc3+ 7.bxc3 Sf6 8.e5) nur 5,9 Punkte, im Plan mit Tiefe 24 aber 14,4 (Falle `lxf7-sg5`). Werte mit
   Tiefe 24 sind Hinweise, keine Beweise; Unterschiede unter 0,3 Bauern sind praktisch gleich.
 - **Zwei Engine-Züge** im Ast 4…Sf6 5.e5 (Halbzug 24 und 26) stehen im Baum, aber nicht unter `gesund`, weil die breitere Suche einen
   anderen Zug vorzieht. Beim Üben zählen sie trotzdem als richtig.
