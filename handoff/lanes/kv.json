@@ -1,15 +1,19 @@
 {
   "lane": "kv",
-  "ready": "53f4940a",
-  "ready_base": "66a47a6c",
+  "ready": "98d0a6b4",
+  "ready_base": "60ef3a3e",
   "done": false,
   "waits_on": [],
   "wiring": [
-    "sw.js: C erhöhen und FASSUNG in app.js gleich setzen (geänderte app.js, kurse-lauf.js; ~2 Zeilen)",
-    "sw.js: in F 'kapitel/varianten.js' und 'kapitel/varianten-werk.js' aufnehmen, neben 'kapitel/goering-stand.js'/'kapitel/goering-werk.js' (1 Zeile); kurse/varianten/e-london.json nicht in F (wird beim Üben nachgeladen)",
+    "sw.js: C erhöhen und FASSUNG in app.js gleich setzen (geänderte app.js, kurse-lauf.js, kapitel/varianten.js; ~2 Zeilen)",
+    "sw.js: in F 'kapitel/varianten.js' und 'kapitel/varianten-werk.js' aufnehmen, neben 'kapitel/goering-stand.js'/'kapitel/goering-werk.js' (1 Zeile); kurse/varianten/e-london.json nicht in F (wird bei der ersten Abfrage nachgeladen)",
     "tools/stimme.mjs: nach dem Göring-Block (Zeile ~141) analog: {const Kv=await import('../kapitel/varianten.js');for(const t of Kv.texte(json('kurse/varianten/e-london.json')))kurs('kurs-e-london',t)} (1–2 Zeilen; Fragen, gruende, Fallen-Sätze, SATZ)"
   ],
   "questions": [],
-  "next": "KV.2 Teil 3: Einträge ‚Varianten abfragen‘ (art 'antwort') und ‚Fallen vermeiden‘ (art 'falle') in kvInhalt (app.js) für Kurse mit kurse/varianten/<id>.json; Runde: Kv.lade → Kv.naechstes(V,st,tag,{art,ohne}) → Kv.uebung → Kl.baumUebung(ctx,Kv,V,U) mit ctx wie gUeb plus urteil:kursVerlust und neu widerlege(fen,san) (Engine-PV als SAN), Karte Kl.baumStand(Kv.bericht(...),Kv.STAND). Prüfen, dass Kv.buche (stand.ku[id] mit bis:0) die Kurskarte nicht als begonnen zeigt. Browserprobe 390×800/412×790 hell/dunkel, dann KV.2 abhaken. Details: lanes/status/kv.md ‚Nächster Schritt‘.",
-  "round": {"turns": 45, "minutes": 60, "account": "c1"}
+  "next": "KV.3: Göring in denselben Einstieg – VARIANTEN (kurse-lauf.js) um e-goering erweitern und kvAb in kursStart (app.js) für e-goering über GU/gUeb (goering-stand.js) laufen lassen, art als Filter Äste/Fallen in naechstes von goering-stand.js; Göring-Verhalten sonst gleich. Browserprobe wie tests/kv2-sicht.mjs, KV.3 abhaken, done:true. Details: lanes/status/kv.md ‚Nächster Schritt‘.",
+  "round": {
+    "turns": 40,
+    "minutes": 55,
+    "account": "c1"
+  }
 }
