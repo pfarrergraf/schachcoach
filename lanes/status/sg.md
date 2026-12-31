@@ -2,8 +2,9 @@
 
 ## Stand
 - SG.1 fertig: `tools/ton-ganz.mjs` (≈ 40–60 s, Läufe in Workern neben dem Laden von `tools/stimme.mjs`), Bericht `docs/ton-ganz.md`, Test `tests/sg1.test.mjs`.
-- Messung 31.12. (gegen die Sammlung von `tools/stimme.mjs`): 17 579 Blasen, 17 Übungsformen; ganz 63 %, Sätze 32 %, Stücke 5 %, stumm 0 % (3 Blasen Widerlegung).
-  Stücke vor allem: Coach-Partie 62 %, Repertoire 63 %, Widerlegung 88 %, Musterkarten 56 %, Vertiefung 15 %.
+- Messung 31.12. (gegen die Sammlung von `tools/stimme.mjs`): 17 579 Blasen, 17 Übungsformen; ganz 63 %, in Stücken 37 % (an Satzgrenzen 32 %,
+  im Satz 5 %), stumm 0 % (3 Blasen Widerlegung). Stücke im Satz vor allem: Coach-Partie 62 %, Repertoire 63 % (Sprechfassung), Widerlegung 88 %,
+  Musterkarten 56 %, Vertiefung 15 %. Nicht gemessen: Unterschiede üben, Übungen der Meisterkurse, Göring-Übung, Kinderzugang.
 - „Noch nicht aufgenommen“ kann die Spur nicht messen (`audio/` gesperrt): `node tools/ton-ganz.mjs --index <audio-index.json> --schreiben` (Integrator).
 
 ## Nächster Schritt

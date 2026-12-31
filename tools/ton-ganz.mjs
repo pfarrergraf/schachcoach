@@ -1,5 +1,5 @@
 // SG.1 Ganze Sätze statt Tonstücke: je Übungsform jede angezeigte Blase, wie die Stimme sie spricht (voice.js segments).
-// Arten: ganz = ein Clip für die ganze Blase; Sätze = mehrere Clips, geschnitten nur an Satzenden (. ! ?); Stücke = mindestens ein
+// Arten: ganz = ein Clip für die ganze Blase; Sätze (Stücke an Satzgrenzen) = mehrere Clips, geschnitten nur an Satzenden (. ! ?); Stücke (im Satz) = mindestens ein
 // Schnitt mitten im Satz (auch am Doppelpunkt, Semikolon, vor einem Zug); stumm = soll sprechen, aber kein Clip passt;
 // bewusst stumm = die Übung gibt keine Stimme mit (say(t, c, null)).
 // Quellen: durchgespielt mit festem Zufall (Coach-Partie, Sparring, Vertiefung aus tests/st4-lauf.mjs; Meisterkurse über kurse-lauf.js
@@ -24,7 +24,6 @@ export const geschnitten=(v,at)=>{const P=[...new Set(at)].sort((a,b)=>a-b);retu
 export const fall=t=>t.replace(/(?<![\p{L}\d])(?:\d+\.(?:\.\.|…)?\s?|\.\.\.|…)?(?:[KDTLSQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8]|0-0(?:-0)?)(?:=[DTLSQRBN])?[+#]?[!?]*(?![\p{L}\d])/gu,'‹Zug›')
  .replace(/\d+(?:,\d+)?/g,'‹Zahl›').replace(/\s+/g,' ').trim();
 export const ARTEN=['ganz','saetze','stuecke','stumm','bewusst'];
-const NAME={ganz:'ganz',saetze:'Sätze',stuecke:'Stücke',stumm:'stumm',bewusst:'bewusst stumm'};
 
 // Zählen: B = [{form, t, v}]; has = gesammelt; rec = aufgenommen (optional). -> {form: {n, ganz, saetze, stuecke, stumm, bewusst, fehlt, faelle:{stuecke, stumm}}}
 const RANG={ganz:0,saetze:1,stuecke:2,stumm:3};
@@ -56,9 +55,11 @@ export async function kurse(dateien,saat){const {Chess}=await import('../chess.j
   await spiele(ctx,K,{warte:w})}
  return o}
 // Feste Daten: jede Blase, wie die App sie zeigt (zeigen-abdeckung texte(); Antwortknöpfe im Kofferpacken sind keine Blasen), Folgen, Kapitel
+// Notizen des Repertoires spricht die App so, wie Sparring und Coach-Runde sie sagen (ST.2/ST.4: deText, sprechfassung); in „Baum ansehen“ sind sie Kästen zum Lesen
 async function daten(){const {texte}=await import('./zeigen-abdeckung.mjs'),{FOLGEN,texte:fT}=await import('../folgen.js'),{texte:kT}=await import('../kapitel.js'),o=[];
- const d=(form,t)=>{if(t)o.push({form,quelle:'aus Daten',t,v:t})};
- for(const t of await texte())if(!(t.form=='Kofferpacken'&&/ o\d+$/.test(t.quelle)))d(t.form,t.text);
+ const {de}=await import('../explain.js'),{deText}=await import('../coachpartie-lauf.js'),{sprechfassung}=await import('../voice.js');
+ const d=(form,t,v=t)=>{if(t)o.push({form,quelle:'aus Daten',t,v})};
+ for(const t of await texte())if(!(t.form=='Kofferpacken'&&/ o\d+$/.test(t.quelle)))d(t.form,t.text,t.form=='Repertoire'?sprechfassung(deText(t.text,de)):t.text);
  for(const F of FOLGEN)for(const t of fT(F))d('Folgen',t);
  for(const f of fs.readdirSync(new URL('../vorrat/',import.meta.url)).filter(f=>f.endsWith('-folgen.json')).sort())for(const F of json('vorrat/'+f).folgen)for(const t of fT(F))d('Vorrat-Folgen',t);
  for(const id of ['vorstoss','goering']){const{KAPITEL}=await import('../kapitel/'+id+'.js');for(const t of kT(KAPITEL))d('Kapitel',t)}
@@ -78,19 +79,20 @@ export function bericht(je,{rec=false,sek=0,saaten=[7,11],stellen=[]}={}){const 
  for(const f of F)for(const k of Object.keys(sum))sum[k]+=je[f][k];
  const red=s=>s.n-s.bewusst;
  z.push(`Stand ${new Date().toISOString().slice(0,10)}, \`node tools/ton-ganz.mjs\` (${sek} s): ${sum.n} Blasen in ${F.length} Übungsformen, davon ${sum.bewusst} bewusst stumm.`,
-  `Von den ${red(sum)} gesprochenen: ganz ${pz(sum.ganz,red(sum))}, Sätze ${pz(sum.saetze,red(sum))}, Stücke ${pz(sum.stuecke,red(sum))}, stumm ${pz(sum.stumm,red(sum))}.`,'',
+  `Von den ${red(sum)} gesprochenen: ganz ${pz(sum.ganz,red(sum))}, in Stücken ${pz(sum.saetze+sum.stuecke,red(sum))} (davon an Satzgrenzen ${pz(sum.saetze,red(sum))}, im Satz ${pz(sum.stuecke,red(sum))}), stumm ${pz(sum.stumm,red(sum))}.`,'',
   `Gemessen gegen alles, was \`tools/stimme.mjs\` sammelt, als wäre es aufgenommen. ${rec?'Spalte **nur nicht aufgenommen**: Blasen, die gegen die aufgenommenen Clips (`--index`) schlechter abschneiden als gegen die Sammlung – Arbeit des Integrators, kein Fehler im Code.':'Ohne `--index` (die aufgenommenen Clips liegen unter `audio/`, für die Spur gesperrt); der Integrator ruft `node tools/ton-ganz.mjs --index <audio-index> --schreiben` und bekommt die Spalte **nur nicht aufgenommen** dazu.'}`,'',
-  '**ganz** = ein Clip für die ganze Blase; **Sätze** = mehrere Clips, nur an Satzenden (. ! ?) geschnitten; **Stücke** = mindestens ein Schnitt mitten im Satz',
+  '**ganz** = ein Clip für die ganze Blase; **Stücke an Satzgrenzen** = mehrere Clips, nur an Satzenden (. ! ?) geschnitten; **Stücke im Satz** = mindestens ein Schnitt mitten im Satz',
   '(Doppelpunkt, Semikolon, vor oder nach einem Zug, einer Zahl, einem Namen); **stumm** = soll sprechen, kein Clip passt; **bewusst stumm** = die Übung gibt keine Stimme mit.',
   `Anteile ohne „bewusst stumm“. Durchgespielt mit festem Zufall (Saaten ${saaten.join(', ')}): Coach-Partie, Sparring, Vertiefung (\`tests/st4-lauf.mjs\`), Meisterkurse (\`kurse-lauf.js\` spiele, gedachter Lernender).`,
-  'Aus den Daten: Lektion, Warum, Kofferpacken, Repertoire, Musterkarten, Begleiter, Blickschule, Widerlegung (wie `tools/zeigen-abdeckung.mjs`), Folgen, Vorrat-Folgen, Kapitel. Die Kürzung in `app.js` (zgKurz) ist nicht nachgebildet.','',
-  `| Übungsform | Quelle | Blasen | ganz | Sätze | Stücke | stumm | bewusst stumm${rec?' | nur nicht aufgenommen':''} |`,`|---|---|--:|--:|--:|--:|--:|--:|${rec?'--:|':''}`);
+  'Aus den Daten: Lektion, Warum, Kofferpacken, Repertoire (in der Sprechfassung wie im Sparring), Musterkarten, Begleiter, Blickschule, Widerlegung (wie `tools/zeigen-abdeckung.mjs`), Folgen, Vorrat-Folgen, Kapitel. Die Kürzung in `app.js` (zgKurz) ist nicht nachgebildet.',
+  'Nicht gemessen: Unterschiede üben (RU.4 bis RU.6), die Übungen der Meisterkurse („Geht das hier?“, Selbst spielen), die Göring-Übung, der Kinderzugang.','',
+  `| Übungsform | Quelle | Blasen | ganz | Stücke an Satzgrenzen | Stücke im Satz | stumm | bewusst stumm${rec?' | nur nicht aufgenommen':''} |`,`|---|---|--:|--:|--:|--:|--:|--:|${rec?'--:|':''}`);
  const zeile=(f,s)=>`| ${f} | ${s.quelle||''} | ${s.n} | ${['ganz','saetze','stuecke','stumm'].map(a=>pz(s[a],red(s))).join(' | ')} | ${s.bewusst}${rec?' | '+s.fehlt:''} |`;
  for(const f of F)z.push(zeile(f,je[f]));z.push(zeile('**alle**',sum));
- z.push('','### Häufigste Fälle je Übungsform','','Stücke mit „ | “ an jedem Schnitt; stumm mit dem ersten Satz, für den kein Clip passt. Züge, Felder und Zahlen gleichgemacht (‹Zug›, ‹Zahl›).');
+ z.push('','### Häufigste Fälle je Übungsform','','Stücke im Satz mit „ | “ an jedem Schnitt; stumm mit dem ersten Satz, für den kein Clip passt. Züge, Felder und Zahlen gleichgemacht (‹Zug›, ‹Zahl›).');
  for(const f of F){const s=je[f],top=(M,n)=>[...M.values()].sort((a,b)=>b.n-a.n||a.bsp.localeCompare(b.bsp,'de')).slice(0,n);if(!s.stuecke&&!s.stumm)continue;
-  z.push('',`**${f}** – ${s.stuecke} Stücke, ${s.stumm} stumm`,'');
-  for(const [a,M] of [['Stücke',s.faelle.stuecke],['stumm',s.faelle.stumm]])for(const x of top(M,5))z.push(`- ${a} (${x.n}×): „${zelle(x.bsp.slice(0,160))}“`)}
+  z.push('',`**${f}** – ${s.stuecke} Stücke im Satz, ${s.stumm} stumm`,'');
+  for(const [a,M] of [['im Satz',s.faelle.stuecke],['stumm',s.faelle.stumm]])for(const x of top(M,5))z.push(`- ${a} (${x.n}×): „${zelle(x.bsp.slice(0,160))}“`)}
  // Bildschirme in app.js lassen sich ohne Browser nicht durchspielen: offene Stellen aus tools/ton-luecken.mjs (je Stelle im Quelltext, nicht je Blase)
  const O=stellen.filter(x=>!x.grund),wo=[...new Set(O.map(x=>x.wo))].sort((a,b)=>a.localeCompare(b,'de')),LA=['stumm','bedingt','text','nein','zusammengesetzt'];
  if(O.length){z.push('','### Bildschirme ohne Lauf (offene Stellen aus `tools/ton-luecken.mjs`)','',`Nur im Browser spielbar (\`app.js\` und Nachbarn): ${O.length} offene Stellen im Quelltext, gezählt je Stelle, nicht je Blase. Einzelheiten in \`docs/ton-luecken.md\`.`,'',

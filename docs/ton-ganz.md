@@ -3,23 +3,26 @@
 Eigentümer 31.12.: Die Stimme klingt abgehackt, weil kleine Tonstücke aneinandergereiht werden; jede angezeigte Blase soll als ganzer
 Satz gesprochen werden. `node tools/ton-ganz.mjs --schreiben` misst je Übungsform, wie die Blasen heute klingen (Abschnitt „Stand“).
 
-**Befund SG.1 (31.12.):** Gegen alles, was `tools/stimme.mjs` sammelt, bleibt fast nichts stumm; zerstückelt wird vor allem dort,
-wo die Coach-Runde, die Widerlegung und die Notizen des Repertoires Züge, Zahlen und Namen in feste Sätze kleben (Coach-Partie,
-Repertoire, Widerlegung, Musterkarten, Teile der Vertiefung). Dass am Handy oft gar nichts zu hören ist, liegt damit an Texten, die
-gesammelt, aber noch nicht aufgenommen sind (Lauf mit `--index`, Integrator), und an den Bildschirmen in `app.js` (letzter Abschnitt).
+**Befund SG.1 (31.12.):** Gegen alles, was `tools/stimme.mjs` sammelt, bleibt fast nichts stumm. 37 % der gesprochenen Blasen kommen
+in mehreren Clips, 5 % davon mit Schnitten mitten im Satz: dort, wo Coach-Runde, Widerlegung, Musterkarten und die Notizen des Repertoires
+Züge, Zahlen und Namen an feste Satzteile kleben („Der Gegner spielt | g6.“, „Hier kannst du ihn bestrafen: | dxe5.“, „Deshalb war | Lxd5 |
+ein Fehler.“). Die übrigen Stücke sind Blasen aus mehreren ganzen Sätzen (Lektion, Meisterkurse), die je Satz aufgenommen sind.
+Vermutung, mit `--index` zu bestätigen: Dass am Handy oft gar nichts zu hören ist, liegt an Texten, die gesammelt, aber noch nicht
+aufgenommen sind, und an den Bildschirmen in `app.js` (letzter Abschnitt).
 
 <!-- stand:anfang -->
-Stand 2026-12-31, `node tools/ton-ganz.mjs` (41 s): 17579 Blasen in 17 Übungsformen, davon 362 bewusst stumm.
-Von den 17217 gesprochenen: ganz 63 %, Sätze 32 %, Stücke 5 %, stumm 0 %.
+Stand 2026-12-31, `node tools/ton-ganz.mjs` (40 s): 17579 Blasen in 17 Übungsformen, davon 362 bewusst stumm.
+Von den 17217 gesprochenen: ganz 63 %, in Stücken 37 % (davon an Satzgrenzen 32 %, im Satz 5 %), stumm 0 %.
 
 Gemessen gegen alles, was `tools/stimme.mjs` sammelt, als wäre es aufgenommen. Ohne `--index` (die aufgenommenen Clips liegen unter `audio/`, für die Spur gesperrt); der Integrator ruft `node tools/ton-ganz.mjs --index <audio-index> --schreiben` und bekommt die Spalte **nur nicht aufgenommen** dazu.
 
-**ganz** = ein Clip für die ganze Blase; **Sätze** = mehrere Clips, nur an Satzenden (. ! ?) geschnitten; **Stücke** = mindestens ein Schnitt mitten im Satz
+**ganz** = ein Clip für die ganze Blase; **Stücke an Satzgrenzen** = mehrere Clips, nur an Satzenden (. ! ?) geschnitten; **Stücke im Satz** = mindestens ein Schnitt mitten im Satz
 (Doppelpunkt, Semikolon, vor oder nach einem Zug, einer Zahl, einem Namen); **stumm** = soll sprechen, kein Clip passt; **bewusst stumm** = die Übung gibt keine Stimme mit.
 Anteile ohne „bewusst stumm“. Durchgespielt mit festem Zufall (Saaten 7, 11): Coach-Partie, Sparring, Vertiefung (`tests/st4-lauf.mjs`), Meisterkurse (`kurse-lauf.js` spiele, gedachter Lernender).
-Aus den Daten: Lektion, Warum, Kofferpacken, Repertoire, Musterkarten, Begleiter, Blickschule, Widerlegung (wie `tools/zeigen-abdeckung.mjs`), Folgen, Vorrat-Folgen, Kapitel. Die Kürzung in `app.js` (zgKurz) ist nicht nachgebildet.
+Aus den Daten: Lektion, Warum, Kofferpacken, Repertoire (in der Sprechfassung wie im Sparring), Musterkarten, Begleiter, Blickschule, Widerlegung (wie `tools/zeigen-abdeckung.mjs`), Folgen, Vorrat-Folgen, Kapitel. Die Kürzung in `app.js` (zgKurz) ist nicht nachgebildet.
+Nicht gemessen: Unterschiede üben (RU.4 bis RU.6), die Übungen der Meisterkurse („Geht das hier?“, Selbst spielen), die Göring-Übung, der Kinderzugang.
 
-| Übungsform | Quelle | Blasen | ganz | Sätze | Stücke | stumm | bewusst stumm |
+| Übungsform | Quelle | Blasen | ganz | Stücke an Satzgrenzen | Stücke im Satz | stumm | bewusst stumm |
 |---|---|--:|--:|--:|--:|--:|--:|
 | Begleiter | aus Daten | 341 | 100 % | 0 % | 0 % | 0 % | 0 |
 | Blickschule | aus Daten | 1690 | 100 % | 0 % | 0 % | 0 % | 0 |
@@ -42,60 +45,58 @@ Aus den Daten: Lektion, Warum, Kofferpacken, Repertoire, Musterkarten, Begleiter
 
 ### Häufigste Fälle je Übungsform
 
-Stücke mit „ | “ an jedem Schnitt; stumm mit dem ersten Satz, für den kein Clip passt. Züge, Felder und Zahlen gleichgemacht (‹Zug›, ‹Zahl›).
+Stücke im Satz mit „ | “ an jedem Schnitt; stumm mit dem ersten Satz, für den kein Clip passt. Züge, Felder und Zahlen gleichgemacht (‹Zug›, ‹Zahl›).
 
-**Coach-Partie** – 239 Stücke, 0 stumm
+**Coach-Partie** – 239 Stücke im Satz, 0 stumm
 
-- Stücke (97×): „Der Gegner spielt \| g6.“
-- Stücke (21×): „Lg7 \| greift den Bauern auf d4 an.“
-- Stücke (8×): „e5 \| droht \| exf6.“
-- Stücke (8×): „Eröffnung: \| Damenbauernspiel.“
-- Stücke (7×): „Zug \| 1: \| e4 \| ist so gut wie \| d4.“
+- im Satz (97×): „Der Gegner spielt \| g6.“
+- im Satz (21×): „Lg7 \| greift den Bauern auf d4 an.“
+- im Satz (8×): „e5 \| droht \| exf6.“
+- im Satz (8×): „Eröffnung: \| Damenbauernspiel.“
+- im Satz (7×): „Zug \| 1: \| e4 \| ist so gut wie \| d4.“
 
-**Lektion** – 123 Stücke, 0 stumm
+**Lektion** – 123 Stücke im Satz, 0 stumm
 
-- Stücke (2×): „Dh5+. [2 Clips] \| Doppelangriff auf König und Läufer c5.“
-- Stücke (2×): „Dh8#. [2 Clips] \| Matt.“
-- Stücke (1×): „d4+. [2 Clips] \| Abzugsschach. Nur ...g5 blockt.“
-- Stücke (1×): „Da4+. [2 Clips] \| Die Dame gibt Schach und greift den Springer b4 zugleich an. Schwarz kann nicht beides decken.“
-- Stücke (1×): „Da4+. [2 Clips] \| Schach und Angriff auf den Läufer b4. Er muss beides lösen.“
+- im Satz (2×): „Dh5+. [2 Clips] \| Doppelangriff auf König und Läufer c5.“
+- im Satz (2×): „Dh8#. [2 Clips] \| Matt.“
+- im Satz (1×): „d4+. [2 Clips] \| Abzugsschach. Nur ...g5 blockt.“
+- im Satz (1×): „Da4+. [2 Clips] \| Die Dame gibt Schach und greift den Springer b4 zugleich an. Schwarz kann nicht beides decken.“
+- im Satz (1×): „Da4+. [2 Clips] \| Schach und Angriff auf den Läufer b4. Er muss beides lösen.“
 
-**Musterkarten** – 9 Stücke, 0 stumm
+**Musterkarten** – 9 Stücke im Satz, 0 stumm
 
-- Stücke (1×): „Blockiere d4 möglichst auf d5 und tausche vor allem aktive gegnerische Leichtfiguren. \| Prüfe jeden Tausch: \| Er darf Weiß keinen befreienden Vorstoß d4-d5 ermö“
-- Stücke (1×): „c3 \| bereitet d4 vor, d3 stützt e4. \| Entwickle deine Figuren und nutze Te1 zur Vorbereitung des Zentrumsdurchbruchs. \| Mit a4 erschwerst du ...b5. \| Der Spring“
-- Stücke (1×): „Das Griechische Geschenk braucht drei Dinge: \| e5 \| vertreibt den Springer f6, h4 stützt den Springer auf g5, die Dame kommt über h5 dazu. \| Rechne vor Lxh7+ je“
-- Stücke (1×): „Gegen ...c5 und ...Db6 verteidigst du b2 nicht passiv. \| Spiel Sc3 (nach ...Dxb2? \| folgt Sxd5!) oder dxc5. \| Tb1 \| geht in dieser Stellung nicht, dein Springer“
-- Stücke (1×): „Gegen 2.Sf3 hast du den Zug ...Lg4: \| Er fesselt den Springer an die Dame. \| Nach h3 Lxf3 Dxf3 e6 hast du das Läuferpaar abgegeben, aber Weiß hat keinen Vorteil“
+- im Satz (1×): „Blockiere d4 möglichst auf d5 und tausche vor allem aktive gegnerische Leichtfiguren. \| Prüfe jeden Tausch: \| Er darf Weiß keinen befreienden Vorstoß d4-d5 ermö“
+- im Satz (1×): „c3 \| bereitet d4 vor, d3 stützt e4. \| Entwickle deine Figuren und nutze Te1 zur Vorbereitung des Zentrumsdurchbruchs. \| Mit a4 erschwerst du ...b5. \| Der Spring“
+- im Satz (1×): „Das Griechische Geschenk braucht drei Dinge: \| e5 \| vertreibt den Springer f6, h4 stützt den Springer auf g5, die Dame kommt über h5 dazu. \| Rechne vor Lxh7+ je“
+- im Satz (1×): „Gegen ...c5 und ...Db6 verteidigst du b2 nicht passiv. \| Spiel Sc3 (nach ...Dxb2? \| folgt Sxd5!) oder dxc5. \| Tb1 \| geht in dieser Stellung nicht, dein Springer“
+- im Satz (1×): „Gegen 2.Sf3 hast du den Zug ...Lg4: \| Er fesselt den Springer an die Dame. \| Nach h3 Lxf3 Dxf3 e6 hast du das Läuferpaar abgegeben, aber Weiß hat keinen Vorteil“
 
-**Repertoire** – 199 Stücke, 0 stumm
+**Repertoire** – 199 Stücke im Satz, 0 stumm
 
-- Stücke (86×): „Das ist ein Fehler: \| er verliert etwa \| 1,5 \| Bauerneinheiten. \| Hier kannst du ihn bestrafen.“
-- Stücke (53×): „Hier kannst du ihn bestrafen: \| d4. \| Mögliche Fortsetzung: \| 4.d4 \| d6 \| 5.Sf3 \| Lb6 \| 6.a4.“
-- Stücke (26×): „Hier kannst du ihn bestrafen: \| d5. \| Mögliche Fortsetzung: \| 1…d5 \| 2.Lg2 \| Sc6 \| 3.c4 \| d4.“
-- Stücke (8×): „Hier kannst du ihn bestrafen: \| dxe5. \| Mögliche Fortsetzung: \| 4.dxe5 \| dxe5 \| 5.Dxd8+ [2 Clips] \| Kxd8 \| 6.Lxe5.“
-- Stücke (6×): „Hier kannst du ihn bestrafen: \| Kxf2. \| Mögliche Fortsetzung: \| 4.Kxf2 \| d5 \| 5.d4 \| dxe4 \| 6.Lb5+. [2 Clips]“
+- im Satz (106×): „Hier kannst du ihn bestrafen: \| dxe5.“
+- im Satz (86×): „Das ist ein Fehler: \| er verliert etwa \| 1,5 \| Bauerneinheiten. \| Hier kannst du ihn bestrafen.“
+- im Satz (7×): „Hier kannst du ihn bestrafen: \| Dxd8+. [2 Clips]“
 
-**Sparring** – 5 Stücke, 0 stumm
+**Sparring** – 5 Stücke im Satz, 0 stumm
 
-- Stücke (4×): „Gesucht war: \| exf4.“
-- Stücke (1×): „Gut, aber in deinem Repertoire spielst du \| Sbd2.“
+- im Satz (4×): „Gesucht war: \| exf4.“
+- im Satz (1×): „Gut, aber in deinem Repertoire spielst du \| Sbd2.“
 
-**Vertiefung** – 53 Stücke, 0 stumm
+**Vertiefung** – 53 Stücke im Satz, 0 stumm
 
-- Stücke (5×): „Abstand zum besten Zug: \| 0,5 \| Bauern.“
-- Stücke (3×): „c3 \| ist so gut wie \| Sf3.“
-- Stücke (3×): „Das erlaubt Weiß: \| Sh4 \| greift den Läufer auf f5 an.“
-- Stücke (3×): „Deine Antwort: \| hxg3. \| hxg3 \| schlägt den Läufer auf \| g3.“
-- Stücke (2×): „Am Ende hast du \| einen Läufer \| mehr.“
+- im Satz (5×): „Abstand zum besten Zug: \| 0,5 \| Bauern.“
+- im Satz (3×): „c3 \| ist so gut wie \| Sf3.“
+- im Satz (3×): „Das erlaubt Weiß: \| Sh4 \| greift den Läufer auf f5 an.“
+- im Satz (3×): „Deine Antwort: \| hxg3. \| hxg3 \| schlägt den Läufer auf \| g3.“
+- im Satz (2×): „Am Ende hast du \| einen Läufer \| mehr.“
 
-**Widerlegung** – 310 Stücke, 3 stumm
+**Widerlegung** – 310 Stücke im Satz, 3 stumm
 
-- Stücke (37×): „Deshalb war \| Lxd5 \| ein Fehler.“
-- Stücke (37×): „In der Partie kam \| Lxd5.“
-- Stücke (22×): „La2 \| ist die beste Verteidigung.“
-- Stücke (12×): „Sge7 \| ist ein stiller Zug.“
-- Stücke (9×): „Kg1 \| ist ein stiller Zug. \| Ebenso gut: \| Kh1.“
+- im Satz (37×): „Deshalb war \| Lxd5 \| ein Fehler.“
+- im Satz (37×): „In der Partie kam \| Lxd5.“
+- im Satz (22×): „La2 \| ist die beste Verteidigung.“
+- im Satz (12×): „Sge7 \| ist ein stiller Zug.“
+- im Satz (9×): „Kg1 \| ist ein stiller Zug. \| Ebenso gut: \| Kh1.“
 - stumm (3×): „Jeder andere Zug führt zum Matt.“
 
 ### Bildschirme ohne Lauf (offene Stellen aus `tools/ton-luecken.mjs`)
