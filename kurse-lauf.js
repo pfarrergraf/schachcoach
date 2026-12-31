@@ -201,9 +201,9 @@ export async function uebung(ctx,u,{nr=1,von=1}={}){const{B,say,acts,line,tick,a
 // gut oder auch gut → das Brett zeigt U.fen (bei „auch“ den Baumzug mit grünem Pfeil); Fehler → Grund, Widerlegung mit roten Pfeilen, dieselbe Stelle noch einmal;
 // beim zweiten Fehler zeigt die App den Zug. art 'engine' (Zug außerhalb des Baums): ctx.urteil(fen, san) → Verlust in Prozentpunkten wie urteile() in kapitel.js,
 // dann Gs.zug(…, {verlust}); ohne Urteil dieselbe Stelle noch einmal. sek ab dem Moment, in dem die Stellung steht. Knöpfe Tipp (Gs.tipp: die Übung zählt dann nicht)
-// und Überspringen (Gs.abbrechen). Zum Schluss Gs.bewerte(G, ctx.stand(), U, ctx.tag) und ctx.buche?(ergebnis).
+// und Überspringen (Gs.abbrechen). Zum Schluss Gs.bewerte(G, ctx.stand(), U, ctx.tag) und ctx.buche?(ergebnis); mit weiter:true (im Film) danach „Weiter“.
 // ctx = {B, say, acts, line, tick, alive, talk, hush, input, wert?, stand() → Lernstand, tag, urteil?(fen, san), buche?(ergebnis)}. Liefert {ende, abbruch, ergebnis}.
-export async function goeringUebung(ctx,Gs,G,U,{warte=ms=>new Promise(r=>setTimeout(r,ms))}={}){const{B,say,acts,line,tick,alive,talk,hush}=ctx,S=Gs.SATZ,klein=l=>Object.assign(l,{art:'klein'});
+export async function goeringUebung(ctx,Gs,G,U,{warte=ms=>new Promise(r=>setTimeout(r,ms)),weiter=false}={}){const{B,say,acts,line,tick,alive,talk,hush}=ctx,S=Gs.SATZ,klein=l=>Object.assign(l,{art:'klein'});
  let weck=()=>{};const warten=()=>new Promise(r=>weck=r),pause=ms=>Promise.race([warten(),warte(ms)]),halt=[S.ueberspringen,()=>{Gs.abbrechen(U);hush();B.can=null;weck('aus')}];
  const folge=async(fen,L,farbe)=>{const c=new Chess(fen);for(const z of L||[]){const m=mache(c,z);if(!m)break;B.set(c.fen(),{side:'w',last:m});B.arrows([[m.from,m.to,farbe]]);tick();if(await pause(1100)=='aus')return false}return true};
  hush();talk.replaceChildren();ctx.wert?.(null);B.can=null;B.set(U.fen,{side:'w'});line(SAETZE.ueben,null);say(S.los,'stat');let gefragt=false,geraten=null,schluss=false;
@@ -225,4 +225,6 @@ export async function goeringUebung(ctx,Gs,G,U,{warte=ms=>new Promise(r=>setTime
   const m=mache(new Chess(fen),z);B.set(U.fen,{side:'w',last:m});if(z!=san)B.arrows([[m.from,m.to,'#15781b']]);tick()}
  acts([]);let o=null;
  if(!U.abbruch&&['fertig','baum'].includes(U.ende)){if(!schluss)say(U.fehler.size?S.ende_fehler:S.ende,U.fehler.size?'stat':'good');o=Gs.bewerte(G,ctx.stand(),U,ctx.tag);ctx.buche?.(o)}
+ // im Film (weiter): Ergebnis und Schlussstellung bleiben stehen, bis „Weiter“ (WEITER_MS nur als Rückfall)
+ if(o&&weiter){acts(klein([['Weiter',()=>weck('weiter'),1]]));await Promise.race([warten(),warte(WEITER_MS)]);alive();acts([])}
  return{ende:U.ende,abbruch:!!U.abbruch,ergebnis:o}}

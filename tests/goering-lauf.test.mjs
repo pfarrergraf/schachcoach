@@ -49,15 +49,27 @@ test('Göring-Übung: zweimal falsch – die App zeigt den Zug mit grünem Pfeil
  assert.ok(texte(o).some(t=>t.includes(Gs.SATZ.zeige)));assert.equal(r.ergebnis.aeste.filter(a=>!a.ok).length,1,'ein Ast falsch');assert.ok(o.pfeile.some(a=>a[0]?.[2]=='#15781b'),'grüner Pfeil für den gezeigten Zug');
  assert.ok(['fertig','baum'].includes(r.ende));assert.ok(ziel)});
 
-test('Göring-Übung: Überspringen bucht nichts; ohne Urteil der Engine bleibt die Stelle',async()=>{const stand={},U=neu(G.punkte[0],stand);
+test('Göring-Übung: Überspringen bucht nichts',async()=>{const stand={},U=neu(G.punkte[1],stand);
  const o=ctxU(U,stand,{spieler:()=>null});const p=goeringUebung(o.ctx,Gs,G,U,{warte:w});
  for(let i=0;i<50&&!o.kn.some(k=>k[0]==Gs.SATZ.ueberspringen);i++)await w();o.druck(Gs.SATZ.ueberspringen);const r=await p;
- assert.equal(r.abbruch,true);assert.equal(r.ergebnis,null);assert.deepEqual(o.gebucht,[]);assert.deepEqual(Object.keys(stand.kap?.goering?.a||{}),[]);
- // Zug außerhalb des Baums ohne Engine: Satz, dieselbe Stelle, nichts gezählt
- const s2={},U2=neu(G.punkte[0],s2),aus=[];let fen0=null;
- const o2=ctxU(U2,s2,{urteil:()=>null,spieler:(U,n)=>{if(n==0){const c=new Chess(U.fen),m=c.moves().find(m=>{const x=new Chess(U.fen);x.move(m);return!G.N[epd(x.fen())]&&!U.leit.has(epd(x.fen()))&&!(G.N[epd(U.fen)]?.gesund||[]).some(g=>g.san==m)});fen0=U.fen;aus.push(m);return m}return richtig(U)}});
- const r2=await goeringUebung(o2.ctx,Gs,G,U2,{warte:w});
- if(aus[0]&&!G.N[epd(fen0)]){assert.ok(texte(o2).includes(Gs.SATZ.ohne_engine));assert.equal(U2.fehler.size,0)}assert.ok(['fertig','baum'].includes(r2.ende))});
+ assert.equal(r.abbruch,true);assert.equal(r.ergebnis,null);assert.deepEqual(o.gebucht,[]);assert.deepEqual(Object.keys(stand.kap?.goering?.a||{}),[])});
+
+// Zug außerhalb des Baums (Weiß am Zug, Stellung nur auf dem Leitweg einer Falle): ctx.urteil entscheidet; ohne Urteil dieselbe Stelle, nichts gezählt
+test('Göring-Übung: Zug außerhalb des Baums – ohne Urteil dieselbe Stelle, Verlust 20 ist ein Fehler, Verlust 2 „auch gut“',async()=>{
+ const z=G.fallen.find(z=>z.a=='s'&&[...z.pfad,...z.folge].some(x=>x.am=='w'&&!G.N[x.e])),p=G.punkte.find(p=>Gs.weit(z,p.e)!=null);
+ const lauf=async(urteil,seed)=>{const stand={},U=Gs.uebung(G,stand,p,{tag:1,rng:zufall(seed),ziel:z.id}),q={fen:null,urteile:0};
+  const o=ctxU(U,stand,{urteil:(f,san)=>{q.urteile++;return urteil(q.urteile)},spieler:U=>{const e=epd(U.fen);if(!G.N[e]&&U.leit.has(e)&&!q.fen){q.fen=U.fen;
+    return new Chess(U.fen).moves().find(m=>{const c=new Chess(U.fen);c.move(m);return m!=U.leit.get(e)&&!G.N[epd(c.fen())]&&!U.leit.has(epd(c.fen()))})}return richtig(U)}});
+  const r=await goeringUebung(o.ctx,Gs,G,U,{warte:w});return{r,U,q,T:texte(o),o}};
+ const such=async urteil=>{for(let s=1;s<40;s++){const x=await lauf(urteil,s*123457);if(x.q.fen)return x}assert.fail('Stellung außerhalb des Baums nicht erreicht')};
+ const a=await such(()=>null);assert.ok(a.T.includes(Gs.SATZ.ohne_engine));assert.equal(a.U.fehler.size,0);assert.ok(a.o.sets.filter(f=>f==a.q.fen).length>=2,'dieselbe Stelle');
+ const b=await such(()=>20);assert.ok(b.T.some(t=>t.includes(Gs.SATZ.nochmal)));assert.equal(b.U.fehler.size,1);
+ const c=await such(()=>2);assert.ok(c.T.includes(Gs.SATZ.auch));assert.equal(c.U.fehler.size,0);assert.ok(['fertig','baum'].includes(c.r.ende))});
+
+// Im Film bleibt das Ergebnis stehen, bis „Weiter“ (weiter:true); ohne weiter endet die Übung sofort
+test('Göring-Übung: mit weiter:true wartet das Ende auf „Weiter“',async()=>{const stand={},U=neu(G.punkte[1],stand),o=ctxU(U,stand);let fertig=false;
+ const p=goeringUebung(o.ctx,Gs,G,U,{warte:ms=>ms>=6e5?new Promise(()=>{}):w(),weiter:true}).then(r=>(fertig=true,r));
+ for(let i=0;i<400&&!o.kn.some(k=>k[0]=='Weiter');i++)await w();assert.equal(fertig,false);assert.ok(o.gebucht.length==1,'schon gebucht');o.druck('Weiter');const r=await p;assert.ok(fertig&&!r.abbruch)});
 
 // Film: ctx.ueben nach dem letzten Bild jedes Schritts im Fluss, nicht für übersprungene Schritte
 function ctxFilm(zuege,{aktion}={}){const o={ges:[],kn:[],geuebt:[],stellen:[]};let fen=null;

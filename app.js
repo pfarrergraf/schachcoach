@@ -1349,7 +1349,7 @@ function kursStart(id,ab=1,zu=null){start('Meisterkurs',async()=>{wert(null,1);c
  // GG.7: Göring-Gambit – Übungsbaum erst beim Öffnen dieses Kurses (Worker in kapitel/goering-stand.js); nach Schritt p.nach jedes Übungspunkts übt der Lernende (GG.6),
  // gebucht in stand.kap.goering (ohne Lernstand nur für diese Sitzung); nach dem Film „Weiter üben“ mit dem nächsten fälligen Ziel
  const GU=id=='e-goering'?import('./kapitel/goering-stand.js').then(async m=>({m,G:await m.lade(K)})).catch(()=>null):null,GT={},gst=()=>LZ||GT;
- const gUeb=async(g,p,o)=>{await lernen().catch(()=>{});a();await Kl.goeringUebung({B,say,acts,line,tick,alive:a,talk:$('#talk'),hush,input,wert:kw,stand:gst,tag:Ln.tag(),urteil:kursVerlust,buche:()=>save()},g.m,g.G,g.m.uebung(g.G,gst(),p,{tag:Ln.tag(),...o}));a()};
+ const gUeb=async(g,p,o)=>{await lernen().catch(()=>{});a();await Kl.goeringUebung({B,say,acts,line,tick,alive:a,talk:$('#talk'),hush,input,wert:kw,stand:gst,tag:Ln.tag(),urteil:kursVerlust,buche:()=>save()},g.m,g.G,g.m.uebung(g.G,gst(),p,{tag:Ln.tag(),...o}),{weiter:!!o.kapitel});a()};
  const ueben=GU&&(async nr=>{const g=await GU;a();for(const p of g?g.G.punkte.filter(p=>p.nach==nr):[])await gUeb(g,p,{kapitel:true})});
  for(;;){await Kl.spiele({B,say,acts,bar,line,tick,alive:a,talk:$('#talk'),hush,quiet:V.quiet,...zgPlayer(a),input,wert:f=>kw(f?Ku.wertVon(W,f):null),
    stelle:nr=>lernen().then(()=>{if(Ln.kursGesehen(LZ,id,nr))Ln.speichern(LZ)}).catch(()=>{}),frage:e=>lernen().then(()=>{Ln.kursFrage(LZ,kurKat(),id,e,KK.find(k=>k.nr==e.nr)||null);save()}).catch(()=>{}),
