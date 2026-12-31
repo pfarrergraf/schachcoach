@@ -15,6 +15,10 @@ Spur fertig (KV.1–KV.3 abgehakt, `done: true`). Offen ist nur die Verdrahtung 
 - Tests: `tests/kv3-goering.test.mjs` (5), `tests/kv-uebung.test.mjs` angepasst. Browserprobe `tests/kv3-sicht.mjs` (390×800, 412×790, hell/dunkel) grün:
   Fehler → dieselbe Stelle, Muster-Frage, Karte mit Ast bzw. Falle als Nächstes, Überspringen, Zum Inhalt → Fallen, Kurs bleibt „nicht begonnen“.
 - Spur-Gate: 2361 pass, 0 fail; `tools/check.mjs` ok.
+- London-Probe `tests/kv2-sicht.mjs` nach der Änderung erneut grün (gemeinsame `karte()`, `await(GU||kvV())`).
+- Bewusst Göring-Verhalten (KV.3: „Göring bleibt im Verhalten gleich“), damit es bei der Abnahme nicht überrascht: Göring spricht keine Frage „Was machst du, wenn …?“
+  (die Unterzeile im Inhalt steht trotzdem da); 82 Äste statt 6 Antworten; „Nächste“ bringt einen Ast in Arbeit bis zu dreimal hintereinander (wie „Weiter üben“, Schwaches zuerst
+  bis drei richtig am Tag; London mischt mit `ohne`); ist unter „Fallen vermeiden“ nichts fällig, nennt die Karte den Satz über Äste und zwei Tage. Soll das wie London werden, wäre das ein eigener Punkt.
 
 ## Stand 31.12. (KV.2 Teil 3 fertig, KV.2 abgehakt)
 
