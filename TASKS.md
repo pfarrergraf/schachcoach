@@ -1216,3 +1216,28 @@ offene Fragen mit der sinnvollsten Annahme lösen und im Status nennen, dann den
 - [x] GG.5 `docs/meisterkurse/goering.md`: ein Blatt „wenn er a, dann du b“, Quellen, Rechentiefe, was ungeprüft ist; im Status Sachkern für den Merkspruch und vollständige Verdrahtungsliste. Dann `done`.
 - [x] GG.7 **Einbau in die App (Integrator 31.12., Wortlaut in `handoff/answers/gg.md`, gg-einbau1):** Üben (GG.6) und Kapitel (GG.4) laufen in der App; Stand je Ast und Falle sichtbar, samt dem, was zum Meistern noch fehlt;
   schlanker Export höchstens 150 KB, Laden blockiert die Oberfläche nicht; andere Kurse und `vorstoss` unverändert. Browserprobe 390×800 und 412×790, hell und dunkel. `sw.js`, `kapitel.js`, `kurse/index.json` und Merkspruch macht der Integrator.
+
+## KV – Meisterkurse: springen, gezielt üben, Varianten abfragen (Eigentümer 31.12., nach dem London-Kurs)
+
+Wunsch: „Ich will an eine bestimmte Stelle im Kurs springen und sie immer wieder vertiefen“, „direkt zur Übung ‚15 Züge durchhalten‘“ und
+„je nachdem, was Schwarz macht, soll ich so oder so reagieren, da muss es eine Abfrage geben“. Gilt für alle Meisterkurse (`kurse/*.json`).
+
+- [ ] KV.1 **Springen im Kurs:** (a) Leiste unter dem Brett zum Ziehen und Antippen, mit Marken an den Kapitelgrenzen (`teile[].k`); beim Ziehen steht der
+  Kapitelname da, Loslassen springt an den Schritt. (b) Kapitelliste („Inhalt“) aus dem laufenden Kurs und vor dem Start: Kapitel, Fallen und Vertiefungen erkennbar, dazu die Übungen
+  aus `ueben` als eigene Einträge („15 Züge durchhalten“, „Matt setzen“), Tippen startet sie sofort. (c) Ist ein Kurs schon bis zum Ende gesehen, öffnet die Karte
+  zuerst diesen Inhalt statt den Film von vorn. (d) Kapitel merken („Immer wieder üben“), Gemerktes steht oben. Springen verfälscht den Lernstand nicht: übersprungene Fragen gelten
+  nicht als beantwortet. Trefferfläche mindestens 44 px, bedienbar mit Tastatur und Vorlesehilfe.
+- [ ] KV.2 **„Was machst du, wenn …?“ – Pilot London** (`e-london`, der Lernende hat Weiß): Er spielt die ersten Züge selbst, dann nennt der Coach je Runde eine Antwort
+  von Schwarz in Worten („Was machst du, wenn Schwarz deinen Läufer mit dem Läufer angreift?“, „… wenn die Dame nach b6 kommt?“), führt sie aus, und der Lernende zieht.
+  Vier bis sechs Hauptantworten von Schwarz und alle belegten Fallen beider Seiten; Auswahl nach Häufigkeit (mit n) und nach Gefahr. Danach je Antwort zwei bis vier Folgezüge weiter. Bei einem schlechten Zug:
+  Widerlegung zeigen, Grund in einem Satz, dieselbe Stelle noch einmal; gleich gute Züge gelten. Reihenfolge gemischt, Schwaches kommt öfter. Karte am Ende:
+  welche Antwort und welche Falle sitzt (dreimal hintereinander richtig, an mindestens zwei Tagen), was noch fehlt. Zusätzlicher Einstieg im Inhalt (KV.1) als
+  „Varianten abfragen“ und „Fallen vermeiden“. Vorbild und Wiederverwendung: `kapitel/goering-stand.js`, `goeringUebung`/`goeringStand` in `kurse-lauf.js`;
+  daraus einen allgemeinen Teil für alle Kurse machen, Göring bleibt im Verhalten gleich. Daten: `kurse/varianten/e-london.json`, jede Stellung und jeder akzeptierte Zug mit Stockfish Tiefe 24 oder mehr geprüft
+  (`~/.local/bin/stockfish`), Häufigkeit nur mit Quelle und n. Export höchstens 150 KB, Laden blockiert die Oberfläche nicht.
+- [ ] KV.3 **Göring in denselben Einstieg:** Inhalt, Varianten und Fallen des Göring-Kurses erscheinen an derselben Stelle wie bei London. Danach `done`.
+  Italienisch, Caro-Kann, Drache und Slawisch folgen erst, wenn der Eigentümer London abgenommen hat (eigener Abschnitt).
+
+Grenzen: Dateien `kurse-lauf.js`, `kurse-seite.js`, `kurse.html`, `app.js` (nur Kurskarte und Einstieg), `style.css` (eigene Klassen), `kapitel/goering-stand.js`, neue Module, `kurse/varianten/**`, eigene Tests,
+`lanes/status/kv.md`. Nicht: `sw.js`, `kapitel.js`, `kurse/index.json`, `audio/**`, `kinder/**`, andere Kurse; was dort nötig ist, als Verdrahtung im Beiblatt, darauf nicht warten. Kein Push, kein Deploy, keine GPU.
+Neue feste Sätze für die Stimme sammeln (`tools/stimme.mjs`), aufnehmen macht der Integrator. Browserprobe 390×800 und 412×790, hell und dunkel, Bilder ansehen; Gate grün je Punkt.
