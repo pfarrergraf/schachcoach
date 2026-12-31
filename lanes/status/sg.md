@@ -105,11 +105,11 @@
   „Satzvorlagen mit Zug nach Häufigkeit“: jede Vorlage aus FEST von `coachpartie.js`, `vertiefung.js`, `widerlegung.js`, `warum.js` mit Zug-Platz und jeder
   Grund (Teilsatz), gezählt im angezeigten Text (Coach-Partie, Sparring, Vertiefung mit Saaten 7, 11, 13, 17, 19, 23; Widerlegung und Warum aus Daten),
   gleicher Wortlaut aus mehreren Dateien eine Zeile. Je Vorlage: Treffer, davon heute schon ganz, verschiedene Füllungen, je Platz die gemessenen Werte und
-  die Grenze (Zug aus Daten: Vorrat 586 Gegnerzüge / 579 Antworten, Baum 247; sonst 768 als Obergrenze), ganze Aufnahmen = Produkt, Größe (14 Zeichen/s,
+  die Grenze (Zug aus Daten: Vorrat 586 Gegnerzüge / 578 Antworten, Auswahl wie `Vt.ebene`; Baum 247; Fallen 14; sonst 768 als Obergrenze; Plätze ohne bekannte Menge: „offen“, kein Vorschlag), ganze Aufnahmen = Produkt, Größe (14 Zeichen/s,
   36 kbit/s), heute gesprochen (umgeformt / am Doppelpunkt / im Satz / Grund), Vorschlag (ganz bis 5 000 Clips). **Ergebnis:** 33 gemessene Vorlagen, die heute
-  nicht ganz klingen, wären mit **16 331 Clips, ≈ 191 MB** ganz (Obergrenze; alle 91 kleinen Vorlagen zusammen 59 656 Clips, ≈ 826 MB). Zwei Züge oder Zug × Zahl
+  nicht ganz klingen, wären mit **15 965 Clips, ≈ 188 MB** ganz (Obergrenze; alle 80 kleinen Vorlagen zusammen 50 842 Clips, ≈ 688 MB). Zwei Züge oder Zug × Zahl
   (gleich, ungenau, fehler, abw*, droht, klein, kostet …): Hunderttausende Clips → umgeformt lassen. Zweite Ebene der Vertiefung (13 925 Stellungen im Vorrat):
-  1 204 Anteilsätze (≈ 14 MB), 4 500 Antwort-Blasen mit Grund (≈ 99 MB). Test: `tests/sg3.test.mjs` (Plätze, Zählen, Zusammenlegen, Produkt, Zeile).
+  578 + 20 + 678 Sätze zu Anteil, „Fast immer“, „beste Verteidigung“; 4 500 Antwort-Blasen mit Grund als ein Clip (≈ 99 MB). Test: `tests/sg3.test.mjs` (Plätze, Zählen, Zusammenlegen, Produkt, Zeile; Wortplätze nur aus ihrer Liste, Abzug zählt nicht als „greift“; gemessen ≤ Grenze; Zugfolge unbegrenzt; unbekannte Menge offen).
   Die zweite Hälfte von SG.3 („`segments()` bevorzugt den ganzen Clip … Test mit gedachtem Index“) steht in `tests/sg3.test.mjs` (erste Tests) und `tests/sg2.test.mjs`.
 
 ## Nächster Schritt

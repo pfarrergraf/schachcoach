@@ -118,13 +118,18 @@ export function bericht(je,{rec=false,sek=0,saaten=[7,11],stellen=[]}={}){const 
 // (Werte wie tools/stimme.mjs), Wort (Figur, Seite …). Ganze Aufnahmen = Produkt der Plätze; ein Zug zählt mit den Zügen, die die Daten
 // kennen (Vorrat, Baum des Repertoires), sonst mit 768 (Antwort der Engine oder Zug des Lernenden: Obergrenze). Größe aus der Länge des
 // gesprochenen Satzes (norm, 14 Zeichen/s, 36 kbit/s).
-const ZUG='…?(?:[KDTLS][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8]|0-0(?:-0)?)(?:=[DTLS])?[+#]?',ZUGNAMEN=new Set(['zug','best','haupt','anders','antwort','plan','falsch']);
+const ZUG='…?(?:[KDTLS][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8]|[a-h][1-8]|0-0(?:-0)?)(?:=[DTLS])?[+#]?',ZUGNAMEN=new Set(['zug','best','haupt','anders','antwort','plan','falsch','nicht']);
+// Wörter aus festen Listen (wie tools/stimme.mjs WERTE): nur diese Wörter passen auf den Platz, sonst schluckt er Nachbartext (Abzug als „greift“)
+const AKK=['den Bauern','den Springer','den Läufer','den Turm','die Dame','den König'],FIGD=['dem Bauern','dem Springer','dem Läufer','dem Turm','der Dame','dem König'],
+ WORTE={art:AKK.slice(0,5),hinter:AKK,mit:FIGD,dem:FIGD,wer:['Der Bauer','Der Springer','Der Läufer','Der Turm','Die Dame'],seite:['Weiß','Schwarz'],gegner:['Weiß','Schwarz'],ihn:['ihn','sie']};
 export function platz(t,i,n){const vor=t.slice(0,i),nach=t.slice(i);
  if(n=='f'||(n=='z'&&/(?:auf|von|Feld) $/.test(vor)))return{art:'feld',re:'[a-h][1-8]',max:64};
  if(n=='z'&&/^\{z\} Zehntel/.test(nach))return{art:'zahl',re:'\\d+',max:null};
  if(ZUGNAMEN.has(n)||n=='z')return{art:'zug',re:ZUG,max:768};
- if(n=='cp')return{art:'zahl',re:'\\d+,\\d',max:201};if(['nr','n','platz','p','g','s'].includes(n))return{art:'zahl',re:'\\d+',max:{nr:40,n:3,platz:3,p:99}[n]??null};
- const W={seite:2,gegner:2,art:5,hinter:6,dem:6,mit:6,wer:5,l:16,ihn:2};return{art:'wort',re:n=='name'||n=='titel'?'[^;.]+?':'[^.:;,]+?',max:W[n]??null}}
+ if(n=='folge')return{art:'zug',re:ZUG+'(?: '+ZUG+')*',max:Infinity}; // Zugfolge: ganz nicht aufnehmbar
+ if(n=='cp'||n=='zahl')return{art:'zahl',re:'[+-]?\\d+,\\d',max:201};if(['nr','n','platz','p','g','s'].includes(n))return{art:'zahl',re:'\\d+',max:{nr:40,n:3,platz:3,p:99}[n]??null};
+ if(WORTE[n])return{art:'wort',re:WORTE[n].join('|'),max:WORTE[n].length};
+ return{art:'wort',re:n=='name'||n=='titel'?'[^;.]+?':'[^.:;,]+?',max:{l:16}[n]??null}}
 export function vorlage(datei,k,t){const P=[],re=t.replace(/\{(\w+)\}|[.*+?^${}()|[\]\\]/g,(m,n,i)=>{if(!n)return'\\'+m;const p={n,...platz(t,i,n)};P.push(p);return`(${p.re})`});
  const teil=/^[a-zäöü]/.test(t)&&!/[.!?]$/.test(t);return{datei,k,t,teil,P,re:new RegExp((teil?'(?<![\\p{L}])':'(?<=^|\\s)')+re+(teil?'(?![\\p{L}])':'(?=\\s|$)'),'gu')}}
 // alle Vorlagen mit Zug-Platz und alle Gründe; FEST je Datei: {datei: FEST}
@@ -145,25 +150,25 @@ const mb=z=>z/1e6<.1?'< 0,1 MB':(z/1e6).toFixed(1).replace('.',',')+' MB',tsd=n=
 // Bericht: daten = {zug: {Datei.Schlüssel.Platz: Zahl der Züge aus den Daten}, ganz: {Datei.Schlüssel: Zahl der verschiedenen ganzen Sätze aus den Daten}},
 // sprich = Schlüssel aus coachpartie.js SPRICH, knopf = Schlüssel, die nur auf Knopfdruck kommen (nie durchgespielt), saaten
 export function vorlagenBericht(o,{daten={zug:{},ganz:{}},sprich=new Set,knopf=new Set,saaten=[],grenze=5000}={}){
- const z=[],L=[...o].filter(([v,x])=>x.n||!v.teil||v.P.length).map(([v,x])=>{const id=v.datei+'.'+v.k,Q=v.quellen||[id],Pz=v.P.map((p,i)=>{const d=Q.map(q=>daten.zug[q+'.'+p.n]).find(x=>x!=null);return{...p,gem:x.Z[i].size,max:p.art=='zug'?d??768:p.max??x.Z[i].size,ausDaten:p.art=='zug'&&d!=null}});
-  const dg=Q.map(q=>daten.ganz[q]).find(x=>x!=null),ganz=dg??Pz.reduce((a,p)=>a*Math.max(1,p.max),1),obergrenze=dg==null&&Pz.some(p=>p.art=='zug'&&!p.ausDaten),
+ const z=[],L=[...o].filter(([v,x])=>x.n||!v.teil||v.P.length).map(([v,x])=>{const id=v.datei+'.'+v.k,Q=v.quellen||[id],Pz=v.P.map((p,i)=>{const d=Q.map(q=>daten.zug[q+'.'+p.n]).find(x=>x!=null);return{...p,gem:x.Z[i].size,max:d??p.max,ausDaten:d!=null}});
+  const dg=Q.map(q=>daten.ganz[q]).find(x=>x!=null),offen=dg==null&&Pz.some(p=>p.max==null),bekannt=Pz.reduce((a,p)=>a*Math.max(1,p.max??1),1),ganz=offen?null:dg??bekannt,obergrenze=dg==null&&Pz.some(p=>p.art=='zug'&&!p.ausDaten),
    lang=x.n?x.laenge/x.n:norm(v.teil?'Das '+v.t+'.':v.t).length+Pz.filter(p=>p.art=='zug').length*14;
-  return{v,id:Q.join(', '),x,Pz,ganz,obergrenze,lang,heute:Q.some(q=>sprich.has(q.replace(/^coachpartie\.js\./,'')))&&Q.some(q=>q.startsWith('coachpartie.js.'))?'umgeformt (sprich)':v.teil?'im Satz (Grund)':/:\s*\{\w+\}/.test(v.t)?'am Doppelpunkt':'im Satz'}});
- L.sort((a,b)=>b.x.n-a.x.n||a.ganz-b.ganz||a.id.localeCompare(b.id));
- const zelle=s=>String(s).replace(/\|/g,'\\|'),pl=p=>`${p.n}: ${p.art}${p.art=='zug'?` ${p.gem} gemessen, ${p.ausDaten?p.max+' aus Daten':'bis 768'}`:` ${p.gem} gemessen${p.max!=null?', bis '+p.max:''}`}`;
+  return{v,id:Q.join(', '),x,Pz,ganz,offen,bekannt,obergrenze,lang,heute:Q.some(q=>sprich.has(q.replace(/^coachpartie\.js\./,'')))&&Q.some(q=>q.startsWith('coachpartie.js.'))?'umgeformt (sprich)':v.teil?'im Satz (Grund)':/:\s*\{\w+\}/.test(v.t)?'am Doppelpunkt':'im Satz'}});
+ L.sort((a,b)=>b.x.n-a.x.n||(a.ganz??Infinity)-(b.ganz??Infinity)||a.id.localeCompare(b.id));
+ const zelle=s=>String(s).replace(/\|/g,'\\|'),pl=p=>`${p.n}: ${p.art}${p.art=='zug'?` ${p.gem} gemessen, ${p.ausDaten?p.max+' aus Daten':p.max==Infinity?'Zugfolge':'bis 768'}`:` ${p.gem} gemessen${p.max!=null?', '+(p.ausDaten?p.max+' aus Daten':'bis '+p.max):', Menge offen'}`}`,gz=n=>n==Infinity?'unbegrenzt':tsd(n);
  z.push(`Stand ${new Date().toISOString().slice(0,10)}, \`node tools/ton-ganz.mjs --vorlagen --schreiben\`: Coach-Partie, Sparring, Vertiefung durchgespielt (Saaten ${saaten.join(', ')}), Widerlegung und Warum aus Daten.`,
   `**Ganze Aufnahmen** = so viele Clips bräuchte die Vorlage, damit jeder angezeigte Satz eine Aufnahme ist: Produkt der Plätze. Ein Zug zählt mit den Zügen, die die Daten kennen („aus Daten“: Vorrat, Baum), sonst mit 768 (Engine oder Lernender: **Obergrenze**, mit ≤ markiert). Gründe als eigener Satz „Das schlägt den Läufer auf g3.“ (Zug davor als eigener Satz). Größe: mittlere Länge des gesprochenen Satzes × Zahl × ${Math.round(KB)} Byte je Zeichen (14 Zeichen/s, 36 kbit/s).`,
-  `**davon schon ganz** = Treffer in Blasen, die heute schon ein ganzer Clip sind (aus Daten gesammelt, etwa im Baum). **Vorschlag** (KAI entscheidet): ganz aufnehmen, wenn höchstens ${tsd(grenze)} Clips; sonst so lassen (umgeformt: jeder Zug ein eigener ganzer Satz). „Nur auf Knopfdruck“ = Blatt „Coach fragen“, nie durchgespielt (Werte aus den Daten, wo endlich).`,'',
+  `**davon schon ganz** = Treffer in Blasen, die heute schon ein ganzer Clip sind (aus Daten gesammelt, etwa im Baum). **Vorschlag** (KAI entscheidet): ganz aufnehmen, wenn höchstens ${tsd(grenze)} Clips; sonst so lassen (umgeformt: jeder Zug ein eigener ganzer Satz). **offen** = ein Platz hat keine bekannte Menge (Name, Bewertung in Worten …): keine Zahl, kein Vorschlag, nicht in der Summe. „Nur auf Knopfdruck“ = Blatt „Coach fragen“, nie durchgespielt (Werte aus den Daten, wo endlich).`,'',
   '| Vorlage | Quelle | gemessen | davon schon ganz | verschieden | Plätze | ganze Aufnahmen | Größe ganz | heute gesprochen | Vorschlag |','|---|---|--:|--:|--:|---|--:|--:|---|---|');
- for(const r of L){const gr=r.ganz*r.lang*KB;
-  z.push(`| „${zelle(r.v.t)}“ | \`${r.id}\` | ${r.x.n||(knopf.has(r.v.k)&&r.v.datei=='coachpartie.js'?'nur auf Knopfdruck':0)} | ${r.x.ganz} | ${r.x.F.size} | ${zelle(r.Pz.map(pl).join('; '))} | ${r.obergrenze?'≤ ':''}${tsd(r.ganz)} | ${r.obergrenze?'≤ ':''}${mb(gr)} | ${r.heute} | ${r.ganz<=grenze?'ganz aufnehmen':'so lassen'} |`)}
- const ja=L.filter(r=>r.ganz<=grenze),sum=a=>a.reduce((s,r)=>s+r.ganz,0),gross=a=>a.reduce((s,r)=>s+r.ganz*r.lang*KB,0);
+ for(const r of L){const gr=r.offen?null:r.ganz*r.lang*KB;
+  z.push(`| „${zelle(r.v.t)}“ | \`${r.id}\` | ${r.x.n||(knopf.has(r.v.k)&&r.v.datei=='coachpartie.js'?'nur auf Knopfdruck':0)} | ${r.x.ganz} | ${r.x.F.size} | ${zelle(r.Pz.map(pl).join('; '))} | ${r.offen?(r.bekannt>grenze?'> '+gz(r.bekannt):'offen'):(r.obergrenze?'≤ ':'')+gz(r.ganz)} | ${r.offen?'offen':r.ganz==Infinity?'–':(r.obergrenze?'≤ ':'')+mb(gr)} | ${r.heute} | ${r.offen?(r.bekannt>grenze?'so lassen':'Größe offen'):r.ganz<=grenze?'ganz aufnehmen':'so lassen'} |`)}
+ const ja=L.filter(r=>!r.offen&&r.ganz<=grenze),sum=a=>a.reduce((s,r)=>s+r.ganz,0),gross=a=>a.reduce((s,r)=>s+r.ganz*r.lang*KB,0);
  const off=ja.filter(r=>r.x.n>r.x.ganz);
  z.push('',`Summe „ganz aufnehmen“: ${ja.length} Vorlagen, ${tsd(sum(ja))} Clips, ${mb(gross(ja))} (Obergrenze). Davon gemessen und heute nicht ganz: ${off.length} Vorlagen, ${tsd(sum(off))} Clips, ${mb(gross(off))}.`);
  return{text:z.join('\n'),L}}
 
 // Was die Daten endlich machen: Züge des Gegners mit Anteil und eigene Antworten aus vertiefung.json und allen Paketen des Vorrats (zweite
-// Ebene der Vertiefung: Vt.ebene), Züge des Repertoires (Baum). Je Satz der Vertiefung die verschiedenen ganzen Sätze, wie sie dastehen.
+// Ebene der Vertiefung: Auswahl wie Vt.ebene, ohne den Grund zu rechnen), Namen der Fallen im Vorrat, Züge des Repertoires (Baum). Je Satz der Vertiefung die verschiedenen ganzen Sätze, wie sie dastehen.
 export async function vorlagenDaten(){const Vt=await import('../vertiefung.js'),Vr=await import('../vorrat.js'),{baum,zuege}=await import('../baum.js'),{de}=await import('../explain.js'),{Chess}=await import('../chess.js');
  const g={anteil:new Set,fastImmer:new Set,selten:new Set,beste:new Set,frage:new Set,antwort:new Set},Mg=new Set,Ma=new Set,Mb=new Set,SEITE={w:'Weiß',b:'Schwarz'};
  const zweig=(a,seite)=>{const gg=SEITE[seite=='w'?'b':'w'],k=a.anteil>=0.95?'fastImmer':Vt.anteilText(a.anteil)?'anteil':a.beste?(a.anteil==null?'beste':'selten'):null;Mg.add(norm(de(a.zug)));
@@ -171,11 +176,13 @@ export async function vorlagenDaten(){const Vt=await import('../vertiefung.js'),
  for(const E of Object.values(json('vertiefung.json').e||{}))for(const a of E.antworten||[])zweig(a,E.seite);
  for(const f of fs.readdirSync(new URL('../vorrat/',import.meta.url)).filter(f=>/^[a-z]+\.json$/.test(f))){const P=json('vorrat/'+f);
   for(const k of Object.keys(P.k)){const S=Vr.stellung(P,k+' 0 1');if(!S||S.eigen)continue;const b=Vr.bester(P,k+' 0 1');
-   for(const z of S.z.filter(z=>(z.a||0)>=Vr.K.ANTEIL_MIN||z===b)){const c=new Chess(k+' 0 1');try{c.move(z.m)}catch{continue}const a=Vr.folgezug(P,c.fen());
+   const W=S.z.filter(z=>(z.a||0)>=Vt.K.ANTEIL_MIN).sort((x,y)=>y.a-x.a).slice(0,Vt.K.EBENE_MAX);if(b&&!W.includes(b))W.push(b); // Auswahl wie Vt.ebene
+   for(const z of W){const c=new Chess(k+' 0 1');try{c.move(z.m)}catch{continue}const a=Vr.folgezug(P,c.fen());
     zweig({zug:z.m,anteil:z.a,beste:z===b,antwort:a?.m},P.seite)}}}
+ const Fa=new Set;for(const f of fs.readdirSync(new URL('../vorrat/',import.meta.url)).filter(f=>/^[a-z]+\.json$/.test(f)))for(const k of Object.values(json('vorrat/'+f).k))for(const z of k.z||[])if(z.fa)Fa.add(z.fa);
  for(const f of ['weiss','schwarz']){const B=baum(json('repertoire.json'),f);for(const n of Object.values(B.K))for(const [m] of zuege(n))Mb.add(norm(de(m)))}
  const zug={'vertiefung.js.anteil.zug':Mg.size,'vertiefung.js.fastImmer.zug':Mg.size,'vertiefung.js.selten.zug':Mg.size,'vertiefung.js.beste.zug':Mg.size,'vertiefung.js.frage.zug':Mg.size,'vertiefung.js.antwort.zug':Ma.size,
-  'coachpartie.js.repertoire.haupt':Mb.size,'coachpartie.js.gleichBaum.best':Mb.size,'coachpartie.js.aAntwort.antwort':Mb.size,'coachpartie.js.aAnteil.anders':Mb.size,'coachpartie.js.aStatt.anders':Mb.size};
+  'coachpartie.js.repertoire.haupt':Mb.size,'coachpartie.js.gleichBaum.best':Mb.size,'coachpartie.js.aAntwort.antwort':Mb.size,'coachpartie.js.aAnteil.anders':Mb.size,'coachpartie.js.aStatt.anders':Mb.size,'coachpartie.js.kFalle.name':Fa.size};
  return{zug,ganz:Object.fromEntries(Object.entries(g).map(([k,S])=>['vertiefung.js.'+k,S.size]))}}
 
 // Abschnitt zwischen <!-- stand:anfang --> und <!-- stand:ende --> in docs/ton-ganz.md; der Rest der Datei bleibt

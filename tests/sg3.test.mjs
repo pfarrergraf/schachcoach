@@ -57,3 +57,10 @@ test('SG.3: Vorlagen – Plätze, Zählen im angezeigten Text, gleiche Gründe e
  assert.equal(r('greift').ganz,5*64);assert.ok(!r('greift').obergrenze);assert.equal(r('still').ganz,1);
  assert.match(text,/\| „greift \{art\} auf \{z\} an“ \| `widerlegung\.js\.greift, warum\.js\.greift` \| 1 \| 1 \|/);
  assert.match(text,/≤ 307 200 \|.*\| so lassen \|/)});
+test('SG.3: Vorlagen – Wortplätze nur aus ihrer Liste, Zugfolge unbegrenzt, unbekannte Menge offen',()=>{
+ const V=vorlagenVon({'widerlegung.js':{greift:'greift {art} auf {z} an',abzug:'greift mit {mit} auf {f} {art} auf {z} an'},'coachpartie.js':{kFolge:'So geht es nach {zug} weiter: {folge}.',wo:'Gegen {gegen} ist {zug} dein Zug, hier nicht.'}});
+ const o=vorlagen([{form:'Widerlegung',t:'Lc4 greift mit dem Läufer auf c4 den Bauern auf f7 an.'},{form:'Coach-Partie',t:'So geht es nach Sf3 weiter: Sc6 Lb5 a6.'}],V),n=k=>o.get(V.find(v=>v.k==k)).n;
+ assert.equal(n('greift'),0,'Abzug zählt nicht als „greift“');assert.equal(n('abzug'),1);assert.equal(n('kFolge'),1);
+ const {L,text}=vorlagenBericht(o,{}),r=k=>L.find(x=>x.v.k==k);
+ for(const x of L)for(const p of x.Pz)if(p.max!=null)assert.ok(p.gem<=p.max,x.v.k+'.'+p.n+': gemessen höchstens Grenze');
+ assert.equal(r('kFolge').ganz,Infinity);assert.ok(r('wo').offen);assert.match(text,/„Gegen \{gegen\}.*\| offen \| offen \|.*\| Größe offen \|/)});
