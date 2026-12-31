@@ -95,7 +95,7 @@ export function bericht(je,{rec=false,sek=0,saaten=[7,11],stellen=[]}={}){const 
   '(Semikolon, vor oder nach einem Zug, einer Zahl, einem Namen, zwischen Zug und „Schach!“); **stumm** = soll sprechen, kein Clip passt; **bewusst stumm** = die Übung gibt keine Stimme mit.',
   `Anteile ohne „bewusst stumm“. Durchgespielt mit festem Zufall (Saaten ${saaten.join(', ')}): Coach-Partie, Sparring, Vertiefung (\`tests/st4-lauf.mjs\`), Meisterkurse (\`kurse-lauf.js\` spiele, gedachter Lernender).`,
   'Aus den Daten: Lektion, Warum, Kofferpacken, Repertoire (in der Sprechfassung wie im Sparring), Musterkarten, Begleiter, Blickschule, Widerlegung (wie `tools/zeigen-abdeckung.mjs`), Folgen, Vorrat-Folgen, Kapitel. Die Kürzung in `app.js` (zgKurz) ist nicht nachgebildet.',
-  'Nicht gemessen: Unterschiede üben (RU.4 bis RU.6), die Übungen der Meisterkurse („Geht das hier?“, Selbst spielen), die Göring-Übung, der Kinderzugang.','',
+  'Nicht gemessen: die Fragen im Blatt „Coach fragen“ (Warum?, andere Variante; `tests/st4-lauf.mjs` tippt sie nicht, ihre Sätze prüft `tests/sg2.test.mjs` je Vorlage gegen die Sammlung), Unterschiede üben (RU.4 bis RU.6), die Übungen der Meisterkurse („Geht das hier?“, Selbst spielen), die Göring-Übung, der Kinderzugang.','',
   `| Übungsform | Quelle | Blasen | ganz | Stücke an Satzgrenzen | am Doppelpunkt | umgeformt | Stücke im Satz | stumm | bewusst stumm${rec?' | nur nicht aufgenommen':''} |`,`|---|---|--:|--:|--:|--:|--:|--:|--:|--:|${rec?'--:|':''}`);
  const zeile=(f,s)=>`| ${f} | ${s.quelle||''} | ${s.n} | ${['ganz','saetze','doppelpunkt','umgeformt','stuecke','stumm'].map(a=>pz(s[a],red(s))).join(' | ')} | ${s.bewusst}${rec?' | '+s.fehlt:''} |`;
  for(const f of F)z.push(zeile(f,je[f]));z.push(zeile('**alle**',sum));

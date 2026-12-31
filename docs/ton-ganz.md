@@ -16,7 +16,7 @@ Schritt, Unterschied je Satz, Coach-Partie im Baum, Fehler an der Kante, Musterk
 Stücken bleibt, sind Antworten der Engine (Widerlegung, Coach-Partie außerhalb des Baums, Vertiefung, Sparring) – das ist SG.3.
 
 <!-- stand:anfang -->
-Stand 2026-12-31, `node tools/ton-ganz.mjs` (58 s): 18122 Blasen in 17 Übungsformen, davon 362 bewusst stumm.
+Stand 2026-12-31, `node tools/ton-ganz.mjs` (59 s): 18122 Blasen in 17 Übungsformen, davon 362 bewusst stumm.
 Von den 17760 gesprochenen: ganz 97 %, in Stücken 3 % (davon an Satzgrenzen 0 %, zwei ganze Teile am Doppelpunkt 0 %, gesprochen umgeformt 0 %, im Satz 2 %), stumm 0 %.
 
 Gemessen gegen alles, was `tools/stimme.mjs` sammelt, als wäre es aufgenommen. Ohne `--index` (die aufgenommenen Clips liegen unter `audio/`, für die Spur gesperrt); der Integrator ruft `node tools/ton-ganz.mjs --index <audio-index> --schreiben` und bekommt die Spalte **nur nicht aufgenommen** dazu.
@@ -25,7 +25,7 @@ Gemessen gegen alles, was `tools/stimme.mjs` sammelt, als wäre es aufgenommen. 
 (Semikolon, vor oder nach einem Zug, einer Zahl, einem Namen, zwischen Zug und „Schach!“); **stumm** = soll sprechen, kein Clip passt; **bewusst stumm** = die Übung gibt keine Stimme mit.
 Anteile ohne „bewusst stumm“. Durchgespielt mit festem Zufall (Saaten 7, 11): Coach-Partie, Sparring, Vertiefung (`tests/st4-lauf.mjs`), Meisterkurse (`kurse-lauf.js` spiele, gedachter Lernender).
 Aus den Daten: Lektion, Warum, Kofferpacken, Repertoire (in der Sprechfassung wie im Sparring), Musterkarten, Begleiter, Blickschule, Widerlegung (wie `tools/zeigen-abdeckung.mjs`), Folgen, Vorrat-Folgen, Kapitel. Die Kürzung in `app.js` (zgKurz) ist nicht nachgebildet.
-Nicht gemessen: Unterschiede üben (RU.4 bis RU.6), die Übungen der Meisterkurse („Geht das hier?“, Selbst spielen), die Göring-Übung, der Kinderzugang.
+Nicht gemessen: die Fragen im Blatt „Coach fragen“ (Warum?, andere Variante; `tests/st4-lauf.mjs` tippt sie nicht, ihre Sätze prüft `tests/sg2.test.mjs` je Vorlage gegen die Sammlung), Unterschiede üben (RU.4 bis RU.6), die Übungen der Meisterkurse („Geht das hier?“, Selbst spielen), die Göring-Übung, der Kinderzugang.
 
 | Übungsform | Quelle | Blasen | ganz | Stücke an Satzgrenzen | am Doppelpunkt | umgeformt | Stücke im Satz | stumm | bewusst stumm |
 |---|---|--:|--:|--:|--:|--:|--:|--:|--:|
