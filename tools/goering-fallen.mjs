@@ -28,7 +28,7 @@ export const FALLEN = [
   ['dxc3 Nxc3 Nf6 Bc4', 'Be7', 'Richtig ist d6. Dann hat der Stoß e5 keine Kraft. Nach Le7 kommt e5, der Springer muss weg, und die Dame zielt von d5 auf f7.']],
  frei: [['Nf6 e5', 'Ne4', 'Hier steht der Springer auf e4 gut. Weiß hat keinen Läufer auf c4 und damit keinen zweiten Angriff auf f7.']]},
 {id: 'lxf7-sg5', wer: 'w', thema: 'lxf7', titel: 'Lxf7+ und der Springer auf g5',
- muster: 'Steht ein schwarzer Springer auf g4 und der König noch auf e8, prüft Weiß das Opfer auf f7. Nach Kxf7 kommt der Springer mit Schach nach g5, und die Dame schlägt auf g4.',
+ muster: 'Steht ein schwarzer Springer auf g4 und der König noch auf e8, prüft Weiß das Opfer auf f7. Nach Kxf7 kommt der Springer mit Schach nach g5, und die Dame schlägt auf g4. Oder die Dame gibt auf d5 Schach und nimmt einen losen Läufer.',
  strafe: 'Weiß gibt den Läufer auf f7 und holt mit Schach eine Figur zurück. Schwarz hat den Bauern f7 verloren und kann nicht mehr rochieren.',
  orte: [['dxc3 Nxc3 Bb4 Bc4 Nf6 e5', 'Ng4', 'Richtig ist d5! Der Bauer greift den Läufer c4 an, bevor er auf f7 schlagen kann.'],
   ['dxc3 Nxc3 Bb4 Bc4 Bxc3+ bxc3 Nf6 e5', 'Ng4', 'Auch hier ist d5 richtig. Auf g4 steht der Springer lose, und nach Lxf7+ fällt er.'],

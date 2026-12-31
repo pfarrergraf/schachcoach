@@ -2,11 +2,39 @@
 
 ## Nächster Schritt
 
-GG.3 Meisterkurs `kurse/e-goering.json` (`seite:'w'`, `stand:'entwurf'`) nach KB.1/KB.2, Vorbilder `kurse/e-london.json`, `kurse/e-italienisch.json`.
-Aufbau nach dem Vorbild aus answers/gg.md (gg-vorbild1): erst die Idee, dann nach Angriffsmustern gegliedert (Lc4, Db3, Sg5, e5, Lxf7+,
-offene Linien), je Antwort von Schwarz Muster und Verteidigungen. Stoff steht fertig gerechnet in `kurse/plan/goering.json` unter `plaene`
-(3 Pläne) und `fallen` (6 Fallen, 14 Köder, 8 Zwillinge). GG.6(a) gilt schon hier: nach jedem Kapitel eigene Züge ohne Pfeile; geht das mit
-Fragen/`ueben` nicht, Daten in `kapitel/goering.js` und den Einbau unter `wiring`. Prüfung `node tools/kurs-pruef.mjs e-goering`.
+GG.6 (geht vor GG.4): reine Logik in `kapitel/goering.js` (erlaubt auch `kapitel/goering-stand.js`) mit Test `tests/goering-stand.test.mjs`.
+(a) Üben nach jedem Kapitel des Kurses: je Kapitel von `kurse/e-goering.json` (Nummer aus `Ku.kapitel(K)`) eine Übung ab der Stellung vor dem
+Kapitel, drei bis sechs eigene Züge ohne Pfeile, Schwarz weicht über die Äste des Baums ab (`kurse/plan/goering.json`, Knoten über EPD).
+Richtig = gesund ∪ {z[0]} (gg-gesund1); gesunder Zug ohne Teilbaum: ein Satz, zurück auf den Baumzug, zählt richtig; Zugumstellung über EPD.
+Nach einem Fehler: Grund und Widerlegung (`strafe` der Falle bzw. Baum-pv), dann dieselbe Stelle noch einmal. (b) Meistern: jede Falle nach
+`docs/kapitel.md` (drei Erfolge, zwei Wege, einmal schnell) und jeder Ast ≥ 5 % (dazu 4…d5, ruhige Verteidigung) dreimal richtig an zwei Tagen.
+(c) Stand je Ast/Falle (neu, in Arbeit, sitzt) und was als Nächstes dran ist, `PAUSEN`. Einbau in den Abspieler unter `wiring`.
+
+## Stand 31.12. (GG.3 abgehakt: Meisterkurs e-goering)
+
+- `tools/goering-kurs.mjs` erzeugt `kurse/e-goering.json` (Herkunft je Halbzug automatisch: B aus `book.json`, S wenn der Zug in den
+  human.json-Daten des Baumknotens steht, sonst E) und legt Werte des Baums (Stockfish Tiefe 24/30) in `kurse/e-goering.wert.json`; den Rest
+  rechnete `kurs-pruef --wert` (63 Stellungen, 3 s). `node tools/kurs-pruef.mjs e-goering`: gut, 126 Schritte, 17 Fragen, 4 Hinweise
+  (Merkspruch fehlt – Integrator; keine belegte Partie; zwei Fallen ohne `haeufig`, weil human.json dort nichts zählt: roh n = 13 bzw. 4).
+- Aufbau nach gg-vorbild1: Schock (Matt in neun Zügen), Idee (ein Bauer für Zeit, Ziel f7), dann nach Mustern: Läufer nach c4, Dame nach b3
+  (mit 7…Dd7! 8.Sg5), Bauer nach e5 (mit 7…d5! bis zum gleichen Endspiel), ruhige Verteidigung (Plan Lg5/Lxf6/Sd5/b4/a4, 0,00), Ablehnung 4…d5
+  (Plan Sc3/Le2/Db3, 0,00), „Wenn der Angriff versandet“ (h3/Le3/Tc1/Te1/Sd5, −0,24 ehrlich genannt), Tafel, Hauptweg bis 30.Dc7+ (Wiederholung,
+  Weiß etwa +0,5), „Was du mitnimmst“. Kern 10 Haltepunkte, 17 Fragen (9 mit Karte), jede `ok`-Antwort im Baum gesund (Test).
+- Fallen: Kern Lxf3?? (Matt), Se4?? (Dd5, 32 %, n = 113) für Weiß, Gabel auf c3 (9,4 %, n = 138) gegen Weiß; Vertiefung ab 1600: Sg4? (17 %),
+  Lxf7+?? zu früh (4,3 %, n = 234), Sg5/Dh5 (offene Linien). Vertiefungen: 5.Lc4 cxb2 (1800), 4…Sf6 mit Ld2 statt Sc3 (1600).
+- Nachtrag erledigt: `lxf7-sg5` Muster nennt jetzt auch „die Dame gibt auf d5 Schach und nimmt einen losen Läufer“; im Kurs steht das als Satz.
+- Annahmen: keine Partie (kein Netz, roh/elite nur Lichess-Namen); nur eine Tafel, weil `kurse/stufen.json` nur die Stellung nach 3…exd4 führt
+  (c3: 5 bis 13 %, 0,58 bis 0,63 Punkte; Sxd4 0,53 bis 0,56); Übung 1 mit `ziel:'remis'` statt `halten` (Stimmpaket kennt die halten-Sätze nicht).
+  Laufzeit grob geschätzt (140 Wörter je Minute, 1,2 s je Zug, 8 s je Frage): Kern 15,7 min, Kern samt Fallen 18,7 min.
+- Durchsicht 390×800 hell und dunkel (Kopie von `tests/kurse-serie-e-sicht.mjs` außerhalb des Repos, Port 9003, Fehlzüge für alle 17 Fragen):
+  jede Frage mit Fehlzug (Grund erscheint) und richtig („Richtig.“), Vertiefungsfrage Ja/Nein richtig. Messfehler „blase“ nur bei Fragen in
+  Fallen und im Teil mit Musterverweis: Das Skript springt per Link in die Frage, deshalb kommen die Fallen-Sätze und „Das kennst du aus …“ erst
+  bei der Antwort (sonst beim Fehlzug bzw. ersten Bild). Tafel: die App zeigt am Handy alle sechs Online-Stufen plus Großmeister, `stufen` wirkt
+  nur im Film; der Großmeister-Block ragt bei 390×800 hinaus (unter `wiring`). Bilder: /tmp/kurse-serie-e-sicht/e-goering/.
+
+## Sprüche
+
+Sachkern für `e-goering`: Ein Bauer für Zeit; Läufer nach c4, Dame nach b3, Ziel f7. Fassung: „Gib den Bauern, hol dir Zeit – f7 ist nicht mehr weit.“
 
 ## Stand 31.12. (GG.2 abgehakt: Pläne und Fallen)
 
