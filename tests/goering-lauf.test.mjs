@@ -1,0 +1,78 @@
+// GG.7: Üben im Kursfilm (kurse-lauf.js: ctx.ueben in spiele, goeringUebung) mit dem Baum aus kapitel/goering-stand.js, ohne Engine und ohne DOM.
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import {Chess} from '../chess.js';import {epd} from '../kurse.js';
+import * as Gs from '../kapitel/goering-stand.js';import {spiele,goeringUebung,SAETZE} from '../kurse-lauf.js';
+
+const lies=n=>JSON.parse(fs.readFileSync(new URL('../'+n,import.meta.url),'utf8'));
+const K=lies('kurse/e-goering.json'),G=Gs.baue(Gs.auspacken(lies('kapitel/goering-plan.json')),K);
+const zufall=(s=7)=>()=>(s=(s*16807)%2147483647)/2147483647;
+const w=()=>new Promise(r=>setImmediate(r));
+const richtig=U=>{const e=epd(U.fen);return U.leit.get(e)||G.N[e].z[0].san};
+const falsch=U=>{const e=epd(U.fen),k=G.N[e],gut=new Set([...(k?.gesund||[]).map(g=>g.san),k?.z?.[0]?.san,U.leit.get(e)]);return new Chess(U.fen).moves().find(m=>!gut.has(m)&&m!='O-O')};
+
+// Gedachte Oberfläche: spieler(U, n) liefert den n-ten eigenen Zug (null = nie); bei „Welches Muster?“ drückt muster(richtige Kennung) einen Knopf
+function ctxU(U,stand,{spieler=richtig,muster=k=>Gs.MUSTER[k],urteil=()=>20,aktion}={}){const o={ges:[],kn:[],sets:[],pfeile:[],gebucht:[],n:0};let fen=U.fen;
+ o.ctx={B:{set(f){fen=f;o.sets.push(f)},arrows(a){o.pfeile.push(a)},hint(){},can:null},say:(t,c)=>{o.ges.push({t,c});aktion?.(o,t)},acts:l=>o.kn=l.filter(Boolean),line(){},tick(){},alive(){},
+  talk:{replaceChildren(){}},hush(){},wert(){},stand:()=>stand,tag:1,urteil:(f,s)=>urteil(f,s),buche:e=>o.gebucht.push(e),
+  input:()=>{const s=spieler(U,o.n++);if(s==null)return new Promise(()=>{});return w().then(()=>({m:new Chess(fen).move(s)}))}};
+ o.druck=t=>o.kn.find(k=>k[0]==t)[1]();
+ o.aktion=(o,t)=>{if(t==Gs.SATZ.welches)setImmediate(()=>{const e=epd(U.fen),soll=U.leit.get(e)||G.N[e].z[0].san,k=Gs.muster(soll);o.gefragt=k;o.druck(muster(k))})};
+ if(!aktion)aktion=o.aktion;return o}
+const texte=o=>o.ges.map(g=>g.t);
+const neu=(p,stand,o={})=>Gs.uebung(G,stand,p,{tag:1,rng:zufall(o.s),kapitel:o.kapitel});
+
+test('Göring-Übung: alles richtig – Ast gebucht, ohne Tipp, Ende gesagt',async()=>{const stand={},U=neu(G.punkte[1],stand),o=ctxU(U,stand);
+ const r=await goeringUebung(o.ctx,Gs,G,U,{warte:w});
+ assert.equal(r.abbruch,false);assert.ok(['fertig','baum'].includes(r.ende));assert.equal(U.tipp,false);
+ assert.ok(r.ergebnis.aeste.length>=1,'mindestens ein Ast');assert.equal(r.ergebnis.falle?.ok??true,true);assert.ok(r.ergebnis.aeste.every(a=>a.ok));
+ assert.deepEqual(o.gebucht,[r.ergebnis]);assert.ok(Object.keys(stand.kap.goering.a).length>=1);
+ assert.ok(texte(o).includes(Gs.SATZ.los));assert.ok(texte(o).some(t=>t.includes(Gs.SATZ.ende)));assert.equal(o.kn.length,0,'am Ende keine Knöpfe');
+ assert.equal(epd(o.sets.at(-1)),epd(U.fen),'das Brett zeigt die Schlussstellung')});
+
+test('Göring-Übung: „Welches Muster?“ setzt keinen Tipp; falsch geraten nennt nach dem Zug das richtige Muster',async()=>{let gefragt=0;
+ for(const[j,p]of G.punkte.entries()){const stand={},U=neu(p,stand,{s:j+3}),o=ctxU(U,stand,{muster:k=>Object.entries(Gs.MUSTER).find(([x])=>x!=k)[1]});
+  const r=await goeringUebung(o.ctx,Gs,G,U,{warte:w});assert.equal(U.tipp,false);if(!o.gefragt)continue;gefragt++;
+  const T=texte(o),i=T.indexOf(Gs.SATZ.muster_nein);assert.ok(i>0);assert.ok(T.slice(i).includes(Gs.MUSTER[o.gefragt]+'.'),'das richtige Muster nach dem Zug');
+  assert.equal(T.filter(t=>t==Gs.SATZ.welches).length,1,'höchstens einmal je Übung');assert.ok(r.ergebnis.aeste.every(a=>a.ok),'die Musterfrage zählt nicht als Fehler')}
+ assert.ok(gefragt>=5,'die Frage kommt in mehreren Übungen: '+gefragt)});
+
+test('Göring-Übung: in die Falle getappt – Grund, Widerlegung mit roten Pfeilen, zweiter Versuch richtig, die Falle zählt falsch',async()=>{
+ const z=G.fallen.find(z=>z.a=='m'),p=G.punkte.find(p=>Gs.weit(z,p.e)!=null),stand={},U=Gs.uebung(G,stand,p,{tag:1,rng:zufall(),ziel:z.id});let koeder=0,fen=null;
+ const o=ctxU(U,stand,{spieler:U=>{if(epd(U.fen)==z.e&&!koeder++){fen=U.fen;return z.o.zug}return richtig(U)}});
+ const r=await goeringUebung(o.ctx,Gs,G,U,{warte:w}),T=texte(o);assert.equal(koeder,2,'Köder einmal gespielt, dann richtig');
+ assert.ok(T.includes(Gs.SATZ.falle+' '+Gs.SATZ.nochmal));assert.ok(T.includes(z.falle.muster),'Grund: das Muster der Falle');
+ assert.ok(o.pfeile.some(a=>a[0]?.[2]=='#d62b1f'),'Widerlegung mit roten Pfeilen');assert.equal(o.sets.at(o.sets.indexOf(fen,o.sets.indexOf(fen)+1)),fen,'zurück auf dieselbe Stelle');
+ assert.ok(T.some(t=>t.includes(Gs.SATZ.ende_fehler)));assert.equal(r.ergebnis.falle?.ok??false,false);assert.ok(r.ergebnis.aeste.every(a=>a.ok),'frühere Äste bleiben richtig')});
+
+test('Göring-Übung: zweimal falsch – die App zeigt den Zug mit grünem Pfeil und spielt weiter',async()=>{const stand={},U=neu(G.punkte[1],stand);let ziel=null,fehl=0;
+ const o=ctxU(U,stand,{spieler:U=>{if(U.aeste.length&&fehl<2){fehl++;ziel=richtig(U);return falsch(U)}return richtig(U)}});
+ const r=await goeringUebung(o.ctx,Gs,G,U,{warte:w});
+ assert.ok(texte(o).some(t=>t.includes(Gs.SATZ.zeige)));assert.equal(r.ergebnis.aeste.filter(a=>!a.ok).length,1,'ein Ast falsch');assert.ok(o.pfeile.some(a=>a[0]?.[2]=='#15781b'),'grüner Pfeil für den gezeigten Zug');
+ assert.ok(['fertig','baum'].includes(r.ende));assert.ok(ziel)});
+
+test('Göring-Übung: Überspringen bucht nichts; ohne Urteil der Engine bleibt die Stelle',async()=>{const stand={},U=neu(G.punkte[0],stand);
+ const o=ctxU(U,stand,{spieler:()=>null});const p=goeringUebung(o.ctx,Gs,G,U,{warte:w});
+ for(let i=0;i<50&&!o.kn.some(k=>k[0]==Gs.SATZ.ueberspringen);i++)await w();o.druck(Gs.SATZ.ueberspringen);const r=await p;
+ assert.equal(r.abbruch,true);assert.equal(r.ergebnis,null);assert.deepEqual(o.gebucht,[]);assert.deepEqual(Object.keys(stand.kap?.goering?.a||{}),[]);
+ // Zug außerhalb des Baums ohne Engine: Satz, dieselbe Stelle, nichts gezählt
+ const s2={},U2=neu(G.punkte[0],s2),aus=[];let fen0=null;
+ const o2=ctxU(U2,s2,{urteil:()=>null,spieler:(U,n)=>{if(n==0){const c=new Chess(U.fen),m=c.moves().find(m=>{const x=new Chess(U.fen);x.move(m);return!G.N[epd(x.fen())]&&!U.leit.has(epd(x.fen()))&&!(G.N[epd(U.fen)]?.gesund||[]).some(g=>g.san==m)});fen0=U.fen;aus.push(m);return m}return richtig(U)}});
+ const r2=await goeringUebung(o2.ctx,Gs,G,U2,{warte:w});
+ if(aus[0]&&!G.N[epd(fen0)]){assert.ok(texte(o2).includes(Gs.SATZ.ohne_engine));assert.equal(U2.fehler.size,0)}assert.ok(['fertig','baum'].includes(r2.ende))});
+
+// Film: ctx.ueben nach dem letzten Bild jedes Schritts im Fluss, nicht für übersprungene Schritte
+function ctxFilm(zuege,{aktion}={}){const o={ges:[],kn:[],geuebt:[],stellen:[]};let fen=null;
+ o.ctx={B:{set(f){fen=f},arrows(){},badge(){},hint(){},can:null},say:t=>{o.ges.push(t);aktion?.(o)},acts:l=>o.kn=l.filter(Boolean),bar(){},line(){},wert(){},tick(){},alive(){},talk:{replaceChildren(){}},hush(){},quiet:()=>Promise.resolve(),
+  input:()=>{const s=zuege.shift();if(s==null)return new Promise(()=>{});return Promise.resolve({m:new Chess(fen).move(s)})},stelle:nr=>o.stellen.push(nr),
+  ueben:async nr=>{o.geuebt.push({nr,nach:o.stellen.at(-1)});await w()}};o.druck=t=>o.kn.find(k=>k[0]==t)[1]();return o}
+
+test('Kursfilm: ctx.ueben nach jedem Schritt im Fluss, auch nach Frage und Antwort; ohne ctx.ueben unverändert',async()=>{const P=lies('kurse/probe-n.json'),o=ctxFilm(['Ra7','Rh8#']);
+ const r=await spiele(o.ctx,P,{warte:w});assert.equal(r.fertig,true);assert.deepEqual(o.geuebt.map(x=>x.nr),[1,2,3,4]);assert.ok(o.geuebt.every(x=>x.nr==x.nach),'erst wenn der Schritt fertig ist');
+ const ohne=ctxFilm(['Ra7','Rh8#']);delete ohne.ctx.ueben;assert.equal((await spiele(ohne.ctx,P,{warte:w})).fertig,true)});
+
+test('Kursfilm: Einstieg per Link und „Vor“ lösen keine Übung für übersprungene Schritte aus',async()=>{const P=lies('kurse/probe-n.json');
+ const a=ctxFilm(['Rh8#']);await spiele(a.ctx,P,{ab:3,warte:w});assert.deepEqual(a.geuebt.map(x=>x.nr),[3,4]);
+ let vor=false;const b=ctxFilm(['Ra7','Rh8#'],{aktion:o=>{if(!vor&&o.stellen.at(-1)==1){vor=true;setImmediate(()=>o.druck('Vor'))}}});await spiele(b.ctx,P,{warte:w});
+ assert.ok(!b.geuebt.some(x=>x.nr==1),'Schritt 1 mit Vor übersprungen');assert.ok(b.geuebt.some(x=>x.nr==4))});
+
+test('Kursfilm e-goering: jeder Übungspunkt liegt hinter einem Schritt des Films',()=>{
+ for(const p of G.punkte)assert.ok(Number.isInteger(p.nach),'nach '+p.teil);assert.equal(new Set(G.punkte.map(p=>p.nach)).size,G.punkte.length,'je Schritt höchstens ein Punkt')});

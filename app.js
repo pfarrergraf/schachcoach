@@ -1346,23 +1346,30 @@ function kursStart(id,ab=1,zu=null){start('Meisterkurs',async()=>{wert(null,1);c
  const MU=new Set(K.teile.flatMap(T=>T.muster||[]).concat(Ku.bilder(K).flatMap(b=>b.muster))),IN=K.art=='muster'?K.in||[]:[];let IX=null,NM=null;
  if(MU.size||IN.length){IX=await load('kurse/index.json').catch(()=>[]);a();if(IN.length||[...MU].some(m=>!IX.some?.(e=>e.id==m))){NM=Ku.planNamen(...await Promise.all([IN.length&&load('linien.json').catch(()=>null),...['muster','eroeffnungen'].map(f=>load('kurse/plan/'+f+'.json').catch(()=>null))]));a()}}
  const ST=Ku.bilder(K).some(b=>b.stat)?Ku.stufenFuer(K,await load('kurse/stufen.json').catch(()=>null),K.probe?await load('kurse/probe-stufen.json').catch(()=>null):null):null;a();
+ // GG.7: Göring-Gambit – Übungsbaum erst beim Öffnen dieses Kurses (Worker in kapitel/goering-stand.js); nach Schritt p.nach jedes Übungspunkts übt der Lernende (GG.6),
+ // gebucht in stand.kap.goering (ohne Lernstand nur für diese Sitzung); nach dem Film „Weiter üben“ mit dem nächsten fälligen Ziel
+ const GU=id=='e-goering'?import('./kapitel/goering-stand.js').then(async m=>({m,G:await m.lade(K)})).catch(()=>null):null,GT={},gst=()=>LZ||GT;
+ const gUeb=async(g,p,o)=>{await lernen().catch(()=>{});a();await Kl.goeringUebung({B,say,acts,line,tick,alive:a,talk:$('#talk'),hush,input,wert:kw,stand:gst,tag:Ln.tag(),urteil:kursVerlust,buche:()=>save()},g.m,g.G,g.m.uebung(g.G,gst(),p,{tag:Ln.tag(),...o}));a()};
+ const ueben=GU&&(async nr=>{const g=await GU;a();for(const p of g?g.G.punkte.filter(p=>p.nach==nr):[])await gUeb(g,p,{kapitel:true})});
  for(;;){await Kl.spiele({B,say,acts,bar,line,tick,alive:a,talk:$('#talk'),hush,quiet:V.quiet,...zgPlayer(a),input,wert:f=>kw(f?Ku.wertVon(W,f):null),
    stelle:nr=>lernen().then(()=>{if(Ln.kursGesehen(LZ,id,nr))Ln.speichern(LZ)}).catch(()=>{}),frage:e=>lernen().then(()=>{Ln.kursFrage(LZ,kurKat(),id,e,KK.find(k=>k.nr==e.nr)||null);save()}).catch(()=>{}),
    engine:async f=>{const r=await rechne(f,{ms:400});a();return r?.best},stufen:ST,tafel:kursTafel,link:nr=>kursKopie(location.origin+location.pathname+Ku.link(K,nr)),
-   index:IX,namen:NM,verweis:(m,nr)=>kursStart(m,1,{id,nr,titel:K.titel}),
+   index:IX,namen:NM,verweis:(m,nr)=>kursStart(m,1,{id,nr,titel:K.titel}),ueben,
    tiefer:(nr,v)=>v===undefined?Promise.race([lernen().then(()=>Ln.kursTiefer(LZ,id,nr)),new Promise(r=>setTimeout(r,1500,null))]).catch(()=>null):lernen().then(()=>{Ln.kursTiefer(LZ,id,nr,v);Ln.speichern(LZ)}).catch(()=>{})},K,{ab});a();ab=1;
   // KU.9b: Schlusskarte mit dem Merkspruch über den Knöpfen, gesprochen; das Brett der letzten Stellung bleibt stehen
   if(MS){$('#talk').replaceChildren();say(MS,'merk')}
   // Vertiefung ausgelassen: „Vertiefung ansehen“ merkt Ja für den ersten ausgelassenen tiefer-Teil und startet dort (KU.9c: Wahl je Teil)
   const tn=LZ&&Ku.kapitel(K).find(t=>t.tiefer&&Ln.kursTiefer(LZ,id,t.nr)===false)?.nr;
-  const mu=K.art=='muster'&&(K.geht?.length||K.gehtNicht?.length),ue=K.ueben?.length?K.ueben:null;
-  const v=await choose([zu&&[`Zurück zu „${zu.titel}“`,'z',1],mu&&['Geht das hier?','g',!zu],ue&&[Kl.SAETZE.ueben,'u',!zu&&!mu],['Noch einmal','w',!zu&&!mu&&!ue],tn&&['Vertiefung ansehen','t'],['Fertig','x']].filter(Boolean));a();if(v=='x')return tab('lessons');
+  const mu=K.art=='muster'&&(K.geht?.length||K.gehtNicht?.length),ue=K.ueben?.length?K.ueben:null,g=GU&&await GU,gn=()=>g&&g.m.naechstes(g.G,gst(),Ln.tag());a();
+  const v=await choose([zu&&[`Zurück zu „${zu.titel}“`,'z',1],mu&&['Geht das hier?','g',!zu],ue&&[Kl.SAETZE.ueben,'u',!zu&&!mu],gn()&&['Weiter üben','gu',!zu&&!mu&&!ue],['Noch einmal','w',!zu&&!mu&&!ue&&!gn()],tn&&['Vertiefung ansehen','t'],['Fertig','x']].filter(Boolean));a();if(v=='x')return tab('lessons');
   if(v=='z')return kursStart(zu.id,zu.nr);
   if(v=='t'){Ln.kursTiefer(LZ,id,tn,true);Ln.speichern(LZ);ab=tn}
   // Übungen nach dem Film (K.ueben) der Reihe nach; Gegner aus baum, sonst Stockfish; bewertet wird mit eigener Rechnung (1,5 s), cp aus Sicht von Weiß
   for(let u=v,x=0;u=='u'||u=='n';){if(u=='n')x++;const r=await Kl.uebung({B,say,acts,bar,line,tick,alive:a,talk:$('#talk'),hush:V.hush,quiet:V.quiet,input,wert:kw,
     engine:async f=>{const r=await rechne(f,{ms:400});a();return r?.best},bewerte:async f=>{const[r]=await rechne(f,{ms:1500});a();return r?.cp==null?null:new Chess(f).turn()=='w'?r.cp:-r.cp}},ue[x],{nr:x+1,von:ue.length});a();
    const wn=x+1<ue.length;u=await choose([wn&&['Nächste Übung','n',r.bestanden!==false],['Noch einmal','u',r.bestanden===false],['Zurück zum Kurs','w'],['Fertig','x',r.bestanden!==false&&!wn]].filter(Boolean));a();if(u=='x')return tab('lessons');ab=1}
+  // GG.7: Wiederholen nach Plan (naechstes: Schwaches zuerst), ohne Ankündigung
+  for(let u=v,n;u=='gu'&&(n=gn());){await gUeb(g,n.punkt,{ziel:n.z.id});u=await choose([gn()&&['Weiter üben','gu',1],['Zurück zum Kurs','w',!gn()],['Fertig','x']].filter(Boolean));a();if(u=='x')return tab('lessons');ab=1}
   // KU.7b: gemischte Übung „Geht das hier?“ (auch mehrmals hintereinander); zuletzt falsche Stellen kommen zuerst, das Ergebnis je Stelle steht in LZ (Ln.kursMuster)
   for(let u=v;u=='g';){await Promise.race([lernen().catch(()=>{}),wait(1500)]);a();await Kl.uebe({B,say,acts,bar,line,tick,alive:a,talk:$('#talk'),hush:V.hush,quiet:V.quiet,input,wert:kw,
     muster:e=>{if(LZ){Ln.kursMuster(LZ,id,e);Ln.speichern(LZ)}}},K,Ku.mischung(K,undefined,Math.random,LZ?Ln.kursMuster(LZ,id):[]));a();$('#title').textContent=K.titel;
@@ -1382,6 +1389,9 @@ function kursTafel(T,{seite='w',ep=''}={}){const el=(t,c,x)=>{const e=document.c
    if(z.querySelector('span[data-von]')){z.tabIndex=0;z.setAttribute('role','button');z.setAttribute('aria-pressed','false');z.onclick=()=>zeige(z);z.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();zeige(z)}}}
    d.append(z)}}
  const k=$('#talk');k.append(d);if(d.getBoundingClientRect().bottom>k.getBoundingClientRect().bottom)k.scrollTop=k.scrollHeight}
+// GG.7: Verlust eines Zugs außerhalb des Übungsbaums in Prozentpunkten, gerechnet wie urteile() in kapitel.js (null: keine Rechnung)
+async function kursVerlust(fen,san){const c=new Chess(fen),m=c.move(san);if(c.isCheckmate())return 0;const[x]=await analyse(fen,{ms:350});if(!x)return null;if(x.pv?.[0]==m.lan)return 0;
+ const y=c.isGameOver()?null:(await analyse(c.fen(),{ms:350}))[0];return Math.max(0,Kp.g(x.cp)-Kp.g(y?-y.cp:0))}
 const kurKat=()=>K;   // der Katalog (in kursStart verdeckt K den Kurs)
 // Wiederholungskarte aus einem Meisterkurs (Ln.kursFrage): Frage des Kurses, Zug auf dem Brett; ok zählt als richtig, w nennt den Grund;
 // nach zwei Fehlversuchen Tipp (der Tipp der Frage, sonst das Startfeld), nach dem dritten die Lösung mit Erklärung. Vor dem ersten Satz der Ton des Kurses (ku-ton2)

@@ -14,7 +14,8 @@ export const MUSTER={lc4:'Der Läufer nach c4',db3:'Die Dame nach b3',sg5:'Der S
 export const muster=san=>{const s=san.replace(/[+#]/g,'');return s=='Bc4'?'lc4':s=='Qb3'?'db3':s=='Ng5'?'sg5':s=='Qa4'?'da4':s=='e5'?'e5':s=='Bxf7'?'lxf7':/^R[a-h]?e1$/.test(s)?'te1':null};
 export const SATZ={los:'Jetzt du. Spiel mit Weiß weiter, ohne Pfeile.',gut:'Gut.',auch:'Auch ein guter Zug. Wir üben mit dem Zug des Kurses weiter, denn auf ihn kommen die Antworten, die du kennen musst.',
  fehler:'Dieser Zug gibt zu viel her.',falle:'Vorsicht, das ist eine Falle.',strafe:'Hier war die Strafe drin.',widerlegung:'So wird der Zug widerlegt.',nochmal:'Versuch es an derselben Stelle noch einmal.',zeige:'So geht es richtig.',
- ende:'Übung geschafft.',ende_fehler:'Übung beendet. Die Stelle mit dem Fehler kommt bald wieder.',welches:'Welches Muster passt hier?'};
+ ende:'Übung geschafft.',ende_fehler:'Übung beendet. Die Stelle mit dem Fehler kommt bald wieder.',welches:'Welches Muster passt hier?',
+ muster_nein:'Nicht dieses Muster. Spiel deinen Zug, dann zeige ich dir, welches passt.',ohne_engine:'Diesen Zug kann ich gerade nicht prüfen. Spiel einen Zug aus dem Kurs.',ueberspringen:'Überspringen'};
 export const texte=P=>[...new Set([...Object.values(SATZ),...Object.values(MUSTER).map(t=>t+'.'),...P.fallen.flatMap(f=>[f.muster,f.strafe])])];
 
 const zuege=s=>s.split(' ').filter(Boolean),spiel=s=>{const c=new Chess;for(const m of zuege(s))c.move(m);return c};
