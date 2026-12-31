@@ -16,8 +16,10 @@ Browserprobe wie `tests/kv2-sicht.mjs`, dann KV.3 abhaken und `done: true`.
   mit `urteil: kursVerlust`, `widerlege` (Engine-PV nach dem Zug, `Kv.widerlegung` wandelt UCI in SAN, höchstens vier Züge), Karte `baumStand` (Kopf ins Bild gescrollt),
   Knöpfe „Nächste“, „Zum Inhalt“, „Fertig“. Stand in `LZ` (sonst Sitzungsobjekt `GT`).
 - Kurskarte: `stand.ku[id]` mit `bis:0` und ohne Frage (Abfrage, Stern aus KV.1) gilt nicht als begonnen (vorher „Bis Schritt 0 von N“).
-- Tests in `tests/kv-uebung.test.mjs` (+3). Browserprobe `tests/kv2-sicht.mjs` (nicht im Gate) 390×800 und 412×790, hell und dunkel: alles in Ordnung, Bilder angesehen.
-  Gate: 2343 pass, 0 fail; check ok.
+- „Als Nächstes“ auf der Karte stimmt mit „Nächste“ überein: `kvAb` wählt das nächste Ziel (`naechstes({art, ohne})`) vor der Karte, `Kv.bericht(…, {naechst})` nennt
+  genau dieses (Antwort: Frage; Falle: Titel und ausweichen/bestrafen); ohne `naechst` wie bisher (Göring unberührt).
+- Tests in `tests/kv-uebung.test.mjs` (+4). Browserprobe `tests/kv2-sicht.mjs` (nicht im Gate) 390×800 und 412×790, hell und dunkel: alles in Ordnung (auch Karte ↔ nächste
+  Runde), Bilder angesehen. Gate: 2344 pass, 0 fail; check ok.
 
 ## Stand 31.12. (KV.2 Teil 2 fertig)
 

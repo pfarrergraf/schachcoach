@@ -1,6 +1,6 @@
 // KV.2 Browserprobe (nicht im Gate): Einstieg „Varianten abfragen“ und „Fallen vermeiden“ im Inhalt von e-london (Kursliste › Inhalt).
 // Antwort-Runde: erster eigener Zug falsch (Widerlegung, dieselbe Stelle), dann richtig bis zum Ende, die Frage „Was machst du, wenn …?“ kommt; Karte .gst
-// mit „Nächste“, „Zum Inhalt“, „Fertig“. Nächste → Überspringen → Karte. Zum Inhalt → „Fallen vermeiden“ bis zum Ende. Danach zeigt die Kursliste e-london
+// mit „Nächste“, „Zum Inhalt“, „Fertig“; „Als Nächstes“ nennt das Ziel, das „Nächste“ bringt. Nächste → Überspringen → Karte. Zum Inhalt → „Fallen vermeiden“ bis zum Ende. Danach zeigt die Kursliste e-london
 // nicht als begonnen (stand.ku angelegt, bis 0). Brett und Übung über abgefangene Antworten von app.js und kurse-lauf.js (globalThis.__B, __U), wie goering-sicht.mjs.
 // Server vorher: python3 -m http.server 9004 --bind 127.0.0.1. Aufruf: node tests/kv2-sicht.mjs (PORT, GROESSEN=390x800,412x790, SCHEMA=light,dark)
 // Bilder nach /tmp/kv2-sicht/<B>x<H>-<schema>-<schritt>.png
@@ -69,11 +69,15 @@ for(const[w,h]of GROESSEN)for(const cs of SCHEMA){const tag=`${w}x${h}-${cs}`;
  const t1=await texte(p),nur=x=>x.replace(/[^\p{L}]/gu,'');pruef(V.antworten.some(a=>nur(t1).includes(nur(a.a.frage))),'Frage „Was machst du, wenn …?“ fehlt: '+t1.slice(0,200));
  pruef(/Antworten: \d+ sitzen/.test(t1),'Karte ohne Antworten-Zeile');
  const ks=(await lage(p)).ks;pruef(ks.join()=='Nächste,Zum Inhalt,Fertig','Knöpfe nach der Runde: '+ks);
+ // „Als Nächstes“ auf der Karte = Ziel der Runde, die „Nächste“ bringt
+ const naechste=async n=>{const t=await p.evaluate(()=>[...document.querySelectorAll('#talk .gst p')][0]?.textContent||'');await p.getByRole('button',{name:'Nächste',exact:true}).click();
+  await warte(p,['zug']);const id=await p.evaluate(()=>globalThis.__U?.ziel),z=V.ziel(id);pruef(z&&t.includes(z.art=='antwort'?z.a.frage:`„${z.falle.titel}“`),`${n}: Karte „${t}“, gekommen ${id}`)};
  // Nächste → Überspringen → Karte
- await p.getByRole('button',{name:'Nächste',exact:true}).click();await runde('ueber',{ueberspringen:true});
+ await naechste('antwort');await runde('ueber',{ueberspringen:true});
  // Zum Inhalt → Fallen vermeiden
  await p.getByRole('button',{name:'Zum Inhalt',exact:true}).click();await inhaltAuf();await p.locator('dialog.sh [data-kvv="falle"]').click();
  const U2=await runde('falle');const t2=await texte(p);pruef(/Fallen: \d+ von \d+ sitzen/.test(t2),'Fallen-Karte fehlt');
+ await naechste('falle');await runde('falle2',{ueberspringen:true});
  // Lernstand: Abfrage gebucht, Kurs trotzdem nicht begonnen (Kursliste)
  const st=await p.evaluate(async()=>{const m=await import('./lernen.js');return JSON.parse(localStorage.getItem(m.KEY))?.ku?.['e-london']||null});
  console.log(tag,'stand.ku[e-london]',JSON.stringify(st)?.slice(0,200));

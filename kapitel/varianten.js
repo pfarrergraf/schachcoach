@@ -105,10 +105,11 @@ export function bewerte(V,stand,U,tag){if(!['fertig','baum'].includes(U.ende)||U
  const ok=!U.fehlerAb.some(i=>i>=U.ab);return{ziel:{id:U.ziel,art:U.art,ok,x:buche(stand,V.id,U.ziel,ok,tag)}}}
 
 // ---------- 5. Karte am Ende: welche Antwort und welche Falle sitzt, was noch fehlt (Form wie goering-stand.js bericht, für baumStand in kurse-lauf.js)
-export function bericht(V,stand,tag){const st=lies(stand,V.id),A=V.antworten.map(z=>({text:notation(z.a.s),frage:z.a.frage,stand:wert(st[z.id])})),
+// naechst = Ziel, das „Nächste“ wirklich bringt (aus naechstes, von der Oberfläche vorab gewählt): „Als Nächstes“ nennt genau dieses
+export function bericht(V,stand,tag,{naechst=null}={}){const st=lies(stand,V.id),A=V.antworten.map(z=>({text:notation(z.a.s),frage:z.a.frage,stand:wert(st[z.id])})),
  F=ziele(V,'falle').map(z=>({titel:z.falle.titel,art:ART[z.a],stand:wert(st[z.id])})),n=k=>A.filter(a=>a.stand==k).length,fa=F.filter(f=>f.stand<2).length,
  gemeistert=A.every(a=>a.stand==2)&&!fa,fehlt=gemeistert?'Alles sitzt: jede Antwort und jede Falle. Wiederholen hält es frisch.'
   :`Es fehlen noch ${A.length-n(2)} von ${A.length} Antworten und ${fa} von ${F.length} Fallen.`,
  offen=[...V.antworten.filter(z=>wert(st[z.id])==1),...V.antworten.filter(z=>!st[z.id])][0],
- naechstes=offen?`Als Nächstes: ${offen.a.frage}`:gemeistert?'Heute ist nichts fällig.':'Als Nächstes: die Fallen.';
+ naechstes=naechst?`Als Nächstes: ${naechst.art=='antwort'?naechst.a.frage:`die Falle „${naechst.falle.titel}“ (${ART[naechst.a]}).`}`:offen?`Als Nächstes: ${offen.a.frage}`:gemeistert?'Heute ist nichts fällig.':'Als Nächstes: die Fallen.';
  return{name:'Antworten',aeste:{sitzt:n(2),arbeit:n(1),neu:n(0),von:A.length},liste:A.sort((a,b)=>[1,0,2][a.stand]-[1,0,2][b.stand]),fallen:F,naechstes,fehlt,regel:REGEL,gemeistert}}

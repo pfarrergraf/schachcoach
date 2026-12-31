@@ -117,9 +117,10 @@ test('KV.2 Einstieg: „Varianten abfragen“ und „Fallen vermeiden“ nur fü
  assert.match(app,/data-kvv="\$\{v\.art\}"/);assert.match(app,/\[data-kvv\]'\)\.forEach\(x=>x\.onclick=\(\)=>zu\(\{kv:x\.dataset\.kvv\}\)\)/);
  assert.match(app,/if\(\(w\?\.ueben!=null\|\|w\?\.kv\)&&h\?\.stopp\(w\)\)return;/,'im Film beendet die Abfrage den Film');
  assert.match(app,/kx=r\.ziel\?\.kv\|\|null\}/);assert.match(app,/if\(kx\)\{if\(await kvAb\(kx\)=='x'\)return tab\('lessons'\);wahl=await kvInhalt\(K,Kl,id,\{vorn:vorn\(\)\}\)/);
- assert.match(app,/g\.Kv\.naechstes\(g\.V,gst\(\),Ln\.tag\(\),\{art,ohne\}\)/,'nicht zweimal dasselbe hintereinander');
+ assert.match(app,/zn=g\.Kv\.naechstes\(g\.V,gst\(\),Ln\.tag\(\),\{art,ohne:z\.id\}\)/,'nicht zweimal dasselbe hintereinander');
+ assert.match(app,/for\(let z=g\.Kv\.naechstes\(g\.V,gst\(\),Ln\.tag\(\),\{art\}\),zn;z;z=zn\)/,'„Nächste“ spielt das vorab gewählte Ziel');
  assert.match(app,/Kl\.baumUebung\(\{[^\n]*urteil:kursVerlust,widerlege:[^\n]*g\.Kv\.widerlegung\(f,s,x\?\.pv\)\},buche:\(\)=>save\(\)\},g\.Kv,g\.V,g\.Kv\.uebung\(g\.V,gst\(\),z\)\)/);
- assert.match(app,/Kl\.baumStand\(g\.Kv\.bericht\(g\.V,gst\(\),Ln\.tag\(\)\),g\.Kv\.STAND\)/);
+ assert.match(app,/Kl\.baumStand\(g\.Kv\.bericht\(g\.V,gst\(\),Ln\.tag\(\),\{naechst:zn\}\),g\.Kv\.STAND\)/);
  assert.match(app,/if\(!g\)\{[^\n]*say\('Die Varianten sind noch nicht geladen\./,'ohne Daten ein Satz statt Hängen')});
 test('KV.2 Widerlegung der Engine: UCI-Hauptvariante nach dem Zug als SAN ab der Stellung davor',()=>{const f=new Chess().fen();
  assert.deepEqual(Kv.widerlegung(f,'f3',['e7e5','g2g4','d8h4','a2a3','a7a6']),['f3','e5','g4','Qh4#'],'nach dem Matt endet die Folge');
@@ -130,3 +131,8 @@ test('KV.2 Kurskarte: Abfrage und Stern legen stand.ku an, der Kurs gilt trotzde
  Kv.buche(st,'e-london','db6',true,100);merke(st,'e-goering',3,true);
  for(const id of ['e-london','e-goering']){const s=Ln.kursStand(st,id,{anzahl:50});assert.deepEqual([s.bis,s.beantwortet],[0,0],id)}
  assert.match(app,/const s0=LZ&&Ln\.kursStand\(LZ,e\.id,\{anzahl:e\.schritte\|\|null\}\),s=s0&&\(s0\.bis>0\|\|s0\.beantwortet\)\?s0:null,/)});
+test('KV.2 Karte: „Als Nächstes“ nennt das Ziel, das „Nächste“ bringt (Antwort oder Falle)',()=>{const st={},r=zufall(3);Kv.buche(st,'e-london','c5',true,100);
+ for(let i=0;i<20;i++){const a=Kv.naechstes(V,st,100,{art:'antwort',ohne:'c5',rng:r});assert.notEqual(a.id,'c5');assert.equal(Kv.bericht(V,st,100,{naechst:a}).naechstes,`Als Nächstes: ${a.a.frage}`);
+  const f=Kv.naechstes(V,st,100,{art:'falle',rng:r});assert.equal(f.art,'falle');const t=Kv.bericht(V,st,100,{naechst:f}).naechstes;
+  assert.ok(t.includes(`„${f.falle.titel}“`)&&t.includes(Kv.ART[f.a]),t)}
+ assert.equal(Kv.bericht(V,st,100).naechstes,Kv.bericht(V,st,100,{naechst:null}).naechstes,'ohne naechst wie bisher')});
